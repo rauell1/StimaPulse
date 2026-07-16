@@ -31,7 +31,7 @@ export default function Home() {
         <div className="nav-links">
           <a href="#approach">Approach</a>
           <a href="#architecture">Architecture</a>
-          <a className="nav-cta" href="#workspace">Open workspace <span>↗</span></a>
+          <a className="nav-cta" href="/workspace">Open workspace <span>↗</span></a>
         </div>
       </nav>
 
@@ -47,7 +47,7 @@ export default function Home() {
             burying the engineering beneath the interface.
           </p>
           <div className="hero-actions">
-            <a className="primary-button" href="#workspace">Start a project <span>→</span></a>
+            <a className="primary-button" href="/workspace">Start a project <span>→</span></a>
             <a className="text-link" href="#approach">See how it works <span>↓</span></a>
           </div>
         </div>
