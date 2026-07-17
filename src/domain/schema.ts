@@ -203,7 +203,7 @@ export interface EngineMetadata {
   engineName: string;
   engineVersion: string;
   schemaVersion: string;
-  authority: "preview";
+  authority: "preview" | "authoritative";
   regionalDataVersions: Record<string, string>;
   createdAt: string;
 }

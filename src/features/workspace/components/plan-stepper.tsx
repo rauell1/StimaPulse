@@ -11,6 +11,7 @@ import {
 } from "@/features/workspace/plan-draft";
 import { PreviewPanel } from "./preview-panel";
 import { SaveScenarioForm, type SiteOption } from "./save-scenario-form";
+import { SolarLookup } from "./solar-lookup";
 
 /**
  * Guided plan with a live deterministic preview. Draft state is local to
@@ -112,7 +113,10 @@ function StepFields({
             step={0.1}
             max={14}
             onChange={(v) => update("peakSunHours", v)}
-            hint="Default 5.5 — adjust for your site's solar resource."
+            hint="Default 5.5 — adjust for your site's solar resource, or fetch it below."
+          />
+          <SolarLookup
+            onResult={(peakSunHours) => update("peakSunHours", peakSunHours)}
           />
           <NumberField
             label="Daytime ambient temperature"

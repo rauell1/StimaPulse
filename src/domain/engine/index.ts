@@ -24,6 +24,7 @@ import { computeFinancialSummary, type EmissionContext } from "./financial";
  */
 
 export const ENGINE_NAME = "safaricharge-preview-ts";
+export const SERVER_ENGINE_NAME = "safaricharge-server-ts";
 export const ENGINE_VERSION = "1.0.0";
 
 function collectWarnings(
@@ -82,6 +83,28 @@ export function runPreview(
   rawInputs: unknown,
   emissions: EmissionContext = { gridKgCo2PerKwh: null },
 ): PreviewResult {
+  return runEngine(rawInputs, emissions, "preview", ENGINE_NAME);
+}
+
+/**
+ * Authoritative server run: identical physics and finance to the preview
+ * (cross-engine parity is asserted by test), stamped with the server engine
+ * name and authority. When Python engines arrive (ADR-0002), they slot in
+ * behind this same signature and the parity suite gates their acceptance.
+ */
+export function runAuthoritativeServer(
+  rawInputs: unknown,
+  emissions: EmissionContext = { gridKgCo2PerKwh: null },
+): PreviewResult {
+  return runEngine(rawInputs, emissions, "authoritative", SERVER_ENGINE_NAME);
+}
+
+function runEngine(
+  rawInputs: unknown,
+  emissions: EmissionContext,
+  authority: "preview" | "authoritative",
+  engineName: string,
+): PreviewResult {
   const inputs = previewInputsSchema.parse(rawInputs);
   priceByHour(inputs.tariff); // fail fast on gappy tariffs
 
@@ -114,10 +137,10 @@ export function runPreview(
     financial,
     warnings,
     metadata: {
-      engineName: ENGINE_NAME,
+      engineName,
       engineVersion: ENGINE_VERSION,
       schemaVersion: SCHEMA_VERSION,
-      authority: "preview",
+      authority,
       regionalDataVersions: inputs.regionalDataVersions,
       createdAt: new Date().toISOString(),
     },

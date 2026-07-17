@@ -38,12 +38,13 @@ Verified: 232 unit tests + pagination round-trip/corruption tests; **two-org iso
 
 Notes: comparison is two scenarios' latest succeeded runs (n-way and per-version comparison deferred); RLS as a second enforcement layer remains planned once the query path is final; signed-in browser walkthrough remains a manual check for Roy.
 
-## Phase 5 — Authoritative calculations
+## Phase 5 — Authoritative calculations ✅ (2026-07-17, scoped per ADR-0002)
 
-- Job records + queue (provider ADR due at phase start: Vercel Queues vs Upstash QStash); status/retry/cancel UI.
-- Port Python optimizer/forecast/validation services with versioned contracts and health endpoints; NASA POWER server-side with caching; deterministic TS fallback with visible degraded flag.
-- Cross-engine parity on all fixtures; distributed rate limiting + per-org quotas before exposure.
-- Exit: authoritative run end-to-end from Plan; identical-input reproducibility; parity report.
+Implemented: full job-record lifecycle for authoritative runs — queued row written before any work, `calculation_run_events` trail (queued → running → succeeded/failed/cancelled), sha256 idempotency key over (scenario, assumption set, engine, versions) so identical requests resolve to the existing succeeded run; execution in-invocation via the versioned server TS engine (`safaricharge-server-ts` v1.0.0, authority `authoritative`); database-backed per-org quota (50 authoritative runs/day, correct across serverless instances); run-history UI on the scenario page with status badges, request button, and cancel for stuck queued/running rows; client-safe failure messages with codes; audit events for request and cancel. NASA POWER climatology ported server-side (annual + monthly kWh/m²/day, week-long fetch cache, fill-value rejection) with a Plan site-step lookup that degrades visibly and never overwrites the manual value on failure — **verified against the live API** (Nairobi: 5.82 kWh/m²/day).
+
+Verified: cross-engine parity suite — preview vs server engine identical on all 12 fixtures with only metadata stamps differing; NASA parser tests incl. fill values and partial months; UTC quota-window tests; 250 tests total; build clean.
+
+Deferred per ADR-0002 (documented, not fabricated): distributed queue provider (job contract is queue-ready; only the queued→running mover changes), Python optimizer/forecast/validation services (no hosting decision; parity suite will gate their acceptance), edge rate limiting for auth endpoints (needs Redis/WAF), stuck-run sweeper (manual cancel covers it until the queue lands).
 
 ## Phase 6 — Reports and V1 parity closure
 

@@ -2,7 +2,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getWorkspaceContext } from "@/features/workspace/queries";
 import { getScenario } from "@/features/workspace/scenario-queries";
+import { listRuns } from "@/features/workspace/run-queries";
 import { ScenarioActions } from "@/features/workspace/components/scenario-row-actions";
+import {
+  RequestRunButton,
+  CancelRunButton,
+} from "@/features/workspace/components/run-controls";
 import { marketFor } from "@/features/workspace/plan-draft";
 
 export const dynamic = "force-dynamic";
@@ -26,6 +31,7 @@ export default async function ScenarioPage({
   const scenario = await getScenario(organization.id, scenarioId);
   // Foreign or missing ids are indistinguishable by design.
   if (!scenario) notFound();
+  const runs = await listRuns(organization.id, scenarioId);
 
   const run = scenario.latestRun;
   const outputs = run?.outputs ?? null;
@@ -96,6 +102,41 @@ export default async function ScenarioPage({
               version — it can be reproduced or compared at any time.
             </p>
           </>
+        )}
+      </section>
+
+      <section className="ws-card" aria-label="Run history">
+        <h2>Run history</h2>
+        <RequestRunButton scenarioId={scenario.id} />
+        {runs.length === 0 ? (
+          <p className="ws-muted">
+            No runs recorded yet. Authoritative runs are queued, immutable,
+            and deduplicated — identical inputs resolve to the same run.
+          </p>
+        ) : (
+          <ul className="run-history">
+            {runs.map((run) => (
+              <li key={run.id}>
+                <div>
+                  <span className={`run-status run-${run.status}`}>{run.status}</span>{" "}
+                  <strong>{run.authority}</strong> · {run.engineName} v{run.engineVersion}
+                  <p className="ws-muted">
+                    {run.createdAt.toISOString().slice(0, 16).replace("T", " ")} UTC
+                    {run.failureMessage ? ` — ${run.failureMessage}` : ""}
+                  </p>
+                </div>
+                {["queued", "running"].includes(run.status) && (
+                  <CancelRunButton runId={run.id} />
+                )}
+                {run.status === "succeeded" && run.outputs && (
+                  <span className="ws-badge">
+                    {run.outputs.dispatch.solarKwhDay.toFixed(1)} kWh solar ·{" "}
+                    {run.outputs.warnings.length} warnings
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
         )}
       </section>
 
