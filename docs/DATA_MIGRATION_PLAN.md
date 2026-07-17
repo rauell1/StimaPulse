@@ -4,7 +4,9 @@ Phase 0 deliverable. **Status: Proposed — execution is Phase 7 and must not st
 
 ## 1. V1 data inventory (from committed migrations)
 
-Source: `supabase/migrations/*.sql` in the V1 repo (schema-level inventory). **Row counts, duplicates, orphans, and JSON-shape audits are Blocked** until a read-only export from the production Supabase project is authorized — they cannot be derived from the repository.
+Source: `supabase/migrations/*.sql` (schema) + **live read-only inventory of the production Supabase project, run 2026-07-17** (`scripts/migration/inventory.ts`).
+
+**Production reality (2026-07-17): V1 contains no migratable user data.** One user (royokola3@gmail.com, verified — Roy), 1 profile, **0 saved scenarios**, **0 organizations/members**, **0 sizing projects**, **0 user preferences**, 1 simulation run (unlinked to any scenario; a single test session from 2026-06-22 whose summary exhibits the documented V1 financial bugs) with 2 823 minute-level telemetry rows, 4 audit entries, 0 AI conversations, 0 duplicate emails, 0 orphans. Remaining rows are seeded reference catalogs (212 africa_locations, 20 irradiance presets, 86 sizing_inverters, 19 sizing_batteries, 5 panels, 38+19 BOS, 16 cable reference, 10 battery modules) — archived read-only as `v1-catalog-reference.json` for the future component-catalog milestone (to be re-seeded with provenance, not copied blindly).
 
 | V1 table | Owner key | RLS | Notes |
 |---|---|---|---|
