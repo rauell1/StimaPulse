@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { getWorkspaceContext, getOverviewStats } from "@/features/workspace/queries";
+import { safeQuery } from "@/features/workspace/safe-query";
+import { DegradedNotice } from "@/features/workspace/components/degraded-notice";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +17,11 @@ export default async function OverviewPage() {
   const organization = context?.organization;
   if (!context || !organization) return null; // layout renders onboarding/degraded
 
-  const stats = await getOverviewStats(organization.id);
+  const statsResult = await safeQuery("overview stats", () =>
+    getOverviewStats(organization.id),
+  );
+  if (!statsResult.ok) return <DegradedNotice />;
+  const stats = statsResult.data;
   const nextAction =
     stats.siteCount === 0
       ? {

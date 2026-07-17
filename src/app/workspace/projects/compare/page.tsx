@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { getWorkspaceContext } from "@/features/workspace/queries";
 import { getScenario, type ScenarioDetail } from "@/features/workspace/scenario-queries";
 import { marketFor } from "@/features/workspace/plan-draft";
+import { safeQuery } from "@/features/workspace/safe-query";
+import { DegradedNotice } from "@/features/workspace/components/degraded-notice";
 
 export const dynamic = "force-dynamic";
 
@@ -33,10 +35,14 @@ export default async function ComparePage({
   const { a, b } = await searchParams;
   if (!a || !b) notFound();
 
-  const [left, right] = await Promise.all([
-    getScenario(organization.id, a),
-    getScenario(organization.id, b),
-  ]);
+  const pair = await safeQuery("compare scenarios", () =>
+    Promise.all([
+      getScenario(organization.id, a),
+      getScenario(organization.id, b),
+    ]),
+  );
+  if (!pair.ok) return <DegradedNotice />;
+  const [left, right] = pair.data;
   if (!left || !right) notFound();
 
   const scenarios = [left, right];

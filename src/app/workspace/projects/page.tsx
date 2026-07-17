@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { getWorkspaceContext, listSites } from "@/features/workspace/queries";
 import { listScenarios } from "@/features/workspace/scenario-queries";
+import { safeQuery } from "@/features/workspace/safe-query";
+import { DegradedNotice } from "@/features/workspace/components/degraded-notice";
 import { NewSiteForm } from "@/features/workspace/components/new-site-form";
 import { SUPPORTED_MARKETS } from "@/features/workspace/schemas";
 
@@ -19,10 +21,14 @@ export default async function ProjectsPage({
 
   const params = await searchParams;
   const canCreate = organization.role !== "viewer";
-  const [siteList, scenarioPage] = await Promise.all([
-    listSites(organization.id),
-    listScenarios(organization.id, params.cursor),
-  ]);
+  const listsResult = await safeQuery("projects lists", () =>
+    Promise.all([
+      listSites(organization.id),
+      listScenarios(organization.id, params.cursor),
+    ]),
+  );
+  if (!listsResult.ok) return <DegradedNotice />;
+  const [siteList, scenarioPage] = listsResult.data;
   const compareWith = params.compare;
   const marketLabel = (code: string) =>
     SUPPORTED_MARKETS.find((m) => m.countryCode === code)?.label ?? code;

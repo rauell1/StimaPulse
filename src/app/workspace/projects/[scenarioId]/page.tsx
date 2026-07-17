@@ -9,6 +9,8 @@ import {
   CancelRunButton,
 } from "@/features/workspace/components/run-controls";
 import { marketFor } from "@/features/workspace/plan-draft";
+import { safeQuery } from "@/features/workspace/safe-query";
+import { DegradedNotice } from "@/features/workspace/components/degraded-notice";
 
 export const dynamic = "force-dynamic";
 
@@ -28,10 +30,14 @@ export default async function ScenarioPage({
   if (!context || !organization) return null;
 
   const { scenarioId } = await params;
-  const scenario = await getScenario(organization.id, scenarioId);
+  const detail = await safeQuery("scenario detail", async () => ({
+    scenario: await getScenario(organization.id, scenarioId),
+    runs: await listRuns(organization.id, scenarioId),
+  }));
+  if (!detail.ok) return <DegradedNotice />;
+  const { scenario, runs } = detail.data;
   // Foreign or missing ids are indistinguishable by design.
   if (!scenario) notFound();
-  const runs = await listRuns(organization.id, scenarioId);
 
   const run = scenario.latestRun;
   const outputs = run?.outputs ?? null;

@@ -1,6 +1,8 @@
 import { getWorkspaceContext, listSites } from "@/features/workspace/queries";
 import { getScenario } from "@/features/workspace/scenario-queries";
 import { PlanStepper } from "@/features/workspace/components/plan-stepper";
+import { safeQuery } from "@/features/workspace/safe-query";
+import { DegradedNotice } from "@/features/workspace/components/degraded-notice";
 
 export const dynamic = "force-dynamic";
 
@@ -15,14 +17,18 @@ export default async function PlanPage({
   const organization = context?.organization;
   if (!context || !organization) return null;
 
-  const siteList = await listSites(organization.id);
   const params = await searchParams;
-
-  // ?scenario= loads an existing scenario's latest draft for a new version.
-  // getScenario is org-scoped: a foreign id falls through to a fresh plan.
-  const scenario = params.scenario
-    ? await getScenario(organization.id, params.scenario)
-    : null;
+  const planData = await safeQuery("plan data", async () => {
+    const siteList = await listSites(organization.id);
+    // ?scenario= loads an existing scenario's latest draft for a new
+    // version. getScenario is org-scoped: a foreign id → fresh plan.
+    const scenario = params.scenario
+      ? await getScenario(organization.id, params.scenario)
+      : null;
+    return { siteList, scenario };
+  });
+  if (!planData.ok) return <DegradedNotice />;
+  const { siteList, scenario } = planData.data;
 
   return (
     <main>

@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { getWorkspaceContext } from "@/features/workspace/queries";
 import { getRunRecord } from "@/features/workspace/run-queries";
 import { SUPPORTED_MARKETS } from "@/features/workspace/schemas";
+import { safeQuery } from "@/features/workspace/safe-query";
+import { DegradedNotice } from "@/features/workspace/components/degraded-notice";
 
 export const dynamic = "force-dynamic";
 
@@ -30,7 +32,11 @@ export default async function ReportPage({
   if (!context || !organization) return null;
 
   const { scenarioId, runId } = await params;
-  const run = await getRunRecord(organization.id, runId);
+  const runResult = await safeQuery("report run record", () =>
+    getRunRecord(organization.id, runId),
+  );
+  if (!runResult.ok) return <DegradedNotice />;
+  const run = runResult.data;
   if (!run || run.scenarioId !== scenarioId) notFound();
   if (run.status !== "succeeded" || !run.outputs) {
     return (
