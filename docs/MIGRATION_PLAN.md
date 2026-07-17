@@ -1,0 +1,84 @@
+# Executable Migration Plan (Phases 0–7)
+
+Phase 0 deliverable. Companion documents: [V1_FEATURE_PARITY.md](./V1_FEATURE_PARITY.md), [DATA_MIGRATION_PLAN.md](./DATA_MIGRATION_PLAN.md), [DOMAIN_CONTRACT.md](./DOMAIN_CONTRACT.md), [ADR-0001](./ADR-0001-v1-migration-architecture.md).
+
+Rule: a later phase does not start while a foundational blocker from an earlier phase is open. Each phase ends with a separate commit, the standard check suite (`lint`, `typecheck`, `test`, `build`), and a phase report.
+
+## Phase 0 — Inventory and contracts ✅ (this delivery)
+
+Feature-parity matrix, data-migration matrix, domain-contract proposal, ADR, risk register (below). **Exit criteria met** except items marked Blocked (production row counts; see risk register).
+
+## Phase 1 — Application database and tenancy
+
+- Install Drizzle + drizzle-kit; `src/db/schema.ts` per DATABASE_DESIGN.md: organizations, organization_members, sites, scenarios, assumption_sets, calculation_runs, calculation_run_events, regional_presets, tariff_profiles, uploaded_assets, generated_reports, audit_events.
+- Migrations via `DATABASE_URL_UNPOOLED`; app queries via pooled URL; drizzle migration files committed.
+- Central `can(actor, action, resource)` policy module + membership resolution from session; unit tests for every role/action pair.
+- `/api/ready` gains a database check. Seed script for 8 regional presets (KE, NG, ZA, GH, RW, UG, TZ, EG) with provenance fields — **initial tariff values need source review before launch** (flagged data task).
+- Exit: migrations apply cleanly to a fresh Neon branch; policy tests pass; readiness reflects DB state.
+
+## Phase 2 — Product shell
+
+- Final navigation: Overview / Plan / Projects inside `/workspace`; contextual settings.
+- Overview with honest empty states (no fake KPIs); Plan stepper skeleton (site → demand → grid/tariff → EV → system → simulate → financial → results → save); Projects list.
+- Responsive + accessible (keyboard, aria, focus); loading/error/degraded/unauthorized states.
+- Exit: browser test drives sign-in → create org/site → walk stepper shell.
+
+## Phase 3 — Deterministic browser preview engine
+
+- `src/domain/` zod schemas from DOMAIN_CONTRACT.md (v1.0.0).
+- Port + correct V1 engines (solar → inverter → battery → grid/generator dispatch → financial KPIs): SOC threaded per timestep, tariff-window-aware dispatch, EV session windows, conservation assertion, zero regional constants.
+- Fixture suite F1–F12 with per-output tolerances; determinism test (same inputs ⇒ byte-identical outputs).
+- Plan steps produce live preview labeled "planning preview — non-authoritative".
+- Exit: all fixtures pass; V1-reference comparisons recorded per fixture.
+
+## Phase 4 — Saved projects and scenarios
+
+- Authorized CRUD for sites/scenarios; versioned assumption sets (append-only); scenario duplicate; immutable preview snapshots as `calculation_runs (authority: preview)`.
+- Side-by-side comparison; cursor pagination; audit events on privileged actions.
+- Exit: two-org isolation test proves no cross-tenant reads/writes; comparison reproducible from stored runs.
+
+## Phase 5 — Authoritative calculations
+
+- Job records + queue (provider ADR due at phase start: Vercel Queues vs Upstash QStash); status/retry/cancel UI.
+- Port Python optimizer/forecast/validation services with versioned contracts and health endpoints; NASA POWER server-side with caching; deterministic TS fallback with visible degraded flag.
+- Cross-engine parity on all fixtures; distributed rate limiting + per-org quotas before exposure.
+- Exit: authoritative run end-to-end from Plan; identical-input reproducibility; parity report.
+
+## Phase 6 — Reports and V1 parity closure
+
+- Reports generated from persisted authoritative runs only; background generation → object storage → signed URLs (storage ADR due).
+- Full V1 parity matrix walked and dispositioned; pvlib/SAM validation statement; load tests per SCALABILITY.md.
+- Exit: report reproducibility (run id → same report); parity matrix has no unexplained rows.
+
+## Phase 7 — Data migration and cutover
+
+Per DATA_MIGRATION_PLAN.md: snapshot → staging rehearsals (×2) → identity claiming live → production import → reconciliation → read-only V1 window → cutover/rollback decision.
+
+## Risk register
+
+| # | Risk | Likelihood | Impact | Mitigation |
+|---|---|---|---|---|
+| R1 | V1 jsonb snapshot shapes drifted across versions → scenario normalization breaks | High | Medium | Exception report + `raw_v1` preservation; per-shape parsers with fixtures |
+| R2 | Identity claiming stalls (users don't return) | Medium | Medium | Long claim window (180 d), email campaign, quarantined data purge policy |
+| R3 | Engine ports change results vs V1 (because V1 had bugs) | Certain (intended) | Medium | Parity matrix records *agreed* differences with rationale, not silent drift |
+| R4 | Regional preset data quality (8 countries' tariffs) | High | High | Provenance + `lastReviewed` + staleness warnings; launch with `completeness: 'partial'` flags; Kenya first-class |
+| R5 | Python service hosting undecided | Medium | Medium | Deterministic TS fallback keeps product functional; ADR due Phase 5 start |
+| R6 | Queue/storage provider undecided | Medium | Low | Interfaces stable; ADRs due at phase starts |
+| R7 | `@neondatabase/auth` is 0.4.2-**beta** | Medium | Medium | Pin + re-verify cookie flags on upgrade; session tests |
+| R8 | Solo-maintainer bandwidth vs 7 phases | High | High | Phases are independently shippable; no phase starts on an open blocker |
+
+## Assumptions (explicit)
+
+1. Neon project + Auth already provisioned (`.env.local` carries DATABASE_URL/UNPOOLED) — assumed usable for Phase 1 dev branches.
+2. V1 production data lives in the linked Supabase project referenced by `supabase/.temp/linked-project.json`; access will be granted read-only for Phase 7 prep.
+3. The V1 `organizations`/`org_members` tables may be empty in production (feature landed late); migration handles both cases.
+4. Vercel remains the deployment target.
+5. No billing/subscription feature is required for V2 launch.
+
+## Current blockers
+
+| Blocker | Blocks | Owner |
+|---|---|---|
+| Production Supabase read access | Phase 7 prep (inventory row counts) | Roy |
+| Tariff source review for 8 presets | Phase 1 seed quality (can ship flagged `partial`) | Roy + data task |
+| Python hosting decision | Phase 5 | Roy (ADR proposal will be drafted) |
