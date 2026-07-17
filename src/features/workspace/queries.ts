@@ -1,0 +1,141 @@
+import "server-only";
+import { cache } from "react";
+import { and, count, desc, eq, isNull } from "drizzle-orm";
+import { auth } from "@/lib/auth";
+import { db } from "@/db";
+import {
+  organizations,
+  organizationMembers,
+  sites,
+  scenarios,
+  calculationRuns,
+  type OrganizationRole,
+} from "@/db/schema";
+import { logger } from "@/lib/observability/logger";
+
+/**
+ * Read-side helpers for the workspace. Every query is scoped to the
+ * caller's verified membership; page components never touch the db client
+ * directly. `cache()` dedupes the context lookup within one request.
+ */
+
+export interface WorkspaceContext {
+  authUserId: string;
+  displayName: string;
+  organization: { id: string; name: string; role: OrganizationRole } | null;
+  /** True when the database was unreachable — UI must show a degraded state. */
+  degraded: boolean;
+}
+
+export const getWorkspaceContext = cache(
+  async (): Promise<WorkspaceContext | null> => {
+    const { data: session } = await auth.getSession();
+    const user = session?.user;
+    if (!user) return null;
+
+    const base = {
+      authUserId: user.id,
+      displayName: user.name?.split(" ")[0] || "there",
+    };
+    try {
+      const rows = await db()
+        .select({
+          id: organizations.id,
+          name: organizations.name,
+          role: organizationMembers.role,
+        })
+        .from(organizationMembers)
+        .innerJoin(
+          organizations,
+          eq(organizationMembers.organizationId, organizations.id),
+        )
+        .where(
+          and(
+            eq(organizationMembers.authUserId, user.id),
+            isNull(organizations.deletedAt),
+          ),
+        )
+        .orderBy(organizations.createdAt)
+        .limit(1);
+      return { ...base, organization: rows[0] ?? null, degraded: false };
+    } catch (error) {
+      logger.error("workspace: context query failed", {
+        reason: error instanceof Error ? error.message : "unknown",
+      });
+      return { ...base, organization: null, degraded: true };
+    }
+  },
+);
+
+export interface SiteListItem {
+  id: string;
+  name: string;
+  countryCode: string;
+  timezone: string;
+  scenarioCount: number;
+  createdAt: Date;
+}
+
+const SITE_LIST_LIMIT = 50;
+
+export async function listSites(organizationId: string): Promise<SiteListItem[]> {
+  const rows = await db()
+    .select({
+      id: sites.id,
+      name: sites.name,
+      countryCode: sites.countryCode,
+      timezone: sites.timezone,
+      createdAt: sites.createdAt,
+      scenarioCount: count(scenarios.id),
+    })
+    .from(sites)
+    .leftJoin(
+      scenarios,
+      and(eq(scenarios.siteId, sites.id), isNull(scenarios.deletedAt)),
+    )
+    .where(and(eq(sites.organizationId, organizationId), isNull(sites.deletedAt)))
+    .groupBy(sites.id)
+    .orderBy(desc(sites.createdAt))
+    .limit(SITE_LIST_LIMIT);
+  return rows;
+}
+
+export interface OverviewStats {
+  siteCount: number;
+  scenarioCount: number;
+  runCount: number;
+}
+
+export async function getOverviewStats(
+  organizationId: string,
+): Promise<OverviewStats> {
+  const [siteRows, scenarioRows, runRows] = await Promise.all([
+    db()
+      .select({ n: count() })
+      .from(sites)
+      .where(
+        and(eq(sites.organizationId, organizationId), isNull(sites.deletedAt)),
+      ),
+    db()
+      .select({ n: count() })
+      .from(scenarios)
+      .innerJoin(sites, eq(scenarios.siteId, sites.id))
+      .where(
+        and(
+          eq(sites.organizationId, organizationId),
+          isNull(scenarios.deletedAt),
+        ),
+      ),
+    db()
+      .select({ n: count() })
+      .from(calculationRuns)
+      .innerJoin(scenarios, eq(calculationRuns.scenarioId, scenarios.id))
+      .innerJoin(sites, eq(scenarios.siteId, sites.id))
+      .where(eq(sites.organizationId, organizationId)),
+  ]);
+  return {
+    siteCount: siteRows[0]?.n ?? 0,
+    scenarioCount: scenarioRows[0]?.n ?? 0,
+    runCount: runRows[0]?.n ?? 0,
+  };
+}

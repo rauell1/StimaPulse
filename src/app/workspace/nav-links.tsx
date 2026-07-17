@@ -1,0 +1,34 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+const DESTINATIONS = [
+  { href: "/workspace", label: "Overview" },
+  { href: "/workspace/plan", label: "Plan" },
+  { href: "/workspace/projects", label: "Projects" },
+] as const;
+
+export function WorkspaceNavLinks() {
+  const pathname = usePathname();
+  return (
+    <div className="workspace-tabs" role="navigation" aria-label="Destinations">
+      {DESTINATIONS.map((d) => {
+        const active =
+          d.href === "/workspace"
+            ? pathname === "/workspace"
+            : pathname.startsWith(d.href);
+        return (
+          <Link
+            key={d.href}
+            href={d.href}
+            aria-current={active ? "page" : undefined}
+            className={active ? "active" : undefined}
+          >
+            {d.label}
+          </Link>
+        );
+      })}
+    </div>
+  );
+}

@@ -14,12 +14,13 @@ Implemented: Drizzle + drizzle-kit; all 12 tables in `src/db/schema.ts` with FKs
 
 Verified on Neon branch `phase-1-dev` (`br-restless-boat-awvsjsak`): migration applied, 12 tables + 30 indexes present, seed idempotency proven (2nd run: 0 inserted/8 skipped), check constraints exercised negatively (invalid role, dual-owner tariff, lowercase country all rejected), cascade delete verified. **Production branch not yet migrated** — apply via `npm run db:migrate` at Phase 2 deploy.
 
-## Phase 2 — Product shell
+## Phase 2 — Product shell ✅ (2026-07-17)
 
-- Final navigation: Overview / Plan / Projects inside `/workspace`; contextual settings.
-- Overview with honest empty states (no fake KPIs); Plan stepper skeleton (site → demand → grid/tariff → EV → system → simulate → financial → results → save); Projects list.
-- Responsive + accessible (keyboard, aria, focus); loading/error/degraded/unauthorized states.
-- Exit: browser test drives sign-in → create org/site → walk stepper shell.
+Implemented: Overview / Plan / Projects navigation in `/workspace` (layout with server session check + degraded-DB banner); first-run organization onboarding (server action → org + owner membership + audit event, atomic batch); site creation with `can()` enforcement and friendly duplicate handling; Overview with DB-backed counts and next-best-action (no fake KPIs); 9-step Plan stepper shell that honestly labels what each step will collect (engine attaches in Phase 3); Projects site list with role-aware empty states; loading state; responsive + aria labeling.
+
+Verified: 141 tests pass; build clean; unauthenticated `/workspace{,/plan,/projects}` all 307 → sign-in; action batch semantics (org+membership+audit, site+audit, duplicate-name constraint, cascade delete) exercised directly against the `phase-1-dev` Neon branch; migration + seeds applied to `vercel-dev` (local dev) and the **production** branch (12 tables, 8 presets confirmed by query). Deferred within phase: contextual settings page (nothing to configure yet); signed-in browser walkthrough is manual for Roy — automated auth flows need a staging test credential (Phase 6 browser-test task).
+
+Note: `.env.local` (pulled from Vercel dev env) points at the `vercel-dev` Neon branch, not production — local development is correctly isolated.
 
 ## Phase 3 — Deterministic browser preview engine
 

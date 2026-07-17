@@ -1,31 +1,77 @@
-import { auth } from "@/lib/auth";
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { SignOutButton } from "./sign-out-button";
+import { getWorkspaceContext, getOverviewStats } from "@/features/workspace/queries";
 
 export const dynamic = "force-dynamic";
 
-export default async function WorkspacePage() {
-  const { data: session } = await auth.getSession();
-  if (!session?.user) redirect("/auth/sign-in");
-  const firstName = session?.user?.name?.split(" ")[0] || "there";
+export const metadata = { title: "Overview | SafariCharge V2" };
+
+/**
+ * Overview: what is being assessed, what exists, and the next best action.
+ * Every number here comes from the database; there are no illustrative
+ * KPIs on authenticated pages.
+ */
+export default async function OverviewPage() {
+  const context = await getWorkspaceContext();
+  const organization = context?.organization;
+  if (!context || !organization) return null; // layout renders onboarding/degraded
+
+  const stats = await getOverviewStats(organization.id);
+  const nextAction =
+    stats.siteCount === 0
+      ? {
+          text: "Describe your first site to unlock planning.",
+          href: "/workspace/projects",
+          cta: "Add a site",
+        }
+      : {
+          text: "Walk the guided plan for a site.",
+          href: "/workspace/plan",
+          cta: "Open Plan",
+        };
+
   return (
-    <main className="workspace-page shell">
-      <nav className="workspace-nav">
-        <Link className="brand" href="/"><span>SafariCharge</span><small>V2</small></Link>
-        <SignOutButton />
-      </nav>
-      <header>
-        <p className="eyebrow"><span /> Your energy workspace</p>
-        <h1>Good to see you, {firstName}.</h1>
-        <p>Start with the site. SafariCharge will carry one shared model through sizing, economics, and the final decision.</p>
+    <main>
+      <header className="ws-header">
+        <p className="eyebrow">
+          <span /> Overview
+        </p>
+        <h1>Good to see you, {context.displayName}.</h1>
       </header>
-      <section className="workspace-steps">
-        {/* Site profile flow is not built yet; a click that silently does
-            nothing is worse than an honest disabled state. */}
-        <article><span>01</span><h2>Describe the site</h2><p>Add location, demand, tariff, and resilience targets.</p><button disabled title="The site profile flow is coming next">Start site profile →</button><small>Coming in the next milestone</small></article>
-        <article><span>02</span><h2>Shape the system</h2><p>Size solar, storage, charging, and backup assets.</p><small>Opens after site profile</small></article>
-        <article><span>03</span><h2>Make the decision</h2><p>Compare coverage, cost, resilience, and return.</p><small>Opens after system design</small></article>
+
+      <section className="ws-stats" aria-label="Workspace status">
+        <article>
+          <strong>{stats.siteCount}</strong>
+          <span>{stats.siteCount === 1 ? "site" : "sites"}</span>
+        </article>
+        <article>
+          <strong>{stats.scenarioCount}</strong>
+          <span>{stats.scenarioCount === 1 ? "scenario" : "scenarios"}</span>
+        </article>
+        <article>
+          <strong>{stats.runCount}</strong>
+          <span>{stats.runCount === 1 ? "calculation run" : "calculation runs"}</span>
+        </article>
+      </section>
+
+      <section className="ws-card" aria-label="Latest calculation">
+        <h2>Latest calculation</h2>
+        {stats.runCount === 0 ? (
+          <p className="ws-muted">
+            No calculations yet. When they arrive, previews and authoritative
+            server runs will be clearly distinguished here, each recording its
+            inputs, engine version, and data versions.
+          </p>
+        ) : (
+          <p className="ws-muted">Run history arrives with the Projects milestone.</p>
+        )}
+      </section>
+
+      <section className="ws-card ws-next" aria-label="Next best action">
+        <h2>Next best action</h2>
+        <p>{nextAction.text}</p>
+        <Link className="primary-button" href={nextAction.href}>
+          {nextAction.cta} →
+        </Link>
       </section>
     </main>
   );
