@@ -1,8 +1,14 @@
 import "server-only";
 import { and, desc, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { calculationRuns, scenarios, sites } from "@/db/schema";
-import type { PreviewResult } from "@/domain/schema";
+import {
+  calculationRuns,
+  scenarios,
+  sites,
+  organizations,
+  assumptionSets,
+} from "@/db/schema";
+import type { PreviewInputs, PreviewResult } from "@/domain/schema";
 
 export interface RunListItem {
   id: string;
@@ -47,4 +53,78 @@ export async function listRuns(
     .orderBy(desc(calculationRuns.createdAt))
     .limit(RUN_HISTORY_LIMIT);
   return rows.map((r) => ({ ...r, outputs: r.outputs as PreviewResult | null }));
+}
+
+export interface RunRecord {
+  id: string;
+  scenarioId: string;
+  scenarioName: string;
+  siteName: string;
+  countryCode: string;
+  timezone: string;
+  organizationName: string;
+  assumptionVersion: number;
+  regionalDataVersions: Record<string, string>;
+  engineName: string;
+  engineVersion: string;
+  schemaVersion: string;
+  authority: string;
+  status: string;
+  inputs: PreviewInputs;
+  outputs: PreviewResult | null;
+  requestedBy: string;
+  createdAt: Date;
+  completedAt: Date | null;
+}
+
+/** Full run record for reports/exports, org-fenced. Null = not yours/absent. */
+export async function getRunRecord(
+  organizationId: string,
+  runId: string,
+): Promise<RunRecord | null> {
+  const rows = await db()
+    .select({
+      id: calculationRuns.id,
+      scenarioId: calculationRuns.scenarioId,
+      scenarioName: scenarios.name,
+      siteName: sites.name,
+      countryCode: sites.countryCode,
+      timezone: sites.timezone,
+      organizationName: organizations.name,
+      assumptionVersion: assumptionSets.version,
+      regionalDataVersions: assumptionSets.regionalDataVersions,
+      engineName: calculationRuns.engineName,
+      engineVersion: calculationRuns.engineVersion,
+      schemaVersion: calculationRuns.schemaVersion,
+      authority: calculationRuns.authority,
+      status: calculationRuns.status,
+      inputs: calculationRuns.inputs,
+      outputs: calculationRuns.outputs,
+      requestedBy: calculationRuns.requestedBy,
+      createdAt: calculationRuns.createdAt,
+      completedAt: calculationRuns.completedAt,
+    })
+    .from(calculationRuns)
+    .innerJoin(scenarios, eq(calculationRuns.scenarioId, scenarios.id))
+    .innerJoin(sites, eq(scenarios.siteId, sites.id))
+    .innerJoin(organizations, eq(sites.organizationId, organizations.id))
+    .innerJoin(
+      assumptionSets,
+      eq(calculationRuns.assumptionSetId, assumptionSets.id),
+    )
+    .where(
+      and(
+        eq(calculationRuns.id, runId),
+        eq(sites.organizationId, organizationId),
+      ),
+    )
+    .limit(1);
+  const row = rows[0];
+  if (!row) return null;
+  return {
+    ...row,
+    regionalDataVersions: row.regionalDataVersions as Record<string, string>,
+    inputs: row.inputs as PreviewInputs,
+    outputs: row.outputs as PreviewResult | null,
+  };
 }

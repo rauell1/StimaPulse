@@ -129,9 +129,17 @@ export default async function ScenarioPage({
                   <CancelRunButton runId={run.id} />
                 )}
                 {run.status === "succeeded" && run.outputs && (
-                  <span className="ws-badge">
-                    {run.outputs.dispatch.solarKwhDay.toFixed(1)} kWh solar ·{" "}
-                    {run.outputs.warnings.length} warnings
+                  <span className="run-links">
+                    <span className="ws-badge">
+                      {run.outputs.dispatch.solarKwhDay.toFixed(1)} kWh solar ·{" "}
+                      {run.outputs.warnings.length} warnings
+                    </span>
+                    <Link
+                      className="ws-badge"
+                      href={`/workspace/projects/${scenario.id}/report/${run.id}`}
+                    >
+                      Report →
+                    </Link>
                   </span>
                 )}
               </li>

@@ -78,3 +78,39 @@ V1's own `SCIENTIFIC_TECHNICAL_AUDIT_2026-04-10.md` and `ENGINEERING_ISSUES_V2_2
 Tolerances are per output, defined with each fixture (proposed starting points, to be ratified in Phase 3): energy flows ±0.5% of daily total; SOC trajectory ±1 percentage point at each hour; conservation residual < 0.1% of throughput; NPV/LCOE ±1% vs. reference implementation; IRR ±0.05 percentage points; payback ±0.1 yr. pvlib comparisons get wider, documented bands (physics fidelity differs by design).
 
 No single global tolerance may be used to claim parity.
+
+## Parity closure — dispositions as of Phase 6 (2026-07-17)
+
+Every row of the capability matrix, dispositioned. No row is unexplained.
+
+| # | Capability | Disposition |
+|---|---|---|
+| 1 | Auth | **Replaced** — Neon Auth live (email/password + Google). Recovery/verification/session-management UI still open (tracked for pre-launch hardening) |
+| 2 | Onboarding/site setup | **Ported** — org onboarding + site creation + Plan site step |
+| 3 | Dashboard | **Ported (decision-focused)** — Overview with DB-backed counts; live energy view intentionally not reproduced |
+| 4 | Simulation engines | **Ported with corrections** — v1.0.0 TS engine; F1–F12 verified; corrections in VALIDATION.md |
+| 5 | Physics/KPI layer | **Ported selectively** — KPIs in dispatch/financial summaries |
+| 6 | Sizing tools | **Partially ported** — system assumptions + clipping/ratio warnings; auto-sizing wizard and cable checks **Deferred** (contextual engineering checks milestone) |
+| 7 | Financial suite | **Ported** — tested NPV/IRR/LCOE/payback/escalation/degradation, currency-agnostic |
+| 8 | Tariffs | **Generalized** — ToU windows as data; user-entered; reviewed regional tariff profiles still **Deferred** (risk R4) |
+| 9 | Locations dataset | **Superseded** — NASA POWER lookup replaces static tables; V1 Kenya/Africa tables not migrated (provenance-free) |
+| 10 | NASA POWER | **Ported** — server-side, cached, live-verified |
+| 11 | Forecasting (Python) | **Deferred** — ADR-0002; contracts stand |
+| 12 | Optimization (Python) | **Deferred** — ADR-0002; parity suite is the acceptance gate |
+| 13 | pvlib/SAM validation | **Deferred** — VALIDATION.md scopes what is/isn't claimed |
+| 14 | Scenario save/load | **Ported + improved** — versioned append-only assumption sets |
+| 15 | Run snapshots | **Ported + improved** — immutable runs with exact inputs (V1 stored summaries only) |
+| 16 | Comparison | **Ported** — side-by-side from persisted runs; n-way deferred |
+| 17 | Recommendation engine | **Partially ported** — warnings + binding-constraint style messages; full recommendation narrative **Deferred** to Python optimization milestone |
+| 18 | Reports/exports | **Ported per ADR-0003** — print-ready report + JSON export from persisted runs; stored artifacts await object storage |
+| 19 | Component catalogs | **Deferred** — schema fields exist (battery chemistry etc.); catalog UI with the sizing milestone |
+| 20 | Component knowledge base | **Dropped for now** (content tool) |
+| 21 | AI assistant | **Dropped for now** (product works without AI; revisit post-parity as explain-only) |
+| 22 | Admin panel | **Superseded** — org roles + audit events; usage stats deferred |
+| 23 | Audit log | **Ported** — audit_events on all privileged actions |
+| 24 | User preferences | **Deferred** — no preferences exist yet to store |
+| 25 | Pricing/subscriptions | **Dropped** (business decision pending) |
+| 26 | Demo pages | **Dropped** — superseded by live preview + fixtures |
+| 27 | Rate limiting/security utils | **Superseded** — DB-backed quotas live; edge auth limiting deferred (needs Redis/WAF) |
+| 28 | i18n | **Deferred** — currency/units locale-aware via market data; full translation later |
+| 29 | Signup workflow | **Superseded** — Neon Auth owns the flow; org onboarding replaces profile bootstrap |

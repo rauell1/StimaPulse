@@ -46,11 +46,13 @@ Verified: cross-engine parity suite — preview vs server engine identical on al
 
 Deferred per ADR-0002 (documented, not fabricated): distributed queue provider (job contract is queue-ready; only the queued→running mover changes), Python optimizer/forecast/validation services (no hosting decision; parity suite will gate their acceptance), edge rate limiting for auth endpoints (needs Redis/WAF), stuck-run sweeper (manual cancel covers it until the queue lands).
 
-## Phase 6 — Reports and V1 parity closure
+## Phase 6 — Reports and V1 parity closure ✅ (2026-07-17, scoped per ADR-0003)
 
-- Reports generated from persisted authoritative runs only; background generation → object storage → signed URLs (storage ADR due).
-- Full V1 parity matrix walked and dispositioned; pvlib/SAM validation statement; load tests per SCALABILITY.md.
-- Exit: report reproducibility (run id → same report); parity matrix has no unexplained rows.
+Implemented: engineering report at `/workspace/projects/[scenarioId]/report/[runId]` rendered entirely from the persisted run (org-fenced; all required sections: org/site/scenario, executive summary, full input assumptions with sources and versions, regional-data versions, 24-hour energy results with conservation residual, battery behavior, engineering + financial KPIs, resilience, EV coverage, warnings/limitations, engine + data versions, timestamp, validation statement); preview runs carry a prominent non-authoritative banner; print stylesheet for PDF via browser. `GET /api/runs/[runId]/export` streams the complete reproducibility record as JSON (`report.generate` permission, audited, org-fenced, verified 401 unauthenticated). Report reproducibility holds by construction: the document is a pure function of the immutable run row.
+
+Closed: V1 parity matrix — all 29 capability rows dispositioned in V1_FEATURE_PARITY.md (ported/replaced/superseded/deferred/dropped, each with a reason; none unexplained). docs/VALIDATION.md added: 13 verified engine properties with evidence, external checks (live NASA POWER; engine benchmark 0.083 ms/run ≈ 12k runs/s), and an explicit not-yet-validated list (pvlib/SAM numerics, V1 number parity, measured profiles, sub-hourly, load tests).
+
+Deferred per ADR-0003: stored report artifacts in `generated_reports` + signed URLs + background generation (needs object-storage provisioning); pvlib harness (needs Python milestone); k6 load tests (needs staging).
 
 ## Phase 7 — Data migration and cutover
 
