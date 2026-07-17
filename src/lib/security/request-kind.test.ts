@@ -5,7 +5,10 @@ describe("isRscOrActionRequest", () => {
   it("detects RSC navigation and prefetch requests", () => {
     expect(isRscOrActionRequest(new Headers({ RSC: "1" }))).toBe(true);
     expect(
-      isRscOrActionRequest(new Headers({ rsc: "1", "next-router-prefetch": "1" })),
+      isRscOrActionRequest(new Headers({ "next-router-prefetch": "1" })),
+    ).toBe(true);
+    expect(
+      isRscOrActionRequest(new Headers({ "next-router-state-tree": "%5B%22%22%5D" })),
     ).toBe(true);
   });
 
