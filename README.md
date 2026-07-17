@@ -43,6 +43,8 @@ Documented in [.env.example](./.env.example). Required:
 
 - `NEON_AUTH_BASE_URL` — Neon Auth endpoint (https), from the Neon console.
 - `NEON_AUTH_COOKIE_SECRET` — ≥ 32 chars; `openssl rand -base64 32`.
+- `DATABASE_URL` — pooled Neon Postgres URL (application queries).
+- `DATABASE_URL_UNPOOLED` — direct URL (drizzle-kit migrations only).
 
 Validation happens at startup (`src/lib/config/env.ts`); missing or malformed values fail the boot with a named error that never echoes the value.
 
@@ -88,7 +90,7 @@ See [SECURITY.md](./SECURITY.md) and [docs/THREAT_MODEL.md](./docs/THREAT_MODEL.
 
 ## Operational status
 
-- **Database/migrations:** design only ([docs/DATABASE_DESIGN.md](./docs/DATABASE_DESIGN.md)); no schema exists.
+- **Database/migrations:** Drizzle ORM with committed migrations (`drizzle/`); 12 application tables (tenancy, scenarios, versioned assumptions, immutable calculation runs, regional presets, audit). `npm run db:generate` / `db:migrate` (uses `DATABASE_URL_UNPOOLED`) / `db:seed`. Central authorization policy in `src/lib/authz/`. Regional preset seeds are flagged `partial` pending tariff source review.
 - **Background jobs:** design only; no queue provider selected.
 - **File storage:** design only; no provider selected.
 - **Health checks:** `GET /api/health` (liveness), `GET /api/ready` (readiness).

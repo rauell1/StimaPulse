@@ -20,6 +20,14 @@ const serverEnvSchema = z.object({
   NEON_AUTH_COOKIE_SECRET: z
     .string()
     .min(32, "NEON_AUTH_COOKIE_SECRET must be at least 32 characters"),
+  // Pooled Postgres connection for application queries. Migrations use
+  // DATABASE_URL_UNPOOLED via drizzle-kit and are validated there, not here.
+  DATABASE_URL: z
+    .string()
+    .url("DATABASE_URL must be a valid connection URL")
+    .refine((value) => value.startsWith("postgres"), {
+      message: "DATABASE_URL must be a postgres:// or postgresql:// URL",
+    }),
   NODE_ENV: z
     .enum(["development", "test", "production"])
     .default("development"),

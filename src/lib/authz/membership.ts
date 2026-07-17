@@ -1,0 +1,33 @@
+import { and, eq } from "drizzle-orm";
+import { db } from "@/db";
+import { organizationMembers } from "@/db/schema";
+import type { Actor } from "./policy";
+
+/**
+ * Resolves the caller's membership in an organization from the database.
+ * The auth user id must come from the verified session (auth.getSession()),
+ * and the organization id from the addressed resource — never from a
+ * client-supplied "my org is X" field.
+ *
+ * Returns null when the user is not a member: callers must treat that as
+ * not-found (404), not forbidden, to avoid confirming the org exists.
+ */
+export async function resolveActor(
+  authUserId: string,
+  organizationId: string,
+): Promise<Actor | null> {
+  const rows = await db()
+    .select({ role: organizationMembers.role })
+    .from(organizationMembers)
+    .where(
+      and(
+        eq(organizationMembers.authUserId, authUserId),
+        eq(organizationMembers.organizationId, organizationId),
+      ),
+    )
+    .limit(1);
+
+  const membership = rows[0];
+  if (!membership) return null;
+  return { authUserId, organizationId, role: membership.role };
+}

@@ -4,6 +4,7 @@ import { parseServerEnv } from "./env";
 const VALID = {
   NEON_AUTH_BASE_URL: "https://ep-test.neonauth.aws.neon.tech",
   NEON_AUTH_COOKIE_SECRET: "a".repeat(32),
+  DATABASE_URL: "postgresql://user:pass@ep-test-pooler.aws.neon.tech/neondb",
   NODE_ENV: "test",
 };
 
@@ -29,6 +30,12 @@ describe("parseServerEnv", () => {
     expect(() =>
       parseServerEnv({ ...VALID, NEON_AUTH_COOKIE_SECRET: "short" }),
     ).toThrow(/32/);
+  });
+
+  it("rejects a non-postgres DATABASE_URL", () => {
+    expect(() =>
+      parseServerEnv({ ...VALID, DATABASE_URL: "https://not-a-db.example" }),
+    ).toThrow(/postgres/);
   });
 
   it("never echoes the received secret value in the error", () => {

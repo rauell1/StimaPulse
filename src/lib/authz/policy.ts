@@ -1,0 +1,126 @@
+import type { OrganizationRole } from "@/db/schema";
+
+/**
+ * Central authorization policy.
+ *
+ * This is the ONLY place that decides what a role may do. Route handlers and
+ * server components must resolve an Actor (see membership.ts) and call
+ * `can()` before touching org-scoped data. UI hiding is presentation only —
+ * enforcement happens here, server-side, on every read and write.
+ *
+ * The policy is a pure function so every role/action pair is unit-testable
+ * without a database.
+ */
+
+export const ACTIONS = [
+  // organizations
+  "organization.read",
+  "organization.update",
+  "organization.delete",
+  "organization.members.read",
+  "organization.members.manage",
+  // sites
+  "site.create",
+  "site.read",
+  "site.update",
+  "site.delete",
+  // scenarios and assumptions
+  "scenario.create",
+  "scenario.read",
+  "scenario.update",
+  "scenario.duplicate",
+  "scenario.delete",
+  "assumptions.write",
+  // calculation runs
+  "run.read",
+  "run.request-preview",
+  "run.request-authoritative",
+  "run.cancel",
+  // tariffs and reports
+  "tariff.custom.write",
+  "report.generate",
+  "report.read",
+  // exports and audit
+  "export.data",
+  "audit.read",
+] as const;
+
+export type Action = (typeof ACTIONS)[number];
+
+/** An authenticated user resolved against one organization's membership. */
+export interface Actor {
+  authUserId: string;
+  organizationId: string;
+  role: OrganizationRole;
+}
+
+const VIEWER_ACTIONS: ReadonlySet<Action> = new Set<Action>([
+  "organization.read",
+  "organization.members.read",
+  "site.read",
+  "scenario.read",
+  "run.read",
+  "report.read",
+]);
+
+const MEMBER_ACTIONS: ReadonlySet<Action> = new Set<Action>([
+  ...VIEWER_ACTIONS,
+  "site.create",
+  "site.update",
+  "scenario.create",
+  "scenario.update",
+  "scenario.duplicate",
+  "assumptions.write",
+  "run.request-preview",
+  "run.request-authoritative",
+  "run.cancel",
+  "tariff.custom.write",
+  "report.generate",
+]);
+
+const ADMIN_ACTIONS: ReadonlySet<Action> = new Set<Action>([
+  ...MEMBER_ACTIONS,
+  "organization.update",
+  "organization.members.manage",
+  "site.delete",
+  "scenario.delete",
+  "export.data",
+  "audit.read",
+]);
+
+const OWNER_ACTIONS: ReadonlySet<Action> = new Set<Action>([
+  ...ADMIN_ACTIONS,
+  "organization.delete",
+]);
+
+const ROLE_ACTIONS: Record<OrganizationRole, ReadonlySet<Action>> = {
+  viewer: VIEWER_ACTIONS,
+  member: MEMBER_ACTIONS,
+  admin: ADMIN_ACTIONS,
+  owner: OWNER_ACTIONS,
+};
+
+/**
+ * `resource.organizationId` must come from the database row being acted on
+ * (or the org being addressed) — never from client input. The cross-org
+ * check here is the last line of defense, not the only one.
+ */
+export function can(
+  actor: Actor,
+  action: Action,
+  resource: { organizationId: string },
+): boolean {
+  if (actor.organizationId !== resource.organizationId) return false;
+  return ROLE_ACTIONS[actor.role]?.has(action) ?? false;
+}
+
+/** Actions that must write an audit event when performed. */
+export const AUDITED_ACTIONS: ReadonlySet<Action> = new Set<Action>([
+  "organization.update",
+  "organization.delete",
+  "organization.members.manage",
+  "site.delete",
+  "scenario.delete",
+  "export.data",
+  "report.generate",
+]);

@@ -1,0 +1,437 @@
+import { sql } from "drizzle-orm";
+import {
+  pgTable,
+  uuid,
+  text,
+  integer,
+  bigint,
+  timestamp,
+  jsonb,
+  primaryKey,
+  uniqueIndex,
+  index,
+  check,
+  date,
+} from "drizzle-orm/pg-core";
+
+/**
+ * Application schema (Phase 1 of the V1→V2 migration).
+ *
+ * Ownership boundary: Neon Auth owns its own user/session tables; every
+ * reference to a user here is the opaque `auth_user_id` text column.
+ * Tenancy rule: every org-scoped row carries organization_id (directly or
+ * through its site/scenario chain) and every query must filter by it via
+ * the central authorization layer — never from client-supplied org ids.
+ *
+ * See docs/DATABASE_DESIGN.md and docs/DOMAIN_CONTRACT.md.
+ */
+
+const timestamps = {
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+};
+
+// ---------------------------------------------------------------------------
+// Tenancy
+// ---------------------------------------------------------------------------
+
+export const organizations = pgTable(
+  "organizations",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: text("name").notNull(),
+    ...timestamps,
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+  },
+  (t) => [
+    check(
+      "organizations_name_length",
+      sql`length(${t.name}) BETWEEN 1 AND 200`,
+    ),
+  ],
+);
+
+export const ORGANIZATION_ROLES = [
+  "owner",
+  "admin",
+  "member",
+  "viewer",
+] as const;
+export type OrganizationRole = (typeof ORGANIZATION_ROLES)[number];
+
+export const organizationMembers = pgTable(
+  "organization_members",
+  {
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    authUserId: text("auth_user_id").notNull(),
+    role: text("role").$type<OrganizationRole>().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.organizationId, t.authUserId] }),
+    // "my organizations" lookup on every request
+    index("organization_members_auth_user_idx").on(t.authUserId),
+    check(
+      "organization_members_role_valid",
+      sql`${t.role} IN ('owner','admin','member','viewer')`,
+    ),
+  ],
+);
+
+// ---------------------------------------------------------------------------
+// Sites and scenarios
+// ---------------------------------------------------------------------------
+
+export const sites = pgTable(
+  "sites",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    countryCode: text("country_code").notNull(), // ISO 3166-1 alpha-2
+    timezone: text("timezone").notNull(), // IANA zone, e.g. Africa/Nairobi
+    // Location + grid-connection details per DOMAIN_CONTRACT.md shapes.
+    location: jsonb("location").notNull().default({}),
+    gridConnection: jsonb("grid_connection").notNull().default({}),
+    ...timestamps,
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+  },
+  (t) => [
+    uniqueIndex("sites_org_name_unique").on(t.organizationId, t.name),
+    index("sites_org_active_idx")
+      .on(t.organizationId)
+      .where(sql`${t.deletedAt} IS NULL`),
+    check("sites_country_code_format", sql`${t.countryCode} ~ '^[A-Z]{2}$'`),
+  ],
+);
+
+export const SCENARIO_STATUSES = ["draft", "active", "archived"] as const;
+export type ScenarioStatus = (typeof SCENARIO_STATUSES)[number];
+
+export const scenarios = pgTable(
+  "scenarios",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    siteId: uuid("site_id")
+      .notNull()
+      .references(() => sites.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    status: text("status").$type<ScenarioStatus>().notNull().default("draft"),
+    // Latest assumption-set version in use; history stays in assumption_sets.
+    activeAssumptionSetId: uuid("active_assumption_set_id"),
+    ...timestamps,
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+  },
+  (t) => [
+    uniqueIndex("scenarios_site_name_unique").on(t.siteId, t.name),
+    index("scenarios_site_idx").on(t.siteId),
+    check(
+      "scenarios_status_valid",
+      sql`${t.status} IN ('draft','active','archived')`,
+    ),
+  ],
+);
+
+// Append-only: a scenario's assumptions are never edited in place — each
+// change writes the next version. Engine runs reference an exact version.
+export const assumptionSets = pgTable(
+  "assumption_sets",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    scenarioId: uuid("scenario_id")
+      .notNull()
+      .references(() => scenarios.id, { onDelete: "cascade" }),
+    version: integer("version").notNull(),
+    schemaVersion: text("schema_version").notNull(),
+    // Full normalized assumptions per DOMAIN_CONTRACT.md.
+    data: jsonb("data").notNull(),
+    // Regional/tariff data versions this set was authored against.
+    regionalDataVersions: jsonb("regional_data_versions")
+      .notNull()
+      .default({}),
+    createdBy: text("created_by").notNull(), // auth_user_id
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("assumption_sets_scenario_version_unique").on(
+      t.scenarioId,
+      t.version,
+    ),
+    check("assumption_sets_version_positive", sql`${t.version} >= 1`),
+  ],
+);
+
+// ---------------------------------------------------------------------------
+// Calculation runs (immutable once terminal)
+// ---------------------------------------------------------------------------
+
+export const RUN_STATUSES = [
+  "queued",
+  "running",
+  "succeeded",
+  "failed",
+  "cancelled",
+] as const;
+export type RunStatus = (typeof RUN_STATUSES)[number];
+
+export const RUN_AUTHORITIES = [
+  "illustrative",
+  "preview",
+  "authoritative",
+] as const;
+export type RunAuthority = (typeof RUN_AUTHORITIES)[number];
+
+export const calculationRuns = pgTable(
+  "calculation_runs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    scenarioId: uuid("scenario_id")
+      .notNull()
+      .references(() => scenarios.id, { onDelete: "cascade" }),
+    assumptionSetId: uuid("assumption_set_id")
+      .notNull()
+      .references(() => assumptionSets.id),
+    engineName: text("engine_name").notNull(),
+    engineVersion: text("engine_version").notNull(),
+    schemaVersion: text("schema_version").notNull(),
+    authority: text("authority").$type<RunAuthority>().notNull(),
+    status: text("status").$type<RunStatus>().notNull().default("queued"),
+    inputs: jsonb("inputs").notNull(),
+    outputs: jsonb("outputs"),
+    warnings: jsonb("warnings").notNull().default([]),
+    degraded: jsonb("degraded").notNull().default([]),
+    failureCode: text("failure_code"),
+    // Client-safe only — never a stack trace or internals.
+    failureMessage: text("failure_message"),
+    idempotencyKey: text("idempotency_key"),
+    requestedBy: text("requested_by").notNull(), // auth_user_id
+    startedAt: timestamp("started_at", { withTimezone: true }),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index("calculation_runs_scenario_created_idx").on(
+      t.scenarioId,
+      t.createdAt.desc(),
+    ),
+    // Worker queue scan
+    index("calculation_runs_pending_idx")
+      .on(t.status)
+      .where(sql`${t.status} IN ('queued','running')`),
+    uniqueIndex("calculation_runs_idempotency_unique")
+      .on(t.idempotencyKey)
+      .where(sql`${t.idempotencyKey} IS NOT NULL`),
+    check(
+      "calculation_runs_status_valid",
+      sql`${t.status} IN ('queued','running','succeeded','failed','cancelled')`,
+    ),
+    check(
+      "calculation_runs_authority_valid",
+      sql`${t.authority} IN ('illustrative','preview','authoritative')`,
+    ),
+  ],
+);
+
+// Progress/audit trail for a run: queued → running → progress → terminal.
+export const calculationRunEvents = pgTable(
+  "calculation_run_events",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    runId: uuid("run_id")
+      .notNull()
+      .references(() => calculationRuns.id, { onDelete: "cascade" }),
+    sequence: integer("sequence").notNull(),
+    eventType: text("event_type").notNull(),
+    payload: jsonb("payload").notNull().default({}),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("calculation_run_events_run_seq_unique").on(
+      t.runId,
+      t.sequence,
+    ),
+  ],
+);
+
+// ---------------------------------------------------------------------------
+// Regional data (versioned, provenance-carrying; never hardcoded in engines)
+// ---------------------------------------------------------------------------
+
+export const PRESET_COMPLETENESS = ["complete", "partial"] as const;
+export type PresetCompleteness = (typeof PRESET_COMPLETENESS)[number];
+
+export const regionalPresets = pgTable(
+  "regional_presets",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    // Stable human-readable identity, e.g. "ke-kplc-grid".
+    slug: text("slug").notNull(),
+    version: integer("version").notNull(),
+    countryCode: text("country_code").notNull(),
+    admin1: text("admin1"),
+    utility: text("utility").notNull(),
+    currency: text("currency").notNull(), // ISO 4217
+    gridEmissionsKgCo2PerKwh: text("grid_emissions_kg_co2_per_kwh"), // numeric-as-text, nullable when unsourced
+    nominalVoltageV: integer("nominal_voltage_v").notNull(),
+    frequencyHz: integer("frequency_hz").notNull(),
+    // Solar-resource reference + default financial assumptions.
+    data: jsonb("data").notNull().default({}),
+    source: text("source").notNull(),
+    sourceUrl: text("source_url"),
+    lastReviewed: date("last_reviewed").notNull(),
+    completeness: text("completeness")
+      .$type<PresetCompleteness>()
+      .notNull()
+      .default("partial"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("regional_presets_slug_version_unique").on(t.slug, t.version),
+    index("regional_presets_country_idx").on(t.countryCode),
+    check(
+      "regional_presets_completeness_valid",
+      sql`${t.completeness} IN ('complete','partial')`,
+    ),
+    check(
+      "regional_presets_country_format",
+      sql`${t.countryCode} ~ '^[A-Z]{2}$'`,
+    ),
+  ],
+);
+
+export const tariffProfiles = pgTable(
+  "tariff_profiles",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    // Exactly one owner: a regional preset (built-in) or an organization
+    // (custom tariff). Enforced by check constraint below.
+    regionalPresetId: uuid("regional_preset_id").references(
+      () => regionalPresets.id,
+      { onDelete: "cascade" },
+    ),
+    organizationId: uuid("organization_id").references(
+      () => organizations.id,
+      { onDelete: "cascade" },
+    ),
+    name: text("name").notNull(),
+    version: integer("version").notNull().default(1),
+    currency: text("currency").notNull(),
+    // TariffStructure per DOMAIN_CONTRACT.md: energy charges with ToU
+    // windows, demand charges, fixed charges, taxes/levies, export rule.
+    structure: jsonb("structure").notNull(),
+    effectiveFrom: date("effective_from").notNull(),
+    source: text("source").notNull(),
+    lastReviewed: date("last_reviewed").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index("tariff_profiles_preset_idx").on(t.regionalPresetId),
+    index("tariff_profiles_org_idx").on(t.organizationId),
+    check(
+      "tariff_profiles_exactly_one_owner",
+      sql`(${t.regionalPresetId} IS NULL) <> (${t.organizationId} IS NULL)`,
+    ),
+  ],
+);
+
+// ---------------------------------------------------------------------------
+// Assets, reports, audit
+// ---------------------------------------------------------------------------
+
+export const uploadedAssets = pgTable(
+  "uploaded_assets",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    // Random storage key — never derived from user input.
+    objectKey: text("object_key").notNull(),
+    fileName: text("file_name").notNull(),
+    contentType: text("content_type").notNull(),
+    byteSize: bigint("byte_size", { mode: "number" }).notNull(),
+    scanStatus: text("scan_status").notNull().default("pending"),
+    uploadedBy: text("uploaded_by").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+  },
+  (t) => [
+    uniqueIndex("uploaded_assets_object_key_unique").on(t.objectKey),
+    index("uploaded_assets_org_idx").on(t.organizationId),
+    check("uploaded_assets_byte_size_positive", sql`${t.byteSize} > 0`),
+  ],
+);
+
+export const generatedReports = pgTable(
+  "generated_reports",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    // Reports come from persisted authoritative runs only.
+    calculationRunId: uuid("calculation_run_id")
+      .notNull()
+      .references(() => calculationRuns.id),
+    format: text("format").notNull(), // 'pdf' | 'xlsx' | ...
+    status: text("status").notNull().default("queued"),
+    objectKey: text("object_key"),
+    requestedBy: text("requested_by").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+  },
+  (t) => [
+    index("generated_reports_org_created_idx").on(
+      t.organizationId,
+      t.createdAt.desc(),
+    ),
+  ],
+);
+
+export const auditEvents = pgTable(
+  "audit_events",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    authUserId: text("auth_user_id").notNull(),
+    action: text("action").notNull(), // e.g. 'scenario.delete'
+    subjectType: text("subject_type").notNull(),
+    subjectId: uuid("subject_id"),
+    metadata: jsonb("metadata").notNull().default({}),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index("audit_events_org_created_idx").on(
+      t.organizationId,
+      t.createdAt.desc(),
+    ),
+  ],
+);

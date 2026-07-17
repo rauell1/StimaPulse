@@ -8,13 +8,11 @@ Rule: a later phase does not start while a foundational blocker from an earlier 
 
 Feature-parity matrix, data-migration matrix, domain-contract proposal, ADR, risk register (below). **Exit criteria met** except items marked Blocked (production row counts; see risk register).
 
-## Phase 1 — Application database and tenancy
+## Phase 1 — Application database and tenancy ✅ (2026-07-17)
 
-- Install Drizzle + drizzle-kit; `src/db/schema.ts` per DATABASE_DESIGN.md: organizations, organization_members, sites, scenarios, assumption_sets, calculation_runs, calculation_run_events, regional_presets, tariff_profiles, uploaded_assets, generated_reports, audit_events.
-- Migrations via `DATABASE_URL_UNPOOLED`; app queries via pooled URL; drizzle migration files committed.
-- Central `can(actor, action, resource)` policy module + membership resolution from session; unit tests for every role/action pair.
-- `/api/ready` gains a database check. Seed script for 8 regional presets (KE, NG, ZA, GH, RW, UG, TZ, EG) with provenance fields — **initial tariff values need source review before launch** (flagged data task).
-- Exit: migrations apply cleanly to a fresh Neon branch; policy tests pass; readiness reflects DB state.
+Implemented: Drizzle + drizzle-kit; all 12 tables in `src/db/schema.ts` with FKs, check constraints, and 18 indexes (migration `drizzle/0000_init_tenancy_and_runs.sql`); pooled/unpooled split (`src/db/index.ts` vs `drizzle.config.ts`); central `can()` policy with full grant-table tests (`src/lib/authz/`); DB check in `/api/ready`; idempotent seed of 8 regional presets, all flagged `partial` pending tariff source review (risk R4 open).
+
+Verified on Neon branch `phase-1-dev` (`br-restless-boat-awvsjsak`): migration applied, 12 tables + 30 indexes present, seed idempotency proven (2nd run: 0 inserted/8 skipped), check constraints exercised negatively (invalid role, dual-owner tariff, lowercase country all rejected), cascade delete verified. **Production branch not yet migrated** — apply via `npm run db:migrate` at Phase 2 deploy.
 
 ## Phase 2 — Product shell
 
