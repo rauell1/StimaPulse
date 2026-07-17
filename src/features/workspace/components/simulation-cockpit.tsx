@@ -1,0 +1,221 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { runPreview } from "@/domain/engine";
+import type { HourFlow, PreviewResult } from "@/domain/schema";
+import {
+  draftToPreviewInputs,
+  marketFor,
+  resolveAutomaticDraft,
+  type PlanDraft,
+} from "@/features/workspace/plan-draft";
+
+interface ScenarioOption {
+  id: string;
+  name: string;
+  siteName: string;
+}
+
+interface SimulationCockpitProps {
+  initialDraft: PlanDraft;
+  scenarioId?: string;
+  scenarioName?: string;
+  siteName?: string;
+  scenarios: ScenarioOption[];
+}
+
+const SPEEDS = [1, 2, 4] as const;
+
+function formatHour(hour: number): string {
+  return `${String(hour).padStart(2, "0")}:00`;
+}
+
+function formatMoney(minor: number, currency: string, exponent: number): string {
+  const major = minor / 10 ** exponent;
+  return new Intl.NumberFormat("en", {
+    style: "currency",
+    currency,
+    maximumFractionDigits: 0,
+  }).format(major);
+}
+
+function flowExplanation(hour: HourFlow, draft: PlanDraft): string {
+  const demand = hour.loadKw + hour.evKw;
+  if (hour.unservedKw > 0.01) {
+    return `${hour.unservedKw.toFixed(1)} kW of demand is unserved because available generation, storage, and grid supply cannot cover this interval.`;
+  }
+  if (hour.generatorKw > 0.01) {
+    return `The generator is supplying ${hour.generatorKw.toFixed(1)} kW while the battery remains at ${(hour.socFrac * 100).toFixed(0)}% state of charge.`;
+  }
+  if (hour.batteryKw > 0.01) {
+    return `Solar is serving ${Math.min(hour.solarAcKw, demand).toFixed(1)} kW of demand and charging the battery at ${hour.batteryKw.toFixed(1)} kW.`;
+  }
+  if (hour.batteryKw < -0.01) {
+    const peak = hour.hour >= draft.peakStartHour && hour.hour < draft.peakEndHour;
+    return `The battery is supplying ${Math.abs(hour.batteryKw).toFixed(1)} kW${peak ? " during the configured peak tariff window" : " to reduce grid demand"}.`;
+  }
+  if (hour.gridExportKw > 0.01) {
+    return `Site demand and battery charging are covered. ${hour.gridExportKw.toFixed(1)} kW of remaining solar is available for export.`;
+  }
+  if (hour.curtailedKw > 0.01) {
+    return `${hour.curtailedKw.toFixed(1)} kW of solar is curtailed because demand is covered, the battery cannot accept more power, and export is unavailable.`;
+  }
+  if (hour.gridImportKw > 0.01) {
+    return `The grid is supplying ${hour.gridImportKw.toFixed(1)} kW while the battery is idle or being protected at its reserve.`;
+  }
+  return "Demand is balanced with no material grid, battery, or generator flow in this interval.";
+}
+
+function OperationsChart({ result, hour, onPick }: { result: PreviewResult; hour: number; onPick: (hour: number) => void }) {
+  const width = 920;
+  const height = 260;
+  const pad = { left: 38, right: 12, top: 18, bottom: 34 };
+  const innerWidth = width - pad.left - pad.right;
+  const innerHeight = height - pad.top - pad.bottom;
+  const maxKw = Math.max(1, ...result.hours.flatMap((point) => [point.solarAcKw, point.loadKw + point.evKw, point.gridImportKw]));
+  const x = (index: number) => pad.left + (index / 23) * innerWidth;
+  const yPower = (value: number) => pad.top + innerHeight - (value / maxKw) * innerHeight;
+  const ySoc = (value: number) => pad.top + innerHeight - value * innerHeight;
+  const points = (read: (point: HourFlow) => number, y: (value: number) => number) => result.hours.map((point) => `${x(point.hour)},${y(read(point))}`).join(" ");
+
+  return (
+    <figure className="sim-chart">
+      <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Calculated 24-hour solar, demand, grid import, and battery state">
+        {[0, 0.25, 0.5, 0.75, 1].map((ratio) => <line key={ratio} x1={pad.left} x2={width - pad.right} y1={pad.top + innerHeight * ratio} y2={pad.top + innerHeight * ratio} className="sim-gridline" />)}
+        <polyline className="sim-line sim-line-solar" points={points((point) => point.solarAcKw, yPower)} />
+        <polyline className="sim-line sim-line-load" points={points((point) => point.loadKw + point.evKw, yPower)} />
+        <polyline className="sim-line sim-line-grid" points={points((point) => point.gridImportKw, yPower)} />
+        <polyline className="sim-line sim-line-soc" points={points((point) => point.socFrac, ySoc)} />
+        <line className="sim-cursor" x1={x(hour)} x2={x(hour)} y1={pad.top} y2={pad.top + innerHeight} />
+        {[0, 6, 12, 18, 23].map((tick) => <text key={tick} x={x(tick)} y={height - 10} className="sim-axis-label">{formatHour(tick)}</text>)}
+        <text x={pad.left} y={12} className="sim-axis-label">{maxKw.toFixed(1)} kW max</text>
+      </svg>
+      <div className="sim-chart-hit" aria-label="Select simulation hour">
+        {result.hours.map((point) => <button key={point.hour} type="button" onClick={() => onPick(point.hour)} aria-label={`View ${formatHour(point.hour)}`} />)}
+      </div>
+      <figcaption><span className="sim-key solar">Solar</span><span className="sim-key load">Demand</span><span className="sim-key grid">Grid import</span><span className="sim-key soc">Battery SOC</span></figcaption>
+    </figure>
+  );
+}
+
+function FlowNode({ label, value, tone }: { label: string; value: string; tone: string }) {
+  return <div className={`sim-flow-node ${tone}`}><span>{label}</span><strong>{value}</strong></div>;
+}
+
+function FlowPath({ label, active, reverse = false, tone }: { label: string; active: boolean; reverse?: boolean; tone: string }) {
+  return <div className={`sim-flow-path ${tone} ${active ? "active" : ""} ${reverse ? "reverse" : ""}`}><i /><span>{label}</span></div>;
+}
+
+export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, siteName, scenarios }: SimulationCockpitProps) {
+  const [draft, setDraft] = useState(initialDraft);
+  const [hour, setHour] = useState(12);
+  const [running, setRunning] = useState(false);
+  const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(1);
+
+  const outcome = useMemo(() => {
+    try {
+      const resolved = resolveAutomaticDraft(draft);
+      return {
+        result: runPreview(draftToPreviewInputs(resolved.draft)),
+        activeDraft: resolved.draft,
+        sizing: resolved.sizing,
+        error: null,
+      };
+    } catch (error) {
+      return { result: null, activeDraft: null, sizing: null, error: error instanceof Error ? error.message : "Simulation failed." };
+    }
+  }, [draft]);
+
+  useEffect(() => {
+    if (!running) return;
+    const timer = window.setInterval(() => setHour((value) => (value + 1) % 24), 1000 / speed);
+    return () => window.clearInterval(timer);
+  }, [running, speed]);
+
+  if (!outcome.result) return <p className="auth-error" role="alert">The simulation cannot run with these inputs: {outcome.error}</p>;
+
+  const result = outcome.result;
+  const activeDraft = outcome.activeDraft;
+  const sizing = outcome.sizing;
+  if (!activeDraft || !sizing) return null;
+  const point = result.hours[hour];
+  const demandKw = point.loadKw + point.evKw;
+  const market = marketFor(activeDraft.countryCode);
+  const solarToLoad = Math.min(point.solarAcKw, demandKw);
+  const solarToBattery = Math.max(0, point.batteryKw);
+  const batteryToLoad = Math.max(0, -point.batteryKw);
+  const systemCost = formatMoney(result.financial.systemCostDayMinor, market.currency, market.minorUnitExponent);
+
+  function updateDesignNumber(key: "peakLoadKw" | "backupHours" | "dcAcRatio", value: number) {
+    setDraft((current) => ({ ...current, autoSize: true, [key]: value }));
+  }
+
+  function reset() { setDraft(initialDraft); setHour(12); setRunning(false); }
+
+  function openScenario(value: string) {
+    window.location.assign(value ? `/workspace/simulate?scenario=${encodeURIComponent(value)}` : "/workspace/simulate");
+  }
+
+  return (
+    <div className="sim-shell">
+      <header className="sim-heading">
+        <div><p className="eyebrow"><span /> Simulate</p><h1>Run the day before you build it.</h1><p>{scenarioName ? `${siteName}: ${scenarioName}` : "Unsaved planning example"}</p></div>
+        <div className="sim-heading-tools">
+          <label>Scenario<select value={scenarioId ?? ""} onChange={(event) => openScenario(event.target.value)}><option value="">Planning example</option>{scenarios.map((scenario) => <option key={scenario.id} value={scenario.id}>{scenario.siteName}: {scenario.name}</option>)}</select></label>
+          <span className="preview-authority">Planning preview | {result.metadata.engineName} v{result.metadata.engineVersion}</span>
+        </div>
+      </header>
+
+      <section className="sim-kpis" aria-label="Current calculated interval">
+        <article><span>Solar generation</span><strong>{point.solarAcKw.toFixed(1)} kW</strong><small>{result.dispatch.solarKwhDay.toFixed(1)} kWh today</small></article>
+        <article><span>Site demand</span><strong>{demandKw.toFixed(1)} kW</strong><small>{point.evKw.toFixed(1)} kW EV charging</small></article>
+        <article><span>Battery state</span><strong>{(point.socFrac * 100).toFixed(0)}%</strong><small>{point.batteryKw > 0.01 ? "Charging" : point.batteryKw < -0.01 ? "Discharging" : "Idle"}</small></article>
+        <article><span>Grid reliance</span><strong>{point.gridImportKw.toFixed(1)} kW</strong><small>{result.dispatch.renewableFrac === null ? "Not available" : `${(result.dispatch.renewableFrac * 100).toFixed(0)}% renewable share`}</small></article>
+      </section>
+
+      <section className="sim-main-grid">
+        <article className="sim-surface sim-flow-card">
+          <div className="sim-section-head"><div><p>Calculated power flow</p><h2>{formatHour(hour)}</h2></div><span>{point.priceMinorPerKwh > 0 ? `${formatMoney(point.priceMinorPerKwh, market.currency, market.minorUnitExponent)}/kWh` : "Tariff not entered"}</span></div>
+          <div className="sim-flow-diagram">
+            <FlowNode label="Solar" value={`${point.solarAcKw.toFixed(1)} kW`} tone="solar" />
+            <FlowPath label={`${solarToLoad.toFixed(1)} kW`} active={solarToLoad > 0.01} tone="solar" />
+            <FlowNode label="Site and EV" value={`${demandKw.toFixed(1)} kW`} tone="load" />
+            <FlowPath label={`${Math.max(solarToBattery, batteryToLoad).toFixed(1)} kW`} active={Math.max(solarToBattery, batteryToLoad) > 0.01} reverse={batteryToLoad > solarToBattery} tone="battery" />
+            <FlowNode label="Battery" value={`${(point.socFrac * 100).toFixed(0)}% SOC`} tone="battery" />
+            <FlowPath label={`${Math.max(point.gridImportKw, point.gridExportKw).toFixed(1)} kW`} active={Math.max(point.gridImportKw, point.gridExportKw) > 0.01} reverse={point.gridExportKw > point.gridImportKw} tone="grid" />
+            <FlowNode label="Grid" value={point.gridImportKw > 0.01 ? "Importing" : point.gridExportKw > 0.01 ? "Exporting" : "Idle"} tone="grid" />
+          </div>
+          <p className="sim-explanation"><strong>What is happening:</strong> {flowExplanation(point, activeDraft)}</p>
+        </article>
+
+        <aside className="sim-surface sim-controls-card">
+          <p className="sim-overline">Simple what-if controls</p><h2>Test what the site needs</h2><p>The recommended equipment stays compatible as your needs change.</p>
+          <label>Peak running load <strong>{draft.peakLoadKw.toFixed(1)} kW</strong><input type="range" min="1" max={Math.max(20, initialDraft.peakLoadKw * 2)} step="0.5" value={draft.peakLoadKw} onChange={(event) => updateDesignNumber("peakLoadKw", Number(event.target.value))} /></label>
+          <label>Backup required <strong>{draft.backupHours.toFixed(1)} hours</strong><input type="range" min="0" max={Math.max(12, initialDraft.backupHours * 2)} step="0.5" value={draft.backupHours} onChange={(event) => updateDesignNumber("backupHours", Number(event.target.value))} /></label>
+          <label>Solar to inverter ratio <strong>{draft.dcAcRatio.toFixed(2)}</strong><input type="range" min="0.8" max="1.8" step="0.05" value={draft.dcAcRatio} onChange={(event) => updateDesignNumber("dcAcRatio", Number(event.target.value))} /></label>
+          <button type="button" className="oauth-button" onClick={reset}>Reset current plan</button>
+        </aside>
+      </section>
+
+      <section className="sim-surface sim-recommendation" aria-label="Current buildable recommendation">
+        <div className="sim-section-head"><div><p>Current buildable recommendation</p><h2>{sizing.architecture} {sizing.phase} system</h2></div>{activeDraft.countryCode === "KE" && activeDraft.autoCost ? <strong>KES {sizing.cost.totalKes.toLocaleString("en-KE")}</strong> : null}</div>
+        <dl className="sizing-grid"><div><dt>Solar</dt><dd>{sizing.pv.panelCount} panels</dd><small>{sizing.pv.actualKwp.toFixed(1)} kWp, {sizing.pv.panel.model}</small></div><div><dt>Inverter</dt><dd>{sizing.inverter.units} unit{sizing.inverter.units === 1 ? "" : "s"}</dd><small>{sizing.inverter.product.model}</small></div><div><dt>Battery</dt><dd>{sizing.battery.modules} module{sizing.battery.modules === 1 ? "" : "s"}</dd><small>{sizing.battery.usableKwh.toFixed(1)} kWh usable</small></div><div><dt>Design check</dt><dd>{sizing.warnings.length === 0 ? "Catalog checks passed" : `${sizing.warnings.length} item${sizing.warnings.length === 1 ? "" : "s"} to confirm`}</dd><small>{sizing.catalogVersion}</small></div></dl>
+      </section>
+
+      <section className="sim-surface sim-timeline-card">
+        <div className="sim-section-head"><div><p>Representative day</p><h2>Solar, demand, storage, and grid</h2></div><div className="sim-playback"><button type="button" onClick={() => setRunning((value) => !value)}>{running ? "Pause" : "Play"}</button>{SPEEDS.map((value) => <button key={value} type="button" className={speed === value ? "active" : ""} onClick={() => setSpeed(value)}>{value}x</button>)}</div></div>
+        <OperationsChart result={result} hour={hour} onPick={(value) => { setHour(value); setRunning(false); }} />
+        <div className="sim-scrubber"><input type="range" min="0" max="23" value={hour} onChange={(event) => { setHour(Number(event.target.value)); setRunning(false); }} /><div><span>00:00</span><strong>{formatHour(hour)}</strong><span>23:00</span></div></div>
+      </section>
+
+      <section className="sim-outcomes">
+        <article><span>Grid import</span><strong>{result.dispatch.gridImportKwhDay.toFixed(1)} kWh/day</strong></article>
+        <article><span>Battery throughput</span><strong>{result.dispatch.batteryThroughputKwhDay.toFixed(1)} kWh/day</strong></article>
+        <article><span>Curtailed solar</span><strong>{result.dispatch.curtailedKwhDay.toFixed(1)} kWh/day</strong></article>
+        <article><span>Operating cost</span><strong>{systemCost}</strong></article>
+      </section>
+
+      <p className="sim-basis" role="note">Expected representative day at one-hour resolution. Solar resource: {activeDraft.peakSunHours} peak sun hours from {draftToPreviewInputs(activeDraft).solarResource.source}. Demand basis: {activeDraft.loadShape} template at {activeDraft.dailyLoadKwh} kWh/day. This is a simulation, not live site telemetry.</p>
+    </div>
+  );
+}

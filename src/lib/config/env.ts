@@ -47,7 +47,7 @@ export function parseServerEnv(
     const problems = result.error.issues
       .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
       .join("; ");
-    // Names and rules only — never echo the received values.
+    // Names and rules only - never echo the received values.
     throw new Error(`Invalid server environment: ${problems}`);
   }
   return result.data;

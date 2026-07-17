@@ -4,11 +4,11 @@ import { logger } from "@/lib/observability/logger";
  * NASA POWER climatology integration (port of V1's nasa-power-api.ts).
  *
  * Fetches long-term average all-sky surface shortwave irradiance
- * (kWh/m²/day) for a coordinate — exactly the "peak sun hours" input the
+ * (kWh/m²/day) for a coordinate - exactly the "peak sun hours" input the
  * engine needs. Responses are cached by the framework fetch cache for a
  * week (climatology changes on NASA's release cadence, not daily).
  * Failures return a typed error so the UI can degrade to the user's manual
- * value with a visible notice — never a silently invented number.
+ * value with a visible notice - never a silently invented number.
  */
 
 const NASA_POWER_BASE =

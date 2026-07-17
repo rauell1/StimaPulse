@@ -1,7 +1,7 @@
 /**
  * The guided Plan workflow, as data. The stepper renders from this list;
  * Phase 3 attaches the preview engine and real inputs to each step.
- * `collects` describes what the step will capture — shown to the user so
+ * `collects` describes what the step will capture - shown to the user so
  * the shell is honest about what exists versus what is coming.
  */
 
@@ -25,12 +25,12 @@ export const PLAN_STEPS: PlanStep[] = [
   },
   {
     slug: "demand",
-    title: "Demand & load profile",
-    summary: "How much energy the site uses and when.",
+    title: "Energy needs",
+    summary: "How much power the site uses and what must stay on.",
     collects: [
       "Daily consumption or measured load profile",
-      "Day/evening/night usage shape",
-      "Critical loads for resilience",
+      "Peak running load",
+      "Essential load and backup duration",
     ],
   },
   {
@@ -55,38 +55,18 @@ export const PLAN_STEPS: PlanStep[] = [
   },
   {
     slug: "system",
-    title: "System assumptions",
-    summary: "Solar, storage, inverter, generator, and backup hardware.",
+    title: "Recommended system",
+    summary: "A buildable configuration selected from your essential inputs.",
     collects: [
-      "PV capacity, tilt, azimuth, losses",
-      "Battery capacity, power, reserve",
-      "Inverter and generator characteristics",
-    ],
-  },
-  {
-    slug: "simulate",
-    title: "Simulation & sizing",
-    summary: "Run the deterministic preview and explore sizing.",
-    collects: [
-      "Instant browser preview (non-authoritative)",
-      "Suggested sizing with binding constraints",
-      "Energy-balance and SOC behavior",
-    ],
-  },
-  {
-    slug: "financial",
-    title: "Financial assumptions",
-    summary: "Costs, discounting, and analysis horizon.",
-    collects: [
-      "Capex and O&M in the site's currency",
-      "Discount rate, analysis years, escalation",
-      "Replacement schedule",
+      "Automatic PV, inverter, and battery selection",
+      "Compatibility, cable, and cost checks",
+      "Optional engineering overrides",
     ],
   },
   {
     slug: "results",
-    title: "Results & recommendation",
-    summary: "Outcomes, warnings, and why the recommendation fits.",
+    title: "Simulation results",
+    summary: "See performance, resilience, cost, and the reasons behind the design.",
     collects: [
       "Coverage, cost, resilience, and return",
       "Validation warnings and provenance",

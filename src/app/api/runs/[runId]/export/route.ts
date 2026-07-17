@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * Machine-readable export of a calculation run (ADR-0003): the complete
- * reproducibility record — inputs, outputs, engine and data versions.
+ * reproducibility record - inputs, outputs, engine and data versions.
  * Org-fenced; requires report.generate; audited.
  */
 export async function GET(

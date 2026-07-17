@@ -10,7 +10,7 @@ import { getWorkspaceContext } from "./queries";
 import type { ActionState } from "./schemas";
 
 export async function claimV1DataAction(
-  // Signature required by useActionState; neither argument carries input —
+  // Signature required by useActionState; neither argument carries input -
   // the claim is derived entirely from the verified session.
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   _previous: ActionState,
@@ -20,11 +20,11 @@ export async function claimV1DataAction(
   const { data: session } = await auth.getSession();
   if (!session?.user) redirect("/auth/sign-in");
 
-  // Both sides must be verified — never attach on an unverified address.
+  // Both sides must be verified - never attach on an unverified address.
   if (session.user.emailVerified !== true) {
     return {
       error:
-        "Verify your email address first — V1 data only attaches to a verified account.",
+        "Verify your email address first - V1 data only attaches to a verified account.",
     };
   }
 
@@ -33,7 +33,7 @@ export async function claimV1DataAction(
   if (context?.organization) {
     return {
       error:
-        "This account already has a workspace. Multi-workspace claiming isn't supported yet — contact support.",
+        "This account already has a workspace. Multi-workspace claiming isn't supported yet - contact support.",
     };
   }
 

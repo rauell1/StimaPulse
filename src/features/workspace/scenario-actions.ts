@@ -28,7 +28,7 @@ import type { ActionState } from "./schemas";
 
 /**
  * Scenario mutations. Assumption sets are APPEND-ONLY: saving an existing
- * scenario writes the next version and repoints the scenario head — nothing
+ * scenario writes the next version and repoints the scenario head - nothing
  * is edited in place. Every save also persists an immutable preview run
  * (authority: "preview") computed server-side from the validated draft, so
  * stored results never depend on what a client claimed to have calculated.

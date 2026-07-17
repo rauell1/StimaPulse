@@ -12,7 +12,7 @@ export const metadata = { title: "Engineering report | SafariCharge V2" };
 
 /**
  * Engineering report rendered ENTIRELY from the persisted calculation run
- * (ADR-0003) — never from live UI state. The same run id always produces
+ * (ADR-0003) - never from live UI state. The same run id always produces
  * the same document because the run row is immutable.
  */
 
@@ -77,7 +77,7 @@ export default async function ReportPage({
 
       {!authoritative && (
         <p className="report-preview-banner" role="note">
-          PREVIEW RESULT — this report was generated from a non-authoritative
+          PREVIEW RESULT - this report was generated from a non-authoritative
           planning preview. Request an authoritative run for a decision-grade
           document.
         </p>
@@ -89,9 +89,9 @@ export default async function ReportPage({
           <tbody>
             <tr><th>Organization</th><td>{run.organizationName}</td></tr>
             <tr><th>Site</th><td>{run.siteName} ({run.countryCode}, {run.timezone})</td></tr>
-            <tr><th>Scenario</th><td>{run.scenarioName} — assumptions v{run.assumptionVersion}</td></tr>
+            <tr><th>Scenario</th><td>{run.scenarioName} - assumptions v{run.assumptionVersion}</td></tr>
             <tr><th>Calculation</th><td>{run.engineName} v{run.engineVersion} · schema {run.schemaVersion} · <strong>{run.authority}</strong></td></tr>
-            <tr><th>Computed</th><td>{run.completedAt?.toISOString() ?? "—"}</td></tr>
+            <tr><th>Computed</th><td>{run.completedAt?.toISOString() ?? "-"}</td></tr>
             <tr><th>Run ID</th><td>{run.id}</td></tr>
           </tbody>
         </table>
@@ -127,8 +127,8 @@ export default async function ReportPage({
             {inputs.generator && (
               <tr><th>Generator</th><td>{inputs.generator.ratedKw} kW · {inputs.generator.litersPerKwh} L/kWh · fuel {money(inputs.generator.fuelCostPerLMinor, currency)}/L</td></tr>
             )}
-            <tr><th>Tariff</th><td>{inputs.tariff.windows.map((w) => `${String(w.startHour).padStart(2, "0")}:00–${String(w.endHour).padStart(2, "0")}:00 ${money(w.pricePerKwhMinor, currency)}/kWh`).join(" · ")} — source: {inputs.tariff.source} (v{inputs.tariff.version})</td></tr>
-            <tr><th>EV charging</th><td>{inputs.ev.sessions.length === 0 ? "none" : `${inputs.ev.chargers.count} × ${inputs.ev.chargers.powerKw} kW chargers · ${inputs.ev.sessions.map((s) => `${s.energyKwh} kWh ${s.flexible ? "flexible" : "fixed"} ${String(s.arrivalHour).padStart(2, "0")}:00–${String(s.departureHour).padStart(2, "0")}:00`).join(" · ")}`}</td></tr>
+            <tr><th>Tariff</th><td>{inputs.tariff.windows.map((w) => `${String(w.startHour).padStart(2, "0")}:00-${String(w.endHour).padStart(2, "0")}:00 ${money(w.pricePerKwhMinor, currency)}/kWh`).join(" · ")} - source: {inputs.tariff.source} (v{inputs.tariff.version})</td></tr>
+            <tr><th>EV charging</th><td>{inputs.ev.sessions.length === 0 ? "none" : `${inputs.ev.chargers.count} × ${inputs.ev.chargers.powerKw} kW chargers · ${inputs.ev.sessions.map((s) => `${s.energyKwh} kWh ${s.flexible ? "flexible" : "fixed"} ${String(s.arrivalHour).padStart(2, "0")}:00-${String(s.departureHour).padStart(2, "0")}:00`).join(" · ")}`}</td></tr>
             <tr><th>Financial</th><td>capex {money(inputs.financial.capexMinor, currency)} · O&amp;M {money(inputs.financial.omPerYearMinor, currency)}/yr · discount {(inputs.financial.discountRateFrac * 100).toFixed(1)}% · {inputs.financial.analysisYears} yr · escalation {(inputs.financial.tariffEscalationFracPerYear * 100).toFixed(1)}%/yr</td></tr>
           </tbody>
         </table>
@@ -157,7 +157,7 @@ export default async function ReportPage({
       <section>
         <h2>Battery behavior</h2>
         <p>
-          State of charge ranged {(d.minSocFrac * 100).toFixed(0)}–
+          State of charge ranged {(d.minSocFrac * 100).toFixed(0)}-
           {(d.maxSocFrac * 100).toFixed(0)}% over the representative day with{" "}
           {d.batteryThroughputKwhDay.toFixed(1)} kWh of throughput. The
           configured reserve of {(inputs.battery.reserveFrac * 100).toFixed(0)}%
@@ -183,9 +183,9 @@ export default async function ReportPage({
                 <tr><th>Simple payback</th><td>{f.simplePaybackYears === null ? "no payback within assumptions" : `${f.simplePaybackYears.toFixed(1)} years`}</td></tr>
               </>
             ) : (
-              <tr><th>Financial outcomes</th><td>not computed — no tariff was entered with these assumptions</td></tr>
+              <tr><th>Financial outcomes</th><td>not computed - no tariff was entered with these assumptions</td></tr>
             )}
-            <tr><th>CO₂ avoided</th><td>{f.co2AvoidedKgYear === null ? "not computed — no sourced grid emissions factor was provided" : `${f.co2AvoidedKgYear.toFixed(0)} kg/yr`}</td></tr>
+            <tr><th>CO₂ avoided</th><td>{f.co2AvoidedKgYear === null ? "not computed - no sourced grid emissions factor was provided" : `${f.co2AvoidedKgYear.toFixed(0)} kg/yr`}</td></tr>
           </tbody>
         </table>
       </section>

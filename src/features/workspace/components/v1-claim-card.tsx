@@ -14,7 +14,7 @@ export function V1ClaimCard() {
       <h2>Your SafariCharge V1 data is ready.</h2>
       <p className="ws-muted">
         We found projects imported from SafariCharge V1 that belong to your
-        verified email address. Claim them to make them your workspace —
+        verified email address. Claim them to make them your workspace -
         imported results are labeled historical and are kept read-only
         alongside anything new you plan.
       </p>

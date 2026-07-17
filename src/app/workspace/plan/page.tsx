@@ -44,7 +44,7 @@ export default async function PlanPage({
         {scenario && (
           <p className="ws-muted">
             Editing assumption version {scenario.assumptionVersion} of this
-            scenario — saving writes version{" "}
+            scenario - saving writes version{" "}
             {(scenario.assumptionVersion ?? 0) + 1}.
           </p>
         )}

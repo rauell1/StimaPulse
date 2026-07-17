@@ -12,7 +12,7 @@ import {
 /**
  * Two-organization tenant-isolation test (Phase 4 exit criterion).
  *
- * Runs only when TEST_DATABASE_URL points at a disposable Neon branch —
+ * Runs only when TEST_DATABASE_URL points at a disposable Neon branch -
  * never at production. Skipped otherwise so CI without database secrets
  * stays green. It exercises the exact join+filter pattern the scenario
  * queries use and proves a foreign-org scenario id resolves to nothing.

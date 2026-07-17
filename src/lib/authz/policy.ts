@@ -5,7 +5,7 @@ import type { OrganizationRole } from "@/db/schema";
  *
  * This is the ONLY place that decides what a role may do. Route handlers and
  * server components must resolve an Actor (see membership.ts) and call
- * `can()` before touching org-scoped data. UI hiding is presentation only —
+ * `can()` before touching org-scoped data. UI hiding is presentation only -
  * enforcement happens here, server-side, on every read and write.
  *
  * The policy is a pure function so every role/action pair is unit-testable
@@ -102,7 +102,7 @@ const ROLE_ACTIONS: Record<OrganizationRole, ReadonlySet<Action>> = {
 
 /**
  * `resource.organizationId` must come from the database row being acted on
- * (or the org being addressed) — never from client input. The cross-org
+ * (or the org being addressed) - never from client input. The cross-org
  * check here is the last line of defense, not the only one.
  */
 export function can(

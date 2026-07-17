@@ -29,11 +29,17 @@ export default async function OverviewPage() {
           href: "/workspace/projects",
           cta: "Add a site",
         }
-      : {
-          text: "Walk the guided plan for a site.",
-          href: "/workspace/plan",
-          cta: "Open Plan",
-        };
+      : stats.latestScenarioId
+        ? {
+            text: "See how your latest saved system performs across the day.",
+            href: `/workspace/simulate?scenario=${stats.latestScenarioId}`,
+            cta: "Open Simulate",
+          }
+        : {
+            text: "Walk the guided plan for a site.",
+            href: "/workspace/plan",
+            cta: "Open Plan",
+          };
 
   return (
     <main>
@@ -67,8 +73,12 @@ export default async function OverviewPage() {
             server runs will be clearly distinguished here, each recording its
             inputs, engine version, and data versions.
           </p>
+        ) : stats.latestScenarioId ? (
+          <p className="ws-muted">
+            Your latest saved calculation is ready to explore in the simulator.
+          </p>
         ) : (
-          <p className="ws-muted">Run history arrives with the Projects milestone.</p>
+          <p className="ws-muted">Open Projects to review calculation history.</p>
         )}
       </section>
 

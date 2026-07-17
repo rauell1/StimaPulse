@@ -1,7 +1,7 @@
 /**
  * Landing-page content and DEMONSTRATION FIXTURES.
  *
- * Every figure in `demoDecision` is illustrative marketing copy — none of it
+ * Every figure in `demoDecision` is illustrative marketing copy - none of it
  * comes from a calculation engine, and none of it may be reused as an
  * engineering default. Real results must come from versioned server runs
  * that record their inputs (see V2_BLUEPRINT.md engineering rules).
@@ -31,7 +31,7 @@ export const flow = [
   },
 ] as const;
 
-/** Illustrative example only — not a calculated result. */
+/** Illustrative example only - not a calculated result. */
 export const demoDecision = {
   label: "Illustrative example",
   solarKwp: "48",

@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 const DESTINATIONS = [
   { href: "/workspace", label: "Overview" },
   { href: "/workspace/plan", label: "Plan" },
+  { href: "/workspace/simulate", label: "Simulate" },
   { href: "/workspace/projects", label: "Projects" },
 ] as const;
 

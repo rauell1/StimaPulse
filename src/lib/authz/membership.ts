@@ -6,7 +6,7 @@ import type { Actor } from "./policy";
 /**
  * Resolves the caller's membership in an organization from the database.
  * The auth user id must come from the verified session (auth.getSession()),
- * and the organization id from the addressed resource — never from a
+ * and the organization id from the addressed resource - never from a
  * client-supplied "my org is X" field.
  *
  * Returns null when the user is not a member: callers must treat that as

@@ -51,13 +51,14 @@ export default async function WorkspaceLayout({
               {context.organization.name}
             </span>
           )}
+          <Link href="/workspace/account">Account</Link>
           <SignOutButton />
         </div>
       </nav>
 
       {context.degraded && (
         <p className="ws-degraded" role="alert">
-          The database is currently unreachable — your workspace is shown in a
+          The database is currently unreachable - your workspace is shown in a
           degraded state. Saved data is safe; try again shortly.
         </p>
       )}

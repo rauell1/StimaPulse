@@ -7,8 +7,8 @@ const DEFAULT_PATH = "/workspace";
 
 /**
  * Returns `candidate` only when it is a same-origin absolute path.
- * Anything else — external URLs, protocol-relative `//host` forms,
- * backslash tricks, or non-path values — falls back to `fallback`.
+ * Anything else - external URLs, protocol-relative `//host` forms,
+ * backslash tricks, or non-path values - falls back to `fallback`.
  */
 export function resolveSafeInternalPath(
   candidate: string | null | undefined,

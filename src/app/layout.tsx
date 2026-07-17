@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { DM_Sans, Fraunces } from "next/font/google";
-import { Analytics } from "@vercel/analytics/next";
+import { ConsentAnalytics } from "@/features/authentication/components/recovery-form";
 import "./globals.css";
 
 const bodyFont = DM_Sans({
@@ -14,8 +14,10 @@ const displayFont = Fraunces({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://energymonitoringdashboard.vercel.app"),
   title: "SafariCharge V2 | Energy decisions, made clear",
   description: "A focused workspace for planning solar, storage, and EV infrastructure across Africa.",
+  alternates: { canonical: "/" },
 };
 
 export default function RootLayout({
@@ -30,7 +32,7 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         {children}
-        <Analytics />
+        <ConsentAnalytics />
       </body>
     </html>
   );

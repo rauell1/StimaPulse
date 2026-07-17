@@ -54,12 +54,18 @@ export default async function ScenarioPage({
         </p>
         <h1>{scenario.name}</h1>
         <p className="ws-muted">
-          Assumption version {scenario.assumptionVersion ?? "—"} · status{" "}
+          Assumption version {scenario.assumptionVersion ?? "-"} · status{" "}
           {scenario.status}
         </p>
       </header>
 
       <div className="scenario-toolbar">
+        <Link
+          className="primary-button"
+          href={`/workspace/simulate?scenario=${scenario.id}`}
+        >
+          Open simulator
+        </Link>
         <Link className="primary-button" href={`/workspace/plan?scenario=${scenario.id}`}>
           Edit in Plan →
         </Link>
@@ -82,9 +88,9 @@ export default async function ScenarioPage({
               <div><dt>Grid import</dt><dd>{outputs.dispatch.gridImportKwhDay.toFixed(1)} kWh/day</dd></div>
               <div>
                 <dt>Renewable share</dt>
-                <dd>{outputs.dispatch.renewableFrac === null ? "—" : `${(outputs.dispatch.renewableFrac * 100).toFixed(0)}%`}</dd>
+                <dd>{outputs.dispatch.renewableFrac === null ? "-" : `${(outputs.dispatch.renewableFrac * 100).toFixed(0)}%`}</dd>
               </div>
-              <div><dt>SOC range</dt><dd>{(outputs.dispatch.minSocFrac * 100).toFixed(0)}–{(outputs.dispatch.maxSocFrac * 100).toFixed(0)}%</dd></div>
+              <div><dt>SOC range</dt><dd>{(outputs.dispatch.minSocFrac * 100).toFixed(0)}-{(outputs.dispatch.maxSocFrac * 100).toFixed(0)}%</dd></div>
               {outputs.financial.baselineCostDayMinor > 0 && (
                 <>
                   <div><dt>Daily saving</dt><dd>{money(outputs.financial.savingsDayMinor)}</dd></div>
@@ -105,7 +111,7 @@ export default async function ScenarioPage({
             )}
             <p className="ws-muted reproducibility-note">
               This run stored its exact inputs, engine version, and schema
-              version — it can be reproduced or compared at any time.
+              version - it can be reproduced or compared at any time.
             </p>
           </>
         )}
@@ -117,7 +123,7 @@ export default async function ScenarioPage({
         {runs.length === 0 ? (
           <p className="ws-muted">
             No runs recorded yet. Authoritative runs are queued, immutable,
-            and deduplicated — identical inputs resolve to the same run.
+            and deduplicated - identical inputs resolve to the same run.
           </p>
         ) : (
           <ul className="run-history">
@@ -128,7 +134,7 @@ export default async function ScenarioPage({
                   <strong>{run.authority}</strong> · {run.engineName} v{run.engineVersion}
                   <p className="ws-muted">
                     {run.createdAt.toISOString().slice(0, 16).replace("T", " ")} UTC
-                    {run.failureMessage ? ` — ${run.failureMessage}` : ""}
+                    {run.failureMessage ? ` - ${run.failureMessage}` : ""}
                   </p>
                 </div>
                 {["queued", "running"].includes(run.status) && (

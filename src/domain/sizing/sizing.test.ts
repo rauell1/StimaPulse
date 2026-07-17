@@ -1,0 +1,86 @@
+import { describe, expect, it } from "vitest";
+import { DEFAULT_SIZING_REQUEST, sizeSystem } from ".";
+
+describe("sizeSystem", () => {
+  it("returns a deterministic buildable configuration", () => {
+    const first = sizeSystem(DEFAULT_SIZING_REQUEST);
+    const second = sizeSystem(DEFAULT_SIZING_REQUEST);
+    expect(first).toEqual(second);
+    expect(first.inverter.acKw).toBeGreaterThanOrEqual(
+      DEFAULT_SIZING_REQUEST.peakLoadKw * 1.25 * 0.95,
+    );
+    expect(first.pv.panelCount).toBeGreaterThan(0);
+    expect(first.cost.totalKes).toBeGreaterThan(first.cost.equipmentKes);
+  });
+
+  it("rounds PV up to a whole panel", () => {
+    const result = sizeSystem({
+      ...DEFAULT_SIZING_REQUEST,
+      targetPvKwp: 6.01,
+      panelWatts: 620,
+    });
+    expect(result.pv.panelCount).toBe(10);
+    expect(result.pv.actualKwp).toBe(6.2);
+  });
+
+  it("distinguishes battery nameplate, usable, and end-of-life energy", () => {
+    const result = sizeSystem(DEFAULT_SIZING_REQUEST);
+    expect(result.battery.nameplateKwh).toBeGreaterThan(result.battery.usableKwh);
+    expect(result.battery.usableKwh).toBeGreaterThan(result.battery.designUsableKwh);
+    expect(result.battery.backupHoursAtEndOfLife).toBeGreaterThanOrEqual(
+      DEFAULT_SIZING_REQUEST.backupHours,
+    );
+  });
+
+  it("removes storage for a grid-tied design", () => {
+    const result = sizeSystem({
+      ...DEFAULT_SIZING_REQUEST,
+      architecture: "grid-tied",
+      essentialLoadKw: 0,
+      backupHours: 0,
+      phase: "3P",
+    });
+    expect(result.architecture).toBe("grid-tied");
+    expect(result.battery.modules).toBe(0);
+    expect(result.battery.usableKwh).toBe(0);
+    expect(result.cables.battery).toBeNull();
+  });
+
+  it("uses off-grid equipment when no grid exists", () => {
+    const result = sizeSystem({
+      ...DEFAULT_SIZING_REQUEST,
+      gridAvailable: false,
+      phase: "1P",
+      peakLoadKw: 4,
+    });
+    expect(result.architecture).toBe("off-grid");
+    expect(result.inverter.product.architecture).toBe("off-grid");
+  });
+
+  it("applies cable derating before selecting a conductor", () => {
+    const freeAir = sizeSystem(DEFAULT_SIZING_REQUEST);
+    const hotBundled = sizeSystem({
+      ...DEFAULT_SIZING_REQUEST,
+      installationMethod: "bundled",
+      cableAmbientC: 45,
+    });
+    expect(hotBundled.cables.acOutput.sizeMm2).toBeGreaterThanOrEqual(
+      freeAir.cables.acOutput.sizeMm2,
+    );
+  });
+
+  it("reproduces the workbook's 50 kW class selection", () => {
+    const result = sizeSystem({
+      ...DEFAULT_SIZING_REQUEST,
+      peakLoadKw: 40,
+      essentialLoadKw: 6.53,
+      targetPvKwp: 65,
+      preferredBrand: "Deye",
+      phase: "3P",
+    });
+    expect(result.inverter.product.model).toBe("SUN-50K-SG01HP3-EU-BM4");
+    expect(result.inverter.units).toBe(1);
+    expect(result.pv.actualKwp).toBe(65.1);
+    expect(result.pv.panelCount).toBe(105);
+  });
+});

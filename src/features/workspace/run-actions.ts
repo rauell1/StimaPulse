@@ -33,7 +33,7 @@ import type { ActionState } from "./schemas";
  * first, every transition lands in calculation_run_events, and execution
  * happens in-invocation with the versioned server TS engine. Identical
  * requests are deduplicated by an idempotency key over (scenario,
- * assumption set, engine, versions) — identical inputs yield the same run.
+ * assumption set, engine, versions) - identical inputs yield the same run.
  */
 
 function runIdempotencyKey(scenarioId: string, assumptionSetId: string): string {
@@ -199,7 +199,7 @@ export async function requestAuthoritativeRunAction(
         eventType: "failed",
       }),
     ]);
-    return { error: "The run failed — see the run history for details." };
+    return { error: "The run failed - see the run history for details." };
   }
 
   revalidatePath(`/workspace/projects/${scenarioId}`);
@@ -279,7 +279,7 @@ export async function lookupSolarResourceAction(
       error:
         result.reason === "out-of-range"
           ? "Enter a valid latitude (−90…90) and longitude (−180…180)."
-          : "NASA POWER is unreachable right now — keep your manual value; nothing was changed.",
+          : "NASA POWER is unreachable right now - keep your manual value; nothing was changed.",
     };
   }
   return {

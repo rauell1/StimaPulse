@@ -4,7 +4,7 @@ import { logger } from "@/lib/observability/logger";
 /**
  * Wraps page-level database reads so transient failures (DNS blips,
  * connection resets) render a degraded state instead of tripping the
- * route error boundary. Mutations deliberately do NOT use this — a write
+ * route error boundary. Mutations deliberately do NOT use this - a write
  * must fail loudly, never half-succeed quietly.
  */
 

@@ -7,7 +7,7 @@ import type {
 
 /**
  * Financial KPIs from dispatch output. Definitions (tested in
- * financial.test.ts — the V1 correction: no mixing of daily, annual,
+ * financial.test.ts - the V1 correction: no mixing of daily, annual,
  * nominal, and discounted values):
  *
  * - Baseline cost: the same demand served entirely by grid (or generator
@@ -110,6 +110,39 @@ export function irrFrac(cashflowsByYear: number[]): number | null {
   return (lo + hi) / 2;
 }
 
+export function mirrFrac(
+  cashflowsByYear: number[],
+  financeRateFrac: number,
+  reinvestRateFrac: number,
+): number | null {
+  const years = cashflowsByYear.length - 1;
+  if (years < 1) return null;
+  let negativePresentValue = 0;
+  let positiveFutureValue = 0;
+  for (let year = 0; year <= years; year += 1) {
+    const cashflow = cashflowsByYear[year];
+    if (cashflow < 0) {
+      negativePresentValue += cashflow / (1 + financeRateFrac) ** year;
+    } else {
+      positiveFutureValue += cashflow * (1 + reinvestRateFrac) ** (years - year);
+    }
+  }
+  if (negativePresentValue >= 0 || positiveFutureValue <= 0) return null;
+  return (positiveFutureValue / -negativePresentValue) ** (1 / years) - 1;
+}
+
+function paybackYears(cashflows: number[], discountRateFrac = 0): number | null {
+  let cumulative = cashflows[0] ?? 0;
+  for (let year = 1; year < cashflows.length; year += 1) {
+    const current = cashflows[year] / (1 + discountRateFrac) ** year;
+    if (cumulative + current >= 0 && current > 0) {
+      return year - 1 + -cumulative / current;
+    }
+    cumulative += current;
+  }
+  return null;
+}
+
 export function computeFinancialSummary(
   inputs: PreviewInputs,
   hours: HourFlow[],
@@ -131,7 +164,9 @@ export function computeFinancialSummary(
     const replacement = fin.replacements
       .filter((r) => r.year === y)
       .reduce((a, r) => a + r.costMinor, 0);
-    cashflows.push(savingsYear - fin.omPerYearMinor - replacement);
+    const om =
+      fin.omPerYearMinor * (1 + fin.omEscalationFracPerYear) ** (y - 1);
+    cashflows.push(savingsYear - om - replacement);
   }
 
   // LCOE over discounted PV production.
@@ -142,15 +177,15 @@ export function computeFinancialSummary(
     const replacement = fin.replacements
       .filter((r) => r.year === y)
       .reduce((a, r) => a + r.costMinor, 0);
-    discountedCosts += (fin.omPerYearMinor + replacement) / disc;
+    const om =
+      fin.omPerYearMinor * (1 + fin.omEscalationFracPerYear) ** (y - 1);
+    discountedCosts += (om + replacement) / disc;
     discountedPvKwh +=
       (dispatch.solarKwhDay *
         365 *
         (1 - inputs.pv.degradationFracPerYear) ** (y - 1)) /
       disc;
   }
-
-  const netYear1 = year1Savings - fin.omPerYearMinor;
 
   const displacedGridKwhDay = Math.max(
     0,
@@ -169,10 +204,17 @@ export function computeFinancialSummary(
     savingsYear1Minor: round(year1Savings),
     npvMinor: npvMinor(cashflows, fin.discountRateFrac),
     irrFrac: fin.capexMinor > 0 ? irrFrac(cashflows) : null,
+    mirrFrac:
+      fin.capexMinor > 0
+        ? mirrFrac(cashflows, fin.discountRateFrac, fin.discountRateFrac)
+        : null,
     lcoeMinorPerKwh:
       discountedPvKwh > 0 ? discountedCosts / discountedPvKwh : null,
     simplePaybackYears:
-      netYear1 > 0 && fin.capexMinor > 0 ? fin.capexMinor / netYear1 : null,
+      fin.capexMinor > 0 ? paybackYears(cashflows) : null,
+    discountedPaybackYears:
+      fin.capexMinor > 0 ? paybackYears(cashflows, fin.discountRateFrac) : null,
+    lifetimeSavingsMinor: round(cashflows.slice(1).reduce((sum, value) => sum + value, 0)),
     co2AvoidedKgYear,
   };
 }

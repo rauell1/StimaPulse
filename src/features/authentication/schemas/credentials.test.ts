@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseSignIn, parseSignUp } from "./credentials";
+import { parseRecoveryEmail, parseResetPassword, parseSignIn, parseSignUp } from "./credentials";
 
 describe("parseSignIn", () => {
   it("accepts valid credentials and normalizes the email", () => {
@@ -24,6 +24,16 @@ describe("parseSignIn", () => {
 
   it("rejects missing fields without throwing", () => {
     expect(parseSignIn({}).error).toBeTruthy();
+  });
+});
+
+describe("account recovery validation", () => {
+  it("normalizes recovery email addresses", () => {
+    expect(parseRecoveryEmail({ email: " USER@Example.COM " }).data?.email).toBe("user@example.com");
+  });
+
+  it("requires matching reset passwords", () => {
+    expect(parseResetPassword({ password: "password123", confirmPassword: "different123" }).error).toBe("Passwords must match.");
   });
 });
 

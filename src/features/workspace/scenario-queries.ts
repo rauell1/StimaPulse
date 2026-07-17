@@ -8,7 +8,7 @@ import {
   calculationRuns,
 } from "@/db/schema";
 import type { PreviewResult } from "@/domain/schema";
-import type { PlanDraft } from "./plan-draft";
+import { normalizePlanDraft, type PlanDraft } from "./plan-draft";
 import {
   decodeCursor,
   encodeCursor,
@@ -17,7 +17,7 @@ import {
 
 /**
  * Scenario reads. EVERY function takes the verified organizationId from the
- * caller's membership and filters through the site join — a scenario id
+ * caller's membership and filters through the site join - a scenario id
  * from another tenant simply does not exist here (queries return null/[],
  * pages respond 404).
  */
@@ -176,8 +176,8 @@ export async function getScenario(
       .limit(1);
     if (sets[0]) {
       assumptionVersion = sets[0].version;
-      const data = sets[0].data as { draft?: PlanDraft };
-      draft = data.draft ?? null;
+      const data = sets[0].data as { draft?: unknown };
+      draft = normalizePlanDraft(data.draft);
     }
   }
 

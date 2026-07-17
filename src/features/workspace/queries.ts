@@ -23,7 +23,7 @@ export interface WorkspaceContext {
   authUserId: string;
   displayName: string;
   organization: { id: string; name: string; role: OrganizationRole } | null;
-  /** True when the database was unreachable — UI must show a degraded state. */
+  /** True when the database was unreachable - UI must show a degraded state. */
   degraded: boolean;
 }
 
@@ -104,12 +104,13 @@ export interface OverviewStats {
   siteCount: number;
   scenarioCount: number;
   runCount: number;
+  latestScenarioId: string | null;
 }
 
 export async function getOverviewStats(
   organizationId: string,
 ): Promise<OverviewStats> {
-  const [siteRows, scenarioRows, runRows] = await Promise.all([
+  const [siteRows, scenarioRows, runRows, latestRunRows] = await Promise.all([
     db()
       .select({ n: count() })
       .from(sites)
@@ -132,10 +133,25 @@ export async function getOverviewStats(
       .innerJoin(scenarios, eq(calculationRuns.scenarioId, scenarios.id))
       .innerJoin(sites, eq(scenarios.siteId, sites.id))
       .where(eq(sites.organizationId, organizationId)),
+    db()
+      .select({ scenarioId: calculationRuns.scenarioId })
+      .from(calculationRuns)
+      .innerJoin(scenarios, eq(calculationRuns.scenarioId, scenarios.id))
+      .innerJoin(sites, eq(scenarios.siteId, sites.id))
+      .where(
+        and(
+          eq(sites.organizationId, organizationId),
+          isNull(sites.deletedAt),
+          isNull(scenarios.deletedAt),
+        ),
+      )
+      .orderBy(desc(calculationRuns.createdAt))
+      .limit(1),
   ]);
   return {
     siteCount: siteRows[0]?.n ?? 0,
     scenarioCount: scenarioRows[0]?.n ?? 0,
     runCount: runRows[0]?.n ?? 0,
+    latestScenarioId: latestRunRows[0]?.scenarioId ?? null,
   };
 }

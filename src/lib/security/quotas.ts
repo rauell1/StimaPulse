@@ -4,7 +4,7 @@ import { db } from "@/db";
 import { calculationRuns, scenarios, sites } from "@/db/schema";
 
 /**
- * Per-organization quotas, counted from the shared database — correct
+ * Per-organization quotas, counted from the shared database - correct
  * across serverless instances (unlike process-memory limits; ADR-0002).
  */
 
