@@ -1,7 +1,7 @@
 /**
  * Normalized 24-hour load shapes (each sums to 1). Used by the Plan UI to
  * synthesize an hourly profile from a daily-kWh estimate, and by the
- * engine fixtures. Basis is always recorded as "template" — measured
+ * engine fixtures. Basis is always recorded as "template" - measured
  * profiles replace these when demand data exists.
  */
 

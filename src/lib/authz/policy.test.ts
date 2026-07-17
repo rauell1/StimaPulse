@@ -15,8 +15,8 @@ function actor(role: OrganizationRole): Actor {
   return { authUserId: "user-1", organizationId: ORG, role };
 }
 
-// The full expected grant table. A policy change must be made twice — here
-// and in policy.ts — so an accidental privilege change fails loudly.
+// The full expected grant table. A policy change must be made twice - here
+// and in policy.ts - so an accidental privilege change fails loudly.
 const EXPECTED: Record<OrganizationRole, Action[]> = {
   viewer: [
     "organization.read",

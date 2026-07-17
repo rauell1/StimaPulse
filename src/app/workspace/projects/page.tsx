@@ -53,14 +53,14 @@ export default async function ProjectsPage({
         <h2>Scenarios</h2>
         {compareWith && (
           <p className="plan-step-note" role="status">
-            Comparing — pick the second scenario below, or{" "}
+            Comparing - pick the second scenario below, or{" "}
             <Link href="/workspace/projects">cancel</Link>.
           </p>
         )}
         {scenarioPage.items.length === 0 ? (
           <p className="ws-muted">
             No saved scenarios yet. Walk the <Link href="/workspace/plan">Plan</Link>{" "}
-            and save your first one — each save keeps a versioned assumption
+            and save your first one - each save keeps a versioned assumption
             set and an immutable preview run.
           </p>
         ) : (
@@ -72,7 +72,7 @@ export default async function ProjectsPage({
                     <Link href={`/workspace/projects/${s.id}`}>{s.name}</Link>
                   </h3>
                   <p className="ws-muted">
-                    {s.siteName} · v{s.assumptionVersion ?? "—"} · {s.status}
+                    {s.siteName} · v{s.assumptionVersion ?? "-"} · {s.status}
                   </p>
                 </div>
                 {compareWith && compareWith !== s.id ? (
@@ -111,7 +111,7 @@ export default async function ProjectsPage({
             <h2>No sites yet.</h2>
             <p className="ws-muted">
               {canCreate
-                ? "Add your first site above — a site holds its scenarios, assumptions, and calculation history."
+                ? "Add your first site above - a site holds its scenarios, assumptions, and calculation history."
                 : "Your role is view-only; ask an organization member to add the first site."}
             </p>
           </div>

@@ -10,11 +10,11 @@ import type { SolarHour } from "./solar";
  * Chronological dispatch over the representative day with battery state
  * threaded through every timestep (the V1 correction: one state path, SOC
  * rises on surplus and falls on deficit, subject to reserve and power
- * limits — and the same array renders in the UI).
+ * limits - and the same array renders in the UI).
  *
  * Tariff awareness ("hold for peak"): during deficit hours priced below
  * the day's top tier, the battery only discharges energy it will not need
- * to cover the remaining top-tier deficits — so a morning discharge cannot
+ * to cover the remaining top-tier deficits - so a morning discharge cannot
  * strand the evening peak. The engine sees the whole deterministic day, so
  * the projection is exact for the preview's assumptions.
  *

@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { runPreview } from "@/domain/engine";
 import type { PreviewResult } from "@/domain/schema";
-import { draftToPreviewInputs, marketFor, type PlanDraft } from "@/features/workspace/plan-draft";
+import { draftToPreviewInputs, marketFor, resolveAutomaticDraft, type PlanDraft } from "@/features/workspace/plan-draft";
 
 /**
  * Live planning preview. Everything shown here is produced by the
@@ -53,10 +53,18 @@ export function PreviewPanel({ draft }: { draft: PlanDraft }) {
 
   const outcome = useMemo(() => {
     try {
-      return { result: runPreview(draftToPreviewInputs(draft)), error: null };
+      const resolved = resolveAutomaticDraft(draft);
+      return {
+        result: runPreview(draftToPreviewInputs(resolved.draft)),
+        activeDraft: resolved.draft,
+        sizing: resolved.sizing,
+        error: null,
+      };
     } catch (error) {
       return {
         result: null,
+        activeDraft: null,
+        sizing: null,
         error: error instanceof Error ? error.message : "Preview failed.",
       };
     }
@@ -73,14 +81,22 @@ export function PreviewPanel({ draft }: { draft: PlanDraft }) {
   }
 
   const { dispatch, financial, warnings, metadata } = outcome.result;
+  const activeDraft = outcome.activeDraft;
+  const sizing = outcome.sizing;
+  if (!activeDraft || !sizing) return null;
   const money = (minor: number) => formatMoney(minor, market.currency, market.minorUnitExponent);
   const noTariff = financial.baselineCostDayMinor === 0;
 
   return (
     <div className="preview-panel">
       <p className="preview-authority" role="note">
-        Planning preview — non-authoritative · {metadata.engineName} v{metadata.engineVersion}
+        Planning preview | {metadata.engineName} v{metadata.engineVersion}
       </p>
+
+      <section className="sizing-summary" aria-label="Recommended equipment">
+        <div className="sim-section-head"><div><p>Buildable recommendation</p><h3>{sizing.pv.actualKwp.toFixed(1)} kWp solar with {sizing.inverter.acKw.toFixed(1)} kW inverter</h3></div><span>{sizing.architecture} {sizing.phase}</span></div>
+        <dl className="sizing-grid"><div><dt>Panels</dt><dd>{sizing.pv.panelCount} x {sizing.pv.panel.model}</dd></div><div><dt>Inverter</dt><dd>{sizing.inverter.units} x {sizing.inverter.product.model}</dd></div><div><dt>Battery</dt><dd>{sizing.battery.product ? `${sizing.battery.modules} x ${sizing.battery.product.model}` : "Not required"}</dd></div><div><dt>End-of-life backup</dt><dd>{sizing.battery.backupHoursAtEndOfLife === null ? "Not requested" : `${sizing.battery.backupHoursAtEndOfLife.toFixed(1)} hours`}</dd></div></dl>
+      </section>
 
       <Chart result={outcome.result} />
 
@@ -90,17 +106,19 @@ export function PreviewPanel({ draft }: { draft: PlanDraft }) {
         <div><dt>Grid import</dt><dd>{dispatch.gridImportKwhDay.toFixed(1)} kWh/day</dd></div>
         <div>
           <dt>Renewable share</dt>
-          <dd>{dispatch.renewableFrac === null ? "—" : `${(dispatch.renewableFrac * 100).toFixed(0)}%`}</dd>
+          <dd>{dispatch.renewableFrac === null ? "-" : `${(dispatch.renewableFrac * 100).toFixed(0)}%`}</dd>
         </div>
-        <div><dt>Battery SOC range</dt><dd>{(dispatch.minSocFrac * 100).toFixed(0)}–{(dispatch.maxSocFrac * 100).toFixed(0)}%</dd></div>
+        <div><dt>Battery SOC range</dt><dd>{(dispatch.minSocFrac * 100).toFixed(0)}-{(dispatch.maxSocFrac * 100).toFixed(0)}%</dd></div>
         {!noTariff && (
           <>
             <div><dt>Daily saving</dt><dd>{money(financial.savingsDayMinor)}</dd></div>
-            <div><dt>NPV ({draft.analysisYears} yr)</dt><dd>{money(financial.npvMinor)}</dd></div>
+            <div><dt>NPV ({activeDraft.analysisYears} yr)</dt><dd>{money(financial.npvMinor)}</dd></div>
             <div>
               <dt>Payback</dt>
               <dd>{financial.simplePaybackYears === null ? "no payback" : `${financial.simplePaybackYears.toFixed(1)} yr`}</dd>
             </div>
+            <div><dt>Discounted payback</dt><dd>{financial.discountedPaybackYears === null ? "no payback" : `${financial.discountedPaybackYears.toFixed(1)} yr`}</dd></div>
+            <div><dt>Lifetime saving</dt><dd>{money(financial.lifetimeSavingsMinor)}</dd></div>
           </>
         )}
       </dl>
@@ -108,7 +126,7 @@ export function PreviewPanel({ draft }: { draft: PlanDraft }) {
       {noTariff && (
         <p className="plan-step-note" role="note">
           Enter your tariff in the Grid &amp; tariff step to see financial
-          outcomes — SafariCharge never assumes a price for your market.
+          outcomes. SafariCharge never assumes a price for your market.
         </p>
       )}
 
@@ -121,6 +139,8 @@ export function PreviewPanel({ draft }: { draft: PlanDraft }) {
           ))}
         </ul>
       )}
+
+      {sizing.warnings.length > 0 ? <ul className="preview-warnings" aria-label="Equipment checks">{sizing.warnings.map((warning) => <li key={warning} className="sev-warning">{warning}</li>)}</ul> : null}
     </div>
   );
 }

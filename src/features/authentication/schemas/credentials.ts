@@ -44,8 +44,22 @@ export const signUpSchema = z.object({
     .max(120, "Name is too long."),
 });
 
+export const recoveryEmailSchema = z.object({ email: emailSchema });
+
+export const resetPasswordSchema = z
+  .object({
+    password: passwordSchema,
+    confirmPassword: z.string(),
+  })
+  .refine((value) => value.password === value.confirmPassword, {
+    message: "Passwords must match.",
+    path: ["confirmPassword"],
+  });
+
 export type SignInInput = z.infer<typeof signInSchema>;
 export type SignUpInput = z.infer<typeof signUpSchema>;
+export type RecoveryEmailInput = z.infer<typeof recoveryEmailSchema>;
+export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
 
 export interface CredentialParseResult<T> {
   data?: T;
@@ -70,6 +84,24 @@ export function parseSignUp(
   raw: Record<string, unknown>,
 ): CredentialParseResult<SignUpInput> {
   const result = signUpSchema.safeParse(raw);
+  return result.success
+    ? { data: result.data }
+    : { error: firstIssue(result.error) };
+}
+
+export function parseRecoveryEmail(
+  raw: Record<string, unknown>,
+): CredentialParseResult<RecoveryEmailInput> {
+  const result = recoveryEmailSchema.safeParse(raw);
+  return result.success
+    ? { data: result.data }
+    : { error: firstIssue(result.error) };
+}
+
+export function parseResetPassword(
+  raw: Record<string, unknown>,
+): CredentialParseResult<ResetPasswordInput> {
+  const result = resetPasswordSchema.safeParse(raw);
   return result.success
     ? { data: result.data }
     : { error: firstIssue(result.error) };

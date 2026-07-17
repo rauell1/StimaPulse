@@ -1,11 +1,11 @@
 /**
- * Initial regional presets — 8 representative African markets.
+ * Initial regional presets - 8 representative African markets.
  *
  * EVERY preset here is completeness: "partial". Voltage/frequency/currency/
  * utility are stable public facts; tariff figures are INDICATIVE
  * placeholders pending source review (docs/MIGRATION_PLAN.md risk R4) and
  * must surface a staleness/partial warning in the UI. Emissions factors are
- * left null where no reviewed source is attached — the UI must require the
+ * left null where no reviewed source is attached - the UI must require the
  * user to supply or confirm one rather than silently defaulting.
  *
  * Slugs are stable identity; bumping content requires a new version row
@@ -46,10 +46,10 @@ export const regionalPresetSeeds: RegionalPresetSeed[] = [
     frequencyHz: 50,
     gridEmissionsKgCo2PerKwh: null,
     data: {
-      displayName: "Kenya — Kenya Power",
+      displayName: "Kenya - Kenya Power",
       notes:
         "Indicative pricing only; port versioned KPLC tariff profiles from V1 tariff.ts with sources before marking complete.",
-      indicativeEnergyPricePerKwhMinor: 2500, // KES cents — INDICATIVE
+      indicativeEnergyPricePerKwhMinor: 2500, // KES cents - INDICATIVE
       exportRule: { type: "none" },
     },
     source: "Placeholder pending EPRA tariff review",
@@ -67,7 +67,7 @@ export const regionalPresetSeeds: RegionalPresetSeed[] = [
     frequencyHz: 50,
     gridEmissionsKgCo2PerKwh: null,
     data: {
-      displayName: "Nigeria — DisCo (Band A-E varies)",
+      displayName: "Nigeria - DisCo (Band A-E varies)",
       notes:
         "Nigerian tariffs vary by DisCo and service band; user must pick band. Indicative value only.",
       indicativeEnergyPricePerKwhMinor: null,
@@ -88,7 +88,7 @@ export const regionalPresetSeeds: RegionalPresetSeed[] = [
     frequencyHz: 50,
     gridEmissionsKgCo2PerKwh: null,
     data: {
-      displayName: "South Africa — Eskom",
+      displayName: "South Africa - Eskom",
       notes:
         "Municipal tariffs differ from Eskom direct; time-of-use (Homeflex/Megaflex) to be added with sources.",
       indicativeEnergyPricePerKwhMinor: null,
@@ -109,7 +109,7 @@ export const regionalPresetSeeds: RegionalPresetSeed[] = [
     frequencyHz: 50,
     gridEmissionsKgCo2PerKwh: null,
     data: {
-      displayName: "Ghana — ECG",
+      displayName: "Ghana - ECG",
       notes: "PURC-regulated; quarterly adjustments. Indicative only.",
       indicativeEnergyPricePerKwhMinor: null,
       exportRule: { type: "none" },
@@ -129,7 +129,7 @@ export const regionalPresetSeeds: RegionalPresetSeed[] = [
     frequencyHz: 50,
     gridEmissionsKgCo2PerKwh: null,
     data: {
-      displayName: "Rwanda — REG",
+      displayName: "Rwanda - REG",
       notes: "RURA-regulated block tariffs. Indicative only.",
       indicativeEnergyPricePerKwhMinor: null,
       exportRule: { type: "none" },
@@ -149,7 +149,7 @@ export const regionalPresetSeeds: RegionalPresetSeed[] = [
     frequencyHz: 50,
     gridEmissionsKgCo2PerKwh: null,
     data: {
-      displayName: "Uganda — UEDCL",
+      displayName: "Uganda - UEDCL",
       notes: "ERA-regulated; quarterly adjustments. Indicative only.",
       indicativeEnergyPricePerKwhMinor: null,
       exportRule: { type: "none" },
@@ -169,7 +169,7 @@ export const regionalPresetSeeds: RegionalPresetSeed[] = [
     frequencyHz: 50,
     gridEmissionsKgCo2PerKwh: null,
     data: {
-      displayName: "Tanzania — TANESCO",
+      displayName: "Tanzania - TANESCO",
       notes: "EWURA-regulated. Indicative only.",
       indicativeEnergyPricePerKwhMinor: null,
       exportRule: { type: "none" },
@@ -189,7 +189,7 @@ export const regionalPresetSeeds: RegionalPresetSeed[] = [
     frequencyHz: 50,
     gridEmissionsKgCo2PerKwh: null,
     data: {
-      displayName: "Egypt — EEHC",
+      displayName: "Egypt - EEHC",
       notes: "Block tariffs with periodic government revisions. Indicative only.",
       indicativeEnergyPricePerKwhMinor: null,
       exportRule: { type: "net-metering" },

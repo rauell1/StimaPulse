@@ -5,7 +5,7 @@ import type { PreviewInputs } from "../schema";
  *
  * Irradiance shape: sin² arc between SUNRISE and SUNSET, scaled so the day
  * integrates to `peakSunHours` kWh/m² (i.e. hours of 1 kW/m² equivalent).
- * This is a documented simplification of V1's NASA-POWER hourly baseline —
+ * This is a documented simplification of V1's NASA-POWER hourly baseline -
  * the authoritative server engine (Phase 5) re-attaches measured data.
  * Cell temperature uses the standard NOCT formula; power derates linearly
  * with the module's gamma coefficient. Losses are applied on the DC side;

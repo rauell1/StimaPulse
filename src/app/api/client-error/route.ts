@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
       userAgent: request.headers.get("user-agent")?.slice(0, 200) ?? null,
     });
   } catch {
-    // Malformed beacons are dropped silently — this endpoint must never throw.
+    // Malformed beacons are dropped silently - this endpoint must never throw.
   }
   return NextResponse.json({ ok: true });
 }

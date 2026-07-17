@@ -5,7 +5,7 @@ import * as schema from "./schema";
 
 /**
  * Application database client. Uses the pooled DATABASE_URL over Neon's
- * HTTP driver — suited to serverless request lifecycles (no socket pool to
+ * HTTP driver - suited to serverless request lifecycles (no socket pool to
  * exhaust). Migrations do NOT go through here; drizzle-kit uses
  * DATABASE_URL_UNPOOLED (see drizzle.config.ts).
  */

@@ -1,9 +1,9 @@
 import { SCHEMA_VERSION, type PreviewInputs } from "../schema";
 
 /**
- * Parity fixtures F1–F12 (docs/V1_FEATURE_PARITY.md). Each fixture is a
+ * Parity fixtures F1-F12 (docs/V1_FEATURE_PARITY.md). Each fixture is a
  * complete, deterministic input set. Expectations live in fixtures.test.ts
- * with PER-OUTPUT tolerances — no single global tolerance.
+ * with PER-OUTPUT tolerances - no single global tolerance.
  */
 
 import { loadProfileFromDaily, type LoadShapeId } from "../load-profiles";
@@ -57,11 +57,12 @@ export function baseFixture(): PreviewInputs {
     ev: { chargers: { count: 0, powerKw: 0 }, sessions: [] },
     financial: {
       currency: "KES",
-      capexMinor: 120_000_000, // 1.2M KES in cents — fixture value
+      capexMinor: 120_000_000, // 1.2M KES in cents - fixture value
       omPerYearMinor: 2_000_000,
       discountRateFrac: 0.1,
       analysisYears: 20,
       tariffEscalationFracPerYear: 0.03,
+      omEscalationFracPerYear: 0,
       replacements: [{ year: 10, costMinor: 40_000_000 }],
     },
     regionalDataVersions: { "regional-preset": "fixture-1" },

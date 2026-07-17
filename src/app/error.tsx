@@ -6,7 +6,7 @@ import { useEffect } from "react";
 /**
  * Route-level error boundary.
  *
- * Server-component errors arrive redacted with a digest — we show the
+ * Server-component errors arrive redacted with a digest - we show the
  * digest only. Client-side errors carry their real message (it is already
  * visible in the browser console), so showing it costs nothing and makes
  * field reports actionable. Every error is also beaconed to

@@ -5,7 +5,7 @@
  * DEVELOPMENT-ONLY. Process memory is not shared across serverless instances,
  * so it provides no real protection in a multi-instance deployment. Before
  * exposing abuse-sensitive endpoints in production, bind this interface to a
- * shared store (e.g. Upstash Redis) — see docs/THREAT_MODEL.md.
+ * shared store (e.g. Upstash Redis) - see docs/THREAT_MODEL.md.
  */
 
 export interface RateLimitPolicy {
@@ -39,7 +39,7 @@ interface WindowState {
   windowStart: number;
 }
 
-/** Fixed-window limiter in process memory. Development-only — see module doc. */
+/** Fixed-window limiter in process memory. Development-only - see module doc. */
 export function createInMemoryRateLimiter(
   policy: RateLimitPolicy,
 ): RateLimiter {

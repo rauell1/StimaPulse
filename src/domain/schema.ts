@@ -4,11 +4,11 @@ import { z } from "zod";
  * Versioned domain contract (docs/DOMAIN_CONTRACT.md) as executable schemas.
  *
  * Conventions (normative):
- * - power kW, energy kWh; percentages are FRACTIONS 0–1; money is integer
+ * - power kW, energy kWh; percentages are FRACTIONS 0-1; money is integer
  *   minor units tagged with an ISO 4217 currency code.
  * - The preview engine simulates one representative day at hourly
  *   resolution (24 steps); the contract allows finer resolutions later.
- * - No regional constant may appear in engine code — country, currency,
+ * - No regional constant may appear in engine code - country, currency,
  *   tariff, emissions, and feed-in values all arrive through these inputs.
  */
 
@@ -116,6 +116,7 @@ export const financialAssumptionsSchema = z.object({
   discountRateFrac: z.number().min(0).max(0.5),
   analysisYears: z.number().int().min(1).max(40),
   tariffEscalationFracPerYear: z.number().min(-0.1).max(0.3).default(0),
+  omEscalationFracPerYear: z.number().min(-0.1).max(0.3).default(0),
   replacements: z
     .array(z.object({ year: z.number().int().min(1), costMinor: minorUnits }))
     .default([]),
@@ -188,8 +189,11 @@ export interface FinancialSummary {
   savingsYear1Minor: number;
   npvMinor: number;
   irrFrac: number | null;
+  mirrFrac: number | null;
   lcoeMinorPerKwh: number | null;
   simplePaybackYears: number | null;
+  discountedPaybackYears: number | null;
+  lifetimeSavingsMinor: number;
   co2AvoidedKgYear: number | null;
 }
 

@@ -5,7 +5,7 @@ import { logger } from "@/lib/observability/logger";
 
 /**
  * Readiness probe: 200 only when required configuration is valid and the
- * database answers. Reports dependency names and pass/fail only — never
+ * database answers. Reports dependency names and pass/fail only - never
  * values, connection strings, or error internals.
  */
 

@@ -172,6 +172,7 @@ export function AuthForm() {
                 ? "Sign in"
                 : "Create account"}
           </button>
+          {mode === "sign-in" && <Link className="auth-switch" href="/auth/forgot-password">Forgot your password?</Link>}
         </form>
         <button className="auth-switch" type="button" onClick={switchMode}>
           {mode === "sign-in"

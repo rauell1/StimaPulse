@@ -17,7 +17,7 @@ import { computeFinancialSummary, type EmissionContext } from "./financial";
 /**
  * Deterministic browser preview engine.
  *
- * Authority is always "preview" — results are for immediate planning
+ * Authority is always "preview" - results are for immediate planning
  * feedback and are never a substitute for a persisted authoritative server
  * run. Identical inputs produce identical outputs (no randomness, no clock
  * in any calculated value; metadata.createdAt is presentation only).
@@ -45,7 +45,7 @@ function collectWarnings(
     warnings.push({
       code: "ev-window-too-small",
       severity: "warning",
-      message: `${d.evUnservedKwhDay.toFixed(1)} kWh/day of EV charging does not fit its arrival–departure windows.`,
+      message: `${d.evUnservedKwhDay.toFixed(1)} kWh/day of EV charging does not fit its arrival-departure windows.`,
     });
   }
   if (d.clippedKwhDay > 0.02 * Math.max(d.solarKwhDay, 1e-9)) {

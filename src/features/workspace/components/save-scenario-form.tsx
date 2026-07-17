@@ -29,7 +29,7 @@ export function SaveScenarioForm({
   if (sites.length === 0) {
     return (
       <p className="ws-muted">
-        Add a site in Projects first — scenarios belong to a site.
+        Add a site in Projects first - scenarios belong to a site.
       </p>
     );
   }
@@ -72,7 +72,7 @@ export function SaveScenarioForm({
       </button>
       {scenarioId && (
         <small className="field-hint">
-          Saving writes the next assumption version — earlier versions and
+          Saving writes the next assumption version - earlier versions and
           their runs are kept.
         </small>
       )}

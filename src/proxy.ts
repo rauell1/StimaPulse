@@ -9,7 +9,7 @@ import { isRscOrActionRequest } from "@/lib/security/request-kind";
  * sign-in page with a 307. That is correct for full document navigations
  * (the browser just follows it), but for React Server Component
  * navigations, prefetches, and Server Actions the client router expects an
- * RSC response — an HTML redirect makes Next throw error E394 ("An
+ * RSC response - an HTML redirect makes Next throw error E394 ("An
  * unexpected response was received from the server") and trip the error
  * boundary. See the beacon that surfaced this on production /workspace.
  *

@@ -21,7 +21,7 @@ describe("irrFrac (hand-calculated definitions)", () => {
     expect(irr!).toBeCloseTo(0.23375, 3);
   });
   it("reports a negative IRR for an investment that loses most of its value", () => {
-    // (-1000, 10, 10) has a real root near -89.5% — mathematically valid,
+    // (-1000, 10, 10) has a real root near -89.5% - mathematically valid,
     // and the UI presents negative IRRs as "does not pay back".
     const irr = irrFrac([-1000, 10, 10]);
     expect(irr).not.toBeNull();

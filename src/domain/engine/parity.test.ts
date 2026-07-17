@@ -5,7 +5,7 @@ import { allFixtures } from "./fixtures";
 /**
  * Cross-engine parity gate (ADR-0002): the browser preview engine and the
  * authoritative server engine must produce IDENTICAL physics and finance
- * for identical inputs — only the metadata stamp may differ. When a Python
+ * for identical inputs - only the metadata stamp may differ. When a Python
  * engine arrives it must pass this same suite within the per-output
  * tolerances of docs/V1_FEATURE_PARITY.md.
  */

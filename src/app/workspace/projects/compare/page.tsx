@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Compare scenarios | SafariCharge V2" };
 
 /**
- * Side-by-side comparison rendered from PERSISTED runs — never recomputed
+ * Side-by-side comparison rendered from PERSISTED runs - never recomputed
  * on the fly, so what you compare is exactly what was saved.
  */
 
@@ -20,7 +20,7 @@ function value(
   pick: (outputs: NonNullable<ScenarioDetail["latestRun"]>["outputs"]) => string,
 ): string {
   const outputs = scenario.latestRun?.outputs;
-  return outputs ? pick(outputs) : "—";
+  return outputs ? pick(outputs) : "-";
 }
 
 export default async function ComparePage({
@@ -55,11 +55,11 @@ export default async function ComparePage({
 
   const rows: { label: string; get: (s: ScenarioDetail) => string }[] = [
     { label: "Site", get: (s) => s.siteName },
-    { label: "Assumption version", get: (s) => String(s.assumptionVersion ?? "—") },
+    { label: "Assumption version", get: (s) => String(s.assumptionVersion ?? "-") },
     {
       label: "Engine",
       get: (s) =>
-        s.latestRun ? `${s.latestRun.engineName} v${s.latestRun.engineVersion} (${s.latestRun.authority})` : "—",
+        s.latestRun ? `${s.latestRun.engineName} v${s.latestRun.engineVersion} (${s.latestRun.authority})` : "-",
     },
     { label: "Solar kWh/day", get: (s) => value(s, (o) => o!.dispatch.solarKwhDay.toFixed(1)) },
     {
@@ -71,13 +71,13 @@ export default async function ComparePage({
       label: "Renewable share",
       get: (s) =>
         value(s, (o) =>
-          o!.dispatch.renewableFrac === null ? "—" : `${(o!.dispatch.renewableFrac * 100).toFixed(0)}%`,
+          o!.dispatch.renewableFrac === null ? "-" : `${(o!.dispatch.renewableFrac * 100).toFixed(0)}%`,
         ),
     },
     {
       label: "Battery SOC range",
       get: (s) =>
-        value(s, (o) => `${(o!.dispatch.minSocFrac * 100).toFixed(0)}–${(o!.dispatch.maxSocFrac * 100).toFixed(0)}%`),
+        value(s, (o) => `${(o!.dispatch.minSocFrac * 100).toFixed(0)}-${(o!.dispatch.maxSocFrac * 100).toFixed(0)}%`),
     },
     {
       label: "Daily saving",
@@ -89,7 +89,7 @@ export default async function ComparePage({
     {
       label: "NPV",
       get: (s) =>
-        value(s, (o) => (o!.financial.baselineCostDayMinor > 0 ? money(s, o!.financial.npvMinor) : "—")),
+        value(s, (o) => (o!.financial.baselineCostDayMinor > 0 ? money(s, o!.financial.npvMinor) : "-")),
     },
     {
       label: "Payback",
@@ -98,7 +98,7 @@ export default async function ComparePage({
           o!.financial.simplePaybackYears === null ? "no payback" : `${o!.financial.simplePaybackYears.toFixed(1)} yr`,
         ),
     },
-    { label: "Warnings", get: (s) => String(s.latestRun?.outputs?.warnings.length ?? "—") },
+    { label: "Warnings", get: (s) => String(s.latestRun?.outputs?.warnings.length ?? "-") },
   ];
 
   return (
@@ -109,7 +109,7 @@ export default async function ComparePage({
         </p>
         <h1>Side by side.</h1>
         <p className="ws-muted">
-          Values come from each scenario&apos;s stored run — inputs, engine, and
+          Values come from each scenario&apos;s stored run - inputs, engine, and
           data versions are recorded with every number shown.
         </p>
       </header>

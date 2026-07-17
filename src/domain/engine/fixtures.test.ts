@@ -4,7 +4,7 @@ import { allFixtures, baseFixture } from "./fixtures";
 import { CONSERVATION_TOLERANCE_FRAC } from "./dispatch";
 
 /**
- * Fixture suite F1–F12 with per-output tolerances:
+ * Fixture suite F1-F12 with per-output tolerances:
  * - conservation residual: < 0.1% of throughput (engine invariant)
  * - energy flows: exact structural assertions per fixture
  * - SOC: fraction bounds [0,1] and reserve floor − 1e-9
@@ -174,7 +174,7 @@ describe("F10 high-temperature derating", () => {
     const hot = runPreview(allFixtures()[9].inputs);
     const cool = runPreview(baseFixture());
     expect(hot.dispatch.solarKwhDay).toBeLessThan(cool.dispatch.solarKwhDay);
-    // Derating magnitude sanity: within 2–15% for an 18°C ambient delta.
+    // Derating magnitude sanity: within 2-15% for an 18°C ambient delta.
     const ratio = hot.dispatch.solarKwhDay / cool.dispatch.solarKwhDay;
     expect(ratio).toBeGreaterThan(0.85);
     expect(ratio).toBeLessThan(0.98);

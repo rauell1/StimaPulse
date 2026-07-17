@@ -22,7 +22,7 @@ import {
  * reference to a user here is the opaque `auth_user_id` text column.
  * Tenancy rule: every org-scoped row carries organization_id (directly or
  * through its site/scenario chain) and every query must filter by it via
- * the central authorization layer — never from client-supplied org ids.
+ * the central authorization layer - never from client-supplied org ids.
  *
  * See docs/DATABASE_DESIGN.md and docs/DOMAIN_CONTRACT.md.
  */
@@ -143,7 +143,7 @@ export const scenarios = pgTable(
   ],
 );
 
-// Append-only: a scenario's assumptions are never edited in place — each
+// Append-only: a scenario's assumptions are never edited in place - each
 // change writes the next version. Engine runs reference an exact version.
 export const assumptionSets = pgTable(
   "assumption_sets",
@@ -214,7 +214,7 @@ export const calculationRuns = pgTable(
     warnings: jsonb("warnings").notNull().default([]),
     degraded: jsonb("degraded").notNull().default([]),
     failureCode: text("failure_code"),
-    // Client-safe only — never a stack trace or internals.
+    // Client-safe only - never a stack trace or internals.
     failureMessage: text("failure_message"),
     idempotencyKey: text("idempotency_key"),
     requestedBy: text("requested_by").notNull(), // auth_user_id
@@ -366,7 +366,7 @@ export const uploadedAssets = pgTable(
     organizationId: uuid("organization_id")
       .notNull()
       .references(() => organizations.id, { onDelete: "cascade" }),
-    // Random storage key — never derived from user input.
+    // Random storage key - never derived from user input.
     objectKey: text("object_key").notNull(),
     fileName: text("file_name").notNull(),
     contentType: text("content_type").notNull(),

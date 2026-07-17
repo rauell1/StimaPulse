@@ -1,16 +1,25 @@
 import { z } from "zod";
 import { SCHEMA_VERSION, type PreviewInputs } from "@/domain/schema";
 import { loadProfileFromDaily, type LoadShapeId } from "@/domain/load-profiles";
+import {
+  DEFAULT_SIZING_REQUEST,
+  sizeSystem,
+  type Architecture,
+  type BuildableSystem,
+  type InverterProduct,
+  type Phase,
+  type SizingRequest,
+} from "@/domain/sizing";
 import { SUPPORTED_MARKETS, type SupportedMarket } from "./schemas";
 
 /**
  * The Plan stepper's editable draft, and its mapping onto the versioned
- * engine contract. Draft values are major currency units and 0–100
+ * engine contract. Draft values are major currency units and 0-100
  * percentages (what people type); `draftToPreviewInputs` converts to the
- * contract's minor units and 0–1 fractions in exactly one place.
+ * contract's minor units and 0-1 fractions in exactly one place.
  *
  * Defaults below are generic engineering starting points, labeled as
- * defaults in the UI. They are NOT regional data — tariff prices default
+ * defaults in the UI. They are NOT regional data - tariff prices default
  * to zero and must come from the user (or, later, a reviewed preset).
  */
 
@@ -26,8 +35,13 @@ export const planDraftSchema = z.object({
   ambientTempC: z.number().min(-20).max(55),
   dailyLoadKwh: z.number().min(0).max(1_000_000),
   loadShape: z.enum(["residential", "commercial", "flat"]),
+  peakLoadKw: z.number().min(0).max(100_000).default(5),
+  essentialLoadKw: z.number().min(0).max(100_000).default(2.5),
+  backupHours: z.number().min(0).max(168).default(4),
   gridAvailable: z.boolean(),
   exportAllowed: z.boolean(),
+  outageStartHour: z.number().int().min(0).max(23).default(18),
+  outageDurationHours: z.number().int().min(0).max(24).default(0),
   offPeakPriceMajor: z.number().min(0).max(1_000_000),
   peakPriceMajor: z.number().min(0).max(1_000_000),
   peakStartHour: z.number().int().min(0).max(23),
@@ -36,6 +50,22 @@ export const planDraftSchema = z.object({
   evChargerPowerKw: z.number().min(0).max(1000),
   evDaytimeFlexibleKwh: z.number().min(0).max(100_000),
   evEveningKwh: z.number().min(0).max(100_000),
+  autoSize: z.boolean().default(false),
+  autoCost: z.boolean().default(false),
+  architecture: z.enum(["auto", "hybrid", "grid-tied", "off-grid"]).default("auto"),
+  preferredBrand: z.enum(["auto", "Deye", "Solis", "Jinko"]).default("auto"),
+  phase: z.enum(["auto", "1P", "3P"]).default("auto"),
+  dcAcRatio: z.number().min(0.8).max(2).default(1.3),
+  panelWatts: z.number().min(100).max(1000).default(620),
+  batteryDodPct: z.number().min(10).max(100).default(90),
+  batteryEndOfLifePct: z.number().min(50).max(100).default(80),
+  minimumAmbientC: z.number().min(-20).max(40).default(10),
+  installationMethod: z.enum(["free-air", "conduit", "bundled"]).default("free-air"),
+  cableAmbientC: z.number().min(-20).max(70).default(30),
+  pvStringRunM: z.number().min(1).max(10_000).default(25),
+  dcMainRunM: z.number().min(1).max(10_000).default(8),
+  acRunM: z.number().min(1).max(10_000).default(20),
+  batteryRunM: z.number().min(1).max(1000).default(3),
   pvKwp: z.number().min(0).max(100_000),
   inverterAcKw: z.number().min(0).max(100_000),
   batteryKwh: z.number().min(0).max(1_000_000),
@@ -49,6 +79,9 @@ export const planDraftSchema = z.object({
   discountRatePct: z.number().min(0).max(50),
   analysisYears: z.number().int().min(1).max(40),
   escalationPct: z.number().min(-10).max(30),
+  omEscalationPct: z.number().min(-10).max(30).default(5),
+  batteryReplacementYear: z.number().int().min(0).max(40).default(11),
+  batteryReplacementCostMajor: z.number().min(0).max(1e12).default(0),
 });
 
 export interface PlanDraft {
@@ -57,8 +90,13 @@ export interface PlanDraft {
   ambientTempC: number;
   dailyLoadKwh: number;
   loadShape: LoadShapeId;
+  peakLoadKw: number;
+  essentialLoadKw: number;
+  backupHours: number;
   gridAvailable: boolean;
   exportAllowed: boolean;
+  outageStartHour: number;
+  outageDurationHours: number;
   offPeakPriceMajor: number;
   peakPriceMajor: number;
   peakStartHour: number;
@@ -67,6 +105,22 @@ export interface PlanDraft {
   evChargerPowerKw: number;
   evDaytimeFlexibleKwh: number;
   evEveningKwh: number;
+  autoSize: boolean;
+  autoCost: boolean;
+  architecture: Architecture | "auto";
+  preferredBrand: InverterProduct["brand"] | "auto";
+  phase: Phase | "auto";
+  dcAcRatio: number;
+  panelWatts: number;
+  batteryDodPct: number;
+  batteryEndOfLifePct: number;
+  minimumAmbientC: number;
+  installationMethod: SizingRequest["installationMethod"];
+  cableAmbientC: number;
+  pvStringRunM: number;
+  dcMainRunM: number;
+  acRunM: number;
+  batteryRunM: number;
   pvKwp: number;
   inverterAcKw: number;
   batteryKwh: number;
@@ -80,6 +134,9 @@ export interface PlanDraft {
   discountRatePct: number;
   analysisYears: number;
   escalationPct: number;
+  omEscalationPct: number;
+  batteryReplacementYear: number;
+  batteryReplacementCostMajor: number;
 }
 
 export function defaultDraft(): PlanDraft {
@@ -89,8 +146,13 @@ export function defaultDraft(): PlanDraft {
     ambientTempC: 25,
     dailyLoadKwh: 30,
     loadShape: "residential",
+    peakLoadKw: 5,
+    essentialLoadKw: 2.5,
+    backupHours: 4,
     gridAvailable: true,
     exportAllowed: false,
+    outageStartHour: 18,
+    outageDurationHours: 0,
     offPeakPriceMajor: 0,
     peakPriceMajor: 0,
     peakStartHour: 18,
@@ -99,6 +161,22 @@ export function defaultDraft(): PlanDraft {
     evChargerPowerKw: 7,
     evDaytimeFlexibleKwh: 0,
     evEveningKwh: 0,
+    autoSize: true,
+    autoCost: true,
+    architecture: "auto",
+    preferredBrand: "auto",
+    phase: "auto",
+    dcAcRatio: 1.3,
+    panelWatts: 620,
+    batteryDodPct: 90,
+    batteryEndOfLifePct: 80,
+    minimumAmbientC: 10,
+    installationMethod: "free-air",
+    cableAmbientC: 30,
+    pvStringRunM: 25,
+    dcMainRunM: 8,
+    acRunM: 20,
+    batteryRunM: 3,
     pvKwp: 6,
     inverterAcKw: 5,
     batteryKwh: 10,
@@ -112,6 +190,80 @@ export function defaultDraft(): PlanDraft {
     discountRatePct: 10,
     analysisYears: 20,
     escalationPct: 3,
+    omEscalationPct: 5,
+    batteryReplacementYear: 11,
+    batteryReplacementCostMajor: 0,
+  };
+}
+
+export function normalizePlanDraft(value: unknown): PlanDraft | null {
+  const parsed = planDraftSchema.safeParse(value);
+  return parsed.success ? parsed.data as PlanDraft : null;
+}
+
+export function draftToSizingRequest(draft: PlanDraft): SizingRequest {
+  return {
+    ...DEFAULT_SIZING_REQUEST,
+    dailyLoadKwh: draft.dailyLoadKwh,
+    peakLoadKw: draft.peakLoadKw,
+    essentialLoadKw: draft.essentialLoadKw,
+    backupHours: draft.backupHours,
+    evConcurrentKw: draft.evChargerCount * draft.evChargerPowerKw,
+    gridAvailable: draft.gridAvailable,
+    exportAllowed: draft.exportAllowed,
+    architecture: draft.architecture,
+    preferredBrand: draft.preferredBrand,
+    phase: draft.phase,
+    targetPvKwp: draft.autoSize ? undefined : draft.pvKwp,
+    dcAcRatio: draft.dcAcRatio,
+    panelWatts: draft.panelWatts,
+    batteryDodFrac: draft.batteryDodPct / 100,
+    batteryEndOfLifeFrac: draft.batteryEndOfLifePct / 100,
+    minimumAmbientC: draft.minimumAmbientC,
+    installationMethod: draft.installationMethod,
+    cableAmbientC: draft.cableAmbientC,
+    pvStringRunM: draft.pvStringRunM,
+    dcMainRunM: draft.dcMainRunM,
+    acRunM: draft.acRunM,
+    batteryRunM: draft.batteryRunM,
+  };
+}
+
+export function sizingForDraft(draft: PlanDraft): BuildableSystem {
+  return sizeSystem(draftToSizingRequest(draft));
+}
+
+export function resolveAutomaticDraft(draft: PlanDraft): {
+  draft: PlanDraft;
+  sizing: BuildableSystem;
+} {
+  const sizing = sizingForDraft(draft);
+  if (!draft.autoSize) return { draft, sizing };
+  const batteryEquipmentKes = sizing.battery.product
+    ? sizing.battery.modules * sizing.battery.product.priceKes +
+      sizing.battery.banks * sizing.battery.product.bduPriceKes
+    : 0;
+  const capexMajor = draft.autoCost && draft.countryCode === "KE"
+    ? sizing.cost.totalKes
+    : draft.capexMajor;
+  return {
+    sizing,
+    draft: {
+      ...draft,
+      pvKwp: sizing.pv.actualKwp,
+      inverterAcKw: sizing.inverter.acKw,
+      batteryKwh: sizing.battery.usableKwh,
+      batteryPowerKw: sizing.battery.maxPowerKw,
+      reservePct: 100 - draft.batteryDodPct,
+      capexMajor,
+      omPerYearMajor: draft.autoCost && draft.countryCode === "KE"
+        ? Math.round(capexMajor * 0.015)
+        : draft.omPerYearMajor,
+      batteryReplacementCostMajor:
+        draft.autoCost && draft.countryCode === "KE"
+          ? Math.round(batteryEquipmentKes * 0.6)
+          : draft.batteryReplacementCostMajor,
+    },
   };
 }
 
@@ -127,6 +279,8 @@ export function toMinor(major: number, exponent: number): number {
 }
 
 export function draftToPreviewInputs(draft: PlanDraft): PreviewInputs {
+  const resolved = resolveAutomaticDraft(draft);
+  draft = resolved.draft;
   const market = marketFor(draft.countryCode);
   const minor = (major: number) => toMinor(major, market.minorUnitExponent);
 
@@ -180,13 +334,18 @@ export function draftToPreviewInputs(draft: PlanDraft): PreviewInputs {
     },
     pv: {
       dcKwp: draft.pvKwp,
-      gammaFracPerC: -0.0038,
+      gammaFracPerC: resolved.sizing.pv.panel.gammaFracPerC,
       noctC: 45,
       soilingLossFrac: 0.03,
       otherLossFrac: 0.08,
       degradationFracPerYear: 0.005,
     },
-    inverter: { acKw: Math.max(draft.inverterAcKw, 0.1), efficiencyFrac: 0.96 },
+    inverter: {
+      acKw: Math.max(draft.inverterAcKw, 0.1),
+      efficiencyFrac: draft.autoSize
+        ? resolved.sizing.inverter.product.efficiencyFrac
+        : 0.96,
+    },
     battery: {
       usableKwh: draft.batteryKwh,
       maxChargeKw: draft.batteryPowerKw,
@@ -206,7 +365,10 @@ export function draftToPreviewInputs(draft: PlanDraft): PreviewInputs {
     grid: {
       available: draft.gridAvailable,
       exportAllowed: draft.exportAllowed && draft.gridAvailable,
-      outageHours: [],
+      outageHours: Array.from(
+        { length: draft.outageDurationHours },
+        (_, index) => (draft.outageStartHour + index) % 24,
+      ),
     },
     tariff: {
       currency: market.currency,
@@ -227,8 +389,18 @@ export function draftToPreviewInputs(draft: PlanDraft): PreviewInputs {
       discountRateFrac: draft.discountRatePct / 100,
       analysisYears: draft.analysisYears,
       tariffEscalationFracPerYear: draft.escalationPct / 100,
-      replacements: [],
+      omEscalationFracPerYear: draft.omEscalationPct / 100,
+      replacements:
+        draft.batteryReplacementYear > 0 &&
+        draft.batteryReplacementCostMajor > 0
+          ? [{
+              year: draft.batteryReplacementYear,
+              costMinor: minor(draft.batteryReplacementCostMajor),
+            }]
+          : [],
     },
-    regionalDataVersions: {},
+    regionalDataVersions: {
+      equipmentCatalog: resolved.sizing.catalogVersion,
+    },
   };
 }

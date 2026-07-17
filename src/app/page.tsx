@@ -33,7 +33,7 @@ export default function Home() {
             <em>See the decision.</em>
           </h1>
           <p className="lede">
-            A calmer way to plan solar, storage, and EV infrastructure across Africa—without
+            A calmer way to plan solar, storage, and EV infrastructure across Africa-without
             burying the engineering beneath the interface.
           </p>
           <div className="hero-actions">
@@ -88,7 +88,7 @@ export default function Home() {
         <div className="section-intro">
           <p className="eyebrow"><span /> A smaller product model</p>
           <h2>One guided journey,<br />not nine destinations.</h2>
-          <p>V2 is organized around the decision the user needs to make—not the internal modules that calculate it.</p>
+          <p>V2 is organized around the decision the user needs to make-not the internal modules that calculate it.</p>
         </div>
         <div className="flow-list">
           {flow.map((item) => (

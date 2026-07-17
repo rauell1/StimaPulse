@@ -7,7 +7,7 @@
  * the middleware and reaches Next's action handler; a plain document
  * navigation does not. The `RSC` header can be stripped from untrusted
  * inbound requests at the edge, so `next-router-prefetch` /
- * `next-router-state-tree` are also matched — genuine RSC navigations and
+ * `next-router-state-tree` are also matched - genuine RSC navigations and
  * prefetches carry at least one of these.
  */
 const RSC_OR_ACTION_HEADERS = [
