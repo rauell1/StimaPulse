@@ -1,0 +1,68 @@
+/**
+ * Rate-limit policy boundary.
+ *
+ * The interface is the stable contract; the in-memory implementation below is
+ * DEVELOPMENT-ONLY. Process memory is not shared across serverless instances,
+ * so it provides no real protection in a multi-instance deployment. Before
+ * exposing abuse-sensitive endpoints in production, bind this interface to a
+ * shared store (e.g. Upstash Redis) — see docs/THREAT_MODEL.md.
+ */
+
+export interface RateLimitPolicy {
+  /** Maximum number of allowed requests per window. */
+  limit: number;
+  /** Window length in milliseconds. */
+  windowMs: number;
+}
+
+export interface RateLimitDecision {
+  allowed: boolean;
+  remaining: number;
+  /** Epoch milliseconds at which the current window resets. */
+  resetAt: number;
+}
+
+export interface RateLimiter {
+  check(key: string): Promise<RateLimitDecision>;
+}
+
+/**
+ * Builds a stable rate-limit key. Scope prevents collisions between
+ * endpoints; the subject is a user id or client IP.
+ */
+export function rateLimitKey(scope: string, subject: string): string {
+  return `${scope}:${subject.toLowerCase().trim()}`;
+}
+
+interface WindowState {
+  count: number;
+  windowStart: number;
+}
+
+/** Fixed-window limiter in process memory. Development-only — see module doc. */
+export function createInMemoryRateLimiter(
+  policy: RateLimitPolicy,
+): RateLimiter {
+  const windows = new Map<string, WindowState>();
+
+  return {
+    async check(key: string): Promise<RateLimitDecision> {
+      const now = Date.now();
+      const state = windows.get(key);
+      if (!state || now - state.windowStart >= policy.windowMs) {
+        windows.set(key, { count: 1, windowStart: now });
+        return {
+          allowed: true,
+          remaining: policy.limit - 1,
+          resetAt: now + policy.windowMs,
+        };
+      }
+      state.count += 1;
+      const resetAt = state.windowStart + policy.windowMs;
+      if (state.count > policy.limit) {
+        return { allowed: false, remaining: 0, resetAt };
+      }
+      return { allowed: true, remaining: policy.limit - state.count, resetAt };
+    },
+  };
+}

@@ -1,15 +1,23 @@
 import { createNeonAuth } from "@neondatabase/auth/next/server";
+import { serverEnv } from "@/lib/config/env";
+import { logger } from "@/lib/observability/logger";
 
-const baseUrl = process.env.NEON_AUTH_BASE_URL;
-const cookieSecret = process.env.NEON_AUTH_COOKIE_SECRET;
+const env = serverEnv();
 
-if (!baseUrl || !cookieSecret) {
-  throw new Error(
-    "Neon Auth is not configured. Set NEON_AUTH_BASE_URL and NEON_AUTH_COOKIE_SECRET.",
-  );
-}
-
+/**
+ * Server-side Neon Auth integration.
+ *
+ * Session cookies are managed by the SDK: HttpOnly, Secure, and
+ * SameSite=Strict by default (verified against @neondatabase/auth 0.4.2).
+ * The SDK's own warnings/errors are routed into our structured logger.
+ */
 export const auth = createNeonAuth({
-  baseUrl,
-  cookies: { secret: cookieSecret },
+  baseUrl: env.NEON_AUTH_BASE_URL,
+  cookies: { secret: env.NEON_AUTH_COOKIE_SECRET },
+  logger: {
+    error: (message, meta) => logger.error(`neon-auth: ${message}`, meta),
+    warn: (message, meta) => logger.warn(`neon-auth: ${message}`, meta),
+    info: (message, meta) => logger.info(`neon-auth: ${message}`, meta),
+    debug: (message, meta) => logger.debug(`neon-auth: ${message}`, meta),
+  },
 });

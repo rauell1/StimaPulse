@@ -1,0 +1,54 @@
+import { z } from "zod";
+
+/**
+ * Server-only environment configuration.
+ *
+ * Every server environment variable the application reads is declared here so
+ * that a misconfigured deployment fails at startup with a named error instead
+ * of failing at request time. Never import this module from client components.
+ */
+
+const serverEnvSchema = z.object({
+  // Neon Auth server endpoint, e.g. https://ep-xxxx.neonauth.<region>.aws.neon.tech
+  NEON_AUTH_BASE_URL: z
+    .string()
+    .url("NEON_AUTH_BASE_URL must be a valid URL")
+    .refine((value) => value.startsWith("https://"), {
+      message: "NEON_AUTH_BASE_URL must use https",
+    }),
+  // Signs the session-data cache cookie. Neon Auth requires >= 32 characters.
+  NEON_AUTH_COOKIE_SECRET: z
+    .string()
+    .min(32, "NEON_AUTH_COOKIE_SECRET must be at least 32 characters"),
+  NODE_ENV: z
+    .enum(["development", "test", "production"])
+    .default("development"),
+});
+
+export type ServerEnv = z.infer<typeof serverEnvSchema>;
+
+/**
+ * Validates raw environment values. Exported separately from the cached
+ * accessor so validation logic is testable without mutating process.env.
+ */
+export function parseServerEnv(
+  source: Record<string, string | undefined>,
+): ServerEnv {
+  const result = serverEnvSchema.safeParse(source);
+  if (!result.success) {
+    const problems = result.error.issues
+      .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
+      .join("; ");
+    // Names and rules only — never echo the received values.
+    throw new Error(`Invalid server environment: ${problems}`);
+  }
+  return result.data;
+}
+
+let cached: ServerEnv | undefined;
+
+/** Returns the validated server environment, parsing it once per process. */
+export function serverEnv(): ServerEnv {
+  cached ??= parseServerEnv(process.env);
+  return cached;
+}
