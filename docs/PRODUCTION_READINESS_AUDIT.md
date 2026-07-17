@@ -108,27 +108,27 @@ See docs/SCALABILITY.md for the full analysis (expensive optimization runs, auth
 | Scalability | Proposed | docs/SCALABILITY.md | design review | Load test once APIs exist |
 | Worst-file rewrite | Implemented | auth-form.tsx rewrite | lint/tsc/tests | — |
 | README | Implemented | README.md | review | — |
-| Rate limiting | Partially implemented | `lib/security/rate-limit.ts` interface + dev-only memory impl, tested | unit tests | Bind to Upstash/Redis before abuse-sensitive endpoints ship |
+| Rate limiting | Partially implemented | DB-backed per-org quota on authoritative runs (`lib/security/quotas.ts`); dev-only memory limiter for future edges | unit tests + live quota query | Edge limiting for auth endpoints (Redis/WAF) |
 | Input validation | Implemented | credentials + env schemas | 27 unit tests | Extend to future APIs |
 | Session security | Implemented (provider) | HttpOnly/Secure/SameSite=Strict verified in `@neondatabase/auth` 0.4.2 source | package inspection | Re-verify on SDK upgrades |
 | CORS | Implemented (by omission) | No CORS middleware added; same-origin only | header check | Route-specific allowlist only if a cross-origin client appears |
-| RBAC | Proposed | docs/DATABASE_DESIGN.md §authorization | design review | Blocked on application schema |
+| RBAC | Implemented | `lib/authz/policy.ts` central `can()`, 24 actions × 4 roles; enforced in every action/route | exhaustive grant-table tests + live isolation test | Postgres RLS as second layer |
 | Webhook verification | Deferred | THREAT_MODEL.md T10 pattern | — | Blocked: no webhook provider exists |
 | Secret handling | Implemented | env validation, redaction, `.env.example`, no NEXT_PUBLIC secrets | tests | — |
-| Database indexing | Proposed | DATABASE_DESIGN.md | — | Blocked on schema implementation |
-| Pagination | Proposed | DATABASE_DESIGN.md (cursor strategy) | — | Blocked on APIs |
-| Connection management | Proposed | DATABASE_DESIGN.md (pooled vs unpooled) | — | Blocked on DB adoption |
+| Database indexing | Implemented | 19 indexes in committed migrations (worker queue, idempotency, access paths) | applied + verified on Neon | Revisit with real query stats |
+| Pagination | Implemented | cursor pagination on scenario list (`features/workspace/pagination.ts`) | round-trip + corruption tests | Extend to run history when it grows |
+| Connection management | Implemented | pooled HTTP driver for app (`src/db/index.ts`), unpooled for drizzle-kit only | build + live queries | — |
 | Object storage | Proposed | docs/ARCHITECTURE.md §files | — | Blocked: no provider chosen |
 | CDN | Proposed | ARCHITECTURE.md | — | Blocked with object storage |
 | Error boundaries | Implemented | `error.tsx`, `global-error.tsx`, `not-found.tsx` | build + manual render | — |
 | Structured logging | Implemented | `lib/observability/*` | unit tests (redaction) | Add request-scoped context when APIs grow |
-| Health checks | Implemented | `/api/health`, `/api/ready` | build; route listed | Add DB check when DB lands |
+| Health checks | Implemented | `/api/health`; `/api/ready` incl. timeout-bounded DB check | runtime-verified 200/503 | — |
 | Environment validation | Implemented | `lib/config/env.ts` | 5 unit tests | — |
-| Queues/workers | Proposed | ARCHITECTURE.md §background work | — | Blocked: no deployment/queue provider decision |
+| Queues/workers | Partially implemented | queue-ready job records + event trail (ADR-0002); in-invocation execution | run lifecycle live-tested | Provider adoption when chosen |
 | Session expiry | Partially verified | SDK: session-data cache TTL 300 s; token TTL is server-side (Neon) | package docs | Confirm token TTL in Neon console |
 | Password-reset expiry | Blocked | Reset flow not implemented in app; provider-side | — | Verify when reset UI ships |
 | Backups | Proposed | DEPLOYMENT.md (Neon PITR) | — | Enable/verify restore drill |
-| Migration safety | Proposed | DATABASE_DESIGN.md | — | Blocked on tool choice (recommend Drizzle) |
+| Migration safety | Implemented | drizzle-kit, committed SQL migrations 0000/0001, unpooled-only, CI drift check | applied to 3 Neon branches | Expand/contract policy holds |
 | Strict TypeScript | Implemented | `tsconfig.json` `strict: true` (pre-existing) | tsc pass | — |
-| Automated tests | Implemented | vitest, 27 tests | `npm test` pass | Add browser tests with app features |
+| Automated tests | Implemented | vitest, 259 unit + 1 env-gated DB integration test; CI workflow | `npm test` + CI | Browser tests for signed-in flows |
 | Production build | Implemented | `npm run build` pass | CI-able | — |

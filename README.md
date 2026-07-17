@@ -6,15 +6,20 @@ Product direction and engineering rules live in [V2_BLUEPRINT.md](./V2_BLUEPRINT
 
 ## Current implementation status
 
-**Implemented**
+**Implemented** (migration phases 0–7 complete; see [docs/MIGRATION_PLAN.md](./docs/MIGRATION_PLAN.md))
 - Marketing landing page (all figures on it are labeled illustrative demo data).
 - Email/password and Google sign-in via Neon Auth, with schema-validated inputs and safe redirects.
-- Protected `/workspace` shell (server-side session check + proxy middleware). The three-step workspace is a placeholder — Overview, Plan, and Projects are not built yet.
-- Typed startup environment validation, structured JSON logging with sensitive-field redaction, security headers, error boundaries, and `/api/health` + `/api/ready` endpoints.
-- Unit tests (vitest) for the security-sensitive modules.
+- Workspace with the three destinations: **Overview** (DB-backed status + next best action), **Plan** (9-step guided workflow with a live deterministic preview labeled non-authoritative, NASA POWER solar-resource lookup), **Projects** (sites, versioned scenarios, duplication, side-by-side comparison from persisted runs, cursor pagination).
+- Organizations with server-enforced RBAC (central `can()` policy, 4 roles), audit events on privileged actions, tenant isolation verified against a live database.
+- PostgreSQL (Neon) via Drizzle with committed migrations; 13 application tables including append-only assumption sets and immutable calculation runs.
+- Calculation engine v1.0.0 (browser preview + authoritative server runs): energy-conserving, deterministic, tariff-aware dispatch with threaded battery SOC, tested financial definitions (NPV/IRR/LCOE), 12-fixture verification suite, zero hardcoded regional values. Per-org daily run quotas; job records with event trails and idempotency.
+- Engineering reports rendered from persisted runs (print-to-PDF) and JSON run exports; validation scope in [docs/VALIDATION.md](./docs/VALIDATION.md).
+- V1 data-migration machinery (rehearsed; production cutover was a verified no-op — V1 held no user data).
+- Typed startup environment validation, structured JSON logging with redaction, security headers, error boundaries, `/api/health` + `/api/ready` (with DB check), CI (lint/typecheck/tests/audit/build/migration-drift).
+- 259 unit tests + an env-gated database isolation test.
 
-**Planned, not implemented**
-- Overview / Plan / Projects destinations; site profiles; calculation engines (browser preview and authoritative server runs); organizations and RBAC; PostgreSQL schema and migrations; background jobs; file uploads; Python services; reports.
+**Planned, not implemented** (tracked in ADRs 0002/0003)
+- Distributed queue provider and Python optimization/forecasting/validation services (parity suite gates their acceptance); object storage for stored report artifacts; edge rate limiting on auth endpoints; pvlib/SAM numeric validation; account-recovery/session-management UI; browser tests for signed-in flows; reviewed regional tariff presets (seeds are flagged `partial`).
 
 Design documents for the unbuilt parts: [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md), [docs/DATABASE_DESIGN.md](./docs/DATABASE_DESIGN.md), [docs/SCALABILITY.md](./docs/SCALABILITY.md), [docs/THREAT_MODEL.md](./docs/THREAT_MODEL.md), [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md), [docs/PRODUCTION_READINESS_AUDIT.md](./docs/PRODUCTION_READINESS_AUDIT.md).
 

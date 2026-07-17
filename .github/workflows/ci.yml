@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      # Build-time env validation needs syntactically valid values; these are
+      # inert placeholders — CI never talks to real services. The DB
+      # isolation integration test skips itself without TEST_DATABASE_URL.
+      NEON_AUTH_BASE_URL: https://ci-placeholder.neonauth.example
+      NEON_AUTH_COOKIE_SECRET: ci-placeholder-secret-0123456789abcdef
+      DATABASE_URL: postgresql://ci:ci@ci-placeholder.example/ci
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Dependency audit (fail on high/critical)
+        run: npm audit --audit-level=high
+
+      - name: Production build
+        run: npm run build
+
+      - name: Migration files are in sync with schema
+        run: |
+          npx drizzle-kit generate --name ci_drift_check
+          if ls drizzle/*_ci_drift_check.sql 1>/dev/null 2>&1; then
+            echo "::error::Schema changed without a committed migration."
+            exit 1
+          fi
+        env:
+          DATABASE_URL_UNPOOLED: postgresql://ci:ci@ci-placeholder.example/ci
