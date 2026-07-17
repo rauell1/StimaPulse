@@ -414,6 +414,40 @@ export const generatedReports = pgTable(
 );
 
 /**
+ * Sizing component catalog, stored as a versioned document per region. The
+ * whole catalog is loaded at once by the sizing engine, so a normalized
+ * five-table model would add joins without value; instead each row is one
+ * curated, versioned catalog with provenance. Panels/inverters/batteries/
+ * cables/costBook are validated jsonb matching the domain sizing types.
+ */
+export const sizingCatalogs = pgTable(
+  "sizing_catalogs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    slug: text("slug").notNull(), // e.g. "kenya"
+    version: text("version").notNull(),
+    region: text("region").notNull(), // ISO country / region code
+    currency: text("currency").notNull(),
+    source: text("source").notNull(),
+    isActive: boolean("is_active").notNull().default(true),
+    panels: jsonb("panels").notNull(),
+    inverters: jsonb("inverters").notNull(),
+    batteries: jsonb("batteries").notNull(),
+    cables: jsonb("cables").notNull(),
+    costBook: jsonb("cost_book").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("sizing_catalogs_slug_version_unique").on(t.slug, t.version),
+    index("sizing_catalogs_region_active_idx")
+      .on(t.region)
+      .where(sql`${t.isActive}`),
+  ],
+);
+
+/**
  * Restricted V1→V2 identity mapping (docs/DATA_MIGRATION_PLAN.md §3).
  * Ownership of imported data attaches ONLY through the claim flow: a
  * signed-in Neon Auth user with a VERIFIED email exactly matching a

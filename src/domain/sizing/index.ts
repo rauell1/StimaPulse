@@ -1,16 +1,13 @@
 import {
-  BATTERIES,
-  CABLES,
-  CATALOG_SOURCE,
-  CATALOG_VERSION,
-  INVERTERS,
-  KENYA_BOS_RATES,
-  PANELS,
+  DEFAULT_SIZING_CATALOG,
   type Architecture,
   type BatteryProduct,
+  type CableReference,
+  type CostBook,
   type InverterProduct,
   type PanelProduct,
   type Phase,
+  type SizingCatalog,
 } from "./catalog";
 
 export interface SizingRequest {
@@ -43,12 +40,13 @@ export interface CableResult {
   designCurrentA: number;
   parallelRuns: number;
   actualDropPct: number;
-  priceKesPerMeter: number;
+  pricePerMeter: number;
 }
 
 export interface BuildableSystem {
   catalogVersion: string;
   catalogSource: string;
+  currency: string;
   architecture: Architecture;
   phase: Phase;
   inverter: {
@@ -85,17 +83,23 @@ export interface BuildableSystem {
     acOutput: CableResult;
     battery: CableResult | null;
   };
+  /** All amounts are in `currency` (whole units of the cost book currency). */
   cost: {
-    equipmentKes: number;
-    bosKes: number;
-    installationKes: number;
-    preVatKes: number;
-    vatKes: number;
-    totalKes: number;
+    currency: string;
+    equipment: number;
+    bos: number;
+    installation: number;
+    preVat: number;
+    vat: number;
+    total: number;
   };
   constraints: string[];
   warnings: string[];
 }
+
+// Battery round-trip efficiency assumed by the sizing derating, matched to
+// the dispatch engine's default so sized capacity and simulated capacity agree.
+const SIZING_ROUND_TRIP_EFF = 0.92;
 
 const round = (value: number, digits = 2) => {
   const scale = 10 ** digits;
@@ -109,13 +113,14 @@ function selectArchitecture(request: SizingRequest): Architecture {
   return "grid-tied";
 }
 
-function selectPanel(watts: number): PanelProduct {
-  return PANELS.reduce((best, panel) =>
+function selectPanel(panels: PanelProduct[], watts: number): PanelProduct {
+  return panels.reduce((best, panel) =>
     Math.abs(panel.watts - watts) < Math.abs(best.watts - watts) ? panel : best,
   );
 }
 
 function selectInverter(
+  inverters: InverterProduct[],
   request: SizingRequest,
   architecture: Architecture,
 ): { product: InverterProduct; units: number } {
@@ -125,7 +130,7 @@ function selectInverter(
   );
   const preferredPhase: Phase =
     request.phase === "auto" ? (requiredAcKw > 12 ? "3P" : "1P") : request.phase;
-  let products = INVERTERS.filter(
+  let products = inverters.filter(
     (product) =>
       product.architecture === architecture &&
       (request.preferredBrand === "auto" || product.brand === request.preferredBrand),
@@ -133,17 +138,17 @@ function selectInverter(
   const phaseMatches = products.filter((product) => product.phase === preferredPhase);
   if (phaseMatches.length > 0) products = phaseMatches;
   if (products.length === 0) {
-    products = INVERTERS.filter((product) => product.architecture === architecture);
+    products = inverters.filter((product) => product.architecture === architecture);
   }
   if (products.length === 0) {
-    products = INVERTERS.filter((product) => product.architecture === "hybrid");
+    products = inverters.filter((product) => product.architecture === "hybrid");
   }
 
   const combinations = products.flatMap((product) => {
     const units = Math.max(1, Math.ceil((requiredAcKw * 0.95) / product.ratedAcKw));
     if (units > product.maxParallelUnits) return [];
     const acKw = units * product.ratedAcKw;
-    const price = units * product.priceKes;
+    const price = units * product.price;
     const oversizePenalty = Math.max(0, acKw - requiredAcKw) * 7000;
     return [{ product, units, score: price + oversizePenalty }];
   });
@@ -154,28 +159,30 @@ function selectInverter(
 }
 
 function configureBattery(
+  batteries: BatteryProduct[],
   request: SizingRequest,
   inverter: InverterProduct,
   inverterUnits: number,
   architecture: Architecture,
 ): BuildableSystem["battery"] {
+  const empty: BuildableSystem["battery"] = {
+    product: null,
+    requestedNameplateKwh: 0,
+    nameplateKwh: 0,
+    usableKwh: 0,
+    designUsableKwh: 0,
+    modules: 0,
+    banks: 0,
+    modulesPerBank: 0,
+    bankVoltageV: 0,
+    maxPowerKw: 0,
+    backupHoursAtEndOfLife: null,
+  };
   if (architecture === "grid-tied" || inverter.batteryClass === "none") {
-    return {
-      product: null,
-      requestedNameplateKwh: 0,
-      nameplateKwh: 0,
-      usableKwh: 0,
-      designUsableKwh: 0,
-      modules: 0,
-      banks: 0,
-      modulesPerBank: 0,
-      bankVoltageV: 0,
-      maxPowerKw: 0,
-      backupHoursAtEndOfLife: null,
-    };
+    return empty;
   }
 
-  const dischargeEfficiency = Math.sqrt(0.92);
+  const dischargeEfficiency = Math.sqrt(SIZING_ROUND_TRIP_EFF);
   const denominator = Math.max(
     0.1,
     request.batteryDodFrac * request.batteryEndOfLifeFrac * dischargeEfficiency,
@@ -184,25 +191,13 @@ function configureBattery(
     request.essentialLoadKw > 0 && request.backupHours > 0
       ? (request.essentialLoadKw * request.backupHours) / denominator
       : 0;
-  const product = BATTERIES.find(
+  const product = batteries.find(
     (battery) => battery.batteryClass === inverter.batteryClass,
   );
   if (!product) throw new Error("No compatible battery product is available.");
   const requiredModules = Math.ceil(requestedNameplateKwh / product.moduleKwh);
   if (requiredModules === 0) {
-    return {
-      product,
-      requestedNameplateKwh: 0,
-      nameplateKwh: 0,
-      usableKwh: 0,
-      designUsableKwh: 0,
-      modules: 0,
-      banks: 0,
-      modulesPerBank: 0,
-      bankVoltageV: 0,
-      maxPowerKw: 0,
-      backupHoursAtEndOfLife: null,
-    };
+    return { ...empty, product };
   }
 
   let banks = 1;
@@ -292,6 +287,7 @@ function deratingFactor(request: SizingRequest): number {
 }
 
 function sizeCable(
+  cables: CableReference[],
   currentA: number,
   voltageV: number,
   runM: number,
@@ -301,14 +297,14 @@ function sizeCable(
   maxCurrentPerRun = 530,
 ): CableResult {
   if (currentA <= 0 || voltageV <= 0) {
-    return { sizeMm2: 0, designCurrentA: 0, parallelRuns: 0, actualDropPct: 0, priceKesPerMeter: 0 };
+    return { sizeMm2: 0, designCurrentA: 0, parallelRuns: 0, actualDropPct: 0, pricePerMeter: 0 };
   }
   const parallelRuns = Math.max(1, Math.ceil(currentA / (maxCurrentPerRun * derating)));
   const currentPerRun = currentA / parallelRuns;
-  const match = CABLES.find((cable) => {
+  const match = cables.find((cable) => {
     const dropV = (currentPerRun * runM * cable.millivoltsPerAmpMeter) / 1000;
     return cable.ampacityA * derating >= currentPerRun && dropV / voltageV <= maxDropFrac;
-  }) ?? CABLES[CABLES.length - 1];
+  }) ?? cables[cables.length - 1];
   const actualDropPct =
     ((currentPerRun * runM * match.millivoltsPerAmpMeter) / 1000 / voltageV) * 100;
   return {
@@ -316,7 +312,7 @@ function sizeCable(
     designCurrentA: round(currentA),
     parallelRuns,
     actualDropPct: round(actualDropPct, 3),
-    priceKesPerMeter: ac ? match.acPriceKesPerMeter : match.dcPriceKesPerMeter,
+    pricePerMeter: ac ? match.acPricePerMeter : match.dcPricePerMeter,
   };
 }
 
@@ -332,13 +328,17 @@ function pvWindow(inverter: InverterProduct): { min: number; max: number; generi
     : { min: 150, max: 850, generic: false };
 }
 
-export function sizeSystem(request: SizingRequest): BuildableSystem {
+export function sizeSystem(
+  request: SizingRequest,
+  catalog: SizingCatalog = DEFAULT_SIZING_CATALOG,
+): BuildableSystem {
+  const bos: CostBook = catalog.costBook;
   const architecture = selectArchitecture(request);
-  const selected = selectInverter(request, architecture);
+  const selected = selectInverter(catalog.inverters, request, architecture);
   const { product: inverter, units } = selected;
   const acKw = inverter.ratedAcKw * units;
   const maxPvKwp = inverter.maxPvKwp * units;
-  const panel = selectPanel(request.panelWatts);
+  const panel = selectPanel(catalog.panels, request.panelWatts);
   const requestedPvKwp = request.targetPvKwp && request.targetPvKwp > 0
     ? request.targetPvKwp
     : acKw * request.dcAcRatio;
@@ -359,7 +359,7 @@ export function sizeSystem(request: SizingRequest): BuildableSystem {
   const stringCount = Math.ceil(panelCount / panelsPerString);
   const stringVoltageV = panelsPerString * panel.vmpV;
 
-  const battery = configureBattery(request, inverter, units, architecture);
+  const battery = configureBattery(catalog.batteries, request, inverter, units, architecture);
   const derating = deratingFactor(request);
   const pvStringCurrentA = panel.iscA * 1.25;
   const dcMainCurrentA = ((actualKwp / units) * 1000 / stringVoltageV) * 1.25;
@@ -370,44 +370,44 @@ export function sizeSystem(request: SizingRequest): BuildableSystem {
   const batteryCurrentA = battery.product ? inverter.maxBatteryCurrentA : 0;
 
   const cables = {
-    pvString: sizeCable(pvStringCurrentA, stringVoltageV, request.pvStringRunM, 0.01, derating, false),
-    dcMain: sizeCable(dcMainCurrentA, stringVoltageV, request.dcMainRunM, 0.01, derating, false),
-    acOutput: sizeCable(acCurrentA, systemVoltageV, request.acRunM, 0.025, derating, true),
+    pvString: sizeCable(catalog.cables, pvStringCurrentA, stringVoltageV, request.pvStringRunM, 0.01, derating, false),
+    dcMain: sizeCable(catalog.cables, dcMainCurrentA, stringVoltageV, request.dcMainRunM, 0.01, derating, false),
+    acOutput: sizeCable(catalog.cables, acCurrentA, systemVoltageV, request.acRunM, 0.025, derating, true),
     battery: battery.product
-      ? sizeCable(batteryCurrentA, Math.max(48, battery.bankVoltageV), request.batteryRunM, 0.01, derating, false, 120)
+      ? sizeCable(catalog.cables, batteryCurrentA, Math.max(48, battery.bankVoltageV), request.batteryRunM, 0.01, derating, false, 120)
       : null,
   };
 
-  const panelCost = panelCount * panel.priceKes;
-  const inverterCost = units * inverter.priceKes;
+  const panelCost = panelCount * panel.price;
+  const inverterCost = units * inverter.price;
   const batteryCost = battery.product
-    ? battery.modules * battery.product.priceKes + battery.banks * battery.product.bduPriceKes
+    ? battery.modules * battery.product.price + battery.banks * battery.product.bduPrice
     : 0;
-  const equipmentKes = panelCost + inverterCost + batteryCost;
+  const equipment = panelCost + inverterCost + batteryCost;
   const batteryCableCost = cables.battery
-    ? battery.banks * request.batteryRunM * 2 * cables.battery.parallelRuns * cables.battery.priceKesPerMeter
+    ? battery.banks * request.batteryRunM * 2 * cables.battery.parallelRuns * cables.battery.pricePerMeter
     : 0;
   const cableCost =
-    stringCount * request.pvStringRunM * 2 * cables.pvString.priceKesPerMeter +
-    units * request.dcMainRunM * 2 * cables.dcMain.parallelRuns * cables.dcMain.priceKesPerMeter +
-    units * request.acRunM * cables.acOutput.parallelRuns * cables.acOutput.priceKesPerMeter +
+    stringCount * request.pvStringRunM * 2 * cables.pvString.pricePerMeter +
+    units * request.dcMainRunM * 2 * cables.dcMain.parallelRuns * cables.dcMain.pricePerMeter +
+    units * request.acRunM * cables.acOutput.parallelRuns * cables.acOutput.pricePerMeter +
     batteryCableCost;
-  const bosKes =
-    actualKwp * KENYA_BOS_RATES.mountingPerKwp +
-    actualKwp * KENYA_BOS_RATES.mc4PerKwp +
-    units * KENYA_BOS_RATES.dcCombinerPerInverter +
-    units * KENYA_BOS_RATES.dcSpdPerInverter +
-    KENYA_BOS_RATES.acDistributionBoard +
-    units * KENYA_BOS_RATES.mccbPerInverter +
-    KENYA_BOS_RATES.acSpd +
-    KENYA_BOS_RATES.earthing +
-    KENYA_BOS_RATES.containment +
-    battery.banks * KENYA_BOS_RATES.batteryRackPerBank +
-    KENYA_BOS_RATES.transport +
+  const bosCost =
+    actualKwp * bos.mountingPerKwp +
+    actualKwp * bos.mc4PerKwp +
+    units * bos.dcCombinerPerInverter +
+    units * bos.dcSpdPerInverter +
+    bos.acDistributionBoard +
+    units * bos.mccbPerInverter +
+    bos.acSpd +
+    bos.earthing +
+    bos.containment +
+    battery.banks * bos.batteryRackPerBank +
+    bos.transport +
     cableCost;
-  const installationKes = (equipmentKes + bosKes) * KENYA_BOS_RATES.installationFrac;
-  const preVatKes = equipmentKes + bosKes + installationKes;
-  const vatKes = preVatKes * KENYA_BOS_RATES.vatFrac;
+  const installation = (equipment + bosCost) * bos.installationFrac;
+  const preVat = equipment + bosCost + installation;
+  const vat = preVat * bos.vatFrac;
 
   const constraints = [
     `Inverter capacity includes a 25% margin above ${round(request.peakLoadKw + request.evConcurrentKw)} kW peak demand.`,
@@ -444,8 +444,9 @@ export function sizeSystem(request: SizingRequest): BuildableSystem {
   }
 
   return {
-    catalogVersion: CATALOG_VERSION,
-    catalogSource: CATALOG_SOURCE,
+    catalogVersion: catalog.version,
+    catalogSource: catalog.source,
+    currency: bos.currency,
     architecture,
     phase: inverter.phase,
     inverter: { product: inverter, units, acKw: round(acKw), maxPvKwp: round(maxPvKwp) },
@@ -461,12 +462,13 @@ export function sizeSystem(request: SizingRequest): BuildableSystem {
     battery,
     cables,
     cost: {
-      equipmentKes: round(equipmentKes, 0),
-      bosKes: round(bosKes, 0),
-      installationKes: round(installationKes, 0),
-      preVatKes: round(preVatKes, 0),
-      vatKes: round(vatKes, 0),
-      totalKes: round(preVatKes + vatKes, 0),
+      currency: bos.currency,
+      equipment: round(equipment, 0),
+      bos: round(bosCost, 0),
+      installation: round(installation, 0),
+      preVat: round(preVat, 0),
+      vat: round(vat, 0),
+      total: round(preVat + vat, 0),
     },
     constraints,
     warnings,

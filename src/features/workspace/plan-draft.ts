@@ -2,12 +2,14 @@ import { z } from "zod";
 import { SCHEMA_VERSION, type PreviewInputs } from "@/domain/schema";
 import { loadProfileFromDaily, type LoadShapeId } from "@/domain/load-profiles";
 import {
+  DEFAULT_SIZING_CATALOG,
   DEFAULT_SIZING_REQUEST,
   sizeSystem,
   type Architecture,
   type BuildableSystem,
   type InverterProduct,
   type Phase,
+  type SizingCatalog,
   type SizingRequest,
 } from "@/domain/sizing";
 import { SUPPORTED_MARKETS, type SupportedMarket } from "./schemas";
@@ -229,22 +231,30 @@ export function draftToSizingRequest(draft: PlanDraft): SizingRequest {
   };
 }
 
-export function sizingForDraft(draft: PlanDraft): BuildableSystem {
-  return sizeSystem(draftToSizingRequest(draft));
+export function sizingForDraft(
+  draft: PlanDraft,
+  catalog: SizingCatalog = DEFAULT_SIZING_CATALOG,
+): BuildableSystem {
+  return sizeSystem(draftToSizingRequest(draft), catalog);
 }
 
-export function resolveAutomaticDraft(draft: PlanDraft): {
+export function resolveAutomaticDraft(
+  draft: PlanDraft,
+  catalog: SizingCatalog = DEFAULT_SIZING_CATALOG,
+): {
   draft: PlanDraft;
   sizing: BuildableSystem;
 } {
-  const sizing = sizingForDraft(draft);
+  const sizing = sizingForDraft(draft, catalog);
   if (!draft.autoSize) return { draft, sizing };
-  const batteryEquipmentKes = sizing.battery.product
-    ? sizing.battery.modules * sizing.battery.product.priceKes +
-      sizing.battery.banks * sizing.battery.product.bduPriceKes
+  const batteryEquipment = sizing.battery.product
+    ? sizing.battery.modules * sizing.battery.product.price +
+      sizing.battery.banks * sizing.battery.product.bduPrice
     : 0;
-  const capexMajor = draft.autoCost && draft.countryCode === "KE"
-    ? sizing.cost.totalKes
+  // Auto-cost only applies when the sizing cost book currency matches the
+  // market currency (today only the Kenya/KES cost book is seeded).
+  const capexMajor = draft.autoCost && sizing.cost.currency === "KES" && draft.countryCode === "KE"
+    ? sizing.cost.total
     : draft.capexMajor;
   return {
     sizing,
@@ -260,8 +270,8 @@ export function resolveAutomaticDraft(draft: PlanDraft): {
         ? Math.round(capexMajor * 0.015)
         : draft.omPerYearMajor,
       batteryReplacementCostMajor:
-        draft.autoCost && draft.countryCode === "KE"
-          ? Math.round(batteryEquipmentKes * 0.6)
+        draft.autoCost && sizing.cost.currency === "KES" && draft.countryCode === "KE"
+          ? Math.round(batteryEquipment * 0.6)
           : draft.batteryReplacementCostMajor,
     },
   };

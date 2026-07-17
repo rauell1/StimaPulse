@@ -9,6 +9,10 @@ import {
   resolveAutomaticDraft,
   type PlanDraft,
 } from "@/features/workspace/plan-draft";
+import {
+  DEFAULT_SIZING_CATALOG,
+  type SizingCatalog,
+} from "@/domain/sizing/catalog";
 
 interface ScenarioOption {
   id: string;
@@ -22,6 +26,8 @@ interface SimulationCockpitProps {
   scenarioName?: string;
   siteName?: string;
   scenarios: ScenarioOption[];
+  /** Sizing catalog loaded server-side from the database. */
+  catalog?: SizingCatalog;
 }
 
 const SPEEDS = [1, 2, 4] as const;
@@ -106,7 +112,7 @@ function FlowPath({ label, active, reverse = false, tone }: { label: string; act
   return <div className={`sim-flow-path ${tone} ${active ? "active" : ""} ${reverse ? "reverse" : ""}`}><i /><span>{label}</span></div>;
 }
 
-export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, siteName, scenarios }: SimulationCockpitProps) {
+export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, siteName, scenarios, catalog = DEFAULT_SIZING_CATALOG }: SimulationCockpitProps) {
   const [draft, setDraft] = useState(initialDraft);
   const [hour, setHour] = useState(12);
   const [running, setRunning] = useState(false);
@@ -114,7 +120,7 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
 
   const outcome = useMemo(() => {
     try {
-      const resolved = resolveAutomaticDraft(draft);
+      const resolved = resolveAutomaticDraft(draft, catalog);
       return {
         result: runPreview(draftToPreviewInputs(resolved.draft)),
         activeDraft: resolved.draft,
@@ -124,7 +130,7 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
     } catch (error) {
       return { result: null, activeDraft: null, sizing: null, error: error instanceof Error ? error.message : "Simulation failed." };
     }
-  }, [draft]);
+  }, [draft, catalog]);
 
   useEffect(() => {
     if (!running) return;
@@ -198,7 +204,7 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
       </section>
 
       <section className="sim-surface sim-recommendation" aria-label="Current buildable recommendation">
-        <div className="sim-section-head"><div><p>Current buildable recommendation</p><h2>{sizing.architecture} {sizing.phase} system</h2></div>{activeDraft.countryCode === "KE" && activeDraft.autoCost ? <strong>KES {sizing.cost.totalKes.toLocaleString("en-KE")}</strong> : null}</div>
+        <div className="sim-section-head"><div><p>Current buildable recommendation</p><h2>{sizing.architecture} {sizing.phase} system</h2></div>{activeDraft.autoCost && sizing.cost.currency === "KES" ? <strong>{sizing.cost.currency} {sizing.cost.total.toLocaleString("en")}</strong> : null}</div>
         <dl className="sizing-grid"><div><dt>Solar</dt><dd>{sizing.pv.panelCount} panels</dd><small>{sizing.pv.actualKwp.toFixed(1)} kWp, {sizing.pv.panel.model}</small></div><div><dt>Inverter</dt><dd>{sizing.inverter.units} unit{sizing.inverter.units === 1 ? "" : "s"}</dd><small>{sizing.inverter.product.model}</small></div><div><dt>Battery</dt><dd>{sizing.battery.modules} module{sizing.battery.modules === 1 ? "" : "s"}</dd><small>{sizing.battery.usableKwh.toFixed(1)} kWh usable</small></div><div><dt>Design check</dt><dd>{sizing.warnings.length === 0 ? "Catalog checks passed" : `${sizing.warnings.length} item${sizing.warnings.length === 1 ? "" : "s"} to confirm`}</dd><small>{sizing.catalogVersion}</small></div></dl>
       </section>
 

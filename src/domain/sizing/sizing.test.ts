@@ -10,7 +10,8 @@ describe("sizeSystem", () => {
       DEFAULT_SIZING_REQUEST.peakLoadKw * 1.25 * 0.95,
     );
     expect(first.pv.panelCount).toBeGreaterThan(0);
-    expect(first.cost.totalKes).toBeGreaterThan(first.cost.equipmentKes);
+    expect(first.cost.total).toBeGreaterThan(first.cost.equipment);
+    expect(first.cost.currency).toBe("KES");
   });
 
   it("rounds PV up to a whole panel", () => {
