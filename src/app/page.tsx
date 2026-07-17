@@ -1,14 +1,4 @@
-const outcomes = [
-  { value: "3", label: "clear steps", detail: "Site → System → Decision" },
-  { value: "1", label: "shared model", detail: "One source of engineering truth" },
-  { value: "0", label: "vendor lock-in", detail: "Useful before cloud setup" },
-];
-
-const flow = [
-  { index: "01", title: "Describe the site", text: "Location, demand, utility tariff, and resilience needs." },
-  { index: "02", title: "Shape the system", text: "PV, storage, inverter, generator, and charging assets." },
-  { index: "03", title: "Make the decision", text: "Compare cost, coverage, resilience, and return." },
-];
+import { outcomes, flow, demoDecision } from "@/features/marketing/content";
 
 function Mark() {
   return (
@@ -52,14 +42,14 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="decision-card" aria-label="Example system decision summary">
+        <div className="decision-card" aria-label="Illustrative system decision summary with example figures">
           <div className="card-topline">
             <span><i /> Recommended system</span>
-            <small>Planning estimate</small>
+            <small>{demoDecision.label}</small>
           </div>
           <div className="system-size">
             <span>Solar + storage</span>
-            <strong>48 <small>kWp</small> <b>+</b> 92 <small>kWh</small></strong>
+            <strong>{demoDecision.solarKwp} <small>kWp</small> <b>+</b> {demoDecision.storageKwh} <small>kWh</small></strong>
           </div>
           <div className="energy-curve" aria-hidden="true">
             <svg viewBox="0 0 520 180" preserveAspectRatio="none">
@@ -77,11 +67,11 @@ export default function Home() {
             <span className="curve-label load-label">Demand</span>
           </div>
           <div className="decision-stats">
-            <div><span>Energy coverage</span><strong>84%</strong></div>
-            <div><span>Grid reduction</span><strong>67%</strong></div>
-            <div><span>Est. payback</span><strong>5.8 yr</strong></div>
+            {demoDecision.stats.map((stat) => (
+              <div key={stat.name}><span>{stat.name}</span><strong>{stat.value}</strong></div>
+            ))}
           </div>
-          <div className="recommendation"><span>Next best action</span><p>Shift 18 kWh of evening demand into the solar window.</p></div>
+          <div className="recommendation"><span>Next best action</span><p>{demoDecision.nextBestAction}</p></div>
         </div>
       </section>
 
