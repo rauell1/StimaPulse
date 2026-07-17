@@ -1,0 +1,125 @@
+import {
+  previewInputsSchema,
+  SCHEMA_VERSION,
+  type PreviewInputs,
+  type PreviewResult,
+  type ValidationWarning,
+} from "../schema";
+import { solarProfile } from "./solar";
+import { scheduleEv } from "./ev";
+import {
+  runDispatch,
+  CONSERVATION_TOLERANCE_FRAC,
+  priceByHour,
+} from "./dispatch";
+import { computeFinancialSummary, type EmissionContext } from "./financial";
+
+/**
+ * Deterministic browser preview engine.
+ *
+ * Authority is always "preview" — results are for immediate planning
+ * feedback and are never a substitute for a persisted authoritative server
+ * run. Identical inputs produce identical outputs (no randomness, no clock
+ * in any calculated value; metadata.createdAt is presentation only).
+ */
+
+export const ENGINE_NAME = "safaricharge-preview-ts";
+export const ENGINE_VERSION = "1.0.0";
+
+function collectWarnings(
+  inputs: PreviewInputs,
+  result: Pick<PreviewResult, "dispatch">,
+): ValidationWarning[] {
+  const warnings: ValidationWarning[] = [];
+  const d = result.dispatch;
+
+  if (d.unservedKwhDay > 1e-9) {
+    warnings.push({
+      code: "unserved-demand",
+      severity: "error",
+      message: `${d.unservedKwhDay.toFixed(1)} kWh/day of demand cannot be served by this system.`,
+    });
+  }
+  if (d.evUnservedKwhDay > 1e-9) {
+    warnings.push({
+      code: "ev-window-too-small",
+      severity: "warning",
+      message: `${d.evUnservedKwhDay.toFixed(1)} kWh/day of EV charging does not fit its arrival–departure windows.`,
+    });
+  }
+  if (d.clippedKwhDay > 0.02 * Math.max(d.solarKwhDay, 1e-9)) {
+    warnings.push({
+      code: "inverter-clipping",
+      severity: "warning",
+      message: `Inverter clipping loses ${d.clippedKwhDay.toFixed(1)} kWh/day; consider a larger inverter or smaller array.`,
+    });
+  }
+  if (d.curtailedKwhDay > 1e-9 && !inputs.grid.exportAllowed) {
+    warnings.push({
+      code: "curtailment-no-export",
+      severity: "info",
+      message: `${d.curtailedKwhDay.toFixed(1)} kWh/day of solar is curtailed (export is disabled in these assumptions).`,
+    });
+  }
+  if (inputs.battery.usableKwh > 0 && inputs.battery.reserveFrac > 0.5) {
+    warnings.push({
+      code: "high-reserve",
+      severity: "info",
+      message: "More than half the battery is held in reserve; usable storage is limited.",
+    });
+  }
+  if (inputs.pv.dcKwp > 0 && inputs.pv.dcKwp / inputs.inverter.acKw > 1.6) {
+    warnings.push({
+      code: "high-dc-ac-ratio",
+      severity: "warning",
+      message: "DC/AC ratio above 1.6 will clip heavily in strong sun.",
+    });
+  }
+  return warnings;
+}
+
+export function runPreview(
+  rawInputs: unknown,
+  emissions: EmissionContext = { gridKgCo2PerKwh: null },
+): PreviewResult {
+  const inputs = previewInputsSchema.parse(rawInputs);
+  priceByHour(inputs.tariff); // fail fast on gappy tariffs
+
+  const solar = solarProfile(inputs);
+  const surplus = solar.map((s, h) => s.acKw - inputs.loadKwByHour[h]);
+  const ev = scheduleEv(inputs.ev, surplus);
+  const { hours, summary } = runDispatch(inputs, solar, ev.evKwByHour, ev.unservedKwh);
+
+  const throughput =
+    summary.solarKwhDay +
+    summary.gridImportKwhDay +
+    summary.generatorKwhDay +
+    summary.batteryThroughputKwhDay;
+  if (
+    Math.abs(summary.conservationResidualKwh) >
+    CONSERVATION_TOLERANCE_FRAC * Math.max(throughput, 1)
+  ) {
+    // A conservation failure is an engine bug, never a user problem.
+    throw new Error(
+      `Energy conservation violated: residual ${summary.conservationResidualKwh} kWh.`,
+    );
+  }
+
+  const financial = computeFinancialSummary(inputs, hours, summary, emissions);
+  const warnings = collectWarnings(inputs, { dispatch: summary });
+
+  return {
+    hours,
+    dispatch: summary,
+    financial,
+    warnings,
+    metadata: {
+      engineName: ENGINE_NAME,
+      engineVersion: ENGINE_VERSION,
+      schemaVersion: SCHEMA_VERSION,
+      authority: "preview",
+      regionalDataVersions: inputs.regionalDataVersions,
+      createdAt: new Date().toISOString(),
+    },
+  };
+}

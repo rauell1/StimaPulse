@@ -5,16 +5,22 @@ import { z } from "zod";
  * before any database work; the same schemas back the form UIs.
  */
 
+/**
+ * `minorUnitExponent` follows ISO 4217 (RWF and UGX have no minor unit).
+ * Money entered in major units is converted with 10^exponent.
+ */
 export const SUPPORTED_MARKETS = [
-  { countryCode: "KE", label: "Kenya", timezone: "Africa/Nairobi" },
-  { countryCode: "NG", label: "Nigeria", timezone: "Africa/Lagos" },
-  { countryCode: "ZA", label: "South Africa", timezone: "Africa/Johannesburg" },
-  { countryCode: "GH", label: "Ghana", timezone: "Africa/Accra" },
-  { countryCode: "RW", label: "Rwanda", timezone: "Africa/Kigali" },
-  { countryCode: "UG", label: "Uganda", timezone: "Africa/Kampala" },
-  { countryCode: "TZ", label: "Tanzania", timezone: "Africa/Dar_es_Salaam" },
-  { countryCode: "EG", label: "Egypt", timezone: "Africa/Cairo" },
+  { countryCode: "KE", label: "Kenya", timezone: "Africa/Nairobi", currency: "KES", minorUnitExponent: 2 },
+  { countryCode: "NG", label: "Nigeria", timezone: "Africa/Lagos", currency: "NGN", minorUnitExponent: 2 },
+  { countryCode: "ZA", label: "South Africa", timezone: "Africa/Johannesburg", currency: "ZAR", minorUnitExponent: 2 },
+  { countryCode: "GH", label: "Ghana", timezone: "Africa/Accra", currency: "GHS", minorUnitExponent: 2 },
+  { countryCode: "RW", label: "Rwanda", timezone: "Africa/Kigali", currency: "RWF", minorUnitExponent: 0 },
+  { countryCode: "UG", label: "Uganda", timezone: "Africa/Kampala", currency: "UGX", minorUnitExponent: 0 },
+  { countryCode: "TZ", label: "Tanzania", timezone: "Africa/Dar_es_Salaam", currency: "TZS", minorUnitExponent: 2 },
+  { countryCode: "EG", label: "Egypt", timezone: "Africa/Cairo", currency: "EGP", minorUnitExponent: 2 },
 ] as const;
+
+export type SupportedMarket = (typeof SUPPORTED_MARKETS)[number];
 
 const SUPPORTED_COUNTRY_CODES = SUPPORTED_MARKETS.map((m) => m.countryCode);
 const SUPPORTED_TIMEZONES = SUPPORTED_MARKETS.map((m) => m.timezone);

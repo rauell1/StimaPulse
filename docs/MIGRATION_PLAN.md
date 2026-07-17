@@ -22,13 +22,13 @@ Verified: 141 tests pass; build clean; unauthenticated `/workspace{,/plan,/proje
 
 Note: `.env.local` (pulled from Vercel dev env) points at the `vercel-dev` Neon branch, not production — local development is correctly isolated.
 
-## Phase 3 — Deterministic browser preview engine
+## Phase 3 — Deterministic browser preview engine ✅ (2026-07-17)
 
-- `src/domain/` zod schemas from DOMAIN_CONTRACT.md (v1.0.0).
-- Port + correct V1 engines (solar → inverter → battery → grid/generator dispatch → financial KPIs): SOC threaded per timestep, tariff-window-aware dispatch, EV session windows, conservation assertion, zero regional constants.
-- Fixture suite F1–F12 with per-output tolerances; determinism test (same inputs ⇒ byte-identical outputs).
-- Plan steps produce live preview labeled "planning preview — non-authoritative".
-- Exit: all fixtures pass; V1-reference comparisons recorded per fixture.
+Implemented: `src/domain/schema.ts` (contract v1.0.0 as zod, SI units, minor-unit money, 0–1 fractions); engine `src/domain/engine/` — sin²-arc solar model with NOCT temperature derating and inverter clipping, EV scheduler (non-flexible sessions stay in their real windows, flexible shift to solar surplus, unfittable energy reported), chronological dispatch with SOC threaded per timestep, reserve floor, split √RTE efficiency, tariff-aware **hold-for-peak** discharge, grid/generator fallback, per-hour conservation accounting (engine throws if residual > 0.1% of throughput); financial KPIs with tested definitions (NPV, IRR by bisection, LCOE over discounted PV energy, payback, escalation + degradation, CO₂ only when a factor is supplied). Zero regional constants in engine code (F12 proves money scales purely with the input tariff). Plan stepper now has real inputs per step and a live SVG preview labeled "Planning preview — non-authoritative" with engine name/version; tariff prices default to 0 and are never invented.
+
+Verified: fixtures F1–F12 all pass with per-output assertions (SOC state-path replay, hold-for-peak, EV window honesty, reserve boundary at 40%, clipping, high-temp derating band, export-off curtailment, NGN currency flow-through); determinism asserted per fixture; hand-calculated NPV/IRR/LCOE checks; 229 tests total; build clean.
+
+Honest gaps: solar uses a synthetic irradiance arc (NASA POWER data re-attaches in Phase 5); numeric V1-output comparisons run in the Phase 6 pvlib/validation harness — Phase 3 records behavioral corrections vs V1, not number-for-number parity. Load shapes are labeled templates.
 
 ## Phase 4 — Saved projects and scenarios
 
