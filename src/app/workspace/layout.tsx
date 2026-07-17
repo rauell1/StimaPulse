@@ -1,7 +1,11 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { auth } from "@/lib/auth";
 import { getWorkspaceContext } from "@/features/workspace/queries";
+import { findClaimableImport } from "@/features/workspace/v1-claim";
+import { normalizeEmailForClaim } from "@/features/workspace/claim-email";
 import { OnboardingForm } from "@/features/workspace/components/onboarding-form";
+import { V1ClaimCard } from "@/features/workspace/components/v1-claim-card";
 import { SignOutButton } from "./sign-out-button";
 import { WorkspaceNavLinks } from "./nav-links";
 
@@ -17,6 +21,21 @@ export default async function WorkspaceLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   const context = await getWorkspaceContext();
   if (!context) redirect("/auth/sign-in");
+
+  // First-run only: offer V1 data claiming before fresh-org creation.
+  let claimAvailable = false;
+  if (!context.organization && !context.degraded) {
+    try {
+      const { data: session } = await auth.getSession();
+      const email = session?.user?.email;
+      if (email && session.user.emailVerified === true) {
+        claimAvailable =
+          (await findClaimableImport(normalizeEmailForClaim(email))) !== null;
+      }
+    } catch {
+      claimAvailable = false; // claiming is an enhancement, never a blocker
+    }
+  }
 
   return (
     <div className="workspace-page shell">
@@ -46,7 +65,10 @@ export default async function WorkspaceLayout({
       {context.organization || context.degraded ? (
         children
       ) : (
-        <OnboardingForm />
+        <>
+          {claimAvailable && <V1ClaimCard />}
+          <OnboardingForm />
+        </>
       )}
     </div>
   );

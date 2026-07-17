@@ -54,9 +54,13 @@ Closed: V1 parity matrix — all 29 capability rows dispositioned in V1_FEATURE_
 
 Deferred per ADR-0003: stored report artifacts in `generated_reports` + signed URLs + background generation (needs object-storage provisioning); pvlib harness (needs Python milestone); k6 load tests (needs staging).
 
-## Phase 7 — Data migration and cutover
+## Phase 7 — Data migration machinery ✅ / production cutover ⛔ blocked (2026-07-17)
 
-Per DATA_MIGRATION_PLAN.md: snapshot → staging rehearsals (×2) → identity claiming live → production import → reconciliation → read-only V1 window → cutover/rollback decision.
+Implemented: `v1_identity_map` table (migration 0001, applied to phase-1-dev, vercel-dev, and production branches); read-only snapshot exporter (`scripts/migration/export-snapshot.ts`, SELECTs only, requires explicit `V1_SUPABASE_DB_URL`); snapshot interchange schema with validation; pure transform with exception reporting (orphans, unlinked runs, duplicate-name suffixing, defaulted country/location — 9 unit tests); idempotent importer (`import.ts`: V1 ids preserved, deterministic UUIDs for synthesized rows, ON CONFLICT DO NOTHING, `--dry-run`, reconciliation report always written); imported runs labeled `illustrative`/`safaricharge-v1-import` (V1 stored summaries — never reproducible); in-app claim flow (verified-email-to-verified-email only, first-run only, atomic membership+status+audit batch, `V1ClaimCard` in onboarding); docs/CUTOVER_RUNBOOK.md with decision gate and rollback.
+
+Rehearsed twice on the `phase-1-dev` Neon branch with a synthetic V1-shaped snapshot: rehearsal 1 imported 2 orgs / 2 identities / 2 sites / 3 scenarios / 3 assumption sets / 1 run with a correct 5-item exception report; rehearsal 2 re-ran with **zero inserts** (idempotency proven); SQL rehearsal verified quarantine (zero members pre-claim), the claim path (2 scenarios visible post-claim), and that the unverified user stays unclaimable; rehearsal data removed by cascade.
+
+**Blocked for production**: V1 Supabase access — the connected Supabase account does not contain the V1 project (`pnlylqdtaucoegotbycw` lives in a different Supabase organization). Real-data rehearsals and cutover await the decision gate in CUTOVER_RUNBOOK.md (DB URL or pg_dump, AI-history decision, retention window, freeze window).
 
 ## Risk register
 

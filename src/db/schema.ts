@@ -5,6 +5,7 @@ import {
   text,
   integer,
   bigint,
+  boolean,
   timestamp,
   jsonb,
   primaryKey,
@@ -408,6 +409,42 @@ export const generatedReports = pgTable(
     index("generated_reports_org_created_idx").on(
       t.organizationId,
       t.createdAt.desc(),
+    ),
+  ],
+);
+
+/**
+ * Restricted V1→V2 identity mapping (docs/DATA_MIGRATION_PLAN.md §3).
+ * Ownership of imported data attaches ONLY through the claim flow: a
+ * signed-in Neon Auth user with a VERIFIED email exactly matching a
+ * verified V1 email. Never queried by general app code.
+ */
+export const v1IdentityMap = pgTable(
+  "v1_identity_map",
+  {
+    v1UserId: uuid("v1_user_id").primaryKey(),
+    normalizedEmail: text("normalized_email").notNull(),
+    v1EmailVerified: boolean("v1_email_verified").notNull(),
+    /** Org synthesized at import time to hold this user's V1 data. */
+    importedOrganizationId: uuid("imported_organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    claimStatus: text("claim_status")
+      .$type<"unclaimed" | "claimed" | "quarantined">()
+      .notNull()
+      .default("unclaimed"),
+    claimedByAuthUserId: text("claimed_by_auth_user_id"),
+    claimedAt: timestamp("claimed_at", { withTimezone: true }),
+    importedAt: timestamp("imported_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    sourceSnapshot: text("source_snapshot").notNull(),
+  },
+  (t) => [
+    index("v1_identity_map_email_idx").on(t.normalizedEmail),
+    check(
+      "v1_identity_map_claim_status_valid",
+      sql`${t.claimStatus} IN ('unclaimed','claimed','quarantined')`,
     ),
   ],
 );
