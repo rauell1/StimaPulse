@@ -30,11 +30,13 @@ Verified: fixtures F1–F12 all pass with per-output assertions (SOC state-path 
 
 Honest gaps: solar uses a synthetic irradiance arc (NASA POWER data re-attaches in Phase 5); numeric V1-output comparisons run in the Phase 6 pvlib/validation harness — Phase 3 records behavioral corrections vs V1, not number-for-number parity. Load shapes are labeled templates.
 
-## Phase 4 — Saved projects and scenarios
+## Phase 4 — Saved projects and scenarios ✅ (2026-07-17)
 
-- Authorized CRUD for sites/scenarios; versioned assumption sets (append-only); scenario duplicate; immutable preview snapshots as `calculation_runs (authority: preview)`.
-- Side-by-side comparison; cursor pagination; audit events on privileged actions.
-- Exit: two-org isolation test proves no cross-tenant reads/writes; comparison reproducible from stored runs.
+Implemented: scenario save from Plan (server re-validates the client draft with `planDraftSchema`, recomputes the preview server-side, and persists scenario + append-only assumption set + immutable `calculation_runs` row (authority `preview`, exact inputs/outputs/engine versions) + audit event in one atomic batch); saving an existing scenario writes the next assumption version and repoints the head — nothing edited in place; duplicate (new scenario at v1 from the source's latest draft, audited); soft delete (admin/owner only, audited, runs retained); scenario detail page with stored-run KPIs, warnings, authority badge, and reproducibility note; side-by-side compare page rendered strictly from persisted runs; cursor pagination (base64url `(createdAt, id)`, malformed cursors → first page) on the Projects scenario list; Plan `?scenario=` loads the latest draft for revision.
+
+Verified: 232 unit tests + pagination round-trip/corruption tests; **two-org isolation integration test run live against the `phase-1-dev` Neon branch** (own-org reads resolve, cross-org reads return nothing in both directions, listings fenced) — the test is env-gated on `TEST_DATABASE_URL` and skips in CI without secrets; build clean with the new `/workspace/projects/[scenarioId]` and `/compare` routes.
+
+Notes: comparison is two scenarios' latest succeeded runs (n-way and per-version comparison deferred); RLS as a second enforcement layer remains planned once the query path is final; signed-in browser walkthrough remains a manual check for Roy.
 
 ## Phase 5 — Authoritative calculations
 

@@ -1,0 +1,105 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getWorkspaceContext } from "@/features/workspace/queries";
+import { getScenario } from "@/features/workspace/scenario-queries";
+import { ScenarioActions } from "@/features/workspace/components/scenario-row-actions";
+import { marketFor } from "@/features/workspace/plan-draft";
+
+export const dynamic = "force-dynamic";
+
+export const metadata = { title: "Scenario | SafariCharge V2" };
+
+function formatMoney(minor: number, currency: string, exponent: number) {
+  return `${currency} ${(minor / 10 ** exponent).toLocaleString("en", { maximumFractionDigits: 0 })}`;
+}
+
+export default async function ScenarioPage({
+  params,
+}: {
+  params: Promise<{ scenarioId: string }>;
+}) {
+  const context = await getWorkspaceContext();
+  const organization = context?.organization;
+  if (!context || !organization) return null;
+
+  const { scenarioId } = await params;
+  const scenario = await getScenario(organization.id, scenarioId);
+  // Foreign or missing ids are indistinguishable by design.
+  if (!scenario) notFound();
+
+  const run = scenario.latestRun;
+  const outputs = run?.outputs ?? null;
+  const market = scenario.draft ? marketFor(scenario.draft.countryCode) : null;
+  const money = (minor: number) =>
+    market ? formatMoney(minor, market.currency, market.minorUnitExponent) : `${minor}`;
+  const canDelete = organization.role === "owner" || organization.role === "admin";
+
+  return (
+    <main>
+      <header className="ws-header">
+        <p className="eyebrow">
+          <span /> {scenario.siteName}
+        </p>
+        <h1>{scenario.name}</h1>
+        <p className="ws-muted">
+          Assumption version {scenario.assumptionVersion ?? "—"} · status{" "}
+          {scenario.status}
+        </p>
+      </header>
+
+      <div className="scenario-toolbar">
+        <Link className="primary-button" href={`/workspace/plan?scenario=${scenario.id}`}>
+          Edit in Plan →
+        </Link>
+        <ScenarioActions scenarioId={scenario.id} canDelete={canDelete} />
+      </div>
+
+      <section className="ws-card" aria-label="Latest result">
+        <h2>Latest result</h2>
+        {!run || !outputs ? (
+          <p className="ws-muted">No stored runs for this scenario yet.</p>
+        ) : (
+          <>
+            <p className="preview-authority" role="note">
+              {run.authority} · {run.engineName} v{run.engineVersion} ·{" "}
+              {run.createdAt.toISOString().slice(0, 16).replace("T", " ")} UTC
+            </p>
+            <dl className="preview-kpis">
+              <div><dt>Solar</dt><dd>{outputs.dispatch.solarKwhDay.toFixed(1)} kWh/day</dd></div>
+              <div><dt>Demand</dt><dd>{(outputs.dispatch.loadKwhDay + outputs.dispatch.evKwhDay).toFixed(1)} kWh/day</dd></div>
+              <div><dt>Grid import</dt><dd>{outputs.dispatch.gridImportKwhDay.toFixed(1)} kWh/day</dd></div>
+              <div>
+                <dt>Renewable share</dt>
+                <dd>{outputs.dispatch.renewableFrac === null ? "—" : `${(outputs.dispatch.renewableFrac * 100).toFixed(0)}%`}</dd>
+              </div>
+              <div><dt>SOC range</dt><dd>{(outputs.dispatch.minSocFrac * 100).toFixed(0)}–{(outputs.dispatch.maxSocFrac * 100).toFixed(0)}%</dd></div>
+              {outputs.financial.baselineCostDayMinor > 0 && (
+                <>
+                  <div><dt>Daily saving</dt><dd>{money(outputs.financial.savingsDayMinor)}</dd></div>
+                  <div><dt>NPV</dt><dd>{money(outputs.financial.npvMinor)}</dd></div>
+                  <div>
+                    <dt>Payback</dt>
+                    <dd>{outputs.financial.simplePaybackYears === null ? "no payback" : `${outputs.financial.simplePaybackYears.toFixed(1)} yr`}</dd>
+                  </div>
+                </>
+              )}
+            </dl>
+            {outputs.warnings.length > 0 && (
+              <ul className="preview-warnings" aria-label="Warnings recorded with this run">
+                {outputs.warnings.map((w) => (
+                  <li key={w.code} className={`sev-${w.severity}`}>{w.message}</li>
+                ))}
+              </ul>
+            )}
+            <p className="ws-muted reproducibility-note">
+              This run stored its exact inputs, engine version, and schema
+              version — it can be reproduced or compared at any time.
+            </p>
+          </>
+        )}
+      </section>
+
+      <Link className="text-link" href="/workspace/projects">← All projects</Link>
+    </main>
+  );
+}

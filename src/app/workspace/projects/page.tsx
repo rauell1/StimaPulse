@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { getWorkspaceContext, listSites } from "@/features/workspace/queries";
+import { listScenarios } from "@/features/workspace/scenario-queries";
 import { NewSiteForm } from "@/features/workspace/components/new-site-form";
 import { SUPPORTED_MARKETS } from "@/features/workspace/schemas";
 
@@ -6,13 +8,22 @@ export const dynamic = "force-dynamic";
 
 export const metadata = { title: "Projects | SafariCharge V2" };
 
-export default async function ProjectsPage() {
+export default async function ProjectsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ cursor?: string; compare?: string }>;
+}) {
   const context = await getWorkspaceContext();
   const organization = context?.organization;
   if (!context || !organization) return null;
 
+  const params = await searchParams;
   const canCreate = organization.role !== "viewer";
-  const siteList = await listSites(organization.id);
+  const [siteList, scenarioPage] = await Promise.all([
+    listSites(organization.id),
+    listScenarios(organization.id, params.cursor),
+  ]);
+  const compareWith = params.compare;
   const marketLabel = (code: string) =>
     SUPPORTED_MARKETS.find((m) => m.countryCode === code)?.label ?? code;
 
@@ -31,6 +42,62 @@ export default async function ProjectsPage() {
           <NewSiteForm />
         </section>
       )}
+
+      <section aria-label="Scenarios" className="ws-card">
+        <h2>Scenarios</h2>
+        {compareWith && (
+          <p className="plan-step-note" role="status">
+            Comparing — pick the second scenario below, or{" "}
+            <Link href="/workspace/projects">cancel</Link>.
+          </p>
+        )}
+        {scenarioPage.items.length === 0 ? (
+          <p className="ws-muted">
+            No saved scenarios yet. Walk the <Link href="/workspace/plan">Plan</Link>{" "}
+            and save your first one — each save keeps a versioned assumption
+            set and an immutable preview run.
+          </p>
+        ) : (
+          <ul className="ws-site-list">
+            {scenarioPage.items.map((s) => (
+              <li key={s.id}>
+                <div>
+                  <h3>
+                    <Link href={`/workspace/projects/${s.id}`}>{s.name}</Link>
+                  </h3>
+                  <p className="ws-muted">
+                    {s.siteName} · v{s.assumptionVersion ?? "—"} · {s.status}
+                  </p>
+                </div>
+                {compareWith && compareWith !== s.id ? (
+                  <Link
+                    className="ws-badge"
+                    href={`/workspace/projects/compare?a=${compareWith}&b=${s.id}`}
+                  >
+                    Compare with this
+                  </Link>
+                ) : compareWith === s.id ? (
+                  <span className="ws-badge">selected</span>
+                ) : (
+                  <Link className="ws-badge" href={`/workspace/projects?compare=${s.id}`}>
+                    Compare…
+                  </Link>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+        {scenarioPage.nextCursor && (
+          <p>
+            <Link
+              className="text-link"
+              href={`/workspace/projects?cursor=${encodeURIComponent(scenarioPage.nextCursor)}${compareWith ? `&compare=${compareWith}` : ""}`}
+            >
+              Older scenarios →
+            </Link>
+          </p>
+        )}
+      </section>
 
       <section aria-label="Sites">
         {siteList.length === 0 ? (

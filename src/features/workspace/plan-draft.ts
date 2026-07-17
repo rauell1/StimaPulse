@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { SCHEMA_VERSION, type PreviewInputs } from "@/domain/schema";
 import { loadProfileFromDaily, type LoadShapeId } from "@/domain/load-profiles";
 import { SUPPORTED_MARKETS, type SupportedMarket } from "./schemas";
@@ -12,6 +13,43 @@ import { SUPPORTED_MARKETS, type SupportedMarket } from "./schemas";
  * defaults in the UI. They are NOT regional data — tariff prices default
  * to zero and must come from the user (or, later, a reviewed preset).
  */
+
+/**
+ * Server-side validation of client-sent drafts. Bounds mirror the domain
+ * contract; anything outside them is rejected before persistence.
+ */
+export const planDraftSchema = z.object({
+  countryCode: z.enum(
+    SUPPORTED_MARKETS.map((m) => m.countryCode) as [string, ...string[]],
+  ),
+  peakSunHours: z.number().min(0).max(14),
+  ambientTempC: z.number().min(-20).max(55),
+  dailyLoadKwh: z.number().min(0).max(1_000_000),
+  loadShape: z.enum(["residential", "commercial", "flat"]),
+  gridAvailable: z.boolean(),
+  exportAllowed: z.boolean(),
+  offPeakPriceMajor: z.number().min(0).max(1_000_000),
+  peakPriceMajor: z.number().min(0).max(1_000_000),
+  peakStartHour: z.number().int().min(0).max(23),
+  peakEndHour: z.number().int().min(1).max(24),
+  evChargerCount: z.number().int().min(0).max(1000),
+  evChargerPowerKw: z.number().min(0).max(1000),
+  evDaytimeFlexibleKwh: z.number().min(0).max(100_000),
+  evEveningKwh: z.number().min(0).max(100_000),
+  pvKwp: z.number().min(0).max(100_000),
+  inverterAcKw: z.number().min(0).max(100_000),
+  batteryKwh: z.number().min(0).max(1_000_000),
+  batteryPowerKw: z.number().min(0).max(100_000),
+  reservePct: z.number().min(0).max(80),
+  hasGenerator: z.boolean(),
+  generatorKw: z.number().min(0).max(100_000),
+  fuelPricePerLMajor: z.number().min(0).max(1_000_000),
+  capexMajor: z.number().min(0).max(1e12),
+  omPerYearMajor: z.number().min(0).max(1e12),
+  discountRatePct: z.number().min(0).max(50),
+  analysisYears: z.number().int().min(1).max(40),
+  escalationPct: z.number().min(-10).max(30),
+});
 
 export interface PlanDraft {
   countryCode: string;

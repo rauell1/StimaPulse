@@ -10,6 +10,7 @@ import {
   type PlanDraft,
 } from "@/features/workspace/plan-draft";
 import { PreviewPanel } from "./preview-panel";
+import { SaveScenarioForm, type SiteOption } from "./save-scenario-form";
 
 /**
  * Guided plan with a live deterministic preview. Draft state is local to
@@ -244,26 +245,26 @@ function StepFields({
           <NumberField label="Tariff escalation" suffix="%/yr" value={draft.escalationPct} max={30} step={0.5} onChange={(v) => update("escalationPct", v)} />
         </div>
       );
-    case "save":
-      return (
-        <div>
-          <p className="ws-muted">
-            Saving this plan as a named, versioned scenario arrives with the
-            projects milestone. Your inputs stay on this screen for now.
-          </p>
-          <button className="primary-button" disabled title="Scenario persistence arrives with the projects milestone">
-            Save scenario (coming soon)
-          </button>
-        </div>
-      );
     default:
       return null;
   }
 }
 
-export function PlanStepper() {
+export function PlanStepper({
+  sites,
+  scenarioId,
+  scenarioName,
+  initialDraft,
+}: {
+  sites: SiteOption[];
+  scenarioId?: string;
+  scenarioName?: string;
+  initialDraft?: PlanDraft | null;
+}) {
   const [index, setIndex] = useState(0);
-  const [draft, setDraft] = useState<PlanDraft>(defaultDraft);
+  const [draft, setDraft] = useState<PlanDraft>(
+    () => initialDraft ?? defaultDraft(),
+  );
   const step = PLAN_STEPS[index];
 
   function update<K extends keyof PlanDraft>(key: K, value: PlanDraft[K]) {
@@ -300,6 +301,13 @@ export function PlanStepper() {
 
         {showPreview ? (
           <PreviewPanel draft={draft} />
+        ) : step.slug === "save" ? (
+          <SaveScenarioForm
+            sites={sites}
+            draft={draft}
+            scenarioId={scenarioId}
+            initialName={scenarioName}
+          />
         ) : (
           <StepFields slug={step.slug} draft={draft} update={update} />
         )}
