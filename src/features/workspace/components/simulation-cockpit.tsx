@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { runPreview } from "@/domain/engine";
 import { energyInsights } from "@/domain/energy-insights";
 import type { HourFlow, PreviewResult } from "@/domain/schema";
@@ -26,6 +27,12 @@ import {
   interpolatedFlow,
   hourToTick,
 } from "@/features/workspace/playback";
+import {
+  restoreSimulationSession,
+  serializeSimulationSession,
+  SIMULATION_SESSION_STORAGE_KEY,
+  SIMULATION_SESSION_TTL_MS,
+} from "@/features/workspace/simulation-session";
 
 interface ScenarioOption {
   id: string;
@@ -44,6 +51,7 @@ interface SimulationCockpitProps {
 }
 
 const SPEEDS = [1, 2, 4] as const;
+type TemporarySessionStatus = "checking" | "inactive" | "active" | "expired";
 const SIMULATION_AI_SUGGESTIONS = [
   "Explain this energy mix in plain language",
   "Why is solar being curtailed?",
@@ -134,6 +142,11 @@ function OperationsChart({ result, cursor, onPick }: { result: PreviewResult; cu
 
 export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, siteName, scenarios, catalog = DEFAULT_SIZING_CATALOG }: SimulationCockpitProps) {
   const [draft, setDraft] = useState(initialDraft);
+  const draftRef = useRef(initialDraft);
+  const isSavedScenario = Boolean(scenarioId);
+  const [sessionStatus, setSessionStatus] = useState<TemporarySessionStatus>(isSavedScenario ? "active" : "checking");
+  const [expiresAt, setExpiresAt] = useState<number | null>(null);
+  const [remainingMinutes, setRemainingMinutes] = useState(30);
   const midday = Math.round(TICKS_PER_DAY / 2);
   const [tick, setTick] = useState(midday);
   const [running, setRunning] = useState(false);
@@ -141,15 +154,18 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
   const [outlookDays, setOutlookDays] = useState(7);
   const setTickFromHour = (h: number) => setTick(hourToTick(h));
 
+  const simulationActive = isSavedScenario || sessionStatus === "active";
   const multiDay = useMemo(() => {
+    if (!simulationActive) return null;
     try {
       return runMultiDay(draft, catalog, outlookDays);
     } catch {
       return null;
     }
-  }, [draft, catalog, outlookDays]);
+  }, [draft, catalog, outlookDays, simulationActive]);
 
   const outcome = useMemo(() => {
+    if (!simulationActive) return { result: null, activeDraft: null, sizing: null, error: null };
     try {
       const resolved = resolveAutomaticDraft(draft, catalog);
       return {
@@ -161,7 +177,7 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
     } catch (error) {
       return { result: null, activeDraft: null, sizing: null, error: error instanceof Error ? error.message : "Simulation failed." };
     }
-  }, [draft, catalog]);
+  }, [draft, catalog, simulationActive]);
   const assistantPreview = useMemo<PreviewAssistantContext | undefined>(() => {
     if (!outcome.result || !outcome.activeDraft) return undefined;
     const { dispatch, warnings } = outcome.result;
@@ -183,6 +199,91 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
   }, [outcome]);
 
   useEffect(() => {
+    draftRef.current = draft;
+  }, [draft]);
+
+  useEffect(() => {
+    if (isSavedScenario) return;
+    const restoreTimer = window.setTimeout(() => {
+      const now = Date.now();
+      let stored: string | null = null;
+      try {
+        stored = window.sessionStorage.getItem(SIMULATION_SESSION_STORAGE_KEY);
+      } catch {
+        setSessionStatus("inactive");
+        return;
+      }
+      const restored = restoreSimulationSession(stored, now);
+      if (restored) {
+        setDraft(restored.draft);
+        setExpiresAt(restored.expiresAt);
+        setRemainingMinutes(Math.max(1, Math.ceil((restored.expiresAt - now) / 60_000)));
+        setSessionStatus("active");
+        return;
+      }
+      if (stored) {
+        window.sessionStorage.removeItem(SIMULATION_SESSION_STORAGE_KEY);
+        setSessionStatus("expired");
+      } else {
+        setSessionStatus("inactive");
+      }
+    }, 0);
+    return () => window.clearTimeout(restoreTimer);
+  }, [isSavedScenario]);
+
+  useEffect(() => {
+    if (isSavedScenario || sessionStatus !== "active" || expiresAt === null) return;
+    const expireIfNeeded = () => {
+      const remaining = expiresAt - Date.now();
+      if (remaining <= 0) {
+        window.sessionStorage.removeItem(SIMULATION_SESSION_STORAGE_KEY);
+        setRunning(false);
+        setExpiresAt(null);
+        setSessionStatus("expired");
+        return;
+      }
+      setRemainingMinutes(Math.max(1, Math.ceil(remaining / 60_000)));
+    };
+    expireIfNeeded();
+    const timer = window.setInterval(expireIfNeeded, 15_000);
+    document.addEventListener("visibilitychange", expireIfNeeded);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", expireIfNeeded);
+    };
+  }, [expiresAt, isSavedScenario, sessionStatus]);
+
+  useEffect(() => {
+    if (isSavedScenario || sessionStatus !== "active") return;
+    const markActivity = () => {
+      const now = Date.now();
+      setExpiresAt(now + SIMULATION_SESSION_TTL_MS);
+      setRemainingMinutes(30);
+      try {
+        window.sessionStorage.setItem(SIMULATION_SESSION_STORAGE_KEY, serializeSimulationSession(draftRef.current, now));
+      } catch {
+        // The simulation remains usable if browser storage is unavailable.
+      }
+    };
+    window.addEventListener("pointerdown", markActivity);
+    window.addEventListener("keydown", markActivity);
+    return () => {
+      window.removeEventListener("pointerdown", markActivity);
+      window.removeEventListener("keydown", markActivity);
+    };
+  }, [isSavedScenario, sessionStatus]);
+
+  useEffect(() => {
+    if (isSavedScenario || sessionStatus !== "active") return;
+    try {
+      const updatedAt = expiresAt === null ? Date.now() : expiresAt - SIMULATION_SESSION_TTL_MS;
+      window.sessionStorage.setItem(SIMULATION_SESSION_STORAGE_KEY, serializeSimulationSession(draft, updatedAt));
+    } catch {
+      // The temporary session still works in memory when storage is blocked.
+    }
+  }, [draft, expiresAt, isSavedScenario, sessionStatus]);
+
+  useEffect(() => {
     if (!running) return;
     const timer = window.setInterval(
       () => setTick((value) => (value + speed) % TICKS_PER_DAY),
@@ -190,6 +291,56 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
     );
     return () => window.clearInterval(timer);
   }, [running, speed]);
+
+  function openScenario(value: string) {
+    window.location.assign(value ? `/workspace/simulate?scenario=${encodeURIComponent(value)}` : "/workspace/simulate");
+  }
+
+  function startTemporarySession() {
+    const now = Date.now();
+    setDraft(initialDraft);
+    setTick(midday);
+    setRunning(false);
+    setExpiresAt(now + SIMULATION_SESSION_TTL_MS);
+    setRemainingMinutes(30);
+    setSessionStatus("active");
+    try {
+      window.sessionStorage.setItem(SIMULATION_SESSION_STORAGE_KEY, serializeSimulationSession(initialDraft, now));
+    } catch {
+      // In-memory simulation remains available for this page visit.
+    }
+  }
+
+  function discardTemporarySession() {
+    try {
+      window.sessionStorage.removeItem(SIMULATION_SESSION_STORAGE_KEY);
+    } catch {
+      // There may be no browser storage to clear.
+    }
+    setRunning(false);
+    setExpiresAt(null);
+    setSessionStatus("inactive");
+  }
+
+  if (!simulationActive) {
+    const checking = sessionStatus === "checking";
+    return (
+      <div className="sim-shell">
+        <header className="sim-heading">
+          <div><p className="eyebrow"><span /> Simulate</p><h1>Run the day before you build it.</h1><p>Start a temporary simulation or open a saved scenario.</p></div>
+          <div className="sim-heading-tools">
+            <label>Scenario<select value="" onChange={(event) => openScenario(event.target.value)}><option value="">New temporary simulation</option>{scenarios.map((scenario) => <option key={scenario.id} value={scenario.id}>{scenario.siteName}: {scenario.name}</option>)}</select></label>
+          </div>
+        </header>
+        <section className="sim-session-empty" aria-labelledby="simulation-session-title">
+          <p className="sim-overline">{checking ? "Checking this browser tab" : sessionStatus === "expired" ? "Session expired" : "No active simulation"}</p>
+          <h2 id="simulation-session-title">{checking ? "Looking for a recent simulation..." : sessionStatus === "expired" ? "Your unsaved simulation has expired." : "Start with a clean simulation."}</h2>
+          {!checking && <p>{sessionStatus === "expired" ? "It was cleared after 30 minutes without activity. Saved scenarios are never removed by this timeout." : "Unsaved simulations stay in this browser tab and expire after 30 minutes without activity. Your saved scenarios remain available."}</p>}
+          {!checking && <div className="sim-session-actions"><button type="button" className="primary-button" onClick={startTemporarySession}>Start new simulation</button><Link href="/workspace/plan">Create and save a scenario</Link></div>}
+        </section>
+      </div>
+    );
+  }
 
   if (!outcome.result) return <p className="auth-error" role="alert">The simulation cannot run with these inputs: {outcome.error}</p>;
 
@@ -224,10 +375,6 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
     setRunning(true);
   }
 
-  function openScenario(value: string) {
-    window.location.assign(value ? `/workspace/simulate?scenario=${encodeURIComponent(value)}` : "/workspace/simulate");
-  }
-
   return (
     <div className="sim-shell">
       <header className="sim-heading">
@@ -237,6 +384,11 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
           <span className="preview-authority">Planning preview | {result.metadata.engineName} v{result.metadata.engineVersion}</span>
         </div>
       </header>
+
+      <section className={`sim-session-bar ${isSavedScenario ? "saved" : "temporary"}`} aria-label="Simulation session status">
+        <div><strong>{isSavedScenario ? "Saved scenario" : "Temporary simulation"}</strong><span>{isSavedScenario ? "This scenario remains available in your workspace." : `Expires after inactivity. About ${remainingMinutes} minutes remaining.`}</span></div>
+        {!isSavedScenario && <div className="sim-session-actions"><Link href="/workspace/plan">Create a saved scenario</Link><button type="button" onClick={discardTemporarySession}>Discard session</button></div>}
+      </section>
 
       <section className="sim-kpis" aria-label="Current calculated interval">
         <article><span>Solar generation</span><strong>{point.solarAcKw.toFixed(1)} kW</strong><small>{result.dispatch.solarKwhDay.toFixed(1)} kWh today</small></article>
