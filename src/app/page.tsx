@@ -1,4 +1,5 @@
 import { outcomes, flow, demoDecision } from "@/features/marketing/content";
+import { SubscribeForm } from "@/features/newsletter/components/subscribe-form";
 
 function Mark() {
   return (
@@ -112,6 +113,15 @@ export default function Home() {
       <section id="workspace" className="workspace shell">
         <div><p className="eyebrow"><span /> Foundation ready</p><h2>The lighter SafariCharge starts here.</h2></div>
         <p>The next build step is the three-part workspace: Overview, Plan, and Projects.</p>
+      </section>
+
+      <section id="newsletter" className="newsletter shell" aria-label="Newsletter sign-up">
+        <div className="newsletter-copy">
+          <p className="eyebrow"><span /> Stay in the loop</p>
+          <h2>Relevant energy insights,<br />straight to your inbox.</h2>
+          <p>Occasional, useful updates on planning solar, storage, and EV charging across African markets. No noise, unsubscribe anytime.</p>
+        </div>
+        <SubscribeForm />
       </section>
     </main>
   );
