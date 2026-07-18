@@ -1,13 +1,31 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useId, useMemo, useState, type FormEvent } from "react";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 
-export function AssistantChat({ runId }: { runId?: string }) {
+export interface PreviewAssistantContext {
+  authority: "preview";
+  solarKwh: number;
+  demandKwh: number;
+  gridImportKwh: number;
+  batteryThroughputKwh: number;
+  renewablePct: number | null;
+  selfConsumptionPct: number | null;
+  curtailedKwh: number;
+  unservedKwh: number;
+  pvKwp: number;
+  batteryKwh: number;
+  inverterKw: number;
+  warnings: string[];
+}
+
+export function AssistantChat({ runId, preview, compact = false, suggestions = [] }: { runId?: string; preview?: PreviewAssistantContext; compact?: boolean; suggestions?: string[] }) {
   const [input, setInput] = useState("");
+  const questionId = useId();
+  const transport = useMemo(() => new DefaultChatTransport({ api: "/api/assistant", body: { ...(runId ? { runId } : {}), ...(preview ? { preview } : {}) } }), [preview, runId]);
   const { messages, sendMessage, status, error } = useChat({
-    transport: new DefaultChatTransport({ api: "/api/assistant", body: runId ? { runId } : undefined }),
+    transport,
   });
   const busy = status === "submitted" || status === "streaming";
 
@@ -20,16 +38,16 @@ export function AssistantChat({ runId }: { runId?: string }) {
   }
 
   return (
-    <section className="assistant-panel" aria-label="SafariCharge assistant">
+    <section className={`assistant-panel${compact ? " compact" : ""}`} aria-label="SafariCharge assistant">
       <div className="assistant-messages" aria-live="polite">
-        {messages.length === 0 && <div className="assistant-welcome"><h2>How can I help?</h2><p>Ask about solar systems, battery behavior, EV charging or the selected calculation. Numerical answers come only from saved SafariCharge results.</p></div>}
+        {messages.length === 0 && <div className="assistant-welcome"><p className="assistant-kicker">SafariCharge AI</p><h2>{compact ? "What would you like to understand?" : "How can I help?"}</h2><p>{preview ? "Ask about this planning preview. I will use the calculated values shown above and label them as non-authoritative." : "Ask about solar systems, battery behavior, EV charging or the selected calculation. Numerical answers come only from saved SafariCharge results."}</p>{suggestions.length > 0 && <div className="assistant-suggestions" aria-label="Suggested questions">{suggestions.map((suggestion) => <button key={suggestion} type="button" disabled={busy} onClick={() => void sendMessage({ text: suggestion })}>{suggestion}</button>)}</div>}</div>}
         {messages.map((message) => <article key={message.id} className={`assistant-message ${message.role}`}><strong>{message.role === "user" ? "You" : "SafariCharge"}</strong>{message.parts.map((part, index) => part.type === "text" ? <p key={`${message.id}-${index}`}>{part.text}</p> : null)}</article>)}
         {busy && <p className="ws-muted" role="status">Reviewing the available information...</p>}
         {error && <p className="auth-error" role="alert">The assistant could not respond. Confirm that Vercel AI Gateway is configured and try again.</p>}
       </div>
       <form className="assistant-form" onSubmit={submit}>
-        <label htmlFor="assistant-question">Your question</label>
-        <textarea id="assistant-question" value={input} onChange={(event) => setInput(event.target.value)} maxLength={2_000} rows={3} placeholder="Why is this system still importing energy after sunset?" />
+        <label htmlFor={questionId}>Your question</label>
+        <textarea id={questionId} value={input} onChange={(event) => setInput(event.target.value)} maxLength={2_000} rows={compact ? 2 : 3} placeholder="Why is this system still importing energy after sunset?" />
         <button className="primary-button" type="submit" disabled={busy || !input.trim()}>Ask SafariCharge</button>
       </form>
       <p className="sim-basis" role="note">Questions and selected calculation details are sent to the configured AI provider. AI explanations can be incomplete. Confirm designs, standards, tariffs and equipment with qualified professionals and sourced documents.</p>

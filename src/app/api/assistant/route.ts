@@ -16,7 +16,22 @@ const messageSchema = z.object({
 const requestSchema = z.object({
   messages: z.array(messageSchema).max(20),
   runId: z.string().uuid().optional(),
-});
+  preview: z.object({
+    authority: z.literal("preview"),
+    solarKwh: z.number().nonnegative(),
+    demandKwh: z.number().nonnegative(),
+    gridImportKwh: z.number().nonnegative(),
+    batteryThroughputKwh: z.number().nonnegative(),
+    renewablePct: z.number().min(0).max(100).nullable(),
+    selfConsumptionPct: z.number().min(0).max(100).nullable(),
+    curtailedKwh: z.number().nonnegative(),
+    unservedKwh: z.number().nonnegative(),
+    pvKwp: z.number().nonnegative(),
+    batteryKwh: z.number().nonnegative(),
+    inverterKw: z.number().nonnegative(),
+    warnings: z.array(z.string().max(500)).max(20),
+  }).optional(),
+}).refine((value) => !(value.runId && value.preview), { message: "Choose a run or preview context" });
 
 function runContext(run: NonNullable<Awaited<ReturnType<typeof getRunRecord>>>): string {
   if (!run.outputs) return "The selected calculation has no completed outputs.";
@@ -40,7 +55,9 @@ export async function POST(request: Request): Promise<Response> {
   const parsed = requestSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "Invalid assistant request" }, { status: 400 });
 
-  let selectedRun = "No calculation run was selected. Do not provide numerical sizing or performance claims.";
+  let selectedRun = parsed.data.preview
+    ? `Non-authoritative planning preview. Explain it as an estimate and never call it measured, forecast or decision-grade data: ${JSON.stringify(parsed.data.preview)}`
+    : "No calculation run was selected. Do not provide numerical sizing or performance claims.";
   if (parsed.data.runId) {
     const run = await getRunRecord(context.organization.id, parsed.data.runId);
     if (!run) return Response.json({ error: "Calculation run not found" }, { status: 404 });
