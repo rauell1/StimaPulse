@@ -12,6 +12,8 @@ describe("runMultiDay", () => {
     expect(r.days).toBe(7);
     expect(r.points[0].day).toBe(1);
     expect(r.points.at(-1)!.day).toBe(7);
+    expect(r.daily).toHaveLength(7);
+    expect(r.daily[5].dayType).toBe("weekend");
   });
 
   it("is deterministic", () => {
@@ -75,5 +77,18 @@ describe("runMultiDay", () => {
       Math.max(...daily.map((day) => day.maxSoc)) -
         Math.min(...daily.map((day) => day.maxSoc)),
     ).toBeGreaterThan(0.05);
+  });
+
+  it("reports coherent daily metrics and weather", () => {
+    const r = runMultiDay(draft, DEFAULT_SIZING_CATALOG, 14);
+    expect(new Set(r.daily.map((day) => day.weather)).size).toBeGreaterThan(1);
+    expect(r.daily.reduce((total, day) => total + day.solarKwh, 0)).toBeCloseTo(
+      r.totalSolarKwh,
+      6,
+    );
+    expect(r.daily.reduce((total, day) => total + day.demandKwh, 0)).toBeCloseTo(
+      r.totalDemandKwh,
+      6,
+    );
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cloudFactorProfile } from "./solar-clouds";
+import { cloudFactorProfile, cloudWeatherCalendar } from "./solar-clouds";
 
 describe("cloudFactorProfile", () => {
   it("is deterministic for a given seed", () => {
@@ -33,5 +33,22 @@ describe("cloudFactorProfile", () => {
       return factors.reduce((total, factor) => total + factor, 0) / factors.length;
     });
     expect(Math.max(...means) - Math.min(...means)).toBeGreaterThan(0.35);
+  });
+
+  it("builds a deterministic correlated weather calendar", () => {
+    const first = cloudWeatherCalendar(12, 30, 0.3);
+    const second = cloudWeatherCalendar(12, 30, 0.3);
+    expect(first).toEqual(second);
+    expect(new Set(first.map((day) => day.state)).size).toBeGreaterThan(1);
+    const adjacentChanges = first.slice(1).map((day, index) =>
+      Math.abs(day.cloudinessFrac - first[index].cloudinessFrac),
+    );
+    expect(adjacentChanges.filter((change) => change < 0.15).length).toBeGreaterThan(15);
+  });
+
+  it("keeps a zero-cloud calendar clear", () => {
+    const calendar = cloudWeatherCalendar(9, 7, 0);
+    expect(calendar.every((day) => day.state === "clear")).toBe(true);
+    expect(calendar.every((day) => day.factors.every((factor) => factor === 1))).toBe(true);
   });
 });

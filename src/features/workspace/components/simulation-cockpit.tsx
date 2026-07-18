@@ -272,12 +272,12 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
           </div>
           <MultiDayTimeline data={multiDay} />
           <div className="sim-outcomes sim-multiday-kpis">
-            <article><span>Avg solar</span><strong>{(multiDay.totalSolarKwh / multiDay.days).toFixed(1)} kWh/day</strong></article>
-            <article><span>Avg demand</span><strong>{(multiDay.totalDemandKwh / multiDay.days).toFixed(1)} kWh/day</strong></article>
+            <article><span>Solar range</span><strong>{Math.min(...multiDay.daily.map((day) => day.solarKwh)).toFixed(1)}-{Math.max(...multiDay.daily.map((day) => day.solarKwh)).toFixed(1)} kWh/day</strong></article>
+            <article><span>Demand range</span><strong>{Math.min(...multiDay.daily.map((day) => day.demandKwh)).toFixed(1)}-{Math.max(...multiDay.daily.map((day) => day.demandKwh)).toFixed(1)} kWh/day</strong></article>
             <article><span>Avg grid import</span><strong>{(multiDay.totalGridImportKwh / multiDay.days).toFixed(1)} kWh/day</strong></article>
-            <article><span>Battery SOC range</span><strong>{(multiDay.minSocFrac * 100).toFixed(0)}-{(multiDay.maxSocFrac * 100).toFixed(0)}%</strong></article>
+            <article><span>Battery limits</span><strong>{multiDay.daily.filter((day) => day.minSocFrac <= activeDraft.reservePct / 100 + 0.001).length} reserve / {multiDay.daily.filter((day) => day.maxSocFrac >= 0.999).length} full days</strong></article>
           </div>
-          <p className="sim-basis" role="note">Each day is generated with its own seed, so load, solar and EV vary; battery charge carries over from one day to the next. Everything stays reproducible for a given day.</p>
+          <p className="sim-basis" role="note">Synthetic planning estimate. Seeded weather persists in clear and cloudy spells; weekday, weekend, occupancy, load events and EV sessions vary automatically. Battery charge carries across midnight. This is reproducible scenario generation, not measured telemetry or a weather forecast.</p>
         </section>
       )}
 

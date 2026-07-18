@@ -36,6 +36,23 @@ describe("variedLoadProfile", () => {
     expect(mean).toBeCloseTo(30, 0);
   });
 
+  it("applies site-appropriate weekend activity", () => {
+    const weekdayCommercial = sum(
+      variedLoadProfile(100, "commercial", 8, 0.25, true, 0),
+    );
+    const weekendCommercial = sum(
+      variedLoadProfile(100, "commercial", 8, 0.25, true, 5),
+    );
+    const weekdayResidential = sum(
+      variedLoadProfile(100, "residential", 8, 0.25, true, 0),
+    );
+    const weekendResidential = sum(
+      variedLoadProfile(100, "residential", 8, 0.25, true, 5),
+    );
+    expect(weekendCommercial).toBeLessThan(weekdayCommercial * 0.7);
+    expect(weekendResidential).toBeGreaterThan(weekdayResidential);
+  });
+
   it("returns the clean template at zero variability", () => {
     expect(variedLoadProfile(30, "residential", 5, 0)).toEqual(
       loadProfileFromDaily(30, "residential"),
