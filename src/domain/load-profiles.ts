@@ -37,3 +37,51 @@ export function loadProfileFromDaily(
   const sum = shape.reduce((a, b) => a + b, 0);
   return shape.map((f) => (f / sum) * dailyKwh);
 }
+
+/** Small, fast, seeded PRNG (mulberry32). Deterministic for a given seed. */
+function mulberry32(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * A realistic daily load profile with seeded day-to-day variation.
+ *
+ * Real house loads are not the same every day, so this perturbs the base
+ * template with per-hour jitter and occasional appliance spikes. It is
+ * fully DETERMINISTIC for a given `seed` (no Math.random), so a saved run
+ * reproduces exactly; a new seed produces a different but plausible day.
+ * The total is renormalized to exactly `dailyKwh`, so the stated daily
+ * consumption stays truthful and only the shape varies. `variabilityFrac`
+ * of 0 returns the clean template.
+ */
+export function variedLoadProfile(
+  dailyKwh: number,
+  shapeId: LoadShapeId,
+  seed: number,
+  variabilityFrac: number,
+): number[] {
+  const base = loadProfileFromDaily(dailyKwh, shapeId);
+  const v = Math.max(0, variabilityFrac);
+  if (v === 0 || dailyKwh === 0) return base;
+
+  const rand = mulberry32(seed);
+  const raw = base.map((kw) => {
+    // Symmetric jitter in [1 - v, 1 + v].
+    let multiplier = 1 + v * (2 * rand() - 1);
+    // Occasional appliance spike (kettle, iron, pump) scaled by variability.
+    if (rand() < 0.18) multiplier += v * 2 * rand();
+    return Math.max(0, kw * multiplier);
+  });
+
+  // Renormalize so the day still integrates to exactly dailyKwh.
+  const sum = raw.reduce((a, b) => a + b, 0);
+  if (sum === 0) return base;
+  return raw.map((kw) => (kw / sum) * dailyKwh);
+}

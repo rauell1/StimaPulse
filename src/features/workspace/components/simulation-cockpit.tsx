@@ -199,6 +199,8 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
           <label>Peak running load <strong>{draft.peakLoadKw.toFixed(1)} kW</strong><input type="range" min="1" max={Math.max(20, initialDraft.peakLoadKw * 2)} step="0.5" value={draft.peakLoadKw} onChange={(event) => updateDesignNumber("peakLoadKw", Number(event.target.value))} /></label>
           <label>Backup required <strong>{draft.backupHours.toFixed(1)} hours</strong><input type="range" min="0" max={Math.max(12, initialDraft.backupHours * 2)} step="0.5" value={draft.backupHours} onChange={(event) => updateDesignNumber("backupHours", Number(event.target.value))} /></label>
           <label>Solar to inverter ratio <strong>{draft.dcAcRatio.toFixed(2)}</strong><input type="range" min="0.8" max="1.8" step="0.05" value={draft.dcAcRatio} onChange={(event) => updateDesignNumber("dcAcRatio", Number(event.target.value))} /></label>
+          <label>Day-to-day load variation <strong>{draft.loadVariabilityPct.toFixed(0)}%</strong><input type="range" min="0" max="60" step="5" value={draft.loadVariabilityPct} onChange={(event) => setDraft((current) => ({ ...current, loadVariabilityPct: Number(event.target.value) }))} /></label>
+          <button type="button" className="primary-button" onClick={() => setDraft((current) => ({ ...current, loadSeed: (current.loadSeed % 2_147_483_646) + 1 }))}>New day (resample load)</button>
           <button type="button" className="oauth-button" onClick={reset}>Reset current plan</button>
         </aside>
       </section>
