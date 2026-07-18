@@ -6,6 +6,7 @@ import { SUPPORTED_MARKETS } from "@/features/workspace/schemas";
 import { safeQuery } from "@/features/workspace/safe-query";
 import { DegradedNotice } from "@/features/workspace/components/degraded-notice";
 import { EnergyDonut } from "@/features/workspace/components/energy-donut";
+import { PrintReportButton } from "@/features/workspace/components/print-report-button";
 import { energyInsights } from "@/domain/energy-insights";
 
 export const dynamic = "force-dynamic";
@@ -69,14 +70,15 @@ export default async function ReportPage({
         <Link className="text-link" href={`/workspace/projects/${scenarioId}`}>
           ← Back to scenario
         </Link>
+        <PrintReportButton />
         <a
           className="oauth-button"
           href={`/api/runs/${run.id}/export`}
           download
         >
-          Download JSON record
+          Download data record
         </a>
-        <Link className="primary-button" href={`/workspace/projects/${scenarioId}/proposal/${run.id}`}>Open client proposal</Link>
+        <Link className="oauth-button" href={`/workspace/projects/${scenarioId}/proposal/${run.id}`}>Open client proposal</Link>
         <Link className="oauth-button" href={`/workspace/assistant?run=${run.id}`}>Ask about this run</Link>
       </div>
 
