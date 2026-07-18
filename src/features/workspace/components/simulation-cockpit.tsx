@@ -14,6 +14,13 @@ import {
   type SizingCatalog,
 } from "@/domain/sizing/catalog";
 import { PowerFlowDiagram } from "./power-flow-diagram";
+import {
+  TICKS_PER_DAY,
+  FRAME_MS,
+  formatClock,
+  interpolatedFlow,
+  hourToTick,
+} from "@/features/workspace/playback";
 
 interface ScenarioOption {
   id: string;
@@ -73,7 +80,7 @@ function flowExplanation(hour: HourFlow, draft: PlanDraft): string {
   return "Demand is balanced with no material grid, battery, or generator flow in this interval.";
 }
 
-function OperationsChart({ result, hour, onPick }: { result: PreviewResult; hour: number; onPick: (hour: number) => void }) {
+function OperationsChart({ result, cursor, onPick }: { result: PreviewResult; cursor: number; onPick: (hour: number) => void }) {
   const width = 920;
   const height = 260;
   const pad = { left: 38, right: 12, top: 18, bottom: 34 };
@@ -93,7 +100,7 @@ function OperationsChart({ result, hour, onPick }: { result: PreviewResult; hour
         <polyline className="sim-line sim-line-load" points={points((point) => point.loadKw + point.evKw, yPower)} />
         <polyline className="sim-line sim-line-grid" points={points((point) => point.gridImportKw, yPower)} />
         <polyline className="sim-line sim-line-soc" points={points((point) => point.socFrac, ySoc)} />
-        <line className="sim-cursor" x1={x(hour)} x2={x(hour)} y1={pad.top} y2={pad.top + innerHeight} />
+        <line className="sim-cursor" x1={x(cursor)} x2={x(cursor)} y1={pad.top} y2={pad.top + innerHeight} />
         {[0, 6, 12, 18, 23].map((tick) => <text key={tick} x={x(tick)} y={height - 10} className="sim-axis-label">{formatHour(tick)}</text>)}
         <text x={pad.left} y={12} className="sim-axis-label">{maxKw.toFixed(1)} kW max</text>
       </svg>
@@ -107,9 +114,11 @@ function OperationsChart({ result, hour, onPick }: { result: PreviewResult; hour
 
 export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, siteName, scenarios, catalog = DEFAULT_SIZING_CATALOG }: SimulationCockpitProps) {
   const [draft, setDraft] = useState(initialDraft);
-  const [hour, setHour] = useState(12);
+  const midday = Math.round(TICKS_PER_DAY / 2);
+  const [tick, setTick] = useState(midday);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(1);
+  const setTickFromHour = (h: number) => setTick(hourToTick(h));
 
   const outcome = useMemo(() => {
     try {
@@ -127,7 +136,10 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
 
   useEffect(() => {
     if (!running) return;
-    const timer = window.setInterval(() => setHour((value) => (value + 1) % 24), 1000 / speed);
+    const timer = window.setInterval(
+      () => setTick((value) => (value + speed) % TICKS_PER_DAY),
+      FRAME_MS,
+    );
     return () => window.clearInterval(timer);
   }, [running, speed]);
 
@@ -137,7 +149,8 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
   const activeDraft = outcome.activeDraft;
   const sizing = outcome.sizing;
   if (!activeDraft || !sizing) return null;
-  const point = result.hours[hour];
+  const clock = (tick / TICKS_PER_DAY) * 24;
+  const point = interpolatedFlow(result.hours, clock);
   const demandKw = point.loadKw + point.evKw;
   const market = marketFor(activeDraft.countryCode);
   const systemCost = formatMoney(result.financial.systemCostDayMinor, market.currency, market.minorUnitExponent);
@@ -146,7 +159,7 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
     setDraft((current) => ({ ...current, autoSize: true, [key]: value }));
   }
 
-  function reset() { setDraft(initialDraft); setHour(12); setRunning(false); }
+  function reset() { setDraft(initialDraft); setTick(midday); setRunning(false); }
 
   function openScenario(value: string) {
     window.location.assign(value ? `/workspace/simulate?scenario=${encodeURIComponent(value)}` : "/workspace/simulate");
@@ -171,7 +184,7 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
 
       <section className="sim-main-grid">
         <article className="sim-surface sim-flow-card">
-          <div className="sim-section-head"><div><p>Calculated power flow</p><h2>{formatHour(hour)}</h2></div><span>{point.priceMinorPerKwh > 0 ? `${formatMoney(point.priceMinorPerKwh, market.currency, market.minorUnitExponent)}/kWh` : "Tariff not entered"}</span></div>
+          <div className="sim-section-head"><div><p>Calculated power flow</p><h2>{formatClock(clock)}</h2></div><span>{point.priceMinorPerKwh > 0 ? `${formatMoney(point.priceMinorPerKwh, market.currency, market.minorUnitExponent)}/kWh` : "Tariff not entered"}</span></div>
           <PowerFlowDiagram point={point} demandKw={demandKw} hasGenerator={activeDraft.hasGenerator} />
           <div className="pf-legend" aria-hidden="true">
             <span className="pf-key pf-key-solar">Solar {point.solarAcKw.toFixed(1)} kW</span>
@@ -197,8 +210,8 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
 
       <section className="sim-surface sim-timeline-card">
         <div className="sim-section-head"><div><p>Representative day</p><h2>Solar, demand, storage, and grid</h2></div><div className="sim-playback"><button type="button" onClick={() => setRunning((value) => !value)}>{running ? "Pause" : "Play"}</button>{SPEEDS.map((value) => <button key={value} type="button" className={speed === value ? "active" : ""} onClick={() => setSpeed(value)}>{value}x</button>)}</div></div>
-        <OperationsChart result={result} hour={hour} onPick={(value) => { setHour(value); setRunning(false); }} />
-        <div className="sim-scrubber"><input type="range" min="0" max="23" value={hour} onChange={(event) => { setHour(Number(event.target.value)); setRunning(false); }} /><div><span>00:00</span><strong>{formatHour(hour)}</strong><span>23:00</span></div></div>
+        <OperationsChart result={result} cursor={clock} onPick={(value) => { setTickFromHour(value); setRunning(false); }} />
+        <div className="sim-scrubber"><input type="range" min="0" max={TICKS_PER_DAY - 1} value={tick} onChange={(event) => { setTick(Number(event.target.value)); setRunning(false); }} /><div><span>00:00</span><strong>{formatClock(clock)}</strong><span>23:59</span></div></div>
       </section>
 
       <section className="sim-outcomes">
@@ -208,7 +221,7 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
         <article><span>Operating cost</span><strong>{systemCost}</strong></article>
       </section>
 
-      <p className="sim-basis" role="note">Expected representative day at one-hour resolution. Solar resource: {activeDraft.peakSunHours} peak sun hours from {draftToPreviewInputs(activeDraft).solarResource.source}. Demand basis: {activeDraft.loadShape} template at {activeDraft.dailyLoadKwh} kWh/day. This is a simulation, not live site telemetry.</p>
+      <p className="sim-basis" role="note">Expected representative day computed at one-hour resolution and interpolated for smooth playback. Solar resource: {activeDraft.peakSunHours} peak sun hours from {draftToPreviewInputs(activeDraft).solarResource.source}. Demand basis: {activeDraft.loadShape} template at {activeDraft.dailyLoadKwh} kWh/day. This is a simulation, not live site telemetry.</p>
     </div>
   );
 }
