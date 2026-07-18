@@ -172,7 +172,7 @@ function DailySummary({ data }: { data: MultiDayResult }) {
 export function MultiDayTimeline({ data }: { data: MultiDayResult }) {
   return (
     <figure className="sim-multiday-chart">
-      {data.days === 7 ? (
+      {data.days <= 7 ? (
         <div className="sim-day-grid">
           {data.daily.map((day) => (
             <DayChart key={day.day} data={data} summary={day} compact />

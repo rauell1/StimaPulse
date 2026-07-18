@@ -14,6 +14,16 @@ describe("runMultiDay", () => {
     expect(r.points.at(-1)!.day).toBe(7);
     expect(r.daily).toHaveLength(7);
     expect(r.daily[5].dayType).toBe("weekend");
+    expect(r.latest?.hours).toHaveLength(24);
+    expect(r.latest?.dispatch.solarKwhDay).toBeCloseTo(r.daily[6].solarKwh, 6);
+  });
+
+  it("preserves generated history when another day is appended", () => {
+    const firstTwo = runMultiDay(draft, DEFAULT_SIZING_CATALOG, 2);
+    const firstThree = runMultiDay(draft, DEFAULT_SIZING_CATALOG, 3);
+
+    expect(firstThree.points.slice(0, 48)).toEqual(firstTwo.points);
+    expect(firstThree.daily.slice(0, 2)).toEqual(firstTwo.daily);
   });
 
   it("is deterministic", () => {

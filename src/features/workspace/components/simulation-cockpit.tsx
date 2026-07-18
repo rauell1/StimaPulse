@@ -159,21 +159,27 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
   const setTickFromHour = (h: number) => setTick(hourToTick(h));
 
   const simulationActive = isSavedScenario || sessionStatus === "active";
-  const multiDay = useMemo(() => {
-    if (!isSavedScenario) return null;
+  const generatedHistory = useMemo(() => {
+    if (!simulationActive) return null;
     try {
-      return runMultiDay(draft, catalog, outlookDays);
+      return runMultiDay(draft, catalog, isSavedScenario ? outlookDays : dayNumber);
     } catch {
       return null;
     }
-  }, [draft, catalog, outlookDays, isSavedScenario]);
+  }, [catalog, dayNumber, draft, isSavedScenario, outlookDays, simulationActive]);
+
+  const multiDay = isSavedScenario || dayNumber >= 2 ? generatedHistory : null;
 
   const outcome = useMemo(() => {
     if (!simulationActive) return { result: null, activeDraft: null, sizing: null, error: null };
     try {
       const resolved = resolveAutomaticDraft(draft, catalog);
+      const baseResult = runPreview(draftToPreviewInputs(resolved.draft));
+      const generatedResult = !isSavedScenario && generatedHistory?.latest
+        ? { ...baseResult, ...generatedHistory.latest }
+        : null;
       return {
-        result: runPreview(draftToPreviewInputs(resolved.draft)),
+        result: generatedResult ?? baseResult,
         activeDraft: resolved.draft,
         sizing: resolved.sizing,
         error: null,
@@ -181,7 +187,7 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
     } catch (error) {
       return { result: null, activeDraft: null, sizing: null, error: error instanceof Error ? error.message : "Simulation failed." };
     }
-  }, [draft, catalog, simulationActive]);
+  }, [catalog, draft, generatedHistory, isSavedScenario, simulationActive]);
   const assistantPreview = useMemo<PreviewAssistantContext | undefined>(() => {
     if (!outcome.result || !outcome.activeDraft) return undefined;
     const { dispatch, warnings } = outcome.result;
@@ -373,6 +379,16 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
 
   function updateDesignNumber(key: "peakLoadKw" | "backupHours" | "dcAcRatio", value: number) {
     setDraft((current) => ({ ...current, autoSize: true, [key]: value }));
+    setDayNumber(1);
+    setTick(0);
+    setRunning(false);
+  }
+
+  function updateDailyVariation(key: "loadVariabilityPct" | "cloudinessPct" | "evVariabilityPct", value: number) {
+    setDraft((current) => ({ ...current, [key]: value }));
+    setDayNumber(1);
+    setTick(0);
+    setRunning(false);
   }
 
   function reset() {
@@ -382,16 +398,9 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
     setRunning(false);
   }
 
-  // Generate the next day: fresh load, solar, and EV seeds, then replay the
-  // day from the start so the change is visible as it draws out.
-  const bump = (s: number) => (s % 2_147_483_646) + 1;
+  // Append the next seeded day. runMultiDay recomputes the deterministic
+  // sequence and carries battery SOC across every generated midnight.
   function nextDay() {
-    setDraft((current) => ({
-      ...current,
-      loadSeed: bump(current.loadSeed),
-      solarSeed: bump(current.solarSeed),
-      evSeed: bump(current.evSeed),
-    }));
     setDayNumber((current) => current + 1);
     setTick(0);
     setRunning(true);
@@ -436,10 +445,10 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
           <label>Peak running load <strong>{draft.peakLoadKw.toFixed(1)} kW</strong><input type="range" min="1" max={Math.max(20, initialDraft.peakLoadKw * 2)} step="0.5" value={draft.peakLoadKw} onChange={(event) => updateDesignNumber("peakLoadKw", Number(event.target.value))} /></label>
           <label>Backup required <strong>{draft.backupHours.toFixed(1)} hours</strong><input type="range" min="0" max={Math.max(12, initialDraft.backupHours * 2)} step="0.5" value={draft.backupHours} onChange={(event) => updateDesignNumber("backupHours", Number(event.target.value))} /></label>
           <label>Solar to inverter ratio <strong>{draft.dcAcRatio.toFixed(2)}</strong><input type="range" min="0.8" max="1.8" step="0.05" value={draft.dcAcRatio} onChange={(event) => updateDesignNumber("dcAcRatio", Number(event.target.value))} /></label>
-          <label>Day-to-day load variation <strong>{draft.loadVariabilityPct.toFixed(0)}%</strong><input type="range" min="0" max="60" step="5" value={draft.loadVariabilityPct} onChange={(event) => setDraft((current) => ({ ...current, loadVariabilityPct: Number(event.target.value) }))} /></label>
-          <label>Cloud cover variation <strong>{draft.cloudinessPct.toFixed(0)}%</strong><input type="range" min="0" max="80" step="5" value={draft.cloudinessPct} onChange={(event) => setDraft((current) => ({ ...current, cloudinessPct: Number(event.target.value) }))} /></label>
+          <label>Day-to-day load variation <strong>{draft.loadVariabilityPct.toFixed(0)}%</strong><input type="range" min="0" max="60" step="5" value={draft.loadVariabilityPct} onChange={(event) => updateDailyVariation("loadVariabilityPct", Number(event.target.value))} /></label>
+          <label>Cloud cover variation <strong>{draft.cloudinessPct.toFixed(0)}%</strong><input type="range" min="0" max="80" step="5" value={draft.cloudinessPct} onChange={(event) => updateDailyVariation("cloudinessPct", Number(event.target.value))} /></label>
           {(draft.evDaytimeFlexibleKwh > 0 || draft.evEveningKwh > 0) && (
-            <label>EV arrival variation <strong>{draft.evVariabilityPct.toFixed(0)}%</strong><input type="range" min="0" max="60" step="5" value={draft.evVariabilityPct} onChange={(event) => setDraft((current) => ({ ...current, evVariabilityPct: Number(event.target.value) }))} /></label>
+            <label>EV arrival variation <strong>{draft.evVariabilityPct.toFixed(0)}%</strong><input type="range" min="0" max="60" step="5" value={draft.evVariabilityPct} onChange={(event) => updateDailyVariation("evVariabilityPct", Number(event.target.value))} /></label>
           )}
           <button type="button" className="oauth-button" onClick={reset}>Reset current plan</button>
         </aside>
@@ -476,12 +485,12 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
       {multiDay && (
         <section className="sim-surface sim-multiday">
           <div className="sim-section-head">
-            <div><p>Saved-scenario forecast</p><h2>Day 1 to day {multiDay.days}</h2></div>
-            <div className="sim-playback">
+            <div><p>{isSavedScenario ? "Saved-scenario forecast" : "Generated session history"}</p><h2>Day 1 to day {multiDay.days}</h2></div>
+            {isSavedScenario && <div className="sim-playback">
               {[7, 14, 30].map((value) => (
                 <button key={value} type="button" className={outlookDays === value ? "active" : ""} onClick={() => setOutlookDays(value)}>{value} days</button>
               ))}
-            </div>
+            </div>}
           </div>
           <MultiDayTimeline data={multiDay} />
           <div className="sim-outcomes sim-multiday-kpis">
@@ -490,7 +499,7 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
             <article><span>Avg grid import</span><strong>{(multiDay.totalGridImportKwh / multiDay.days).toFixed(1)} kWh/day</strong></article>
             <article><span>Battery limits</span><strong>{multiDay.daily.filter((day) => day.minSocFrac <= activeDraft.reservePct / 100 + 0.001).length} reserve / {multiDay.daily.filter((day) => day.maxSocFrac >= 0.999).length} full days</strong></article>
           </div>
-          <p className="sim-basis" role="note">Synthetic planning estimate. Seeded weather persists in clear and cloudy spells; weekday, weekend, occupancy, load events and EV sessions vary automatically. Battery charge carries across midnight. This is reproducible scenario generation, not measured telemetry or a weather forecast.</p>
+          <p className="sim-basis" role="note">{isSavedScenario ? "Synthetic planning forecast." : "Generated temporary-session history."} Seeded weather persists in clear and cloudy spells; weekday, weekend, occupancy, load events and EV sessions vary automatically. Battery charge carries across midnight. This is reproducible scenario generation, not measured telemetry.</p>
         </section>
       )}
 
