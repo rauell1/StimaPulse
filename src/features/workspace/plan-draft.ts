@@ -165,7 +165,7 @@ export function defaultDraft(): PlanDraft {
     ambientTempC: 25,
     dailyLoadKwh: 30,
     loadShape: "residential",
-    loadVariabilityPct: 25,
+    loadVariabilityPct: 40,
     loadSeed: 1,
     cloudinessPct: 30,
     solarSeed: 1,

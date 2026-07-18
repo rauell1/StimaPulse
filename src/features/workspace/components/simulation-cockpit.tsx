@@ -14,6 +14,8 @@ import {
   type SizingCatalog,
 } from "@/domain/sizing/catalog";
 import { PowerFlowDiagram } from "./power-flow-diagram";
+import { MultiDayTimeline } from "./multi-day-timeline";
+import { runMultiDay } from "@/features/workspace/multi-day";
 import {
   TICKS_PER_DAY,
   FRAME_MS,
@@ -127,7 +129,16 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
   const [tick, setTick] = useState(midday);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(1);
+  const [outlookDays, setOutlookDays] = useState(7);
   const setTickFromHour = (h: number) => setTick(hourToTick(h));
+
+  const multiDay = useMemo(() => {
+    try {
+      return runMultiDay(draft, catalog, outlookDays);
+    } catch {
+      return null;
+    }
+  }, [draft, catalog, outlookDays]);
 
   const outcome = useMemo(() => {
     try {
@@ -248,6 +259,27 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
         <article><span>Curtailed solar</span><strong>{result.dispatch.curtailedKwhDay.toFixed(1)} kWh/day</strong></article>
         <article><span>Operating cost</span><strong>{systemCost}</strong></article>
       </section>
+
+      {multiDay && (
+        <section className="sim-surface sim-multiday">
+          <div className="sim-section-head">
+            <div><p>Multi-day outlook</p><h2>Day 1 to day {multiDay.days}</h2></div>
+            <div className="sim-playback">
+              {[7, 14, 30].map((value) => (
+                <button key={value} type="button" className={outlookDays === value ? "active" : ""} onClick={() => setOutlookDays(value)}>{value} days</button>
+              ))}
+            </div>
+          </div>
+          <MultiDayTimeline data={multiDay} />
+          <div className="sim-outcomes sim-multiday-kpis">
+            <article><span>Avg solar</span><strong>{(multiDay.totalSolarKwh / multiDay.days).toFixed(1)} kWh/day</strong></article>
+            <article><span>Avg demand</span><strong>{(multiDay.totalDemandKwh / multiDay.days).toFixed(1)} kWh/day</strong></article>
+            <article><span>Avg grid import</span><strong>{(multiDay.totalGridImportKwh / multiDay.days).toFixed(1)} kWh/day</strong></article>
+            <article><span>Battery SOC range</span><strong>{(multiDay.minSocFrac * 100).toFixed(0)}-{(multiDay.maxSocFrac * 100).toFixed(0)}%</strong></article>
+          </div>
+          <p className="sim-basis" role="note">Each day is generated with its own seed, so load, solar and EV vary; battery charge carries over from one day to the next. Everything stays reproducible for a given day.</p>
+        </section>
+      )}
 
       <p className="sim-basis" role="note">Expected representative day computed at one-hour resolution and interpolated for smooth playback. Solar resource: {activeDraft.peakSunHours} peak sun hours from {draftToPreviewInputs(activeDraft).solarResource.source}. Demand basis: {activeDraft.loadShape} template at {activeDraft.dailyLoadKwh} kWh/day. This is a simulation, not live site telemetry.</p>
     </div>
