@@ -109,8 +109,8 @@ function RecommendationCard({ draft }: { draft: PlanDraft }) {
           <div><dt>Battery</dt><dd>{battery}</dd><small>{sizing.battery.usableKwh.toFixed(1)} kWh usable</small></div>
           <div><dt>Backup target</dt><dd>{sizing.battery.backupHoursAtEndOfLife === null ? "Not requested" : `${sizing.battery.backupHoursAtEndOfLife.toFixed(1)} hours`}</dd><small>At end-of-life capacity</small></div>
         </dl>
-        {draft.countryCode === "KE" && draft.autoCost ? (
-          <p className="sizing-cost">Budgetary installed cost: <strong>KES {sizing.cost.totalKes.toLocaleString("en-KE")}</strong>, including VAT.</p>
+        {draft.autoCost && sizing.cost.currency === "KES" ? (
+          <p className="sizing-cost">Budgetary installed cost: <strong>{sizing.cost.currency} {sizing.cost.total.toLocaleString("en")}</strong>, including VAT.</p>
         ) : null}
         <ul className="constraint-list">
           {sizing.constraints.map((constraint) => <li key={constraint}>{constraint}</li>)}

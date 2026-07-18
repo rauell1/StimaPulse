@@ -3,6 +3,7 @@ import { getWorkspaceContext } from "@/features/workspace/queries";
 import { getScenario, listScenarios } from "@/features/workspace/scenario-queries";
 import { defaultDraft } from "@/features/workspace/plan-draft";
 import { safeQuery } from "@/features/workspace/safe-query";
+import { loadSizingCatalog } from "@/features/workspace/sizing-catalog-source";
 import { DegradedNotice } from "@/features/workspace/components/degraded-notice";
 import { SimulationCockpit } from "@/features/workspace/components/simulation-cockpit";
 
@@ -26,14 +27,19 @@ export default async function SimulatePage({ searchParams }: { searchParams: Pro
 
   const { scenarios, scenario } = data.data;
   if (scenarioId && !scenario) notFound();
+  const initialDraft = scenario?.draft ?? defaultDraft();
+  // Load the sizing catalog for the draft's market from the database
+  // (falls back to the in-code catalog if unseeded/unreachable).
+  const catalog = await loadSizingCatalog(initialDraft.countryCode);
   return (
     <main>
       <SimulationCockpit
-        initialDraft={scenario?.draft ?? defaultDraft()}
+        initialDraft={initialDraft}
         scenarioId={scenario?.id}
         scenarioName={scenario?.name}
         siteName={scenario?.siteName}
         scenarios={scenarios.map((item) => ({ id: item.id, name: item.name, siteName: item.siteName }))}
+        catalog={catalog}
       />
     </main>
   );

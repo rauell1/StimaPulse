@@ -15,6 +15,13 @@
       "when": 1784282113316,
       "tag": "0001_v1_identity_map",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1784323102137,
+      "tag": "0002_sizing_catalogs",
+      "breakpoints": true
     }
   ]
 }
