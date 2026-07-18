@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { renderConfirmSubscription, renderWelcome } from "./templates";
+import {
+  renderAccountDeletion,
+  renderConfirmSubscription,
+  renderWelcome,
+} from "./templates";
 
 describe("email templates", () => {
   it("renders a confirmation email carrying the confirm link", () => {
@@ -36,5 +40,15 @@ describe("email templates", () => {
       preferencesUrl: "https://app.example/p",
     });
     expect(email.html).toContain("SafariCharge updates");
+  });
+
+  it("renders the permanent account deletion warning", () => {
+    const url = "https://app.example/account/delete?token=delete-token";
+    const email = renderAccountDeletion({ confirmUrl: url });
+    expect(email.html).toContain(url);
+    expect(email.text).toContain(url);
+    expect(email.text).toMatch(/permanently deletes/i);
+    expect(email.text).toMatch(/expires in 1 hour/i);
+    expect(email.text).toMatch(/changing your password/i);
   });
 });
