@@ -31,6 +31,25 @@ const serverEnvSchema = z.object({
   NODE_ENV: z
     .enum(["development", "test", "production"])
     .default("development"),
+  // Resend API key for outbound application email. Optional: when absent the
+  // email layer no-ops in non-production and throws in production, so local
+  // development and tests never require it.
+  RESEND_API_KEY: z.string().min(1).optional(),
+  // Verified sender, e.g. "SafariCharge <hello@safaricharge.example>". Required
+  // only when RESEND_API_KEY is set; validated at send time, not startup.
+  EMAIL_FROM: z.string().min(3).optional(),
+  // Absolute origin used to build links inside emails (confirm, unsubscribe,
+  // account deletion). Falls back to the request origin when unset.
+  APP_BASE_URL: z
+    .string()
+    .url("APP_BASE_URL must be a valid URL")
+    .optional(),
+  // Signs stateless email tokens (HMAC). Falls back to NEON_AUTH_COOKIE_SECRET
+  // when unset so deployments need not manage a second secret.
+  EMAIL_TOKEN_SECRET: z
+    .string()
+    .min(32, "EMAIL_TOKEN_SECRET must be at least 32 characters")
+    .optional(),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;

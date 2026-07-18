@@ -14,6 +14,7 @@ import {
   check,
   date,
 } from "drizzle-orm/pg-core";
+import type { EmailCategory } from "@/lib/email/categories";
 
 /**
  * Application schema (Phase 1 of the V1→V2 migration).
@@ -479,6 +480,72 @@ export const v1IdentityMap = pgTable(
     check(
       "v1_identity_map_claim_status_valid",
       sql`${t.claimStatus} IN ('unclaimed','claimed','quarantined')`,
+    ),
+  ],
+);
+
+// ---------------------------------------------------------------------------
+// Email newsletter subscription
+// ---------------------------------------------------------------------------
+
+export const SUBSCRIBER_STATUSES = [
+  "pending", // signed up, awaiting double opt-in confirmation
+  "subscribed", // confirmed and receiving email
+  "unsubscribed", // opted out; retained to honor suppression
+] as const;
+export type SubscriberStatus = (typeof SUBSCRIBER_STATUSES)[number];
+
+export const SUBSCRIBER_SOURCES = ["landing", "account", "import"] as const;
+export type SubscriberSource = (typeof SUBSCRIBER_SOURCES)[number];
+
+/**
+ * Newsletter subscribers. Not org-scoped: a subscriber is a bare email that may
+ * or may not belong to an authenticated account (authUserId links the two when
+ * a signed-in user opts in). Emails are stored lower-cased and enforced unique.
+ * unsubscribeToken is a stable per-row secret used for one-click unsubscribe
+ * links and the List-Unsubscribe header, so opting out never needs a login.
+ *
+ * Broadcasts to this list are gated on explicit owner approval (see
+ * docs/EMAIL_BRANDING.md); only per-recipient transactional email
+ * (confirm/welcome/unsubscribe) is sent automatically.
+ */
+export const emailSubscribers = pgTable(
+  "email_subscribers",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    email: text("email").notNull(), // always stored lower-cased
+    authUserId: text("auth_user_id"), // set when a signed-in user subscribes
+    status: text("status")
+      .$type<SubscriberStatus>()
+      .notNull()
+      .default("pending"),
+    categories: jsonb("categories")
+      .$type<EmailCategory[]>()
+      .notNull()
+      .default([]),
+    source: text("source").$type<SubscriberSource>().notNull().default("landing"),
+    unsubscribeToken: uuid("unsubscribe_token").notNull().defaultRandom(),
+    confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
+    unsubscribedAt: timestamp("unsubscribed_at", { withTimezone: true }),
+    ...timestamps,
+  },
+  (t) => [
+    uniqueIndex("email_subscribers_email_unique").on(t.email),
+    uniqueIndex("email_subscribers_unsubscribe_token_unique").on(
+      t.unsubscribeToken,
+    ),
+    index("email_subscribers_auth_user_idx").on(t.authUserId),
+    check(
+      "email_subscribers_status_valid",
+      sql`${t.status} IN ('pending','subscribed','unsubscribed')`,
+    ),
+    check(
+      "email_subscribers_source_valid",
+      sql`${t.source} IN ('landing','account','import')`,
+    ),
+    check(
+      "email_subscribers_email_lowercase",
+      sql`${t.email} = lower(${t.email})`,
     ),
   ],
 );
