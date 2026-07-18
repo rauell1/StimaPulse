@@ -3,7 +3,7 @@ import { z } from "zod";
 import { getWorkspaceContext } from "@/features/workspace/queries";
 import { getRunRecord } from "@/features/workspace/run-queries";
 import { logger } from "@/lib/observability/logger";
-import { serverEnv } from "@/lib/config/env";
+import { resolveModel } from "@/lib/ai/nvidia";
 
 export const runtime = "nodejs";
 
@@ -66,7 +66,11 @@ export async function POST(request: Request): Promise<Response> {
 
   try {
     const result = streamText({
-      model: serverEnv().AI_MODEL,
+      // Resilient NVIDIA client: rotates keys and falls back across models, and
+      // degrades to the gateway model when NVIDIA is unconfigured. Retries are
+      // owned by the client's fetch, so disable the SDK's own retry loop.
+      model: resolveModel("assistant"),
+      maxRetries: 0,
       system: `You are the SafariCharge energy assistant for solar, battery storage and electric mobility. Be practical, calm and concise. Never invent tariffs, weather, emissions factors, equipment specifications, standards or calculation results. The validated SafariCharge engine and persisted runs are the only authority for numbers. Explain the supplied run faithfully and call out preview authority, warnings and assumptions. For questions requiring current regulations, manufacturer data or local standards, say that a sourced document is required. Do not claim to be a licensed engineer and recommend professional design review before procurement or installation. Selected run context: ${selectedRun}`,
       messages: await convertToModelMessages(parsed.data.messages as UIMessage[]),
       maxOutputTokens: 1_500,

@@ -54,6 +54,10 @@ const serverEnvSchema = z.object({
   // the platform-injected OIDC token instead.
   AI_GATEWAY_API_KEY: z.string().min(1).optional(),
   AI_MODEL: z.string().regex(/^openai\//).default("openai/gpt-5.6-terra"),
+  // Comma-separated NVIDIA API keys (build.nvidia.com). When present, AI runs on
+  // NVIDIA with key rotation and model fallback; when absent, it falls back to
+  // the gateway AI_MODEL above. Optional so the app never fails to boot on it.
+  NVIDIA_API_KEY: z.string().min(1).optional(),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
