@@ -1,0 +1,70 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { energyInsights } from "@/domain/energy-insights";
+import { EnergyDonut } from "@/features/workspace/components/energy-donut";
+import { PrintReportButton } from "@/features/workspace/components/print-report-button";
+import { DegradedNotice } from "@/features/workspace/components/degraded-notice";
+import { getWorkspaceContext } from "@/features/workspace/queries";
+import { getRunRecord } from "@/features/workspace/run-queries";
+import { safeQuery } from "@/features/workspace/safe-query";
+import { SUPPORTED_MARKETS } from "@/features/workspace/schemas";
+
+export const dynamic = "force-dynamic";
+export const metadata = { title: "Client proposal | SafariCharge V2" };
+
+function money(minor: number, currency: string): string {
+  const exponent = SUPPORTED_MARKETS.find((market) => market.currency === currency)?.minorUnitExponent ?? 2;
+  return `${currency} ${(minor / 10 ** exponent).toLocaleString("en", { maximumFractionDigits: 0 })}`;
+}
+
+export default async function ProposalPage({ params }: { params: Promise<{ scenarioId: string; runId: string }> }) {
+  const context = await getWorkspaceContext();
+  const organization = context?.organization;
+  if (!context || !organization) return null;
+  const { scenarioId, runId } = await params;
+  const query = await safeQuery("client proposal run", () => getRunRecord(organization.id, runId));
+  if (!query.ok) return <DegradedNotice />;
+  const run = query.data;
+  if (!run || run.scenarioId !== scenarioId || run.status !== "succeeded" || !run.outputs) notFound();
+
+  const { inputs, outputs } = run;
+  const { dispatch, financial } = outputs;
+  const insights = energyInsights(outputs);
+  const renewable = dispatch.renewableFrac === null ? null : dispatch.renewableFrac * 100;
+  const authoritative = run.authority === "authoritative";
+
+  return (
+    <main className="report proposal-report">
+      <div className="report-toolbar no-print">
+        <Link className="text-link" href={`/workspace/projects/${scenarioId}`}>Back to scenario</Link>
+        <PrintReportButton />
+        <Link className="oauth-button" href={`/workspace/assistant?run=${run.id}`}>Ask about this proposal</Link>
+      </div>
+      {!authoritative && <p className="report-preview-banner" role="note">PLANNING PREVIEW. Confirm an authoritative run before using this proposal for a purchasing decision.</p>}
+      <header className="proposal-cover">
+        <p className="eyebrow"><span /> SafariCharge proposal</p>
+        <h1>A clearer energy future for {run.siteName}</h1>
+        <p>Prepared for {run.organizationName} using scenario {run.scenarioName}, assumptions v{run.assumptionVersion}.</p>
+        <div className="proposal-hero-kpis">
+          <strong>{inputs.pv.dcKwp.toFixed(1)} kWp solar</strong>
+          <strong>{inputs.battery.usableKwh.toFixed(1)} kWh storage</strong>
+          <strong>{renewable === null ? "Renewable share unavailable" : `${renewable.toFixed(0)}% renewable share`}</strong>
+        </div>
+      </header>
+
+      <section><h2>Our recommendation</h2><p>Proceed to detailed site survey and equipment validation for a {inputs.pv.dcKwp.toFixed(1)} kWp solar array, {inputs.inverter.acKw.toFixed(1)} kW inverter and {inputs.battery.usableKwh.toFixed(1)} kWh usable battery. The design serves {(dispatch.loadKwhDay + dispatch.evKwhDay).toFixed(1)} kWh on the assessed day while importing {dispatch.gridImportKwhDay.toFixed(1)} kWh from the grid.</p></section>
+
+      <section><h2>Your energy story</h2><div className="energy-donut-grid"><EnergyDonut title="How demand was supplied" centre={`${(renewable ?? 0).toFixed(0)}% renewable`} slices={insights.demandSupply} /><EnergyDonut title="Where solar energy went" centre={`${(dispatch.selfConsumptionFrac === null ? 0 : dispatch.selfConsumptionFrac * 100).toFixed(0)}% on site`} slices={insights.solarDestination} /></div><p className="report-note">Battery is shown as a delivery path. It stores energy generated or imported earlier and is not counted as a separate original source.</p></section>
+
+      <section><h2>Commercial value</h2>{financial.baselineCostDayMinor > 0 ? <table className="report-table"><tbody><tr><th>Estimated first-year saving</th><td>{money(financial.savingsYear1Minor, inputs.site.currency)}</td></tr><tr><th>Simple payback</th><td>{financial.simplePaybackYears === null ? "Not reached within the entered assumptions" : `${financial.simplePaybackYears.toFixed(1)} years`}</td></tr><tr><th>Net present value</th><td>{money(financial.npvMinor, inputs.site.currency)}</td></tr><tr><th>Lifetime saving</th><td>{money(financial.lifetimeSavingsMinor, inputs.site.currency)}</td></tr></tbody></table> : <p>Financial benefits are not shown because a sourced tariff and complete commercial assumptions were not entered.</p>}</section>
+
+      <section><h2>Resilience and electric mobility</h2><p>The battery operated between {(dispatch.minSocFrac * 100).toFixed(0)}% and {(dispatch.maxSocFrac * 100).toFixed(0)}% state of charge. The assessed EV schedule received {dispatch.evKwhDay.toFixed(1)} kWh, with {dispatch.evUnservedKwhDay.toFixed(1)} kWh unable to fit within the entered charging windows. Unserved site demand was {dispatch.unservedKwhDay.toFixed(1)} kWh.</p></section>
+
+      <section><h2>Delivery plan</h2><ol><li>Confirm site loads, roof or land area, switchgear and cable routes.</li><li>Validate the selected modules, inverter, battery and EV equipment against local standards.</li><li>Issue the final engineering design, bill of quantities, programme and commercial offer.</li><li>Install, commission, train the client team and verify performance.</li></ol></section>
+
+      <section><h2>Important assumptions</h2><p>This proposal uses {inputs.solarResource.peakSunHours} peak sun hours from {inputs.solarResource.source} ({inputs.solarResource.datasetVersion}), a representative hourly demand profile and the entered tariff. Results are deterministic for run {run.id}. They are estimates, not a guarantee of future weather, consumption, tariffs or equipment availability.</p>{outputs.warnings.length > 0 && <ul>{outputs.warnings.map((warning) => <li key={warning.code}><strong>{warning.severity}:</strong> {warning.message}</li>)}</ul>}</section>
+
+      <footer className="proposal-next"><h2>Recommended next step</h2><p>Schedule a technical site survey to turn this assessed configuration into an installation-ready design and commercial quotation.</p><p className="report-note">Generated from immutable run {run.id} by {run.engineName} v{run.engineVersion}. Full engineering details remain available in the engineering report.</p></footer>
+    </main>
+  );
+}

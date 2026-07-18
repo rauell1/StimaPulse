@@ -50,6 +50,10 @@ const serverEnvSchema = z.object({
     .string()
     .min(32, "EMAIL_TOKEN_SECRET must be at least 32 characters")
     .optional(),
+  // Optional local AI Gateway credential. Vercel deployments normally use
+  // the platform-injected OIDC token instead.
+  AI_GATEWAY_API_KEY: z.string().min(1).optional(),
+  AI_MODEL: z.string().regex(/^openai\//).default("openai/gpt-5.6-terra"),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;

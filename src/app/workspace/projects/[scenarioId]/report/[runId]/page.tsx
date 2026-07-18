@@ -5,6 +5,8 @@ import { getRunRecord } from "@/features/workspace/run-queries";
 import { SUPPORTED_MARKETS } from "@/features/workspace/schemas";
 import { safeQuery } from "@/features/workspace/safe-query";
 import { DegradedNotice } from "@/features/workspace/components/degraded-notice";
+import { EnergyDonut } from "@/features/workspace/components/energy-donut";
+import { energyInsights } from "@/domain/energy-insights";
 
 export const dynamic = "force-dynamic";
 
@@ -59,6 +61,7 @@ export default async function ReportPage({
   const authoritative = run.authority === "authoritative";
   const evServedKwh = d.evKwhDay;
   const totalDemand = d.loadKwhDay + d.evKwhDay + d.evUnservedKwhDay;
+  const insights = energyInsights(outputs);
 
   return (
     <main className="report">
@@ -73,6 +76,8 @@ export default async function ReportPage({
         >
           Download JSON record
         </a>
+        <Link className="primary-button" href={`/workspace/projects/${scenarioId}/proposal/${run.id}`}>Open client proposal</Link>
+        <Link className="oauth-button" href={`/workspace/assistant?run=${run.id}`}>Ask about this run</Link>
       </div>
 
       {!authoritative && (
@@ -152,6 +157,15 @@ export default async function ReportPage({
             <tr><th>Energy balance residual</th><td>{d.conservationResidualKwh.toExponential(2)} kWh (tolerance 0.1% of throughput)</td></tr>
           </tbody>
         </table>
+      </section>
+
+      <section>
+        <h2>Energy flow</h2>
+        <div className="energy-donut-grid">
+          <EnergyDonut title="How demand was supplied" centre={`${((insights.renewableFrac ?? 0) * 100).toFixed(0)}% renewable`} slices={insights.demandSupply} />
+          <EnergyDonut title="Where solar energy went" centre={`${(d.selfConsumptionFrac === null ? 0 : d.selfConsumptionFrac * 100).toFixed(0)}% on site`} slices={insights.solarDestination} />
+        </div>
+        <p className="report-note">Battery is a delivery path, not an original source. Values are derived from conserved hourly flows.</p>
       </section>
 
       <section>
