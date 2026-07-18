@@ -72,10 +72,27 @@ Set in the environment (see `.env.example`):
 - `EMAIL_TOKEN_SECRET` - optional; signs email tokens. Falls back to
   `NEON_AUTH_COOKIE_SECRET`.
 
-## Roadmap (not yet built)
+## Account deletion via email
 
-- **Account deletion via email** - signed, expiring link to a confirmation page
-  that requires an explicit confirm before deleting. Uses Neon Auth's
-  `deleteUser` / `admin/remove-user` plus cleanup of app-owned rows.
+Account deletion is a transactional email flow initiated only by the signed-in
+user from `/workspace/account`. The signed link expires after one hour and opens
+a public review page. No deletion occurs on GET; the user must explicitly submit
+the permanent deletion form. The token is verified again at submission time.
+
+The deletion primitive is direct SQL through the existing Neon HTTP database
+role. On 2026-07-18, DELETE privileges were verified on the `vercel-dev`
+`neon_auth.user`, `account`, `session`, `verification`, and `member` tables. App
+data is removed in one batch before the Neon Auth rows are removed in a second
+batch. Failure of the Auth batch is surfaced and is never reported as success.
+
+The local `NEON_AUTH_BASE_URL` was not backed by the same branch as the local
+`DATABASE_URL`, so session and admin API deletion could not be safely verified
+on `vercel-dev` and are not used. Production must keep its Auth endpoint and
+database connection branch-aligned.
+
+## Roadmap
+
+- **Account deletion via email** - done. Signed one-hour link, explicit
+  confirmation, app-data erasure, Neon Auth erasure, and sign-out.
 - **Approval-gated broadcasts** - campaign drafting (optionally AI-assisted) with
   a mandatory human approve-before-send step. See the approval gate above.

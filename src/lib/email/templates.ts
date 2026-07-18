@@ -30,6 +30,26 @@ export interface BrandedEmail {
   text: string;
 }
 
+/** Permanent account deletion confirmation, valid for one hour. */
+export function renderAccountDeletion(input: {
+  confirmUrl: string;
+}): BrandedEmail {
+  const heading = "Confirm account deletion";
+  const bodyHtml = `
+    <tr><td style="padding-bottom:12px"><strong>This permanently deletes your SafariCharge account and associated application data.</strong></td></tr>
+    <tr><td style="padding-bottom:12px">The confirmation link expires in 1 hour. Opening it does not delete anything; you must explicitly confirm on the next page.</td></tr>
+    <tr><td style="padding-bottom:14px">If you did not request this, ignore this email and consider changing your password.</td></tr>`;
+  const html = layout({
+    previewText: "Confirm permanent SafariCharge account deletion",
+    heading,
+    bodyHtml,
+    cta: { label: "Review account deletion", url: input.confirmUrl },
+    footerLinks: [],
+  });
+  const text = `Confirm account deletion\n\nThis permanently deletes your SafariCharge account and associated application data. The confirmation link expires in 1 hour. Opening it does not delete anything; you must explicitly confirm on the next page.\n\n${input.confirmUrl}\n\nIf you did not request this, ignore this email and consider changing your password.${textFooter([])}`;
+  return { subject: "Confirm deletion of your SafariCharge account", html, text };
+}
+
 interface FooterLink {
   label: string;
   url: string;
