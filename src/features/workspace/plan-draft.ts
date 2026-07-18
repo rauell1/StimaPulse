@@ -313,7 +313,7 @@ export function toMinor(major: number, exponent: number): number {
 
 export function draftToPreviewInputs(
   draft: PlanDraft,
-  options: { varyDailyLoadTotal?: boolean } = {},
+  options: { varyDailyLoadTotal?: boolean; dayIndex?: number } = {},
 ): PreviewInputs {
   const resolved = resolveAutomaticDraft(draft);
   draft = resolved.draft;
@@ -419,6 +419,7 @@ export function draftToPreviewInputs(
       draft.loadSeed,
       draft.loadVariabilityPct / 100,
       options.varyDailyLoadTotal ?? false,
+      options.dayIndex ?? 0,
     ),
     cloudFactorByHour: cloudFactorProfile(
       draft.solarSeed,

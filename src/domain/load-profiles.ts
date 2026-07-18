@@ -58,25 +58,44 @@ export function variedLoadProfile(
   seed: number,
   variabilityFrac: number,
   varyDailyTotal = false,
+  dayIndex = 0,
 ): number[] {
-  const base = loadProfileFromDaily(dailyKwh, shapeId);
+  const template = loadProfileFromDaily(dailyKwh, shapeId);
   const v = Math.max(0, variabilityFrac);
-  if (v === 0 || dailyKwh === 0) return base;
+  if (dailyKwh === 0) return template;
+
+  const weekend = dayIndex % 7 >= 5;
+  const activity = template.map((kw, hour) => {
+    if (!weekend || shapeId === "flat") return kw;
+    if (shapeId === "commercial") {
+      return kw * (hour >= 8 && hour < 18 ? 0.55 : 0.8);
+    }
+    if (hour >= 7 && hour < 11) return kw * 1.35;
+    if (hour >= 18 && hour < 23) return kw * 1.12;
+    return kw * 0.9;
+  });
+  if (v === 0) return template;
 
   const rand = mulberry32(seed);
+  const calendarMultiplier = weekend
+    ? shapeId === "commercial" ? 0.62 : shapeId === "residential" ? 1.1 : 1
+    : 1;
   const dayTotal = varyDailyTotal
-    ? dailyKwh * (1 + v * (2 * rand() - 1))
+    ? dailyKwh * calendarMultiplier * (1 + v * (2 * rand() - 1))
     : dailyKwh;
-  const raw = base.map((kw) => {
+  const raw = activity.map((kw, hour) => {
     // Symmetric jitter in [1 - v, 1 + v].
     let multiplier = 1 + v * (2 * rand() - 1);
-    // Occasional appliance spike (kettle, iron, pump) scaled by variability.
-    if (rand() < 0.18) multiplier += v * 2 * rand();
+    // Activity events cluster in occupied hours rather than appearing evenly.
+    const occupied = shapeId === "commercial"
+      ? hour >= 7 && hour < 19
+      : hour >= 5 && hour < 23;
+    if (occupied && rand() < 0.2) multiplier += v * 2.4 * rand();
     return Math.max(0, kw * multiplier);
   });
 
   // Renormalize so the day still integrates to exactly dailyKwh.
   const sum = raw.reduce((a, b) => a + b, 0);
-  if (sum === 0) return base;
+  if (sum === 0) return template;
   return raw.map((kw) => (kw / sum) * dayTotal);
 }

@@ -1,4 +1,8 @@
 import { runPreview } from "@/domain/engine";
+import {
+  cloudWeatherCalendar,
+  type WeatherState,
+} from "@/domain/solar-clouds";
 import type { SizingCatalog } from "@/domain/sizing/catalog";
 import {
   draftToPreviewInputs,
@@ -32,6 +36,19 @@ export interface MultiDayResult {
   totalGridImportKwh: number;
   minSocFrac: number;
   maxSocFrac: number;
+  daily: MultiDayDailySummary[];
+}
+
+export interface MultiDayDailySummary {
+  day: number;
+  dayType: "weekday" | "weekend";
+  weather: WeatherState;
+  cloudinessFrac: number;
+  solarKwh: number;
+  demandKwh: number;
+  gridImportKwh: number;
+  minSocFrac: number;
+  maxSocFrac: number;
 }
 
 export function runMultiDay(
@@ -48,9 +65,15 @@ export function runMultiDay(
   let minSoc = 1;
   let maxSoc = 0;
   let carrySoc: number | undefined;
+  const daily: MultiDayDailySummary[] = [];
+  const weather = cloudWeatherCalendar(
+    sizedDraft.solarSeed,
+    days,
+    sizedDraft.cloudinessPct / 100,
+  );
 
   for (let d = 0; d < days; d += 1) {
-    const seed = d + 1; // day 1 = seed 1
+    const seed = d + 1;
     const inputs = draftToPreviewInputs(
       {
         ...sizedDraft,
@@ -58,11 +81,17 @@ export function runMultiDay(
         solarSeed: seed,
         evSeed: seed,
       },
-      { varyDailyLoadTotal: true },
+      { varyDailyLoadTotal: true, dayIndex: d },
     );
+    inputs.cloudFactorByHour = weather[d].factors;
     if (carrySoc !== undefined) inputs.battery.initialSocFrac = carrySoc;
 
     const result = runPreview(inputs);
+    let daySolar = 0;
+    let dayDemand = 0;
+    let dayGrid = 0;
+    let dayMinSoc = 1;
+    let dayMaxSoc = 0;
     for (const h of result.hours) {
       const demandKw = h.loadKw + h.evKw;
       points.push({
@@ -78,7 +107,23 @@ export function runMultiDay(
       totalGrid += h.gridImportKw;
       minSoc = Math.min(minSoc, h.socFrac);
       maxSoc = Math.max(maxSoc, h.socFrac);
+      daySolar += h.solarAcKw;
+      dayDemand += demandKw;
+      dayGrid += h.gridImportKw;
+      dayMinSoc = Math.min(dayMinSoc, h.socFrac);
+      dayMaxSoc = Math.max(dayMaxSoc, h.socFrac);
     }
+    daily.push({
+      day: d + 1,
+      dayType: d % 7 >= 5 ? "weekend" : "weekday",
+      weather: weather[d].state,
+      cloudinessFrac: weather[d].cloudinessFrac,
+      solarKwh: daySolar,
+      demandKwh: dayDemand,
+      gridImportKwh: dayGrid,
+      minSocFrac: dayMinSoc,
+      maxSocFrac: dayMaxSoc,
+    });
     carrySoc = result.hours[result.hours.length - 1].socFrac;
   }
 
@@ -90,5 +135,6 @@ export function runMultiDay(
     totalGridImportKwh: totalGrid,
     minSocFrac: days > 0 ? minSoc : 0,
     maxSocFrac: days > 0 ? maxSoc : 0,
+    daily,
   };
 }
