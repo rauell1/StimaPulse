@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { SCHEMA_VERSION, type PreviewInputs } from "@/domain/schema";
 import { variedLoadProfile, type LoadShapeId } from "@/domain/load-profiles";
+import { cloudFactorProfile } from "@/domain/solar-clouds";
 import {
   DEFAULT_SIZING_CATALOG,
   DEFAULT_SIZING_REQUEST,
@@ -40,6 +41,9 @@ export const planDraftSchema = z.object({
   // Day-to-day load variation. Defaults keep old stored drafts valid.
   loadVariabilityPct: z.number().min(0).max(60).default(25),
   loadSeed: z.number().int().min(0).max(2_147_483_647).default(1),
+  // Day-to-day solar cloud variation.
+  cloudinessPct: z.number().min(0).max(80).default(30),
+  solarSeed: z.number().int().min(0).max(2_147_483_647).default(1),
   peakLoadKw: z.number().min(0).max(100_000).default(5),
   essentialLoadKw: z.number().min(0).max(100_000).default(2.5),
   backupHours: z.number().min(0).max(168).default(4),
@@ -97,6 +101,8 @@ export interface PlanDraft {
   loadShape: LoadShapeId;
   loadVariabilityPct: number;
   loadSeed: number;
+  cloudinessPct: number;
+  solarSeed: number;
   peakLoadKw: number;
   essentialLoadKw: number;
   backupHours: number;
@@ -155,6 +161,8 @@ export function defaultDraft(): PlanDraft {
     loadShape: "residential",
     loadVariabilityPct: 25,
     loadSeed: 1,
+    cloudinessPct: 30,
+    solarSeed: 1,
     peakLoadKw: 5,
     essentialLoadKw: 2.5,
     backupHours: 4,
@@ -399,6 +407,10 @@ export function draftToPreviewInputs(draft: PlanDraft): PreviewInputs {
       draft.loadShape,
       draft.loadSeed,
       draft.loadVariabilityPct / 100,
+    ),
+    cloudFactorByHour: cloudFactorProfile(
+      draft.solarSeed,
+      draft.cloudinessPct / 100,
     ),
     ev: {
       chargers: { count: draft.evChargerCount, powerKw: draft.evChargerPowerKw },

@@ -134,6 +134,14 @@ export const previewInputsSchema = z.object({
   tariff: tariffSchema,
   /** Site load in kW for each of the 24 representative hours. */
   loadKwByHour: z.array(nonNegative).length(24),
+  /**
+   * Clear-sky factor per hour in [0, 1] modeling cloud cover; 1 = clear.
+   * Defaults to a clear day so existing inputs and fixtures are unchanged.
+   */
+  cloudFactorByHour: z
+    .array(z.number().min(0).max(1))
+    .length(24)
+    .default(() => new Array(24).fill(1)),
   ev: evDemandSchema,
   financial: financialAssumptionsSchema,
   /** Versions of the regional data records the inputs came from. */

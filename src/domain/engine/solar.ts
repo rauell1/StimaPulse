@@ -39,14 +39,19 @@ export function irradianceShape(): number[] {
 }
 
 export function solarProfile(
-  inputs: Pick<PreviewInputs, "solarResource" | "pv" | "inverter">,
+  inputs: Pick<
+    PreviewInputs,
+    "solarResource" | "pv" | "inverter" | "cloudFactorByHour"
+  >,
 ): SolarHour[] {
-  const { solarResource, pv, inverter } = inputs;
+  const { solarResource, pv, inverter, cloudFactorByHour } = inputs;
   const shape = irradianceShape();
 
-  return shape.map((frac) => {
-    // frac of the day's insolation delivered this hour → average W/m².
-    const irradianceWm2 = frac * solarResource.peakSunHours * 1000;
+  return shape.map((frac, hour) => {
+    // frac of the day's insolation delivered this hour → average W/m²,
+    // reduced by that hour's cloud factor (1 = clear sky).
+    const cloud = cloudFactorByHour?.[hour] ?? 1;
+    const irradianceWm2 = frac * solarResource.peakSunHours * 1000 * cloud;
     if (pv.dcKwp === 0 || irradianceWm2 === 0) {
       return { irradianceWm2, acKw: 0, clippedKw: 0 };
     }

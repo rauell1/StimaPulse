@@ -90,7 +90,16 @@ function OperationsChart({ result, cursor, onPick }: { result: PreviewResult; cu
   const x = (index: number) => pad.left + (index / 23) * innerWidth;
   const yPower = (value: number) => pad.top + innerHeight - (value / maxKw) * innerHeight;
   const ySoc = (value: number) => pad.top + innerHeight - value * innerHeight;
-  const points = (read: (point: HourFlow) => number, y: (value: number) => number) => result.hours.map((point) => `${x(point.hour)},${y(read(point))}`).join(" ");
+  // Progressive reveal: each line is drawn only up to the red time cursor
+  // and ends at the interpolated value there, so the lines "follow" the
+  // cursor as the day plays out. Clamped to 23 to avoid the midnight wrap.
+  const c = Math.min(cursor, 23);
+  const tip = interpolatedFlow(result.hours, c);
+  const points = (read: (point: HourFlow) => number, y: (value: number) => number) =>
+    [
+      ...result.hours.filter((point) => point.hour <= c).map((point) => `${x(point.hour)},${y(read(point))}`),
+      `${x(c)},${y(read(tip))}`,
+    ].join(" ");
 
   return (
     <figure className="sim-chart">
@@ -100,7 +109,7 @@ function OperationsChart({ result, cursor, onPick }: { result: PreviewResult; cu
         <polyline className="sim-line sim-line-load" points={points((point) => point.loadKw + point.evKw, yPower)} />
         <polyline className="sim-line sim-line-grid" points={points((point) => point.gridImportKw, yPower)} />
         <polyline className="sim-line sim-line-soc" points={points((point) => point.socFrac, ySoc)} />
-        <line className="sim-cursor" x1={x(cursor)} x2={x(cursor)} y1={pad.top} y2={pad.top + innerHeight} />
+        <line className="sim-cursor" x1={x(c)} x2={x(c)} y1={pad.top} y2={pad.top + innerHeight} />
         {[0, 6, 12, 18, 23].map((tick) => <text key={tick} x={x(tick)} y={height - 10} className="sim-axis-label">{formatHour(tick)}</text>)}
         <text x={pad.left} y={12} className="sim-axis-label">{maxKw.toFixed(1)} kW max</text>
       </svg>
@@ -200,7 +209,8 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
           <label>Backup required <strong>{draft.backupHours.toFixed(1)} hours</strong><input type="range" min="0" max={Math.max(12, initialDraft.backupHours * 2)} step="0.5" value={draft.backupHours} onChange={(event) => updateDesignNumber("backupHours", Number(event.target.value))} /></label>
           <label>Solar to inverter ratio <strong>{draft.dcAcRatio.toFixed(2)}</strong><input type="range" min="0.8" max="1.8" step="0.05" value={draft.dcAcRatio} onChange={(event) => updateDesignNumber("dcAcRatio", Number(event.target.value))} /></label>
           <label>Day-to-day load variation <strong>{draft.loadVariabilityPct.toFixed(0)}%</strong><input type="range" min="0" max="60" step="5" value={draft.loadVariabilityPct} onChange={(event) => setDraft((current) => ({ ...current, loadVariabilityPct: Number(event.target.value) }))} /></label>
-          <button type="button" className="primary-button" onClick={() => setDraft((current) => ({ ...current, loadSeed: (current.loadSeed % 2_147_483_646) + 1 }))}>New day (resample load)</button>
+          <label>Cloud cover variation <strong>{draft.cloudinessPct.toFixed(0)}%</strong><input type="range" min="0" max="80" step="5" value={draft.cloudinessPct} onChange={(event) => setDraft((current) => ({ ...current, cloudinessPct: Number(event.target.value) }))} /></label>
+          <button type="button" className="primary-button" onClick={() => setDraft((current) => ({ ...current, loadSeed: (current.loadSeed % 2_147_483_646) + 1, solarSeed: (current.solarSeed % 2_147_483_646) + 1 }))}>New day (resample)</button>
           <button type="button" className="oauth-button" onClick={reset}>Reset current plan</button>
         </aside>
       </section>
