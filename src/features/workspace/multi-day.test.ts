@@ -34,17 +34,46 @@ describe("runMultiDay", () => {
   });
 
   it("varies demand across days", () => {
-    const r = runMultiDay(draft, DEFAULT_SIZING_CATALOG, 3);
+    const r = runMultiDay(draft, DEFAULT_SIZING_CATALOG, 14);
     const at = (day: number, hour: number) =>
       r.points.find((p) => p.day === day && (p.t % 24) === hour)!.demandKw;
     expect(at(1, 9)).not.toBe(at(2, 9));
+    const dailyTotals = Array.from(
+      { length: 14 },
+      (_, index) => index + 1,
+    ).map((day) =>
+        r.points
+          .filter((point) => point.day === day)
+          .reduce((total, point) => total + point.demandKw, 0),
+      );
+    expect(Math.max(...dailyTotals) - Math.min(...dailyTotals)).toBeGreaterThan(5);
   });
 
   it("aggregates non-negative totals", () => {
     const r = runMultiDay(draft, DEFAULT_SIZING_CATALOG, 4);
     expect(r.totalSolarKwh).toBeGreaterThan(0);
-    expect(r.totalDemandKwh).toBeCloseTo(30 * 4, 0);
+    expect(r.totalDemandKwh).toBeGreaterThan(30 * 4 * 0.6);
+    expect(r.totalDemandKwh).toBeLessThan(30 * 4 * 1.4);
     expect(r.minSocFrac).toBeGreaterThanOrEqual(0);
     expect(r.maxSocFrac).toBeLessThanOrEqual(1);
+  });
+
+  it("produces distinct solar and SOC days", () => {
+    const r = runMultiDay(draft, DEFAULT_SIZING_CATALOG, 14);
+    const daily = Array.from({ length: 14 }, (_, index) => {
+      const points = r.points.filter((point) => point.day === index + 1);
+      return {
+        solar: points.reduce((total, point) => total + point.solarAcKw, 0),
+        maxSoc: Math.max(...points.map((point) => point.socFrac)),
+      };
+    });
+    expect(
+      Math.max(...daily.map((day) => day.solar)) -
+        Math.min(...daily.map((day) => day.solar)),
+    ).toBeGreaterThan(10);
+    expect(
+      Math.max(...daily.map((day) => day.maxSoc)) -
+        Math.min(...daily.map((day) => day.maxSoc)),
+    ).toBeGreaterThan(0.05);
   });
 });

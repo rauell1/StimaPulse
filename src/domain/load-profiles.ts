@@ -47,21 +47,26 @@ export function loadProfileFromDaily(
  * template with per-hour jitter and occasional appliance spikes. It is
  * fully DETERMINISTIC for a given `seed` (no Math.random), so a saved run
  * reproduces exactly; a new seed produces a different but plausible day.
- * The total is renormalized to exactly `dailyKwh`, so the stated daily
- * consumption stays truthful and only the shape varies. `variabilityFrac`
- * of 0 returns the clean template.
+ * By default the total is renormalized to exactly `dailyKwh`, so a single-day
+ * preview preserves the stated consumption. Multi-day callers can pass
+ * `varyDailyTotal` to treat `dailyKwh` as the seeded long-run mean and let each
+ * simulated day vary symmetrically by up to `variabilityFrac`.
  */
 export function variedLoadProfile(
   dailyKwh: number,
   shapeId: LoadShapeId,
   seed: number,
   variabilityFrac: number,
+  varyDailyTotal = false,
 ): number[] {
   const base = loadProfileFromDaily(dailyKwh, shapeId);
   const v = Math.max(0, variabilityFrac);
   if (v === 0 || dailyKwh === 0) return base;
 
   const rand = mulberry32(seed);
+  const dayTotal = varyDailyTotal
+    ? dailyKwh * (1 + v * (2 * rand() - 1))
+    : dailyKwh;
   const raw = base.map((kw) => {
     // Symmetric jitter in [1 - v, 1 + v].
     let multiplier = 1 + v * (2 * rand() - 1);
@@ -73,5 +78,5 @@ export function variedLoadProfile(
   // Renormalize so the day still integrates to exactly dailyKwh.
   const sum = raw.reduce((a, b) => a + b, 0);
   if (sum === 0) return base;
-  return raw.map((kw) => (kw / sum) * dailyKwh);
+  return raw.map((kw) => (kw / sum) * dayTotal);
 }
