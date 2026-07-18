@@ -54,6 +54,7 @@ export function baseFixture(): PreviewInputs {
     grid: { available: true, exportAllowed: false, outageHours: [] },
     tariff: KES_TOU,
     loadKwByHour: loadProfile(20, "residential"),
+    cloudFactorByHour: new Array(24).fill(1),
     ev: { chargers: { count: 0, powerKw: 0 }, sessions: [] },
     financial: {
       currency: "KES",

@@ -5,6 +5,8 @@
  * profiles replace these when demand data exists.
  */
 
+import { mulberry32 } from "./rng";
+
 export type LoadShapeId = "residential" | "commercial" | "flat";
 
 export const LOAD_SHAPES: Record<LoadShapeId, { label: string; shape: number[] }> = {
@@ -36,18 +38,6 @@ export function loadProfileFromDaily(
   const { shape } = LOAD_SHAPES[shapeId];
   const sum = shape.reduce((a, b) => a + b, 0);
   return shape.map((f) => (f / sum) * dailyKwh);
-}
-
-/** Small, fast, seeded PRNG (mulberry32). Deterministic for a given seed. */
-function mulberry32(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
 }
 
 /**
