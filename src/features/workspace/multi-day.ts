@@ -4,6 +4,7 @@ import {
   type WeatherState,
 } from "@/domain/solar-clouds";
 import type { SizingCatalog } from "@/domain/sizing/catalog";
+import type { PreviewResult } from "@/domain/schema";
 import {
   draftToPreviewInputs,
   resolveAutomaticDraft,
@@ -37,6 +38,7 @@ export interface MultiDayResult {
   minSocFrac: number;
   maxSocFrac: number;
   daily: MultiDayDailySummary[];
+  latest: Omit<PreviewResult, "metadata"> | null;
 }
 
 export interface MultiDayDailySummary {
@@ -66,6 +68,7 @@ export function runMultiDay(
   let maxSoc = 0;
   let carrySoc: number | undefined;
   const daily: MultiDayDailySummary[] = [];
+  let latest: Omit<PreviewResult, "metadata"> | null = null;
   const weather = cloudWeatherCalendar(
     sizedDraft.solarSeed,
     days,
@@ -73,13 +76,13 @@ export function runMultiDay(
   );
 
   for (let d = 0; d < days; d += 1) {
-    const seed = d + 1;
+    const bump = (seed: number) => ((seed - 1 + d) % 2_147_483_646) + 1;
     const inputs = draftToPreviewInputs(
       {
         ...sizedDraft,
-        loadSeed: seed,
-        solarSeed: seed,
-        evSeed: seed,
+        loadSeed: bump(sizedDraft.loadSeed),
+        solarSeed: bump(sizedDraft.solarSeed),
+        evSeed: bump(sizedDraft.evSeed),
       },
       { varyDailyLoadTotal: true, dayIndex: d },
     );
@@ -87,6 +90,12 @@ export function runMultiDay(
     if (carrySoc !== undefined) inputs.battery.initialSocFrac = carrySoc;
 
     const result = runPreview(inputs);
+    latest = {
+      hours: result.hours,
+      dispatch: result.dispatch,
+      financial: result.financial,
+      warnings: result.warnings,
+    };
     let daySolar = 0;
     let dayDemand = 0;
     let dayGrid = 0;
@@ -136,5 +145,6 @@ export function runMultiDay(
     minSocFrac: days > 0 ? minSoc : 0,
     maxSocFrac: days > 0 ? maxSoc : 0,
     daily,
+    latest,
   };
 }
