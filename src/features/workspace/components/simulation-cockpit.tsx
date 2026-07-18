@@ -17,6 +17,7 @@ import {
 import { PowerFlowDiagram } from "./power-flow-diagram";
 import { MultiDayTimeline } from "./multi-day-timeline";
 import { EnergyDonut } from "./energy-donut";
+import { AssistantChat, type PreviewAssistantContext } from "@/features/assistant/assistant-chat";
 import { runMultiDay } from "@/features/workspace/multi-day";
 import {
   TICKS_PER_DAY,
@@ -43,6 +44,12 @@ interface SimulationCockpitProps {
 }
 
 const SPEEDS = [1, 2, 4] as const;
+const SIMULATION_AI_SUGGESTIONS = [
+  "Explain this energy mix in plain language",
+  "Why is solar being curtailed?",
+  "How could I reduce grid imports?",
+  "Is the battery being used effectively?",
+];
 
 function formatHour(hour: number): string {
   return `${String(hour).padStart(2, "0")}:00`;
@@ -155,6 +162,25 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
       return { result: null, activeDraft: null, sizing: null, error: error instanceof Error ? error.message : "Simulation failed." };
     }
   }, [draft, catalog]);
+  const assistantPreview = useMemo<PreviewAssistantContext | undefined>(() => {
+    if (!outcome.result || !outcome.activeDraft) return undefined;
+    const { dispatch, warnings } = outcome.result;
+    return {
+      authority: "preview",
+      solarKwh: dispatch.solarKwhDay,
+      demandKwh: dispatch.loadKwhDay + dispatch.evKwhDay,
+      gridImportKwh: dispatch.gridImportKwhDay,
+      batteryThroughputKwh: dispatch.batteryThroughputKwhDay,
+      renewablePct: dispatch.renewableFrac === null ? null : dispatch.renewableFrac * 100,
+      selfConsumptionPct: dispatch.selfConsumptionFrac === null ? null : dispatch.selfConsumptionFrac * 100,
+      curtailedKwh: dispatch.curtailedKwhDay,
+      unservedKwh: dispatch.unservedKwhDay,
+      pvKwp: outcome.activeDraft.pvKwp,
+      batteryKwh: outcome.activeDraft.batteryKwh,
+      inverterKw: outcome.activeDraft.inverterAcKw,
+      warnings: warnings.map((warning) => warning.message),
+    };
+  }, [outcome]);
 
   useEffect(() => {
     if (!running) return;
@@ -270,6 +296,7 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
           <EnergyDonut title="Where solar energy went" centre={`${(result.dispatch.selfConsumptionFrac === null ? 0 : result.dispatch.selfConsumptionFrac * 100).toFixed(0)}% on site`} slices={insights.solarDestination} />
         </div>
         <p className="sim-basis" role="note">Battery is shown as a delivery path because stored energy was supplied earlier by solar or the grid. Percentages use the conserved hourly simulation flows.</p>
+        {assistantPreview && <AssistantChat preview={assistantPreview} compact suggestions={SIMULATION_AI_SUGGESTIONS} />}
       </section>
 
       {multiDay && (

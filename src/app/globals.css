@@ -182,18 +182,19 @@ a { color:inherit; text-decoration:none; }
 .report-meta td,.report-table td { padding:7px 0; }
 .report-table tr,.report-meta tr { border-bottom:1px solid #eceee9; }
 .report-note { color:var(--muted); font-size:12px; }
-.energy-donut-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; }
-.energy-donut-card { border:1px solid var(--line); border-radius:14px; padding:22px; background:#fff; }
-.energy-donut-card h3 { margin:0 0 18px; font:600 18px var(--font-display); }
-.energy-donut { width:min(220px,70vw); aspect-ratio:1; border-radius:50%; display:grid; place-items:center; margin:0 auto 20px; }
+.energy-donut-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.energy-donut-card { border:1px solid #dfe4dc; border-radius:12px; padding:18px 20px; background:#fbfcfa; }
+.energy-donut-card h3 { margin:0 0 12px; font:600 17px var(--font-display); }
+.energy-donut { width:min(180px,62vw); aspect-ratio:1; border-radius:50%; display:grid; place-items:center; margin:0 auto 16px; }
 .energy-donut > div { width:58%; aspect-ratio:1; border-radius:50%; background:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:8px; box-shadow:0 0 0 1px rgba(0,0,0,.04); }
-.energy-donut strong { font:700 17px var(--font-display); }
+.energy-donut strong { font:700 16px var(--font-display); }
 .energy-donut span { color:var(--muted); font-size:11px; margin-top:3px; }
-.energy-donut-legend { list-style:none; padding:0; margin:0; display:grid; gap:9px; }
+.energy-donut-legend { list-style:none; padding:10px 0 0; margin:0; border-top:1px solid #e7eae4; display:grid; gap:8px; }
 .energy-donut-legend li { display:grid; grid-template-columns:10px 1fr auto auto; gap:8px; align-items:center; font-size:12px; }
 .energy-donut-legend i { width:10px; height:10px; border-radius:50%; }
 .energy-donut-legend small { color:var(--muted); min-width:62px; text-align:right; }
-.energy-insights { margin-top:24px; }
+.energy-insights { margin-top:24px; padding:24px; }
+.energy-insights > .sim-section-head { margin-bottom:16px; }
 .proposal-cover { padding:42px; border-radius:18px; background:linear-gradient(135deg,#102b24,#1d503e); color:#fff; }
 .proposal-cover h1 { max-width:700px; margin:16px 0; }
 .proposal-cover .eyebrow { color:#d7e9a5; }
@@ -205,6 +206,10 @@ a { color:inherit; text-decoration:none; }
 .assistant-messages { min-height:360px; max-height:60vh; overflow:auto; padding:24px; display:grid; align-content:start; gap:14px; }
 .assistant-welcome { max-width:620px; padding:24px; border-radius:14px; background:#f3f5ef; }
 .assistant-welcome h2 { margin-top:0; }
+.assistant-kicker { margin:0 0 6px; color:#396b22; font-size:10px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+.assistant-suggestions { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+.assistant-suggestions button { border:1px solid #cad8c1; border-radius:999px; background:#fff; color:#294c20; padding:8px 11px; font-size:11px; font-weight:700; text-align:left; }
+.assistant-suggestions button:hover { background:#e9f1e2; }
 .assistant-message { max-width:78%; padding:14px 16px; border-radius:14px; }
 .assistant-message.user { justify-self:end; background:#173d31; color:#fff; }
 .assistant-message.assistant { justify-self:start; background:#f1f3ee; }
@@ -214,6 +219,13 @@ a { color:inherit; text-decoration:none; }
 .assistant-form label { grid-column:1/-1; font-size:12px; font-weight:700; }
 .assistant-form textarea { resize:vertical; min-height:68px; }
 .assistant-panel > .sim-basis { margin:0; padding:0 24px 18px; }
+.assistant-panel.compact { margin-top:18px; border-color:#dbe4d4; background:#f8faf5; }
+.assistant-panel.compact .assistant-messages { min-height:0; max-height:340px; padding:16px; }
+.assistant-panel.compact .assistant-welcome { max-width:none; padding:18px; background:transparent; }
+.assistant-panel.compact .assistant-welcome h2 { margin-bottom:6px; font-size:18px; }
+.assistant-panel.compact .assistant-welcome > p:not(.assistant-kicker) { margin:0; color:var(--muted); font-size:12px; }
+.assistant-panel.compact .assistant-form { padding:14px 16px; background:#fff; }
+.assistant-panel.compact > .sim-basis { padding:0 16px 14px; font-size:10px; }
 @media print {
   .no-print,.workspace-nav,.ws-degraded { display:none !important; }
   body { background:#fff; }
