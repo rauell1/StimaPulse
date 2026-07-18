@@ -96,23 +96,14 @@ export function AuthForm() {
     return true;
   }
 
-  async function enterVerification(
-    email: string,
-    password: string,
-    options: { sendNow: boolean },
-  ) {
+  async function enterVerification(email: string, password: string) {
     heldPassword.current = password;
     setPendingEmail(email);
     setOtp("");
     setError("");
     setNotice("");
     setView("verify");
-    if (options.sendNow) {
-      await sendVerificationCode(email);
-    } else {
-      setNotice(`We sent a ${OTP_LENGTH}-digit code to ${email}.`);
-      setCooldown(RESEND_COOLDOWN_SECONDS);
-    }
+    await sendVerificationCode(email);
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -143,18 +134,17 @@ export function AuthForm() {
           );
           return;
         }
-        // Verification is required, so sign-up yields no active session; Neon
-        // Auth has already emailed a code. Move into the verification step.
-        await enterVerification(data.email, data.password, { sendNow: false });
+        // Verification is required, so sign-up yields no active session. Send
+        // the code from here (rather than relying on verify_email_on_sign_up)
+        // so exactly one code is issued regardless of server config.
+        await enterVerification(data.email, data.password);
         return;
       }
 
       const result = await authClient.signIn.email(parsed.data);
       if (result.error) {
         if (isEmailNotVerified(result.error)) {
-          await enterVerification(parsed.data.email, parsed.data.password, {
-            sendNow: true,
-          });
+          await enterVerification(parsed.data.email, parsed.data.password);
           return;
         }
         setError(
