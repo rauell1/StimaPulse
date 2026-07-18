@@ -210,7 +210,10 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
           <label>Solar to inverter ratio <strong>{draft.dcAcRatio.toFixed(2)}</strong><input type="range" min="0.8" max="1.8" step="0.05" value={draft.dcAcRatio} onChange={(event) => updateDesignNumber("dcAcRatio", Number(event.target.value))} /></label>
           <label>Day-to-day load variation <strong>{draft.loadVariabilityPct.toFixed(0)}%</strong><input type="range" min="0" max="60" step="5" value={draft.loadVariabilityPct} onChange={(event) => setDraft((current) => ({ ...current, loadVariabilityPct: Number(event.target.value) }))} /></label>
           <label>Cloud cover variation <strong>{draft.cloudinessPct.toFixed(0)}%</strong><input type="range" min="0" max="80" step="5" value={draft.cloudinessPct} onChange={(event) => setDraft((current) => ({ ...current, cloudinessPct: Number(event.target.value) }))} /></label>
-          <button type="button" className="primary-button" onClick={() => setDraft((current) => ({ ...current, loadSeed: (current.loadSeed % 2_147_483_646) + 1, solarSeed: (current.solarSeed % 2_147_483_646) + 1 }))}>New day (resample)</button>
+          {(draft.evDaytimeFlexibleKwh > 0 || draft.evEveningKwh > 0) && (
+            <label>EV arrival variation <strong>{draft.evVariabilityPct.toFixed(0)}%</strong><input type="range" min="0" max="60" step="5" value={draft.evVariabilityPct} onChange={(event) => setDraft((current) => ({ ...current, evVariabilityPct: Number(event.target.value) }))} /></label>
+          )}
+          <button type="button" className="primary-button" onClick={() => setDraft((current) => ({ ...current, loadSeed: (current.loadSeed % 2_147_483_646) + 1, solarSeed: (current.solarSeed % 2_147_483_646) + 1, evSeed: (current.evSeed % 2_147_483_646) + 1 }))}>New day (resample)</button>
           <button type="button" className="oauth-button" onClick={reset}>Reset current plan</button>
         </aside>
       </section>
