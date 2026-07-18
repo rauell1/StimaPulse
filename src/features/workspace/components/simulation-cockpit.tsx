@@ -13,6 +13,7 @@ import {
   DEFAULT_SIZING_CATALOG,
   type SizingCatalog,
 } from "@/domain/sizing/catalog";
+import { PowerFlowDiagram } from "./power-flow-diagram";
 
 interface ScenarioOption {
   id: string;
@@ -104,14 +105,6 @@ function OperationsChart({ result, hour, onPick }: { result: PreviewResult; hour
   );
 }
 
-function FlowNode({ label, value, tone }: { label: string; value: string; tone: string }) {
-  return <div className={`sim-flow-node ${tone}`}><span>{label}</span><strong>{value}</strong></div>;
-}
-
-function FlowPath({ label, active, reverse = false, tone }: { label: string; active: boolean; reverse?: boolean; tone: string }) {
-  return <div className={`sim-flow-path ${tone} ${active ? "active" : ""} ${reverse ? "reverse" : ""}`}><i /><span>{label}</span></div>;
-}
-
 export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, siteName, scenarios, catalog = DEFAULT_SIZING_CATALOG }: SimulationCockpitProps) {
   const [draft, setDraft] = useState(initialDraft);
   const [hour, setHour] = useState(12);
@@ -147,9 +140,6 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
   const point = result.hours[hour];
   const demandKw = point.loadKw + point.evKw;
   const market = marketFor(activeDraft.countryCode);
-  const solarToLoad = Math.min(point.solarAcKw, demandKw);
-  const solarToBattery = Math.max(0, point.batteryKw);
-  const batteryToLoad = Math.max(0, -point.batteryKw);
   const systemCost = formatMoney(result.financial.systemCostDayMinor, market.currency, market.minorUnitExponent);
 
   function updateDesignNumber(key: "peakLoadKw" | "backupHours" | "dcAcRatio", value: number) {
@@ -182,14 +172,11 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
       <section className="sim-main-grid">
         <article className="sim-surface sim-flow-card">
           <div className="sim-section-head"><div><p>Calculated power flow</p><h2>{formatHour(hour)}</h2></div><span>{point.priceMinorPerKwh > 0 ? `${formatMoney(point.priceMinorPerKwh, market.currency, market.minorUnitExponent)}/kWh` : "Tariff not entered"}</span></div>
-          <div className="sim-flow-diagram">
-            <FlowNode label="Solar" value={`${point.solarAcKw.toFixed(1)} kW`} tone="solar" />
-            <FlowPath label={`${solarToLoad.toFixed(1)} kW`} active={solarToLoad > 0.01} tone="solar" />
-            <FlowNode label="Site and EV" value={`${demandKw.toFixed(1)} kW`} tone="load" />
-            <FlowPath label={`${Math.max(solarToBattery, batteryToLoad).toFixed(1)} kW`} active={Math.max(solarToBattery, batteryToLoad) > 0.01} reverse={batteryToLoad > solarToBattery} tone="battery" />
-            <FlowNode label="Battery" value={`${(point.socFrac * 100).toFixed(0)}% SOC`} tone="battery" />
-            <FlowPath label={`${Math.max(point.gridImportKw, point.gridExportKw).toFixed(1)} kW`} active={Math.max(point.gridImportKw, point.gridExportKw) > 0.01} reverse={point.gridExportKw > point.gridImportKw} tone="grid" />
-            <FlowNode label="Grid" value={point.gridImportKw > 0.01 ? "Importing" : point.gridExportKw > 0.01 ? "Exporting" : "Idle"} tone="grid" />
+          <PowerFlowDiagram point={point} demandKw={demandKw} hasGenerator={activeDraft.hasGenerator} />
+          <div className="pf-legend" aria-hidden="true">
+            <span className="pf-key pf-key-solar">Solar {point.solarAcKw.toFixed(1)} kW</span>
+            <span className="pf-key pf-key-battery">Battery {point.batteryKw > 0.01 ? "charging" : point.batteryKw < -0.01 ? "discharging" : "idle"}</span>
+            <span className="pf-key pf-key-grid">Grid {point.gridImportKw > 0.01 ? `import ${point.gridImportKw.toFixed(1)} kW` : point.gridExportKw > 0.01 ? `export ${point.gridExportKw.toFixed(1)} kW` : "idle"}</span>
           </div>
           <p className="sim-explanation"><strong>What is happening:</strong> {flowExplanation(point, activeDraft)}</p>
         </article>
