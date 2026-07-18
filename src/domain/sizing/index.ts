@@ -411,8 +411,8 @@ export function sizeSystem(
 
   const constraints = [
     `Inverter capacity includes a 25% margin above ${round(request.peakLoadKw + request.evConcurrentKw)} kW peak demand.`,
-    request.backupHours > 0
-      ? `Battery capacity covers ${round(request.essentialLoadKw)} kW of essential load for ${round(request.backupHours)} hours at end of life.`
+    request.backupHours > 0 && battery.product
+      ? `Battery sized for ${round(request.backupHours)} h of ${round(request.essentialLoadKw)} kW essential load at end of life: ${round(request.batteryDodFrac * 100, 0)}% depth of discharge, ${round(request.batteryEndOfLifeFrac * 100, 0)}% end-of-life capacity and ${round(SIZING_ROUND_TRIP_EFF * 100, 0)}% round-trip efficiency applied, so usable ${round(battery.designUsableKwh)} kWh is below the ${round(battery.nameplateKwh)} kWh nameplate.`
       : "No outage autonomy target was requested.",
     `PV uses a ${round(actualKwp / acKw)} DC/AC ratio within the selected inverter input limit.`,
     `Cable sizes satisfy ampacity and voltage-drop checks after a ${round(derating * 100, 0)}% derating factor.`,
