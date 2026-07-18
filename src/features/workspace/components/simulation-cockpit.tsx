@@ -170,6 +170,20 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
 
   function reset() { setDraft(initialDraft); setTick(midday); setRunning(false); }
 
+  // Generate the next day: fresh load, solar, and EV seeds, then replay the
+  // day from the start so the change is visible as it draws out.
+  const bump = (s: number) => (s % 2_147_483_646) + 1;
+  function nextDay() {
+    setDraft((current) => ({
+      ...current,
+      loadSeed: bump(current.loadSeed),
+      solarSeed: bump(current.solarSeed),
+      evSeed: bump(current.evSeed),
+    }));
+    setTick(0);
+    setRunning(true);
+  }
+
   function openScenario(value: string) {
     window.location.assign(value ? `/workspace/simulate?scenario=${encodeURIComponent(value)}` : "/workspace/simulate");
   }
@@ -213,7 +227,6 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
           {(draft.evDaytimeFlexibleKwh > 0 || draft.evEveningKwh > 0) && (
             <label>EV arrival variation <strong>{draft.evVariabilityPct.toFixed(0)}%</strong><input type="range" min="0" max="60" step="5" value={draft.evVariabilityPct} onChange={(event) => setDraft((current) => ({ ...current, evVariabilityPct: Number(event.target.value) }))} /></label>
           )}
-          <button type="button" className="primary-button" onClick={() => setDraft((current) => ({ ...current, loadSeed: (current.loadSeed % 2_147_483_646) + 1, solarSeed: (current.solarSeed % 2_147_483_646) + 1, evSeed: (current.evSeed % 2_147_483_646) + 1 }))}>New day (resample)</button>
           <button type="button" className="oauth-button" onClick={reset}>Reset current plan</button>
         </aside>
       </section>
@@ -224,7 +237,7 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
       </section>
 
       <section className="sim-surface sim-timeline-card">
-        <div className="sim-section-head"><div><p>Representative day</p><h2>Solar, demand, storage, and grid</h2></div><div className="sim-playback"><button type="button" onClick={() => setRunning((value) => !value)}>{running ? "Pause" : "Play"}</button>{SPEEDS.map((value) => <button key={value} type="button" className={speed === value ? "active" : ""} onClick={() => setSpeed(value)}>{value}x</button>)}</div></div>
+        <div className="sim-section-head"><div><p>Representative day {draft.loadSeed}</p><h2>Solar, demand, storage, and grid</h2></div><div className="sim-playback"><button type="button" className="primary-button" onClick={nextDay}>Next day &rarr;</button><button type="button" onClick={() => setRunning((value) => !value)}>{running ? "Pause" : "Play"}</button>{SPEEDS.map((value) => <button key={value} type="button" className={speed === value ? "active" : ""} onClick={() => setSpeed(value)}>{value}x</button>)}</div></div>
         <OperationsChart result={result} cursor={clock} onPick={(value) => { setTickFromHour(value); setRunning(false); }} />
         <div className="sim-scrubber"><input type="range" min="0" max={TICKS_PER_DAY - 1} value={tick} onChange={(event) => { setTick(Number(event.target.value)); setRunning(false); }} /><div><span>00:00</span><strong>{formatClock(clock)}</strong><span>23:59</span></div></div>
       </section>
