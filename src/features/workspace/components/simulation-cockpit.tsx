@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { runPreview } from "@/domain/engine";
+import { energyInsights } from "@/domain/energy-insights";
 import type { HourFlow, PreviewResult } from "@/domain/schema";
 import {
   draftToPreviewInputs,
@@ -15,6 +16,7 @@ import {
 } from "@/domain/sizing/catalog";
 import { PowerFlowDiagram } from "./power-flow-diagram";
 import { MultiDayTimeline } from "./multi-day-timeline";
+import { EnergyDonut } from "./energy-donut";
 import { runMultiDay } from "@/features/workspace/multi-day";
 import {
   TICKS_PER_DAY,
@@ -174,6 +176,7 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
   const demandKw = point.loadKw + point.evKw;
   const market = marketFor(activeDraft.countryCode);
   const systemCost = formatMoney(result.financial.systemCostDayMinor, market.currency, market.minorUnitExponent);
+  const insights = energyInsights(result);
 
   function updateDesignNumber(key: "peakLoadKw" | "backupHours" | "dcAcRatio", value: number) {
     setDraft((current) => ({ ...current, autoSize: true, [key]: value }));
@@ -258,6 +261,15 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
         <article><span>Battery throughput</span><strong>{result.dispatch.batteryThroughputKwhDay.toFixed(1)} kWh/day</strong></article>
         <article><span>Curtailed solar</span><strong>{result.dispatch.curtailedKwhDay.toFixed(1)} kWh/day</strong></article>
         <article><span>Operating cost</span><strong>{systemCost}</strong></article>
+      </section>
+
+      <section className="sim-surface energy-insights" aria-labelledby="energy-story-title">
+        <div className="sim-section-head"><div><p>Energy story</p><h2 id="energy-story-title">Where energy came from and where solar went</h2></div></div>
+        <div className="energy-donut-grid">
+          <EnergyDonut title="How demand was supplied" centre={`${((insights.renewableFrac ?? 0) * 100).toFixed(0)}% renewable`} slices={insights.demandSupply} />
+          <EnergyDonut title="Where solar energy went" centre={`${(result.dispatch.selfConsumptionFrac === null ? 0 : result.dispatch.selfConsumptionFrac * 100).toFixed(0)}% on site`} slices={insights.solarDestination} />
+        </div>
+        <p className="sim-basis" role="note">Battery is shown as a delivery path because stored energy was supplied earlier by solar or the grid. Percentages use the conserved hourly simulation flows.</p>
       </section>
 
       {multiDay && (
