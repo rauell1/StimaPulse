@@ -25,6 +25,17 @@ describe("variedLoadProfile", () => {
     }
   });
 
+  it("optionally varies daily energy around the stated mean", () => {
+    const totals = Array.from({ length: 1000 }, (_, index) =>
+      sum(variedLoadProfile(30, "residential", index + 1, 0.4, true)),
+    );
+    const mean = sum(totals) / totals.length;
+    expect(Math.min(...totals)).toBeGreaterThanOrEqual(18);
+    expect(Math.max(...totals)).toBeLessThanOrEqual(42);
+    expect(Math.max(...totals) - Math.min(...totals)).toBeGreaterThan(20);
+    expect(mean).toBeCloseTo(30, 0);
+  });
+
   it("returns the clean template at zero variability", () => {
     expect(variedLoadProfile(30, "residential", 5, 0)).toEqual(
       loadProfileFromDaily(30, "residential"),

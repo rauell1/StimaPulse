@@ -311,7 +311,10 @@ export function toMinor(major: number, exponent: number): number {
   return Math.round(major * 10 ** exponent);
 }
 
-export function draftToPreviewInputs(draft: PlanDraft): PreviewInputs {
+export function draftToPreviewInputs(
+  draft: PlanDraft,
+  options: { varyDailyLoadTotal?: boolean } = {},
+): PreviewInputs {
   const resolved = resolveAutomaticDraft(draft);
   draft = resolved.draft;
   const market = marketFor(draft.countryCode);
@@ -415,6 +418,7 @@ export function draftToPreviewInputs(draft: PlanDraft): PreviewInputs {
       draft.loadShape,
       draft.loadSeed,
       draft.loadVariabilityPct / 100,
+      options.varyDailyLoadTotal ?? false,
     ),
     cloudFactorByHour: cloudFactorProfile(
       draft.solarSeed,

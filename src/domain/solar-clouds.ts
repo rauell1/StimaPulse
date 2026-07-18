@@ -21,10 +21,18 @@ export function cloudFactorProfile(
   if (c === 0) return new Array(24).fill(1);
 
   const rand = mulberry32(seed);
+  // The first draw selects the day's weather state. The configured cloudiness
+  // remains the long-run centre, while individual days range from mostly clear
+  // to heavily overcast. This is deliberately not renormalized because weather
+  // changes the energy available to the system.
+  const weatherDraw = rand();
+  const dayCloudiness = Math.min(0.95, c * 3 * weatherDraw ** 3);
   const raw = Array.from({ length: 24 }, () => rand());
   return raw.map((_, h) => {
     // Three-hour moving average (wrapping) gives temporal correlation.
     const smooth = (raw[(h + 23) % 24] + raw[h] + raw[(h + 1) % 24]) / 3;
-    return Math.max(0.1, Math.min(1, 1 - c * smooth));
+    // Hourly cloud structure varies around the day's weather state.
+    const hourlyCloud = dayCloudiness * (0.55 + 0.9 * smooth);
+    return Math.max(0.1, Math.min(1, 1 - hourlyCloud));
   });
 }

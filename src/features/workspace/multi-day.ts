@@ -51,12 +51,15 @@ export function runMultiDay(
 
   for (let d = 0; d < days; d += 1) {
     const seed = d + 1; // day 1 = seed 1
-    const inputs = draftToPreviewInputs({
-      ...sizedDraft,
-      loadSeed: seed,
-      solarSeed: seed,
-      evSeed: seed,
-    });
+    const inputs = draftToPreviewInputs(
+      {
+        ...sizedDraft,
+        loadSeed: seed,
+        solarSeed: seed,
+        evSeed: seed,
+      },
+      { varyDailyLoadTotal: true },
+    );
     if (carrySoc !== undefined) inputs.battery.initialSocFrac = carrySoc;
 
     const result = runPreview(inputs);

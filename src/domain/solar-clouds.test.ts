@@ -26,4 +26,12 @@ describe("cloudFactorProfile", () => {
       mean(cloudFactorProfile(9, 0.1)),
     );
   });
+
+  it("creates meaningfully different daily weather states across seeds", () => {
+    const means = Array.from({ length: 14 }, (_, index) => {
+      const factors = cloudFactorProfile(index + 1, 0.3);
+      return factors.reduce((total, factor) => total + factor, 0) / factors.length;
+    });
+    expect(Math.max(...means) - Math.min(...means)).toBeGreaterThan(0.35);
+  });
 });
