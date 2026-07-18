@@ -1,0 +1,50 @@
+import { describe, expect, it } from "vitest";
+import { loadProfileFromDaily, variedLoadProfile } from "./load-profiles";
+
+const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
+
+describe("variedLoadProfile", () => {
+  it("is deterministic for a given seed (reproducible runs)", () => {
+    const a = variedLoadProfile(30, "residential", 7, 0.25);
+    const b = variedLoadProfile(30, "residential", 7, 0.25);
+    expect(a).toEqual(b);
+  });
+
+  it("produces a different day for a different seed", () => {
+    const day1 = variedLoadProfile(30, "residential", 1, 0.25);
+    const day2 = variedLoadProfile(30, "residential", 2, 0.25);
+    expect(day1).not.toEqual(day2);
+    // ...but the same underlying shape/energy, so meaningfully comparable.
+    expect(sum(day1)).toBeCloseTo(30, 6);
+    expect(sum(day2)).toBeCloseTo(30, 6);
+  });
+
+  it("keeps the stated daily total exactly (only the shape varies)", () => {
+    for (const seed of [1, 42, 999]) {
+      expect(sum(variedLoadProfile(48, "commercial", seed, 0.4))).toBeCloseTo(48, 6);
+    }
+  });
+
+  it("returns the clean template at zero variability", () => {
+    expect(variedLoadProfile(30, "residential", 5, 0)).toEqual(
+      loadProfileFromDaily(30, "residential"),
+    );
+  });
+
+  it("actually varies the shape from the template when variability is on", () => {
+    const varied = variedLoadProfile(30, "residential", 3, 0.3);
+    const template = loadProfileFromDaily(30, "residential");
+    const maxDiff = Math.max(...varied.map((v, i) => Math.abs(v - template[i])));
+    expect(maxDiff).toBeGreaterThan(0.05);
+  });
+
+  it("never produces negative load", () => {
+    const varied = variedLoadProfile(30, "residential", 11, 0.6);
+    expect(varied.every((kw) => kw >= 0)).toBe(true);
+    expect(varied).toHaveLength(24);
+  });
+
+  it("handles a zero-consumption day", () => {
+    expect(variedLoadProfile(0, "flat", 1, 0.25)).toEqual(new Array(24).fill(0));
+  });
+});

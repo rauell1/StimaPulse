@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { SCHEMA_VERSION, type PreviewInputs } from "@/domain/schema";
-import { loadProfileFromDaily, type LoadShapeId } from "@/domain/load-profiles";
+import { variedLoadProfile, type LoadShapeId } from "@/domain/load-profiles";
 import {
   DEFAULT_SIZING_CATALOG,
   DEFAULT_SIZING_REQUEST,
@@ -37,6 +37,9 @@ export const planDraftSchema = z.object({
   ambientTempC: z.number().min(-20).max(55),
   dailyLoadKwh: z.number().min(0).max(1_000_000),
   loadShape: z.enum(["residential", "commercial", "flat"]),
+  // Day-to-day load variation. Defaults keep old stored drafts valid.
+  loadVariabilityPct: z.number().min(0).max(60).default(25),
+  loadSeed: z.number().int().min(0).max(2_147_483_647).default(1),
   peakLoadKw: z.number().min(0).max(100_000).default(5),
   essentialLoadKw: z.number().min(0).max(100_000).default(2.5),
   backupHours: z.number().min(0).max(168).default(4),
@@ -92,6 +95,8 @@ export interface PlanDraft {
   ambientTempC: number;
   dailyLoadKwh: number;
   loadShape: LoadShapeId;
+  loadVariabilityPct: number;
+  loadSeed: number;
   peakLoadKw: number;
   essentialLoadKw: number;
   backupHours: number;
@@ -148,6 +153,8 @@ export function defaultDraft(): PlanDraft {
     ambientTempC: 25,
     dailyLoadKwh: 30,
     loadShape: "residential",
+    loadVariabilityPct: 25,
+    loadSeed: 1,
     peakLoadKw: 5,
     essentialLoadKw: 2.5,
     backupHours: 4,
@@ -387,7 +394,12 @@ export function draftToPreviewInputs(draft: PlanDraft): PreviewInputs {
       source: "user-input",
       version: "draft",
     },
-    loadKwByHour: loadProfileFromDaily(draft.dailyLoadKwh, draft.loadShape),
+    loadKwByHour: variedLoadProfile(
+      draft.dailyLoadKwh,
+      draft.loadShape,
+      draft.loadSeed,
+      draft.loadVariabilityPct / 100,
+    ),
     ev: {
       chargers: { count: draft.evChargerCount, powerKw: draft.evChargerPowerKw },
       sessions,
