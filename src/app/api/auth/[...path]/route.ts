@@ -1,3 +1,43 @@
 import { auth } from "@/lib/auth";
+import {
+  authRateLimiter,
+  getClientIp,
+  rateLimitKey,
+  signUpRateLimiter,
+  tooManyRequestsResponse,
+} from "@/lib/security/rate-limit";
 
-export const { GET, POST } = auth.handler();
+const handler = auth.handler();
+
+export async function GET(request: Request, context: unknown): Promise<Response> {
+  const ip = getClientIp(request.headers);
+  const decision = await authRateLimiter.check(rateLimitKey("auth-get", ip));
+  if (!decision.allowed) {
+    return tooManyRequestsResponse(decision);
+  }
+  return handler.GET(request, context as never);
+}
+
+export async function POST(request: Request, context: unknown): Promise<Response> {
+  const ip = getClientIp(request.headers);
+  const url = new URL(request.url);
+  const path = url.pathname.toLowerCase();
+
+  if (path.includes("sign-up") || path.includes("signup")) {
+    const decision = await signUpRateLimiter.check(rateLimitKey("sign-up", ip));
+    if (!decision.allowed) {
+      return tooManyRequestsResponse(
+        decision,
+        "Too many sign-up attempts. Please try again later.",
+      );
+    }
+  } else {
+    const decision = await authRateLimiter.check(rateLimitKey("auth-post", ip));
+    if (!decision.allowed) {
+      return tooManyRequestsResponse(decision);
+    }
+  }
+
+  return handler.POST(request, context as never);
+}
+

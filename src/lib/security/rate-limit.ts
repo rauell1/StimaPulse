@@ -66,3 +66,68 @@ export function createInMemoryRateLimiter(
     },
   };
 }
+
+/**
+ * Extracts client IP address from request headers.
+ */
+export function getClientIp(headers: Headers): string {
+  const forwarded = headers.get("x-forwarded-for");
+  if (forwarded) {
+    const first = forwarded.split(",")[0].trim();
+    if (first) return first;
+  }
+  const realIp = headers.get("x-real-ip");
+  if (realIp?.trim()) return realIp.trim();
+  const cfIp = headers.get("cf-connecting-ip");
+  if (cfIp?.trim()) return cfIp.trim();
+  return "127.0.0.1";
+}
+
+/**
+ * Constructs a standardized HTTP 429 Too Many Requests response.
+ */
+export function tooManyRequestsResponse(
+  decision: RateLimitDecision,
+  message = "Too many requests. Please try again later.",
+): Response {
+  const retryAfterSeconds = Math.max(
+    1,
+    Math.ceil((decision.resetAt - Date.now()) / 1000),
+  );
+  return Response.json(
+    {
+      code: "TOO_MANY_REQUESTS",
+      message,
+    },
+    {
+      status: 429,
+      headers: {
+        "Retry-After": String(retryAfterSeconds),
+        "X-RateLimit-Remaining": "0",
+        "X-RateLimit-Reset": String(Math.ceil(decision.resetAt / 1000)),
+      },
+    },
+  );
+}
+
+/** Pre-configured rate limiters for abuse protection. */
+export const signUpRateLimiter = createInMemoryRateLimiter({
+  limit: 5,
+  windowMs: 15 * 60 * 1000, // 5 requests per 15 minutes per IP
+});
+
+export const authRateLimiter = createInMemoryRateLimiter({
+  limit: 10,
+  windowMs: 60 * 1000, // 10 requests per 1 minute per IP
+});
+
+export const newsletterRateLimiter = createInMemoryRateLimiter({
+  limit: 5,
+  windowMs: 60 * 1000, // 5 requests per 1 minute per IP
+});
+
+export const apiRateLimiter = createInMemoryRateLimiter({
+  limit: 60,
+  windowMs: 60 * 1000, // 60 requests per 1 minute per IP
+});
+

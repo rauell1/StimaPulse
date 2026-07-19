@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint && npm run check:dashes",
     "check:dashes": "node scripts/check-prohibited-dashes.mjs",
+    "check:security": "npm audit --audit-level=high && npm run check:dashes && npm run typecheck",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",

@@ -4,6 +4,12 @@ import { baseUrlFromHeaders } from "@/lib/http/base-url";
 import { subscribeSchema } from "@/features/newsletter/schemas";
 import { subscribePublic } from "@/features/newsletter/service";
 import { logger } from "@/lib/observability/logger";
+import {
+  getClientIp,
+  newsletterRateLimiter,
+  rateLimitKey,
+  tooManyRequestsResponse,
+} from "@/lib/security/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +20,14 @@ export const dynamic = "force-dynamic";
  * address is on the list.
  */
 export async function POST(request: NextRequest) {
+  const ip = getClientIp(request.headers);
+  const decision = await newsletterRateLimiter.check(
+    rateLimitKey("newsletter-subscribe", ip),
+  );
+  if (!decision.allowed) {
+    return tooManyRequestsResponse(decision);
+  }
+
   let raw: unknown;
   try {
     const body = await request.text();

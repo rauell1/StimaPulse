@@ -78,7 +78,7 @@ export default async function ReportPage({
 
       {!authoritative && (
         <p className="report-preview-banner" role="note">
-          PLANNING PREVIEW — This report was generated from a preliminary simulation. Confirm an authoritative run for final procurement decisions.
+          PLANNING PREVIEW - This report was generated from a preliminary simulation. Confirm an authoritative run for final procurement decisions.
         </p>
       )}
 
@@ -89,7 +89,7 @@ export default async function ReportPage({
             <tr><th>Organization</th><td>{run.organizationName}</td></tr>
             <tr><th>Site Location</th><td>{run.siteName} ({run.countryCode}, {run.timezone})</td></tr>
             <tr><th>Scenario</th><td>{run.scenarioName} (Version {run.assumptionVersion})</td></tr>
-            <tr><th>Assessment Status</th><td><strong>{run.authority.toUpperCase()}</strong> — Computed {run.completedAt?.toISOString().slice(0, 10) ?? "-"}</td></tr>
+            <tr><th>Assessment Status</th><td><strong>{run.authority.toUpperCase()}</strong> - Computed {run.completedAt?.toISOString().slice(0, 10) ?? "-"}</td></tr>
             <tr><th>Data Record ID</th><td>{run.id}</td></tr>
           </tbody>
         </table>

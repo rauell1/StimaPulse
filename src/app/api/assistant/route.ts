@@ -4,6 +4,12 @@ import { getWorkspaceContext } from "@/features/workspace/queries";
 import { getRunRecord } from "@/features/workspace/run-queries";
 import { logger } from "@/lib/observability/logger";
 import { resolveModel } from "@/lib/ai/nvidia";
+import {
+  apiRateLimiter,
+  getClientIp,
+  rateLimitKey,
+  tooManyRequestsResponse,
+} from "@/lib/security/rate-limit";
 
 export const runtime = "nodejs";
 
@@ -57,6 +63,14 @@ function runContext(run: NonNullable<Awaited<ReturnType<typeof getRunRecord>>>):
 export async function POST(request: Request): Promise<Response> {
   const context = await getWorkspaceContext();
   if (!context?.organization) return Response.json({ error: "Unauthorized" }, { status: 401 });
+
+  const ip = getClientIp(request.headers);
+  const decision = await apiRateLimiter.check(
+    rateLimitKey("assistant", context.authUserId || ip),
+  );
+  if (!decision.allowed) {
+    return tooManyRequestsResponse(decision, "Too many assistant requests. Please wait a moment.");
+  }
 
   const parsed = requestSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "Invalid assistant request" }, { status: 400 });
