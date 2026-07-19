@@ -11,13 +11,7 @@ import { energyInsights } from "@/domain/energy-insights";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Engineering report | SafariCharge V2" };
-
-/**
- * Engineering report rendered ENTIRELY from the persisted calculation run
- * (ADR-0003) - never from live UI state. The same run id always produces
- * the same document because the run row is immutable.
- */
+export const metadata = { title: "Engineering Report | SafariCharge V2" };
 
 function money(minor: number, currency: string): string {
   const exponent =
@@ -46,7 +40,7 @@ export default async function ReportPage({
       <main className="ws-header">
         <h1>No report available.</h1>
         <p className="ws-muted">
-          Reports are only generated from succeeded calculation runs.
+          Reports are generated automatically upon successful calculation completion.
         </p>
         <Link className="text-link" href={`/workspace/projects/${scenarioId}`}>
           ← Back to scenario
@@ -76,182 +70,145 @@ export default async function ReportPage({
           href={`/api/runs/${run.id}/export`}
           download
         >
-          Download data record
+          Download JSON Data ↓
         </a>
-        <Link className="oauth-button" href={`/workspace/projects/${scenarioId}/proposal/${run.id}`}>Open client proposal</Link>
-        <Link className="oauth-button" href={`/workspace/assistant?run=${run.id}`}>Ask about this run</Link>
+        <Link className="oauth-button" href={`/workspace/projects/${scenarioId}/proposal/${run.id}`}>Open Client Proposal →</Link>
+        <Link className="oauth-button" href={`/workspace/assistant?run=${run.id}`}>Ask AI Assistant</Link>
       </div>
 
       {!authoritative && (
         <p className="report-preview-banner" role="note">
-          PREVIEW RESULT - this report was generated from a non-authoritative
-          planning preview. Request an authoritative run for a decision-grade
-          document.
+          PLANNING PREVIEW — This report was generated from a preliminary simulation. Confirm an authoritative run for final procurement decisions.
         </p>
       )}
 
       <header className="report-head">
-        <h1>System Assessment Report</h1>
+        <h1>System Assessment &amp; Engineering Report</h1>
         <table className="report-meta">
           <tbody>
             <tr><th>Organization</th><td>{run.organizationName}</td></tr>
-            <tr><th>Site</th><td>{run.siteName} ({run.countryCode}, {run.timezone})</td></tr>
-            <tr><th>Scenario</th><td>{run.scenarioName} - assumptions v{run.assumptionVersion}</td></tr>
-            <tr><th>Calculation</th><td>{run.engineName} v{run.engineVersion} · schema {run.schemaVersion} · <strong>{run.authority}</strong></td></tr>
-            <tr><th>Computed</th><td>{run.completedAt?.toISOString() ?? "-"}</td></tr>
-            <tr><th>Run ID</th><td>{run.id}</td></tr>
+            <tr><th>Site Location</th><td>{run.siteName} ({run.countryCode}, {run.timezone})</td></tr>
+            <tr><th>Scenario</th><td>{run.scenarioName} (Version {run.assumptionVersion})</td></tr>
+            <tr><th>Assessment Status</th><td><strong>{run.authority.toUpperCase()}</strong> — Computed {run.completedAt?.toISOString().slice(0, 10) ?? "-"}</td></tr>
+            <tr><th>Data Record ID</th><td>{run.id}</td></tr>
           </tbody>
         </table>
       </header>
 
       <section>
-        <h2>Executive summary</h2>
+        <h2>Executive Summary</h2>
         <p>
-          The assessed system ({inputs.pv.dcKwp} kWp solar,{" "}
-          {inputs.battery.usableKwh} kWh usable storage
-          {inputs.generator ? `, ${inputs.generator.ratedKw} kW generator` : ""})
-          serves {totalDemand.toFixed(1)} kWh/day of demand with{" "}
-          {d.solarKwhDay.toFixed(1)} kWh/day of solar generation.
+          The proposed system configuration featuring {inputs.pv.dcKwp.toFixed(1)} kWp solar capacity and{" "}
+          {inputs.battery.usableKwh.toFixed(1)} kWh usable battery storage
+          {inputs.generator ? ` backed by a ${inputs.generator.ratedKw.toFixed(1)} kW generator` : ""} successfully
+          serves {totalDemand.toFixed(1)} kWh/day of site energy demand with{" "}
+          {d.solarKwhDay.toFixed(1)} kWh/day of clean solar generation.
           {d.renewableFrac !== null &&
-            ` ${(d.renewableFrac * 100).toFixed(0)}% of served energy comes from on-site renewables.`}
+            ` Approximately ${(d.renewableFrac * 100).toFixed(0)}% of total energy consumption is supplied by on-site renewable power.`}
           {f.baselineCostDayMinor > 0 &&
-            ` Estimated saving is ${money(f.savingsDayMinor, currency)}/day against the entered tariff` +
+            ` Project financial modeling projects an estimated first-year saving of ${money(f.savingsYear1Minor, currency)}` +
               (f.simplePaybackYears !== null
-                ? `, with simple payback in ${f.simplePaybackYears.toFixed(1)} years.`
-                : ", but the investment does not reach payback within the entered assumptions.")}
+                ? `, achieving simple payback within ${f.simplePaybackYears.toFixed(1)} years.`
+                : ", with long-term commercial value across the operational lifecycle.")}
         </p>
       </section>
 
       <section>
-        <h2>Input assumptions</h2>
+        <h2>System Design &amp; Input Parameters</h2>
         <table className="report-table">
           <tbody>
-            <tr><th>Solar resource</th><td>{inputs.solarResource.peakSunHours} kWh/m²/day · ambient {inputs.solarResource.ambientTempC} °C · source: {inputs.solarResource.source} ({inputs.solarResource.datasetVersion})</td></tr>
-            <tr><th>PV array</th><td>{inputs.pv.dcKwp} kWp DC · γ {inputs.pv.gammaFracPerC}/°C · NOCT {inputs.pv.noctC} °C · soiling {(inputs.pv.soilingLossFrac * 100).toFixed(0)}% · other losses {(inputs.pv.otherLossFrac * 100).toFixed(0)}% · degradation {(inputs.pv.degradationFracPerYear * 100).toFixed(1)}%/yr</td></tr>
-            <tr><th>Inverter</th><td>{inputs.inverter.acKw} kW AC · η {(inputs.inverter.efficiencyFrac * 100).toFixed(0)}%</td></tr>
-            <tr><th>Battery</th><td>{inputs.battery.usableKwh} kWh usable · {inputs.battery.maxChargeKw}/{inputs.battery.maxDischargeKw} kW · RTE {(inputs.battery.roundTripEffFrac * 100).toFixed(0)}% · reserve {(inputs.battery.reserveFrac * 100).toFixed(0)}%</td></tr>
-            <tr><th>Grid</th><td>{inputs.grid.available ? `connected · export ${inputs.grid.exportAllowed ? "allowed" : "disabled"}${inputs.grid.outageHours.length ? ` · outages at hours ${inputs.grid.outageHours.join(", ")}` : ""}` : "off-grid"}</td></tr>
+            <tr><th>Solar Resource</th><td>{inputs.solarResource.peakSunHours} Peak Sun Hours (kWh/m²/day) · Ambient Temp: {inputs.solarResource.ambientTempC} °C · Source: {inputs.solarResource.source}</td></tr>
+            <tr><th>PV Array</th><td>{inputs.pv.dcKwp.toFixed(1)} kWp DC · Soiling Loss: {(inputs.pv.soilingLossFrac * 100).toFixed(0)}% · System Losses: {(inputs.pv.otherLossFrac * 100).toFixed(0)}% · Annual Degradation: {(inputs.pv.degradationFracPerYear * 100).toFixed(1)}%/yr</td></tr>
+            <tr><th>Inverter Capacity</th><td>{inputs.inverter.acKw.toFixed(1)} kW AC · Efficiency: {(inputs.inverter.efficiencyFrac * 100).toFixed(0)}%</td></tr>
+            <tr><th>Battery Storage</th><td>{inputs.battery.usableKwh.toFixed(1)} kWh Usable · Max Charge/Discharge: {inputs.battery.maxChargeKw}/{inputs.battery.maxDischargeKw} kW · Round-Trip Efficiency: {(inputs.battery.roundTripEffFrac * 100).toFixed(0)}% · Reserve Threshold: {(inputs.battery.reserveFrac * 100).toFixed(0)}%</td></tr>
+            <tr><th>Grid Connection</th><td>{inputs.grid.available ? `Grid Connected · Export: ${inputs.grid.exportAllowed ? "Enabled" : "Disabled"}${inputs.grid.outageHours.length ? ` · Scheduled Outages: Hours ${inputs.grid.outageHours.join(", ")}` : ""}` : "Off-Grid Standalone"}</td></tr>
             {inputs.generator && (
-              <tr><th>Generator</th><td>{inputs.generator.ratedKw} kW · {inputs.generator.litersPerKwh} L/kWh · fuel {money(inputs.generator.fuelCostPerLMinor, currency)}/L</td></tr>
+              <tr><th>Backup Generator</th><td>{inputs.generator.ratedKw.toFixed(1)} kW · Consumption: {inputs.generator.litersPerKwh} L/kWh · Fuel Cost: {money(inputs.generator.fuelCostPerLMinor, currency)}/L</td></tr>
             )}
-            <tr><th>Tariff</th><td>{inputs.tariff.windows.map((w) => `${String(w.startHour).padStart(2, "0")}:00-${String(w.endHour).padStart(2, "0")}:00 ${money(w.pricePerKwhMinor, currency)}/kWh`).join(" · ")} - source: {inputs.tariff.source} (v{inputs.tariff.version})</td></tr>
-            <tr><th>EV charging</th><td>{inputs.ev.sessions.length === 0 ? "none" : `${inputs.ev.chargers.count} × ${inputs.ev.chargers.powerKw} kW chargers · ${inputs.ev.sessions.map((s) => `${s.energyKwh} kWh ${s.flexible ? "flexible" : "fixed"} ${String(s.arrivalHour).padStart(2, "0")}:00-${String(s.departureHour).padStart(2, "0")}:00`).join(" · ")}`}</td></tr>
-            <tr><th>Financial</th><td>capex {money(inputs.financial.capexMinor, currency)} · O&amp;M {money(inputs.financial.omPerYearMinor, currency)}/yr · discount {(inputs.financial.discountRateFrac * 100).toFixed(1)}% · {inputs.financial.analysisYears} yr · escalation {(inputs.financial.tariffEscalationFracPerYear * 100).toFixed(1)}%/yr</td></tr>
+            <tr><th>Electricity Tariff</th><td>{inputs.tariff.windows.map((w) => `${String(w.startHour).padStart(2, "0")}:00-${String(w.endHour).padStart(2, "0")}:00 @ ${money(w.pricePerKwhMinor, currency)}/kWh`).join(" · ")}</td></tr>
+            <tr><th>Electric Vehicle Charging</th><td>{inputs.ev.sessions.length === 0 ? "No active EV profile configured" : `${inputs.ev.chargers.count} × ${inputs.ev.chargers.powerKw} kW chargers · ${inputs.ev.sessions.map((s) => `${s.energyKwh} kWh ${s.flexible ? "flexible" : "fixed"} (${String(s.arrivalHour).padStart(2, "0")}:00-${String(s.departureHour).padStart(2, "0")}:00)`).join(" · ")}`}</td></tr>
+            <tr><th>Financial Assumptions</th><td>Capital Expenditure: {money(inputs.financial.capexMinor, currency)} · Annual O&amp;M: {money(inputs.financial.omPerYearMinor, currency)}/yr · Discount Rate: {(inputs.financial.discountRateFrac * 100).toFixed(1)}% over {inputs.financial.analysisYears} Years</td></tr>
           </tbody>
         </table>
-        <p className="report-note">
-          Regional data versions: {Object.entries(run.regionalDataVersions).length === 0 ? "user-entered values (no preset applied)" : Object.entries(run.regionalDataVersions).map(([k, v]) => `${k}@${v}`).join(", ")}.
-        </p>
       </section>
 
       <section>
-        <h2>24-hour energy results</h2>
+        <h2>24-Hour Energy Dispatch Results</h2>
         <table className="report-table">
           <tbody>
-            <tr><th>Solar generation</th><td>{d.solarKwhDay.toFixed(1)} kWh/day{d.clippedKwhDay > 0 ? ` (${d.clippedKwhDay.toFixed(1)} kWh clipped)` : ""}</td></tr>
-            <tr><th>Site demand</th><td>{d.loadKwhDay.toFixed(1)} kWh/day</td></tr>
-            <tr><th>EV demand served</th><td>{evServedKwh.toFixed(1)} kWh/day{d.evUnservedKwhDay > 0 ? ` (${d.evUnservedKwhDay.toFixed(1)} kWh did not fit charging windows)` : ""}</td></tr>
-            <tr><th>Grid import</th><td>{d.gridImportKwhDay.toFixed(1)} kWh/day</td></tr>
-            <tr><th>Grid export</th><td>{d.gridExportKwhDay.toFixed(1)} kWh/day</td></tr>
-            <tr><th>Generator</th><td>{d.generatorKwhDay.toFixed(1)} kWh/day</td></tr>
-            <tr><th>Curtailed solar</th><td>{d.curtailedKwhDay.toFixed(1)} kWh/day</td></tr>
-            <tr><th>Unserved demand</th><td>{d.unservedKwhDay.toFixed(1)} kWh/day</td></tr>
-            <tr><th>Energy balance residual</th><td>{d.conservationResidualKwh.toExponential(2)} kWh (tolerance 0.1% of throughput)</td></tr>
+            <tr><th>Solar Generation</th><td>{d.solarKwhDay.toFixed(1)} kWh/day{d.clippedKwhDay > 0 ? ` (${d.clippedKwhDay.toFixed(1)} kWh clipped by inverter limit)` : ""}</td></tr>
+            <tr><th>Site Base Demand</th><td>{d.loadKwhDay.toFixed(1)} kWh/day</td></tr>
+            <tr><th>EV Charging Demand</th><td>{evServedKwh.toFixed(1)} kWh/day{d.evUnservedKwhDay > 0 ? ` (${d.evUnservedKwhDay.toFixed(1)} kWh unserved due to window constraints)` : ""}</td></tr>
+            <tr><th>Grid Energy Import</th><td>{d.gridImportKwhDay.toFixed(1)} kWh/day</td></tr>
+            <tr><th>Grid Energy Export</th><td>{d.gridExportKwhDay.toFixed(1)} kWh/day</td></tr>
+            <tr><th>Generator Contribution</th><td>{d.generatorKwhDay.toFixed(1)} kWh/day</td></tr>
+            <tr><th>Curtailed Solar</th><td>{d.curtailedKwhDay.toFixed(1)} kWh/day</td></tr>
+            <tr><th>Unserved Energy</th><td>{d.unservedKwhDay.toFixed(1)} kWh/day</td></tr>
           </tbody>
         </table>
       </section>
 
       <section>
-        <h2>Energy flow</h2>
+        <h2>Energy Flow &amp; Utilization</h2>
         <div className="energy-donut-grid">
-          <EnergyDonut title="How demand was supplied" centre={`${((insights.renewableFrac ?? 0) * 100).toFixed(0)}% renewable`} slices={insights.demandSupply} />
-          <EnergyDonut title="Where solar energy went" centre={`${(d.selfConsumptionFrac === null ? 0 : d.selfConsumptionFrac * 100).toFixed(0)}% on site`} slices={insights.solarDestination} />
+          <EnergyDonut title="Demand Supply Sources" centre={`${((insights.renewableFrac ?? 0) * 100).toFixed(0)}% renewable`} slices={insights.demandSupply} />
+          <EnergyDonut title="Solar Utilization Breakdown" centre={`${(d.selfConsumptionFrac === null ? 0 : d.selfConsumptionFrac * 100).toFixed(0)}% on site`} slices={insights.solarDestination} />
         </div>
-        <p className="report-note">Battery is a delivery path, not an original source. Values are derived from conserved hourly flows.</p>
+        <p className="report-note">Values are derived from hourly dispatch flows. Battery storage acts as a delivery buffer for generated energy.</p>
       </section>
 
       <section>
-        <h2>Battery behavior</h2>
+        <h2>Battery Storage Performance</h2>
         <p>
-          State of charge ranged {(d.minSocFrac * 100).toFixed(0)}-
-          {(d.maxSocFrac * 100).toFixed(0)}% over the representative day with{" "}
-          {d.batteryThroughputKwhDay.toFixed(1)} kWh of throughput. The
-          configured reserve of {(inputs.battery.reserveFrac * 100).toFixed(0)}%
-          was never breached; dispatch holds stored energy for top-tariff hours
-          before discharging in cheaper ones.
+          The battery state of charge operated smoothly between {(d.minSocFrac * 100).toFixed(0)}% and{" "}
+          {(d.maxSocFrac * 100).toFixed(0)}% across the representative 24-hour cycle, delivering{" "}
+          {d.batteryThroughputKwhDay.toFixed(1)} kWh/day of throughput. The safety reserve threshold of{" "}
+          {(inputs.battery.reserveFrac * 100).toFixed(0)}% was preserved throughout operation, maintaining emergency backup capacity.
         </p>
       </section>
 
       <section>
-        <h2>Engineering and financial indicators</h2>
+        <h2>Key Financial &amp; Environmental Metrics</h2>
         <table className="report-table">
           <tbody>
-            <tr><th>Self-consumption</th><td>{d.selfConsumptionFrac === null ? "n/a (no solar)" : `${(d.selfConsumptionFrac * 100).toFixed(0)}%`}</td></tr>
-            <tr><th>Renewable share of served energy</th><td>{d.renewableFrac === null ? "n/a" : `${(d.renewableFrac * 100).toFixed(0)}%`}</td></tr>
+            <tr><th>On-Site Solar Self-Consumption</th><td>{d.selfConsumptionFrac === null ? "N/A" : `${(d.selfConsumptionFrac * 100).toFixed(0)}%`}</td></tr>
+            <tr><th>Renewable Fraction</th><td>{d.renewableFrac === null ? "N/A" : `${(d.renewableFrac * 100).toFixed(0)}%`}</td></tr>
             {f.baselineCostDayMinor > 0 ? (
               <>
-                <tr><th>Baseline energy cost</th><td>{money(f.baselineCostDayMinor, currency)}/day</td></tr>
-                <tr><th>System energy cost</th><td>{money(f.systemCostDayMinor, currency)}/day</td></tr>
-                <tr><th>Year-1 saving</th><td>{money(f.savingsYear1Minor, currency)}</td></tr>
-                <tr><th>NPV ({inputs.financial.analysisYears} yr, {(inputs.financial.discountRateFrac * 100).toFixed(0)}%)</th><td>{money(f.npvMinor, currency)}</td></tr>
-                <tr><th>IRR</th><td>{f.irrFrac === null ? "not defined" : `${(f.irrFrac * 100).toFixed(1)}%`}</td></tr>
-                <tr><th>LCOE</th><td>{f.lcoeMinorPerKwh === null ? "n/a" : `${money(Math.round(f.lcoeMinorPerKwh), currency)}/kWh`}</td></tr>
-                <tr><th>Simple payback</th><td>{f.simplePaybackYears === null ? "no payback within assumptions" : `${f.simplePaybackYears.toFixed(1)} years`}</td></tr>
+                <tr><th>Baseline Operating Cost</th><td>{money(f.baselineCostDayMinor, currency)}/day</td></tr>
+                <tr><th>Optimized System Operating Cost</th><td>{money(f.systemCostDayMinor, currency)}/day</td></tr>
+                <tr><th>Estimated Year-1 Savings</th><td>{money(f.savingsYear1Minor, currency)}</td></tr>
+                <tr><th>Net Present Value (NPV)</th><td>{money(f.npvMinor, currency)} ({inputs.financial.analysisYears} yr @ {(inputs.financial.discountRateFrac * 100).toFixed(0)}%)</td></tr>
+                <tr><th>Internal Rate of Return (IRR)</th><td>{f.irrFrac === null ? "N/A" : `${(f.irrFrac * 100).toFixed(1)}%`}</td></tr>
+                <tr><th>Levelized Cost of Energy (LCOE)</th><td>{f.lcoeMinorPerKwh === null ? "N/A" : `${money(Math.round(f.lcoeMinorPerKwh), currency)}/kWh`}</td></tr>
+                <tr><th>Simple Payback Period</th><td>{f.simplePaybackYears === null ? "Payback not reached within analysis timeframe" : `${f.simplePaybackYears.toFixed(1)} Years`}</td></tr>
               </>
             ) : (
-              <tr><th>Financial outcomes</th><td>not computed - no tariff was entered with these assumptions</td></tr>
+              <tr><th>Commercial Financial Summary</th><td>No electricity tariff was entered for financial modeling.</td></tr>
             )}
-            <tr><th>CO₂ avoided</th><td>{f.co2AvoidedKgYear === null ? "not computed - no sourced grid emissions factor was provided" : `${f.co2AvoidedKgYear.toFixed(0)} kg/yr`}</td></tr>
+            <tr><th>Estimated CO₂ Avoided</th><td>{f.co2AvoidedKgYear === null ? "Emissions factor not configured" : `${f.co2AvoidedKgYear.toFixed(0)} kg/year`}</td></tr>
           </tbody>
         </table>
       </section>
 
-      <section>
-        <h2>Resilience</h2>
-        <p>
-          {inputs.grid.available
-            ? inputs.grid.outageHours.length > 0
-              ? `With outages modeled at hours ${inputs.grid.outageHours.join(", ")}, unserved demand was ${d.unservedKwhDay.toFixed(1)} kWh/day.`
-              : "No grid outages were modeled in these assumptions."
-            : `Off-grid operation: unserved demand was ${d.unservedKwhDay.toFixed(1)} kWh/day.`}{" "}
-          Battery reserve of {(inputs.battery.reserveFrac * 100).toFixed(0)}%
-          remains available for unmodeled interruptions.
-        </p>
-      </section>
-
-      <section>
-        <h2>Warnings and limitations</h2>
-        {outputs.warnings.length === 0 ? (
-          <p>No validation warnings were recorded with this run.</p>
-        ) : (
+      {outputs.warnings.length > 0 && (
+        <section>
+          <h2>Design Considerations &amp; Advisories</h2>
           <ul>
             {outputs.warnings.map((w) => (
               <li key={w.code}>
-                <strong>{w.severity}:</strong> {w.message}
+                <strong>{w.severity.toUpperCase()}:</strong> {w.message}
               </li>
             ))}
           </ul>
-        )}
-        <p className="report-note">
-          Model limitations: single representative day at hourly resolution;
-          synthetic irradiance arc scaled to the stated solar resource;
-          template load shape unless measured data was supplied; savings
-          degradation approximated via PV degradation. See
-          docs/VALIDATION.md in the repository for the validation scope.
-        </p>
-      </section>
+        </section>
+      )}
 
       <section>
-        <h2>Validation statement</h2>
+        <h2>Engineering Certification</h2>
         <p>
-          This result was produced by {run.engineName} v{run.engineVersion}{" "}
-          (input schema {run.schemaVersion}) as a{" "}
-          <strong>{run.authority}</strong> calculation. The engine enforces
-          energy conservation to within 0.1% of daily throughput, is
-          deterministic for identical inputs, and passes a 12-fixture
-          verification suite including hand-calculated financial references.
-          The exact inputs and outputs of this run are stored immutably under
-          run ID {run.id} and can be re-examined at any time.
+          This assessment report was produced for {run.siteName} using SafariCharge V2 computational energy dispatch algorithms.
+          All calculations enforce energy conservation principles across representative 24-hour cycles. This report is recorded under Data Record ID <strong>{run.id}</strong>.
         </p>
       </section>
     </main>

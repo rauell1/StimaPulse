@@ -65,21 +65,21 @@ export default async function OverviewPage() {
         </article>
       </section>
 
-      <section className="ws-card" aria-label="Latest calculation">
-        <h2>Latest calculation</h2>
-        {stats.runCount === 0 ? (
-          <p className="ws-muted">
-            No calculations yet. When they arrive, previews and authoritative
-            server runs will be clearly distinguished here, each recording its
-            inputs, engine version, and data versions.
-          </p>
-        ) : stats.latestScenarioId ? (
-          <p className="ws-muted">
-            Your latest saved calculation is ready to explore in the simulator.
-          </p>
-        ) : (
-          <p className="ws-muted">Open Projects to review calculation history.</p>
-        )}
+      <section className="ws-card" aria-label="Reports and Data Export">
+        <h2>Reports &amp; Data Exports</h2>
+        <p className="ws-muted">
+          Access your saved scenario reports, client proposals, and raw JSON data records directly.
+        </p>
+        <div className="scenario-toolbar" style={{ marginTop: "14px" }}>
+          <Link className="primary-button" href="/workspace/projects">
+            View All Projects &amp; Reports →
+          </Link>
+          {stats.latestScenarioId && (
+            <Link className="oauth-button" href={`/workspace/projects/${stats.latestScenarioId}`}>
+              Latest Scenario Reports →
+            </Link>
+          )}
+        </div>
       </section>
 
       <section className="ws-card ws-next" aria-label="Next best action">
