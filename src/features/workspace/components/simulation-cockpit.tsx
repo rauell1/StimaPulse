@@ -418,7 +418,15 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
 
       <section className={`sim-session-bar ${isSavedScenario ? "saved" : "temporary"}`} aria-label="Simulation session status">
         <div><strong>{isSavedScenario ? "Saved scenario" : `Temporary simulation, day ${dayNumber}`}</strong><span>{isSavedScenario ? "This scenario remains available in your workspace." : `Single-day session. Expires after inactivity, with about ${remainingMinutes} minutes remaining.`}</span></div>
-        {!isSavedScenario && <div className="sim-session-actions"><Link href="/workspace/plan">Create a saved scenario</Link><button type="button" onClick={discardTemporarySession}>Discard session</button></div>}
+        <div className="sim-session-actions">
+          {isSavedScenario ? (
+            <Link className="primary-button" href={`/workspace/projects/${scenarioId}`}>View Scenario & Reports →</Link>
+          ) : (
+            <Link className="primary-button" href="/workspace/plan">Save to generate full PDF report</Link>
+          )}
+          <button type="button" onClick={() => window.print()}>Print / Save PDF</button>
+          {!isSavedScenario && <button type="button" onClick={discardTemporarySession}>Discard session</button>}
+        </div>
       </section>
 
       <section className="sim-kpis" aria-label="Current calculated interval">

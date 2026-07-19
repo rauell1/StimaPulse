@@ -150,7 +150,20 @@ export default async function ScenarioPage({
                       className="ws-badge"
                       href={`/workspace/projects/${scenario.id}/report/${run.id}`}
                     >
-                      Report →
+                      Report (PDF) →
+                    </Link>
+                    <a
+                      className="ws-badge"
+                      href={`/api/runs/${run.id}/export`}
+                      download
+                    >
+                      Download Data (JSON) ↓
+                    </a>
+                    <Link
+                      className="ws-badge"
+                      href={`/workspace/projects/${scenario.id}/proposal/${run.id}`}
+                    >
+                      Proposal →
                     </Link>
                   </span>
                 )}
