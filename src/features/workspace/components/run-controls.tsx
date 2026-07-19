@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import {
   requestAuthoritativeRunAction,
   cancelRunAction,
+  deleteRunAction,
 } from "@/features/workspace/run-actions";
 import type { ActionState } from "@/features/workspace/schemas";
 
@@ -39,6 +40,37 @@ export function CancelRunButton({ runId }: { runId: string }) {
       <p className="auth-error" role="alert" aria-live="polite">
         {state.error ?? ""}
       </p>
+    </form>
+  );
+}
+
+export function DeleteRunButton({ runId }: { runId: string }) {
+  const [state, action, pending] = useActionState<ActionState, FormData>(
+    deleteRunAction,
+    {},
+  );
+  return (
+    <form action={action} style={{ display: "inline-block" }}>
+      <input type="hidden" name="runId" value={runId} />
+      <button
+        type="submit"
+        className="danger-button"
+        style={{ padding: "4px 12px", fontSize: "12px", borderRadius: "20px" }}
+        disabled={pending}
+        aria-busy={pending}
+        onClick={(event) => {
+          if (!window.confirm("Are you sure you want to delete this simulation run?")) {
+            event.preventDefault();
+          }
+        }}
+      >
+        {pending ? "Deleting…" : "Delete"}
+      </button>
+      {state.error && (
+        <p className="auth-error" role="alert" aria-live="polite">
+          {state.error}
+        </p>
+      )}
     </form>
   );
 }

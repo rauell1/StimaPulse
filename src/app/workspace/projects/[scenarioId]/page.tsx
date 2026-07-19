@@ -7,6 +7,7 @@ import { ScenarioActions } from "@/features/workspace/components/scenario-row-ac
 import {
   RequestRunButton,
   CancelRunButton,
+  DeleteRunButton,
 } from "@/features/workspace/components/run-controls";
 import { marketFor } from "@/features/workspace/plan-draft";
 import { safeQuery } from "@/features/workspace/safe-query";
@@ -140,33 +141,36 @@ export default async function ScenarioPage({
                 {["queued", "running"].includes(run.status) && (
                   <CancelRunButton runId={run.id} />
                 )}
-                {run.status === "succeeded" && run.outputs && (
-                  <span className="run-links">
-                    <span className="ws-badge">
-                      {run.outputs.dispatch.solarKwhDay.toFixed(1)} kWh solar ·{" "}
-                      {run.outputs.warnings.length} warnings
-                    </span>
-                    <Link
-                      className="ws-badge"
-                      href={`/workspace/projects/${scenario.id}/report/${run.id}`}
-                    >
-                      Report (PDF) →
-                    </Link>
-                    <a
-                      className="ws-badge"
-                      href={`/api/runs/${run.id}/export`}
-                      download
-                    >
-                      Download Data (JSON) ↓
-                    </a>
-                    <Link
-                      className="ws-badge"
-                      href={`/workspace/projects/${scenario.id}/proposal/${run.id}`}
-                    >
-                      Proposal →
-                    </Link>
-                  </span>
-                )}
+                <span className="run-links">
+                  {run.status === "succeeded" && run.outputs && (
+                    <>
+                      <span className="ws-badge">
+                        {run.outputs.dispatch.solarKwhDay.toFixed(1)} kWh solar ·{" "}
+                        {run.outputs.warnings.length} warnings
+                      </span>
+                      <Link
+                        className="ws-badge"
+                        href={`/workspace/projects/${scenario.id}/report/${run.id}`}
+                      >
+                        Report (PDF) →
+                      </Link>
+                      <a
+                        className="ws-badge"
+                        href={`/api/runs/${run.id}/export`}
+                        download
+                      >
+                        Download Data (JSON) ↓
+                      </a>
+                      <Link
+                        className="ws-badge"
+                        href={`/workspace/projects/${scenario.id}/proposal/${run.id}`}
+                      >
+                        Proposal →
+                      </Link>
+                    </>
+                  )}
+                  <DeleteRunButton runId={run.id} />
+                </span>
               </li>
             ))}
           </ul>

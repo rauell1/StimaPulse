@@ -36,6 +36,7 @@ export const ACTIONS = [
   "run.request-preview",
   "run.request-authoritative",
   "run.cancel",
+  "run.delete",
   // tariffs and reports
   "tariff.custom.write",
   "report.generate",
@@ -74,6 +75,7 @@ const MEMBER_ACTIONS: ReadonlySet<Action> = new Set<Action>([
   "run.request-preview",
   "run.request-authoritative",
   "run.cancel",
+  "run.delete",
   "tariff.custom.write",
   "report.generate",
 ]);
@@ -121,6 +123,7 @@ export const AUDITED_ACTIONS: ReadonlySet<Action> = new Set<Action>([
   "organization.members.manage",
   "site.delete",
   "scenario.delete",
+  "run.delete",
   "export.data",
   "report.generate",
 ]);

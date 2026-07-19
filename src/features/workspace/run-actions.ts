@@ -257,6 +257,57 @@ export async function cancelRunAction(
   return {};
 }
 
+export async function deleteRunAction(
+  _previous: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const ctx = await authorize("run.delete");
+  if ("error" in ctx) return ctx;
+
+  const runId = String(formData.get("runId") ?? "");
+  if (!runId) return { error: "Missing run ID." };
+
+  // Org-scope the run through its scenario→site chain.
+  const rows = await db()
+    .select({
+      id: calculationRuns.id,
+      scenarioId: calculationRuns.scenarioId,
+    })
+    .from(calculationRuns)
+    .innerJoin(scenarios, eq(calculationRuns.scenarioId, scenarios.id))
+    .innerJoin(sites, eq(scenarios.siteId, sites.id))
+    .where(
+      and(
+        eq(calculationRuns.id, runId),
+        eq(sites.organizationId, ctx.organizationId),
+      ),
+    )
+    .limit(1);
+
+  const run = rows[0];
+  if (!run) return { error: "That calculation run was not found." };
+
+  const database = db();
+  await database.batch([
+    database
+      .delete(calculationRunEvents)
+      .where(eq(calculationRunEvents.runId, runId)),
+    database
+      .delete(calculationRuns)
+      .where(eq(calculationRuns.id, runId)),
+    database.insert(auditEvents).values({
+      organizationId: ctx.organizationId,
+      authUserId: ctx.authUserId,
+      action: "run.delete",
+      subjectType: "calculation_run",
+      subjectId: runId,
+    }),
+  ]);
+
+  revalidatePath(`/workspace/projects/${run.scenarioId}`);
+  return {};
+}
+
 export interface SolarLookupState {
   error?: string;
   peakSunHours?: number;
