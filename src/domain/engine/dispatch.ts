@@ -62,9 +62,10 @@ export function runDispatch(
   let storedKwh = battery.usableKwh * battery.initialSocFrac;
 
   // Pre-battery net position per hour, for the hold-for-peak projection.
-  const deficitKw = Array.from({ length: 24 }, (_, h) =>
-    Math.max(0, inputs.loadKwByHour[h] + evKwByHour[h] - solar[h].acKw),
-  );
+  const deficitKw = new Float64Array(24);
+  for (let h = 0; h < 24; h++) {
+    deficitKw[h] = Math.max(0, inputs.loadKwByHour[h] + evKwByHour[h] - solar[h].acKw);
+  }
 
   /** Cell energy needed to cover top-tier deficits in hours > h. */
   function remainingPeakNeedKwh(afterHour: number): number {

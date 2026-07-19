@@ -1,4 +1,5 @@
 import { logger } from "@/lib/observability/logger";
+import { cacheGet, cacheSet } from "@/lib/cache/redis";
 
 /**
  * NASA POWER climatology integration (port of V1's nasa-power-api.ts).
@@ -79,6 +80,12 @@ export async function fetchSolarResource(
     return { ok: false, reason: "out-of-range" };
   }
 
+  const cacheKey = `solar-resource:${latitude.toFixed(2)},${longitude.toFixed(2)}`;
+  const cached = await cacheGet<SolarResourceResult>(cacheKey);
+  if (cached && cached.ok) {
+    return cached;
+  }
+
   const url =
     `${NASA_POWER_BASE}?parameters=${PARAMETER}&community=RE` +
     `&latitude=${latitude.toFixed(4)}&longitude=${longitude.toFixed(4)}&format=JSON`;
@@ -92,7 +99,11 @@ export async function fetchSolarResource(
       logger.warn("nasa-power: non-200 response", { status: response.status });
       return { ok: false, reason: "bad-response" };
     }
-    return parseClimatologyResponse(await response.json());
+    const result = parseClimatologyResponse(await response.json());
+    if (result.ok) {
+      await cacheSet(cacheKey, result, CACHE_SECONDS);
+    }
+    return result;
   } catch (error) {
     logger.warn("nasa-power: fetch failed", {
       reason: error instanceof Error ? error.message : "unknown",

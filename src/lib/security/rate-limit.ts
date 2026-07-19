@@ -8,6 +8,8 @@
  * shared store (e.g. Upstash Redis) - see docs/THREAT_MODEL.md.
  */
 
+import { checkDistributedRateLimit } from "@/lib/cache/redis";
+
 export interface RateLimitPolicy {
   /** Maximum number of allowed requests per window. */
   limit: number;
@@ -39,14 +41,20 @@ interface WindowState {
   windowStart: number;
 }
 
-/** Fixed-window limiter in process memory. Development-only - see module doc. */
+/** Fixed-window limiter with Redis support and process-memory fallback. */
 export function createInMemoryRateLimiter(
   policy: RateLimitPolicy,
+  scope = "default",
 ): RateLimiter {
   const windows = new Map<string, WindowState>();
 
   return {
     async check(key: string): Promise<RateLimitDecision> {
+      // If Redis credentials are trace-available, use distributed store
+      if (process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN) {
+        return checkDistributedRateLimit(scope, key, policy.limit, policy.windowMs);
+      }
+
       const now = Date.now();
       const state = windows.get(key);
       if (!state || now - state.windowStart >= policy.windowMs) {

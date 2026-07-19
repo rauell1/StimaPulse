@@ -137,6 +137,7 @@ export const scenarios = pgTable(
   (t) => [
     uniqueIndex("scenarios_site_name_unique").on(t.siteId, t.name),
     index("scenarios_site_idx").on(t.siteId),
+    index("scenarios_site_created_idx").on(t.siteId, t.createdAt.desc()),
     check(
       "scenarios_status_valid",
       sql`${t.status} IN ('draft','active','archived')`,

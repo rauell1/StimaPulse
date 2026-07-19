@@ -1,0 +1,1 @@
+CREATE INDEX "scenarios_site_created_idx" ON "scenarios" USING btree ("site_id","created_at" DESC NULLS LAST);
