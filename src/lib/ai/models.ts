@@ -31,9 +31,11 @@ export const AI_ROLES: Record<AiRole, RoleConfig> = {
     models: [
       // Primary: NVIDIA-tuned, strong instruction following and tool use.
       "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+      // High-capacity hybrid MoE model step-up.
+      "nvidia/nemotron-3-super-120b-a12b",
       // Balanced, widely available fallback.
       "meta/llama-3.3-70b-instruct",
-      // Fast, high-availability last resort so chat still answers under load.
+      // Fast, high-availability last resort.
       "nvidia/nvidia-nemotron-nano-9b-v2",
     ],
   },
@@ -43,10 +45,10 @@ export const AI_ROLES: Record<AiRole, RoleConfig> = {
     whenToUse:
       "Phase 3 broadcast automation. Output must pass the no-dash sanitizer and explicit human approval before it reaches subscribers.",
     models: [
-      // Larger model for richer copy; falls back to the assistant primary.
       "nvidia/nemotron-3-super-120b-a12b",
       "nvidia/llama-3.3-nemotron-super-49b-v1.5",
       "meta/llama-3.3-70b-instruct",
+      "nvidia/nvidia-nemotron-nano-9b-v2",
     ],
   },
   safety: {
@@ -54,6 +56,9 @@ export const AI_ROLES: Record<AiRole, RoleConfig> = {
       "Screen AI-drafted copy for unsafe or off-policy content before human review.",
     whenToUse:
       "Optional pre-check in the broadcast pipeline; advisory only, never the sole gate.",
-    models: ["nvidia/llama-3.1-nemotron-safety-guard-8b-v3"],
+    models: [
+      "nvidia/llama-3.1-nemotron-safety-guard-8b-v3",
+      "nvidia/nvidia-nemotron-nano-9b-v2",
+    ],
   },
 };

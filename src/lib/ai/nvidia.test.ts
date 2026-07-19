@@ -1,5 +1,11 @@
-import { describe, expect, it } from "vitest";
-import { classifyStatus, parseKeys } from "./nvidia";
+import { describe, expect, it, beforeEach } from "vitest";
+import {
+  classifyStatus,
+  parseKeys,
+  markKeyCooldown,
+  isKeyCoolingDown,
+  clearKeyCooldowns,
+} from "./nvidia";
 import { AI_ROLES } from "./models";
 
 describe("parseKeys", () => {
@@ -8,12 +14,24 @@ describe("parseKeys", () => {
     expect(parseKeys("")).toEqual([]);
   });
 
-  it("splits a comma-separated list and trims", () => {
-    expect(parseKeys("k1, k2 ,k3")).toEqual(["k1", "k2", "k3"]);
+  it("splits comma, newline, and space separated lists with quotes and trims", () => {
+    expect(parseKeys('k1, k2 , "k3"\nk4; k5')).toEqual(["k1", "k2", "k3", "k4", "k5"]);
   });
 
-  it("drops empty entries from stray commas", () => {
-    expect(parseKeys("k1,,k2, ,")).toEqual(["k1", "k2"]);
+  it("drops empty entries and deduplicates stray keys", () => {
+    expect(parseKeys("k1,,k2, k1, ,")).toEqual(["k1", "k2"]);
+  });
+});
+
+describe("keyCooldowns", () => {
+  beforeEach(() => {
+    clearKeyCooldowns();
+  });
+
+  it("tracks key cooldown timestamps accurately", () => {
+    expect(isKeyCoolingDown("key1")).toBe(false);
+    markKeyCooldown("key1", 5000);
+    expect(isKeyCoolingDown("key1")).toBe(true);
   });
 });
 
@@ -29,13 +47,10 @@ describe("classifyStatus", () => {
     }
   });
 
-  it("moves to the next model on 404", () => {
+  it("moves to the next model on 404, 400, or 422 errors", () => {
     expect(classifyStatus(404)).toBe("next-model");
-  });
-
-  it("surfaces genuine request errors", () => {
-    expect(classifyStatus(400)).toBe("surface");
-    expect(classifyStatus(422)).toBe("surface");
+    expect(classifyStatus(400)).toBe("next-model");
+    expect(classifyStatus(422)).toBe("next-model");
   });
 });
 

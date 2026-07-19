@@ -7,11 +7,11 @@ import { AI_ROLES, type AiRole } from "./models";
  * Resilient NVIDIA client.
  *
  * NVIDIA's build.nvidia.com endpoint is OpenAI-compatible. The free tier is
- * rate limited, so NVIDIA_API_KEY holds a comma-separated list of keys. This
- * module spreads load across those keys and falls back across a role's model
- * list, entirely at the HTTP layer, so failover happens before any bytes stream
- * to the client. If NVIDIA is unreachable or unconfigured, callers fall back to
- * the configured gateway model; the site itself never depends on AI being up.
+ * rate limited, so NVIDIA_API_KEY holds a list of API keys (comma, newline,
+ * or semicolon separated). This module spreads load across those keys, tracks
+ * key health with automatic cooldowns on rate limits (429) or auth failures
+ * (401/403), and falls back across a role's model list if a model returns an
+ * error or is unavailable.
  */
 
 const NVIDIA_BASE_URL = "https://integrate.api.nvidia.com/v1";
@@ -20,27 +20,49 @@ const ATTEMPT_TIMEOUT_MS = 30_000;
 type FetchInput = Parameters<typeof fetch>[0];
 type FetchInit = Parameters<typeof fetch>[1];
 
-/** Splits the comma-separated NVIDIA_API_KEY into trimmed, non-empty keys. */
+/** Splits raw NVIDIA_API_KEY string (comma, newline, semicolon, or space separated) into clean unique keys. */
 export function parseKeys(raw: string | undefined): string[] {
   if (!raw) return [];
-  return raw
-    .split(",")
-    .map((key) => key.trim())
+  const items = raw
+    .split(/[\n,;\s]+/)
+    .map((key) => key.trim().replace(/^["']|["']$/g, ""))
     .filter((key) => key.length > 0);
+  return Array.from(new Set(items));
 }
 
 export type AttemptDecision = "ok" | "retry-key" | "next-model" | "surface";
 
+/** Cooldown tracker for rate-limited (429) or invalid (401/403) keys. */
+const keyCooldowns = new Map<string, number>();
+
+export function markKeyCooldown(key: string, durationMs: number): void {
+  keyCooldowns.set(key, Date.now() + durationMs);
+}
+
+export function isKeyCoolingDown(key: string): boolean {
+  const expiry = keyCooldowns.get(key);
+  if (!expiry) return false;
+  if (Date.now() > expiry) {
+    keyCooldowns.delete(key);
+    return false;
+  }
+  return true;
+}
+
+export function clearKeyCooldowns(): void {
+  keyCooldowns.clear();
+}
+
 /**
  * Decides what to do with an HTTP status:
  * - ok: success, stream it.
- * - next-model: the model is unavailable (404); try the next model.
- * - retry-key: transient or auth/rate-limit issue; try the next key.
- * - surface: a real request error (e.g., 400); return it so the caller sees it.
+ * - next-model: model unavailable or parameter error (404, 400, 422); try next model.
+ * - retry-key: transient auth or rate-limit issue (401, 403, 429, 5xx); try next key.
+ * - surface: unexpected error.
  */
 export function classifyStatus(status: number): AttemptDecision {
   if (status >= 200 && status < 300) return "ok";
-  if (status === 404) return "next-model";
+  if (status === 404 || status === 400 || status === 422) return "next-model";
   if (
     status === 401 ||
     status === 403 ||
@@ -55,22 +77,22 @@ export function classifyStatus(status: number): AttemptDecision {
   return "surface";
 }
 
-// Rotates the starting key per request so load spreads across keys and process
-// instances do not all hammer the same key first.
 let keyCursor = 0;
 
 /**
- * Builds a fetch that retries a request across keys and models. Because failover
- * happens on the initial HTTP response (where rate limits appear) before the
- * streaming body is read, it works transparently for streaming responses.
+ * Builds a fetch that retries a request across keys and models with smart key health tracking.
  */
-function createResilientFetch(keys: string[], models: string[]): typeof fetch {
+function createResilientFetch(allKeys: string[], models: string[]): typeof fetch {
   const resilientFetch = async (
     input: FetchInput,
     init?: FetchInit,
   ): Promise<Response> => {
-    const start = keys.length ? keyCursor++ % keys.length : 0;
-    const keyCount = Math.max(keys.length, 1);
+    // Prefer healthy keys (not cooling down). If all are cooling down, use allKeys as fallback.
+    const activeKeys = allKeys.filter((k) => !isKeyCoolingDown(k));
+    const keysToUse = activeKeys.length > 0 ? activeKeys : allKeys;
+
+    const start = keysToUse.length ? keyCursor++ % keysToUse.length : 0;
+    const keyCount = Math.max(keysToUse.length, 1);
 
     let baseBody: Record<string, unknown> | undefined;
     if (typeof init?.body === "string") {
@@ -85,15 +107,13 @@ function createResilientFetch(keys: string[], models: string[]): typeof fetch {
     let lastError: unknown;
 
     for (const model of models) {
-      // Rewrite the model so a single streamText call can fail over across
-      // models. Drop content-length; the body size changes and fetch recomputes.
       const body = baseBody
         ? JSON.stringify({ ...baseBody, model })
         : init?.body;
 
       let advanceModel = false;
       for (let i = 0; i < keyCount && !advanceModel; i += 1) {
-        const key = keys.length ? keys[(start + i) % keys.length] : undefined;
+        const key = keysToUse.length ? keysToUse[(start + i) % keysToUse.length] : undefined;
         const headers = new Headers(init?.headers);
         headers.delete("content-length");
         if (key) headers.set("authorization", `Bearer ${key}`);
@@ -115,11 +135,20 @@ function createResilientFetch(keys: string[], models: string[]): typeof fetch {
             signal: controller.signal,
           });
           const decision = classifyStatus(response.status);
-          if (decision === "ok" || decision === "surface") return response;
-          // Free the connection before retrying.
+          if (decision === "ok") return response;
+
+          if (decision === "retry-key" && key) {
+            // Put bad auth keys on 10-min cooldown, rate-limited keys on 30-sec cooldown
+            const cooldownMs = response.status === 401 || response.status === 403 ? 600_000 : 30_000;
+            markKeyCooldown(key, cooldownMs);
+          }
+
+          if (decision === "next-model") {
+            advanceModel = true;
+          }
+
           await response.arrayBuffer().catch(() => {});
           lastResponse = response;
-          if (decision === "next-model") advanceModel = true;
         } catch (error) {
           lastError = error;
         } finally {
