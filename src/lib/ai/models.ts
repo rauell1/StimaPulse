@@ -12,7 +12,7 @@
  * simply falls through to the next entry.
  */
 
-export type AiRole = "assistant" | "draft" | "safety";
+export type AiRole = "assistant" | "reasoning" | "fast" | "draft" | "safety";
 
 export interface RoleConfig {
   /** What this role is for. */
@@ -29,14 +29,30 @@ export const AI_ROLES: Record<AiRole, RoleConfig> = {
       "Explain persisted calculation runs and answer energy questions faithfully, never inventing numbers.",
     whenToUse: "Live: powers the in-app energy assistant chat (streaming).",
     models: [
-      // Primary: NVIDIA-tuned, strong instruction following and tool use.
+      // Primary: Leading accuracy for reasoning, chat, instruction following.
       "nvidia/llama-3.3-nemotron-super-49b-v1.5",
-      // High-capacity hybrid MoE model step-up.
-      "nvidia/nemotron-3-super-120b-a12b",
-      // Balanced, widely available fallback.
+      // Reliable fallback.
       "meta/llama-3.3-70b-instruct",
-      // Fast, high-availability last resort.
+    ],
+  },
+  reasoning: {
+    purpose:
+      "Perform deep commercial and engineering analysis for proposals and complex system assessments.",
+    whenToUse: "Project proposal generation and in-depth report insights.",
+    models: [
+      // Hybrid MoE, 1M context, agentic reasoning.
+      "nvidia/nemotron-3-super-120b-a12b",
+      "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+    ],
+  },
+  fast: {
+    purpose:
+      "Provide quick, low-latency summary bullet points and site recommendations.",
+    whenToUse: "Overview cards and rapid cockpit hints.",
+    models: [
+      // Snappy for quick assistant replies.
       "nvidia/nvidia-nemotron-nano-9b-v2",
+      "meta/llama-3.3-70b-instruct",
     ],
   },
   draft: {
@@ -47,8 +63,6 @@ export const AI_ROLES: Record<AiRole, RoleConfig> = {
     models: [
       "nvidia/nemotron-3-super-120b-a12b",
       "nvidia/llama-3.3-nemotron-super-49b-v1.5",
-      "meta/llama-3.3-70b-instruct",
-      "nvidia/nvidia-nemotron-nano-9b-v2",
     ],
   },
   safety: {

@@ -7,14 +7,20 @@ import { resolveModel } from "@/lib/ai/nvidia";
 
 export const runtime = "nodejs";
 
+const partSchema = z.object({
+  type: z.string(),
+  text: z.string().optional(),
+}).passthrough();
+
 const messageSchema = z.object({
-  id: z.string().max(200),
-  role: z.enum(["user", "assistant"]),
-  parts: z.array(z.object({ type: z.literal("text"), text: z.string().max(2_000) })).max(12),
-});
+  id: z.string().max(200).optional(),
+  role: z.enum(["user", "assistant", "system"]),
+  parts: z.array(partSchema).optional(),
+  content: z.string().optional(),
+}).passthrough();
 
 const requestSchema = z.object({
-  messages: z.array(messageSchema).max(20),
+  messages: z.array(messageSchema).min(1).max(50),
   runId: z.string().uuid().optional(),
   preview: z.object({
     authority: z.literal("preview"),

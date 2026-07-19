@@ -62,9 +62,9 @@ describe("AI_ROLES", () => {
     }
   });
 
-  it("keeps a fast fallback last in the assistant chain", () => {
+  it("keeps a reliable fallback in the assistant chain", () => {
     const models = AI_ROLES.assistant.models;
     expect(models[0]).toContain("nemotron-super");
-    expect(models.at(-1)).toContain("nano");
+    expect(models.at(-1)).toContain("70b-instruct");
   });
 });
