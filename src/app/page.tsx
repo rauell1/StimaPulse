@@ -1,21 +1,13 @@
 import { outcomes, flow, demoDecision } from "@/features/marketing/content";
 import { SubscribeForm } from "@/features/newsletter/components/subscribe-form";
-
-function Mark() {
-  return (
-    <span className="mark" aria-hidden="true">
-      <i />
-      <i />
-    </span>
-  );
-}
+import { LogoMark } from "@/features/brand/logo";
 
 export default function Home() {
   return (
     <main>
       <nav className="nav shell" aria-label="Primary navigation">
         <a className="brand" href="#top" aria-label="SafariCharge home">
-          <Mark />
+          <LogoMark size={28} />
           <span>SafariCharge</span>
           <small>V2</small>
         </a>

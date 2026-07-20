@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { confirmAccountDeletion } from "@/features/account-deletion/actions";
 import { readEmailToken } from "@/lib/email/tokens";
+import { LogoMark } from "@/features/brand/logo";
 
 export const metadata = {
   title: "Delete account | SafariCharge V2",
@@ -20,6 +21,11 @@ export default async function DeleteAccountPage({
     return (
       <main className="auth-page auth-page-single">
         <section className="auth-panel">
+          <Link className="brand" href="/" aria-label="SafariCharge home">
+            <LogoMark size={28} />
+            <span>SafariCharge</span>
+            <small>V2</small>
+          </Link>
           <p className="eyebrow"><span /> Account deletion</p>
           <h1>This link is not valid.</h1>
           <p className="auth-intro">
@@ -37,6 +43,11 @@ export default async function DeleteAccountPage({
   return (
     <main className="auth-page auth-page-single">
       <section className="auth-panel account-delete-confirm">
+        <Link className="brand" href="/" aria-label="SafariCharge home">
+          <LogoMark size={28} />
+          <span>SafariCharge</span>
+          <small>V2</small>
+        </Link>
         <p className="eyebrow"><span /> Permanent action</p>
         <h1>Delete your account?</h1>
         <p className="auth-intro">

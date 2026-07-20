@@ -6,6 +6,7 @@ import { findClaimableImport } from "@/features/workspace/v1-claim";
 import { normalizeEmailForClaim } from "@/features/workspace/claim-email";
 import { OnboardingForm } from "@/features/workspace/components/onboarding-form";
 import { V1ClaimCard } from "@/features/workspace/components/v1-claim-card";
+import { LogoMark } from "@/features/brand/logo";
 import { SignOutButton } from "./sign-out-button";
 import { WorkspaceNavLinks } from "./nav-links";
 
@@ -41,6 +42,7 @@ export default async function WorkspaceLayout({
     <div className="workspace-page shell">
       <nav className="workspace-nav" aria-label="Workspace">
         <Link className="brand" href="/">
+          <LogoMark size={28} />
           <span>SafariCharge</span>
           <small>V2</small>
         </Link>

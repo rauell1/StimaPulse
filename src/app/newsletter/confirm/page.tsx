@@ -2,6 +2,7 @@ import Link from "next/link";
 import { headers } from "next/headers";
 import { baseUrlFromHeaders } from "@/lib/http/base-url";
 import { confirmSubscription } from "@/features/newsletter/service";
+import { LogoMark } from "@/features/brand/logo";
 
 export const metadata = {
   title: "Confirm subscription | SafariCharge",
@@ -31,6 +32,7 @@ export default async function ConfirmPage({
     <main className="auth-page auth-page-single">
       <section className="auth-panel">
         <Link className="brand" href="/" aria-label="SafariCharge home">
+          <LogoMark size={28} />
           <span>SafariCharge</span>
           <small>V2</small>
         </Link>

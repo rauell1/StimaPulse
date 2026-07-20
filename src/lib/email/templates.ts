@@ -89,8 +89,17 @@ function layout(input: LayoutInput): string {
   <tr><td align="center">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:14px;overflow:hidden;border:1px solid #e6ebe2">
       <tr><td style="background:${BRAND.ink};padding:22px 28px">
-        <span style="color:#ffffff;font-size:18px;font-weight:800;letter-spacing:.2px">${BRAND.name}</span>
-        <span style="color:${BRAND.accent};font-size:12px;font-weight:700;margin-left:6px">V2</span>
+        <table role="presentation" cellpadding="0" cellspacing="0" style="display:inline-table">
+          <tr>
+            <td style="vertical-align:middle;padding-right:10px">
+              <img src="https://energymonitoringdashboard.vercel.app/logo-transparent.png" width="26" height="26" alt="SafariCharge Logo" style="display:block;border:0" />
+            </td>
+            <td style="vertical-align:middle">
+              <span style="color:#ffffff;font-size:18px;font-weight:800;letter-spacing:.2px">${BRAND.name}</span>
+              <span style="color:${BRAND.accent};font-size:12px;font-weight:700;margin-left:6px">V2</span>
+            </td>
+          </tr>
+        </table>
       </td></tr>
       <tr><td style="padding:28px">
         <h1 style="margin:0 0 14px;font-size:22px;line-height:1.25;color:${BRAND.ink}">${input.heading}</h1>

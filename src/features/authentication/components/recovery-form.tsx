@@ -5,10 +5,11 @@ import { Analytics } from "@vercel/analytics/next";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { parseRecoveryEmail, parseResetPassword, PASSWORD_MIN_LENGTH } from "@/features/authentication/schemas/credentials";
+import { LogoMark } from "@/features/brand/logo";
 
 function AuthShell({ children }: { children: React.ReactNode }) {
   return <main className="auth-page auth-page-single"><section className="auth-panel">
-    <Link className="brand" href="/" aria-label="SafariCharge home"><span>SafariCharge</span><small>V2</small></Link>
+    <Link className="brand" href="/" aria-label="SafariCharge home"><LogoMark size={28} /><span>SafariCharge</span><small>V2</small></Link>
     {children}
   </section></main>;
 }

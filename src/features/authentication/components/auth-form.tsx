@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { LogoMark } from "@/features/brand/logo";
 import { useSearchParams } from "next/navigation";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { authClient } from "@/lib/auth-client";
@@ -265,10 +266,7 @@ export function AuthForm() {
     <main className="auth-page">
       <section className="auth-panel">
         <Link className="brand" href="/" aria-label="SafariCharge home">
-          <span className="mark" aria-hidden="true">
-            <i />
-            <i />
-          </span>
+          <LogoMark size={28} />
           <span>SafariCharge</span>
           <small>V2</small>
         </Link>
