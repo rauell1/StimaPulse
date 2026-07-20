@@ -6,17 +6,46 @@ import "./globals.css";
 const bodyFont = DM_Sans({
   variable: "--font-body",
   subsets: ["latin"],
+  display: "swap",
+  preload: true,
 });
 
 const displayFont = Fraunces({
   variable: "--font-display",
   subsets: ["latin"],
+  display: "swap",
+  preload: true,
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://energymonitoringdashboard.vercel.app"),
-  title: "SafariCharge V2 | Energy decisions, made clear",
+  title: {
+    default: "SafariCharge V2 | Energy decisions, made clear",
+    template: "%s | SafariCharge V2",
+  },
   description: "A focused workspace for planning solar, storage, and EV infrastructure across Africa.",
+  keywords: [
+    "solar planning",
+    "energy storage",
+    "EV charging infrastructure",
+    "Africa solar engineering",
+    "clean energy decisions",
+    "microgrid sizing",
+  ],
+  authors: [{ name: "SafariCharge Engineering Team" }],
+  creator: "SafariCharge",
+  publisher: "SafariCharge",
+  category: "Energy Engineering Software",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
   alternates: { canonical: "/" },
   icons: {
     icon: [

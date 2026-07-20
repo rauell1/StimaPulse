@@ -1,2 +1,34 @@
 import type { MetadataRoute } from "next";
-export default function sitemap(): MetadataRoute.Sitemap { const base = "https://energymonitoringdashboard.vercel.app"; return [{ url: base, changeFrequency: "monthly", priority: 1 }, { url: `${base}/privacy`, changeFrequency: "yearly", priority: 0.4 }]; }
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  const base =
+    process.env.APP_BASE_URL || "https://energymonitoringdashboard.vercel.app";
+  const now = new Date();
+
+  return [
+    {
+      url: base,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 1.0,
+    },
+    {
+      url: `${base}/privacy`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.4,
+    },
+    {
+      url: `${base}/newsletter/confirm`,
+      lastModified: now,
+      changeFrequency: "yearly",
+      priority: 0.3,
+    },
+    {
+      url: `${base}/newsletter/unsubscribe`,
+      lastModified: now,
+      changeFrequency: "yearly",
+      priority: 0.2,
+    },
+  ];
+}

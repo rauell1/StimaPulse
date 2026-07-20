@@ -30,10 +30,27 @@ const securityHeaders = [
   { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
 ];
 
+const staticCacheHeaders = [
+  {
+    key: "Cache-Control",
+    value: "public, max-age=31536000, immutable",
+  },
+];
+
 const nextConfig: NextConfig = {
+  reactStrictMode: true,
+  compress: true,
   poweredByHeader: false,
   async headers() {
     return [
+      {
+        source: "/_next/static/(.*)",
+        headers: staticCacheHeaders,
+      },
+      {
+        source: "/(.*).(ico|png|jpg|jpeg|svg|webp|woff2)",
+        headers: staticCacheHeaders,
+      },
       {
         source: "/(.*)",
         headers: securityHeaders,

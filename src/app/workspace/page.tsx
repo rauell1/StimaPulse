@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { getWorkspaceContext, getOverviewStats } from "@/features/workspace/queries";
 import { safeQuery } from "@/features/workspace/safe-query";
@@ -7,18 +8,19 @@ export const dynamic = "force-dynamic";
 
 export const metadata = { title: "Overview | SafariCharge V2" };
 
-/**
- * Overview: what is being assessed, what exists, and the next best action.
- * Every number here comes from the database; there are no illustrative
- * KPIs on authenticated pages.
- */
-export default async function OverviewPage() {
-  const context = await getWorkspaceContext();
-  const organization = context?.organization;
-  if (!context || !organization) return null; // layout renders onboarding/degraded
+function OverviewSkeleton() {
+  return (
+    <section className="ws-stats" aria-label="Loading workspace status">
+      <article><strong style={{ opacity: 0.4 }}>-</strong><span>sites</span></article>
+      <article><strong style={{ opacity: 0.4 }}>-</strong><span>scenarios</span></article>
+      <article><strong style={{ opacity: 0.4 }}>-</strong><span>calculation runs</span></article>
+    </section>
+  );
+}
 
+async function OverviewContent({ organizationId }: { organizationId: string }) {
   const statsResult = await safeQuery("overview stats", () =>
-    getOverviewStats(organization.id),
+    getOverviewStats(organizationId),
   );
   if (!statsResult.ok) return <DegradedNotice />;
   const stats = statsResult.data;
@@ -42,14 +44,7 @@ export default async function OverviewPage() {
           };
 
   return (
-    <main>
-      <header className="ws-header">
-        <p className="eyebrow">
-          <span /> Overview
-        </p>
-        <h1>Good to see you, {context.displayName}.</h1>
-      </header>
-
+    <>
       <section className="ws-stats" aria-label="Workspace status">
         <article>
           <strong>{stats.siteCount}</strong>
@@ -89,6 +84,27 @@ export default async function OverviewPage() {
           {nextAction.cta} →
         </Link>
       </section>
+    </>
+  );
+}
+
+export default async function OverviewPage() {
+  const context = await getWorkspaceContext();
+  const organization = context?.organization;
+  if (!context || !organization) return null; // layout renders onboarding/degraded
+
+  return (
+    <main>
+      <header className="ws-header">
+        <p className="eyebrow">
+          <span /> Overview
+        </p>
+        <h1>Good to see you, {context.displayName}.</h1>
+      </header>
+
+      <Suspense fallback={<OverviewSkeleton />}>
+        <OverviewContent organizationId={organization.id} />
+      </Suspense>
     </main>
   );
 }

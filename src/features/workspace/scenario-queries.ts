@@ -163,43 +163,45 @@ export async function getScenario(
   const scenario = rows[0];
   if (!scenario) return null;
 
+  const [sets, runs] = await Promise.all([
+    scenario.activeAssumptionSetId
+      ? db()
+          .select({
+            version: assumptionSets.version,
+            data: assumptionSets.data,
+          })
+          .from(assumptionSets)
+          .where(eq(assumptionSets.id, scenario.activeAssumptionSetId))
+          .limit(1)
+      : Promise.resolve([]),
+    db()
+      .select({
+        id: calculationRuns.id,
+        engineName: calculationRuns.engineName,
+        engineVersion: calculationRuns.engineVersion,
+        authority: calculationRuns.authority,
+        status: calculationRuns.status,
+        createdAt: calculationRuns.createdAt,
+        outputs: calculationRuns.outputs,
+      })
+      .from(calculationRuns)
+      .where(
+        and(
+          eq(calculationRuns.scenarioId, scenarioId),
+          eq(calculationRuns.status, "succeeded"),
+        ),
+      )
+      .orderBy(desc(calculationRuns.createdAt))
+      .limit(1),
+  ]);
+
   let assumptionVersion: number | null = null;
   let draft: PlanDraft | null = null;
-  if (scenario.activeAssumptionSetId) {
-    const sets = await db()
-      .select({
-        version: assumptionSets.version,
-        data: assumptionSets.data,
-      })
-      .from(assumptionSets)
-      .where(eq(assumptionSets.id, scenario.activeAssumptionSetId))
-      .limit(1);
-    if (sets[0]) {
-      assumptionVersion = sets[0].version;
-      const data = sets[0].data as { draft?: unknown };
-      draft = normalizePlanDraft(data.draft);
-    }
+  if (sets[0]) {
+    assumptionVersion = sets[0].version;
+    const data = sets[0].data as { draft?: unknown };
+    draft = normalizePlanDraft(data.draft);
   }
-
-  const runs = await db()
-    .select({
-      id: calculationRuns.id,
-      engineName: calculationRuns.engineName,
-      engineVersion: calculationRuns.engineVersion,
-      authority: calculationRuns.authority,
-      status: calculationRuns.status,
-      createdAt: calculationRuns.createdAt,
-      outputs: calculationRuns.outputs,
-    })
-    .from(calculationRuns)
-    .where(
-      and(
-        eq(calculationRuns.scenarioId, scenarioId),
-        eq(calculationRuns.status, "succeeded"),
-      ),
-    )
-    .orderBy(desc(calculationRuns.createdAt))
-    .limit(1);
 
   return {
     id: scenario.id,

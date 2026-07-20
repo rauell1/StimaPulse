@@ -31,10 +31,13 @@ export default async function ScenarioPage({
   if (!context || !organization) return null;
 
   const { scenarioId } = await params;
-  const detail = await safeQuery("scenario detail", async () => ({
-    scenario: await getScenario(organization.id, scenarioId),
-    runs: await listRuns(organization.id, scenarioId),
-  }));
+  const detail = await safeQuery("scenario detail", async () => {
+    const [scenario, runs] = await Promise.all([
+      getScenario(organization.id, scenarioId),
+      listRuns(organization.id, scenarioId),
+    ]);
+    return { scenario, runs };
+  });
   if (!detail.ok) return <DegradedNotice />;
   const { scenario, runs } = detail.data;
   // Foreign or missing ids are indistinguishable by design.

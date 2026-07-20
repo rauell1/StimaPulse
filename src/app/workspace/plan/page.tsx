@@ -19,12 +19,10 @@ export default async function PlanPage({
 
   const params = await searchParams;
   const planData = await safeQuery("plan data", async () => {
-    const siteList = await listSites(organization.id);
-    // ?scenario= loads an existing scenario's latest draft for a new
-    // version. getScenario is org-scoped: a foreign id → fresh plan.
-    const scenario = params.scenario
-      ? await getScenario(organization.id, params.scenario)
-      : null;
+    const [siteList, scenario] = await Promise.all([
+      listSites(organization.id),
+      params.scenario ? getScenario(organization.id, params.scenario) : Promise.resolve(null),
+    ]);
     return { siteList, scenario };
   });
   if (!planData.ok) return <DegradedNotice />;

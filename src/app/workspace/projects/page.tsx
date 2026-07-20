@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { getWorkspaceContext, listSites } from "@/features/workspace/queries";
 import { listScenarios } from "@/features/workspace/scenario-queries";
@@ -10,45 +11,39 @@ export const dynamic = "force-dynamic";
 
 export const metadata = { title: "Projects | SafariCharge V2" };
 
-export default async function ProjectsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ cursor?: string; compare?: string }>;
-}) {
-  const context = await getWorkspaceContext();
-  const organization = context?.organization;
-  if (!context || !organization) return null;
+function ProjectsSkeleton() {
+  return (
+    <section aria-label="Loading projects" className="ws-card">
+      <h2>Scenarios</h2>
+      <p className="ws-muted">Loading saved scenarios and sites...</p>
+    </section>
+  );
+}
 
-  const params = await searchParams;
-  const canCreate = organization.role !== "viewer";
+async function ProjectsListContent({
+  organizationId,
+  cursor,
+  compareWith,
+  canCreate,
+}: {
+  organizationId: string;
+  cursor?: string;
+  compareWith?: string;
+  canCreate: boolean;
+}) {
   const listsResult = await safeQuery("projects lists", () =>
     Promise.all([
-      listSites(organization.id),
-      listScenarios(organization.id, params.cursor),
+      listSites(organizationId),
+      listScenarios(organizationId, cursor),
     ]),
   );
   if (!listsResult.ok) return <DegradedNotice />;
   const [siteList, scenarioPage] = listsResult.data;
-  const compareWith = params.compare;
   const marketLabel = (code: string) =>
     SUPPORTED_MARKETS.find((m) => m.countryCode === code)?.label ?? code;
 
   return (
-    <main>
-      <header className="ws-header">
-        <p className="eyebrow">
-          <span /> Projects
-        </p>
-        <h1>Sites and scenarios.</h1>
-      </header>
-
-      {canCreate && (
-        <section className="ws-card" aria-label="Add a site">
-          <h2>Add a site</h2>
-          <NewSiteForm />
-        </section>
-      )}
-
+    <>
       <section aria-label="Scenarios" className="ws-card">
         <h2>Scenarios</h2>
         {compareWith && (
@@ -134,6 +129,46 @@ export default async function ProjectsPage({
           </ul>
         )}
       </section>
+    </>
+  );
+}
+
+export default async function ProjectsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ cursor?: string; compare?: string }>;
+}) {
+  const context = await getWorkspaceContext();
+  const organization = context?.organization;
+  if (!context || !organization) return null;
+
+  const params = await searchParams;
+  const canCreate = organization.role !== "viewer";
+
+  return (
+    <main>
+      <header className="ws-header">
+        <p className="eyebrow">
+          <span /> Projects
+        </p>
+        <h1>Sites and scenarios.</h1>
+      </header>
+
+      {canCreate && (
+        <section className="ws-card" aria-label="Add a site">
+          <h2>Add a site</h2>
+          <NewSiteForm />
+        </section>
+      )}
+
+      <Suspense fallback={<ProjectsSkeleton />}>
+        <ProjectsListContent
+          organizationId={organization.id}
+          cursor={params.cursor}
+          compareWith={params.compare}
+          canCreate={canCreate}
+        />
+      </Suspense>
     </main>
   );
 }

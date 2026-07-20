@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { runPreview } from "@/domain/engine";
 import { energyInsights } from "@/domain/energy-insights";
 import type { HourFlow, PreviewResult } from "@/domain/schema";
@@ -142,6 +142,7 @@ function OperationsChart({ result, cursor, onPick }: { result: PreviewResult; cu
 }
 
 export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, siteName, scenarios, catalog = DEFAULT_SIZING_CATALOG }: SimulationCockpitProps) {
+  const [, startTransition] = useTransition();
   const [draft, setDraft] = useState(initialDraft);
   const draftRef = useRef(initialDraft);
   const sessionStartDraftRef = useRef(initialDraft);
@@ -378,17 +379,21 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
   const insights = energyInsights(result);
 
   function updateDesignNumber(key: "peakLoadKw" | "backupHours" | "dcAcRatio", value: number) {
-    setDraft((current) => ({ ...current, autoSize: true, [key]: value }));
-    setDayNumber(1);
-    setTick(0);
-    setRunning(false);
+    startTransition(() => {
+      setDraft((current) => ({ ...current, autoSize: true, [key]: value }));
+      setDayNumber(1);
+      setTick(0);
+      setRunning(false);
+    });
   }
 
   function updateDailyVariation(key: "loadVariabilityPct" | "cloudinessPct" | "evVariabilityPct", value: number) {
-    setDraft((current) => ({ ...current, [key]: value }));
-    setDayNumber(1);
-    setTick(0);
-    setRunning(false);
+    startTransition(() => {
+      setDraft((current) => ({ ...current, [key]: value }));
+      setDayNumber(1);
+      setTick(0);
+      setRunning(false);
+    });
   }
 
   function reset() {

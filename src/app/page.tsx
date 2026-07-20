@@ -115,6 +115,37 @@ export default function Home() {
         </div>
         <SubscribeForm />
       </section>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@graph": [
+              {
+                "@type": "SoftwareApplication",
+                "name": "SafariCharge V2",
+                "applicationCategory": "BusinessApplication",
+                "operatingSystem": "Web Browser",
+                "description":
+                  "A focused workspace for planning solar, storage, and EV infrastructure across Africa.",
+                "url": "https://energymonitoringdashboard.vercel.app",
+                "offers": {
+                  "@type": "Offer",
+                  "price": "0",
+                  "priceCurrency": "USD",
+                },
+              },
+              {
+                "@type": "Organization",
+                "name": "SafariCharge",
+                "url": "https://energymonitoringdashboard.vercel.app",
+                "logo":
+                  "https://energymonitoringdashboard.vercel.app/icon.png",
+              },
+            ],
+          }),
+        }}
+      />
     </main>
   );
 }
