@@ -1,4 +1,42 @@
 import Link from "next/link";
 import { LogoMark } from "@/features/brand/logo";
-export const metadata = { title: "Privacy notice | SafariCharge", description: "How SafariCharge handles personal data and privacy rights.", alternates: { canonical: "/privacy" } };
-export default function PrivacyPage() { return <main className="legal-page shell"><Link className="brand" href="/"><LogoMark size={28} /><span>SafariCharge</span> <small>V2</small></Link><article><p className="eyebrow"><span /> Legal</p><h1>Privacy notice</h1><p>Last updated: 17 July 2026</p><h2>Who controls your data</h2><p>SafariCharge is the data controller. Privacy requests can be sent to <a href="mailto:privacy@safaricharge.com">privacy@safaricharge.com</a>.</p><h2>Data we process</h2><p>We process account details, organization membership, project inputs, saved scenarios, calculation runs, audit records, security logs, session details, and the consent choice stored in your browser. We do not sell personal data or use it for advertising.</p><h2>Why we process it</h2><p>Account, workspace, and calculation data are processed to provide the requested service and perform our contract. Security logs and audit records are processed for our legitimate interests in protecting users and the service. Optional analytics are processed only with consent.</p><h2>Processors and transfers</h2><p>Neon provides authentication and database services. Vercel provides hosting and, only after consent, analytics. These providers may process data outside your country under contractual transfer safeguards.</p><h2>Retention</h2><p>Account and project data are retained while the account is active and for a limited period afterward where needed for security, legal, or backup purposes.</p><h2>Your rights</h2><p>Depending on your location, you may request access, correction, deletion, restriction, portability, or objection. You may withdraw analytics consent by clearing this site&apos;s local storage and choosing again. You may also complain to your local data protection authority.</p><h2>Security and automated decisions</h2><p>We use access controls, encryption in transit, secure session cookies, audit records, and data minimization. Calculation outputs support engineering decisions but do not make legal or similarly significant automated decisions about people.</p><h2>Changes</h2><p>Material changes will be posted here with an updated date.</p></article></main>; }
+import { PolicyGeneratorEngine, DEFAULT_POLICY_CONFIG } from "@/features/privacy-consent/engine/policy-generators";
+
+export const metadata = {
+  title: "Privacy Policy | SafariCharge V2",
+  description: "GDPR and CCPA compliant Privacy Policy and data protection disclosures for SafariCharge.",
+  alternates: { canonical: "/privacy" },
+};
+
+export default function PrivacyPage() {
+  const engine = new PolicyGeneratorEngine();
+  const policyMarkdown = engine.generatePrivacyPolicy(DEFAULT_POLICY_CONFIG);
+
+  return (
+    <main className="legal-page shell min-h-screen py-12 px-4 max-w-4xl mx-auto">
+      <nav className="mb-8 flex items-center justify-between">
+        <Link className="brand flex items-center gap-2 text-white font-semibold" href="/">
+          <LogoMark size={28} />
+          <span>SafariCharge</span> <small className="text-amber-400 font-mono text-xs">V2</small>
+        </Link>
+        <div className="flex items-center gap-4 text-xs">
+          <Link href="/cookie-policy" className="text-slate-400 hover:text-amber-300 transition-colors">
+            Cookie Policy
+          </Link>
+          <Link href="/terms" className="text-slate-400 hover:text-amber-300 transition-colors">
+            Terms of Service
+          </Link>
+        </div>
+      </nav>
+
+      <article className="prose prose-invert prose-amber max-w-none bg-slate-900/60 border border-slate-800 rounded-2xl p-8 backdrop-blur-md">
+        <p className="eyebrow text-xs font-mono uppercase tracking-widest text-amber-400 mb-2">
+          🛡️ GDPR &amp; CCPA Privacy Notice
+        </p>
+        <div className="whitespace-pre-wrap font-sans leading-relaxed text-slate-200 text-sm">
+          {policyMarkdown}
+        </div>
+      </article>
+    </main>
+  );
+}

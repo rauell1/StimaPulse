@@ -82,6 +82,11 @@ export const metadata: Metadata = {
   },
 };
 
+import { PrivacyConsentProvider } from "@/features/privacy-consent/context/PrivacyConsentContext";
+import { CookieBanner } from "@/features/privacy-consent/components/CookieBanner";
+import { PreferenceCenterModal } from "@/features/privacy-consent/components/PreferenceCenterModal";
+import { FloatingConsentTrigger } from "@/features/privacy-consent/components/FloatingConsentTrigger";
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -93,8 +98,13 @@ export default function RootLayout({
       className={`${bodyFont.variable} ${displayFont.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        {children}
-        <ConsentAnalytics />
+        <PrivacyConsentProvider>
+          {children}
+          <ConsentAnalytics />
+          <CookieBanner />
+          <PreferenceCenterModal />
+          <FloatingConsentTrigger />
+        </PrivacyConsentProvider>
       </body>
     </html>
   );
