@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { usePrivacyConsent } from "../context/PrivacyConsentContext";
 import { SUPPORTED_LANGUAGES } from "../config/i18n-translations";
+import type { SupportedLanguage } from "../types/consent";
 
 export function CookieBanner() {
   const {
@@ -50,7 +51,7 @@ export function CookieBanner() {
         {/* 35 Language Selector */}
         <select
           value={language}
-          onChange={(e) => setLanguage(e.target.value as any)}
+          onChange={(e) => setLanguage(e.target.value as SupportedLanguage)}
           className="text-xs bg-slate-800/80 border border-slate-700 text-slate-200 rounded-lg px-2 py-1 outline-none focus:ring-1 focus:ring-amber-500 cursor-pointer"
           aria-label="Select Language"
         >

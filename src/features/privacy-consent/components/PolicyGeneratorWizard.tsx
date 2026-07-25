@@ -27,7 +27,10 @@ export function PolicyGeneratorWizard() {
     setTimeout(() => setCopied(null), 2000);
   };
 
-  const handleChange = (key: keyof PolicyConfig, value: any) => {
+  const handleChange = <K extends keyof PolicyConfig,>(
+    key: K,
+    value: PolicyConfig[K],
+  ) => {
     setConfig((prev) => ({ ...prev, [key]: value }));
   };
 

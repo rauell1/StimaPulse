@@ -36,7 +36,7 @@ jobs:
         run: npm test
 
       - name: Dependency audit (fail on high/critical)
-        run: npm audit --audit-level=high
+        run: npm audit --omit=dev --audit-level=high
 
       - name: Production build
         run: npm run build

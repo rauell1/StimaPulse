@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { DM_Sans, Fraunces } from "next/font/google";
 import { ConsentAnalytics } from "@/features/authentication/components/recovery-form";
+import { auth } from "@/lib/auth";
+import { isPrivacyAdminEmail } from "@/features/privacy-consent/admin";
+import { AdvancedPrivacyConsent } from "@/features/privacy-consent/components/AdvancedPrivacyConsent";
 import "./globals.css";
 
 const bodyFont = DM_Sans({
@@ -82,29 +85,36 @@ export const metadata: Metadata = {
   },
 };
 
-import { PrivacyConsentProvider } from "@/features/privacy-consent/context/PrivacyConsentContext";
-import { CookieBanner } from "@/features/privacy-consent/components/CookieBanner";
-import { PreferenceCenterModal } from "@/features/privacy-consent/components/PreferenceCenterModal";
-import { FloatingConsentTrigger } from "@/features/privacy-consent/components/FloatingConsentTrigger";
-
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  let adminEmail: string | undefined;
+  try {
+    const { data: session } = await auth.getSession();
+    adminEmail = session?.user?.email;
+  } catch {
+    // Consent must remain available even if authentication is temporarily down.
+  }
+  const isPrivacyAdmin = isPrivacyAdminEmail(adminEmail);
+
+  const content = isPrivacyAdmin ? (
+    <AdvancedPrivacyConsent>{children}</AdvancedPrivacyConsent>
+  ) : (
+    <>
+      {children}
+      <ConsentAnalytics />
+    </>
+  );
+
   return (
     <html
       lang="en"
       className={`${bodyFont.variable} ${displayFont.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <PrivacyConsentProvider>
-          {children}
-          <ConsentAnalytics />
-          <CookieBanner />
-          <PreferenceCenterModal />
-          <FloatingConsentTrigger />
-        </PrivacyConsentProvider>
+        {content}
       </body>
     </html>
   );
