@@ -1,7 +1,7 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState, useTransition } from "react";
-import { BannerTheme, CategoryKey, ConsentCategories, ConsentRegion, CookieItem, SupportedLanguage } from "../types/consent";
+import React, { createContext, useContext, useEffect, useState } from "react";
+import { BannerTheme, ConsentCategories, ConsentRegion, CookieItem, SupportedLanguage } from "../types/consent";
 import { TRANSLATIONS, getTranslation } from "../config/i18n-translations";
 import { detectUserRegion, setSimulatedRegion } from "../engine/geotargeting";
 import { updateGoogleConsentModeV2, setDefaultGoogleConsentModeV2 } from "../engine/google-consent-v2";
@@ -72,55 +72,61 @@ export function PrivacyConsentProvider({ children }: { children: React.ReactNode
   useEffect(() => {
     setDefaultGoogleConsentModeV2();
 
-    const userRegion = detectUserRegion();
-    setRegionState(userRegion);
+    // Defer browser-derived state until after hydration. This keeps the server
+    // render deterministic and batches the initial client state update.
+    const initializationId = window.setTimeout(() => {
+      const userRegion = detectUserRegion();
+      setRegionState(userRegion);
 
-    // Language detection
-    const savedLang = localStorage.getItem(LANG_STORAGE_KEY) as SupportedLanguage | null;
-    if (savedLang && TRANSLATIONS[savedLang]) {
-      setLanguageState(savedLang);
-    } else if (typeof navigator !== "undefined") {
-      const browserLang = navigator.language.split("-")[0] as SupportedLanguage;
-      if (TRANSLATIONS[browserLang]) {
-        setLanguageState(browserLang);
+      // Language detection
+      const savedLang = localStorage.getItem(LANG_STORAGE_KEY) as SupportedLanguage | null;
+      if (savedLang && TRANSLATIONS[savedLang]) {
+        setLanguageState(savedLang);
+      } else {
+        const browserLang = navigator.language.split("-")[0] as SupportedLanguage;
+        if (TRANSLATIONS[browserLang]) {
+          setLanguageState(browserLang);
+        }
       }
-    }
 
-    // Theme detection
-    const savedTheme = localStorage.getItem(THEME_STORAGE_KEY) as BannerTheme | null;
-    if (savedTheme) setThemeState(savedTheme);
+      // Theme detection
+      const savedTheme = localStorage.getItem(THEME_STORAGE_KEY) as BannerTheme | null;
+      if (savedTheme) setThemeState(savedTheme);
 
-    // Initial Cookie & Tracker scan
-    const scanner = new CookieScannerEngine();
-    const discovered = scanner.scanInventory();
-    setCookies(discovered);
+      // Initial Cookie & Tracker scan
+      const scanner = new CookieScannerEngine();
+      const discovered = scanner.scanInventory();
+      setCookies(discovered);
 
-    // Saved consent choices
-    const savedConsent = localStorage.getItem(STORAGE_KEY);
-    if (savedConsent) {
-      try {
-        const parsed = JSON.parse(savedConsent) as { categories: ConsentCategories; ccpaOptOut?: boolean };
-        setCategories(parsed.categories);
-        setCcpaOptOut(!!parsed.ccpaOptOut);
-        setHasConsented(true);
-        setIsBannerVisible(false);
+      // Saved consent choices
+      const savedConsent = localStorage.getItem(STORAGE_KEY);
+      if (savedConsent) {
+        try {
+          const parsed = JSON.parse(savedConsent) as { categories: ConsentCategories; ccpaOptOut?: boolean };
+          setCategories(parsed.categories);
+          setCcpaOptOut(!!parsed.ccpaOptOut);
+          setHasConsented(true);
+          setIsBannerVisible(false);
 
-        // Apply signals
-        updateGoogleConsentModeV2(parsed.categories);
-        initializeIABTCFStub(parsed.categories, userRegion === "EU");
+          // Apply signals
+          updateGoogleConsentModeV2(parsed.categories);
+          initializeIABTCFStub(parsed.categories, userRegion === "EU");
 
-        const blocker = new AutoBlockerEngine(parsed.categories);
+          const blocker = new AutoBlockerEngine(parsed.categories);
+          blocker.init();
+          setBlockerEngine(blocker);
+        } catch {
+          setIsBannerVisible(true);
+        }
+      } else {
+        setIsBannerVisible(true);
+        const blocker = new AutoBlockerEngine(DEFAULT_CATEGORIES);
         blocker.init();
         setBlockerEngine(blocker);
-      } catch {
-        setIsBannerVisible(true);
       }
-    } else {
-      setIsBannerVisible(true);
-      const blocker = new AutoBlockerEngine(DEFAULT_CATEGORIES);
-      blocker.init();
-      setBlockerEngine(blocker);
-    }
+    }, 0);
+
+    return () => window.clearTimeout(initializationId);
   }, []);
 
   const t = getTranslation(language);
