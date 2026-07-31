@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Agent skill scaffolding dropped in the repo; not project source.
+    ".agents/**",
   ]),
 ]);
 
