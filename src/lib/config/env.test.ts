@@ -12,6 +12,15 @@ describe("parseServerEnv", () => {
   it("accepts a valid environment", () => {
     const env = parseServerEnv(VALID);
     expect(env.NEON_AUTH_BASE_URL).toBe(VALID.NEON_AUTH_BASE_URL);
+    expect(env.PUBLIC_REGISTRATIONS_ENABLED).toBe(false);
+  });
+
+  it("enables public registrations only when explicitly set", () => {
+    const env = parseServerEnv({
+      ...VALID,
+      PUBLIC_REGISTRATIONS_ENABLED: "true",
+    });
+    expect(env.PUBLIC_REGISTRATIONS_ENABLED).toBe(true);
   });
 
   it("rejects a missing base URL and names the variable", () => {

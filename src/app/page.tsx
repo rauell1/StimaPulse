@@ -8,6 +8,7 @@ import {
   useCases,
 } from "@/features/marketing/content";
 import { SubscribeForm } from "@/features/newsletter/components/subscribe-form";
+import { WaitlistForm } from "@/features/waitlist/components/waitlist-form";
 import { LogoMark } from "@/features/brand/logo";
 
 export default function Home() {
@@ -27,7 +28,7 @@ export default function Home() {
         </div>
         <div className="nav-actions">
           <Link className="nav-sign-in" href="/auth/sign-in">Sign in</Link>
-          <Link className="nav-cta" href="/workspace">Start planning <span>→</span></Link>
+          <Link className="nav-cta" href="#waitlist">Join waitlist <span>→</span></Link>
         </div>
       </nav>
 
@@ -44,10 +45,10 @@ export default function Home() {
             or client-ready proposal.
           </p>
           <div className="hero-actions">
-            <Link className="primary-button" href="/workspace">Start planning <span>→</span></Link>
+            <Link className="primary-button" href="#waitlist">Join the waitlist <span>→</span></Link>
             <Link className="text-link" href="#product">Explore the product <span>↓</span></Link>
           </div>
-          <p className="hero-note">An account is required to save projects and run calculations.</p>
+          <p className="hero-note">New registrations are paused while we prepare SafariCharge for rollout.</p>
         </div>
 
         <div className="decision-card" aria-label="Illustrative system decision summary with example figures">
@@ -154,13 +155,13 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="landing-cta shell">
+      <section id="waitlist" className="newsletter waitlist-section shell" aria-label="Early-access waitlist">
         <div>
-          <p className="eyebrow"><span /> Start with one site</p>
-          <h2>Make the next energy decision clearer.</h2>
-          <p>Create a workspace, describe the site, and build the first scenario.</p>
+          <p className="eyebrow"><span /> Early access</p>
+          <h2>Be first in line when<br />registrations reopen.</h2>
+          <p>Join the SafariCharge waitlist for rollout updates. Email only, one confirmation, and no spam.</p>
         </div>
-        <Link className="primary-button" href="/workspace">Start planning <span>→</span></Link>
+        <WaitlistForm />
       </section>
 
       <section id="newsletter" className="newsletter shell" aria-label="Newsletter sign-up">

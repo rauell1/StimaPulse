@@ -31,6 +31,12 @@ const serverEnvSchema = z.object({
   NODE_ENV: z
     .enum(["development", "test", "production"])
     .default("development"),
+  // Closed by default while SafariCharge is in private rollout. This controls
+  // both the public auth UI and the server-side auth gateway.
+  PUBLIC_REGISTRATIONS_ENABLED: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((value) => value === "true"),
   // Resend API key for outbound application email. Optional: when absent the
   // email layer no-ops in non-production and throws in production, so local
   // development and tests never require it.

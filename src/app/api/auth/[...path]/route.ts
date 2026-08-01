@@ -1,4 +1,5 @@
 import { auth } from "@/lib/auth";
+import { serverEnv } from "@/lib/config/env";
 import {
   authRateLimiter,
   getClientIp,
@@ -22,8 +23,25 @@ export async function POST(request: Request, context: unknown): Promise<Response
   const ip = getClientIp(request.headers);
   const url = new URL(request.url);
   const path = url.pathname.toLowerCase();
+  const registrationsEnabled = serverEnv().PUBLIC_REGISTRATIONS_ENABLED;
+  const isSignUp = path.includes("sign-up") || path.includes("signup");
+  const isSocialSignIn = path.includes("sign-in/social");
 
-  if (path.includes("sign-up") || path.includes("signup")) {
+  // Social auth can provision a new account as part of sign-in, so it must be
+  // paused alongside explicit sign-up to make the rollout gate effective.
+  if (!registrationsEnabled && (isSignUp || isSocialSignIn)) {
+    return Response.json(
+      {
+        error: {
+          message:
+            "New accounts are paused while SafariCharge prepares for launch. Join the waitlist for access updates.",
+        },
+      },
+      { status: 403 },
+    );
+  }
+
+  if (isSignUp) {
     const decision = await signUpRateLimiter.check(rateLimitKey("sign-up", ip));
     if (!decision.allowed) {
       return tooManyRequestsResponse(
@@ -40,4 +58,3 @@ export async function POST(request: Request, context: unknown): Promise<Response
 
   return handler.POST(request, context as never);
 }
-

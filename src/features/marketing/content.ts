@@ -93,7 +93,7 @@ export const faqs = [
   {
     question: "Do I need an account?",
     answer:
-      "You can understand the product from this page. An account is required to create an organization, save sites and scenarios, run calculations, and return to reports.",
+      "You can understand the product from this page. New registrations are temporarily paused while SafariCharge prepares for rollout. Join the waitlist for access updates; existing members can still sign in.",
   },
   {
     question: "What do I need to get started?",

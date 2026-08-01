@@ -54,7 +54,11 @@ function isEmailNotVerified(error: AuthClientError | null | undefined): boolean 
  * schemas/credentials.ts, redirect safety in lib/security/redirect.ts; this
  * component owns form state, submission lifecycle, and accessible feedback.
  */
-export function AuthForm() {
+export function AuthForm({
+  registrationsEnabled,
+}: {
+  registrationsEnabled: boolean;
+}) {
   const [mode, setMode] = useState<Mode>("sign-in");
   const [view, setView] = useState<View>("credentials");
   const [error, setError] = useState("");
@@ -343,17 +347,30 @@ export function AuthForm() {
               Plan solar, storage, and charging infrastructure with one clear
               engineering model.
             </p>
-            <button
-              className="oauth-button"
-              type="button"
-              onClick={signInWithGoogle}
-              disabled={pending}
-            >
-              Continue with Google
-            </button>
-            <div className="auth-divider">
-              <span>or use email</span>
-            </div>
+            {registrationsEnabled ? (
+              <>
+                <button
+                  className="oauth-button"
+                  type="button"
+                  onClick={signInWithGoogle}
+                  disabled={pending}
+                >
+                  Continue with Google
+                </button>
+                <div className="auth-divider">
+                  <span>or use email</span>
+                </div>
+              </>
+            ) : (
+              <div className="auth-registration-pause" role="status">
+                <strong>New accounts are paused.</strong>
+                <p>
+                  SafariCharge is preparing for rollout. Existing members can
+                  sign in below; everyone else can join the waitlist.
+                </p>
+                <Link href="/#waitlist">Join the waitlist →</Link>
+              </div>
+            )}
             <form onSubmit={handleSubmit} noValidate={false}>
               {mode === "sign-up" && (
                 <label>
@@ -405,11 +422,13 @@ export function AuthForm() {
                 </Link>
               )}
             </form>
-            <button className="auth-switch" type="button" onClick={switchMode}>
-              {mode === "sign-in"
-                ? "New to SafariCharge? Create an account"
-                : "Already have an account? Sign in"}
-            </button>
+            {registrationsEnabled && (
+              <button className="auth-switch" type="button" onClick={switchMode}>
+                {mode === "sign-in"
+                  ? "New to SafariCharge? Create an account"
+                  : "Already have an account? Sign in"}
+              </button>
+            )}
           </>
         )}
       </section>
