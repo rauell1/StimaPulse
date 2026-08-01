@@ -14,7 +14,8 @@ import { serverEnv } from "@/lib/config/env";
 export type EmailTokenPurpose =
   | "confirm-subscription"
   | "unsubscribe"
-  | "delete-account";
+  | "delete-account"
+  | "confirm-waitlist";
 
 interface EmailTokenPayload {
   /** What the token authorizes; verification requires an exact match. */

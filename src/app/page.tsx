@@ -1,5 +1,6 @@
 import { outcomes, flow, demoDecision } from "@/features/marketing/content";
 import { SubscribeForm } from "@/features/newsletter/components/subscribe-form";
+import { WaitlistForm } from "@/features/waitlist/components/waitlist-form";
 import { LogoMark } from "@/features/brand/logo";
 
 export default function Home() {
@@ -105,6 +106,15 @@ export default function Home() {
       <section id="workspace" className="workspace shell">
         <div><p className="eyebrow"><span /> Foundation ready</p><h2>The lighter SafariCharge starts here.</h2></div>
         <p>The next build step is the three-part workspace: Overview, Plan, and Projects.</p>
+      </section>
+
+      <section id="waitlist" className="newsletter shell" aria-label="Early-access waitlist">
+        <div className="newsletter-copy">
+          <p className="eyebrow"><span /> Early access</p>
+          <h2>Get on the SafariCharge<br />early-access list.</h2>
+          <p>Be first in line when new capabilities open up. Email only, one confirmation, and we email you the moment it is your turn. No spam.</p>
+        </div>
+        <WaitlistForm />
       </section>
 
       <section id="newsletter" className="newsletter shell" aria-label="Newsletter sign-up">

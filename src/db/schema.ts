@@ -551,6 +551,45 @@ export const emailSubscribers = pgTable(
   ],
 );
 
+// ---------------------------------------------------------------------------
+// Early-access waitlist
+// ---------------------------------------------------------------------------
+
+export const WAITLIST_STATUSES = ["pending", "confirmed"] as const;
+export type WaitlistStatus = (typeof WAITLIST_STATUSES)[number];
+
+/**
+ * Early-access waitlist. Email-only capture with double opt-in: a new entry is
+ * 'pending' until the address is confirmed via the signed email link, then
+ * 'confirmed'. Emails are stored lower-cased and enforced unique. Position is
+ * derived from confirmed order at read time, not stored, so it never drifts.
+ */
+export const waitlistEntries = pgTable(
+  "waitlist_entries",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    email: text("email").notNull(), // always stored lower-cased
+    status: text("status").$type<WaitlistStatus>().notNull().default("pending"),
+    source: text("source").notNull().default("landing"),
+    confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
+    ...timestamps,
+  },
+  (t) => [
+    uniqueIndex("waitlist_entries_email_unique").on(t.email),
+    index("waitlist_entries_confirmed_idx")
+      .on(t.confirmedAt)
+      .where(sql`${t.status} = 'confirmed'`),
+    check(
+      "waitlist_entries_status_valid",
+      sql`${t.status} IN ('pending','confirmed')`,
+    ),
+    check(
+      "waitlist_entries_email_lowercase",
+      sql`${t.email} = lower(${t.email})`,
+    ),
+  ],
+);
+
 export const auditEvents = pgTable(
   "audit_events",
   {
