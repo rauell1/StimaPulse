@@ -36,6 +36,13 @@
       "when": 1784497848417,
       "tag": "0004_colossal_doorman",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1785555416884,
+      "tag": "0005_oval_monster_badoon",
+      "breakpoints": true
     }
   ]
 }

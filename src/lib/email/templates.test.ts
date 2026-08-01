@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   renderAccountDeletion,
   renderConfirmSubscription,
+  renderWaitlistConfirm,
+  renderWaitlistWelcome,
   renderWelcome,
 } from "./templates";
 
@@ -50,5 +52,26 @@ describe("email templates", () => {
     expect(email.text).toMatch(/permanently deletes/i);
     expect(email.text).toMatch(/expires in 1 hour/i);
     expect(email.text).toMatch(/changing your password/i);
+  });
+
+  it("renders a waitlist confirmation carrying the confirm link", () => {
+    const url = "https://app.example/waitlist/confirm?token=w";
+    const email = renderWaitlistConfirm({ confirmUrl: url });
+    expect(email.subject).toMatch(/early.access/i);
+    expect(email.html).toContain(url);
+    expect(email.text).toContain(url);
+    expect(email.text).not.toContain("<");
+  });
+
+  it("renders a waitlist welcome with the position when known", () => {
+    const email = renderWaitlistWelcome({ position: 42 });
+    expect(email.html).toContain("42");
+    expect(email.text).toContain("number 42");
+  });
+
+  it("renders a waitlist welcome without a position", () => {
+    const email = renderWaitlistWelcome({});
+    expect(email.html).not.toMatch(/number <strong>/);
+    expect(email.subject).toMatch(/early.access/i);
   });
 });

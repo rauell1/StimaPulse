@@ -172,3 +172,47 @@ export function renderWelcome(input: {
   )}`;
   return { subject: "Welcome to SafariCharge", html, text };
 }
+
+/** Double opt-in: sent when someone joins the early-access waitlist. */
+export function renderWaitlistConfirm(input: {
+  confirmUrl: string;
+}): BrandedEmail {
+  const heading = "Confirm your spot on the waitlist";
+  const bodyHtml = `
+    <tr><td style="padding-bottom:14px">Thanks for your interest in early access to ${BRAND.name}. Tap the button below to confirm this address and secure your place in line. If you did not request this, you can safely ignore this message - your place is not held until you confirm.</td></tr>`;
+  const html = layout({
+    previewText: "Confirm your SafariCharge early-access waitlist spot",
+    heading,
+    bodyHtml,
+    cta: { label: "Confirm my spot", url: input.confirmUrl },
+    footerLinks: [],
+  });
+  const text = `Confirm your spot on the waitlist\n\nThanks for your interest in early access to ${BRAND.name}. Open this link to confirm this address and secure your place:\n${input.confirmUrl}\n\nIf you did not request this, ignore this message - your place is not held until you confirm.${textFooter([])}`;
+  return { subject: "Confirm your SafariCharge early-access spot", html, text };
+}
+
+/** Welcome: sent once a waitlist entry is confirmed. Position is optional. */
+export function renderWaitlistWelcome(input: {
+  position?: number;
+}): BrandedEmail {
+  const heading = "You are on the early-access list";
+  const place =
+    input.position && input.position > 0
+      ? ` You are number <strong>${input.position}</strong> in line.`
+      : "";
+  const placeText =
+    input.position && input.position > 0
+      ? ` You are number ${input.position} in line.`
+      : "";
+  const bodyHtml = `
+    <tr><td style="padding-bottom:12px">You are confirmed for early access to ${BRAND.name}.${place}</td></tr>
+    <tr><td style="padding-bottom:14px">We will email you the moment your access is ready. In the meantime we keep it quiet - no marketing, just the invite when it is your turn.</td></tr>`;
+  const html = layout({
+    previewText: "You are on the SafariCharge early-access list",
+    heading,
+    bodyHtml,
+    footerLinks: [],
+  });
+  const text = `You are on the early-access list\n\nYou are confirmed for early access to ${BRAND.name}.${placeText}\n\nWe will email you the moment your access is ready. No marketing in between, just the invite when it is your turn.${textFooter([])}`;
+  return { subject: "You are on the SafariCharge early-access list", html, text };
+}
