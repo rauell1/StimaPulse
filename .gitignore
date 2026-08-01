@@ -49,3 +49,6 @@ next-env.d.ts
 # Agent skill scaffolding and skill lockfile (not project source)
 .agents/
 skills-lock.json
+
+# graphify knowledge-graph output (generated)
+graphify-out/
