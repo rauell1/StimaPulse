@@ -1,42 +1,69 @@
 import Link from "next/link";
-import { LogoMark } from "@/features/brand/logo";
-import { PolicyGeneratorEngine, DEFAULT_POLICY_CONFIG } from "@/features/privacy-consent/engine/policy-generators";
+import { LegalPageShell } from "@/features/legal/legal-page-shell";
 
 export const metadata = {
-  title: "Privacy Policy | SafariCharge V2",
-  description: "GDPR and CCPA compliant Privacy Policy and data protection disclosures for SafariCharge.",
+  title: "Privacy Notice | SafariCharge V2",
+  description: "How SafariCharge collects, uses, shares, and protects personal information.",
   alternates: { canonical: "/privacy" },
 };
 
 export default function PrivacyPage() {
-  const engine = new PolicyGeneratorEngine();
-  const policyMarkdown = engine.generatePrivacyPolicy(DEFAULT_POLICY_CONFIG);
-
   return (
-    <main className="legal-page shell min-h-screen py-12 px-4 max-w-4xl mx-auto">
-      <nav className="mb-8 flex items-center justify-between">
-        <Link className="brand flex items-center gap-2 text-white font-semibold" href="/">
-          <LogoMark size={28} />
-          <span>SafariCharge</span> <small className="text-amber-400 font-mono text-xs">V2</small>
-        </Link>
-        <div className="flex items-center gap-4 text-xs">
-          <Link href="/cookie-policy" className="text-slate-400 hover:text-amber-300 transition-colors">
-            Cookie Policy
-          </Link>
-          <Link href="/terms" className="text-slate-400 hover:text-amber-300 transition-colors">
-            Terms of Service
-          </Link>
-        </div>
-      </nav>
-
-      <article className="prose prose-invert prose-amber max-w-none bg-slate-900/60 border border-slate-800 rounded-2xl p-8 backdrop-blur-md">
-        <p className="eyebrow text-xs font-mono uppercase tracking-widest text-amber-400 mb-2">
-          🛡️ GDPR &amp; CCPA Privacy Notice
+    <LegalPageShell
+      label="Your information"
+      title="Privacy notice"
+      description="This notice explains what information SafariCharge handles, why we need it, and the choices available to you."
+    >
+      <section>
+        <h2>1. Who this notice covers</h2>
+        <p>
+          This notice applies when you visit SafariCharge, join our waitlist or
+          newsletter, create an account, or use our energy-planning workspace.
+          SafariCharge is responsible for deciding how information submitted to
+          the service is used.
         </p>
-        <div className="whitespace-pre-wrap font-sans leading-relaxed text-slate-200 text-sm">
-          {policyMarkdown}
-        </div>
-      </article>
-    </main>
+      </section>
+
+      <section>
+        <h2>2. Information we handle</h2>
+        <ul>
+          <li><strong>Account information:</strong> name, email address, authentication records, and organization membership.</li>
+          <li><strong>Project information:</strong> site details, energy assumptions, scenarios, simulation inputs, saved runs, reports, and proposals.</li>
+          <li><strong>Messages and subscriptions:</strong> waitlist or newsletter choices, confirmation status, and support correspondence.</li>
+          <li><strong>Technical information:</strong> session data, IP address, request details, error reports, and security or rate-limit records.</li>
+          <li><strong>Privacy choices:</strong> analytics preferences and related browser-storage records.</li>
+        </ul>
+        <p>Do not enter confidential personal information into project names, site notes, or assistant prompts unless it is necessary for your work.</p>
+      </section>
+
+      <section>
+        <h2>3. Why we use it</h2>
+        <p>We use this information to provide and secure accounts, save and calculate projects, generate reports, answer requested assistant questions, send requested emails, prevent abuse, diagnose faults, and improve the service.</p>
+        <p>Depending on where you live, our legal basis may be performance of a contract, our legitimate interests in operating a safe and reliable service, compliance with law, or your consent for optional analytics and email communications.</p>
+      </section>
+
+      <section>
+        <h2>4. Service providers and transfers</h2>
+        <p>We use specialist providers to operate SafariCharge, including Neon for database and authentication services, Vercel for hosting and optional analytics, and Resend for transactional or subscribed email. When you request certain features, relevant inputs may also be sent to NASA POWER for solar-resource data or to configured AI model providers to generate an assistant response.</p>
+        <p>These providers may process information outside your country. We select providers and safeguards appropriate to the service and applicable law.</p>
+      </section>
+
+      <section>
+        <h2>5. Retention and security</h2>
+        <p>We keep account and project information while your account is active and for as long as reasonably needed to provide the service, meet legal obligations, resolve disputes, or protect the platform. Waitlist and newsletter records remain until you unsubscribe, withdraw, or the record is no longer needed.</p>
+        <p>We use access controls, encrypted connections, secure session cookies, organization-scoped data access, and operational monitoring. No internet service can guarantee absolute security.</p>
+      </section>
+
+      <section>
+        <h2>6. Your choices and rights</h2>
+        <p>Depending on applicable law, you may ask to access, correct, delete, restrict, object to, or receive a copy of your personal information. You may withdraw optional analytics through the privacy controls and unsubscribe from emails using the link in each message.</p>
+        <p>Signed-in users can request account deletion from Account settings. Other requests can be sent to <a href="mailto:privacy@safaricharge.com">privacy@safaricharge.com</a>. You may also complain to your local data-protection authority, including Kenya&apos;s Office of the Data Protection Commissioner where applicable.</p>
+      </section>
+
+      <section>
+        <h2>7. Updates</h2>
+        <p>We may update this notice when the service or our legal obligations change. The date above shows the latest revision. See our <Link href="/cookie-policy">Cookie Policy</Link> for browser storage and analytics details.</p>
+      </section>
+    </LegalPageShell>
   );
 }

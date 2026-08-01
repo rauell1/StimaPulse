@@ -1,73 +1,32 @@
 import Link from "next/link";
-import { LogoMark } from "@/features/brand/logo";
+import { LegalPageShell } from "@/features/legal/legal-page-shell";
 
 export const metadata = {
   title: "Cookie Policy | SafariCharge V2",
-  description: "Cookie Policy, tracking disclosure, and tracker inventory for SafariCharge.",
+  description: "How SafariCharge uses cookies, browser storage, and optional analytics.",
   alternates: { canonical: "/cookie-policy" },
 };
 
 export default function CookiePolicyPage() {
   return (
-    <main className="legal-page shell min-h-screen py-12 px-4 max-w-4xl mx-auto">
-      <nav className="mb-8 flex items-center justify-between">
-        <Link className="brand flex items-center gap-2 text-white font-semibold" href="/">
-          <LogoMark size={28} />
-          <span>SafariCharge</span> <small className="text-amber-400 font-mono text-xs">V2</small>
-        </Link>
-        <div className="flex items-center gap-4 text-xs">
-          <Link href="/privacy" className="text-slate-400 hover:text-amber-300 transition-colors">
-            Privacy Policy
-          </Link>
-          <Link href="/terms" className="text-slate-400 hover:text-amber-300 transition-colors">
-            Terms of Service
-          </Link>
-        </div>
-      </nav>
-
-      <article className="bg-slate-900/60 border border-slate-800 rounded-2xl p-8 backdrop-blur-md space-y-6">
-        <div className="space-y-1">
-          <p className="eyebrow text-xs font-mono uppercase tracking-widest text-amber-400">
-            🍪 Cookie &amp; Tracker Disclosure
-          </p>
-          <h1 className="text-2xl font-bold text-white tracking-tight">Cookie Policy</h1>
-          <p className="text-xs text-slate-400">Last updated: 21 July 2026</p>
-        </div>
-
-        <div className="space-y-4 text-xs text-slate-300 leading-relaxed">
-          <p>
-            SafariCharge uses essential cookies, local storage items, and analytics scripts to secure user sessions, store microgrid project assumptions, and measure application performance in compliance with GDPR and CCPA.
-          </p>
-
-          <h2 className="text-sm font-semibold text-amber-300 pt-2">Cookie Categories</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div className="p-4 bg-slate-950/60 border border-slate-800 rounded-xl space-y-1">
-              <h3 className="font-semibold text-slate-200">Strictly Necessary</h3>
-              <p className="text-slate-400 text-[11px]">
-                Essential for authentication, HttpOnly secure cookies, and security event logging. Cannot be disabled.
-              </p>
-            </div>
-            <div className="p-4 bg-slate-950/60 border border-slate-800 rounded-xl space-y-1">
-              <h3 className="font-semibold text-slate-200">Functional &amp; State</h3>
-              <p className="text-slate-400 text-[11px]">
-                Stores UI display preferences, active scenario choices, and language settings.
-              </p>
-            </div>
-            <div className="p-4 bg-slate-950/60 border border-slate-800 rounded-xl space-y-1">
-              <h3 className="font-semibold text-slate-200">Analytics &amp; Performance</h3>
-              <p className="text-slate-400 text-[11px]">
-                Collects aggregated page view telemetry and calculation run speed metrics (loads only after opt-in).
-              </p>
-            </div>
-            <div className="p-4 bg-slate-950/60 border border-slate-800 rounded-xl space-y-1">
-              <h3 className="font-semibold text-slate-200">Marketing &amp; Targeting</h3>
-              <p className="text-slate-400 text-[11px]">
-                Delivers relevant campaign metrics (disabled by default in GDPR opt-in regions).
-              </p>
-            </div>
-          </div>
-        </div>
-      </article>
-    </main>
+    <LegalPageShell
+      label="Browser storage"
+      title="Cookie policy"
+      description="SafariCharge uses a small amount of browser storage to keep accounts secure, remember choices, and, with permission, understand site usage."
+    >
+      <section><h2>1. What cookies and browser storage are</h2><p>Cookies are small text records saved by a website. SafariCharge also uses local storage and session storage, which let the browser remember information on your device. This policy covers all three.</p></section>
+      <section>
+        <h2>2. What SafariCharge uses</h2>
+        <div className="legal-table-wrap"><table><thead><tr><th>Purpose</th><th>Technology</th><th>What it does</th><th>Choice</th></tr></thead><tbody>
+          <tr><td>Authentication and security</td><td>Secure session cookies</td><td>Keeps an existing user signed in and protects account requests.</td><td>Required</td></tr>
+          <tr><td>Privacy preferences</td><td>Local storage</td><td>Remembers analytics choices, language, theme, and a local consent history.</td><td>Required to remember your choice</td></tr>
+          <tr><td>Simulation continuity</td><td>Session storage</td><td>Temporarily keeps an in-progress simulation in the current browser session.</td><td>Functional</td></tr>
+          <tr><td>Site analytics</td><td>Vercel Analytics</td><td>Helps us understand aggregate usage and improve performance.</td><td>Optional; off until accepted</td></tr>
+        </tbody></table></div>
+      </section>
+      <section><h2>3. No advertising trackers</h2><p>SafariCharge does not currently use advertising cookies or sell information for targeted advertising. If this changes, we will update this policy and request any consent required before activating them.</p></section>
+      <section><h2>4. Managing your choices</h2><p>You can accept or refuse optional analytics from the privacy prompt. Refusing analytics does not prevent you from using the core service. You can also clear SafariCharge cookies and storage through your browser settings, although doing so may sign you out, reset preferences, or remove an in-progress simulation.</p></section>
+      <section><h2>5. Updates and contact</h2><p>We update this policy when our browser-storage practices change. For more about personal information, read our <Link href="/privacy">Privacy Notice</Link>. Questions can be sent to <a href="mailto:privacy@safaricharge.com">privacy@safaricharge.com</a>.</p></section>
+    </LegalPageShell>
   );
 }
