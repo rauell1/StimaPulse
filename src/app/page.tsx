@@ -1,39 +1,53 @@
-import { outcomes, flow, demoDecision } from "@/features/marketing/content";
+import Link from "next/link";
+import {
+  demoDecision,
+  faqs,
+  journey,
+  productAreas,
+  trustPoints,
+  useCases,
+} from "@/features/marketing/content";
 import { SubscribeForm } from "@/features/newsletter/components/subscribe-form";
-import { WaitlistForm } from "@/features/waitlist/components/waitlist-form";
 import { LogoMark } from "@/features/brand/logo";
 
 export default function Home() {
   return (
-    <main>
+    <main id="top">
       <nav className="nav shell" aria-label="Primary navigation">
-        <a className="brand" href="#top" aria-label="SafariCharge home">
+        <Link className="brand" href="#top" aria-label="SafariCharge home">
           <LogoMark size={28} />
           <span>SafariCharge</span>
           <small>V2</small>
-        </a>
+        </Link>
         <div className="nav-links">
-          <a href="#approach">Approach</a>
-          <a href="#architecture">Architecture</a>
-          <a className="nav-cta" href="/workspace">Open workspace <span>↗</span></a>
+          <Link href="#product">Product</Link>
+          <Link href="#how-it-works">How it works</Link>
+          <Link href="#use-cases">Use cases</Link>
+          <Link href="#faq">FAQ</Link>
+        </div>
+        <div className="nav-actions">
+          <Link className="nav-sign-in" href="/auth/sign-in">Sign in</Link>
+          <Link className="nav-cta" href="/workspace">Start planning <span>→</span></Link>
         </div>
       </nav>
 
-      <section id="top" className="hero shell">
+      <section className="hero shell">
         <div className="hero-copy">
           <p className="eyebrow"><span /> Energy decisions, made clear</p>
           <h1>
-            Design the system.<br />
-            <em>See the decision.</em>
+            Plan the system.<br />
+            <em>Explain the decision.</em>
           </h1>
           <p className="lede">
-            A calmer way to plan solar, storage, and EV infrastructure across Africa-without
-            burying the engineering beneath the interface.
+            Plan solar, battery storage, and EV charging across Africa. Model a
+            site, compare performance, and turn the result into a clear report
+            or client-ready proposal.
           </p>
           <div className="hero-actions">
-            <a className="primary-button" href="/workspace">Start a project <span>→</span></a>
-            <a className="text-link" href="#approach">See how it works <span>↓</span></a>
+            <Link className="primary-button" href="/workspace">Start planning <span>→</span></Link>
+            <Link className="text-link" href="#product">Explore the product <span>↓</span></Link>
           </div>
+          <p className="hero-note">An account is required to save projects and run calculations.</p>
         </div>
 
         <div className="decision-card" aria-label="Illustrative system decision summary with example figures">
@@ -69,52 +83,84 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="outcomes shell" aria-label="V2 principles">
-        {outcomes.map((item) => (
-          <article key={item.label}>
-            <strong>{item.value}</strong>
-            <div><h2>{item.label}</h2><p>{item.detail}</p></div>
-          </article>
-        ))}
-      </section>
-
-      <section id="approach" className="approach shell">
+      <section id="how-it-works" className="approach shell landing-section">
         <div className="section-intro">
-          <p className="eyebrow"><span /> A smaller product model</p>
-          <h2>One guided journey,<br />not nine destinations.</h2>
-          <p>V2 is organized around the decision the user needs to make-not the internal modules that calculate it.</p>
+          <p className="eyebrow"><span /> From question to recommendation</p>
+          <h2>One connected<br />planning journey.</h2>
+          <p>Every input stays connected to the scenario, calculation, and decision it supports.</p>
         </div>
-        <div className="flow-list">
-          {flow.map((item) => (
-            <article key={item.index}>
+        <ol className="flow-list">
+          {journey.map((item) => (
+            <li key={item.index}>
               <span>{item.index}</span>
               <div><h3>{item.title}</h3><p>{item.text}</p></div>
-              <b>↗</b>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section id="product" className="product-tour shell landing-section">
+        <div className="landing-heading">
+          <p className="eyebrow"><span /> The complete workspace</p>
+          <h2>Everything you need to move from site data to a defensible next step.</h2>
+          <p>The workspace keeps planning, simulation, comparison, reporting, and explanation in one continuous context.</p>
+        </div>
+        <div className="product-grid">
+          {productAreas.map((area, index) => (
+            <article key={area.label} className={index === 0 ? "featured" : undefined}>
+              <span>{area.label}</span>
+              <h3>{area.title}</h3>
+              <p>{area.text}</p>
             </article>
           ))}
         </div>
       </section>
 
-      <section id="architecture" className="architecture shell">
-        <p>Built to stay understandable</p>
-        <div className="architecture-line">
-          <span>Next.js web</span><i>→</i><span>Shared contracts</span><i>→</i><span>Python science</span>
+      <section id="use-cases" className="use-cases shell landing-section">
+        <div className="landing-heading compact">
+          <p className="eyebrow"><span /> Built for real decisions</p>
+          <h2>Useful before the detailed design begins.</h2>
         </div>
-        <small>Rust joins only when offline field tools or measured compute workloads justify it.</small>
+        <div className="use-case-grid">
+          {useCases.map((item) => (
+            <article key={item.title}><h3>{item.title}</h3><p>{item.text}</p></article>
+          ))}
+        </div>
       </section>
 
-      <section id="workspace" className="workspace shell">
-        <div><p className="eyebrow"><span /> Foundation ready</p><h2>The lighter SafariCharge starts here.</h2></div>
-        <p>The next build step is the three-part workspace: Overview, Plan, and Projects.</p>
+      <section className="trust shell landing-section">
+        <div className="trust-copy">
+          <p className="eyebrow"><span /> Decisions you can inspect</p>
+          <h2>Results keep their assumptions attached.</h2>
+          <p>SafariCharge is designed to make uncertainty visible. It supports early planning and option assessment; it does not replace a site survey, final engineering design, or local standards review.</p>
+        </div>
+        <ul>
+          {trustPoints.map((point) => <li key={point}>{point}</li>)}
+        </ul>
       </section>
 
-      <section id="waitlist" className="newsletter shell" aria-label="Early-access waitlist">
-        <div className="newsletter-copy">
-          <p className="eyebrow"><span /> Early access</p>
-          <h2>Get on the SafariCharge<br />early-access list.</h2>
-          <p>Be first in line when new capabilities open up. Email only, one confirmation, and we email you the moment it is your turn. No spam.</p>
+      <section id="faq" className="faq shell landing-section">
+        <div className="landing-heading compact">
+          <p className="eyebrow"><span /> Common questions</p>
+          <h2>Know what to expect before you begin.</h2>
         </div>
-        <WaitlistForm />
+        <div className="faq-list">
+          {faqs.map((faq) => (
+            <details key={faq.question}>
+              <summary>{faq.question}</summary>
+              <p>{faq.answer}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <section className="landing-cta shell">
+        <div>
+          <p className="eyebrow"><span /> Start with one site</p>
+          <h2>Make the next energy decision clearer.</h2>
+          <p>Create a workspace, describe the site, and build the first scenario.</p>
+        </div>
+        <Link className="primary-button" href="/workspace">Start planning <span>→</span></Link>
       </section>
 
       <section id="newsletter" className="newsletter shell" aria-label="Newsletter sign-up">
@@ -125,6 +171,22 @@ export default function Home() {
         </div>
         <SubscribeForm />
       </section>
+
+      <footer className="site-footer shell">
+        <Link className="brand" href="#top" aria-label="SafariCharge home">
+          <LogoMark size={25} />
+          <span>SafariCharge</span>
+        </Link>
+        <nav aria-label="Footer navigation">
+          <Link href="/auth/sign-in">Sign in</Link>
+          <Link href="/privacy">Privacy</Link>
+          <Link href="/terms">Terms</Link>
+          <Link href="/cookie-policy">Cookie policy</Link>
+          <Link href="#newsletter">Newsletter</Link>
+        </nav>
+        <p>Planning support for solar, storage, and EV infrastructure across Africa.</p>
+      </footer>
+
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -133,24 +195,18 @@ export default function Home() {
             "@graph": [
               {
                 "@type": "SoftwareApplication",
-                "name": "SafariCharge V2",
-                "applicationCategory": "BusinessApplication",
-                "operatingSystem": "Web Browser",
-                "description":
-                  "A focused workspace for planning solar, storage, and EV infrastructure across Africa.",
-                "url": "https://energymonitoringdashboard.vercel.app",
-                "offers": {
-                  "@type": "Offer",
-                  "price": "0",
-                  "priceCurrency": "USD",
-                },
+                name: "SafariCharge V2",
+                applicationCategory: "BusinessApplication",
+                operatingSystem: "Web Browser",
+                description: "Plan solar, battery storage, and EV charging across Africa, compare performance, and create clear reports and proposals.",
+                url: "https://energymonitoringdashboard.vercel.app",
+                offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
               },
               {
                 "@type": "Organization",
-                "name": "SafariCharge",
-                "url": "https://energymonitoringdashboard.vercel.app",
-                "logo":
-                  "https://energymonitoringdashboard.vercel.app/icon.png",
+                name: "SafariCharge",
+                url: "https://energymonitoringdashboard.vercel.app",
+                logo: "https://energymonitoringdashboard.vercel.app/icon.png",
               },
             ],
           }),
