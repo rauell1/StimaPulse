@@ -3,9 +3,11 @@ import type { NextConfig } from "next";
 /**
  * Baseline security headers applied to every route.
  *
- * Next.js 16 SRI hashes protect framework scripts without forcing every page
- * into dynamic rendering solely to mint a nonce. The CSP remains explicit and
- * deny-by-default for all other resource classes.
+ * Next.js 16 SRI hashes protect external framework scripts without forcing
+ * every page into dynamic rendering solely to mint a nonce. App Router still
+ * emits inline bootstrap/Flight scripts, so the documented non-nonce policy
+ * must allow inline scripts for hydration. All other resource classes remain
+ * explicit and deny-by-default.
  */
 const securityHeaders = [
   // Only meaningful over HTTPS; harmless in local dev.
@@ -24,7 +26,7 @@ const securityHeaders = [
     key: "Content-Security-Policy",
     value: [
       "default-src 'self'",
-      "script-src 'self'",
+      "script-src 'self' 'unsafe-inline'",
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' blob: data:",
       "font-src 'self'",
