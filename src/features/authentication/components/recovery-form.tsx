@@ -36,7 +36,7 @@ export function ForgotPasswordForm() {
   return <AuthShell>
     <p className="eyebrow"><span /> Account recovery</p><h1>Reset your password.</h1>
     <p className="auth-intro">Enter the email address used for your account.</p>
-    <form action="javascript:void(0)" method="post" onSubmit={submit}>
+    <form method="post" onSubmit={submit}>
       <label>Email<input name="email" type="email" autoComplete="email" required /></label>
       <p className="auth-error" role="alert" aria-live="polite">{error}</p>
       <p className="auth-success" role="status" aria-live="polite">{message}</p>
@@ -65,7 +65,7 @@ export function ResetPasswordForm({ token }: { token: string | null }) {
   }
   return <AuthShell>
     <p className="eyebrow"><span /> Account recovery</p><h1>Choose a new password.</h1>
-    <form action="javascript:void(0)" method="post" onSubmit={submit}>
+    <form method="post" onSubmit={submit}>
       <label>New password<input name="password" type="password" autoComplete="new-password" minLength={PASSWORD_MIN_LENGTH} required /></label>
       <label>Confirm password<input name="confirmPassword" type="password" autoComplete="new-password" minLength={PASSWORD_MIN_LENGTH} required /></label>
       <p className="auth-error" role="alert" aria-live="polite">{error}</p>

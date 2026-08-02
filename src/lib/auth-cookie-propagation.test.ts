@@ -22,4 +22,15 @@ describe("Authentication proxy and cookie propagation regression tests", () => {
     const content = fs.readFileSync(authFilePath, "utf8");
     expect(content).toContain('sameSite: "lax"');
   });
+
+  it("authentication forms do not use javascript URL actions blocked by React", () => {
+    for (const relativePath of [
+      "src/features/authentication/components/auth-form.tsx",
+      "src/features/authentication/components/recovery-form.tsx",
+    ]) {
+      const content = fs.readFileSync(path.join(process.cwd(), relativePath), "utf8");
+      expect(content).not.toContain("javascript:void(0)");
+      expect(content).not.toMatch(/action=["']javascript:/i);
+    }
+  });
 });
