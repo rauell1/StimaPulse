@@ -4,6 +4,7 @@ import {
   authRateLimiter,
   getClientIp,
   rateLimitKey,
+  rateLimitUnavailableResponse,
   signUpRateLimiter,
   tooManyRequestsResponse,
 } from "@/lib/security/rate-limit";
@@ -13,6 +14,7 @@ const handler = auth.handler();
 export async function GET(request: Request, context: unknown): Promise<Response> {
   const ip = getClientIp(request.headers);
   const decision = await authRateLimiter.check(rateLimitKey("auth-get", ip));
+  if (decision.available === false) return rateLimitUnavailableResponse();
   if (!decision.allowed) {
     return tooManyRequestsResponse(decision);
   }
@@ -43,6 +45,7 @@ export async function POST(request: Request, context: unknown): Promise<Response
 
   if (isSignUp) {
     const decision = await signUpRateLimiter.check(rateLimitKey("sign-up", ip));
+    if (decision.available === false) return rateLimitUnavailableResponse();
     if (!decision.allowed) {
       return tooManyRequestsResponse(
         decision,
@@ -51,6 +54,7 @@ export async function POST(request: Request, context: unknown): Promise<Response
     }
   } else {
     const decision = await authRateLimiter.check(rateLimitKey("auth-post", ip));
+    if (decision.available === false) return rateLimitUnavailableResponse();
     if (!decision.allowed) {
       return tooManyRequestsResponse(decision);
     }

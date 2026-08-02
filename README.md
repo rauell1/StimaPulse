@@ -19,7 +19,7 @@ Product direction and engineering rules live in [V2_BLUEPRINT.md](./V2_BLUEPRINT
 - 259 unit tests + an env-gated database isolation test.
 
 **Planned, not implemented** (tracked in ADRs 0002/0003)
-- Distributed queue provider and Python optimization/forecasting/validation services (parity suite gates their acceptance); object storage for stored report artifacts; edge rate limiting on auth endpoints; pvlib/SAM numeric validation; account-recovery/session-management UI; browser tests for signed-in flows; reviewed regional tariff presets (seeds are flagged `partial`).
+- Optional Python optimization/forecasting/validation services (parity suite gates their acceptance); PDF artifact rendering; bot/WAF protection; pvlib/SAM numeric validation; browser tests for signed-in flows; reviewed regional tariff presets (seeds are flagged `partial`).
 
 Design documents for the unbuilt parts: [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md), [docs/DATABASE_DESIGN.md](./docs/DATABASE_DESIGN.md), [docs/SCALABILITY.md](./docs/SCALABILITY.md), [docs/THREAT_MODEL.md](./docs/THREAT_MODEL.md), [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md), [docs/PRODUCTION_READINESS_AUDIT.md](./docs/PRODUCTION_READINESS_AUDIT.md).
 
@@ -96,7 +96,7 @@ See [SECURITY.md](./SECURITY.md) and [docs/THREAT_MODEL.md](./docs/THREAT_MODEL.
 ## Operational status
 
 - **Database/migrations:** Drizzle ORM with committed migrations (`drizzle/`); 12 application tables (tenancy, scenarios, versioned assumptions, immutable calculation runs, regional presets, audit). `npm run db:generate` / `db:migrate` (uses `DATABASE_URL_UNPOOLED`) / `db:seed`. Central authorization policy in `src/lib/authz/`. Regional preset seeds are flagged `partial` pending tariff source review.
-- **Background jobs:** design only; no queue provider selected.
+- **Background jobs:** authoritative runs use signed, retrying QStash delivery when `BACKGROUND_JOBS_MODE=qstash`; local/test environments can execute inline. Successful runs can enqueue private JSON reproducibility artifacts in Vercel Blob.
 - **File storage:** design only; no provider selected.
 - **Health checks:** `GET /api/health` (liveness), `GET /api/ready` (readiness).
 - **Deployment:** guidance in [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md); no verified production pipeline yet.

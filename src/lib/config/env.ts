@@ -50,6 +50,18 @@ const serverEnvSchema = z.object({
     .string()
     .url("APP_BASE_URL must be a valid URL")
     .optional(),
+  // Background jobs run inline for local development/tests and through signed
+  // QStash delivery in production. Production deployments should set qstash.
+  BACKGROUND_JOBS_MODE: z.enum(["inline", "qstash"]).default("inline"),
+  QSTASH_TOKEN: z.string().min(1).optional(),
+  QSTASH_CURRENT_SIGNING_KEY: z.string().min(1).optional(),
+  QSTASH_NEXT_SIGNING_KEY: z.string().min(1).optional(),
+  REPORT_ARTIFACTS_MODE: z.enum(["dynamic", "blob"]).default("dynamic"),
+  BLOB_READ_WRITE_TOKEN: z.string().min(1).optional(),
+  // Shared Redis credentials are optional outside production. Abuse-sensitive
+  // production endpoints fail closed when the pair is absent or unreachable.
+  UPSTASH_REDIS_REST_URL: z.string().url().optional(),
+  UPSTASH_REDIS_REST_TOKEN: z.string().min(1).optional(),
   // Signs stateless email tokens (HMAC). Falls back to NEON_AUTH_COOKIE_SECRET
   // when unset so deployments need not manage a second secret.
   EMAIL_TOKEN_SECRET: z
@@ -64,6 +76,53 @@ const serverEnvSchema = z.object({
   // NVIDIA with key rotation and model fallback; when absent, it falls back to
   // the gateway AI_MODEL above. Optional so the app never fails to boot on it.
   NVIDIA_API_KEY: z.string().min(1).optional(),
+}).superRefine((value, context) => {
+  const redisConfigured = Boolean(
+    value.UPSTASH_REDIS_REST_URL && value.UPSTASH_REDIS_REST_TOKEN,
+  );
+  const redisPartiallyConfigured = Boolean(
+    value.UPSTASH_REDIS_REST_URL || value.UPSTASH_REDIS_REST_TOKEN,
+  );
+  if (redisPartiallyConfigured && !redisConfigured) {
+    context.addIssue({
+      code: "custom",
+      path: ["UPSTASH_REDIS_REST_URL"],
+      message: "UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN must be set together",
+    });
+  }
+
+  if (value.BACKGROUND_JOBS_MODE === "qstash") {
+    for (const name of [
+      "APP_BASE_URL",
+      "QSTASH_TOKEN",
+      "QSTASH_CURRENT_SIGNING_KEY",
+      "QSTASH_NEXT_SIGNING_KEY",
+    ] as const) {
+      if (!value[name]) {
+        context.addIssue({
+          code: "custom",
+          path: [name],
+          message: `${name} is required when BACKGROUND_JOBS_MODE=qstash`,
+        });
+      }
+    }
+  }
+  if (value.REPORT_ARTIFACTS_MODE === "blob") {
+    if (value.BACKGROUND_JOBS_MODE !== "qstash") {
+      context.addIssue({
+        code: "custom",
+        path: ["REPORT_ARTIFACTS_MODE"],
+        message: "REPORT_ARTIFACTS_MODE=blob requires BACKGROUND_JOBS_MODE=qstash",
+      });
+    }
+    if (!value.BLOB_READ_WRITE_TOKEN) {
+      context.addIssue({
+        code: "custom",
+        path: ["BLOB_READ_WRITE_TOKEN"],
+        message: "BLOB_READ_WRITE_TOKEN is required when REPORT_ARTIFACTS_MODE=blob",
+      });
+    }
+  }
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;

@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "generated_reports_run_format_unique" ON "generated_reports" USING btree ("calculation_run_id","format");

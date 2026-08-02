@@ -8,6 +8,7 @@ import {
   getClientIp,
   newsletterRateLimiter,
   rateLimitKey,
+  rateLimitUnavailableResponse,
   tooManyRequestsResponse,
 } from "@/lib/security/rate-limit";
 
@@ -24,6 +25,7 @@ export async function POST(request: NextRequest) {
   const decision = await newsletterRateLimiter.check(
     rateLimitKey("newsletter-subscribe", ip),
   );
+  if (decision.available === false) return rateLimitUnavailableResponse();
   if (!decision.allowed) {
     return tooManyRequestsResponse(decision);
   }

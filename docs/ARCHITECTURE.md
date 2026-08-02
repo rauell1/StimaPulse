@@ -30,13 +30,13 @@ See docs/DATABASE_DESIGN.md for the schema this binds to.
 - Random (UUID) object keys, private by default, tenant-owning row in `uploaded_assets`, signed time-limited download URLs, lifecycle deletion policy.
 - CDN in front of public marketing assets only; user data always served via signed URLs.
 
-## Background work (Proposed — no queue provider selected)
+## Background work (Implemented provider boundary)
 
 Optimization runs, forecasting, report generation, email, file scanning, and large imports must not run inside a request:
 
 - Job records: id, idempotency key, org id, status (`queued/running/succeeded/failed/cancelled`), progress, timeouts, retry count, dead-letter flag, result reference.
 - Per-organization quotas and concurrency caps.
-- Candidate providers: Vercel Queues (beta) or Upstash QStash; decision deferred until deployment target is confirmed. The job-record shape above is the stable contract either way.
+- Provider: Upstash QStash. Production delivery is signed, retried, deduplicated, timeout-bounded, and flow-controlled. Local/test environments use explicit inline execution. Private JSON report artifacts run as a second queue job and are stored in Vercel Blob when enabled.
 
 ## Python services (Deferred per blueprint)
 

@@ -16,22 +16,23 @@ import {
 } from "@/db/schema";
 import { resolveActor } from "@/lib/authz/membership";
 import { can, type Action } from "@/lib/authz/policy";
-import { logger } from "@/lib/observability/logger";
 import { checkAuthoritativeRunQuota } from "@/lib/security/quotas";
 import {
-  runAuthoritativeServer,
   SERVER_ENGINE_NAME,
   ENGINE_VERSION,
 } from "@/domain/engine";
 import { SCHEMA_VERSION, type PreviewInputs } from "@/domain/schema";
 import { fetchSolarResource } from "@/lib/solar/nasa-power";
 import { getWorkspaceContext } from "./queries";
+import { processAuthoritativeRun } from "./run-worker";
+import { dispatchAuthoritativeRun } from "@/lib/jobs/authoritative-runs";
 import type { ActionState } from "./schemas";
 
 /**
  * Authoritative run lifecycle (ADR-0002): a queued job record is written
  * first, every transition lands in calculation_run_events, and execution
- * happens in-invocation with the versioned server TS engine. Identical
+ * is dispatched to a signed QStash worker in production. Local development
+ * and tests can execute inline without external credentials. Identical
  * requests are deduplicated by an idempotency key over (scenario,
  * assumption set, engine, versions) - identical inputs yield the same run.
  */
@@ -148,58 +149,34 @@ export async function requestAuthoritativeRunAction(
     }),
   ]);
 
-  // 2. Execute in-invocation (ADR-0002; ms-scale for the TS engine).
-  const startedAt = new Date();
-  await database.batch([
-    database
-      .update(calculationRuns)
-      .set({ status: "running", startedAt })
-      .where(eq(calculationRuns.id, runId)),
-    database
-      .insert(calculationRunEvents)
-      .values({ runId, sequence: 2, eventType: "running" }),
-  ]);
-
+  let dispatch: Awaited<ReturnType<typeof dispatchAuthoritativeRun>>;
   try {
-    const result = runAuthoritativeServer(inputs);
-    await database.batch([
-      database
-        .update(calculationRuns)
-        .set({
-          status: "succeeded",
-          outputs: result,
-          warnings: result.warnings,
-          completedAt: new Date(),
-        })
-        .where(eq(calculationRuns.id, runId)),
-      database.insert(calculationRunEvents).values({
-        runId,
-        sequence: 3,
-        eventType: "succeeded",
-      }),
-    ]);
-  } catch (error) {
-    logger.error("authoritative run failed", {
-      runId,
-      reason: error instanceof Error ? error.message : "unknown",
-    });
+    dispatch = await dispatchAuthoritativeRun(runId);
+  } catch {
     await database.batch([
       database
         .update(calculationRuns)
         .set({
           status: "failed",
-          failureCode: "engine-error",
-          failureMessage: "The calculation could not be completed with these inputs.",
+          failureCode: "dispatch-error",
+          failureMessage: "The calculation job could not be started.",
           completedAt: new Date(),
         })
         .where(eq(calculationRuns.id, runId)),
-      database.insert(calculationRunEvents).values({
-        runId,
-        sequence: 3,
-        eventType: "failed",
-      }),
+      database
+        .insert(calculationRunEvents)
+        .values({ runId, sequence: 2, eventType: "dispatch_failed" })
+        .onConflictDoNothing(),
     ]);
-    return { error: "The run failed - see the run history for details." };
+    return { error: "The run could not be queued. Please try again shortly." };
+  }
+
+  if (dispatch.mode === "inline") {
+    try {
+      await processAuthoritativeRun(runId);
+    } catch {
+      return { error: "The run failed - see the run history for details." };
+    }
   }
 
   revalidatePath(`/workspace/projects/${scenarioId}`);

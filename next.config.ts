@@ -3,11 +3,9 @@ import type { NextConfig } from "next";
 /**
  * Baseline security headers applied to every route.
  *
- * A full Content-Security-Policy with per-request nonces is intentionally
- * deferred: Next.js inline runtime scripts require nonce plumbing through
- * proxy.ts, and a wrong CSP silently breaks hydration and OAuth redirects.
- * Until then we ship the headers that cannot break the app plus
- * frame-ancestors, which covers clickjacking. See docs/THREAT_MODEL.md.
+ * Next.js 16 SRI hashes protect framework scripts without forcing every page
+ * into dynamic rendering solely to mint a nonce. The CSP remains explicit and
+ * deny-by-default for all other resource classes.
  */
 const securityHeaders = [
   // Only meaningful over HTTPS; harmless in local dev.
@@ -22,8 +20,22 @@ const securityHeaders = [
     key: "Permissions-Policy",
     value: "camera=(), microphone=(), geolocation=(), payment=()",
   },
-  // Disallow all framing (clickjacking). X-Frame-Options kept for old agents.
-  { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+  {
+    key: "Content-Security-Policy",
+    value: [
+      "default-src 'self'",
+      "script-src 'self'",
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' blob: data:",
+      "font-src 'self'",
+      "connect-src 'self'",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
+      "frame-ancestors 'none'",
+      "upgrade-insecure-requests",
+    ].join("; "),
+  },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "X-XSS-Protection", value: "1; mode=block" },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
@@ -41,6 +53,9 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   compress: true,
   poweredByHeader: false,
+  experimental: {
+    sri: { algorithm: "sha256" },
+  },
   async headers() {
     return [
       {

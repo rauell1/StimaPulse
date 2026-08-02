@@ -408,6 +408,10 @@ export const generatedReports = pgTable(
     completedAt: timestamp("completed_at", { withTimezone: true }),
   },
   (t) => [
+    uniqueIndex("generated_reports_run_format_unique").on(
+      t.calculationRunId,
+      t.format,
+    ),
     index("generated_reports_org_created_idx").on(
       t.organizationId,
       t.createdAt.desc(),
