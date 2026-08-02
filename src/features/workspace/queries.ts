@@ -14,6 +14,7 @@ import {
 } from "@/db/schema";
 import { logger } from "@/lib/observability/logger";
 import type { PreviewResult } from "@/domain/schema";
+import { selectWorkspaceOrganization } from "./workspace-context";
 
 /**
  * Read-side helpers for the workspace. Every query is scoped to the
@@ -33,9 +34,9 @@ export interface WorkspaceContext {
 export const getWorkspaceContext = cache(
   async (): Promise<WorkspaceContext | null> => {
     let session = null;
+    const requestCookies = await cookies();
     try {
-      const cookieStore = await cookies();
-      const rawCookieString = cookieStore
+      const rawCookieString = requestCookies
         .getAll()
         .map((c) => `${c.name}=${c.value}`)
         .join("; ");
@@ -83,11 +84,14 @@ export const getWorkspaceContext = cache(
             isNull(organizations.deletedAt),
           ),
         )
-        .orderBy(organizations.createdAt)
-        .limit(1);
-      const selectedOrganizationId = (await cookieStore.get("safaricharge-org"))?.value;
-      const organization =
-        rows.find((row) => row.id === selectedOrganizationId) ?? rows[0] ?? null;
+        .orderBy(organizations.createdAt);
+      const selectedOrganizationId = (
+        await requestCookies.get("safaricharge-org")
+      )?.value;
+      const organization = selectWorkspaceOrganization(
+        rows,
+        selectedOrganizationId,
+      );
       return { ...base, organization, organizations: rows, degraded: false };
     } catch (error) {
       logger.error("workspace: context query failed", {
