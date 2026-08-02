@@ -8,12 +8,15 @@ import {
   defaultDraft,
   marketFor,
   resolveAutomaticDraft,
+  draftToSizingRequest,
   type PlanDraft,
 } from "@/features/workspace/plan-draft";
+import { analyzeSizingSensitivity } from "@/domain/sizing";
 import { PreviewPanel } from "./preview-panel";
 import { SaveScenarioForm, type SiteOption } from "./save-scenario-form";
 import { SolarLookup } from "./solar-lookup";
 import { BomDetails } from "./bom-details";
+import { MeasuredLoadImport } from "./measured-load-import";
 
 /**
  * Guided plan with a live deterministic preview. Draft state is local to
@@ -95,6 +98,7 @@ function RecommendationCard({ draft }: { draft: PlanDraft }) {
   const battery = sizing.battery.product
     ? `${sizing.battery.modules} x ${sizing.battery.product.model}`
     : "No battery required";
+  const sensitivity = analyzeSizingSensitivity(draftToSizingRequest(draft));
   return (
       <section className="sizing-summary" aria-label="Automatic system recommendation">
         <div className="sim-section-head">
@@ -117,6 +121,26 @@ function RecommendationCard({ draft }: { draft: PlanDraft }) {
           {sizing.constraints.map((constraint) => <li key={constraint}>{constraint}</li>)}
           {sizing.warnings.map((warning) => <li key={warning} className="sizing-warning">{warning}</li>)}
         </ul>
+        <div className="recommendation-why">
+          <h4>Why this recommendation</h4>
+          {sizing.recommendations.map((item) => (
+            <article key={item.title}>
+              <strong>{item.title}</strong>
+              <p>{item.why}</p>
+              <small>Binding basis: {item.bindingConstraint}. {item.confirmation}</small>
+            </article>
+          ))}
+        </div>
+
+        <details className="engineering-details">
+          <summary>Compare design sensitivities</summary>
+          <div className="compare-table-wrap">
+            <table className="report-table">
+              <thead><tr><th>Case</th><th>PV</th><th>Inverter</th><th>Battery</th><th>CapEx</th><th>Checks</th></tr></thead>
+              <tbody>{sensitivity.map((item) => <tr key={item.id}><td>{item.label}</td><td>{item.pvKwp.toFixed(1)} kWp</td><td>{item.inverterAcKw.toFixed(1)} kW</td><td>{item.batteryUsableKwh.toFixed(1)} kWh</td><td>{item.currency} {item.capex.toLocaleString("en")}</td><td>{item.warningCount === 0 ? "Clear" : `${item.warningCount} review`}</td></tr>)}</tbody>
+            </table>
+          </div>
+        </details>
 
         <details className="engineering-details" style={{ marginTop: "16px" }}>
           <summary>View Itemized Bill of Materials (BOM) &amp; Cable Schedule</summary>
@@ -206,6 +230,13 @@ function StepFields({
               Template shape - measured profiles replace this when you have data.
             </small>
           </label>
+          <MeasuredLoadImport onImport={(profile) => {
+            update("measuredLoadKwByHour", profile.hourlyKw);
+            update("measuredLoadSource", profile.source);
+            update("dailyLoadKwh", profile.dailyKwh);
+            update("peakLoadKw", profile.peakKw);
+          }} />
+          {draft.measuredLoadSource ? <p className="report-note">Using measured profile from {draft.measuredLoadSource}. Change the file to replace it.</p> : null}
         </div>
       );
     case "grid-tariff":

@@ -39,6 +39,8 @@ export const planDraftSchema = z.object({
   ambientTempC: z.number().min(-20).max(55),
   dailyLoadKwh: z.number().min(0).max(1_000_000),
   loadShape: z.enum(["residential", "commercial", "flat"]),
+  measuredLoadKwByHour: z.array(z.number().min(0).max(100_000)).length(24).nullable().default(null),
+  measuredLoadSource: z.string().max(200).nullable().default(null),
   // Day-to-day load variation. Defaults keep old stored drafts valid.
   loadVariabilityPct: z.number().min(0).max(60).default(25),
   loadSeed: z.number().int().min(0).max(2_147_483_647).default(1),
@@ -103,6 +105,8 @@ export interface PlanDraft {
   ambientTempC: number;
   dailyLoadKwh: number;
   loadShape: LoadShapeId;
+  measuredLoadKwByHour: number[] | null;
+  measuredLoadSource: string | null;
   loadVariabilityPct: number;
   loadSeed: number;
   cloudinessPct: number;
@@ -165,6 +169,8 @@ export function defaultDraft(): PlanDraft {
     ambientTempC: 25,
     dailyLoadKwh: 30,
     loadShape: "residential",
+    measuredLoadKwByHour: null,
+    measuredLoadSource: null,
     loadVariabilityPct: 40,
     loadSeed: 1,
     cloudinessPct: 30,
@@ -413,7 +419,7 @@ export function draftToPreviewInputs(
       source: "user-input",
       version: "draft",
     },
-    loadKwByHour: variedLoadProfile(
+    loadKwByHour: draft.measuredLoadKwByHour ?? variedLoadProfile(
       draft.dailyLoadKwh,
       draft.loadShape,
       draft.loadSeed,

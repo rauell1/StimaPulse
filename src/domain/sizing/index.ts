@@ -122,6 +122,23 @@ export interface BuildableSystem {
   };
   constraints: string[];
   warnings: string[];
+  recommendations: Array<{
+    title: string;
+    why: string;
+    bindingConstraint: string;
+    confirmation: string;
+  }>;
+}
+
+export interface SizingSensitivityCase {
+  id: string;
+  label: string;
+  pvKwp: number;
+  inverterAcKw: number;
+  batteryUsableKwh: number;
+  capex: number;
+  currency: string;
+  warningCount: number;
 }
 
 // Battery round-trip efficiency assumed by the sizing derating, matched to
@@ -556,7 +573,60 @@ export function sizeSystem(
     },
     constraints,
     warnings,
+    recommendations: [
+      {
+        title: `${architecture} ${inverter.phase} architecture`,
+        why: gridAvailableNarrative(request, architecture),
+        bindingConstraint: `${round(request.peakLoadKw + request.evConcurrentKw)} kW coincident site and EV demand`,
+        confirmation: "Confirm the site supply phase, export permission, and outage requirements before procurement.",
+      },
+      {
+        title: `${round(actualKwp)} kWp PV array`,
+        why: `The array uses ${panelCount} catalog modules and a ${round(actualKwp / acKw)} DC/AC ratio without exceeding the inverter PV input rating.`,
+        bindingConstraint: requestedPvKwp > maxPvKwp ? `${round(maxPvKwp)} kWp inverter PV input limit` : `${round(targetPvKwp)} kWp design target`,
+        confirmation: "Confirm roof or ground area, shading, orientation, and final string layout on site.",
+      },
+      {
+        title: battery.product ? `${round(battery.usableKwh)} kWh usable storage` : "No battery storage",
+        why: battery.product ? `The selected modules meet the ${round(request.backupHours)}-hour end-of-life backup target and inverter battery-voltage class.` : "No storage autonomy target applies to the selected grid-tied architecture.",
+        bindingConstraint: battery.product ? `${round(request.essentialLoadKw)} kW essential load at ${round(request.backupHours)} hours` : "No requested outage autonomy",
+        confirmation: battery.product ? "Confirm cabinet layout, ventilation, protection, and manufacturer-approved inverter compatibility." : "Revisit storage if resilience or tariff shifting becomes a project objective.",
+      },
+    ],
   };
+}
+
+function gridAvailableNarrative(request: SizingRequest, architecture: Architecture): string {
+  if (!request.gridAvailable) return "The site has no dependable grid connection, so the design must operate as an off-grid system.";
+  if (architecture === "hybrid") return "The site has grid supply but also requests essential-load autonomy, so a hybrid power path is required.";
+  return "The site has grid supply and no storage autonomy requirement, so grid-tied equipment avoids unnecessary battery cost.";
+}
+
+export function analyzeSizingSensitivity(
+  request: SizingRequest,
+  catalog: SizingCatalog = DEFAULT_SIZING_CATALOG,
+): SizingSensitivityCase[] {
+  const base = sizeSystem(request, catalog);
+  const variants: Array<{ id: string; label: string; request: SizingRequest }> = [
+    { id: "base", label: "Current recommendation", request },
+    { id: "load-growth", label: "20% load growth", request: { ...request, dailyLoadKwh: request.dailyLoadKwh * 1.2, peakLoadKw: request.peakLoadKw * 1.2, essentialLoadKw: request.essentialLoadKw * 1.2 } },
+    { id: "longer-backup", label: "50% longer backup", request: { ...request, backupHours: request.backupHours * 1.5 } },
+    { id: "lower-pv", label: "10% smaller PV target", request: { ...request, targetPvKwp: base.pv.actualKwp * 0.9 } },
+    { id: "higher-pv", label: "10% larger PV target", request: { ...request, targetPvKwp: base.pv.actualKwp * 1.1 } },
+  ];
+  return variants.map((variant) => {
+    const result = sizeSystem(variant.request, catalog);
+    return {
+      id: variant.id,
+      label: variant.label,
+      pvKwp: result.pv.actualKwp,
+      inverterAcKw: result.inverter.acKw,
+      batteryUsableKwh: result.battery.usableKwh,
+      capex: result.cost.total,
+      currency: result.cost.currency,
+      warningCount: result.warnings.length,
+    };
+  });
 }
 
 export const DEFAULT_SIZING_REQUEST: SizingRequest = {

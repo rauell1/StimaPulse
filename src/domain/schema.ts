@@ -13,7 +13,8 @@ import type { BuildableSystem } from "./sizing";
  *   tariff, emissions, and feed-in values all arrive through these inputs.
  */
 
-export const SCHEMA_VERSION = "1.0.0";
+export const SCHEMA_VERSION = "1.1.0";
+const supportedSchemaVersion = z.union([z.literal("1.0.0"), z.literal(SCHEMA_VERSION)]);
 
 const fraction = z.number().min(0).max(1);
 const nonNegative = z.number().min(0).finite();
@@ -124,7 +125,7 @@ export const financialAssumptionsSchema = z.object({
 });
 
 export const previewInputsSchema = z.object({
-  schemaVersion: z.literal(SCHEMA_VERSION),
+  schemaVersion: supportedSchemaVersion,
   site: siteContextSchema,
   solarResource: solarResourceSchema,
   pv: pvSystemSchema,
@@ -232,4 +233,39 @@ export interface PreviewResult {
   financial: FinancialSummary;
   warnings: ValidationWarning[];
   metadata: EngineMetadata;
+  /** Deterministic 60-day series persisted at run creation. Absent on legacy runs. */
+  outlook?: PersistedMultiDayOutlook;
+}
+
+export interface PersistedMultiDayPoint {
+  t: number;
+  day: number;
+  solarAcKw: number;
+  demandKw: number;
+  gridImportKw: number;
+  socFrac: number;
+}
+
+export interface PersistedMultiDayDailySummary {
+  day: number;
+  dayType: "weekday" | "weekend";
+  weather: "clear" | "mixed" | "cloudy" | "overcast";
+  cloudinessFrac: number;
+  solarKwh: number;
+  demandKwh: number;
+  gridImportKwh: number;
+  minSocFrac: number;
+  maxSocFrac: number;
+}
+
+export interface PersistedMultiDayOutlook {
+  version: "1";
+  days: number;
+  points: PersistedMultiDayPoint[];
+  daily: PersistedMultiDayDailySummary[];
+  totalSolarKwh: number;
+  totalDemandKwh: number;
+  totalGridImportKwh: number;
+  minSocFrac: number;
+  maxSocFrac: number;
 }

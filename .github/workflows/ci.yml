@@ -50,3 +50,19 @@ jobs:
           fi
         env:
           DATABASE_URL_UNPOOLED: postgresql://ci:ci@ci-placeholder.example/ci
+
+  browser-smoke:
+    runs-on: ubuntu-latest
+    env:
+      NEON_AUTH_BASE_URL: https://ci-placeholder.neonauth.example
+      NEON_AUTH_COOKIE_SECRET: ci-placeholder-secret-0123456789abcdef
+      DATABASE_URL: postgresql://ci:ci@ci-placeholder.example/ci
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e

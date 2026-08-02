@@ -232,6 +232,14 @@ a { color:inherit; text-decoration:none; }
 .report-meta td,.report-table td { padding:10px 0; word-break:break-word; line-height:1.6; }
 .report-table tr,.report-meta tr { border-bottom:1px solid #e2e6df; }
 .report-note { color:var(--muted); font-size:13px; margin-top:10px; text-align:left !important; }
+.report-outlook-horizon { margin-top:28px; padding-top:18px; border-top:1px solid var(--line); }
+.report-outlook-horizon h3 { font:700 18px var(--font-display); margin:0 0 12px; }
+.report-outlook-kpis { margin-top:18px; }
+.recommendation-why { display:grid; gap:10px; margin-top:18px; }
+.recommendation-why h4 { margin:0; }
+.recommendation-why article { padding:14px; border:1px solid var(--line); border-radius:9px; background:#fbfcfa; }
+.recommendation-why p { margin:5px 0; font-size:13px; }
+.recommendation-why small { color:var(--muted); line-height:1.5; }
 .energy-donut-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
 .energy-donut-card { border:1px solid #dfe4dc; border-radius:12px; padding:18px 20px; background:#fbfcfa; }
 .energy-donut-card h3 { margin:0 0 12px; font:600 17px var(--font-display); }
@@ -280,7 +288,9 @@ a { color:inherit; text-decoration:none; }
   .no-print,.workspace-nav,.ws-degraded { display:none !important; }
   body { background:#fff; }
   .report { max-width:100%; padding:0; }
-  .report section { break-inside:avoid; }
+  .report section,.report-outlook-horizon,.energy-donut-card,.bom-section,.sim-multiday-chart { break-inside:avoid; page-break-inside:avoid; }
+  .report-table tr,.report-meta tr { break-inside:avoid; page-break-inside:avoid; }
+  .report-outlook-horizon { break-before:page; }
 }
 @media (max-width:700px) { .energy-donut-grid { grid-template-columns:1fr; } }
 @media (max-width:700px) { .assistant-form { grid-template-columns:1fr; } .assistant-message { max-width:92%; } .proposal-cover { padding:26px; } }

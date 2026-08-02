@@ -8,6 +8,7 @@ import { DegradedNotice } from "@/features/workspace/components/degraded-notice"
 import { EnergyDonut } from "@/features/workspace/components/energy-donut";
 import { PrintReportButton } from "@/features/workspace/components/print-report-button";
 import { BomDetails } from "@/features/workspace/components/bom-details";
+import { ReportMultiDayOutlook } from "@/features/workspace/components/report-multi-day-outlook";
 import { energyInsights } from "@/domain/energy-insights";
 
 export const dynamic = "force-dynamic";
@@ -114,6 +115,33 @@ export default async function ReportPage({
                 : ", with long-term commercial value across the operational lifecycle.")}
         </p>
       </section>
+
+      <section className="report-investment-case">
+        <h2>The investment case</h2>
+        <p>
+          This system is designed to turn on-site energy demand into a more predictable operating cost while improving resilience. The modeled first-year saving is {money(f.savingsYear1Minor, currency)}, with lifetime savings of {money(f.lifetimeSavingsMinor, currency)} and a net present value of {money(f.npvMinor, currency)}.
+        </p>
+        <table className="report-table">
+          <tbody>
+            <tr><th>Simple payback</th><td>{f.simplePaybackYears === null ? "Not available from this run" : `${f.simplePaybackYears.toFixed(1)} years`}</td></tr>
+            <tr><th>Internal rate of return</th><td>{f.irrFrac === null ? "Not available from this run" : `${(f.irrFrac * 100).toFixed(1)}%`}</td></tr>
+            <tr><th>Levelized energy cost</th><td>{f.lcoeMinorPerKwh === null ? "Not available from this run" : `${money(f.lcoeMinorPerKwh, currency)} per kWh`}</td></tr>
+            <tr><th>Renewable energy share</th><td>{d.renewableFrac === null ? "Not available from this run" : `${(d.renewableFrac * 100).toFixed(0)}%`}</td></tr>
+            <tr><th>Annual avoided emissions</th><td>{f.co2AvoidedKgYear === null ? "No sourced emissions factor was supplied" : `${f.co2AvoidedKgYear.toLocaleString("en", { maximumFractionDigits: 0 })} kg CO2e`}</td></tr>
+            <tr><th>Resilience result</th><td>{d.unservedKwhDay <= 0.001 ? "Modeled demand was served for the representative day" : `${d.unservedKwhDay.toFixed(1)} kWh/day remained unserved`}</td></tr>
+          </tbody>
+        </table>
+        <p className="report-note">These values are modeled results, not a guarantee. Procurement, tariffs, financing, installation conditions, and measured demand should be confirmed before investment approval.</p>
+      </section>
+
+      {outputs.outlook ? (
+        <ReportMultiDayOutlook outlook={outputs.outlook} />
+      ) : (
+        <section>
+          <h2>Multi-day energy outlook</h2>
+          <p className="report-note">This legacy run predates persisted multi-day outlooks. Re-run the scenario to add reproducible 7, 14, 30, and 60-day charts.</p>
+        </section>
+      )}
 
       <section>
         <h2>System Design &amp; Input Parameters</h2>

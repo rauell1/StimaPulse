@@ -3,10 +3,9 @@ import type { NextConfig } from "next";
 /**
  * Baseline security headers applied to every route.
  *
- * App Router emits inline bootstrap/Flight scripts, so the documented
- * non-nonce policy allows inline scripts for hydration. Experimental SRI is
- * intentionally disabled after Vercel served a Turbopack chunk whose bytes did
- * not match the generated integrity attribute and browsers blocked hydration.
+ * Script CSP is generated per request in proxy.ts so Next can attach a nonce
+ * to framework and application scripts. Experimental SRI stays disabled after
+ * a deployed Turbopack integrity mismatch blocked authentication hydration.
  */
 const securityHeaders = [
   // Only meaningful over HTTPS; harmless in local dev.
@@ -20,22 +19,6 @@ const securityHeaders = [
   {
     key: "Permissions-Policy",
     value: "camera=(), microphone=(), geolocation=(), payment=()",
-  },
-  {
-    key: "Content-Security-Policy",
-    value: [
-      "default-src 'self'",
-      "script-src 'self' 'unsafe-inline'",
-      "style-src 'self' 'unsafe-inline'",
-      "img-src 'self' blob: data:",
-      "font-src 'self'",
-      "connect-src 'self'",
-      "object-src 'none'",
-      "base-uri 'self'",
-      "form-action 'self'",
-      "frame-ancestors 'none'",
-      "upgrade-insecure-requests",
-    ].join("; "),
   },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "X-XSS-Protection", value: "1; mode=block" },

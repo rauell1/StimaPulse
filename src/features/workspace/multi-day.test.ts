@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { runMultiDay } from "./multi-day";
+import { persistMultiDayOutlook, runMultiDay, slicePersistedOutlook } from "./multi-day";
 import { defaultDraft } from "./plan-draft";
 import { DEFAULT_SIZING_CATALOG } from "@/domain/sizing/catalog";
 
@@ -100,5 +100,18 @@ describe("runMultiDay", () => {
       r.totalDemandKwh,
       6,
     );
+  });
+
+  it("persists one deterministic 60-day series that can be sliced for reports", () => {
+    const first = persistMultiDayOutlook(runMultiDay(draft, DEFAULT_SIZING_CATALOG, 60));
+    const second = persistMultiDayOutlook(runMultiDay(draft, DEFAULT_SIZING_CATALOG, 60));
+    expect(first).toEqual(second);
+    expect(first.points).toHaveLength(60 * 24);
+    for (const days of [7, 14, 30, 60]) {
+      const slice = slicePersistedOutlook(first, days);
+      expect(slice.days).toBe(days);
+      expect(slice.points).toHaveLength(days * 24);
+      expect(slice.daily).toHaveLength(days);
+    }
   });
 });

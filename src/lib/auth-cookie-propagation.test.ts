@@ -12,9 +12,13 @@ vi.mock("@/lib/auth", () => ({
 import { config as proxyConfig } from "@/proxy";
 
 describe("Authentication proxy and cookie propagation regression tests", () => {
-  it("proxy matcher protects both /workspace root and subpaths", () => {
-    expect(proxyConfig.matcher).toContain("/workspace");
-    expect(proxyConfig.matcher).toContain("/workspace/:path*");
+  it("proxy matcher applies CSP to pages while workspace auth remains explicitly scoped", () => {
+    expect(proxyConfig.matcher).toEqual(expect.arrayContaining([
+      expect.objectContaining({ source: expect.stringContaining("_next/static") }),
+    ]));
+    const proxyFile = fs.readFileSync(path.join(process.cwd(), "src/proxy.ts"), "utf8");
+    expect(proxyFile).toContain('request.nextUrl.pathname === "/workspace"');
+    expect(proxyFile).toContain('request.nextUrl.pathname.startsWith("/workspace/")');
   });
 
   it("auth instance is configured with sameSite lax for top-level navigation cookie propagation", () => {

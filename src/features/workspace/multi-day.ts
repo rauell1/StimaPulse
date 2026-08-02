@@ -4,7 +4,7 @@ import {
   type WeatherState,
 } from "@/domain/solar-clouds";
 import type { SizingCatalog } from "@/domain/sizing/catalog";
-import type { PreviewResult } from "@/domain/schema";
+import type { PersistedMultiDayOutlook, PreviewResult } from "@/domain/schema";
 import {
   draftToPreviewInputs,
   resolveAutomaticDraft,
@@ -146,5 +146,39 @@ export function runMultiDay(
     maxSocFrac: days > 0 ? maxSoc : 0,
     daily,
     latest,
+  };
+}
+
+export function persistMultiDayOutlook(result: MultiDayResult): PersistedMultiDayOutlook {
+  return {
+    version: "1",
+    days: result.days,
+    points: result.points,
+    daily: result.daily,
+    totalSolarKwh: result.totalSolarKwh,
+    totalDemandKwh: result.totalDemandKwh,
+    totalGridImportKwh: result.totalGridImportKwh,
+    minSocFrac: result.minSocFrac,
+    maxSocFrac: result.maxSocFrac,
+  };
+}
+
+export function slicePersistedOutlook(
+  outlook: PersistedMultiDayOutlook,
+  days: number,
+): MultiDayResult {
+  const selectedDays = Math.max(1, Math.min(days, outlook.days));
+  const points = outlook.points.filter((point) => point.day <= selectedDays);
+  const daily = outlook.daily.filter((day) => day.day <= selectedDays);
+  return {
+    days: selectedDays,
+    points,
+    daily,
+    totalSolarKwh: daily.reduce((sum, day) => sum + day.solarKwh, 0),
+    totalDemandKwh: daily.reduce((sum, day) => sum + day.demandKwh, 0),
+    totalGridImportKwh: daily.reduce((sum, day) => sum + day.gridImportKwh, 0),
+    minSocFrac: Math.min(...daily.map((day) => day.minSocFrac)),
+    maxSocFrac: Math.max(...daily.map((day) => day.maxSocFrac)),
+    latest: null,
   };
 }

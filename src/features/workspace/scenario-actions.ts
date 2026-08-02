@@ -25,6 +25,8 @@ import {
 } from "./plan-draft";
 import { getWorkspaceContext } from "./queries";
 import type { ActionState } from "./schemas";
+import { persistMultiDayOutlook, runMultiDay } from "./multi-day";
+import { DEFAULT_SIZING_CATALOG } from "@/domain/sizing/catalog";
 
 /**
  * Scenario mutations. Assumption sets are APPEND-ONLY: saving an existing
@@ -133,7 +135,10 @@ export async function saveScenarioAction(
   const inputs = draftToPreviewInputs(payload.draft);
   let result;
   try {
-    result = runPreview(inputs);
+    result = {
+      ...runPreview(inputs),
+      outlook: persistMultiDayOutlook(runMultiDay(payload.draft, DEFAULT_SIZING_CATALOG, 60)),
+    };
   } catch (error) {
     logger.error("scenario save: preview failed", {
       reason: error instanceof Error ? error.message : "unknown",
@@ -252,7 +257,10 @@ export async function duplicateScenarioAction(
   if (!draft) return { error: "That scenario cannot be duplicated." };
 
   const inputs = draftToPreviewInputs(draft);
-  const result = runPreview(inputs);
+  const result = {
+    ...runPreview(inputs),
+    outlook: persistMultiDayOutlook(runMultiDay(draft, DEFAULT_SIZING_CATALOG, 60)),
+  };
   const newScenarioId = crypto.randomUUID();
   const assumptionSetId = crypto.randomUUID();
   const now = new Date();

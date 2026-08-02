@@ -500,7 +500,7 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
           <div className="sim-section-head">
             <div><p>{isSavedScenario ? "Saved-scenario forecast" : "Generated session history"}</p><h2>Day 1 to day {multiDay.days}</h2></div>
             {isSavedScenario && <div className="sim-playback">
-              {[7, 14, 30].map((value) => (
+              {[7, 14, 30, 60].map((value) => (
                 <button key={value} type="button" className={outlookDays === value ? "active" : ""} onClick={() => setOutlookDays(value)}>{value} days</button>
               ))}
             </div>}
