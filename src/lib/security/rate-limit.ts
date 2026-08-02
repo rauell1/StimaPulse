@@ -8,7 +8,9 @@
  * shared store (e.g. Upstash Redis) - see docs/THREAT_MODEL.md.
  */
 
-import { checkDistributedRateLimit } from "@/lib/cache/redis";
+import { Ratelimit, type Duration } from "@upstash/ratelimit";
+import { Redis } from "@upstash/redis";
+import { logger } from "@/lib/observability/logger";
 
 export interface RateLimitPolicy {
   /** Maximum number of allowed requests per window. */
@@ -22,6 +24,8 @@ export interface RateLimitDecision {
   remaining: number;
   /** Epoch milliseconds at which the current window resets. */
   resetAt: number;
+  /** False when production protection could not reach its shared store. */
+  available?: boolean;
 }
 
 export interface RateLimiter {
@@ -47,12 +51,58 @@ export function createInMemoryRateLimiter(
   scope = "default",
 ): RateLimiter {
   const windows = new Map<string, WindowState>();
+  let distributed: Ratelimit | undefined;
+
+  function distributedLimiter(): Ratelimit | undefined {
+    const url = process.env.UPSTASH_REDIS_REST_URL;
+    const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+    if (!url || !token) return undefined;
+    distributed ??= new Ratelimit({
+      redis: new Redis({ url, token }),
+      limiter: Ratelimit.slidingWindow(
+        policy.limit,
+        `${Math.ceil(policy.windowMs / 1000)} s` as Duration,
+      ),
+      prefix: `safaricharge:ratelimit:${scope}`,
+      analytics: true,
+    });
+    return distributed;
+  }
 
   return {
     async check(key: string): Promise<RateLimitDecision> {
-      // If Redis credentials are trace-available, use distributed store
-      if (process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN) {
-        return checkDistributedRateLimit(scope, key, policy.limit, policy.windowMs);
+      const shared = distributedLimiter();
+      if (shared) {
+        try {
+          const result = await shared.limit(key);
+          return {
+            allowed: result.success,
+            remaining: result.remaining,
+            resetAt: result.reset,
+            available: true,
+          };
+        } catch (error) {
+          logger.error("distributed rate limit unavailable", {
+            scope,
+            reason: error instanceof Error ? error.message : "unknown",
+          });
+          if (process.env.NODE_ENV === "production") {
+            return {
+              allowed: false,
+              remaining: 0,
+              resetAt: Date.now() + 30_000,
+              available: false,
+            };
+          }
+        }
+      } else if (process.env.NODE_ENV === "production") {
+        logger.error("distributed rate limit is not configured", { scope });
+        return {
+          allowed: false,
+          remaining: 0,
+          resetAt: Date.now() + 30_000,
+          available: false,
+        };
       }
 
       const now = Date.now();
@@ -115,6 +165,17 @@ export function tooManyRequestsResponse(
         "X-RateLimit-Reset": String(Math.ceil(decision.resetAt / 1000)),
       },
     },
+  );
+}
+
+/** Fails closed without misreporting an infrastructure outage as HTTP 429. */
+export function rateLimitUnavailableResponse(): Response {
+  return Response.json(
+    {
+      code: "RATE_LIMIT_UNAVAILABLE",
+      message: "Security controls are temporarily unavailable. Please try again shortly.",
+    },
+    { status: 503, headers: { "Retry-After": "30" } },
   );
 }
 

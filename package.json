@@ -20,7 +20,11 @@
     "@ai-sdk/react": "^4.0.34",
     "@neondatabase/auth": "^0.4.2-beta",
     "@neondatabase/serverless": "^1.1.0",
+    "@upstash/qstash": "^2.11.3",
+    "@upstash/ratelimit": "^2.0.8",
+    "@upstash/redis": "^1.38.1",
     "@vercel/analytics": "^2.0.1",
+    "@vercel/blob": "^2.6.1",
     "ai": "^7.0.31",
     "drizzle-orm": "^0.45.2",
     "next": "16.2.11",
@@ -45,6 +49,7 @@
   },
   "overrides": {
     "better-auth": "1.6.25",
+    "brace-expansion": "1.1.17",
     "sharp": "0.35.3",
     "postcss": "8.5.19"
   }

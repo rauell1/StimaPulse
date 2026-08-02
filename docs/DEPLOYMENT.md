@@ -1,38 +1,48 @@
 # Deployment — SafariCharge V2
 
-**Status: Proposed guidance.** The repository contains a `.vercel/project.json` link but no verified production deployment configuration. Nothing below has been exercised against production.
+**Status: Executable configuration. Production credential provisioning and staging load validation remain operational steps.**
 
 ## Target
 
-Vercel (Next.js 16, Fluid Compute defaults). Any Node 24-capable host works; only the health-check paths and env vars below are assumed.
+Vercel with Next.js 16 and Node 24. The application uses Neon Postgres, Neon Auth, Upstash Redis, Upstash QStash, and optionally private Vercel Blob artifacts.
 
-## Environment
+## Required environment
 
-Set in the hosting provider (never committed):
+| Variable | Requirement |
+|---|---|
+| `NEON_AUTH_BASE_URL` | HTTPS Neon Auth endpoint |
+| `NEON_AUTH_COOKIE_SECRET` | At least 32 characters; unique per environment |
+| `DATABASE_URL` | Pooled Neon URL for application queries |
+| `DATABASE_URL_UNPOOLED` | Direct URL for migrations only |
+| `APP_BASE_URL` | Canonical HTTPS origin for job and email URLs |
+| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | Required together in production; sensitive routes fail closed without them |
+| `BACKGROUND_JOBS_MODE` | Set to `qstash` in production |
+| `QSTASH_TOKEN` | Job publishing credential |
+| `QSTASH_CURRENT_SIGNING_KEY` / `QSTASH_NEXT_SIGNING_KEY` | Worker verification and overlap rotation |
+| `REPORT_ARTIFACTS_MODE` | Set to `blob` for private asynchronous JSON artifacts, or `dynamic` for on-demand export only |
+| `BLOB_READ_WRITE_TOKEN` | Required when report artifact mode is `blob` |
 
-| Variable | Environments | Notes |
-|---|---|---|
-| `NEON_AUTH_BASE_URL` | all | https URL; validated at startup |
-| `NEON_AUTH_COOKIE_SECRET` | all, unique per environment | ≥ 32 chars; rotate by overlap-deploying |
-| `DATABASE_URL` / `DATABASE_URL_UNPOOLED` | when persistence lands | pooled for app, unpooled for migrations |
-
-Startup fails loudly on invalid config (`src/lib/config/env.ts`) — a bad deploy is caught at boot, and `/api/ready` reports 503.
+The environment schema rejects partial Redis credentials and incomplete QStash/Blob modes without echoing secret values.
 
 ## Checks
 
-- Liveness: `GET /api/health` → 200.
-- Readiness: `GET /api/ready` → 200 only with valid required config; 503 otherwise. Reports check names and pass/fail only.
+- Liveness: `GET /api/health` returns 200.
+- Readiness: `GET /api/ready` returns 200 only when required application dependencies pass.
+- Worker routes reject missing or invalid QStash signatures.
+- Production abuse-sensitive endpoints return 503, not an unprotected response, when shared rate limiting is unavailable.
 
-## Release process (recommended)
+## Release process
 
-1. CI gate: `npm run lint && npm run typecheck && npm test && npm run build` — all must pass.
-2. Preview deployment per PR; verify sign-in flow against a staging Neon Auth project (never production credentials).
-3. Promote to production; watch `/api/ready` and error rates.
-4. Rollback = redeploy previous build (instant on Vercel). Database expand/contract migrations keep old code compatible during rollback windows.
+1. Run lint, typecheck, tests, security audit, build, and migration-drift checks.
+2. Apply committed expand/contract database migrations with the unpooled URL.
+3. Deploy to preview with staging Neon, Redis, QStash, and Blob resources.
+4. Exercise sign-in limits, authoritative queue delivery, cancellation/idempotency, artifact generation, and cross-org download denial.
+5. Promote to production and monitor readiness, QStash retries/DLQ, Redis errors, Blob failures, and application logs.
+6. Roll back by redeploying the previous build; compatible migrations preserve the rollback window.
 
-## Not yet configured (Deferred/Blocked)
+## Remaining operational work
 
-- CI pipeline definition (choose GitHub Actions or Vercel checks).
-- Error tracking (Sentry or similar) — logger is structured JSON, ready for a sink.
-- Distributed rate-limit store (Upstash Redis) — required before abuse-sensitive endpoints ship.
-- Backup/restore drill — depends on database adoption (see DATABASE_DESIGN.md).
+- Provision QStash, Upstash Redis, and optional Vercel Blob through the Vercel Marketplace and sync environment variables.
+- Run queue, rate-limit, artifact-download, load, and backup/restore drills in staging.
+- Attach structured logs to an error-tracking sink.
+- Add provider bot/WAF rules before public registration opens.

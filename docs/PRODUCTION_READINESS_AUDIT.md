@@ -108,7 +108,7 @@ See docs/SCALABILITY.md for the full analysis (expensive optimization runs, auth
 | Scalability | Proposed | docs/SCALABILITY.md | design review | Load test once APIs exist |
 | Worst-file rewrite | Implemented | auth-form.tsx rewrite | lint/tsc/tests | — |
 | README | Implemented | README.md | review | — |
-| Rate limiting | Partially implemented | DB-backed per-org quota on authoritative runs (`lib/security/quotas.ts`); dev-only memory limiter for future edges | unit tests + live quota query | Edge limiting for auth endpoints (Redis/WAF) |
+| Rate limiting | Implemented | DB-backed per-org quota plus Upstash Redis sliding windows; sensitive production routes fail closed | unit tests + staged HTTP 429/503 checks | Provider bot/WAF tuning |
 | Input validation | Implemented | credentials + env schemas | 27 unit tests | Extend to future APIs |
 | Session security | Implemented (provider) | HttpOnly/Secure/SameSite=Strict verified in `@neondatabase/auth` 0.4.2 source | package inspection | Re-verify on SDK upgrades |
 | CORS | Implemented (by omission) | No CORS middleware added; same-origin only | header check | Route-specific allowlist only if a cross-origin client appears |
@@ -124,7 +124,7 @@ See docs/SCALABILITY.md for the full analysis (expensive optimization runs, auth
 | Structured logging | Implemented | `lib/observability/*` | unit tests (redaction) | Add request-scoped context when APIs grow |
 | Health checks | Implemented | `/api/health`; `/api/ready` incl. timeout-bounded DB check | runtime-verified 200/503 | — |
 | Environment validation | Implemented | `lib/config/env.ts` | 5 unit tests | — |
-| Queues/workers | Partially implemented | queue-ready job records + event trail (ADR-0002); in-invocation execution | run lifecycle live-tested | Provider adoption when chosen |
+| Queues/workers | Implemented | persisted lifecycle plus signed QStash jobs, retries, deduplication, flow control, and an idempotent worker | unit/integration tests + staging delivery trace | Tune concurrency from telemetry |
 | Session expiry | Partially verified | SDK: session-data cache TTL 300 s; token TTL is server-side (Neon) | package docs | Confirm token TTL in Neon console |
 | Password-reset expiry | Blocked | Reset flow not implemented in app; provider-side | — | Verify when reset UI ships |
 | Backups | Proposed | DEPLOYMENT.md (Neon PITR) | — | Enable/verify restore drill |

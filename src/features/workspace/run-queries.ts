@@ -7,6 +7,7 @@ import {
   sites,
   organizations,
   assumptionSets,
+  generatedReports,
 } from "@/db/schema";
 import type { PreviewInputs, PreviewResult } from "@/domain/schema";
 
@@ -20,6 +21,8 @@ export interface RunListItem {
   createdAt: Date;
   completedAt: Date | null;
   outputs: PreviewResult | null;
+  artifactReportId: string | null;
+  artifactStatus: string | null;
 }
 
 const RUN_HISTORY_LIMIT = 20;
@@ -40,10 +43,19 @@ export async function listRuns(
       createdAt: calculationRuns.createdAt,
       completedAt: calculationRuns.completedAt,
       outputs: calculationRuns.outputs,
+      artifactReportId: generatedReports.id,
+      artifactStatus: generatedReports.status,
     })
     .from(calculationRuns)
     .innerJoin(scenarios, eq(calculationRuns.scenarioId, scenarios.id))
     .innerJoin(sites, eq(scenarios.siteId, sites.id))
+    .leftJoin(
+      generatedReports,
+      and(
+        eq(generatedReports.calculationRunId, calculationRuns.id),
+        eq(generatedReports.format, "json"),
+      ),
+    )
     .where(
       and(
         eq(calculationRuns.scenarioId, scenarioId),

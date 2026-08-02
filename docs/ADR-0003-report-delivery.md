@@ -10,7 +10,7 @@ Phase 6 requires professional reports generated from persisted authoritative run
 
 1. **Server-rendered report document now**: `/workspace/projects/[scenarioId]/report/[runId]` renders the full engineering report from the persisted run (org-fenced, `report.read`). Print stylesheet makes browser print-to-PDF the delivery mechanism. Regenerating from the same run id yields the same document by construction — reproducibility comes from immutability of the run, not from storing a rendered artifact.
 2. **Machine-readable export now**: `GET /api/runs/[runId]/export` streams the complete run record (inputs, outputs, versions) as JSON with a content-disposition filename — the reproducibility artifact for external tooling. Requires `report.generate` and writes an audit event.
-3. **Deferred until a storage provider is provisioned**: rendered-artifact persistence in `generated_reports` (the table stands ready), background generation for large/portfolio reports, signed download URLs, retention policy. When Vercel Blob (or S3) is provisioned, the render function above becomes the worker's body; nothing user-facing changes except delivery.
+3. **Private reproducibility artifacts**: when `REPORT_ARTIFACTS_MODE=blob`, a successful run enqueues a separate signed QStash job. The worker writes an immutable private JSON run record to Vercel Blob, records its status in `generated_reports`, and exposes it only through an org-authorized streaming route. Dynamic exports remain the fallback. Background PDF rendering and retention automation remain future format-specific work.
 
 ## Consequences
 

@@ -3,6 +3,7 @@ import {
   createInMemoryRateLimiter,
   getClientIp,
   rateLimitKey,
+  rateLimitUnavailableResponse,
   tooManyRequestsResponse,
 } from "./rate-limit";
 
@@ -79,6 +80,15 @@ describe("tooManyRequestsResponse", () => {
     expect(response.headers.get("Retry-After")).toBeTruthy();
     const body = await response.json();
     expect(body.code).toBe("TOO_MANY_REQUESTS");
+  });
+});
+
+describe("rateLimitUnavailableResponse", () => {
+  it("returns HTTP 503 so callers do not confuse outages with quota exhaustion", async () => {
+    const response = rateLimitUnavailableResponse();
+    expect(response.status).toBe(503);
+    expect(response.headers.get("Retry-After")).toBe("30");
+    expect((await response.json()).code).toBe("RATE_LIMIT_UNAVAILABLE");
   });
 });
 

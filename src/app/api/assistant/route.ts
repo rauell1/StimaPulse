@@ -8,6 +8,7 @@ import {
   apiRateLimiter,
   getClientIp,
   rateLimitKey,
+  rateLimitUnavailableResponse,
   tooManyRequestsResponse,
 } from "@/lib/security/rate-limit";
 
@@ -68,6 +69,7 @@ export async function POST(request: Request): Promise<Response> {
   const decision = await apiRateLimiter.check(
     rateLimitKey("assistant", context.authUserId || ip),
   );
+  if (decision.available === false) return rateLimitUnavailableResponse();
   if (!decision.allowed) {
     return tooManyRequestsResponse(decision, "Too many assistant requests. Please wait a moment.");
   }

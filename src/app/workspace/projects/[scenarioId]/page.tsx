@@ -159,10 +159,16 @@ export default async function ScenarioPage({
                       </Link>
                       <a
                         className="ws-badge"
-                        href={`/api/runs/${run.id}/export`}
+                        href={
+                          run.artifactStatus === "succeeded" && run.artifactReportId
+                            ? `/api/reports/${run.artifactReportId}/download`
+                            : `/api/runs/${run.id}/export`
+                        }
                         download
                       >
-                        Download Data (JSON) ↓
+                        {run.artifactStatus === "succeeded"
+                          ? "Download Archived Data (JSON) ↓"
+                          : "Download Data (JSON) ↓"}
                       </a>
                       <Link
                         className="ws-badge"

@@ -43,6 +43,13 @@
       "when": 1785555416884,
       "tag": "0005_oval_monster_badoon",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1785634140782,
+      "tag": "0006_living_jack_murdock",
+      "breakpoints": true
     }
   ]
 }

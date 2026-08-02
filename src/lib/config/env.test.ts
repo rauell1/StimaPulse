@@ -23,6 +23,33 @@ describe("parseServerEnv", () => {
     expect(env.PUBLIC_REGISTRATIONS_ENABLED).toBe(true);
   });
 
+  it("requires complete QStash configuration when queue mode is enabled", () => {
+    expect(() =>
+      parseServerEnv({ ...VALID, BACKGROUND_JOBS_MODE: "qstash" }),
+    ).toThrow(/QSTASH_TOKEN/);
+  });
+
+  it("accepts complete QStash configuration", () => {
+    const env = parseServerEnv({
+      ...VALID,
+      BACKGROUND_JOBS_MODE: "qstash",
+      APP_BASE_URL: "https://app.example.com",
+      QSTASH_TOKEN: "token",
+      QSTASH_CURRENT_SIGNING_KEY: "current",
+      QSTASH_NEXT_SIGNING_KEY: "next",
+    });
+    expect(env.BACKGROUND_JOBS_MODE).toBe("qstash");
+  });
+
+  it("rejects partial Redis credentials", () => {
+    expect(() =>
+      parseServerEnv({
+        ...VALID,
+        UPSTASH_REDIS_REST_URL: "https://redis.example.com",
+      }),
+    ).toThrow(/must be set together/);
+  });
+
   it("rejects a missing base URL and names the variable", () => {
     expect(() =>
       parseServerEnv({ ...VALID, NEON_AUTH_BASE_URL: undefined }),
