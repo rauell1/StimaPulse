@@ -12,6 +12,23 @@ import {
 
 const handler = auth.handler();
 
+async function getProviderErrorCode(response: Response): Promise<string | undefined> {
+  if (response.ok) return undefined;
+  try {
+    const payload = (await response.clone().json()) as Record<string, unknown>;
+    const nested =
+      payload.error && typeof payload.error === "object"
+        ? (payload.error as Record<string, unknown>)
+        : undefined;
+    const code = typeof payload.code === "string" ? payload.code : nested?.code;
+    return typeof code === "string" && /^[A-Z0-9_-]{2,80}$/i.test(code)
+      ? code
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export async function GET(request: Request, context: unknown): Promise<Response> {
   const ip = getClientIp(request.headers);
   const url = new URL(request.url);
@@ -72,6 +89,7 @@ export async function POST(request: Request, context: unknown): Promise<Response
   }
 
   const response = await handler.POST(request, context as never);
+  const providerErrorCode = await getProviderErrorCode(response);
   const setCookies = response.headers.getSetCookie();
   const cookieNames = setCookies.map((c) => c.split("=")[0].trim());
   logger.info("auth-route-post", {
@@ -79,6 +97,7 @@ export async function POST(request: Request, context: unknown): Promise<Response
     status: response.status,
     hasSetCookie: setCookies.length > 0,
     cookieNames,
+    providerErrorCode,
   });
   return response;
 }

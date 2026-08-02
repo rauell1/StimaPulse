@@ -11,6 +11,10 @@ import {
   parseSignUp,
   PASSWORD_MIN_LENGTH,
 } from "@/features/authentication/schemas/credentials";
+import {
+  isEmailNotVerified,
+  normalizeAuthError,
+} from "@/features/authentication/lib/auth-errors";
 
 type Mode = "sign-in" | "sign-up";
 type View = "credentials" | "verify";
@@ -23,24 +27,6 @@ const RESEND_COOLDOWN_SECONDS = 30;
  * result object (it does not throw for HTTP failures), carrying the HTTP
  * status plus the provider's own code/message.
  */
-interface AuthClientError {
-  status?: number;
-  code?: string;
-  message?: string;
-}
-
-/**
- * Neon Auth rejects sign-in with a 403 (code EMAIL_NOT_VERIFIED) when the
- * account exists and the password is correct but the email is unverified.
- * That is the one case where we route into the OTP verification step instead
- * of showing a generic failure.
- */
-function isEmailNotVerified(error: AuthClientError | null | undefined): boolean {
-  if (!error) return false;
-  const code = (error.code ?? "").toUpperCase();
-  return code.includes("EMAIL_NOT_VERIFIED") || error.status === 403;
-}
-
 /**
  * Email/password and Google sign-in, plus an inline email-verification step.
  *
@@ -98,20 +84,25 @@ export function AuthForm({
   }, []);
 
   async function sendVerificationCode(email: string): Promise<boolean> {
-    const result = await authClient.emailOtp.sendVerificationOtp({
-      email,
-      type: "email-verification",
-    });
-    if (result.error) {
-      setError(
-        result.error.message ||
-          "We couldn't send a verification code. Please try again shortly.",
-      );
+    try {
+      const result = await authClient.emailOtp.sendVerificationOtp({
+        email,
+        type: "email-verification",
+      });
+      if (result.error) {
+        setError(
+          result.error.message ||
+            "We couldn't send a verification code. Please try again shortly.",
+        );
+        return false;
+      }
+      setNotice(`We sent a ${OTP_LENGTH}-digit code to ${email}.`);
+      setCooldown(RESEND_COOLDOWN_SECONDS);
+      return true;
+    } catch {
+      setError("We couldn't send a verification code. Please try again shortly.");
       return false;
     }
-    setNotice(`We sent a ${OTP_LENGTH}-digit code to ${email}.`);
-    setCooldown(RESEND_COOLDOWN_SECONDS);
-    return true;
   }
 
   async function enterVerification(email: string, password: string) {
@@ -174,8 +165,17 @@ export function AuthForm({
       // present on the first server render of the workspace.
       await new Promise((resolve) => setTimeout(resolve, 100));
       window.location.assign(destination);
-    } catch {
-      setError("We couldn't reach the sign-in service. Please try again.");
+    } catch (cause) {
+      if (mode === "sign-in" && isEmailNotVerified(cause)) {
+        await enterVerification(parsed.data.email, parsed.data.password);
+      } else {
+        const authError = normalizeAuthError(cause);
+        setError(
+          authError.status || authError.code
+            ? "Authentication failed. Please check your email and password."
+            : "We couldn't reach the sign-in service. Please try again.",
+        );
+      }
     } finally {
       inFlight.current = false;
       setPending(false);
