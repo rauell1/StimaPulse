@@ -453,5 +453,6 @@ export function draftToPreviewInputs(
     regionalDataVersions: {
       equipmentCatalog: resolved.sizing.catalogVersion,
     },
+    engineeringSizing: resolved.sizing,
   };
 }

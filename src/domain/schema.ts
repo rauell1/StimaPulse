@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { BuildableSystem } from "./sizing";
 
 /**
  * Versioned domain contract (docs/DOMAIN_CONTRACT.md) as executable schemas.
@@ -146,6 +147,11 @@ export const previewInputsSchema = z.object({
   financial: financialAssumptionsSchema,
   /** Versions of the regional data records the inputs came from. */
   regionalDataVersions: z.record(z.string(), z.string()).default({}),
+  /** Immutable equipment, cable and BOM selection used for this calculation. */
+  engineeringSizing: z.custom<BuildableSystem>(
+    (value) => typeof value === "object" && value !== null && "catalogVersion" in value && "bom" in value,
+    "Invalid engineering sizing snapshot",
+  ).optional(),
 });
 
 export type PreviewInputs = z.infer<typeof previewInputsSchema>;

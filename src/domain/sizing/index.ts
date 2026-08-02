@@ -41,6 +41,26 @@ export interface CableResult {
   parallelRuns: number;
   actualDropPct: number;
   pricePerMeter: number;
+  ampacityA: number;
+  deratedAmpacityA: number;
+  currentPerRunA: number;
+  maxDropPct: number;
+  ampacityCompliant: boolean;
+  voltageDropCompliant: boolean;
+  compliant: boolean;
+}
+
+export interface BomLineItem {
+  category: "equipment" | "cable" | "balance-of-system" | "service";
+  itemId: string;
+  description: string;
+  specification: string;
+  quantity: number;
+  unit: string;
+  unitPrice: number;
+  total: number;
+  source: string;
+  confidence: "confirmed" | "indicative" | "estimated";
 }
 
 export interface BuildableSystem {
@@ -92,6 +112,13 @@ export interface BuildableSystem {
     preVat: number;
     vat: number;
     total: number;
+  };
+  bom: {
+    version: string;
+    source: string;
+    currency: string;
+    lineItems: BomLineItem[];
+    subtotal: number;
   };
   constraints: string[];
   warnings: string[];
@@ -297,7 +324,12 @@ function sizeCable(
   maxCurrentPerRun = 530,
 ): CableResult {
   if (currentA <= 0 || voltageV <= 0) {
-    return { sizeMm2: 0, designCurrentA: 0, parallelRuns: 0, actualDropPct: 0, pricePerMeter: 0 };
+    return {
+      sizeMm2: 0, designCurrentA: 0, parallelRuns: 0, actualDropPct: 0,
+      pricePerMeter: 0, ampacityA: 0, deratedAmpacityA: 0, currentPerRunA: 0,
+      maxDropPct: maxDropFrac * 100, ampacityCompliant: true,
+      voltageDropCompliant: true, compliant: true,
+    };
   }
   const parallelRuns = Math.max(1, Math.ceil(currentA / (maxCurrentPerRun * derating)));
   const currentPerRun = currentA / parallelRuns;
@@ -307,12 +339,22 @@ function sizeCable(
   }) ?? cables[cables.length - 1];
   const actualDropPct =
     ((currentPerRun * runM * match.millivoltsPerAmpMeter) / 1000 / voltageV) * 100;
+  const deratedAmpacityA = match.ampacityA * derating;
+  const ampacityCompliant = deratedAmpacityA >= currentPerRun;
+  const voltageDropCompliant = actualDropPct <= maxDropFrac * 100;
   return {
     sizeMm2: match.sizeMm2,
     designCurrentA: round(currentA),
     parallelRuns,
     actualDropPct: round(actualDropPct, 3),
     pricePerMeter: ac ? match.acPricePerMeter : match.dcPricePerMeter,
+    ampacityA: match.ampacityA,
+    deratedAmpacityA: round(deratedAmpacityA),
+    currentPerRunA: round(currentPerRun),
+    maxDropPct: maxDropFrac * 100,
+    ampacityCompliant,
+    voltageDropCompliant,
+    compliant: ampacityCompliant && voltageDropCompliant,
   };
 }
 
@@ -409,13 +451,40 @@ export function sizeSystem(
   const preVat = equipment + bosCost + installation;
   const vat = preVat * bos.vatFrac;
 
+  const bomLineItems: BomLineItem[] = [
+    { category: "equipment", itemId: panel.id, description: "Solar module", specification: `${panel.brand} ${panel.model} (${panel.watts} W)`, quantity: panelCount, unit: "module", unitPrice: panel.price, total: panelCost, source: catalog.source, confidence: panel.confidence },
+    { category: "equipment", itemId: inverter.id, description: "Inverter", specification: `${inverter.brand} ${inverter.model} (${inverter.ratedAcKw} kW AC, ${inverter.phase})`, quantity: units, unit: "unit", unitPrice: inverter.price, total: inverterCost, source: catalog.source, confidence: inverter.confidence },
+    ...(battery.product ? [
+      { category: "equipment" as const, itemId: battery.product.id, description: "Battery module", specification: `${battery.product.brand} ${battery.product.model} (${battery.product.moduleKwh} kWh)`, quantity: battery.modules, unit: "module", unitPrice: battery.product.price, total: battery.modules * battery.product.price, source: catalog.source, confidence: battery.product.confidence },
+      ...(battery.product.bduPrice > 0 ? [{ category: "equipment" as const, itemId: `${battery.product.id}-bdu`, description: "Battery disconnect and management unit", specification: `${battery.product.batteryClass} battery bank controller`, quantity: battery.banks, unit: "unit", unitPrice: battery.product.bduPrice, total: battery.banks * battery.product.bduPrice, source: catalog.source, confidence: battery.product.confidence }] : []),
+    ] : []),
+    { category: "cable", itemId: `pv-cable-${cables.pvString.sizeMm2}`, description: "PV string cable", specification: `${cables.pvString.sizeMm2} mm² copper`, quantity: stringCount * request.pvStringRunM * 2, unit: "m", unitPrice: cables.pvString.pricePerMeter, total: stringCount * request.pvStringRunM * 2 * cables.pvString.pricePerMeter, source: catalog.source, confidence: "indicative" },
+    { category: "cable", itemId: `dc-cable-${cables.dcMain.sizeMm2}`, description: "DC main cable", specification: `${cables.dcMain.sizeMm2} mm² copper, ${cables.dcMain.parallelRuns} parallel run(s)`, quantity: units * request.dcMainRunM * 2 * cables.dcMain.parallelRuns, unit: "m", unitPrice: cables.dcMain.pricePerMeter, total: units * request.dcMainRunM * 2 * cables.dcMain.parallelRuns * cables.dcMain.pricePerMeter, source: catalog.source, confidence: "indicative" },
+    { category: "cable", itemId: `ac-cable-${cables.acOutput.sizeMm2}`, description: "AC output cable", specification: `${cables.acOutput.sizeMm2} mm² copper, ${cables.acOutput.parallelRuns} parallel run(s)`, quantity: units * request.acRunM * cables.acOutput.parallelRuns, unit: "m", unitPrice: cables.acOutput.pricePerMeter, total: units * request.acRunM * cables.acOutput.parallelRuns * cables.acOutput.pricePerMeter, source: catalog.source, confidence: "indicative" },
+    ...(cables.battery ? [{ category: "cable" as const, itemId: `battery-cable-${cables.battery.sizeMm2}`, description: "Battery interconnect cable", specification: `${cables.battery.sizeMm2} mm² copper, ${cables.battery.parallelRuns} parallel run(s)`, quantity: battery.banks * request.batteryRunM * 2 * cables.battery.parallelRuns, unit: "m", unitPrice: cables.battery.pricePerMeter, total: batteryCableCost, source: catalog.source, confidence: "indicative" as const }] : []),
+    { category: "balance-of-system", itemId: "mounting", description: "PV mounting structure", specification: "Regional cost-book allowance", quantity: actualKwp, unit: "kWp", unitPrice: bos.mountingPerKwp, total: actualKwp * bos.mountingPerKwp, source: bos.source, confidence: "indicative" },
+    { category: "balance-of-system", itemId: "mc4", description: "PV connectors", specification: "MC4 connector allowance", quantity: actualKwp, unit: "kWp", unitPrice: bos.mc4PerKwp, total: actualKwp * bos.mc4PerKwp, source: bos.source, confidence: "indicative" },
+    { category: "balance-of-system", itemId: "dc-combiner", description: "DC combiner", specification: "Per-inverter allowance", quantity: units, unit: "unit", unitPrice: bos.dcCombinerPerInverter, total: units * bos.dcCombinerPerInverter, source: bos.source, confidence: "indicative" },
+    { category: "balance-of-system", itemId: "dc-spd", description: "DC surge protection", specification: "Per-inverter allowance", quantity: units, unit: "unit", unitPrice: bos.dcSpdPerInverter, total: units * bos.dcSpdPerInverter, source: bos.source, confidence: "indicative" },
+    { category: "balance-of-system", itemId: "ac-db", description: "AC distribution board", specification: "System allowance", quantity: 1, unit: "lot", unitPrice: bos.acDistributionBoard, total: bos.acDistributionBoard, source: bos.source, confidence: "indicative" },
+    { category: "balance-of-system", itemId: "mccb", description: "Inverter MCCB protection", specification: "Per-inverter allowance", quantity: units, unit: "unit", unitPrice: bos.mccbPerInverter, total: units * bos.mccbPerInverter, source: bos.source, confidence: "indicative" },
+    { category: "balance-of-system", itemId: "ac-spd", description: "AC surge protection", specification: "System allowance", quantity: 1, unit: "lot", unitPrice: bos.acSpd, total: bos.acSpd, source: bos.source, confidence: "indicative" },
+    { category: "balance-of-system", itemId: "earthing", description: "Earthing and bonding", specification: "System allowance", quantity: 1, unit: "lot", unitPrice: bos.earthing, total: bos.earthing, source: bos.source, confidence: "indicative" },
+    { category: "balance-of-system", itemId: "containment", description: "Cable containment", specification: "System allowance", quantity: 1, unit: "lot", unitPrice: bos.containment, total: bos.containment, source: bos.source, confidence: "indicative" },
+    ...(battery.banks > 0 ? [{ category: "balance-of-system" as const, itemId: "battery-rack", description: "Battery rack or cabinet", specification: "Per-bank allowance", quantity: battery.banks, unit: "unit", unitPrice: bos.batteryRackPerBank, total: battery.banks * bos.batteryRackPerBank, source: bos.source, confidence: "indicative" as const }] : []),
+    { category: "balance-of-system", itemId: "transport", description: "Transport and delivery", specification: "Project allowance", quantity: 1, unit: "lot", unitPrice: bos.transport, total: bos.transport, source: bos.source, confidence: "indicative" },
+    { category: "service", itemId: "installation", description: "Installation and labour", specification: `${round(bos.installationFrac * 100, 0)}% of equipment and BOS`, quantity: 1, unit: "lot", unitPrice: installation, total: installation, source: bos.source, confidence: "indicative" },
+  ];
+
   const constraints = [
     `Inverter capacity includes a 25% margin above ${round(request.peakLoadKw + request.evConcurrentKw)} kW peak demand.`,
     request.backupHours > 0 && battery.product
       ? `Battery sized for ${round(request.backupHours)} h of ${round(request.essentialLoadKw)} kW essential load at end of life: ${round(request.batteryDodFrac * 100, 0)}% depth of discharge, ${round(request.batteryEndOfLifeFrac * 100, 0)}% end-of-life capacity and ${round(SIZING_ROUND_TRIP_EFF * 100, 0)}% round-trip efficiency applied, so usable ${round(battery.designUsableKwh)} kWh is below the ${round(battery.nameplateKwh)} kWh nameplate.`
       : "No outage autonomy target was requested.",
     `PV uses a ${round(actualKwp / acKw)} DC/AC ratio within the selected inverter input limit.`,
-    `Cable sizes satisfy ampacity and voltage-drop checks after a ${round(derating * 100, 0)}% derating factor.`,
+    cables.pvString.compliant && cables.dcMain.compliant && cables.acOutput.compliant && (!cables.battery || cables.battery.compliant)
+      ? `Cable sizes satisfy ampacity and voltage-drop checks after a ${round(derating * 100, 0)}% derating factor.`
+      : `At least one cable circuit fails ampacity or voltage-drop checks after a ${round(derating * 100, 0)}% derating factor.`,
   ];
   const warnings: string[] = [];
   if (requestedPvKwp > maxPvKwp) {
@@ -439,8 +508,16 @@ export function sizeSystem(
   if (cables.battery && cables.battery.actualDropPct > 1) {
     warnings.push("The battery cable run exceeds the 1% voltage-drop target and needs an engineering review.");
   }
-  if (inverter.brand !== "Deye" && request.preferredBrand === "Deye") {
-    warnings.push("No Deye model matched the requested architecture, so the closest catalog alternative was selected.");
+  for (const [name, cable] of Object.entries(cables)) {
+    if (cable && !cable.ampacityCompliant) {
+      warnings.push(`${name} cable ampacity is insufficient after derating; no compliant catalog conductor was found.`);
+    }
+  }
+  if (request.preferredBrand !== "auto" && inverter.brand !== request.preferredBrand) {
+    warnings.push(`No ${request.preferredBrand} model matched the requested architecture, so the closest catalog alternative was selected.`);
+  }
+  if (request.phase !== "auto" && inverter.phase !== request.phase) {
+    warnings.push(`No ${request.phase} inverter matched the requested architecture and capacity; ${inverter.phase} equipment was selected and requires electrical compatibility review.`);
   }
 
   return {
@@ -469,6 +546,13 @@ export function sizeSystem(
       preVat: round(preVat, 0),
       vat: round(vat, 0),
       total: round(preVat + vat, 0),
+    },
+    bom: {
+      version: catalog.version,
+      source: catalog.source,
+      currency: bos.currency,
+      lineItems: bomLineItems.map((item) => ({ ...item, quantity: round(item.quantity, 2), unitPrice: round(item.unitPrice, 2), total: round(item.total, 2) })),
+      subtotal: round(bomLineItems.reduce((sum, item) => sum + item.total, 0), 0),
     },
     constraints,
     warnings,

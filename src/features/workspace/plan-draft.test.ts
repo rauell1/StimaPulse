@@ -16,6 +16,18 @@ describe("draftToPreviewInputs", () => {
     expect(() => previewInputsSchema.parse(inputs)).not.toThrow();
   });
 
+  it("persists the exact versioned equipment and BOM selection", () => {
+    const inputs = draftToPreviewInputs(defaultDraft());
+    const parsed = previewInputsSchema.parse(inputs);
+    const snapshot = parsed.engineeringSizing;
+    expect(snapshot).toBeDefined();
+    expect(snapshot?.catalogVersion).toBe(inputs.regionalDataVersions.equipmentCatalog);
+    expect(snapshot?.pv.panel.id).toBeTruthy();
+    expect(snapshot?.inverter.product.id).toBeTruthy();
+    expect(snapshot?.bom.lineItems.length).toBeGreaterThan(10);
+    expect(snapshot?.bom.subtotal).toBe(snapshot?.cost.preVat);
+  });
+
   it("runs end-to-end through the engine", () => {
     const draft = defaultDraft();
     draft.offPeakPriceMajor = 25;

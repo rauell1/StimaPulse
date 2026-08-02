@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_SIZING_REQUEST, sizeSystem } from ".";
+import { DEFAULT_SIZING_CATALOG } from "./catalog";
 
 describe("sizeSystem", () => {
   it("returns a deterministic buildable configuration", () => {
@@ -106,7 +107,43 @@ describe("sizeSystem", () => {
     expect(result.cables.pvString.sizeMm2).toBeGreaterThan(0);
     expect(result.cables.dcMain.sizeMm2).toBeGreaterThan(0);
     expect(result.cables.acOutput.sizeMm2).toBeGreaterThan(0);
-    expect(result.cables.pvString.actualDropPct).toBeLessThanOrEqual(5.0);
-    expect(result.cables.acOutput.actualDropPct).toBeLessThanOrEqual(5.0);
+    expect(result.cables.pvString.actualDropPct).toBeLessThanOrEqual(1);
+    expect(result.cables.acOutput.actualDropPct).toBeLessThanOrEqual(2.5);
+    expect(result.cables.pvString.ampacityCompliant).toBe(true);
+    expect(result.cables.acOutput.compliant).toBe(true);
+  });
+
+  it("returns a versioned, fully itemized BOM matching pre-VAT CapEx", () => {
+    const result = sizeSystem(DEFAULT_SIZING_REQUEST);
+    expect(result.bom.version).toBe(result.catalogVersion);
+    expect(result.bom.source).toBe(result.catalogSource);
+    expect(result.bom.lineItems.some((item) => item.category === "cable")).toBe(true);
+    expect(result.bom.lineItems.some((item) => item.itemId === "dc-combiner")).toBe(true);
+    expect(result.bom.lineItems.some((item) => item.itemId === "earthing")).toBe(true);
+    expect(result.bom.subtotal).toBe(result.cost.preVat);
+  });
+
+  it("fails cable compliance instead of silently accepting the largest conductor", () => {
+    const undersizedCatalog = {
+      ...DEFAULT_SIZING_CATALOG,
+      cables: [{ sizeMm2: 1.5, ampacityA: 1, millivoltsPerAmpMeter: 100, dcPricePerMeter: 1, acPricePerMeter: 1 }],
+    };
+    const result = sizeSystem({ ...DEFAULT_SIZING_REQUEST, pvStringRunM: 1_000 }, undersizedCatalog);
+    expect(result.cables.pvString.compliant).toBe(false);
+    expect(result.cables.pvString.ampacityCompliant).toBe(false);
+    expect(result.warnings.some((warning) => warning.includes("ampacity is insufficient"))).toBe(true);
+  });
+
+  it("surfaces phase substitutions as an equipment compatibility warning", () => {
+    const result = sizeSystem({
+      ...DEFAULT_SIZING_REQUEST,
+      architecture: "grid-tied",
+      phase: "1P",
+      preferredBrand: "Solis",
+      essentialLoadKw: 0,
+      backupHours: 0,
+    });
+    expect(result.phase).toBe("3P");
+    expect(result.warnings.some((warning) => warning.includes("electrical compatibility review"))).toBe(true);
   });
 });
