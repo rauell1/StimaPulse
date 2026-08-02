@@ -8,7 +8,7 @@ Report suspected vulnerabilities privately to the repository owner. Do not open 
 
 - Sessions: HttpOnly, Secure, SameSite=Strict cookies via Neon Auth (`@neondatabase/auth`).
 - Transport: HSTS is enforced; the auth base URL must use HTTPS.
-- Headers: explicit Content Security Policy with inline Next.js bootstrap support, SRI protection for external scripts, nosniff, strict referrer policy, permissions policy, and framing denial.
+- Headers: explicit Content Security Policy with inline Next.js bootstrap support, platform-managed Next.js asset caching, nosniff, strict referrer policy, permissions policy, and framing denial.
 - Secrets: `.env*` is ignored; no `NEXT_PUBLIC_*` secrets exist; environment validation never echoes values; logs redact sensitive fields.
 - Redirects: user-influenced navigation targets are constrained to same-origin paths (`src/lib/security/redirect.ts`).
 - Abuse controls: production auth, newsletter, and assistant endpoints use shared Upstash Redis sliding windows and fail closed if the store is unavailable.

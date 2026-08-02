@@ -33,4 +33,11 @@ describe("Authentication proxy and cookie propagation regression tests", () => {
       expect(content).not.toMatch(/action=["']javascript:/i);
     }
   });
+
+  it("does not enable experimental SRI or override Next static asset caching", () => {
+    const configPath = path.join(process.cwd(), "next.config.ts");
+    const content = fs.readFileSync(configPath, "utf8");
+    expect(content).not.toMatch(/sri\s*:/);
+    expect(content).not.toContain('source: "/_next/static/(.*)"');
+  });
 });

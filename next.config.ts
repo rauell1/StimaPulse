@@ -3,11 +3,10 @@ import type { NextConfig } from "next";
 /**
  * Baseline security headers applied to every route.
  *
- * Next.js 16 SRI hashes protect external framework scripts without forcing
- * every page into dynamic rendering solely to mint a nonce. App Router still
- * emits inline bootstrap/Flight scripts, so the documented non-nonce policy
- * must allow inline scripts for hydration. All other resource classes remain
- * explicit and deny-by-default.
+ * App Router emits inline bootstrap/Flight scripts, so the documented
+ * non-nonce policy allows inline scripts for hydration. Experimental SRI is
+ * intentionally disabled after Vercel served a Turbopack chunk whose bytes did
+ * not match the generated integrity attribute and browsers blocked hydration.
  */
 const securityHeaders = [
   // Only meaningful over HTTPS; harmless in local dev.
@@ -55,15 +54,8 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   compress: true,
   poweredByHeader: false,
-  experimental: {
-    sri: { algorithm: "sha256" },
-  },
   async headers() {
     return [
-      {
-        source: "/_next/static/(.*)",
-        headers: staticCacheHeaders,
-      },
       {
         source: "/(.*).(ico|png|jpg|jpeg|svg|webp|woff2)",
         headers: staticCacheHeaders,
