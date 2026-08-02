@@ -10,6 +10,7 @@ import { V1ClaimCard } from "@/features/workspace/components/v1-claim-card";
 import { LogoMark } from "@/features/brand/logo";
 import { SignOutButton } from "./sign-out-button";
 import { WorkspaceNavLinks } from "./nav-links";
+import { AssistantWidget } from "@/features/assistant/assistant-widget";
 
 export const dynamic = "force-dynamic";
 
@@ -80,6 +81,8 @@ export default async function WorkspaceLayout({
           <OnboardingForm />
         </>
       )}
+
+      {context.organization && <AssistantWidget />}
     </div>
   );
 }
