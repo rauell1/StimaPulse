@@ -434,8 +434,9 @@ export const sizingCatalogs = pgTable(
     version: text("version").notNull(),
     region: text("region").notNull(), // ISO country / region code
     currency: text("currency").notNull(),
-    source: text("source").notNull(),
-    isActive: boolean("is_active").notNull().default(true),
+      source: text("source").notNull(),
+      governance: jsonb("governance"),
+      isActive: boolean("is_active").notNull().default(true),
     panels: jsonb("panels").notNull(),
     inverters: jsonb("inverters").notNull(),
     batteries: jsonb("batteries").notNull(),

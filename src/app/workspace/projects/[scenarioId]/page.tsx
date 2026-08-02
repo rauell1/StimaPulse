@@ -12,14 +12,11 @@ import {
 import { marketFor } from "@/features/workspace/plan-draft";
 import { safeQuery } from "@/features/workspace/safe-query";
 import { DegradedNotice } from "@/features/workspace/components/degraded-notice";
+import { formatMoneyMinor } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
 export const metadata = { title: "Scenario | SafariCharge V2" };
-
-function formatMoney(minor: number, currency: string, exponent: number) {
-  return `${currency} ${(minor / 10 ** exponent).toLocaleString("en", { maximumFractionDigits: 0 })}`;
-}
 
 export default async function ScenarioPage({
   params,
@@ -47,7 +44,9 @@ export default async function ScenarioPage({
   const outputs = run?.outputs ?? null;
   const market = scenario.draft ? marketFor(scenario.draft.countryCode) : null;
   const money = (minor: number) =>
-    market ? formatMoney(minor, market.currency, market.minorUnitExponent) : `${minor}`;
+    market
+      ? formatMoneyMinor(minor, market.currency, market.minorUnitExponent, market.countryCode)
+      : `${minor}`;
   const canDelete = organization.role === "owner" || organization.role === "admin";
 
   return (

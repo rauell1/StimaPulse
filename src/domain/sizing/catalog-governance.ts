@@ -1,0 +1,201 @@
+import { z } from "zod";
+import {
+  DEFAULT_SIZING_CATALOG,
+  type CatalogGovernance,
+  type SizingCatalog,
+} from "./catalog";
+
+const finitePositive = z.number().finite().positive();
+const finiteNonNegative = z.number().finite().nonnegative();
+const nullableUrl = z.url().nullable();
+
+const itemGovernanceSchema = z.object({
+  lifecycleStatus: z.enum(["active", "quote-required", "discontinued"]),
+  referenceUrl: nullableUrl,
+  replacedById: z.string().min(1).nullable(),
+}).strict();
+
+export const catalogGovernanceSchema = z.object({
+  reviewStatus: z.enum(["draft", "reviewed", "superseded"]),
+  effectiveFrom: z.iso.date(),
+  reviewedAt: z.iso.datetime().nullable(),
+  sourceTitle: z.string().trim().min(1).max(240),
+  sourceUrl: nullableUrl,
+  sourceRevision: z.string().trim().min(1).max(120),
+  notes: z.string().trim().max(2_000).nullable(),
+}).strict().superRefine((value, context) => {
+  if (value.reviewStatus === "reviewed" && !value.reviewedAt) {
+    context.addIssue({
+      code: "custom",
+      path: ["reviewedAt"],
+      message: "A reviewed catalog requires reviewedAt.",
+    });
+  }
+});
+
+const panelSchema = z.object({
+  id: z.string().trim().min(1),
+  brand: z.string().trim().min(1),
+  model: z.string().trim().min(1),
+  watts: finitePositive,
+  vmpV: finitePositive,
+  vocV: finitePositive,
+  iscA: finitePositive,
+  gammaFracPerC: z.number().finite().negative(),
+  price: finiteNonNegative,
+  confidence: z.enum(["confirmed", "indicative", "estimated"]),
+  governance: itemGovernanceSchema,
+}).strict();
+
+const inverterSchema = z.object({
+  id: z.string().trim().min(1),
+  brand: z.enum(["Deye", "Solis", "Jinko"]),
+  model: z.string().trim().min(1),
+  architecture: z.enum(["hybrid", "grid-tied", "off-grid"]),
+  phase: z.enum(["1P", "3P"]),
+  batteryClass: z.enum(["LV", "HV", "none"]),
+  ratedAcKw: finitePositive,
+  maxPvKwp: finitePositive,
+  mpptCount: z.number().int().positive(),
+  maxBatteryCurrentA: finiteNonNegative,
+  batteryVoltageMinV: finitePositive.nullable(),
+  batteryVoltageMaxV: finitePositive.nullable(),
+  maxParallelUnits: z.number().int().positive(),
+  efficiencyFrac: z.number().finite().gt(0).lte(1),
+  price: finiteNonNegative,
+  confidence: z.enum(["confirmed", "indicative", "estimated"]),
+  governance: itemGovernanceSchema,
+}).strict();
+
+const batterySchema = z.object({
+  id: z.string().trim().min(1),
+  brand: z.string().trim().min(1),
+  model: z.string().trim().min(1),
+  batteryClass: z.enum(["LV", "HV"]),
+  moduleKwh: finitePositive,
+  moduleVoltageV: finitePositive,
+  minModulesPerBank: z.number().int().positive(),
+  maxModulesPerBank: z.number().int().positive(),
+  maxBanks: z.number().int().positive(),
+  maxContinuousC: finitePositive,
+  price: finiteNonNegative,
+  bduPrice: finiteNonNegative,
+  confidence: z.enum(["confirmed", "indicative", "estimated"]),
+  governance: itemGovernanceSchema,
+}).strict();
+
+const cableSchema = z.object({
+  sizeMm2: finitePositive,
+  ampacityA: finitePositive,
+  millivoltsPerAmpMeter: finitePositive,
+  dcPricePerMeter: finiteNonNegative,
+  acPricePerMeter: finiteNonNegative,
+}).strict();
+
+const costBookSchema = z.object({
+  currency: z.string().trim().regex(/^[A-Z]{3}$/),
+  region: z.string().trim().regex(/^[A-Z]{2}$/),
+  source: z.string().trim().min(1),
+  mountingPerKwp: finiteNonNegative,
+  mc4PerKwp: finiteNonNegative,
+  dcCombinerPerInverter: finiteNonNegative,
+  dcSpdPerInverter: finiteNonNegative,
+  acDistributionBoard: finiteNonNegative,
+  mccbPerInverter: finiteNonNegative,
+  acSpd: finiteNonNegative,
+  earthing: finiteNonNegative,
+  containment: finiteNonNegative,
+  batteryRackPerBank: finiteNonNegative,
+  transport: finiteNonNegative,
+  installationFrac: z.number().finite().min(0).max(1),
+  vatFrac: z.number().finite().min(0).max(1),
+}).strict();
+
+export const governedSizingCatalogSchema = z.object({
+  version: z.string().trim().min(1).max(120),
+  source: z.string().trim().min(1).max(240),
+  governance: catalogGovernanceSchema,
+  panels: z.array(panelSchema).min(1),
+  inverters: z.array(inverterSchema).min(1),
+  batteries: z.array(batterySchema).min(1),
+  cables: z.array(cableSchema).min(1),
+  costBook: costBookSchema,
+}).strict().superRefine((catalog, context) => {
+  const ids = [
+    ...catalog.panels.map((item) => item.id),
+    ...catalog.inverters.map((item) => item.id),
+    ...catalog.batteries.map((item) => item.id),
+  ];
+  const duplicate = ids.find((id, index) => ids.indexOf(id) !== index);
+  if (duplicate) {
+    context.addIssue({
+      code: "custom",
+      path: ["panels"],
+      message: `Component id ${duplicate} is duplicated.`,
+    });
+  }
+  if (catalog.governance.sourceRevision !== catalog.version) {
+    context.addIssue({
+      code: "custom",
+      path: ["governance", "sourceRevision"],
+      message: "sourceRevision must match catalog version.",
+    });
+  }
+});
+
+export function parseGovernedSizingCatalog(input: unknown): SizingCatalog {
+  return governedSizingCatalogSchema.parse(input) as SizingCatalog;
+}
+
+/**
+ * Reads legacy catalog rows without pretending that they have completed a
+ * governance review. New imports must use parseGovernedSizingCatalog instead.
+ */
+export function normalizeStoredSizingCatalog(input: {
+  version: string;
+  source: string;
+  governance: unknown;
+  panels: unknown;
+  inverters: unknown;
+  batteries: unknown;
+  cables: unknown;
+  costBook: unknown;
+}): SizingCatalog {
+  const legacyGovernance: CatalogGovernance = {
+    reviewStatus: "draft",
+    effectiveFrom: "1970-01-01",
+    reviewedAt: null,
+    sourceTitle: input.source,
+    sourceUrl: null,
+    sourceRevision: input.version,
+    notes: "Legacy catalog row. Re-import through the governed catalog workflow before procurement.",
+  };
+  const governance = catalogGovernanceSchema.safeParse(input.governance);
+  const itemFallback = {
+    lifecycleStatus: "quote-required" as const,
+    referenceUrl: null,
+    replacedById: null,
+  };
+  const addGovernance = (items: unknown) =>
+    Array.isArray(items)
+      ? items.map((item) => ({
+          ...(typeof item === "object" && item !== null ? item : {}),
+          governance:
+            typeof item === "object" && item !== null && "governance" in item
+              ? item.governance
+              : itemFallback,
+        }))
+      : items;
+
+  return parseGovernedSizingCatalog({
+    ...input,
+    governance: governance.success ? governance.data : legacyGovernance,
+    panels: addGovernance(input.panels),
+    inverters: addGovernance(input.inverters),
+    batteries: addGovernance(input.batteries),
+  });
+}
+
+export function fallbackSizingCatalog(): SizingCatalog {
+  return DEFAULT_SIZING_CATALOG;
+}

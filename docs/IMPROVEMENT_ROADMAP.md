@@ -13,16 +13,22 @@ This roadmap records the implementation boundary for the broad V1-informed impro
 - Versioned forecasting, optimization, and pvlib or SAM validation contracts with explicit unavailable states.
 - Nonce-based script CSP, while retaining inline style support until legacy style attributes are removed.
 - Playwright public hydration and CSP checks in CI, plus an authenticated non-production workspace journey when `E2E_AUTH_STORAGE_STATE` is supplied.
+- Governed equipment catalog imports with lifecycle metadata, provenance, strict dry runs, and review-gated activation.
+- Fail-safe HTTPS adapters for forecast, optimization, and scientific-validation services with input hashes and response provenance checks.
+- Verified multi-organization switching and a persisted-run portfolio summary.
+- Desktop and mobile browser coverage for public keyboard access, labeled controls, CSP hydration, and horizontal overflow.
 
 ## External activation gates
 
 These capabilities cannot truthfully be marked operational from repository code alone:
 
 - Regional tariff values require owner-approved utility or regulator sources. Partial placeholder presets remain unavailable for automatic financial use.
-- Forecasting, optimization, and pvlib or SAM execution require deployed Python service endpoints. Contracts are ready; the application reports `unavailable` until hosting is configured.
+- Forecasting, optimization, and pvlib or SAM execution require deployed service endpoints. Contracts and adapters are ready; the application reports `unavailable` until hosting is configured.
 - Real monitoring requires meter or inverter vendor credentials and measured telemetry. V2 will not recreate V1's illustrative live dashboard.
 - Billing requires approved plans, prices, tax treatment, and a payment-provider decision.
 - Supplier quotation exchange requires participating suppliers and an agreed commercial workflow.
+
+See `docs/INTEGRATION_GATES.md` for the concrete data, security, ownership, and verification requirements for each activation.
 
 ## Verification
 

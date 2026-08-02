@@ -12,6 +12,7 @@ export interface SizingCatalogSeed {
   region: string;
   currency: string;
   source: string;
+  governance: unknown;
   panels: unknown;
   inverters: unknown;
   batteries: unknown;
@@ -26,6 +27,7 @@ export const sizingCatalogSeeds: SizingCatalogSeed[] = [
     region: DEFAULT_SIZING_CATALOG.costBook.region,
     currency: DEFAULT_SIZING_CATALOG.costBook.currency,
     source: DEFAULT_SIZING_CATALOG.source,
+    governance: DEFAULT_SIZING_CATALOG.governance,
     panels: DEFAULT_SIZING_CATALOG.panels,
     inverters: DEFAULT_SIZING_CATALOG.inverters,
     batteries: DEFAULT_SIZING_CATALOG.batteries,

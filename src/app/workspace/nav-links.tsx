@@ -8,6 +8,7 @@ const DESTINATIONS = [
   { href: "/workspace/plan", label: "Plan" },
   { href: "/workspace/simulate", label: "Simulate" },
   { href: "/workspace/projects", label: "Projects" },
+  { href: "/workspace/portfolio", label: "Portfolio" },
 ] as const;
 
 export function WorkspaceNavLinks() {

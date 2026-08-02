@@ -116,6 +116,9 @@ export interface BuildableSystem {
   bom: {
     version: string;
     source: string;
+    reviewStatus?: "draft" | "reviewed" | "superseded";
+    effectiveFrom?: string;
+    sourceUrl?: string | null;
     currency: string;
     lineItems: BomLineItem[];
     subtotal: number;
@@ -567,6 +570,9 @@ export function sizeSystem(
     bom: {
       version: catalog.version,
       source: catalog.source,
+      reviewStatus: catalog.governance.reviewStatus,
+      effectiveFrom: catalog.governance.effectiveFrom,
+      sourceUrl: catalog.governance.sourceUrl,
       currency: bos.currency,
       lineItems: bomLineItems.map((item) => ({ ...item, quantity: round(item.quantity, 2), unitPrice: round(item.unitPrice, 2), total: round(item.total, 2) })),
       subtotal: round(bomLineItems.reduce((sum, item) => sum + item.total, 0), 0),

@@ -1,9 +1,12 @@
 "use client";
 
 import type { BuildableSystem } from "@/domain/sizing";
+import { formatCurrencyAmount, formatNumber } from "@/lib/format";
 
 function formatCurrency(amount: number, currency: string): string {
-  return `${currency} ${amount.toLocaleString("en", { maximumFractionDigits: 0 })}`;
+  return currency
+    ? formatCurrencyAmount(amount, currency)
+    : formatNumber(amount, null, { maximumFractionDigits: 0 });
 }
 
 export function BomDetails({ sizing }: { sizing: BuildableSystem }) {
@@ -26,7 +29,8 @@ export function BomDetails({ sizing }: { sizing: BuildableSystem }) {
           1. Versioned Installer Bill of Materials
         </h4>
         <p style={{ margin: "0 0 10px", fontSize: "11px", color: "var(--muted)" }}>
-          Catalog {bom.version} · Source: {bom.source}
+          Catalog {bom.version} · Source: {bom.source} · Review: {bom.reviewStatus ?? "legacy-unreviewed"}
+          {bom.effectiveFrom ? ` · Effective ${bom.effectiveFrom}` : ""}
         </p>
         <div style={{ overflowX: "auto", border: "1px solid var(--line)", borderRadius: "8px" }}>
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "12px", textAlign: "left" }}>
@@ -47,7 +51,7 @@ export function BomDetails({ sizing }: { sizing: BuildableSystem }) {
                     {item.description}
                   </td>
                   <td style={{ padding: "8px 12px" }}>{item.specification}<small style={{ display: "block", color: "var(--muted)" }}>ID: {item.itemId} · {item.confidence}</small></td>
-                  <td style={{ padding: "8px 12px", textAlign: "right" }}>{item.quantity.toLocaleString("en")} {item.unit}</td>
+                  <td style={{ padding: "8px 12px", textAlign: "right" }}>{formatNumber(item.quantity)} {item.unit}</td>
                   <td style={{ padding: "8px 12px", textAlign: "right" }}>{formatCurrency(item.unitPrice, "")}</td>
                   <td style={{ padding: "8px 12px", textAlign: "right", fontWeight: 600 }}>{formatCurrency(item.total, "")}</td>
                 </tr>

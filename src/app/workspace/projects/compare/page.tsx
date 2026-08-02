@@ -5,6 +5,7 @@ import { getScenario, type ScenarioDetail } from "@/features/workspace/scenario-
 import { marketFor } from "@/features/workspace/plan-draft";
 import { safeQuery } from "@/features/workspace/safe-query";
 import { DegradedNotice } from "@/features/workspace/components/degraded-notice";
+import { formatMoneyMinor } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -49,7 +50,7 @@ export default async function ComparePage({
   const money = (s: ScenarioDetail, minor: number) => {
     const market = s.draft ? marketFor(s.draft.countryCode) : null;
     return market
-      ? `${market.currency} ${(minor / 10 ** market.minorUnitExponent).toLocaleString("en", { maximumFractionDigits: 0 })}`
+      ? formatMoneyMinor(minor, market.currency, market.minorUnitExponent, market.countryCode)
       : String(minor);
   };
 

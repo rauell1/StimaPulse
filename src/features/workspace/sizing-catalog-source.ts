@@ -7,6 +7,7 @@ import {
   DEFAULT_SIZING_CATALOG,
   type SizingCatalog,
 } from "@/domain/sizing/catalog";
+import { normalizeStoredSizingCatalog } from "@/domain/sizing/catalog-governance";
 import { logger } from "@/lib/observability/logger";
 
 const catalogMemoryCache = new Map<string, { catalog: SizingCatalog; expiresAt: number }>();
@@ -31,6 +32,7 @@ export const loadSizingCatalog = cache(
         .select({
           version: sizingCatalogs.version,
           source: sizingCatalogs.source,
+          governance: sizingCatalogs.governance,
           panels: sizingCatalogs.panels,
           inverters: sizingCatalogs.inverters,
           batteries: sizingCatalogs.batteries,
@@ -49,15 +51,7 @@ export const loadSizingCatalog = cache(
 
       const row = rows[0];
       const result: SizingCatalog = row
-        ? {
-            version: row.version,
-            source: row.source,
-            panels: row.panels as SizingCatalog["panels"],
-            inverters: row.inverters as SizingCatalog["inverters"],
-            batteries: row.batteries as SizingCatalog["batteries"],
-            cables: row.cables as SizingCatalog["cables"],
-            costBook: row.costBook as SizingCatalog["costBook"],
-          }
+        ? normalizeStoredSizingCatalog(row)
         : DEFAULT_SIZING_CATALOG;
 
       catalogMemoryCache.set(region, {

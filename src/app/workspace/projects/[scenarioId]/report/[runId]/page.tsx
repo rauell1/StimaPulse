@@ -10,15 +10,20 @@ import { PrintReportButton } from "@/features/workspace/components/print-report-
 import { BomDetails } from "@/features/workspace/components/bom-details";
 import { ReportMultiDayOutlook } from "@/features/workspace/components/report-multi-day-outlook";
 import { energyInsights } from "@/domain/energy-insights";
+import { formatMoneyMinor } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
 export const metadata = { title: "Engineering Report | SafariCharge V2" };
 
 function money(minor: number, currency: string): string {
-  const exponent =
-    SUPPORTED_MARKETS.find((m) => m.currency === currency)?.minorUnitExponent ?? 2;
-  return `${currency} ${(minor / 10 ** exponent).toLocaleString("en", { maximumFractionDigits: 0 })}`;
+  const market = SUPPORTED_MARKETS.find((item) => item.currency === currency);
+  return formatMoneyMinor(
+    minor,
+    currency,
+    market?.minorUnitExponent ?? 2,
+    market?.countryCode,
+  );
 }
 
 export default async function ReportPage({

@@ -8,13 +8,14 @@ import { getWorkspaceContext } from "@/features/workspace/queries";
 import { getRunRecord } from "@/features/workspace/run-queries";
 import { safeQuery } from "@/features/workspace/safe-query";
 import { SUPPORTED_MARKETS } from "@/features/workspace/schemas";
+import { formatMoneyMinor } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Client proposal | SafariCharge V2" };
 
 function money(minor: number, currency: string): string {
-  const exponent = SUPPORTED_MARKETS.find((market) => market.currency === currency)?.minorUnitExponent ?? 2;
-  return `${currency} ${(minor / 10 ** exponent).toLocaleString("en", { maximumFractionDigits: 0 })}`;
+  const market = SUPPORTED_MARKETS.find((item) => item.currency === currency);
+  return formatMoneyMinor(minor, currency, market?.minorUnitExponent ?? 2, market?.countryCode);
 }
 
 export default async function ProposalPage({ params }: { params: Promise<{ scenarioId: string; runId: string }> }) {

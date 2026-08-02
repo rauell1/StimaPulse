@@ -42,6 +42,16 @@ export const optimizationRequestSchema = z.object({
   minimumRenewableFrac: z.number().min(0).max(1).nullable(),
 });
 
+export const scientificValidationRequestSchema = z.object({
+  contractVersion: z.literal("1"),
+  inputs: previewInputsSchema,
+  metrics: z.array(z.object({
+    name: z.string().min(1),
+    actual: z.number().finite(),
+    toleranceFrac: z.number().min(0).max(1),
+  })).min(1),
+});
+
 export const optimizationResponseSchema = z.union([
   unavailableSchema,
   z.object({
@@ -78,6 +88,8 @@ export type ForecastRequest = z.infer<typeof forecastRequestSchema>;
 export type ForecastResponse = z.infer<typeof forecastResponseSchema>;
 export type OptimizationRequest = z.infer<typeof optimizationRequestSchema>;
 export type OptimizationResponse = z.infer<typeof optimizationResponseSchema>;
+export type ScientificValidationRequest = z.infer<typeof scientificValidationRequestSchema>;
+export type ScientificValidationResponse = z.infer<typeof scientificValidationResponseSchema>;
 
 export function serviceUnavailable(message: string): z.infer<typeof unavailableSchema> {
   return { status: "unavailable", reasonCode: "not-configured", message };

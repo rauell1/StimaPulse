@@ -13,6 +13,28 @@ export type Phase = "1P" | "3P";
 export type Architecture = "hybrid" | "grid-tied" | "off-grid";
 export type BatteryClass = "LV" | "HV" | "none";
 export type DataConfidence = "confirmed" | "indicative" | "estimated";
+export type CatalogLifecycleStatus =
+  | "active"
+  | "quote-required"
+  | "discontinued";
+
+export interface CatalogItemGovernance {
+  lifecycleStatus: CatalogLifecycleStatus;
+  /** A public manufacturer or distributor reference, when one exists. */
+  referenceUrl: string | null;
+  /** Catalog item that supersedes this item, when known. */
+  replacedById: string | null;
+}
+
+export interface CatalogGovernance {
+  reviewStatus: "draft" | "reviewed" | "superseded";
+  effectiveFrom: string;
+  reviewedAt: string | null;
+  sourceTitle: string;
+  sourceUrl: string | null;
+  sourceRevision: string;
+  notes: string | null;
+}
 
 export interface PanelProduct {
   id: string;
@@ -26,6 +48,7 @@ export interface PanelProduct {
   /** Unit price, in the catalog cost book's currency. */
   price: number;
   confidence: DataConfidence;
+  governance?: CatalogItemGovernance;
 }
 
 export interface InverterProduct {
@@ -45,6 +68,7 @@ export interface InverterProduct {
   efficiencyFrac: number;
   price: number;
   confidence: DataConfidence;
+  governance?: CatalogItemGovernance;
 }
 
 export interface BatteryProduct {
@@ -62,6 +86,7 @@ export interface BatteryProduct {
   /** Battery-disconnect / management unit price per bank. */
   bduPrice: number;
   confidence: DataConfidence;
+  governance?: CatalogItemGovernance;
 }
 
 export interface CableReference {
@@ -99,6 +124,7 @@ export interface CostBook {
 export interface SizingCatalog {
   version: string;
   source: string;
+  governance: CatalogGovernance;
   panels: PanelProduct[];
   inverters: InverterProduct[];
   batteries: BatteryProduct[];
@@ -187,9 +213,39 @@ export const KENYA_COST_BOOK: CostBook = {
 export const DEFAULT_SIZING_CATALOG: SizingCatalog = {
   version: CATALOG_VERSION,
   source: CATALOG_SOURCE,
-  panels: SEED_PANELS,
-  inverters: SEED_INVERTERS,
-  batteries: SEED_BATTERIES,
+  governance: {
+    reviewStatus: "draft",
+    effectiveFrom: "2026-07-17",
+    reviewedAt: null,
+    sourceTitle: CATALOG_SOURCE,
+    sourceUrl: null,
+    sourceRevision: CATALOG_VERSION,
+    notes: "Internal workbook source. Supplier availability and pricing require confirmation before procurement.",
+  },
+  panels: SEED_PANELS.map((item) => ({
+    ...item,
+    governance: {
+      lifecycleStatus: item.confidence === "confirmed" ? "active" : "quote-required",
+      referenceUrl: null,
+      replacedById: null,
+    },
+  })),
+  inverters: SEED_INVERTERS.map((item) => ({
+    ...item,
+    governance: {
+      lifecycleStatus: item.confidence === "confirmed" ? "active" : "quote-required",
+      referenceUrl: null,
+      replacedById: null,
+    },
+  })),
+  batteries: SEED_BATTERIES.map((item) => ({
+    ...item,
+    governance: {
+      lifecycleStatus: item.confidence === "confirmed" ? "active" : "quote-required",
+      referenceUrl: null,
+      replacedById: null,
+    },
+  })),
   cables: SEED_CABLES,
   costBook: KENYA_COST_BOOK,
 };

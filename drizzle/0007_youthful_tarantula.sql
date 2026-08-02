@@ -1,0 +1,1 @@
+ALTER TABLE "sizing_catalogs" ADD COLUMN "governance" jsonb;

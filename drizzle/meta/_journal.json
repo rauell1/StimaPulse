@@ -50,6 +50,13 @@
       "when": 1785634140782,
       "tag": "0006_living_jack_murdock",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1785685051811,
+      "tag": "0007_youthful_tarantula",
+      "breakpoints": true
     }
   ]
 }

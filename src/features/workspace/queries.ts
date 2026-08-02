@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { cookies } from "next/headers";
-import { and, count, desc, eq, isNull } from "drizzle-orm";
+import { and, count, desc, eq, isNotNull, isNull } from "drizzle-orm";
 import { auth } from "@/lib/auth";
 import { db } from "@/db";
 import {
@@ -13,6 +13,7 @@ import {
   type OrganizationRole,
 } from "@/db/schema";
 import { logger } from "@/lib/observability/logger";
+import type { PreviewResult } from "@/domain/schema";
 
 /**
  * Read-side helpers for the workspace. Every query is scoped to the
@@ -24,6 +25,7 @@ export interface WorkspaceContext {
   authUserId: string;
   displayName: string;
   organization: { id: string; name: string; role: OrganizationRole } | null;
+  organizations: { id: string; name: string; role: OrganizationRole }[];
   /** True when the database was unreachable - UI must show a degraded state. */
   degraded: boolean;
 }
@@ -83,12 +85,15 @@ export const getWorkspaceContext = cache(
         )
         .orderBy(organizations.createdAt)
         .limit(1);
-      return { ...base, organization: rows[0] ?? null, degraded: false };
+      const selectedOrganizationId = (await cookieStore.get("safaricharge-org"))?.value;
+      const organization =
+        rows.find((row) => row.id === selectedOrganizationId) ?? rows[0] ?? null;
+      return { ...base, organization, organizations: rows, degraded: false };
     } catch (error) {
       logger.error("workspace: context query failed", {
         reason: error instanceof Error ? error.message : "unknown",
       });
-      return { ...base, organization: null, degraded: true };
+      return { ...base, organization: null, organizations: [], degraded: true };
     }
   },
 );
@@ -180,4 +185,47 @@ export async function getOverviewStats(
     runCount: runRows[0]?.n ?? 0,
     latestScenarioId: latestRunRows[0]?.scenarioId ?? null,
   };
+}
+
+export interface PortfolioRun {
+  scenarioId: string;
+  scenarioName: string;
+  siteName: string;
+  countryCode: string;
+  runId: string;
+  authority: string;
+  createdAt: Date;
+  outputs: PreviewResult;
+}
+
+/** Latest successful persisted run per scenario for an organization portfolio. */
+export async function listPortfolioRuns(
+  organizationId: string,
+): Promise<PortfolioRun[]> {
+  const rows = await db()
+    .selectDistinctOn([scenarios.id], {
+      scenarioId: scenarios.id,
+      scenarioName: scenarios.name,
+      siteName: sites.name,
+      countryCode: sites.countryCode,
+      runId: calculationRuns.id,
+      authority: calculationRuns.authority,
+      createdAt: calculationRuns.createdAt,
+      outputs: calculationRuns.outputs,
+    })
+    .from(scenarios)
+    .innerJoin(sites, eq(scenarios.siteId, sites.id))
+    .innerJoin(calculationRuns, eq(calculationRuns.scenarioId, scenarios.id))
+    .where(
+      and(
+        eq(sites.organizationId, organizationId),
+        eq(calculationRuns.status, "succeeded"),
+        isNotNull(calculationRuns.outputs),
+        isNull(sites.deletedAt),
+        isNull(scenarios.deletedAt),
+      ),
+    )
+    .orderBy(scenarios.id, desc(calculationRuns.createdAt));
+
+  return rows.map((row) => ({ ...row, outputs: row.outputs as PreviewResult }));
 }

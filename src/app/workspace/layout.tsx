@@ -11,6 +11,7 @@ import { LogoMark } from "@/features/brand/logo";
 import { SignOutButton } from "./sign-out-button";
 import { WorkspaceNavLinks } from "./nav-links";
 import { AssistantWidget } from "@/features/assistant/assistant-widget";
+import { OrganizationSwitcher } from "@/features/workspace/components/organization-switcher";
 
 export const dynamic = "force-dynamic";
 
@@ -57,9 +58,15 @@ export default async function WorkspaceLayout({
         {context.organization && <WorkspaceNavLinks />}
         <div className="workspace-nav-right">
           {context.organization && (
-            <span className="workspace-org" title="Organization">
-              {context.organization.name}
-            </span>
+            <>
+              <span className="workspace-org" title="Organization">
+                {context.organization.name}
+              </span>
+              <OrganizationSwitcher
+                activeId={context.organization.id}
+                organizations={context.organizations}
+              />
+            </>
           )}
           <Link href="/workspace/account">Account</Link>
           <SignOutButton />

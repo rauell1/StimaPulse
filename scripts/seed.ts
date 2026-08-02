@@ -62,6 +62,7 @@ async function main() {
         region: seed.region,
         currency: seed.currency,
         source: seed.source,
+        governance: seed.governance,
         panels: seed.panels,
         inverters: seed.inverters,
         batteries: seed.batteries,

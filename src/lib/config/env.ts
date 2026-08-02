@@ -76,6 +76,10 @@ const serverEnvSchema = z.object({
   // NVIDIA with key rotation and model fallback; when absent, it falls back to
   // the gateway AI_MODEL above. Optional so the app never fails to boot on it.
   NVIDIA_API_KEY: z.string().min(1).optional(),
+  FORECAST_SERVICE_URL: z.string().url().startsWith("https://").optional(),
+  OPTIMIZATION_SERVICE_URL: z.string().url().startsWith("https://").optional(),
+  SCIENTIFIC_VALIDATION_SERVICE_URL: z.string().url().startsWith("https://").optional(),
+  DECISION_SERVICE_TOKEN: z.string().min(16).optional(),
 }).superRefine((value, context) => {
   const redisConfigured = Boolean(
     value.UPSTASH_REDIS_REST_URL && value.UPSTASH_REDIS_REST_TOKEN,
