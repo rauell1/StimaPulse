@@ -84,6 +84,19 @@ export function AuthForm({
     return () => clearTimeout(timer);
   }, [cooldown]);
 
+  // Strip any legacy sensitive GET parameters (email/password) from the browser URL bar
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.location.search) {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has("email") || url.searchParams.has("password")) {
+        url.searchParams.delete("email");
+        url.searchParams.delete("password");
+        const cleanUrl = url.pathname + (url.search ? url.search : "");
+        window.history.replaceState({}, "", cleanUrl);
+      }
+    }
+  }, []);
+
   async function sendVerificationCode(email: string): Promise<boolean> {
     const result = await authClient.emailOtp.sendVerificationOtp({
       email,
