@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { cookies } from "next/headers";
 import { and, count, desc, eq, isNull } from "drizzle-orm";
 import { auth } from "@/lib/auth";
 import { db } from "@/db";
@@ -29,8 +30,33 @@ export interface WorkspaceContext {
 
 export const getWorkspaceContext = cache(
   async (): Promise<WorkspaceContext | null> => {
-    const { data: session } = await auth.getSession();
+    let session = null;
+    try {
+      const cookieStore = await cookies();
+      const rawCookieString = cookieStore
+        .getAll()
+        .map((c) => `${c.name}=${c.value}`)
+        .join("; ");
+
+      const result = await auth.getSession({
+        fetchOptions: {
+          headers: {
+            cookie: rawCookieString,
+          },
+        },
+      });
+      session = result?.data ?? null;
+    } catch (err) {
+      logger.error("workspace: getSession error", {
+        reason: err instanceof Error ? err.message : "unknown",
+      });
+    }
+
     const user = session?.user;
+    logger.info("workspace-context-lookup", {
+      hasUser: Boolean(user),
+      userId: user?.id,
+    });
     if (!user) return null;
 
     const base = {
