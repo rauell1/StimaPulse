@@ -159,6 +159,7 @@ export function AuthForm({
       }
       // Full navigation (not router.push) so the new session cookie is
       // present on the first server render of the workspace.
+      await new Promise((resolve) => setTimeout(resolve, 100));
       window.location.assign(destination);
     } catch {
       setError("We couldn't reach the sign-in service. Please try again.");
