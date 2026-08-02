@@ -13,6 +13,7 @@ import {
 import { PreviewPanel } from "./preview-panel";
 import { SaveScenarioForm, type SiteOption } from "./save-scenario-form";
 import { SolarLookup } from "./solar-lookup";
+import { BomDetails } from "./bom-details";
 
 /**
  * Guided plan with a live deterministic preview. Draft state is local to
@@ -116,6 +117,13 @@ function RecommendationCard({ draft }: { draft: PlanDraft }) {
           {sizing.constraints.map((constraint) => <li key={constraint}>{constraint}</li>)}
           {sizing.warnings.map((warning) => <li key={warning} className="sizing-warning">{warning}</li>)}
         </ul>
+
+        <details className="engineering-details" style={{ marginTop: "16px" }}>
+          <summary>View Itemized Bill of Materials (BOM) &amp; Cable Schedule</summary>
+          <div style={{ padding: "16px" }}>
+            <BomDetails sizing={sizing} />
+          </div>
+        </details>
       </section>
   );
 }

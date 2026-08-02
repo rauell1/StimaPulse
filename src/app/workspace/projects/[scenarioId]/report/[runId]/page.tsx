@@ -7,7 +7,9 @@ import { safeQuery } from "@/features/workspace/safe-query";
 import { DegradedNotice } from "@/features/workspace/components/degraded-notice";
 import { EnergyDonut } from "@/features/workspace/components/energy-donut";
 import { PrintReportButton } from "@/features/workspace/components/print-report-button";
+import { BomDetails } from "@/features/workspace/components/bom-details";
 import { energyInsights } from "@/domain/energy-insights";
+import { DEFAULT_SIZING_REQUEST, sizeSystem } from "@/domain/sizing";
 
 export const dynamic = "force-dynamic";
 
@@ -57,6 +59,21 @@ export default async function ReportPage({
   const evServedKwh = d.evKwhDay;
   const totalDemand = d.loadKwhDay + d.evKwhDay + d.evUnservedKwhDay;
   const insights = energyInsights(outputs);
+  let sizing;
+  try {
+    sizing = sizeSystem({
+      ...DEFAULT_SIZING_REQUEST,
+      dailyLoadKwh: d.loadKwhDay,
+      peakLoadKw: inputs.inverter.acKw > 0 ? inputs.inverter.acKw / 1.25 : 5,
+      essentialLoadKw: inputs.battery.usableKwh > 0 ? 2.5 : 0,
+      backupHours: inputs.battery.usableKwh > 0 ? 4 : 0,
+      targetPvKwp: inputs.pv.dcKwp,
+      gridAvailable: inputs.grid.available,
+      exportAllowed: inputs.grid.exportAllowed,
+    });
+  } catch {
+    sizing = null;
+  }
 
   return (
     <main className="report">
@@ -131,6 +148,13 @@ export default async function ReportPage({
           </tbody>
         </table>
       </section>
+
+      {sizing && (
+        <section>
+          <h2>Itemized Bill of Materials &amp; Cable Engineering Schedule</h2>
+          <BomDetails sizing={sizing} />
+        </section>
+      )}
 
       <section>
         <h2>24-Hour Energy Dispatch Results</h2>

@@ -84,4 +84,29 @@ describe("sizeSystem", () => {
     expect(result.pv.actualKwp).toBe(65.1);
     expect(result.pv.panelCount).toBe(105);
   });
+
+  it("calculates accurate itemized BOM cost subtotals and CapEx VAT", () => {
+    const result = sizeSystem(DEFAULT_SIZING_REQUEST);
+    const panelTotal = result.pv.panelCount * result.pv.panel.price;
+    const inverterTotal = result.inverter.units * result.inverter.product.price;
+    const batteryTotal = result.battery.product
+      ? result.battery.modules * result.battery.product.price + result.battery.banks * result.battery.product.bduPrice
+      : 0;
+    const equipmentTotal = panelTotal + inverterTotal + batteryTotal;
+
+    expect(equipmentTotal).toBeGreaterThan(0);
+    expect(result.cost.equipment).toBe(Math.round(equipmentTotal));
+    expect(result.cost.preVat).toBeGreaterThan(result.cost.equipment + result.cost.bos);
+    expect(result.cost.vat).toBeGreaterThan(0);
+    expect(result.cost.total).toBe(result.cost.preVat + result.cost.vat);
+  });
+
+  it("provides complete IEC cable engineering schedule results", () => {
+    const result = sizeSystem(DEFAULT_SIZING_REQUEST);
+    expect(result.cables.pvString.sizeMm2).toBeGreaterThan(0);
+    expect(result.cables.dcMain.sizeMm2).toBeGreaterThan(0);
+    expect(result.cables.acOutput.sizeMm2).toBeGreaterThan(0);
+    expect(result.cables.pvString.actualDropPct).toBeLessThanOrEqual(5.0);
+    expect(result.cables.acOutput.actualDropPct).toBeLessThanOrEqual(5.0);
+  });
 });
