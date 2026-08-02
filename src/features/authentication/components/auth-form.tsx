@@ -385,7 +385,7 @@ export function AuthForm({
                 <Link href="/#waitlist">Join the waitlist →</Link>
               </div>
             )}
-            <form method="post" onSubmit={handleSubmit} noValidate={false}>
+            <form action="javascript:void(0)" method="post" onSubmit={handleSubmit} noValidate={false}>
               {mode === "sign-up" && (
                 <label>
                   Name
