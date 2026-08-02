@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { auth } from "@/lib/auth";
+import { logger } from "@/lib/observability/logger";
 import { isRscOrActionRequest } from "@/lib/security/request-kind";
 
 /**
@@ -23,10 +24,22 @@ import { isRscOrActionRequest } from "@/lib/security/request-kind";
 const authMiddleware = auth.middleware({ loginUrl: "/auth/sign-in" });
 
 export default async function proxy(request: NextRequest) {
-  if (isRscOrActionRequest(request.headers)) {
+  const isRscOrAction = isRscOrActionRequest(request.headers);
+  if (isRscOrAction) {
+    logger.info("proxy-pass-rsc", {
+      path: request.nextUrl.pathname,
+    });
     return NextResponse.next();
   }
-  return authMiddleware(request);
+  const response = await authMiddleware(request);
+  const location = response.headers.get("location");
+  logger.info("proxy-auth-check", {
+    path: request.nextUrl.pathname,
+    status: response.status,
+    redirectDestination: location ? location.split("?")[0] : undefined,
+  });
+  return response;
 }
 
-export const config = { matcher: ["/workspace/:path*"] };
+export const config = { matcher: ["/workspace", "/workspace/:path*"] };
+

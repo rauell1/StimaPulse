@@ -13,7 +13,7 @@ const env = serverEnv();
  */
 export const auth = createNeonAuth({
   baseUrl: env.NEON_AUTH_BASE_URL,
-  cookies: { secret: env.NEON_AUTH_COOKIE_SECRET },
+  cookies: { secret: env.NEON_AUTH_COOKIE_SECRET, sameSite: "lax" },
   logger: {
     error: (message, meta) => logger.error(`neon-auth: ${message}`, meta),
     warn: (message, meta) => logger.warn(`neon-auth: ${message}`, meta),

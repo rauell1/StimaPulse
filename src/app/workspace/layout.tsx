@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
+import { logger } from "@/lib/observability/logger";
 import { getWorkspaceContext } from "@/features/workspace/queries";
 import { findClaimableImport } from "@/features/workspace/v1-claim";
 import { normalizeEmailForClaim } from "@/features/workspace/claim-email";
@@ -21,6 +22,12 @@ export default async function WorkspaceLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   const context = await getWorkspaceContext();
+  logger.info("workspace-layout-auth-check", {
+    sessionPresent: Boolean(context),
+    hasOrg: Boolean(context?.organization),
+    isDegraded: Boolean(context?.degraded),
+    redirectDestination: context ? undefined : "/auth/sign-in",
+  });
   if (!context) redirect("/auth/sign-in");
 
   // First-run only: offer V1 data claiming before fresh-org creation.

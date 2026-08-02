@@ -1,5 +1,6 @@
 import { auth } from "@/lib/auth";
 import { serverEnv } from "@/lib/config/env";
+import { logger } from "@/lib/observability/logger";
 import {
   authRateLimiter,
   getClientIp,
@@ -13,12 +14,22 @@ const handler = auth.handler();
 
 export async function GET(request: Request, context: unknown): Promise<Response> {
   const ip = getClientIp(request.headers);
+  const url = new URL(request.url);
   const decision = await authRateLimiter.check(rateLimitKey("auth-get", ip));
   if (decision.available === false) return rateLimitUnavailableResponse();
   if (!decision.allowed) {
     return tooManyRequestsResponse(decision);
   }
-  return handler.GET(request, context as never);
+  const response = await handler.GET(request, context as never);
+  const setCookies = response.headers.getSetCookie();
+  const cookieNames = setCookies.map((c) => c.split("=")[0].trim());
+  logger.info("auth-route-get", {
+    path: url.pathname,
+    status: response.status,
+    hasSetCookie: setCookies.length > 0,
+    cookieNames,
+  });
+  return response;
 }
 
 export async function POST(request: Request, context: unknown): Promise<Response> {
@@ -60,5 +71,15 @@ export async function POST(request: Request, context: unknown): Promise<Response
     }
   }
 
-  return handler.POST(request, context as never);
+  const response = await handler.POST(request, context as never);
+  const setCookies = response.headers.getSetCookie();
+  const cookieNames = setCookies.map((c) => c.split("=")[0].trim());
+  logger.info("auth-route-post", {
+    path: url.pathname,
+    status: response.status,
+    hasSetCookie: setCookies.length > 0,
+    cookieNames,
+  });
+  return response;
 }
+
