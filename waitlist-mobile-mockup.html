@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafariCharge Waitlist Mobile Mockup</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ink: '#13241F',
+                        moss: '#275D4A',
+                        lime: '#d9f95f',
+                        beige: '#F7F7F2',
+                    },
+                    fontFamily: {
+                        sans: ['"DM Sans"', 'sans-serif'],
+                        serif: ['Fraunces', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #F7F7F2; color: #13241F; }
+        .chart-glow {
+            background: linear-gradient(180deg, rgba(217, 249, 95, 0.4) 0%, rgba(217, 249, 95, 0) 100%);
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col font-sans">
+    
+    <!-- Mobile Header -->
+    <header class="flex items-center justify-between p-4 border-b border-ink/10">
+        <div class="flex items-center gap-2 font-bold text-lg">
+            <svg width="24" height="24" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <g transform="translate(50, 50)">
+                    <rect x="-30" y="-17" width="60" height="34" rx="17" ry="17" transform="rotate(-35)" fill="none" stroke="#13241F" stroke-width="8"></rect>
+                    <rect x="-30" y="-17" width="60" height="34" rx="17" ry="17" transform="rotate(35)" fill="none" stroke="#275D4A" stroke-width="8"></rect>
+                </g>
+            </svg>
+            <span>SafariCharge <span class="text-[10px] bg-ink text-white px-1.5 py-0.5 rounded-full align-middle">V2</span></span>
+        </div>
+        <button class="bg-ink text-white text-sm font-medium px-4 py-2 rounded-lg flex items-center gap-2">
+            Join waitlist <span class="text-lime">→</span>
+        </button>
+    </header>
+
+    <!-- Mobile Hero Content -->
+    <main class="flex-1 px-4 pt-10 pb-16 flex flex-col gap-8">
+        
+        <!-- Text Section -->
+        <div class="flex flex-col gap-4">
+            <div class="flex items-center gap-2 text-xs font-bold tracking-widest text-moss uppercase">
+                <div class="w-2 h-2 rounded-full bg-lime"></div>
+                Energy decisions, made clear
+            </div>
+            
+            <h1 class="font-serif text-5xl leading-[1.1] tracking-tight text-ink">
+                Plan the<br>system.<br>
+                <em class="italic text-moss font-medium">Explain the<br>decision.</em>
+            </h1>
+            
+            <p class="text-ink/80 text-base leading-relaxed mt-2">
+                Plan solar, battery storage, and EV charging across Africa. Model a site, compare performance, and turn the result into a clear report or client-ready proposal.
+            </p>
+            
+            <div class="flex items-center gap-4 mt-2">
+                <button class="bg-lime text-ink font-semibold px-6 py-3 rounded-lg flex items-center gap-2">
+                    Join waitlist <span>→</span>
+                </button>
+                <a href="#" class="text-sm font-medium text-ink flex items-center gap-1 border-b border-ink pb-0.5">
+                    Explore the product <span class="text-xs">↓</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Mobile Chart Card -->
+        <div class="bg-ink rounded-3xl p-5 text-white shadow-xl mt-4 border border-white/10 relative overflow-hidden">
+            <!-- Top Label -->
+            <div class="flex justify-between items-center mb-8">
+                <div class="flex items-center gap-2 text-[10px] font-bold tracking-wider text-lime uppercase">
+                    <div class="w-1.5 h-1.5 rounded-full bg-lime"></div>
+                    Recommended system
+                </div>
+                <div class="text-[10px] tracking-wider text-white/50 uppercase">Illustrative Example</div>
+            </div>
+
+            <!-- Stats -->
+            <div class="flex flex-col mb-12">
+                <span class="text-xs text-white/70 mb-1">Solar + storage</span>
+                <div class="text-3xl font-serif">
+                    48<span class="text-sm font-sans text-white/70">kWp</span> 
+                    <span class="text-lime text-2xl mx-1">+</span> 
+                    92<span class="text-sm font-sans text-white/70">kWh</span>
+                </div>
+            </div>
+
+            <!-- Mock Chart Graphic -->
+            <div class="relative h-32 w-full mt-auto">
+                <svg viewBox="0 0 400 150" class="w-full h-full overflow-visible" preserveAspectRatio="none">
+                    <!-- Glow gradient -->
+                    <defs>
+                        <linearGradient id="glow" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#d9f95f" stop-opacity="0.5" />
+                            <stop offset="100%" stop-color="#d9f95f" stop-opacity="0" />
+                        </linearGradient>
+                        <path id="curve" d="M0 140 C50 140, 80 120, 120 110 C160 100, 180 30, 240 30 C300 30, 320 110, 360 120 C380 125, 390 135, 400 135" />
+                    </defs>
+                    
+                    <!-- Demand line (dashed) -->
+                    <path d="M0 100 C80 90, 140 100, 200 110 C260 120, 320 80, 400 90" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="2" stroke-dasharray="4 4" />
+                    
+                    <!-- Solar glow and line -->
+                    <path d="M0 140 C50 140, 80 120, 120 110 C160 100, 180 30, 240 30 C300 30, 320 110, 360 120 C380 125, 390 135, 400 135 L400 150 L0 150 Z" fill="url(#glow)" />
+                    <use href="#curve" fill="none" stroke="#d9f95f" stroke-width="3" />
+
+                    <!-- Labels -->
+                    <text x="240" y="20" fill="#d9f95f" font-size="12" font-family="sans-serif">Solar</text>
+                    <text x="360" y="75" fill="rgba(255,255,255,0.5)" font-size="12" font-family="sans-serif">Demand</text>
+                </svg>
+            </div>
+
+            <!-- Bottom Stats -->
+            <div class="grid grid-cols-3 gap-2 mt-6 pt-4 border-t border-white/10">
+                <div class="flex flex-col gap-1">
+                    <span class="text-[10px] text-white/50">Energy coverage</span>
+                    <span class="font-serif font-bold">84%</span>
+                </div>
+                <div class="flex flex-col gap-1">
+                    <span class="text-[10px] text-white/50">Grid reduction</span>
+                    <span class="font-serif font-bold">67%</span>
+                </div>
+                <div class="flex flex-col gap-1">
+                    <span class="text-[10px] text-white/50">Est. payback</span>
+                    <span class="font-serif font-bold text-lime">5.8 yr</span>
+                </div>
+            </div>
+            
+            <!-- Recommendation -->
+            <div class="mt-4 bg-moss/40 border border-moss rounded-xl p-3">
+                <div class="text-[9px] font-bold tracking-wider text-lime uppercase mb-1">Next best action</div>
+                <div class="text-xs text-white/90">Shift 18 kWh of evening demand into the solar window.</div>
+            </div>
+        </div>
+    </main>
+
+</body>
+</html>
