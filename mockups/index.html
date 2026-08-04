@@ -3,418 +3,296 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SafariCharge Waitlist Mockup</title>
+    <title>SafariCharge V2 | Energy decisions, made clear</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
             theme: {
                 extend: {
-                    colors: { ink: '#13241F', moss: '#275D4A', lime: '#d9f95f', beige: '#F7F7F2' },
-                    fontFamily: { sans: ['"DM Sans"', 'sans-serif'], serif: ['Fraunces', 'serif'] }
+                    colors: { 
+                        ink: '#13241F', 
+                        moss: '#275D4A', 
+                        lime: '#d9f95f', 
+                        beige: '#F7F7F2' 
+                    },
+                    fontFamily: { 
+                        sans: ['"DM Sans"', 'sans-serif'], 
+                        serif: ['Fraunces', 'serif'] 
+                    }
                 }
             }
         }
     </script>
     <style> 
         body { background-color: #F7F7F2; color: #13241F; } 
-        .mockup-section { display: none; }
-        .mockup-section.active { display: block; }
-        /* Desktop nav active state */
-        .nav-link.active { background-color: #13241F; color: white; border-radius: 9999px; padding-left: 0.75rem; padding-right: 0.75rem; }
     </style>
 </head>
 <body class="antialiased min-h-screen flex flex-col font-sans">
     
     <!-- Navigation -->
-    <nav class="flex items-center justify-between p-4 md:p-6 border-b border-ink/10">
-        <a href="#" onclick="showSection('overview')" class="flex items-center gap-2 font-bold text-lg md:text-xl">
-            <svg width="24" height="24" viewBox="0 0 100 100" fill="none">
+    <nav class="flex items-center justify-between p-6 max-w-7xl mx-auto w-full">
+        <a href="#top" class="flex items-center gap-2 font-bold text-xl">
+            <svg width="28" height="28" viewBox="0 0 100 100" fill="none">
                 <g transform="translate(50, 50)">
-                    <rect x="-30" y="-17" width="60" height="34" rx="17" ry="17" transform="rotate(-35)" fill="none" stroke="#13241F" stroke-width="8"></rect>
-                    <rect x="-30" y="-17" width="60" height="34" rx="17" ry="17" transform="rotate(35)" fill="none" stroke="#275D4A" stroke-width="8"></rect>
+                    <rect x="-30" y="-17" width="60" height="34" rx="17" ry="17" transform="rotate(-35)" fill="none" stroke="#13241F" stroke-width="7.5"></rect>
+                    <rect x="-30" y="-17" width="60" height="34" rx="17" ry="17" transform="rotate(35)" fill="none" stroke="#275D4A" stroke-width="7.5"></rect>
                 </g>
             </svg>
-            <span>SafariCharge <span class="text-[10px] md:text-xs bg-ink text-white px-1.5 py-0.5 rounded-full align-middle">V2</span></span>
+            <span>SafariCharge <span class="text-[10px] bg-ink text-white px-2 py-0.5 rounded-full align-middle ml-1">V2</span></span>
         </a>
-        <div class="hidden md:flex items-center gap-4 lg:gap-8 text-sm font-medium">
-            <button onclick="showSection('overview')" class="nav-link hover:text-moss active" id="nav-overview">Overview</button>
-            <button onclick="showSection('plan')" class="nav-link hover:text-moss" id="nav-plan">Plan</button>
-            <button onclick="showSection('simulate')" class="nav-link hover:text-moss" id="nav-simulate">Simulate</button>
-            <button onclick="showSection('projects')" class="nav-link hover:text-moss" id="nav-projects">Projects</button>
+        
+        <div class="hidden md:flex items-center gap-8 text-sm font-bold text-ink/70">
+            <a href="#product" class="hover:text-moss transition">Product</a>
+            <a href="#how-it-works" class="hover:text-moss transition">How it works</a>
+            <a href="#use-cases" class="hover:text-moss transition">Use cases</a>
+            <a href="#faq" class="hover:text-moss transition">FAQ</a>
         </div>
-        <!-- Mobile nav links (simplified) -->
-        <div class="flex md:hidden items-center gap-3 text-xs font-bold text-ink/70">
-             <button onclick="showSection('overview')" class="hover:text-ink uppercase tracking-wider">Home</button>
-             <button onclick="showSection('simulate')" class="hover:text-ink uppercase tracking-wider">Sim</button>
-        </div>
-        <div class="flex items-center gap-2 md:gap-4">
-            <a href="#" class="hidden lg:block text-sm font-medium hover:text-moss">Sign in</a>
-            <a href="#" class="bg-ink text-white text-xs md:text-sm font-medium px-3 py-2 md:px-4 md:py-2 rounded-lg flex items-center gap-1 md:gap-2 hover:bg-moss transition">Join waitlist <span class="text-lime">→</span></a>
+        
+        <div class="flex items-center gap-6">
+            <a href="#" class="hidden md:block text-sm font-bold hover:text-moss transition">Sign in</a>
+            <a href="#waitlist" class="bg-ink text-white text-sm font-bold px-5 py-2.5 rounded-lg flex items-center gap-2 hover:bg-moss transition shadow-md">
+                Join waitlist <span class="text-lime font-normal">→</span>
+            </a>
         </div>
     </nav>
 
-    <!-- 1. Overview Section -->
-    <main id="overview" class="mockup-section active flex-1 max-w-7xl w-full mx-auto p-4 md:p-12 grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
-        <!-- Text Section -->
-        <div class="flex flex-col gap-6">
+    <main id="top" class="flex flex-col w-full">
+        
+        <!-- Hero Section -->
+        <section class="max-w-7xl mx-auto w-full px-6 pt-12 pb-24 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+            <div class="flex flex-col gap-6">
+                <div class="flex items-center gap-2 text-xs font-bold tracking-widest text-moss uppercase">
+                    <div class="w-2 h-2 rounded-full bg-lime"></div>
+                    Energy decisions, made clear
+                </div>
+                
+                <h1 class="font-serif text-5xl md:text-7xl leading-[1.05] tracking-tight text-ink">
+                    Plan the<br>system.<br>
+                    <em class="italic text-moss font-medium">Explain the<br>decision.</em>
+                </h1>
+                
+                <p class="text-ink/80 text-lg md:text-xl leading-relaxed mt-2 max-w-lg">
+                    Plan solar, battery storage, and EV charging across Africa. Model a site, compare performance, and turn the result into a clear report or client-ready proposal.
+                </p>
+                
+                <div class="flex items-center gap-6 mt-4">
+                    <a href="#waitlist" class="bg-lime text-ink font-bold px-8 py-4 rounded-lg flex items-center gap-2 hover:brightness-105 transition shadow-sm">
+                        Join the waitlist <span class="font-normal">→</span>
+                    </a>
+                    <a href="#product" class="text-base font-bold text-ink flex items-center gap-2 border-b-2 border-ink/20 pb-1 hover:border-moss hover:text-moss transition">
+                        Explore the product <span class="text-xs">↓</span>
+                    </a>
+                </div>
+                
+                <p class="text-sm text-ink/50 mt-2">New registrations are paused while we prepare SafariCharge for rollout.</p>
+            </div>
+
+            <!-- Dark Green Hero Card -->
+            <div class="bg-ink rounded-3xl p-8 text-white shadow-2xl relative overflow-hidden min-h-[450px] flex flex-col border border-white/10 w-full lg:max-w-xl ml-auto">
+                <div class="flex justify-between items-center mb-8">
+                    <div class="flex items-center gap-2 text-xs font-bold tracking-widest text-lime uppercase">
+                        <div class="w-2 h-2 rounded-full bg-lime"></div>
+                        Recommended system
+                    </div>
+                    <div class="text-[10px] tracking-widest text-white/40 uppercase">Illustrative Example</div>
+                </div>
+
+                <div class="flex flex-col mb-auto z-10">
+                    <span class="text-sm text-white/60 mb-1">Solar + storage</span>
+                    <div class="text-5xl font-serif">
+                        48<span class="text-lg font-sans text-white/60">kWp</span> 
+                        <span class="text-lime mx-2">+</span> 
+                        92<span class="text-lg font-sans text-white/60">kWh</span>
+                    </div>
+                </div>
+
+                <div class="absolute bottom-32 left-0 w-full h-48 pointer-events-none">
+                    <svg viewBox="0 0 400 150" class="w-full h-full overflow-visible" preserveAspectRatio="none">
+                        <defs>
+                            <linearGradient id="glow" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#d9f95f" stop-opacity="0.4" />
+                                <stop offset="100%" stop-color="#d9f95f" stop-opacity="0" />
+                            </linearGradient>
+                            <path id="curve" d="M0 140 C50 140, 80 120, 120 110 C160 100, 180 30, 240 30 C300 30, 320 110, 360 120 C380 125, 390 135, 400 135" />
+                        </defs>
+                        <path d="M0 100 C80 90, 140 100, 200 110 C260 120, 320 80, 400 90" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="2" stroke-dasharray="4 4" />
+                        <path d="M0 140 C50 140, 80 120, 120 110 C160 100, 180 30, 240 30 C300 30, 320 110, 360 120 C380 125, 390 135, 400 135 L400 150 L0 150 Z" fill="url(#glow)" />
+                        <use href="#curve" fill="none" stroke="#d9f95f" stroke-width="3" />
+                        <text x="230" y="20" fill="#d9f95f" font-size="11" font-weight="bold">Solar</text>
+                        <text x="350" y="75" fill="rgba(255,255,255,0.4)" font-size="11" font-weight="bold">Demand</text>
+                    </svg>
+                </div>
+
+                <div class="grid grid-cols-3 gap-4 mt-8 pt-6 border-t border-white/10 z-10">
+                    <div class="flex flex-col gap-1">
+                        <span class="text-xs text-white/50">Energy coverage</span>
+                        <span class="font-serif font-bold text-xl">84%</span>
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        <span class="text-xs text-white/50">Grid reduction</span>
+                        <span class="font-serif font-bold text-xl">67%</span>
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        <span class="text-xs text-white/50">Est. payback</span>
+                        <span class="font-serif font-bold text-xl text-lime">5.8 yr</span>
+                    </div>
+                </div>
+                
+                <div class="mt-6 bg-moss/30 border border-moss/50 rounded-xl p-4 z-10">
+                    <div class="text-[10px] font-bold tracking-widest text-lime uppercase mb-1">Next best action</div>
+                    <div class="text-sm text-white/90">Shift 18 kWh of evening demand into the solar window.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Separator -->
+        <div class="w-full border-t border-ink/5 my-12"></div>
+
+        <!-- How It Works Section -->
+        <section id="how-it-works" class="max-w-7xl mx-auto w-full px-6 py-20 flex flex-col lg:flex-row gap-16">
+            <div class="flex flex-col gap-4 lg:w-1/3">
+                <div class="flex items-center gap-2 text-xs font-bold tracking-widest text-moss uppercase">
+                    <div class="w-2 h-2 rounded-full bg-lime"></div>
+                    From question to recommendation
+                </div>
+                <h2 class="font-serif text-4xl md:text-5xl leading-[1.1] text-ink">One connected<br>planning journey.</h2>
+                <p class="text-ink/70 text-lg mt-4">Every input stays connected to the scenario, calculation, and decision it supports.</p>
+            </div>
+            
+            <div class="lg:w-2/3 grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-16">
+                <!-- Step 1 -->
+                <div class="flex gap-6">
+                    <div class="text-moss font-serif text-3xl italic">01</div>
+                    <div class="flex flex-col gap-2">
+                        <h3 class="font-bold text-xl text-ink">Describe the site</h3>
+                        <p class="text-ink/70">Capture location, demand, utility tariff, resilience needs, and charging plans.</p>
+                    </div>
+                </div>
+                <!-- Step 2 -->
+                <div class="flex gap-6">
+                    <div class="text-moss font-serif text-3xl italic">02</div>
+                    <div class="flex flex-col gap-2">
+                        <h3 class="font-bold text-xl text-ink">Shape the system</h3>
+                        <p class="text-ink/70">Size solar, storage, inverter, generator, and EV charging assets around the site.</p>
+                    </div>
+                </div>
+                <!-- Step 3 -->
+                <div class="flex gap-6">
+                    <div class="text-moss font-serif text-3xl italic">03</div>
+                    <div class="flex flex-col gap-2">
+                        <h3 class="font-bold text-xl text-ink">Simulate performance</h3>
+                        <p class="text-ink/70">See hourly and multi-day energy flows, constraints, grid reliance, and battery operation.</p>
+                    </div>
+                </div>
+                <!-- Step 4 -->
+                <div class="flex gap-6">
+                    <div class="text-moss font-serif text-3xl italic">04</div>
+                    <div class="flex flex-col gap-2">
+                        <h3 class="font-bold text-xl text-ink">Make the decision</h3>
+                        <p class="text-ink/70">Compare scenarios, review commercial outcomes, and export a report or client proposal.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Separator -->
+        <div class="w-full border-t border-ink/5 my-12"></div>
+
+        <!-- Product Tour Section -->
+        <section id="product" class="max-w-7xl mx-auto w-full px-6 py-20 flex flex-col gap-16">
+            <div class="flex flex-col gap-4 text-center items-center">
+                <div class="flex items-center gap-2 text-xs font-bold tracking-widest text-moss uppercase">
+                    <div class="w-2 h-2 rounded-full bg-lime"></div>
+                    The complete workspace
+                </div>
+                <h2 class="font-serif text-4xl md:text-5xl leading-[1.1] text-ink max-w-2xl">Everything you need to move from site data to a defensible next step.</h2>
+                <p class="text-ink/70 text-lg mt-2 max-w-2xl">The workspace keeps planning, simulation, comparison, reporting, and explanation in one continuous context.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Feature 1 -->
+                <article class="bg-white p-8 rounded-3xl border border-ink/5 shadow-sm lg:col-span-2 flex flex-col justify-end min-h-[300px]">
+                    <span class="text-xs font-bold uppercase tracking-widest text-moss mb-4">Overview</span>
+                    <h3 class="font-serif text-3xl mb-2 text-ink">Know what needs attention next.</h3>
+                    <p class="text-ink/70 text-lg max-w-lg">See sites, scenarios, calculation runs, saved reports, and the next recommended action in one place.</p>
+                </article>
+                
+                <!-- Feature 2 -->
+                <article class="bg-white p-8 rounded-3xl border border-ink/5 shadow-sm flex flex-col min-h-[300px]">
+                    <span class="text-xs font-bold uppercase tracking-widest text-moss mb-4">Plan</span>
+                    <h3 class="font-serif text-2xl mb-2 text-ink">Turn site needs into a system.</h3>
+                    <p class="text-ink/70">Walk through a guided plan that keeps technical inputs connected to the decision they support.</p>
+                </article>
+
+                <!-- Feature 3 -->
+                <article class="bg-white p-8 rounded-3xl border border-ink/5 shadow-sm flex flex-col min-h-[300px]">
+                    <span class="text-xs font-bold uppercase tracking-widest text-moss mb-4">Simulate</span>
+                    <h3 class="font-serif text-2xl mb-2 text-ink">See how the system behaves.</h3>
+                    <p class="text-ink/70">Inspect demand, solar, storage, grid, and EV charging across the day and through changing weather.</p>
+                </article>
+
+                <!-- Feature 4 -->
+                <article class="bg-white p-8 rounded-3xl border border-ink/5 shadow-sm flex flex-col min-h-[300px]">
+                    <span class="text-xs font-bold uppercase tracking-widest text-moss mb-4">Projects</span>
+                    <h3 class="font-serif text-2xl mb-2 text-ink">Compare, report, and return.</h3>
+                    <p class="text-ink/70">Save scenarios, compare alternatives, revisit immutable runs, and produce engineering or client-ready outputs.</p>
+                </article>
+
+                <!-- Feature 5 -->
+                <article class="bg-white p-8 rounded-3xl border border-ink/5 shadow-sm flex flex-col min-h-[300px]">
+                    <span class="text-xs font-bold uppercase tracking-widest text-moss mb-4">Assistant</span>
+                    <h3 class="font-serif text-2xl mb-2 text-ink">Ask about the result, not a generic model.</h3>
+                    <p class="text-ink/70">Get grounded explanations of solar, storage, EV charging, and the results saved in SafariCharge.</p>
+                </article>
+            </div>
+        </section>
+
+        <!-- Separator -->
+        <div class="w-full border-t border-ink/5 my-12"></div>
+
+        <!-- Waitlist Section -->
+        <section id="waitlist" class="max-w-4xl mx-auto w-full px-6 py-24 flex flex-col text-center items-center gap-8">
             <div class="flex items-center gap-2 text-xs font-bold tracking-widest text-moss uppercase">
                 <div class="w-2 h-2 rounded-full bg-lime"></div>
-                Energy decisions, made clear
+                Early access
             </div>
+            <h2 class="font-serif text-4xl md:text-5xl leading-[1.1] text-ink">Be first in line when<br>registrations reopen.</h2>
+            <p class="text-ink/70 text-lg">Join the SafariCharge waitlist for rollout updates. Email only, one confirmation, and no spam.</p>
             
-            <h1 class="font-serif text-5xl sm:text-6xl md:text-7xl leading-[1.1] tracking-tight text-ink">
-                Plan the<br>system.<br>
-                <em class="italic text-moss font-medium">Explain the<br>decision.</em>
-            </h1>
-            
-            <p class="text-ink/80 text-base md:text-xl leading-relaxed mt-2 max-w-md">
-                Plan solar, battery storage, and EV charging across Africa. Model a site, compare performance, and turn the result into a clear report or client-ready proposal.
-            </p>
-            
-            <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6 mt-4">
-                <button class="bg-lime text-ink font-semibold px-6 py-3 md:px-8 md:py-4 rounded-lg flex items-center gap-2 hover:brightness-110 transition w-full sm:w-auto justify-center">
-                    Join waitlist <span>→</span>
+            <form class="flex flex-col sm:flex-row gap-4 w-full max-w-md mt-4">
+                <input type="email" placeholder="you@company.com" required class="flex-1 px-6 py-4 rounded-xl border border-ink/20 focus:outline-none focus:border-moss bg-white shadow-sm text-ink placeholder:text-ink/40">
+                <button type="submit" class="bg-ink text-white font-bold px-8 py-4 rounded-xl hover:bg-moss transition shadow-md whitespace-nowrap">
+                    Join waitlist
                 </button>
-                <button onclick="showSection('plan')" class="text-base font-medium text-ink flex items-center gap-1 border-b border-ink pb-0.5 hover:text-moss">
-                    Explore the product <span class="text-xs">↓</span>
-                </button>
-            </div>
-        </div>
+            </form>
+        </section>
 
-        <!-- Chart Card -->
-        <div class="bg-ink rounded-[2rem] p-6 md:p-8 text-white shadow-2xl relative overflow-hidden h-full min-h-[350px] md:min-h-[400px] flex flex-col border border-white/10">
-            <div class="flex justify-between items-center mb-8">
-                <div class="flex items-center gap-2 text-[10px] md:text-xs font-bold tracking-wider text-lime uppercase">
-                    <div class="w-2 h-2 rounded-full bg-lime"></div>
-                    Recommended system
-                </div>
-                <div class="text-[10px] tracking-wider text-white/50 uppercase">Illustrative Example</div>
-            </div>
-
-            <div class="flex flex-col mb-auto z-10">
-                <span class="text-xs md:text-sm text-white/70 mb-2">Solar + storage</span>
-                <div class="text-4xl md:text-5xl font-serif">
-                    48<span class="text-sm md:text-lg font-sans text-white/70">kWp</span> 
-                    <span class="text-lime text-3xl md:text-4xl mx-1 md:mx-2">+</span> 
-                    92<span class="text-sm md:text-lg font-sans text-white/70">kWh</span>
-                </div>
-            </div>
-
-            <div class="absolute bottom-20 md:bottom-24 left-0 w-full h-40 md:h-48 pointer-events-none">
-                <svg viewBox="0 0 400 150" class="w-full h-full overflow-visible" preserveAspectRatio="none">
-                    <defs>
-                        <linearGradient id="glow" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stop-color="#d9f95f" stop-opacity="0.5" />
-                            <stop offset="100%" stop-color="#d9f95f" stop-opacity="0" />
-                        </linearGradient>
-                        <path id="curve" d="M0 140 C50 140, 80 120, 120 110 C160 100, 180 30, 240 30 C300 30, 320 110, 360 120 C380 125, 390 135, 400 135" />
-                    </defs>
-                    <path d="M0 100 C80 90, 140 100, 200 110 C260 120, 320 80, 400 90" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="2" stroke-dasharray="4 4" />
-                    <path d="M0 140 C50 140, 80 120, 120 110 C160 100, 180 30, 240 30 C300 30, 320 110, 360 120 C380 125, 390 135, 400 135 L400 150 L0 150 Z" fill="url(#glow)" />
-                    <use href="#curve" fill="none" stroke="#d9f95f" stroke-width="3" />
-                    <text x="240" y="20" fill="#d9f95f" font-size="12" font-family="sans-serif">Solar</text>
-                    <text x="360" y="75" fill="rgba(255,255,255,0.5)" font-size="12" font-family="sans-serif">Demand</text>
-                </svg>
-            </div>
-
-            <div class="grid grid-cols-3 gap-2 md:gap-4 mt-8 pt-4 md:pt-6 border-t border-white/10 z-10">
-                <div class="flex flex-col gap-1">
-                    <span class="text-[10px] md:text-xs text-white/50">Energy coverage</span>
-                    <span class="font-serif font-bold text-lg md:text-xl">84%</span>
-                </div>
-                <div class="flex flex-col gap-1">
-                    <span class="text-[10px] md:text-xs text-white/50">Grid reduction</span>
-                    <span class="font-serif font-bold text-lg md:text-xl">67%</span>
-                </div>
-                <div class="flex flex-col gap-1">
-                    <span class="text-[10px] md:text-xs text-white/50">Est. payback</span>
-                    <span class="font-serif font-bold text-lg md:text-xl text-lime">5.8 yr</span>
-                </div>
-            </div>
-        </div>
-    </main>
-
-    <!-- 2. Plan Section -->
-    <main id="plan" class="mockup-section flex-1 max-w-7xl w-full mx-auto p-4 md:p-12">
-        <div class="mb-8 md:mb-12">
-            <div class="flex items-center gap-2 text-[10px] md:text-xs font-bold tracking-widest text-moss uppercase mb-2 md:mb-4">
-                <div class="w-2 h-2 rounded-full bg-lime"></div>
-                PLAN
-            </div>
-            <h1 class="font-serif text-4xl sm:text-5xl md:text-6xl tracking-tight text-ink max-w-2xl leading-[1.1]">
-                One guided journey to a defensible decision.
-            </h1>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 md:gap-8">
-            <!-- Sidebar -->
-            <div class="md:col-span-1 border border-ink/10 rounded-xl md:rounded-2xl overflow-hidden bg-white/50 backdrop-blur">
-                <button class="w-full text-left p-3 md:p-4 bg-ink text-white font-medium text-xs md:text-sm border-b border-ink/10"><span class="text-lime mr-2">01</span> Site & location</button>
-                <button class="w-full text-left p-3 md:p-4 text-ink font-medium text-xs md:text-sm hover:bg-ink/5 border-b border-ink/10"><span class="text-ink/40 mr-2">02</span> Energy needs</button>
-                <button class="w-full text-left p-3 md:p-4 text-ink font-medium text-xs md:text-sm hover:bg-ink/5 border-b border-ink/10"><span class="text-ink/40 mr-2">03</span> Grid & tariff</button>
-                <button onclick="showSection('simulate')" class="w-full text-left p-3 md:p-4 text-ink font-medium text-xs md:text-sm hover:bg-ink/5 border-b border-ink/10"><span class="text-ink/40 mr-2">06</span> Simulation results</button>
-            </div>
-
-            <!-- Form Area -->
-            <div class="md:col-span-3 bg-white rounded-2xl md:rounded-3xl p-6 md:p-12 shadow-sm border border-ink/5">
-                <div class="flex items-center gap-2 text-[10px] md:text-xs font-bold tracking-widest text-moss uppercase mb-4 md:mb-6">
-                    <div class="w-2 h-2 rounded-full bg-lime"></div>
-                    STEP 1 OF 7
-                </div>
+        <!-- Footer -->
+        <footer class="w-full bg-white border-t border-ink/10 py-12 px-6">
+            <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
+                <a href="#top" class="flex items-center gap-2 font-bold text-xl">
+                    <svg width="24" height="24" viewBox="0 0 100 100" fill="none">
+                        <g transform="translate(50, 50)">
+                            <rect x="-30" y="-17" width="60" height="34" rx="17" ry="17" transform="rotate(-35)" fill="none" stroke="#13241F" stroke-width="7.5"></rect>
+                            <rect x="-30" y="-17" width="60" height="34" rx="17" ry="17" transform="rotate(35)" fill="none" stroke="#275D4A" stroke-width="7.5"></rect>
+                        </g>
+                    </svg>
+                    <span>SafariCharge</span>
+                </a>
                 
-                <h2 class="font-serif text-3xl md:text-4xl mb-2 md:mb-4">Site & location</h2>
-                <p class="text-ink/70 mb-6 md:mb-8 text-sm md:text-base">Where the system will live and which regional data applies.</p>
-
-                <div class="flex flex-col gap-4 md:gap-6 max-w-xl">
-                    <div class="flex flex-col gap-2">
-                        <label class="text-xs md:text-sm font-bold text-ink">Market</label>
-                        <select class="w-full p-3 md:p-4 rounded-xl border border-ink/20 bg-transparent focus:outline-none focus:border-moss appearance-none text-sm md:text-base">
-                            <option>Kenya (KES)</option>
-                            <option>South Africa (ZAR)</option>
-                        </select>
-                    </div>
-
-                    <div class="flex flex-col gap-2">
-                        <label class="text-xs md:text-sm font-bold text-ink">Peak sun hours <span class="text-ink/50 text-[10px] md:text-xs font-normal">(kWh/m²/day)</span></label>
-                        <input type="number" value="5.5" class="w-full p-3 md:p-4 rounded-xl border border-ink/20 bg-transparent focus:outline-none focus:border-moss text-sm md:text-base" />
-                        <span class="text-[10px] md:text-xs text-ink/50 mt-1">Default 5.5 - adjust for your site's solar resource.</span>
-                    </div>
-
-                    <div class="flex justify-end mt-2 md:mt-4">
-                        <button onclick="showSection('simulate')" class="bg-ink text-white font-semibold px-4 md:px-6 py-2 md:py-3 rounded-lg flex items-center gap-2 hover:bg-moss transition text-sm md:text-base">
-                            Next step <span>→</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </main>
-
-    <!-- 3. Simulate Section -->
-    <main id="simulate" class="mockup-section flex-1 max-w-7xl w-full mx-auto p-4 md:p-12 flex flex-col gap-6">
-        
-        <!-- Header -->
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 md:gap-6 mb-2 md:mb-4">
-            <div>
-                <h1 class="font-serif text-4xl sm:text-5xl md:text-6xl tracking-tight text-ink max-w-2xl leading-[1.1] mb-1 md:mb-2">
-                    Run the day before you build it.
-                </h1>
-                <p class="text-ink/60 text-sm md:text-base">Juanco: Ngong-Vet: 200kWp</p>
-            </div>
-            
-            <div class="bg-lime/20 border border-lime text-moss px-3 md:px-4 py-2 md:py-3 rounded-xl w-full md:w-auto">
-                <div class="text-[9px] md:text-[10px] font-bold tracking-widest uppercase mb-1">Planning Preview</div>
-                <div class="text-[10px] md:text-xs font-mono bg-white/50 px-2 py-1 rounded inline-block">SAFARICHARGE-PREVIEW-V1.0.0</div>
-            </div>
-        </div>
-
-        <!-- Action Bar -->
-        <div class="bg-white border border-ink/10 rounded-xl md:rounded-2xl p-3 md:p-4 flex flex-col sm:flex-row items-center justify-between shadow-sm text-center sm:text-left gap-3 sm:gap-0">
-            <div class="text-xs md:text-sm"><span class="font-bold block sm:inline">Saved scenario</span> <span class="text-ink/60 sm:ml-2">This scenario remains available.</span></div>
-            <div class="flex items-center gap-2 md:gap-3 w-full sm:w-auto">
-                <button onclick="showSection('projects')" class="bg-lime text-ink font-bold px-3 py-2 md:px-6 md:py-2.5 rounded-lg hover:brightness-105 transition shadow-sm text-xs md:text-sm w-1/2 sm:w-auto">Reports →</button>
-                <button class="bg-transparent border border-ink/20 text-ink font-bold px-3 py-2 md:px-6 md:py-2.5 rounded-lg hover:bg-ink/5 transition text-xs md:text-sm w-1/2 sm:w-auto">PDF</button>
-            </div>
-        </div>
-
-        <!-- Metric Cards -->
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
-            <div class="bg-white border border-ink/10 rounded-xl md:rounded-2xl p-4 md:p-6 shadow-sm">
-                <div class="text-[9px] md:text-[10px] font-bold tracking-widest text-moss uppercase mb-1 md:mb-2">Solar Gen</div>
-                <div class="font-serif text-xl md:text-3xl font-bold">247.6 kW</div>
-                <div class="text-[10px] md:text-xs text-ink/50 mt-1">1624.9 kWh today</div>
-            </div>
-            <div class="bg-white border border-ink/10 rounded-xl md:rounded-2xl p-4 md:p-6 shadow-sm">
-                <div class="text-[9px] md:text-[10px] font-bold tracking-widest text-moss uppercase mb-1 md:mb-2">Demand</div>
-                <div class="font-serif text-xl md:text-3xl font-bold">59.6 kW</div>
-                <div class="text-[10px] md:text-xs text-ink/50 mt-1">1.8 kW EV charging</div>
-            </div>
-            <div class="bg-white border border-ink/10 rounded-xl md:rounded-2xl p-4 md:p-6 shadow-sm">
-                <div class="text-[9px] md:text-[10px] font-bold tracking-widest text-moss uppercase mb-1 md:mb-2">Battery</div>
-                <div class="font-serif text-xl md:text-3xl font-bold">100%</div>
-                <div class="text-[10px] md:text-xs text-ink/50 mt-1">Charging</div>
-            </div>
-            <div class="bg-white border border-ink/10 rounded-xl md:rounded-2xl p-4 md:p-6 shadow-sm">
-                <div class="text-[9px] md:text-[10px] font-bold tracking-widest text-moss uppercase mb-1 md:mb-2">Grid Reliance</div>
-                <div class="font-serif text-xl md:text-3xl font-bold">0.0 kW</div>
-                <div class="text-[10px] md:text-xs text-ink/50 mt-1">100% renewable</div>
-            </div>
-        </div>
-
-        <!-- Power Flow & Controls -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6 mt-2">
-            
-            <!-- Power Flow Diagram -->
-            <div class="lg:col-span-2 bg-white border border-ink/10 rounded-xl md:rounded-2xl p-4 md:p-8 shadow-sm flex flex-col relative h-[350px] md:h-[450px]">
-                <div class="flex justify-between items-start mb-2 md:mb-4">
-                    <div class="text-[9px] md:text-[10px] font-bold tracking-widest text-moss uppercase">Power Flow</div>
-                    <div class="bg-beige px-2 py-1 md:px-3 rounded-full text-[10px] md:text-xs font-bold border border-ink/5">KES 38/kWh</div>
-                </div>
-                <div class="font-serif text-3xl md:text-4xl font-bold mb-4 md:mb-8">12:00</div>
-
-                <!-- Abstract SVG Diagram Mockup -->
-                <div class="flex-1 flex justify-center items-center relative transform scale-75 md:scale-100">
-                    <div class="relative w-64 h-64">
-                        <!-- Solar Node -->
-                        <div class="absolute top-0 left-1/2 -translate-x-1/2 flex flex-col items-center">
-                            <div class="w-20 md:w-24 h-20 md:h-24 rounded-full border-4 border-lime flex flex-col items-center justify-center bg-white z-10">
-                                <span class="text-[9px] md:text-[10px] font-bold text-lime tracking-widest">SOLAR</span>
-                                <span class="font-serif font-bold text-sm md:text-base">247.6 kW</span>
-                            </div>
-                            <!-- Dotted lines -->
-                            <div class="h-16 md:h-20 border-l-4 border-dashed border-lime absolute top-20 md:top-24"></div>
-                            <div class="w-24 md:w-32 border-b-4 border-dashed border-lime absolute top-[4.5rem] md:top-[5.5rem] right-[2.5rem] md:right-[3rem] origin-right rotate-[35deg]"></div>
-                        </div>
-
-                        <!-- Battery Node -->
-                        <div class="absolute bottom-10 md:bottom-4 left-0 flex flex-col items-center">
-                            <div class="w-16 md:w-20 h-16 md:h-20 rounded-full border-4 border-moss flex flex-col items-center justify-center bg-white z-10">
-                                <span class="text-[9px] md:text-[10px] font-bold text-moss tracking-widest">BATTERY</span>
-                                <span class="font-serif font-bold text-sm md:text-base">100%</span>
-                            </div>
-                        </div>
-
-                        <!-- Home Node -->
-                        <div class="absolute bottom-10 md:bottom-4 left-1/2 -translate-x-1/2 flex flex-col items-center">
-                            <div class="w-16 md:w-20 h-16 md:h-20 rounded-full border-4 border-ink flex flex-col items-center justify-center bg-white z-10">
-                                <span class="text-[9px] md:text-[10px] font-bold text-ink tracking-widest">HOME</span>
-                                <span class="font-serif font-bold text-sm md:text-base">59.6 kW</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <nav class="flex items-center gap-6 text-sm font-bold text-ink/60">
+                    <a href="#" class="hover:text-ink transition">Sign in</a>
+                    <a href="#" class="hover:text-ink transition">Privacy</a>
+                    <a href="#" class="hover:text-ink transition">Terms</a>
+                </nav>
                 
-                <div class="mt-auto bg-lime/10 border border-lime/30 p-3 md:p-4 rounded-xl text-xs md:text-sm">
-                    <span class="font-bold">What is happening:</span> Solar is serving 59.6 kW of demand and charging the battery at 43.0 kW.
-                </div>
+                <p class="text-sm text-ink/50 text-center md:text-right">
+                    Planning support for solar, storage, and EV infrastructure across Africa.
+                </p>
             </div>
+        </footer>
 
-            <!-- What-if Controls -->
-            <div class="lg:col-span-1 bg-white border border-ink/10 rounded-xl md:rounded-2xl p-4 md:p-8 shadow-sm flex flex-col">
-                <div class="text-[9px] md:text-[10px] font-bold tracking-widest text-moss uppercase mb-1 md:mb-2">What-If Controls</div>
-                <h3 class="font-serif text-2xl md:text-3xl mb-2 md:mb-4">Test what the site needs</h3>
-                <p class="text-xs md:text-sm text-ink/70 mb-6 md:mb-8">The recommended equipment stays compatible as your needs change.</p>
-
-                <div class="flex flex-col gap-4 md:gap-6 flex-1">
-                    <div>
-                        <div class="flex justify-between text-[10px] md:text-xs font-bold mb-1 md:mb-2">
-                            <span>Peak running load</span> <span>180.0 kW</span>
-                        </div>
-                        <div class="h-2 w-full bg-ink/10 rounded-full relative">
-                            <div class="absolute top-0 left-0 h-full w-1/3 bg-moss rounded-full"></div>
-                            <div class="absolute top-1/2 -translate-y-1/2 left-1/3 w-3 md:w-4 h-3 md:h-4 bg-ink rounded-full border-2 border-white shadow-md"></div>
-                        </div>
-                    </div>
-                    
-                    <div>
-                        <div class="flex justify-between text-[10px] md:text-xs font-bold mb-1 md:mb-2">
-                            <span>Backup required</span> <span>4.0 hours</span>
-                        </div>
-                        <div class="h-2 w-full bg-ink/10 rounded-full relative">
-                            <div class="absolute top-0 left-0 h-full w-1/4 bg-moss rounded-full"></div>
-                            <div class="absolute top-1/2 -translate-y-1/2 left-1/4 w-3 md:w-4 h-3 md:h-4 bg-ink rounded-full border-2 border-white shadow-md"></div>
-                        </div>
-                    </div>
-                </div>
-
-                <button class="w-full border border-ink/20 py-2 md:py-3 rounded-lg font-bold mt-6 md:mt-8 hover:bg-ink/5 transition text-xs md:text-sm">Reset plan</button>
-            </div>
-        </div>
     </main>
-
-    <!-- 4. Projects Section -->
-    <main id="projects" class="mockup-section flex-1 max-w-7xl w-full mx-auto p-4 md:p-12">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 md:gap-6 mb-8 md:mb-12">
-            <div>
-                <div class="flex items-center gap-2 text-[10px] md:text-xs font-bold tracking-widest text-moss uppercase mb-2 md:mb-4">
-                    <div class="w-2 h-2 rounded-full bg-lime"></div>
-                    PROJECTS
-                </div>
-                <h1 class="font-serif text-4xl sm:text-5xl md:text-6xl tracking-tight text-ink max-w-2xl leading-[1.1]">
-                    Your Portfolio.
-                </h1>
-            </div>
-            
-            <button onclick="showSection('plan')" class="bg-ink text-white font-semibold px-4 md:px-6 py-2 md:py-3 rounded-lg flex items-center justify-center gap-2 hover:bg-moss transition w-full sm:w-auto text-sm md:text-base">
-                + New Project
-            </button>
-        </div>
-
-        <!-- Project List Mockup -->
-        <div class="bg-white rounded-xl md:rounded-3xl border border-ink/10 overflow-hidden shadow-sm">
-            <div class="hidden md:grid grid-cols-12 gap-4 p-4 border-b border-ink/10 text-xs font-bold uppercase tracking-widest text-ink/50 bg-ink/5">
-                <div class="col-span-4 pl-4">Project Name</div>
-                <div class="col-span-3">System Size</div>
-                <div class="col-span-3">Status</div>
-                <div class="col-span-2 text-right pr-4">Last Modified</div>
-            </div>
-
-            <!-- Project Row 1 -->
-            <div onclick="showSection('simulate')" class="flex flex-col md:grid md:grid-cols-12 gap-2 md:gap-4 p-4 md:p-6 border-b border-ink/10 hover:bg-beige transition items-start md:items-center cursor-pointer group">
-                <div class="md:col-span-4 md:pl-4 w-full flex justify-between md:block">
-                    <div>
-                        <div class="font-bold text-base md:text-lg group-hover:text-moss transition">Juanco: Ngong-Vet</div>
-                        <div class="text-xs md:text-sm text-ink/60">Kenya (KES)</div>
-                    </div>
-                    <div class="block md:hidden">
-                        <span class="bg-lime/20 text-moss px-2 py-0.5 rounded-full text-[10px] font-bold border border-lime">Simulated</span>
-                    </div>
-                </div>
-                <div class="md:col-span-3">
-                    <div class="font-bold text-sm md:text-base">200 kWp</div>
-                    <div class="text-xs md:text-sm text-ink/60">+ 400 kWh Storage</div>
-                </div>
-                <div class="hidden md:block md:col-span-3">
-                    <span class="bg-lime/20 text-moss px-3 py-1 rounded-full text-xs font-bold border border-lime">Simulated</span>
-                </div>
-                <div class="md:col-span-2 text-left md:text-right md:pr-4 text-xs md:text-sm text-ink/60 mt-2 md:mt-0">
-                    Today
-                </div>
-            </div>
-
-            <!-- Project Row 2 -->
-            <div class="flex flex-col md:grid md:grid-cols-12 gap-2 md:gap-4 p-4 md:p-6 border-b border-ink/10 hover:bg-beige transition items-start md:items-center opacity-80 cursor-not-allowed">
-                <div class="md:col-span-4 md:pl-4 w-full flex justify-between md:block">
-                    <div>
-                        <div class="font-bold text-base md:text-lg">Mombasa Dist.</div>
-                        <div class="text-xs md:text-sm text-ink/60">Kenya (KES)</div>
-                    </div>
-                    <div class="block md:hidden">
-                        <span class="bg-ink/10 text-ink/70 px-2 py-0.5 rounded-full text-[10px] font-bold">Draft</span>
-                    </div>
-                </div>
-                <div class="md:col-span-3">
-                    <div class="font-bold text-sm md:text-base">1.2 MWp</div>
-                    <div class="text-xs md:text-sm text-ink/60">+ 2.5 MWh Storage</div>
-                </div>
-                <div class="hidden md:block md:col-span-3">
-                    <span class="bg-ink/10 text-ink/70 px-3 py-1 rounded-full text-xs font-bold">Draft</span>
-                </div>
-                <div class="md:col-span-2 text-left md:text-right md:pr-4 text-xs md:text-sm text-ink/60 mt-2 md:mt-0">
-                    3 days ago
-                </div>
-            </div>
-        </div>
-    </main>
-
-    <script>
-        function showSection(sectionId) {
-            // Hide all sections
-            document.querySelectorAll('.mockup-section').forEach(el => el.classList.remove('active'));
-            // Remove active state from all nav buttons
-            document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
-            
-            // Show target section
-            const targetSection = document.getElementById(sectionId);
-            if(targetSection) targetSection.classList.add('active');
-            
-            // Highlight the corresponding desktop nav button
-            const navBtn = document.getElementById('nav-' + sectionId);
-            if (navBtn) navBtn.classList.add('active');
-
-            window.scrollTo(0, 0);
-        }
-    </script>
 </body>
 </html>
