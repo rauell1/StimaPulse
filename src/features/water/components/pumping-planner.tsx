@@ -3,15 +3,15 @@
 import { useMemo, useState } from "react";
 import { pumpEnergy, storageAutonomyHours, totalDynamicHeadM } from "@/domain/water-engineering";
 
-export function PumpingPlanner() {
-  const [flow, setFlow] = useState(10);
+export function PumpingPlanner({ defaultFlow, defaultMotorEff }: { defaultFlow?: number; defaultMotorEff?: number } = {}) {
+  const [flow, setFlow] = useState(defaultFlow ?? 10);
   const [pwl, setPwl] = useState(60);
   const [elevation, setElevation] = useState(12);
   const [pressure, setPressure] = useState(15);
   const [friction, setFriction] = useState(8);
   const [hours, setHours] = useState(8);
   const [pumpEfficiency, setPumpEfficiency] = useState(70);
-  const [motorEfficiency, setMotorEfficiency] = useState(90);
+  const [motorEfficiency, setMotorEfficiency] = useState(defaultMotorEff ?? 90);
   const [tank, setTank] = useState(20);
   const result = useMemo(() => {
     try {

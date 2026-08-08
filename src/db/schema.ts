@@ -155,6 +155,13 @@ export const boreholeAssets = pgTable(
     testedYieldM3H: doublePrecision("tested_yield_m3h"),
     aquiferInformation: text("aquifer_information"),
     groundwaterPotential: text("groundwater_potential"),
+    // Confirmed engineering parameters (set from test-pumping review)
+    safeDesignYieldM3H: doublePrecision("safe_design_yield_m3h"),
+    maxPumpingHoursDay: doublePrecision("max_pumping_hours_day"),
+    // Water demand planning
+    demandM3Day: doublePrecision("demand_m3_day"),
+    demandCategory: text("demand_category"),
+    demandNotes: text("demand_notes"),
     ...timestamps,
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
   },
@@ -248,6 +255,25 @@ export const waterAssetEvents = pgTable("water_asset_events", {
   createdBy: text("created_by").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [index("water_events_borehole_date_idx").on(t.boreholeId, t.eventDate.desc())]);
+
+// Manual / demo telemetry readings — used before real IoT hardware is connected
+export const waterManualReadings = pgTable("water_manual_readings", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id, { onDelete: "cascade" }),
+  boreholeId: uuid("borehole_id").notNull().references(() => boreholeAssets.id, { onDelete: "cascade" }),
+  readingDate: date("reading_date").notNull(),
+  staticWaterLevelM: doublePrecision("static_water_level_m"),
+  pumpingWaterLevelM: doublePrecision("pumping_water_level_m"),
+  flowM3H: doublePrecision("flow_m3h"),
+  powerKw: doublePrecision("power_kw"),
+  tankLevelM3: doublePrecision("tank_level_m3"),
+  notes: text("notes"),
+  createdBy: text("created_by").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  index("water_readings_borehole_date_idx").on(t.boreholeId, t.readingDate.desc()),
+  index("water_readings_org_idx").on(t.organizationId),
+]);
 
 export const SCENARIO_STATUSES = ["draft", "active", "archived"] as const;
 export type ScenarioStatus = (typeof SCENARIO_STATUSES)[number];

@@ -71,6 +71,13 @@
       "when": 1786204085347,
       "tag": "0009_wealthy_skrulls",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1786210703694,
+      "tag": "0010_water_v21_readings",
+      "breakpoints": true
     }
   ]
 }
