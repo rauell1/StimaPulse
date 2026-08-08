@@ -2,7 +2,7 @@ import Link from "next/link";
 import { LegalPageShell } from "@/features/legal/legal-page-shell";
 
 export const metadata = {
-  title: "Cookie Policy | SafariCharge V2",
+  title: "Cookie Policy | SafariCharge V2.1",
   description: "How SafariCharge uses cookies, browser storage, and optional analytics.",
   alternates: { canonical: "/cookie-policy" },
 };

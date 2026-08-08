@@ -9,7 +9,7 @@ import { SUPPORTED_MARKETS } from "@/features/workspace/schemas";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Projects | SafariCharge V2" };
+export const metadata = { title: "Projects | SafariCharge V2.1" };
 
 function ProjectsSkeleton() {
   return (

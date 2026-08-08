@@ -6,7 +6,7 @@ import { DegradedNotice } from "@/features/workspace/components/degraded-notice"
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Overview | SafariCharge V2" };
+export const metadata = { title: "Overview | SafariCharge V2.1" };
 
 function OverviewSkeleton() {
   return (

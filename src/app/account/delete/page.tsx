@@ -4,7 +4,7 @@ import { readEmailToken } from "@/lib/email/tokens";
 import { LogoMark } from "@/features/brand/logo";
 
 export const metadata = {
-  title: "Delete account | SafariCharge V2",
+  title: "Delete account | SafariCharge V2.1",
   robots: { index: false },
 };
 
@@ -24,7 +24,7 @@ export default async function DeleteAccountPage({
           <Link className="brand" href="/" aria-label="SafariCharge home">
             <LogoMark size={28} />
             <span>SafariCharge</span>
-            <small>V2</small>
+            <small>V2.1</small>
           </Link>
           <p className="eyebrow"><span /> Account deletion</p>
           <h1>This link is not valid.</h1>
@@ -46,7 +46,7 @@ export default async function DeleteAccountPage({
         <Link className="brand" href="/" aria-label="SafariCharge home">
           <LogoMark size={28} />
           <span>SafariCharge</span>
-          <small>V2</small>
+          <small>V2.1</small>
         </Link>
         <p className="eyebrow"><span /> Permanent action</p>
         <h1>Delete your account?</h1>

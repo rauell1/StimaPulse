@@ -2,7 +2,7 @@ import Link from "next/link";
 import { LogoMark } from "@/features/brand/logo";
 
 export const metadata = {
-  title: "Account deleted | SafariCharge V2",
+  title: "Account deleted | SafariCharge V2.1",
   robots: { index: false },
 };
 
@@ -13,7 +13,7 @@ export default function AccountDeletedPage() {
         <Link className="brand" href="/" aria-label="SafariCharge home">
           <LogoMark size={28} />
           <span>SafariCharge</span>
-          <small>V2</small>
+          <small>V2.1</small>
         </Link>
         <p className="eyebrow"><span /> Account deleted</p>
         <h1>Your account has been deleted.</h1>

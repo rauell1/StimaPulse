@@ -2,7 +2,7 @@ import Link from "next/link";
 import { LegalPageShell } from "@/features/legal/legal-page-shell";
 
 export const metadata = {
-  title: "Privacy Notice | SafariCharge V2",
+  title: "Privacy Notice | SafariCharge V2.1",
   description: "How SafariCharge collects, uses, shares, and protects personal information.",
   alternates: { canonical: "/privacy" },
 };

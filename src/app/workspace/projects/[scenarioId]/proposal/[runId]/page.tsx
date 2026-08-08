@@ -11,7 +11,7 @@ import { SUPPORTED_MARKETS } from "@/features/workspace/schemas";
 import { formatMoneyMinor } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Client proposal | SafariCharge V2" };
+export const metadata = { title: "Client proposal | SafariCharge V2.1" };
 
 function money(minor: number, currency: string): string {
   const market = SUPPORTED_MARKETS.find((item) => item.currency === currency);

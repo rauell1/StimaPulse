@@ -57,6 +57,13 @@
       "when": 1785685051811,
       "tag": "0007_youthful_tarantula",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1786199640045,
+      "tag": "0008_stormy_skin",
+      "breakpoints": true
     }
   ]
 }

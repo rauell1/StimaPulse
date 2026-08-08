@@ -1,0 +1,29 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { pumpEnergy, storageAutonomyHours, totalDynamicHeadM } from "@/domain/water-engineering";
+
+export function PumpingPlanner() {
+  const [flow, setFlow] = useState(10);
+  const [pwl, setPwl] = useState(60);
+  const [elevation, setElevation] = useState(12);
+  const [pressure, setPressure] = useState(15);
+  const [friction, setFriction] = useState(8);
+  const [hours, setHours] = useState(8);
+  const [pumpEfficiency, setPumpEfficiency] = useState(70);
+  const [motorEfficiency, setMotorEfficiency] = useState(90);
+  const [tank, setTank] = useState(20);
+  const result = useMemo(() => {
+    try {
+      const tdh = totalDynamicHeadM(pwl, elevation, pressure, friction);
+      const energy = pumpEnergy({ flowM3H: flow, totalDynamicHeadM: tdh, pumpEfficiency: pumpEfficiency / 100, motorEfficiency: motorEfficiency / 100, operatingHoursPerDay: hours });
+      const dailyVolume = flow * hours;
+      return { tdh, dailyVolume, autonomy: storageAutonomyHours(tank, dailyVolume), ...energy, error: null };
+    } catch (error) {
+      return { error: error instanceof Error ? error.message : "Check the planning inputs." };
+    }
+  }, [elevation, flow, friction, hours, motorEfficiency, pressure, pumpEfficiency, pwl, tank]);
+
+  const field = (label: string, value: number, set: (value: number) => void, max?: number) => <label>{label}<input type="number" min="0" max={max} step="0.1" value={value} onChange={(event) => set(Number(event.target.value))} /></label>;
+  return <div className="water-planner"><div className="ws-form water-grid-form">{field("Design flow (m³/h)", flow, setFlow)}{field("Pumping water level (m)", pwl, setPwl)}{field("Discharge elevation (m)", elevation, setElevation)}{field("Required pressure head (m)", pressure, setPressure)}{field("Friction loss (m)", friction, setFriction)}{field("Operating hours/day", hours, setHours, 24)}{field("Pump efficiency (%)", pumpEfficiency, setPumpEfficiency, 100)}{field("Motor efficiency (%)", motorEfficiency, setMotorEfficiency, 100)}{field("Usable tank volume (m³)", tank, setTank)}</div>{"tdh" in result ? <dl className="preview-kpis water-kpis"><div><dt>Total dynamic head</dt><dd>{result.tdh.toFixed(1)} m</dd></div><div><dt>Electrical power</dt><dd>{result.electricalPowerKw.toFixed(2)} kW</dd></div><div><dt>Daily pump energy</dt><dd>{result.dailyEnergyKwh.toFixed(1)} kWh</dd></div><div><dt>Daily production</dt><dd>{result.dailyVolume.toFixed(1)} m³</dd></div><div><dt>Specific energy</dt><dd>{result.specificEnergyKwhM3.toFixed(3)} kWh/m³</dd></div><div><dt>Storage autonomy</dt><dd>{result.autonomy?.toFixed(1) ?? "-"} h</dd></div></dl> : <p className="auth-error">{result.error}</p>}<p className="report-note">Planning result only. Confirm the operating point against a manufacturer pump curve and field conditions before selection.</p></div>;
+}

@@ -23,8 +23,8 @@ const displayFont = Fraunces({
 export const metadata: Metadata = {
   metadataBase: new URL("https://energymonitoringdashboard.vercel.app"),
   title: {
-    default: "SafariCharge V2 | Energy decisions, made clear",
-    template: "%s | SafariCharge V2",
+    default: "SafariCharge V2.1 | Energy decisions, made clear",
+    template: "%s | SafariCharge V2.1",
   },
   description: "A focused workspace for planning solar, storage, and EV infrastructure across Africa.",
   keywords: [
@@ -62,16 +62,16 @@ export const metadata: Metadata = {
   },
   manifest: "/site.webmanifest",
   openGraph: {
-    title: "SafariCharge V2 | Energy decisions, made clear",
+    title: "SafariCharge V2.1 | Energy decisions, made clear",
     description: "A focused workspace for planning solar, storage, and EV infrastructure across Africa.",
     url: "https://energymonitoringdashboard.vercel.app",
-    siteName: "SafariCharge V2",
+    siteName: "SafariCharge V2.1",
     images: [
       {
         url: "/opengraph-image.png",
         width: 1200,
         height: 630,
-        alt: "SafariCharge V2 - Energy decisions, made clear.",
+        alt: "SafariCharge V2.1 - Energy decisions, made clear.",
       },
     ],
     locale: "en_US",
@@ -79,7 +79,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "SafariCharge V2 | Energy decisions, made clear",
+    title: "SafariCharge V2.1 | Energy decisions, made clear",
     description: "A focused workspace for planning solar, storage, and EV infrastructure across Africa.",
     images: ["/opengraph-image.png"],
   },

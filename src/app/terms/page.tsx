@@ -2,7 +2,7 @@ import Link from "next/link";
 import { LegalPageShell } from "@/features/legal/legal-page-shell";
 
 export const metadata = {
-  title: "Terms of Service | SafariCharge V2",
+  title: "Terms of Service | SafariCharge V2.1",
   description: "The terms that apply when you access or use SafariCharge.",
   alternates: { canonical: "/terms" },
 };

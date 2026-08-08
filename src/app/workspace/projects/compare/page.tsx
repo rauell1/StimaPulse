@@ -9,7 +9,7 @@ import { formatMoneyMinor } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Compare scenarios | SafariCharge V2" };
+export const metadata = { title: "Compare scenarios | SafariCharge V2.1" };
 
 /**
  * Side-by-side comparison rendered from PERSISTED runs - never recomputed

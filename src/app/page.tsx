@@ -18,7 +18,7 @@ export default function Home() {
         <Link className="brand" href="#top" aria-label="SafariCharge home">
           <LogoMark size={28} />
           <span>SafariCharge</span>
-          <small>V2</small>
+          <small>V2.1</small>
         </Link>
         <div className="nav-links">
           <Link href="#product">Product</Link>
@@ -196,7 +196,7 @@ export default function Home() {
             "@graph": [
               {
                 "@type": "SoftwareApplication",
-                name: "SafariCharge V2",
+                name: "SafariCharge V2.1",
                 applicationCategory: "BusinessApplication",
                 operatingSystem: "Web Browser",
                 description: "Plan solar, battery storage, and EV charging across Africa, compare performance, and create clear reports and proposals.",

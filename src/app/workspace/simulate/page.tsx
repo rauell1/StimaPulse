@@ -8,7 +8,7 @@ import { DegradedNotice } from "@/features/workspace/components/degraded-notice"
 import { SimulationCockpit } from "@/features/workspace/components/simulation-cockpit";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Simulate | SafariCharge V2" };
+export const metadata = { title: "Simulate | SafariCharge V2.1" };
 
 export default async function SimulatePage({ searchParams }: { searchParams: Promise<{ scenario?: string }> }) {
   const context = await getWorkspaceContext();

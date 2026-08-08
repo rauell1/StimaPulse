@@ -14,7 +14,7 @@ import { formatMoneyMinor } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Engineering Report | SafariCharge V2" };
+export const metadata = { title: "Engineering Report | SafariCharge V2.1" };
 
 function money(minor: number, currency: string): string {
   const market = SUPPORTED_MARKETS.find((item) => item.currency === currency);
@@ -256,7 +256,7 @@ export default async function ReportPage({
       <section>
         <h2>Engineering Certification</h2>
         <p>
-          This assessment report was produced for {run.siteName} using SafariCharge V2 computational energy dispatch algorithms.
+          This assessment report was produced for {run.siteName} using SafariCharge V2.1 computational energy dispatch algorithms.
           All calculations enforce energy conservation principles across representative 24-hour cycles. This report is recorded under Data Record ID <strong>{run.id}</strong>.
         </p>
       </section>

@@ -6,7 +6,7 @@ import { DegradedNotice } from "@/features/workspace/components/degraded-notice"
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Plan | SafariCharge V2" };
+export const metadata = { title: "Plan | SafariCharge V2.1" };
 
 export default async function PlanPage({
   searchParams,

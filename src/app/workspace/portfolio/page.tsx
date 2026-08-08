@@ -4,7 +4,7 @@ import { getWorkspaceContext, listPortfolioRuns } from "@/features/workspace/que
 import { safeQuery } from "@/features/workspace/safe-query";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Portfolio | SafariCharge V2" };
+export const metadata = { title: "Portfolio | SafariCharge V2.1" };
 
 export default async function PortfolioPage() {
   const context = await getWorkspaceContext();

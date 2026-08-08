@@ -16,7 +16,7 @@ import { formatMoneyMinor } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Scenario | SafariCharge V2" };
+export const metadata = { title: "Scenario | SafariCharge V2.1" };
 
 export default async function ScenarioPage({
   params,
