@@ -4,53 +4,238 @@ import { useActionState, useState } from "react";
 import { createSiteAction } from "@/features/workspace/actions";
 import { SUPPORTED_MARKETS, type ActionState } from "@/features/workspace/schemas";
 
-export function NewSiteForm() {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(
-    createSiteAction,
-    {},
+// ── System component definitions ──────────────────────────────────────────────
+
+const SYSTEMS = [
+  {
+    id: "solarEnabled",
+    label: "Solar PV",
+    icon: "☀",
+    description: "Plan, size and simulate a solar array. Run hourly energy models, calculate payback and generate proposals.",
+    recommended: true,
+  },
+  {
+    id: "gridEnabled",
+    label: "Grid connection",
+    icon: "⚡",
+    description: "Compare grid import costs against solar generation. Model tariffs, demand charges and net metering.",
+    recommended: false,
+  },
+  {
+    id: "batteryEnabled",
+    label: "Battery storage",
+    icon: "🔋",
+    description: "Model battery dispatch, time-of-use arbitrage and backup capacity alongside solar.",
+    recommended: false,
+    formName: "batteryEnabled",
+  },
+  {
+    id: "evChargingEnabled",
+    label: "EV charging",
+    icon: "🚗",
+    description: "Size EV charging infrastructure, model load profiles and assess grid or solar supply.",
+    recommended: false,
+  },
+  {
+    id: "waterPumpingEnabled",
+    label: "Water & pumping",
+    icon: "💧",
+    description: "Model borehole production, pump energy, storage sizing and solar pumping strategies.",
+    recommended: false,
+  },
+] as const;
+
+type SystemId = (typeof SYSTEMS)[number]["id"];
+
+// ── Step 1 — Site identity ─────────────────────────────────────────────────────
+
+function StepIdentity({
+  name,
+  setName,
+  countryCode,
+  setCountryCode,
+  onNext,
+}: {
+  name: string;
+  setName: (v: string) => void;
+  countryCode: string;
+  setCountryCode: (v: string) => void;
+  onNext: () => void;
+}) {
+  const market = SUPPORTED_MARKETS.find((m) => m.countryCode === countryCode);
+  return (
+    <div className="wizard-step">
+      <div className="wizard-step-header">
+        <span className="wizard-step-num">1 of 2</span>
+        <h2>Name your site</h2>
+        <p className="ws-muted">A site holds all scenarios, assumptions and records for one physical location.</p>
+      </div>
+      <div className="wizard-fields">
+        <label>
+          Site name
+          <input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+            maxLength={200}
+            placeholder="e.g. Nairobi HQ, Machakos Farm, Kisumu Hospital"
+            autoFocus
+          />
+        </label>
+        <label>
+          Country / market
+          <select value={countryCode} onChange={(e) => setCountryCode(e.target.value)}>
+            {SUPPORTED_MARKETS.map((m) => (
+              <option key={m.countryCode} value={m.countryCode}>{m.label}</option>
+            ))}
+          </select>
+        </label>
+        <input type="hidden" name="timezone" value={market?.timezone ?? ""} />
+      </div>
+      <button
+        type="button"
+        className="primary-button"
+        onClick={onNext}
+        disabled={!name.trim()}
+      >
+        Choose systems →
+      </button>
+    </div>
   );
-  const [countryCode, setCountryCode] = useState<string>("KE");
+}
+
+// ── Step 2 — System selection ──────────────────────────────────────────────────
+
+function SystemCard({
+  system,
+  selected,
+  onToggle,
+}: {
+  system: typeof SYSTEMS[number];
+  selected: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className={`system-card${selected ? " system-card-selected" : ""}`}
+      onClick={onToggle}
+      aria-pressed={selected}
+    >
+      <div className="system-card-top">
+        <span className="system-card-icon">{system.icon}</span>
+        <span className={`system-card-check${selected ? " visible" : ""}`}>✓</span>
+      </div>
+      <div className="system-card-body">
+        <strong>{system.label}</strong>
+        {system.recommended && <span className="system-card-badge">Common</span>}
+        <p>{system.description}</p>
+      </div>
+    </button>
+  );
+}
+
+function StepSystems({
+  selected,
+  onToggle,
+  onBack,
+  pending,
+  error,
+}: {
+  selected: Set<SystemId>;
+  onToggle: (id: SystemId) => void;
+  onBack: () => void;
+  pending: boolean;
+  error?: string;
+}) {
+  return (
+    <div className="wizard-step">
+      <div className="wizard-step-header">
+        <span className="wizard-step-num">2 of 2</span>
+        <h2>What systems are at this site?</h2>
+        <p className="ws-muted">Pick any combination. You can add or remove systems from site settings at any time.</p>
+      </div>
+
+      <div className="system-card-grid">
+        {SYSTEMS.map((system) => (
+          <SystemCard
+            key={system.id}
+            system={system}
+            selected={selected.has(system.id)}
+            onToggle={() => onToggle(system.id)}
+          />
+        ))}
+      </div>
+
+      {selected.size === 0 && (
+        <p className="wizard-hint">Select at least one system to continue.</p>
+      )}
+
+      {error && <p className="auth-error" role="alert">{error}</p>}
+
+      <div className="wizard-actions">
+        <button type="button" className="text-link" onClick={onBack}>← Back</button>
+        <button
+          type="submit"
+          className="primary-button"
+          disabled={pending || selected.size === 0}
+          aria-busy={pending}
+        >
+          {pending ? "Creating site…" : "Create site"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ── Root wizard component ──────────────────────────────────────────────────────
+
+export function NewSiteForm() {
+  const [state, formAction, pending] = useActionState<ActionState, FormData>(createSiteAction, {});
+
+  const [step, setStep] = useState<1 | 2>(1);
+  const [name, setName] = useState("");
+  const [countryCode, setCountryCode] = useState("KE");
+  const [selected, setSelected] = useState<Set<SystemId>>(new Set(["solarEnabled"]));
+
   const market = SUPPORTED_MARKETS.find((m) => m.countryCode === countryCode);
 
+  function toggle(id: SystemId) {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id); else next.add(id);
+      return next;
+    });
+  }
+
   return (
-    <form action={formAction} className="ws-form ws-form-row">
-      <label>
-        Site name
-        <input name="name" required maxLength={200} placeholder="e.g. Nairobi HQ" />
-      </label>
-      <label>
-        Market
-        <select
-          name="countryCode"
-          value={countryCode}
-          onChange={(event) => setCountryCode(event.target.value)}
-        >
-          {SUPPORTED_MARKETS.map((m) => (
-            <option key={m.countryCode} value={m.countryCode}>
-              {m.label}
-            </option>
-          ))}
-        </select>
-      </label>
-      {/* Time zone follows the chosen market; kept as a field so multi-zone
-          countries can be supported without a schema change. */}
+    <form action={formAction} className="wizard-form">
+      {/* Hidden fields always included so formData has all values */}
+      <input type="hidden" name="name" value={name} />
+      <input type="hidden" name="countryCode" value={countryCode} />
       <input type="hidden" name="timezone" value={market?.timezone ?? ""} />
-      <fieldset className="site-systems">
-        <legend>Systems at this site</legend>
-        <p className="field-hint">Choose any combination. All records stay attached to this site.</p>
-        <div>
-          <label><input type="checkbox" name="gridEnabled" defaultChecked /> Grid</label>
-          <label><input type="checkbox" name="solarEnabled" defaultChecked /> Solar PV</label>
-          <label><input type="checkbox" name="evChargingEnabled" /> EV charging</label>
-          <label><input type="checkbox" name="waterPumpingEnabled" /> Borehole and pumping</label>
-        </div>
-      </fieldset>
-      <p className="auth-error" role="alert" aria-live="polite">
-        {state.error ?? ""}
-      </p>
-      <button className="primary-button" disabled={pending} aria-busy={pending}>
-        {pending ? "Creating…" : "Add site"}
-      </button>
+      <input type="hidden" name="solarEnabled" value={selected.has("solarEnabled") ? "on" : ""} />
+      <input type="hidden" name="gridEnabled" value={selected.has("gridEnabled") ? "on" : ""} />
+      <input type="hidden" name="evChargingEnabled" value={selected.has("evChargingEnabled") ? "on" : ""} />
+      <input type="hidden" name="waterPumpingEnabled" value={selected.has("waterPumpingEnabled") ? "on" : ""} />
+
+      {step === 1 ? (
+        <StepIdentity
+          name={name}
+          setName={setName}
+          countryCode={countryCode}
+          setCountryCode={setCountryCode}
+          onNext={() => setStep(2)}
+        />
+      ) : (
+        <StepSystems
+          selected={selected}
+          onToggle={toggle}
+          onBack={() => setStep(1)}
+          pending={pending}
+          error={state.error}
+        />
+      )}
     </form>
   );
 }

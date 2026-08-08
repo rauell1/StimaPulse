@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { logger } from "@/lib/observability/logger";
-import { getWorkspaceContext } from "@/features/workspace/queries";
+import { getWorkspaceContext, getOrgSystems } from "@/features/workspace/queries";
 import { findClaimableImport } from "@/features/workspace/v1-claim";
 import { normalizeEmailForClaim } from "@/features/workspace/claim-email";
 import { OnboardingForm } from "@/features/workspace/components/onboarding-form";
@@ -32,6 +32,10 @@ export default async function WorkspaceLayout({
   });
   if (!context) redirect("/auth/sign-in");
 
+  const systems = context.organization
+    ? await getOrgSystems(context.organization.id).catch(() => null)
+    : null;
+
   // First-run only: offer V1 data claiming before fresh-org creation.
   let claimAvailable = false;
   if (!context.organization && !context.degraded) {
@@ -55,7 +59,7 @@ export default async function WorkspaceLayout({
           <span>SafariCharge</span>
           <small>V2.1</small>
         </Link>
-        {context.organization && <WorkspaceNavLinks />}
+        {context.organization && <WorkspaceNavLinks systems={systems} />}
         <div className="workspace-nav-right">
           {context.organization && (
             <>

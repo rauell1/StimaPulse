@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getWorkspaceContext, listSites } from "@/features/workspace/queries";
 import { getScenario } from "@/features/workspace/scenario-queries";
 import { PlanStepper } from "@/features/workspace/components/plan-stepper";
@@ -27,6 +28,28 @@ export default async function PlanPage({
   });
   if (!planData.ok) return <DegradedNotice />;
   const { siteList, scenario } = planData.data;
+  const energySites = siteList.filter((s) => s.gridEnabled || s.solarEnabled || s.evChargingEnabled);
+
+  if (energySites.length === 0) {
+    return (
+      <main>
+        <header className="ws-header">
+          <p className="eyebrow"><span /> Plan</p>
+          <h1>No energy sites yet.</h1>
+        </header>
+        <section className="ws-card system-gate-card">
+          <div className="system-gate-icon">☀</div>
+          <h2>Enable Solar, Grid or EV charging on a site to start planning.</h2>
+          <p className="ws-muted">
+            Plan models hourly energy flows for sites with solar PV, grid connections or EV charging. Add a site with at least one of these systems to continue.
+          </p>
+          <div className="system-gate-actions">
+            <Link href="/workspace/projects" className="primary-button">Go to Sites →</Link>
+          </div>
+        </section>
+      </main>
+    );
+  }
 
   return (
     <main>
@@ -48,8 +71,7 @@ export default async function PlanPage({
         )}
       </header>
       <PlanStepper
-        sites={siteList
-          .filter((s) => s.gridEnabled || s.solarEnabled || s.evChargingEnabled)
+        sites={energySites
           .map((s) => ({
             id: s.id,
             name: s.name,

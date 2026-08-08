@@ -180,8 +180,13 @@ export default async function ProjectsPage({
       </header>
 
       {canCreate && (
-        <section className="ws-card" aria-label="Add a site">
-          <h2>Add a site</h2>
+        <section className="ws-card site-wizard-card" aria-label="Add a site">
+          <div className="site-wizard-card-header">
+            <div>
+              <h2>Add a site</h2>
+              <p className="ws-muted">Each site holds its own scenarios, assumptions and infrastructure records.</p>
+            </div>
+          </div>
           <NewSiteForm />
         </section>
       )}

@@ -199,6 +199,41 @@ export async function getOverviewStats(
   };
 }
 
+export interface OrgSystems {
+  hasSolar: boolean;
+  hasGrid: boolean;
+  hasEV: boolean;
+  hasWater: boolean;
+  hasEnergy: boolean; // any of solar/grid/ev
+  siteCount: number;
+}
+
+/** Which systems are enabled across any active site in the org — used to gate nav items. */
+export async function getOrgSystems(organizationId: string): Promise<OrgSystems> {
+  const rows = await db()
+    .select({
+      solarEnabled: sites.solarEnabled,
+      gridEnabled: sites.gridEnabled,
+      evChargingEnabled: sites.evChargingEnabled,
+      waterPumpingEnabled: sites.waterPumpingEnabled,
+    })
+    .from(sites)
+    .where(and(eq(sites.organizationId, organizationId), isNull(sites.deletedAt)));
+
+  const hasSolar = rows.some((r) => r.solarEnabled);
+  const hasGrid = rows.some((r) => r.gridEnabled);
+  const hasEV = rows.some((r) => r.evChargingEnabled);
+  const hasWater = rows.some((r) => r.waterPumpingEnabled);
+  return {
+    hasSolar,
+    hasGrid,
+    hasEV,
+    hasWater,
+    hasEnergy: hasSolar || hasGrid || hasEV,
+    siteCount: rows.length,
+  };
+}
+
 export interface PortfolioRun {
   scenarioId: string;
   scenarioName: string;
