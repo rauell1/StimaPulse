@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { and, eq, isNull } from "drizzle-orm";
 import { auth } from "@/lib/auth";
 import { db } from "@/db";
 import { organizations, organizationMembers, sites, auditEvents } from "@/db/schema";
@@ -11,6 +12,7 @@ import { logger } from "@/lib/observability/logger";
 import {
   organizationInputSchema,
   siteInputSchema,
+  siteSystemsInputSchema,
   firstIssueMessage,
   type ActionState,
 } from "./schemas";
@@ -97,6 +99,10 @@ export async function createSiteAction(
     name: formData.get("name"),
     countryCode: formData.get("countryCode"),
     timezone: formData.get("timezone"),
+    gridEnabled: formData.get("gridEnabled") === "on",
+    solarEnabled: formData.get("solarEnabled") === "on",
+    evChargingEnabled: formData.get("evChargingEnabled") === "on",
+    waterPumpingEnabled: formData.get("waterPumpingEnabled") === "on",
   });
   if (!parsed.success) return { error: firstIssueMessage(parsed.error) };
 
@@ -118,6 +124,11 @@ export async function createSiteAction(
         name: parsed.data.name,
         countryCode: parsed.data.countryCode,
         timezone: parsed.data.timezone,
+        gridEnabled: parsed.data.gridEnabled,
+        solarEnabled: parsed.data.solarEnabled,
+        evChargingEnabled: parsed.data.evChargingEnabled,
+        waterPumpingEnabled: parsed.data.waterPumpingEnabled,
+        waterSourceType: parsed.data.waterPumpingEnabled ? "borehole" : null,
       }),
       db().insert(auditEvents).values({
         organizationId,
@@ -140,4 +151,66 @@ export async function createSiteAction(
   revalidatePath("/workspace");
   revalidatePath("/workspace/projects");
   redirect("/workspace/projects");
+}
+
+export async function updateSiteSystemsAction(
+  _previous: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const authUserId = await requireAuthUserId();
+  const parsed = siteSystemsInputSchema.safeParse({
+    siteId: formData.get("siteId"),
+    gridEnabled: formData.get("gridEnabled") === "on",
+    solarEnabled: formData.get("solarEnabled") === "on",
+    evChargingEnabled: formData.get("evChargingEnabled") === "on",
+    waterPumpingEnabled: formData.get("waterPumpingEnabled") === "on",
+  });
+  if (!parsed.success) return { error: firstIssueMessage(parsed.error) };
+
+  const context = await getWorkspaceContext();
+  const organizationId = context?.organization?.id;
+  if (!organizationId) return { error: "Create an organization first." };
+  const actor = await resolveActor(authUserId, organizationId);
+  if (!actor || !can(actor, "site.update", { organizationId })) {
+    return { error: "You don't have permission to update sites." };
+  }
+
+  const existing = await db().select({ id: sites.id }).from(sites).where(and(
+    eq(sites.id, parsed.data.siteId),
+    eq(sites.organizationId, organizationId),
+    isNull(sites.deletedAt),
+  )).limit(1);
+  if (!existing[0]) return { error: "That site was not found." };
+
+  await db().batch([
+    db().update(sites).set({
+      gridEnabled: parsed.data.gridEnabled,
+      solarEnabled: parsed.data.solarEnabled,
+      evChargingEnabled: parsed.data.evChargingEnabled,
+      waterPumpingEnabled: parsed.data.waterPumpingEnabled,
+      waterSourceType: parsed.data.waterPumpingEnabled ? "borehole" : null,
+      updatedAt: new Date(),
+    }).where(and(
+      eq(sites.id, parsed.data.siteId),
+      eq(sites.organizationId, organizationId),
+    )),
+    db().insert(auditEvents).values({
+      organizationId,
+      authUserId,
+      action: "site.update",
+      subjectType: "site",
+      subjectId: parsed.data.siteId,
+      metadata: {
+        gridEnabled: parsed.data.gridEnabled,
+        solarEnabled: parsed.data.solarEnabled,
+        evChargingEnabled: parsed.data.evChargingEnabled,
+        waterPumpingEnabled: parsed.data.waterPumpingEnabled,
+      },
+    }),
+  ]);
+
+  revalidatePath("/workspace/projects");
+  revalidatePath("/workspace/plan");
+  revalidatePath("/workspace/water");
+  return {};
 }

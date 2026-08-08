@@ -64,6 +64,13 @@
       "when": 1786199640045,
       "tag": "0008_stormy_skin",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1786204085347,
+      "tag": "0009_wealthy_skrulls",
+      "breakpoints": true
     }
   ]
 }

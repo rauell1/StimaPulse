@@ -106,6 +106,9 @@ export const sites = pgTable(
     // Location + grid-connection details per DOMAIN_CONTRACT.md shapes.
     location: jsonb("location").notNull().default({}),
     gridConnection: jsonb("grid_connection").notNull().default({}),
+    gridEnabled: boolean("grid_enabled").notNull().default(true),
+    solarEnabled: boolean("solar_enabled").notNull().default(true),
+    evChargingEnabled: boolean("ev_charging_enabled").notNull().default(true),
     waterPumpingEnabled: boolean("water_pumping_enabled").notNull().default(false),
     waterSourceType: text("water_source_type"),
     ...timestamps,

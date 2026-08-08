@@ -33,6 +33,16 @@ export const organizationInputSchema = z.object({
     .max(200, "Organization name is too long."),
 });
 
+const siteSystemsSchema = z.object({
+  gridEnabled: z.boolean(),
+  solarEnabled: z.boolean(),
+  evChargingEnabled: z.boolean(),
+  waterPumpingEnabled: z.boolean(),
+}).refine(
+  (systems) => Object.values(systems).some(Boolean),
+  { message: "Choose at least one site system." },
+);
+
 export const siteInputSchema = z.object({
   name: z
     .string()
@@ -46,7 +56,11 @@ export const siteInputSchema = z.object({
   timezone: z.enum(SUPPORTED_TIMEZONES as [string, ...string[]], {
     message: "Choose a time zone.",
   }),
-});
+}).and(siteSystemsSchema);
+
+export const siteSystemsInputSchema = z.object({
+  siteId: z.string().uuid(),
+}).and(siteSystemsSchema);
 
 export type OrganizationInput = z.infer<typeof organizationInputSchema>;
 export type SiteInput = z.infer<typeof siteInputSchema>;

@@ -107,6 +107,10 @@ export interface SiteListItem {
   name: string;
   countryCode: string;
   timezone: string;
+  gridEnabled: boolean;
+  solarEnabled: boolean;
+  evChargingEnabled: boolean;
+  waterPumpingEnabled: boolean;
   scenarioCount: number;
   createdAt: Date;
 }
@@ -120,6 +124,10 @@ export async function listSites(organizationId: string): Promise<SiteListItem[]>
       name: sites.name,
       countryCode: sites.countryCode,
       timezone: sites.timezone,
+      gridEnabled: sites.gridEnabled,
+      solarEnabled: sites.solarEnabled,
+      evChargingEnabled: sites.evChargingEnabled,
+      waterPumpingEnabled: sites.waterPumpingEnabled,
       createdAt: sites.createdAt,
       scenarioCount: count(scenarios.id),
     })

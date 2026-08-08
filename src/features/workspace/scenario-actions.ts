@@ -66,7 +66,12 @@ async function authorize(
 /** Site must belong to the caller's org (404-style null otherwise). */
 async function siteInOrg(siteId: string, organizationId: string) {
   const rows = await db()
-    .select({ id: sites.id })
+    .select({
+      id: sites.id,
+      gridEnabled: sites.gridEnabled,
+      solarEnabled: sites.solarEnabled,
+      evChargingEnabled: sites.evChargingEnabled,
+    })
     .from(sites)
     .where(
       and(
@@ -125,6 +130,9 @@ export async function saveScenarioAction(
 
   const site = await siteInOrg(payload.siteId, ctx.organizationId);
   if (!site) return { error: "That site was not found." };
+  if (!site.gridEnabled && !site.solarEnabled && !site.evChargingEnabled) {
+    return { error: "Energy scenarios require Grid, Solar, or EV to be enabled for the site." };
+  }
 
   if (payload.scenarioId) {
     const existing = await scenarioInOrg(payload.scenarioId, ctx.organizationId);

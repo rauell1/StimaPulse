@@ -8,6 +8,7 @@ import type { PlanDraft } from "@/features/workspace/plan-draft";
 export interface SiteOption {
   id: string;
   name: string;
+  systems: string[];
 }
 
 export function SaveScenarioForm({
@@ -29,7 +30,7 @@ export function SaveScenarioForm({
   if (sites.length === 0) {
     return (
       <p className="ws-muted">
-        Add a site in Projects first - scenarios belong to a site.
+        Add a Grid, Solar, or EV site in Projects first. Borehole-only sites use the Water workspace.
       </p>
     );
   }
@@ -45,7 +46,7 @@ export function SaveScenarioForm({
         <select name="siteId" defaultValue={sites[0]?.id}>
           {sites.map((s) => (
             <option key={s.id} value={s.id}>
-              {s.name}
+              {s.name} ({s.systems.join(" + ")})
             </option>
           ))}
         </select>

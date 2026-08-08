@@ -169,6 +169,19 @@ a { color:inherit; text-decoration:none; }
 .ws-form input:focus,.ws-form select:focus { border-color:var(--moss); box-shadow:0 0 0 3px #275d4a14; }
 .ws-form .primary-button { border:0; cursor:pointer; justify-self:start; }
 .ws-form-row { max-width:680px; }
+.site-systems { border:1px solid var(--line); border-radius:8px; padding:14px; }
+.site-systems legend { padding:0 6px; font-size:11px; font-weight:800; }
+.site-systems p { margin:0 0 10px; }
+.site-systems>div,.site-system-badges,.site-systems-form,.site-data-links { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; }
+.site-systems label,.site-systems-form label { display:flex; grid-template-columns:none; flex-direction:row; align-items:center; gap:6px; }
+.site-systems input,.site-systems-form input { width:auto; accent-color:var(--moss); }
+.site-system-badges { margin-top:10px; }
+.site-systems-form { margin-top:12px; font-size:11px; }
+.site-systems-form button { border:0; background:transparent; cursor:pointer; }
+.site-systems-form .auth-error { flex-basis:100%; }
+.site-data-list li>div:first-child { flex:1; }
+.site-data-links { justify-content:flex-end; }
+.site-data-links a { font-size:12px; font-weight:800; color:var(--moss); }
 .ws-site-list { list-style:none; margin:0; padding:0; border-top:1px solid var(--line); }
 .ws-site-list li { display:flex; align-items:center; justify-content:space-between; gap:20px; padding:20px 4px; border-bottom:1px solid var(--line); content-visibility:auto; contain-intrinsic-size:0 80px; }
 .ws-site-list h3 { margin:0 0 4px; font:600 19px var(--font-display); letter-spacing:-.02em; }

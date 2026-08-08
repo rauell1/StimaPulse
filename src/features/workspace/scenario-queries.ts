@@ -29,6 +29,10 @@ export interface ScenarioListItem {
   siteId: string;
   siteName: string;
   countryCode: string;
+  gridEnabled: boolean;
+  solarEnabled: boolean;
+  evChargingEnabled: boolean;
+  waterPumpingEnabled: boolean;
   assumptionVersion: number | null;
   createdAt: Date;
 }
@@ -62,6 +66,10 @@ export async function listScenarios(
       siteId: sites.id,
       siteName: sites.name,
       countryCode: sites.countryCode,
+      gridEnabled: sites.gridEnabled,
+      solarEnabled: sites.solarEnabled,
+      evChargingEnabled: sites.evChargingEnabled,
+      waterPumpingEnabled: sites.waterPumpingEnabled,
       activeAssumptionSetId: scenarios.activeAssumptionSetId,
       createdAt: scenarios.createdAt,
     })
@@ -89,6 +97,10 @@ export async function listScenarios(
       siteId: r.siteId,
       siteName: r.siteName,
       countryCode: r.countryCode,
+      gridEnabled: r.gridEnabled,
+      solarEnabled: r.solarEnabled,
+      evChargingEnabled: r.evChargingEnabled,
+      waterPumpingEnabled: r.waterPumpingEnabled,
       assumptionVersion: versions.get(r.activeAssumptionSetId ?? "") ?? null,
       createdAt: r.createdAt,
     })),

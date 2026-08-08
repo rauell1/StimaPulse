@@ -25,7 +25,11 @@ describe("organizationInputSchema", () => {
 });
 
 describe("siteInputSchema", () => {
-  const valid = { name: "Nairobi HQ", countryCode: "KE", timezone: "Africa/Nairobi" };
+  const valid = {
+    name: "Nairobi HQ", countryCode: "KE", timezone: "Africa/Nairobi",
+    gridEnabled: true, solarEnabled: true,
+    evChargingEnabled: false, waterPumpingEnabled: false,
+  };
 
   it("accepts a valid site for every supported market", () => {
     for (const market of SUPPORTED_MARKETS) {
@@ -33,6 +37,10 @@ describe("siteInputSchema", () => {
         name: "Site",
         countryCode: market.countryCode,
         timezone: market.timezone,
+        gridEnabled: true,
+        solarEnabled: false,
+        evChargingEnabled: false,
+        waterPumpingEnabled: false,
       });
       expect(result.success).toBe(true);
     }
@@ -54,7 +62,29 @@ describe("siteInputSchema", () => {
   });
 
   it("rejects a missing name without throwing", () => {
-    expect(siteInputSchema.safeParse({ countryCode: "KE", timezone: "Africa/Nairobi" }).success).toBe(false);
+    expect(siteInputSchema.safeParse({ ...valid, name: undefined }).success).toBe(false);
+  });
+
+  it("accepts supported combinations", () => {
+    const combinations = [
+      { solarEnabled: true, evChargingEnabled: true, gridEnabled: false, waterPumpingEnabled: false },
+      { solarEnabled: false, evChargingEnabled: true, gridEnabled: true, waterPumpingEnabled: false },
+      { solarEnabled: true, evChargingEnabled: false, gridEnabled: false, waterPumpingEnabled: true },
+      { solarEnabled: false, evChargingEnabled: false, gridEnabled: true, waterPumpingEnabled: true },
+    ];
+    for (const systems of combinations) {
+      expect(siteInputSchema.safeParse({ ...valid, ...systems }).success).toBe(true);
+    }
+  });
+
+  it("rejects a site without a system", () => {
+    expect(siteInputSchema.safeParse({
+      ...valid,
+      gridEnabled: false,
+      solarEnabled: false,
+      evChargingEnabled: false,
+      waterPumpingEnabled: false,
+    }).success).toBe(false);
   });
 });
 

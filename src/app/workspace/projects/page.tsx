@@ -5,6 +5,7 @@ import { listScenarios } from "@/features/workspace/scenario-queries";
 import { safeQuery } from "@/features/workspace/safe-query";
 import { DegradedNotice } from "@/features/workspace/components/degraded-notice";
 import { NewSiteForm } from "@/features/workspace/components/new-site-form";
+import { SiteSystemsForm } from "@/features/workspace/components/site-systems-form";
 import { SUPPORTED_MARKETS } from "@/features/workspace/schemas";
 
 export const dynamic = "force-dynamic";
@@ -41,6 +42,17 @@ async function ProjectsListContent({
   const [siteList, scenarioPage] = listsResult.data;
   const marketLabel = (code: string) =>
     SUPPORTED_MARKETS.find((m) => m.countryCode === code)?.label ?? code;
+  const systemsFor = (site: {
+    solarEnabled: boolean;
+    evChargingEnabled: boolean;
+    gridEnabled: boolean;
+    waterPumpingEnabled: boolean;
+  }) => [
+    site.solarEnabled ? "Solar" : null,
+    site.evChargingEnabled ? "EV" : null,
+    site.gridEnabled ? "Grid" : null,
+    site.waterPumpingEnabled ? "Borehole" : null,
+  ].filter((system): system is string => Boolean(system));
 
   return (
     <>
@@ -69,6 +81,11 @@ async function ProjectsListContent({
                   <p className="ws-muted">
                     {s.siteName} · v{s.assumptionVersion ?? "-"} · {s.status}
                   </p>
+                  <div className="site-system-badges">
+                    {systemsFor(s).map((system) => (
+                      <span className="ws-badge" key={system}>{system}</span>
+                    ))}
+                  </div>
                 </div>
                 {compareWith && compareWith !== s.id ? (
                   <Link
@@ -111,7 +128,7 @@ async function ProjectsListContent({
             </p>
           </div>
         ) : (
-          <ul className="ws-site-list">
+          <ul className="ws-site-list site-data-list">
             {siteList.map((site) => (
               <li key={site.id}>
                 <div>
@@ -119,11 +136,19 @@ async function ProjectsListContent({
                   <p className="ws-muted">
                     {marketLabel(site.countryCode)} · {site.timezone}
                   </p>
+                  <div className="site-system-badges">
+                    {systemsFor(site).map((system) => (
+                      <span className="ws-badge" key={system}>{system}</span>
+                    ))}
+                  </div>
+                  {canCreate && <SiteSystemsForm site={site} />}
                 </div>
-                <span className="ws-badge">
-                  {site.scenarioCount}{" "}
-                  {site.scenarioCount === 1 ? "scenario" : "scenarios"}
-                </span>
+                <div className="site-data-links">
+                  {(site.gridEnabled || site.solarEnabled || site.evChargingEnabled) && (
+                    <Link href="/workspace/plan">Energy planning ({site.scenarioCount})</Link>
+                  )}
+                  {site.waterPumpingEnabled && <Link href="/workspace/water">Borehole data</Link>}
+                </div>
               </li>
             ))}
           </ul>

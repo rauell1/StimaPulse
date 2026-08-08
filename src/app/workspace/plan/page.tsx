@@ -48,7 +48,17 @@ export default async function PlanPage({
         )}
       </header>
       <PlanStepper
-        sites={siteList.map((s) => ({ id: s.id, name: s.name }))}
+        sites={siteList
+          .filter((s) => s.gridEnabled || s.solarEnabled || s.evChargingEnabled)
+          .map((s) => ({
+            id: s.id,
+            name: s.name,
+            systems: [
+              s.solarEnabled ? "Solar" : null,
+              s.evChargingEnabled ? "EV" : null,
+              s.gridEnabled ? "Grid" : null,
+            ].filter((system): system is string => Boolean(system)),
+          }))}
         scenarioId={scenario?.id}
         scenarioName={scenario?.name}
         initialDraft={scenario?.draft ?? null}
