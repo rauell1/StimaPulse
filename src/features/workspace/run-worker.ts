@@ -4,6 +4,8 @@ import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { calculationRunEvents, calculationRuns } from "@/db/schema";
 import { runAuthoritativeServer } from "@/domain/engine";
+import { runAnnualSimulation } from "@/domain/annual-engine";
+import { annualizePreviewInputs } from "@/domain/annualize-preview";
 import type { PreviewInputs, PreviewResult } from "@/domain/schema";
 import { logger } from "@/lib/observability/logger";
 import { dispatchReportArtifact } from "@/lib/jobs/report-artifacts";
@@ -58,13 +60,20 @@ export async function processAuthoritativeRun(
 
   try {
     const result = runAuthoritativeServer(run.inputs as PreviewInputs);
+    const annualResult = runAnnualSimulation(annualizePreviewInputs(run.inputs));
+    const annual = {
+      months: annualResult.months,
+      annual: annualResult.annual,
+      financial: annualResult.financial,
+      metadata: annualResult.metadata,
+    };
     const storedPreview = await database
       .select({ outputs: calculationRuns.outputs })
       .from(calculationRuns)
       .where(and(eq(calculationRuns.assumptionSetId, run.assumptionSetId), eq(calculationRuns.authority, "preview")))
       .limit(1);
     const outlook = (storedPreview[0]?.outputs as { outlook?: PreviewResult["outlook"] } | null)?.outlook;
-    const persistedResult = outlook ? { ...result, outlook } : result;
+    const persistedResult = outlook ? { ...result, outlook, annual } : { ...result, annual };
     const completed = await database
       .update(calculationRuns)
       .set({

@@ -1,0 +1,294 @@
+import {
+  ANNUAL_SCHEMA_VERSION,
+  annualSimulationInputsSchema,
+  type AnnualIntervalFlow,
+  type AnnualPeriodSummary,
+  type AnnualSimulationInputs,
+  type AnnualSimulationResult,
+} from "./annual-schema";
+
+export const ANNUAL_ENGINE_VERSION = "2.0.0";
+const CONSERVATION_TOLERANCE_FRAC = 0.001;
+const STC_CELL_TEMP_C = 25;
+const STC_IRRADIANCE_W_M2 = 1000;
+
+function emptySummary(): AnnualPeriodSummary {
+  return {
+    solarKwh: 0,
+    loadKwh: 0,
+    evKwh: 0,
+    gridImportKwh: 0,
+    gridExportKwh: 0,
+    generatorKwh: 0,
+    curtailedKwh: 0,
+    unservedKwh: 0,
+    batteryThroughputKwh: 0,
+    importEnergyCostMinor: 0,
+    exportCreditMinor: 0,
+    demandChargeMinor: 0,
+    fixedChargeMinor: 0,
+  };
+}
+
+function addInterval(
+  summary: AnnualPeriodSummary,
+  flow: AnnualIntervalFlow,
+  durationHours: number,
+  exportPriceMinor: number,
+): void {
+  summary.solarKwh += flow.solarAcKw * durationHours;
+  summary.loadKwh += flow.loadKw * durationHours;
+  summary.evKwh += flow.evKw * durationHours;
+  summary.gridImportKwh += flow.gridImportKw * durationHours;
+  summary.gridExportKwh += flow.gridExportKw * durationHours;
+  summary.generatorKwh += flow.generatorKw * durationHours;
+  summary.curtailedKwh += flow.curtailedKw * durationHours;
+  summary.unservedKwh += flow.unservedKw * durationHours;
+  summary.batteryThroughputKwh += Math.abs(flow.batteryKw) * durationHours;
+  summary.importEnergyCostMinor +=
+    flow.gridImportKw * durationHours * flow.priceMinorPerKwh;
+  summary.exportCreditMinor +=
+    flow.gridExportKw * durationHours * exportPriceMinor;
+}
+
+function lifecycleFinancials(
+  inputs: AnnualSimulationInputs,
+  yearOneOperatingCostMinor: number,
+): AnnualSimulationResult["financial"] {
+  let lifecycle = inputs.financial.capexMinor;
+  let discounted = inputs.financial.capexMinor;
+  for (let year = 1; year <= inputs.financial.analysisYears; year++) {
+    const escalation = (1 + inputs.financial.tariffEscalationFracPerYear) ** (year - 1);
+    const operating = yearOneOperatingCostMinor * escalation + inputs.financial.annualOmMinor;
+    const replacement = inputs.financial.replacements
+      .filter((item) => item.year === year)
+      .reduce((sum, item) => sum + item.costMinor, 0);
+    lifecycle += operating + replacement;
+    discounted +=
+      (operating + replacement) / (1 + inputs.financial.discountRateFrac) ** year;
+  }
+  return {
+    currency: inputs.currency,
+    yearOneOperatingCostMinor: Math.round(yearOneOperatingCostMinor),
+    lifecycleCostMinor: Math.round(lifecycle),
+    discountedLifecycleCostMinor: Math.round(discounted),
+  };
+}
+
+export function runAnnualSimulation(rawInputs: unknown): AnnualSimulationResult {
+  const inputs = annualSimulationInputsSchema.parse(rawInputs);
+  const durationHours = inputs.resolutionMinutes / 60;
+  const startMs = Date.parse(inputs.startAt);
+  const outageIndices = new Set(inputs.grid.outageIndices);
+  const etaHalf = Math.sqrt(inputs.battery.roundTripEffFrac);
+  const reserveKwh = inputs.battery.usableKwh * inputs.battery.reserveFrac;
+  let storedKwh = inputs.battery.usableKwh * inputs.battery.initialSocFrac;
+  let batteryThroughputKwh = 0;
+  let residualKwh = 0;
+  let sourceThroughputKwh = 0;
+  let outageHours = 0;
+
+  const months = Array.from({ length: 12 }, (_, month) => ({
+    month: month + 1,
+    peakImportKw: 0,
+    ...emptySummary(),
+  }));
+  const annual = emptySummary();
+  const intervals: AnnualIntervalFlow[] = [];
+
+  for (let index = 0; index < inputs.series.loadKw.length; index++) {
+    const timestampMs = startMs + index * inputs.resolutionMinutes * 60_000;
+    const timestamp = new Date(timestampMs).toISOString();
+    const monthIndex = new Date(timestampMs).getUTCMonth();
+    const elapsedYears = index / ((365 * 24 * 60) / inputs.resolutionMinutes);
+    const pvCapacityFactor = Math.max(
+      0,
+      1 - inputs.pv.degradationFracPerYear * elapsedYears,
+    );
+    const batteryCapacityKwh = Math.max(
+      reserveKwh,
+      inputs.battery.usableKwh *
+        (1 - inputs.battery.calendarFadeFracPerYear * elapsedYears),
+    );
+    storedKwh = Math.min(storedKwh, batteryCapacityKwh);
+
+    const irradiance = inputs.series.poaIrradianceWm2[index];
+    const cellTempC =
+      inputs.series.ambientTempC[index] +
+      ((inputs.pv.noctC - 20) / 800) * irradiance;
+    const temperatureFactor = Math.max(
+      0,
+      1 + inputs.pv.gammaFracPerC * (cellTempC - STC_CELL_TEMP_C),
+    );
+    const dcKw =
+      inputs.pv.dcKwp *
+      pvCapacityFactor *
+      (irradiance / STC_IRRADIANCE_W_M2) *
+      temperatureFactor *
+      (1 - inputs.pv.soilingLossFrac) *
+      (1 - inputs.pv.otherLossFrac) *
+      inputs.pv.availabilityFrac;
+    const solarAcKw = Math.min(inputs.inverter.acKw, dcKw * inputs.inverter.efficiencyFrac);
+    const loadKw = inputs.series.loadKw[index];
+    const evKw = inputs.series.evKw[index];
+    const demandKw = loadKw + evKw;
+    const gridUp = inputs.grid.available && !outageIndices.has(index);
+    if (inputs.grid.available && !gridUp) outageHours += durationHours;
+
+    let batteryKw = 0;
+    let gridImportKw = 0;
+    let gridExportKw = 0;
+    let generatorKw = 0;
+    let curtailedKw = 0;
+    let unservedKw = 0;
+    const netKw = solarAcKw - demandKw;
+
+    if (netKw >= 0) {
+      const chargeKw = Math.min(
+        netKw,
+        inputs.battery.maxChargeKw,
+        Math.max(0, batteryCapacityKwh - storedKwh) / (etaHalf * durationHours),
+      );
+      batteryKw = chargeKw;
+      storedKwh += chargeKw * etaHalf * durationHours;
+      batteryThroughputKwh += chargeKw * durationHours;
+      let remainingKw = netKw - chargeKw;
+      if (gridUp && inputs.grid.exportAllowed) {
+        gridExportKw = Math.min(remainingKw, inputs.grid.exportLimitKw ?? remainingKw);
+        remainingKw -= gridExportKw;
+      }
+      curtailedKw = remainingKw;
+    } else {
+      let deficitKw = -netKw;
+      const dischargeKw = Math.min(
+        deficitKw,
+        inputs.battery.maxDischargeKw,
+        Math.max(0, storedKwh - reserveKwh) * etaHalf / durationHours,
+      );
+      batteryKw = dischargeKw === 0 ? 0 : -dischargeKw;
+      storedKwh -= dischargeKw * durationHours / etaHalf;
+      batteryThroughputKwh += dischargeKw * durationHours;
+      deficitKw -= dischargeKw;
+      if (gridUp) {
+        gridImportKw = Math.min(deficitKw, inputs.grid.importLimitKw ?? deficitKw);
+        deficitKw -= gridImportKw;
+      }
+      if (inputs.generator && deficitKw > 0) {
+        generatorKw = Math.min(deficitKw, inputs.generator.ratedKw);
+        deficitKw -= generatorKw;
+      }
+      unservedKw = deficitKw;
+    }
+
+    const sourcesKw = solarAcKw + gridImportKw + generatorKw + Math.max(0, -batteryKw);
+    const sinksKw =
+      demandKw - unservedKw + gridExportKw + curtailedKw + Math.max(0, batteryKw);
+    residualKwh += (sourcesKw - sinksKw) * durationHours;
+    sourceThroughputKwh += sourcesKw * durationHours;
+
+    const flow: AnnualIntervalFlow = {
+      timestamp,
+      solarAcKw,
+      loadKw,
+      evKw,
+      batteryKw,
+      socFrac: batteryCapacityKwh > 0 ? storedKwh / batteryCapacityKwh : 0,
+      gridImportKw,
+      gridExportKw,
+      generatorKw,
+      curtailedKw,
+      unservedKw,
+      priceMinorPerKwh: inputs.tariff.importPriceMinorPerKwh[index],
+    };
+    intervals.push(flow);
+    addInterval(
+      months[monthIndex],
+      flow,
+      durationHours,
+      inputs.tariff.exportPriceMinorPerKwh ?? 0,
+    );
+    addInterval(
+      annual,
+      flow,
+      durationHours,
+      inputs.tariff.exportPriceMinorPerKwh ?? 0,
+    );
+    months[monthIndex].peakImportKw = Math.max(
+      months[monthIndex].peakImportKw,
+      gridImportKw,
+    );
+  }
+
+  for (const month of months) {
+    month.demandChargeMinor =
+      month.peakImportKw *
+      inputs.tariff.demandChargeMinorPerKwByMonth[month.month - 1];
+    month.fixedChargeMinor = inputs.tariff.fixedChargeMinorPerMonth;
+    annual.demandChargeMinor += month.demandChargeMinor;
+    annual.fixedChargeMinor += month.fixedChargeMinor;
+  }
+
+  if (
+    Math.abs(residualKwh) >
+    CONSERVATION_TOLERANCE_FRAC * Math.max(sourceThroughputKwh, 1)
+  ) {
+    throw new Error(`Annual energy conservation violated: residual ${residualKwh} kWh.`);
+  }
+
+  const servedKwh = annual.loadKwh + annual.evKwh - annual.unservedKwh;
+  const gridCo2Kg =
+    inputs.grid.emissionsKgPerKwh === null
+      ? null
+      : annual.gridImportKwh * inputs.grid.emissionsKgPerKwh;
+  const generatorCo2Kg = inputs.generator
+    ? annual.generatorKwh * inputs.generator.litersPerKwh * inputs.generator.co2KgPerLiter
+    : 0;
+  const generatorFuelCostMinor = inputs.generator
+    ? annual.generatorKwh *
+      inputs.generator.litersPerKwh *
+      inputs.generator.fuelCostPerLiterMinor
+    : 0;
+  const yearOneOperatingCostMinor =
+    annual.importEnergyCostMinor -
+    annual.exportCreditMinor +
+    annual.demandChargeMinor +
+    annual.fixedChargeMinor +
+    generatorFuelCostMinor;
+
+  return {
+    intervals,
+    months,
+    annual: {
+      ...annual,
+      renewableFrac:
+        servedKwh > 0
+          ? Math.max(0, servedKwh - annual.gridImportKwh - annual.generatorKwh) / servedKwh
+          : null,
+      selfConsumptionFrac:
+        annual.solarKwh > 0
+          ? (annual.solarKwh - annual.gridExportKwh - annual.curtailedKwh) / annual.solarKwh
+          : null,
+      equivalentBatteryCycles:
+        inputs.battery.usableKwh > 0
+          ? batteryThroughputKwh / (2 * inputs.battery.usableKwh)
+          : 0,
+      endingBatteryCapacityKwh: Math.max(
+        reserveKwh,
+        inputs.battery.usableKwh * (1 - inputs.battery.calendarFadeFracPerYear),
+      ),
+      outageHours,
+      gridCo2Kg,
+      generatorCo2Kg,
+      conservationResidualKwh: residualKwh,
+    },
+    financial: lifecycleFinancials(inputs, yearOneOperatingCostMinor),
+    metadata: {
+      engineName: "safaricharge-annual-ts",
+      engineVersion: ANNUAL_ENGINE_VERSION,
+      schemaVersion: ANNUAL_SCHEMA_VERSION,
+      authority: "authoritative",
+      intervalCount: intervals.length,
+      provenance: inputs.provenance,
+    },
+  };
+}

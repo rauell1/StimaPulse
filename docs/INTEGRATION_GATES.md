@@ -4,7 +4,7 @@ SafariCharge keeps external integrations disabled until their data, security, an
 
 ## Forecasting, optimization, and scientific validation
 
-Code status: versioned request and response contracts plus fail-safe HTTPS adapters are implemented.
+Code status: versioned request and response contracts plus fail-safe HTTPS adapters are implemented. A deterministic, bounded annual candidate optimizer is also implemented locally and through the signed QStash job boundary. It does not claim MILP or probabilistic optimization.
 
 Activation requires:
 
@@ -34,11 +34,11 @@ npm run catalog:import -- .\catalog.json --slug=kenya
 
 Activation additionally requires `reviewStatus=reviewed`, a review timestamp, supplier confirmation where values claim confirmed confidence, and the new database migration. Then use `--activate` with the pooled application database URL available only to the process.
 
-A supplier quotation exchange remains disabled until participating suppliers, quote expiry rules, attachment scanning, data retention, notification ownership, and commercial terms are approved.
+Private RFQ and normalized quotation records are implemented. External supplier invitations and attachments remain disabled until participating suppliers, attachment scanning, data retention, notification ownership, and commercial terms are approved.
 
 ## Monitoring telemetry
 
-Real monitoring remains disabled until a meter or inverter provider is selected. Activation requires scoped vendor credentials, site-to-device ownership verification, unit and interval contracts, clock and timezone handling, stale-data indicators, retention rules, and a documented reconciliation process. Illustrative simulation data must never appear as live telemetry.
+The normalized telemetry contract, pending connection records, idempotent interval storage model, quality states, and expected-versus-actual reconciliation are implemented. Live monitoring remains disabled until a meter or inverter provider is selected. Activation requires scoped vendor credentials, site-to-device ownership verification, unit and interval contracts, clock and timezone handling, retention rules, and a documented reconciliation process. Illustrative simulation data must never appear as live telemetry.
 
 ## Billing
 
