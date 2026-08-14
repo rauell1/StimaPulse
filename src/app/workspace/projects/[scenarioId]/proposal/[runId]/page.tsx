@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { energyInsights } from "@/domain/energy-insights";
 import { EnergyDonut } from "@/features/workspace/components/energy-donut";
 import { PrintReportButton } from "@/features/workspace/components/print-report-button";
+import { ProjectJourney } from "@/features/workspace/components/project-journey";
 import { DegradedNotice } from "@/features/workspace/components/degraded-notice";
 import { getWorkspaceContext } from "@/features/workspace/queries";
 import { getRunRecord } from "@/features/workspace/run-queries";
@@ -37,15 +38,16 @@ export default async function ProposalPage({ params }: { params: Promise<{ scena
   return (
     <main className="report proposal-report">
       <div className="report-toolbar no-print">
-        <Link className="text-link" href={`/workspace/projects/${scenarioId}`}>Back to scenario</Link>
+        <Link className="text-link" href={`/workspace/projects/${scenarioId}`}>Back to project</Link>
         <PrintReportButton />
         <Link className="oauth-button" href={`/workspace/assistant?run=${run.id}`}>Ask about this proposal</Link>
       </div>
+      <div className="no-print"><ProjectJourney scenarioId={scenarioId} stage="proposal" proposalRunId={run.id} /></div>
       {!authoritative && <p className="report-preview-banner" role="note">PLANNING PREVIEW. Confirm an authoritative run before using this proposal for a purchasing decision.</p>}
       <header className="proposal-cover">
         <p className="eyebrow"><span /> SafariCharge proposal</p>
         <h1>A clearer energy future for {run.siteName}</h1>
-        <p>Prepared for {run.organizationName} using scenario {run.scenarioName}, assumptions v{run.assumptionVersion}.</p>
+        <p>Prepared for {run.organizationName} using the {run.scenarioName} project option.</p>
         <div className="proposal-hero-kpis">
           <strong>{inputs.pv.dcKwp.toFixed(1)} kWp solar</strong>
           <strong>{inputs.battery.usableKwh.toFixed(1)} kWh storage</strong>
@@ -63,9 +65,9 @@ export default async function ProposalPage({ params }: { params: Promise<{ scena
 
       <section><h2>Delivery plan</h2><ol><li>Confirm site loads, roof or land area, switchgear and cable routes.</li><li>Validate the selected modules, inverter, battery and EV equipment against local standards.</li><li>Issue the final engineering design, bill of quantities, programme and commercial offer.</li><li>Install, commission, train the client team and verify performance.</li></ol></section>
 
-      <section><h2>Important assumptions</h2><p>This proposal uses {inputs.solarResource.peakSunHours} peak sun hours from {inputs.solarResource.source} ({inputs.solarResource.datasetVersion}), a representative hourly demand profile and the entered tariff. Results are deterministic for run {run.id}. They are estimates, not a guarantee of future weather, consumption, tariffs or equipment availability.</p>{outputs.warnings.length > 0 && <ul>{outputs.warnings.map((warning) => <li key={warning.code}><strong>{warning.severity}:</strong> {warning.message}</li>)}</ul>}</section>
+      <section><h2>Important assumptions</h2><p>This proposal uses {inputs.solarResource.peakSunHours} peak sun hours from {inputs.solarResource.source} ({inputs.solarResource.datasetVersion}), a representative hourly demand profile and the entered tariff. Results are estimates, not a guarantee of future weather, consumption, tariffs or equipment availability.</p>{outputs.warnings.length > 0 && <ul>{outputs.warnings.map((warning) => <li key={warning.code}><strong>{warning.severity}:</strong> {warning.message}</li>)}</ul>}</section>
 
-      <footer className="proposal-next"><h2>Recommended next step</h2><p>Schedule a technical site survey to turn this assessed configuration into an installation-ready design and commercial quotation.</p><p className="report-note">Generated from immutable run {run.id} by {run.engineName} v{run.engineVersion}. Full engineering details remain available in the engineering report.</p></footer>
+      <footer className="proposal-next"><h2>Recommended next step</h2><p>Schedule a technical site survey to turn this assessed configuration into an installation-ready design and commercial quotation.</p><details className="no-print"><summary>Technical provenance</summary><p className="report-note">Generated from immutable assessment {run.id} by {run.engineName} v{run.engineVersion}. Full engineering details remain available in the engineering report.</p></details></footer>
     </main>
   );
 }

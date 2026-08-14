@@ -1,13 +1,12 @@
 import Link from "next/link";
+import { permanentRedirect } from "next/navigation";
 import { getWorkspaceContext, listSites } from "@/features/workspace/queries";
-import { getScenario } from "@/features/workspace/scenario-queries";
 import { PlanStepper } from "@/features/workspace/components/plan-stepper";
 import { safeQuery } from "@/features/workspace/safe-query";
 import { DegradedNotice } from "@/features/workspace/components/degraded-notice";
 
 export const dynamic = "force-dynamic";
-
-export const metadata = { title: "Plan | SafariCharge V2.1" };
+export const metadata = { title: "New assessment | SafariCharge V2.1" };
 
 export default async function PlanPage({
   searchParams,
@@ -19,33 +18,34 @@ export default async function PlanPage({
   if (!context || !organization) return null;
 
   const params = await searchParams;
-  const planData = await safeQuery("plan data", async () => {
-    const [siteList, scenario] = await Promise.all([
-      listSites(organization.id),
-      params.scenario ? getScenario(organization.id, params.scenario) : Promise.resolve(null),
-    ]);
-    return { siteList, scenario };
-  });
+  if (params.scenario) {
+    permanentRedirect(`/workspace/projects/${params.scenario}/assessment`);
+  }
+
+  const planData = await safeQuery("assessment sites", () =>
+    listSites(organization.id),
+  );
   if (!planData.ok) return <DegradedNotice />;
-  const { siteList, scenario } = planData.data;
-  const energySites = siteList.filter((s) => s.gridEnabled || s.solarEnabled || s.evChargingEnabled);
+  const energySites = planData.data.filter(
+    (site) => site.gridEnabled || site.solarEnabled || site.evChargingEnabled,
+  );
 
   if (energySites.length === 0) {
     return (
       <main>
         <header className="ws-header">
-          <p className="eyebrow"><span /> Plan</p>
-          <h1>No energy sites yet.</h1>
+          <p className="eyebrow"><span /> New assessment</p>
+          <h1>Add a project first.</h1>
         </header>
         <section className="ws-card system-gate-card">
-          <div className="system-gate-icon">☀</div>
-          <h2>Enable Solar, Grid or EV charging on a site to start planning.</h2>
+          <h2>Enable solar, grid or EV charging to start an assessment.</h2>
           <p className="ws-muted">
-            Plan models hourly energy flows for sites with solar PV, grid connections or EV charging. Add a site with at least one of these systems to continue.
+            Add a project with at least one energy system. SafariCharge will
+            then guide you through the information needed for a recommendation.
           </p>
-          <div className="system-gate-actions">
-            <Link href="/workspace/projects" className="primary-button">Go to Sites →</Link>
-          </div>
+          <Link href="/workspace/projects" className="primary-button">
+            Go to projects
+          </Link>
         </section>
       </main>
     );
@@ -54,36 +54,23 @@ export default async function PlanPage({
   return (
     <main>
       <header className="ws-header">
-        <p className="eyebrow">
-          <span /> Plan
+        <p className="eyebrow"><span /> New assessment</p>
+        <h1>Tell us about the project.</h1>
+        <p className="ws-muted">
+          Follow the guided questions. You can refine technical assumptions later.
         </p>
-        <h1>
-          {scenario
-            ? `Revising “${scenario.name}”`
-            : "One guided journey to a defensible decision."}
-        </h1>
-        {scenario && (
-          <p className="ws-muted">
-            Editing assumption version {scenario.assumptionVersion} of this
-            scenario - saving writes version{" "}
-            {(scenario.assumptionVersion ?? 0) + 1}.
-          </p>
-        )}
       </header>
       <PlanStepper
-        sites={energySites
-          .map((s) => ({
-            id: s.id,
-            name: s.name,
-            systems: [
-              s.solarEnabled ? "Solar" : null,
-              s.evChargingEnabled ? "EV" : null,
-              s.gridEnabled ? "Grid" : null,
-            ].filter((system): system is string => Boolean(system)),
-          }))}
-        scenarioId={scenario?.id}
-        scenarioName={scenario?.name}
-        initialDraft={scenario?.draft ?? null}
+        sites={energySites.map((site) => ({
+          id: site.id,
+          name: site.name,
+          systems: [
+            site.solarEnabled ? "Solar" : null,
+            site.evChargingEnabled ? "EV" : null,
+            site.gridEnabled ? "Grid" : null,
+          ].filter((system): system is string => Boolean(system)),
+        }))}
+        initialDraft={null}
       />
     </main>
   );

@@ -360,7 +360,7 @@ export function PlanStepper({
 
   return (
     <div className="plan-shell">
-      <nav aria-label="Plan steps">
+      <nav aria-label="Assessment steps">
         <ol className="plan-steps">
           {PLAN_STEPS.map((s, i) => (
             <li key={s.slug}>

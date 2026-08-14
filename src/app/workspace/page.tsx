@@ -5,105 +5,61 @@ import { safeQuery } from "@/features/workspace/safe-query";
 import { DegradedNotice } from "@/features/workspace/components/degraded-notice";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Home | SafariCharge V2.1" };
 
-export const metadata = { title: "Overview | SafariCharge V2.1" };
-
-function OverviewSkeleton() {
-  return (
-    <section className="ws-stats" aria-label="Loading workspace status">
-      <article><strong style={{ opacity: 0.4 }}>-</strong><span>sites</span></article>
-      <article><strong style={{ opacity: 0.4 }}>-</strong><span>scenarios</span></article>
-      <article><strong style={{ opacity: 0.4 }}>-</strong><span>calculation runs</span></article>
-    </section>
-  );
+function HomeSkeleton() {
+  return <section className="ws-card"><p className="ws-muted">Loading your projects...</p></section>;
 }
 
-async function OverviewContent({ organizationId }: { organizationId: string }) {
-  const statsResult = await safeQuery("overview stats", () =>
-    getOverviewStats(organizationId),
-  );
-  if (!statsResult.ok) return <DegradedNotice />;
-  const stats = statsResult.data;
-  const nextAction =
-    stats.siteCount === 0
-      ? {
-          text: "Describe your first site to unlock planning.",
-          href: "/workspace/projects",
-          cta: "Add a site",
-        }
-      : stats.latestScenarioId
-        ? {
-            text: "See how your latest saved system performs across the day.",
-            href: `/workspace/simulate?scenario=${stats.latestScenarioId}`,
-            cta: "Open Simulate",
-          }
-        : {
-            text: "Walk the guided plan for a site.",
-            href: "/workspace/plan",
-            cta: "Open Plan",
-          };
+async function HomeContent({ organizationId }: { organizationId: string }) {
+  const result = await safeQuery("home summary", () => getOverviewStats(organizationId));
+  if (!result.ok) return <DegradedNotice />;
+  const stats = result.data;
+  const nextAction = stats.siteCount === 0
+    ? { href: "/workspace/projects", label: "Create your first project", text: "Start with the location and the outcome you want." }
+    : stats.latestScenarioId
+      ? { href: `/workspace/projects/${stats.latestScenarioId}`, label: "Continue your latest project", text: "Review the recommendation and choose the next step." }
+      : { href: "/workspace/plan", label: "Start an assessment", text: "Answer a guided set of questions to create your first option." };
 
   return (
     <>
-      <section className="ws-stats" aria-label="Workspace status">
-        <article>
-          <strong>{stats.siteCount}</strong>
-          <span>{stats.siteCount === 1 ? "site" : "sites"}</span>
-        </article>
-        <article>
-          <strong>{stats.scenarioCount}</strong>
-          <span>{stats.scenarioCount === 1 ? "scenario" : "scenarios"}</span>
-        </article>
-        <article>
-          <strong>{stats.runCount}</strong>
-          <span>{stats.runCount === 1 ? "calculation run" : "calculation runs"}</span>
-        </article>
-      </section>
-
-      <section className="ws-card" aria-label="Reports and Data Export">
-        <h2>Reports &amp; Data Exports</h2>
-        <p className="ws-muted">
-          Access your saved scenario reports, client proposals, and raw JSON data records directly.
-        </p>
-        <div className="scenario-toolbar" style={{ marginTop: "14px" }}>
-          <Link className="primary-button" href="/workspace/projects">
-            View All Projects &amp; Reports →
-          </Link>
-          {stats.latestScenarioId && (
-            <Link className="oauth-button" href={`/workspace/projects/${stats.latestScenarioId}`}>
-              Latest Scenario Reports →
-            </Link>
-          )}
-        </div>
-      </section>
-
-      <section className="ws-card ws-next" aria-label="Next best action">
-        <h2>Next best action</h2>
+      <section className="ws-card ws-next" aria-label="Recommended next action">
+        <p className="eyebrow">Recommended next step</p>
+        <h2>{nextAction.label}</h2>
         <p>{nextAction.text}</p>
-        <Link className="primary-button" href={nextAction.href}>
-          {nextAction.cta} →
-        </Link>
+        <Link className="primary-button" href={nextAction.href}>Continue</Link>
       </section>
+
+      <section className="journey-grid" aria-label="How SafariCharge works">
+        <article className="journey-card"><strong>1. Project</strong><p>Describe the site, systems and goals.</p></article>
+        <article className="journey-card"><strong>2. Assessment</strong><p>Answer guided energy and budget questions.</p></article>
+        <article className="journey-card"><strong>3. Recommendation</strong><p>Review cost, savings, resilience and tradeoffs.</p></article>
+        <article className="journey-card"><strong>4. Proposal</strong><p>Share a clear, client-ready next step.</p></article>
+      </section>
+
+      <section className="ws-stats" aria-label="Workspace summary">
+        <article><strong>{stats.siteCount}</strong><span>{stats.siteCount === 1 ? "project" : "projects"}</span></article>
+        <article><strong>{stats.scenarioCount}</strong><span>{stats.scenarioCount === 1 ? "option" : "options"}</span></article>
+        <article><strong>{stats.runCount}</strong><span>{stats.runCount === 1 ? "assessment" : "assessments"}</span></article>
+      </section>
+
+      <p><Link className="text-link" href="/workspace/projects">View all projects</Link></p>
     </>
   );
 }
 
-export default async function OverviewPage() {
+export default async function HomePage() {
   const context = await getWorkspaceContext();
-  const organization = context?.organization;
-  if (!context || !organization) return null; // layout renders onboarding/degraded
-
+  if (!context?.organization) return null;
   return (
     <main>
       <header className="ws-header">
-        <p className="eyebrow">
-          <span /> Overview
-        </p>
+        <p className="eyebrow"><span /> Home</p>
         <h1>Good to see you, {context.displayName}.</h1>
+        <p className="ws-muted">Pick up where you left off or start a new client project.</p>
       </header>
-
-      <Suspense fallback={<OverviewSkeleton />}>
-        <OverviewContent organizationId={organization.id} />
+      <Suspense fallback={<HomeSkeleton />}>
+        <HomeContent organizationId={context.organization.id} />
       </Suspense>
     </main>
   );

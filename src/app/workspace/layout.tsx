@@ -59,7 +59,9 @@ export default async function WorkspaceLayout({
           <span>SafariCharge</span>
           <small>V2.1</small>
         </Link>
-        {context.organization && <WorkspaceNavLinks systems={systems} />}
+        {context.organization && (
+          <WorkspaceNavLinks showPortfolio={(systems?.siteCount ?? 0) > 1} />
+        )}
         <div className="workspace-nav-right">
           {context.organization && (
             <>
@@ -72,8 +74,13 @@ export default async function WorkspaceLayout({
               />
             </>
           )}
-          <Link href="/workspace/account">Account</Link>
-          <SignOutButton />
+          <details className="account-menu">
+            <summary>Profile</summary>
+            <div className="account-menu-panel">
+              <Link href="/workspace/account">Account settings</Link>
+              <SignOutButton />
+            </div>
+          </details>
         </div>
       </nav>
 
