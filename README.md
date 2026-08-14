@@ -17,9 +17,10 @@ Product direction and engineering rules live in [V2_BLUEPRINT.md](./V2_BLUEPRINT
 - V1 data-migration machinery (rehearsed; production cutover was a verified no-op — V1 held no user data).
 - Typed startup environment validation, structured JSON logging with redaction, security headers, error boundaries, `/api/health` + `/api/ready` (with DB check), CI (lint/typecheck/tests/audit/build/migration-drift).
 - 259 unit tests + an env-gated database isolation test.
+- Decision-platform expansion: chronological annual simulation, governed market data, explainable optimization, fleet/depot and seasonal pumping models, structured project finance, private procurement, and vendor-neutral telemetry reconciliation. See [docs/DECISION_PLATFORM.md](./docs/DECISION_PLATFORM.md).
 
 **Planned, not implemented** (tracked in ADRs 0002/0003)
-- Optional Python optimization/forecasting/validation services (parity suite gates their acceptance); PDF artifact rendering; bot/WAF protection; pvlib/SAM numeric validation; browser tests for signed-in flows; reviewed regional tariff presets (seeds are flagged `partial`).
+- Optional Python forecasting and pvlib/SAM validation services (parity suite gates their acceptance); live vendor telemetry activation; supplier invitation/attachment delivery; PDF artifact rendering; bot/WAF protection; reviewed regional tariff presets (seeds are flagged `partial`).
 
 Design documents for the unbuilt parts: [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md), [docs/DATABASE_DESIGN.md](./docs/DATABASE_DESIGN.md), [docs/SCALABILITY.md](./docs/SCALABILITY.md), [docs/THREAT_MODEL.md](./docs/THREAT_MODEL.md), [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md), [docs/PRODUCTION_READINESS_AUDIT.md](./docs/PRODUCTION_READINESS_AUDIT.md).
 

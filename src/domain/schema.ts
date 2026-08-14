@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { BuildableSystem } from "./sizing";
+import type { AnnualSimulationResult } from "./annual-schema";
 
 /**
  * Versioned domain contract (docs/DOMAIN_CONTRACT.md) as executable schemas.
@@ -235,6 +236,9 @@ export interface PreviewResult {
   metadata: EngineMetadata;
   /** Deterministic 60-day series persisted at run creation. Absent on legacy runs. */
   outlook?: PersistedMultiDayOutlook;
+  /** Decision-grade chronological summary. Full interval series is kept out of
+   * the database JSON row and belongs in the immutable report artifact. */
+  annual?: Omit<AnnualSimulationResult, "intervals">;
 }
 
 export interface PersistedMultiDayPoint {

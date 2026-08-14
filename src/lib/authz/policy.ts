@@ -39,6 +39,14 @@ export const ACTIONS = [
   "run.delete",
   // tariffs and reports
   "tariff.custom.write",
+  "market-data.read",
+  "market-data.manage",
+  "optimization.request",
+  "fleet.manage",
+  "finance.manage",
+  "procurement.manage",
+  "telemetry.read",
+  "telemetry.manage",
   "report.generate",
   "report.read",
   // exports and audit
@@ -62,6 +70,8 @@ const VIEWER_ACTIONS: ReadonlySet<Action> = new Set<Action>([
   "scenario.read",
   "run.read",
   "report.read",
+  "market-data.read",
+  "telemetry.read",
 ]);
 
 const MEMBER_ACTIONS: ReadonlySet<Action> = new Set<Action>([
@@ -78,6 +88,11 @@ const MEMBER_ACTIONS: ReadonlySet<Action> = new Set<Action>([
   "run.delete",
   "tariff.custom.write",
   "report.generate",
+  "optimization.request",
+  "fleet.manage",
+  "finance.manage",
+  "procurement.manage",
+  "telemetry.manage",
 ]);
 
 const ADMIN_ACTIONS: ReadonlySet<Action> = new Set<Action>([
@@ -88,6 +103,7 @@ const ADMIN_ACTIONS: ReadonlySet<Action> = new Set<Action>([
   "scenario.delete",
   "export.data",
   "audit.read",
+  "market-data.manage",
 ]);
 
 const OWNER_ACTIONS: ReadonlySet<Action> = new Set<Action>([
@@ -126,4 +142,7 @@ export const AUDITED_ACTIONS: ReadonlySet<Action> = new Set<Action>([
   "run.delete",
   "export.data",
   "report.generate",
+  "market-data.manage",
+  "procurement.manage",
+  "telemetry.manage",
 ]);

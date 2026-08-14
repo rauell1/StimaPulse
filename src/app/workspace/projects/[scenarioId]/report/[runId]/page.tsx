@@ -206,6 +206,27 @@ export default async function ReportPage({
         <p className="report-note">Values are derived from hourly dispatch flows. Battery storage acts as a delivery buffer for generated energy.</p>
       </section>
 
+      {outputs.annual && (
+        <section>
+          <h2>Chronological Annual Assessment</h2>
+          <p className="report-note">
+            {outputs.annual.metadata.intervalCount.toLocaleString()} hourly intervals were evaluated with battery state carried chronologically. Weather and load provenance: {outputs.annual.metadata.provenance.weatherSource} / {outputs.annual.metadata.provenance.loadSource}.
+          </p>
+          <table className="report-table">
+            <tbody>
+              <tr><th>Annual Solar Generation</th><td>{outputs.annual.annual.solarKwh.toFixed(0)} kWh</td></tr>
+              <tr><th>Annual Grid Import</th><td>{outputs.annual.annual.gridImportKwh.toFixed(0)} kWh</td></tr>
+              <tr><th>Annual Generator Energy</th><td>{outputs.annual.annual.generatorKwh.toFixed(0)} kWh</td></tr>
+              <tr><th>Annual Unserved Energy</th><td>{outputs.annual.annual.unservedKwh.toFixed(1)} kWh</td></tr>
+              <tr><th>Modeled Grid Outages</th><td>{outputs.annual.annual.outageHours.toFixed(0)} hours</td></tr>
+              <tr><th>Equivalent Battery Cycles</th><td>{outputs.annual.annual.equivalentBatteryCycles.toFixed(1)}</td></tr>
+              <tr><th>Annual Renewable Fraction</th><td>{outputs.annual.annual.renewableFrac === null ? "N/A" : `${(outputs.annual.annual.renewableFrac * 100).toFixed(1)}%`}</td></tr>
+              <tr><th>Discounted Lifecycle Cost</th><td>{money(outputs.annual.financial.discountedLifecycleCostMinor, currency)}</td></tr>
+            </tbody>
+          </table>
+        </section>
+      )}
+
       <section>
         <h2>Battery Storage Performance</h2>
         <p>
@@ -257,7 +278,7 @@ export default async function ReportPage({
         <h2>Engineering Certification</h2>
         <p>
           This assessment report was produced for {run.siteName} using SafariCharge V2.1 computational energy dispatch algorithms.
-          All calculations enforce energy conservation principles across representative 24-hour cycles. This report is recorded under Data Record ID <strong>{run.id}</strong>.
+          All calculations enforce energy conservation principles. Authoritative runs include a chronological annual assessment; representative-day-derived annual inputs are labeled in their provenance and must not be mistaken for measured weather. This report is recorded under Data Record ID <strong>{run.id}</strong>.
         </p>
       </section>
     </main>
