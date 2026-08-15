@@ -50,76 +50,25 @@ async function ProjectsListContent({
   }) => [
     site.solarEnabled ? "Solar" : null,
     site.evChargingEnabled ? "EV" : null,
-    site.gridEnabled ? "Grid" : null,
-    site.waterPumpingEnabled ? "Borehole" : null,
+    site.gridEnabled ? "Electricity" : null,
+    site.waterPumpingEnabled ? "Water" : null,
   ].filter((system): system is string => Boolean(system));
+  const latestScenarioFor = new Map<string, (typeof scenarioPage.items)[number]>();
+  for (const scenario of scenarioPage.items) {
+    if (!latestScenarioFor.has(scenario.siteId)) {
+      latestScenarioFor.set(scenario.siteId, scenario);
+    }
+  }
 
   return (
     <>
-      <details className="advanced-disclosure">
-        <summary>Saved options and comparisons</summary>
-        <div className="advanced-content">
-        {compareWith && (
-          <p className="plan-step-note" role="status">
-            Comparing - pick the second scenario below, or{" "}
-            <Link href="/workspace/projects">cancel</Link>.
-          </p>
-        )}
-        {scenarioPage.items.length === 0 ? (
-          <p className="ws-muted">
-            No saved options yet. Start a <Link href="/workspace/plan">guided assessment</Link>{" "}
-            to create the first recommendation for a project.
-          </p>
-        ) : (
-          <ul className="ws-site-list">
-            {scenarioPage.items.map((s) => (
-              <li key={s.id}>
-                <div>
-                  <h3>
-                    <Link href={`/workspace/projects/${s.id}`}>{s.name}</Link>
-                  </h3>
-                  <p className="ws-muted">
-                    {s.siteName} · v{s.assumptionVersion ?? "-"} · {s.status}
-                  </p>
-                  <div className="site-system-badges">
-                    {systemsFor(s).map((system) => (
-                      <span className="ws-badge" key={system}>{system}</span>
-                    ))}
-                  </div>
-                </div>
-                {compareWith && compareWith !== s.id ? (
-                  <Link
-                    className="ws-badge"
-                    href={`/workspace/projects/compare?a=${compareWith}&b=${s.id}`}
-                  >
-                    Compare with this
-                  </Link>
-                ) : compareWith === s.id ? (
-                  <span className="ws-badge">selected</span>
-                ) : (
-                  <Link className="ws-badge" href={`/workspace/projects?compare=${s.id}`}>
-                    Compare…
-                  </Link>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-        {scenarioPage.nextCursor && (
-          <p>
-            <Link
-              className="text-link"
-              href={`/workspace/projects?cursor=${encodeURIComponent(scenarioPage.nextCursor)}${compareWith ? `&compare=${compareWith}` : ""}`}
-            >
-              Older scenarios →
-            </Link>
-          </p>
-        )}
+      <section className="projects-section" aria-label="Projects">
+        <div className="projects-section-heading">
+          <div>
+            <p className="eyebrow"><span /> Your projects</p>
+            <h2>Choose a project to continue.</h2>
+          </div>
         </div>
-      </details>
-
-      <section aria-label="Projects">
-        <h2>Your projects</h2>
         {siteList.length === 0 ? (
           <div className="ws-empty">
             <h2>No projects yet.</h2>
@@ -130,37 +79,89 @@ async function ProjectsListContent({
             </p>
           </div>
         ) : (
-          <ul className="ws-site-list site-data-list">
+          <ul className="project-card-grid">
             {siteList.map((site) => (
-              <li key={site.id}>
-                <div>
+              <li className="project-card" key={site.id}>
+                <div className="project-card-main">
+                  <div className="project-card-heading">
+                    <div>
                   <h3>{site.name}</h3>
                   <p className="ws-muted">
-                    {marketLabel(site.countryCode)} · {site.timezone}
+                        {marketLabel(site.countryCode)}
                   </p>
+                    </div>
+                    <span className="project-count">
+                      {site.scenarioCount === 0
+                        ? "Not assessed"
+                        : `${site.scenarioCount} saved ${site.scenarioCount === 1 ? "assessment" : "assessments"}`}
+                    </span>
+                  </div>
                   <div className="site-system-badges">
                     {systemsFor(site).map((system) => (
                       <span className="ws-badge" key={system}>{system}</span>
                     ))}
                   </div>
+                </div>
+                <div className="project-card-actions">
+                  {latestScenarioFor.get(site.id) ? (
+                    <Link className="primary-button" href={`/workspace/projects/${latestScenarioFor.get(site.id)!.id}`}>
+                      Continue project
+                    </Link>
+                  ) : (site.gridEnabled || site.solarEnabled || site.evChargingEnabled) ? (
+                    <Link className="primary-button" href="/workspace/plan">Start assessment</Link>
+                  ) : null}
+                  {site.waterPumpingEnabled && <Link className="text-link" href="/workspace/water">Open water plan</Link>}
                   {canCreate && (
-                    <details className="advanced-disclosure">
-                      <summary>Project systems</summary>
-                      <div className="advanced-content"><SiteSystemsForm site={site} /></div>
+                    <details className="project-settings">
+                      <summary>Change included systems</summary>
+                      <SiteSystemsForm site={site} />
                     </details>
                   )}
-                </div>
-                <div className="site-data-links">
-                  {(site.gridEnabled || site.solarEnabled || site.evChargingEnabled) && (
-                    <Link href="/workspace/plan">Start assessment ({site.scenarioCount} saved)</Link>
-                  )}
-                  {site.waterPumpingEnabled && <Link href="/workspace/water">Water system</Link>}
                 </div>
               </li>
             ))}
           </ul>
         )}
       </section>
+
+      {scenarioPage.items.length > 0 && (
+        <section className="saved-assessments" aria-label="Saved assessments">
+          <div className="projects-section-heading">
+            <div>
+              <p className="eyebrow"><span /> Saved work</p>
+              <h2>Recent assessments</h2>
+            </div>
+            <p className="ws-muted">Open an earlier assessment or compare two options.</p>
+          </div>
+          {compareWith && (
+            <p className="plan-step-note" role="status">
+              Choose the second assessment to compare, or <Link href="/workspace/projects">cancel</Link>.
+            </p>
+          )}
+          <ul className="assessment-list">
+            {scenarioPage.items.map((scenario) => (
+              <li key={scenario.id}>
+                <div>
+                  <h3><Link href={`/workspace/projects/${scenario.id}`}>{scenario.name}</Link></h3>
+                  <p>{scenario.siteName} · {scenario.status}</p>
+                </div>
+                {compareWith && compareWith !== scenario.id ? (
+                  <Link className="text-link" href={`/workspace/projects/compare?a=${compareWith}&b=${scenario.id}`}>Compare with this</Link>
+                ) : compareWith === scenario.id ? (
+                  <span className="ws-badge">Selected</span>
+                ) : (
+                  <Link className="text-link" href={`/workspace/projects?compare=${scenario.id}`}>Compare</Link>
+                )}
+              </li>
+            ))}
+          </ul>
+          {scenarioPage.nextCursor && (
+            <Link className="text-link" href={`/workspace/projects?cursor=${encodeURIComponent(scenarioPage.nextCursor)}${compareWith ? `&compare=${compareWith}` : ""}`}>
+              View older assessments →
+            </Link>
+          )}
+        </section>
+      )}
     </>
   );
 }
@@ -179,28 +180,25 @@ export default async function ProjectsPage({
 
   return (
     <main>
-      <header className="ws-header">
-        <p className="eyebrow">
-          <span /> Projects
-        </p>
-        <h1>Your client projects.</h1>
-        <p className="ws-muted">Open a project to assess options, review the recommendation and prepare a proposal.</p>
-      </header>
-
-      {canCreate && (
-        <details className="advanced-disclosure site-wizard-card">
-          <summary>Create a new project</summary>
+      <header className="ws-header projects-header">
+        <div>
+          <p className="eyebrow"><span /> Projects</p>
+          <h1>Your projects.</h1>
+          <p className="ws-muted">Choose a project and SafariCharge will show you the next step.</p>
+        </div>
+        {canCreate && (
+          <details className="project-create">
+            <summary>New project</summary>
           <div className="advanced-content">
-          <div className="site-wizard-card-header">
-            <div>
-              <h2>Project location and systems</h2>
-              <p className="ws-muted">Start with a name and location. Refine technical details during the assessment.</p>
-            </div>
+              <div className="site-wizard-card-header">
+                <h2>Create a project</h2>
+                <p className="ws-muted">Start with a name and location. You can change the details later.</p>
+              </div>
+              <NewSiteForm />
           </div>
-          <NewSiteForm />
-          </div>
-        </details>
-      )}
+          </details>
+        )}
+      </header>
 
       <Suspense fallback={<ProjectsSkeleton />}>
         <ProjectsListContent
