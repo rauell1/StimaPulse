@@ -103,8 +103,8 @@ export default function Home() {
       <section id="product" className="product-tour shell landing-section">
         <div className="landing-heading">
           <p className="eyebrow"><span /> What SafariCharge gives you</p>
-          <h2>Everything you need to understand your energy options.</h2>
-          <p>From describing your site to comparing costs and getting a report, SafariCharge keeps it all in one place, with plain explanations at every step.</p>
+          <h2>Five steps. One clear picture.</h2>
+          <p>Describe your site, see your options, compare the numbers, and walk away with a report you can act on.</p>
         </div>
         <div className="product-grid">
           {productAreas.map((area, index) => (

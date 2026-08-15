@@ -33,28 +33,28 @@ export const journey = [
 export const productAreas = [
   {
     label: "Overview",
-    title: "Your energy project at a glance.",
-    text: "See your site's status, key numbers, and the most important next step, all in one place, without digging through spreadsheets.",
+    title: "See your project status at a glance.",
+    text: "Your site, key numbers, and the next step to take, all in one place.",
   },
   {
-    label: "Plan",
-    title: "Tell us about your site and goals.",
-    text: "Answer plain questions about your location, electricity use, and what matters most. SafariCharge builds the technical picture behind the scenes.",
+    label: "Describe your site",
+    title: "Answer plain questions, get a real picture.",
+    text: "Tell us your location, usage, and goals. No engineering knowledge needed.",
   },
   {
-    label: "Simulate",
-    title: "See how it would actually work.",
-    text: "Watch how your system handles a real day: morning peaks, cloudy afternoons, evening demand. See what to expect before committing.",
+    label: "Watch it work",
+    title: "See how your system handles a real day.",
+    text: "Morning peaks, cloudy afternoons, evening demand, all shown before you commit.",
   },
   {
-    label: "Projects",
-    title: "Compare options side by side.",
-    text: "Look at two or three scenarios together and understand the real difference in cost, savings, and reliability before making a decision.",
+    label: "Compare options",
+    title: "Put scenarios side by side.",
+    text: "Spot the real difference in cost, savings, and reliability at a glance.",
   },
   {
-    label: "Assistant",
-    title: "Ask questions in plain language.",
-    text: "Not sure what a result means? Ask. The assistant answers based on your actual project numbers, not generic information.",
+    label: "Get answers",
+    title: "Ask about your results in plain language.",
+    text: "The assistant answers based on your actual project, not generic information.",
   },
 ] as const;
 
