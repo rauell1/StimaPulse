@@ -7,7 +7,6 @@ import {
   trustPoints,
   useCases,
 } from "@/features/marketing/content";
-import { SubscribeForm } from "@/features/newsletter/components/subscribe-form";
 import { WaitlistForm } from "@/features/waitlist/components/waitlist-form";
 import { SiteNav } from "@/features/marketing/components/site-nav";
 import { LogoMark } from "@/features/brand/logo";
@@ -69,6 +68,18 @@ export default function Home() {
         </div>
       </section>
 
+      <section id="use-cases" className="use-cases shell landing-section">
+        <div className="landing-heading compact">
+          <p className="eyebrow"><span /> Built for the people making the decision</p>
+          <h2>Useful well before you sign anything.</h2>
+        </div>
+        <div className="use-case-grid">
+          {useCases.map((item) => (
+            <article key={item.title}><h3>{item.title}</h3><p>{item.text}</p></article>
+          ))}
+        </div>
+      </section>
+
       <section id="how-it-works" className="approach shell landing-section">
         <div className="section-intro">
           <p className="eyebrow"><span /> From question to clarity</p>
@@ -98,18 +109,6 @@ export default function Home() {
               <h3>{area.title}</h3>
               <p>{area.text}</p>
             </article>
-          ))}
-        </div>
-      </section>
-
-      <section id="use-cases" className="use-cases shell landing-section">
-        <div className="landing-heading compact">
-          <p className="eyebrow"><span /> Built for the people making the decision</p>
-          <h2>Useful well before you sign anything.</h2>
-        </div>
-        <div className="use-case-grid">
-          {useCases.map((item) => (
-            <article key={item.title}><h3>{item.title}</h3><p>{item.text}</p></article>
           ))}
         </div>
       </section>
@@ -149,16 +148,8 @@ export default function Home() {
         <WaitlistForm />
       </section>
 
-      <section id="newsletter" className="newsletter shell" aria-label="Newsletter sign-up">
-        <div className="newsletter-copy">
-          <p className="eyebrow"><span /> Stay in the loop</p>
-          <h2>Practical energy updates,<br />no jargon.</h2>
-          <p>Occasional, useful updates on solar, backup power, and EV charging for businesses across Africa. Plain language, no noise, unsubscribe anytime.</p>
-        </div>
-        <SubscribeForm />
-      </section>
 
-      <footer className="site-footer shell">
+<footer className="site-footer shell">
         <Link className="brand" href="#top" aria-label="SafariCharge home">
           <LogoMark size={25} />
           <span>SafariCharge</span>
@@ -168,7 +159,6 @@ export default function Home() {
           <Link href="/privacy">Privacy</Link>
           <Link href="/terms">Terms</Link>
           <Link href="/cookie-policy">Cookie policy</Link>
-          <Link href="#newsletter">Newsletter</Link>
         </nav>
         <p>Helping businesses across Africa understand their solar, storage, and EV charging options.</p>
       </footer>
