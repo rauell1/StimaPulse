@@ -61,19 +61,19 @@ export const productAreas = [
 export const useCases = [
   {
     title: "Business owners",
-    text: "Understand what solar and storage could realistically save, with clear numbers, before committing to any quote.",
+    text: "Get a clear picture of what solar and storage would actually save you each month, before you talk to a single contractor.",
   },
   {
     title: "Hotels and hospitality",
-    text: "Keep guests comfortable during grid outages while cutting fuel and electricity costs with a system sized for your actual demand.",
+    text: "Keep guests comfortable through outages and cut fuel costs. Works for lodges and hotels across Kenya, Tanzania, Uganda, and beyond.",
   },
   {
     title: "Property and facilities managers",
-    text: "Model the impact of solar, backup power, or EV charging on your operating costs before signing off on capital spend.",
+    text: "See the real impact on operating costs before signing off on capital spend. Numbers you can put in front of a board.",
   },
   {
     title: "Fleet and transport operators",
-    text: "Plan EV charging around your existing power supply so you avoid expensive demand spikes or grid upgrades.",
+    text: "Plan EV charging around your existing supply so you avoid demand spikes, grid upgrades, or expensive surprises.",
   },
 ] as const;
 

@@ -33,9 +33,9 @@ export function SiteNav() {
         <small>V2.1</small>
       </Link>
       <div className="nav-links">
+        <Link href="#use-cases">Who it&apos;s for</Link>
         <Link href="#how-it-works">How it works</Link>
         <Link href="#product">What you get</Link>
-        <Link href="#use-cases">Who it&apos;s for</Link>
         <Link href="#faq">FAQ</Link>
       </div>
       <div className="nav-actions">
