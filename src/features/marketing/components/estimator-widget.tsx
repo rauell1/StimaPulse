@@ -14,7 +14,7 @@ export function EstimatorWidget() {
   return (
     <div className="estimator">
       <label htmlFor="bill-est">
-        <span>Your monthly electricity and fuel bill</span>
+        <span>Your monthly electricity and fuel bill, in your local currency</span>
         <input
           id="bill-est"
           type="text"
@@ -27,13 +27,13 @@ export function EstimatorWidget() {
       </label>
       {hasResult && (
         <p className="estimator-result">
-          Solar could save you <strong>{low} to {high}</strong> per month.
-          <small>Estimate only. Actual savings depend on your location, usage, and system size.</small>
+          A suitable solar system may reduce that bill by about <strong>{low} to {high}</strong> per month.
+          <small>This is a quick guide, not a quote. Your full result will use your location and energy use.</small>
         </p>
       )}
       <div className="estimator-actions">
         <Link className="primary-button" href="#waitlist">
-          {hasResult ? <>Get your full picture <span>→</span></> : <>Join the waitlist <span>→</span></>}
+          {hasResult ? <>Get your full estimate <span>→</span></> : <>Join the waitlist <span>→</span></>}
         </Link>
         <Link className="text-link" href="#how-it-works">See how it works <span>↓</span></Link>
       </div>
