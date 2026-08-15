@@ -7,6 +7,21 @@
  * record their inputs (see V2_BLUEPRINT.md engineering rules).
  */
 
+export const problemPoints = [
+  {
+    title: "The bill keeps rising",
+    text: "Grid tariffs increase every year. Diesel spikes with fuel prices. Most businesses absorb the cost month after month without knowing how much of it is avoidable.",
+  },
+  {
+    title: "Installers have all the numbers",
+    text: "A contractor knows what a system costs, what it saves, and how much margin to build in. Their customer usually walks in knowing none of those things.",
+  },
+  {
+    title: "A wrong decision is expensive",
+    text: "An oversized system wastes capital. An undersized one leaves money on the table. Without independent numbers, you cannot tell which you are being sold.",
+  },
+] as const;
+
 export const journey = [
   {
     index: "01",
@@ -101,9 +116,9 @@ export const faqs = [
       "Share it with installers to get more accurate quotes, present it to your board or bank to support a funding decision, or use it to compare contractor proposals against an independent estimate.",
   },
   {
-    question: "How is this different from getting a quote from an installer?",
+    question: "Why not just ask an installer?",
     answer:
-      "SafariCharge helps you understand your options before you approach contractors. You'll know what to ask for, what the numbers should roughly look like, and whether a quote is in the right range.",
+      "When you go to an installer without your own numbers, they control the conversation. They decide the system size, the components, and how much margin to add. SafariCharge gives you an independent baseline first, so you know what the right system looks like, what it should cost, and what questions to ask. That makes you a much harder customer to oversell.",
   },
   {
     question: "Is this a final engineering design?",
