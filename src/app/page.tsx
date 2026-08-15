@@ -41,14 +41,14 @@ export default function Home() {
           </h1>
           <p className="lede">
             Get a clear picture of what solar, battery backup, and EV charging
-            would cost and save for your business in Africa — with honest numbers
+            would cost and save for your business in Africa, with honest numbers
             you can take to a contractor or a bank.
           </p>
           <div className="hero-actions">
             <Link className="primary-button" href="#waitlist">Join the waitlist <span>→</span></Link>
             <Link className="text-link" href="#how-it-works">See how it works <span>↓</span></Link>
           </div>
-          <p className="hero-note">New registrations are paused — join the waitlist and we&apos;ll let you know when you can sign up.</p>
+          <p className="hero-note">New registrations are paused. Join the waitlist and we&apos;ll let you know when you can sign up.</p>
         </div>
 
         <div className="decision-card" aria-label="Illustrative system decision summary with example figures">
@@ -88,7 +88,7 @@ export default function Home() {
         <div className="section-intro">
           <p className="eyebrow"><span /> From question to clarity</p>
           <h2>Your energy project,<br />step by step.</h2>
-          <p>Answer straightforward questions and get a clear picture of your options, costs, and next steps — no engineering background needed.</p>
+          <p>Answer straightforward questions and get a clear picture of your options, costs, and next steps. No engineering background needed.</p>
         </div>
         <ol className="flow-list">
           {journey.map((item) => (
@@ -104,7 +104,7 @@ export default function Home() {
         <div className="landing-heading">
           <p className="eyebrow"><span /> What SafariCharge gives you</p>
           <h2>Everything you need to understand your energy options.</h2>
-          <p>From describing your site to comparing costs and getting a report — SafariCharge keeps it all in one place, with plain explanations at every step.</p>
+          <p>From describing your site to comparing costs and getting a report, SafariCharge keeps it all in one place, with plain explanations at every step.</p>
         </div>
         <div className="product-grid">
           {productAreas.map((area, index) => (

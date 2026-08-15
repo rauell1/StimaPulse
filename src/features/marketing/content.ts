@@ -11,7 +11,7 @@ export const journey = [
   {
     index: "01",
     title: "Share your site details",
-    text: "Tell us your location, rough electricity usage, and what you want — lower bills, backup power, or EV charging.",
+    text: "Tell us your location, rough electricity usage, and what you want: lower bills, backup power, or EV charging.",
   },
   {
     index: "02",
@@ -34,7 +34,7 @@ export const productAreas = [
   {
     label: "Overview",
     title: "Your energy project at a glance.",
-    text: "See your site's status, key numbers, and the most important next step — all in one place, without digging through spreadsheets.",
+    text: "See your site's status, key numbers, and the most important next step, all in one place, without digging through spreadsheets.",
   },
   {
     label: "Plan",
@@ -44,7 +44,7 @@ export const productAreas = [
   {
     label: "Simulate",
     title: "See how it would actually work.",
-    text: "Watch how your system handles a real day — morning peaks, cloudy afternoons, evening demand — so you know what to expect before committing.",
+    text: "Watch how your system handles a real day: morning peaks, cloudy afternoons, evening demand. See what to expect before committing.",
   },
   {
     label: "Projects",
@@ -61,7 +61,7 @@ export const productAreas = [
 export const useCases = [
   {
     title: "Business owners",
-    text: "Understand what solar and storage could realistically save — with clear numbers — before committing to any quote.",
+    text: "Understand what solar and storage could realistically save, with clear numbers, before committing to any quote.",
   },
   {
     title: "Hotels and hospitality",
@@ -78,7 +78,7 @@ export const useCases = [
 ] as const;
 
 export const trustPoints = [
-  "All numbers come with their assumptions shown — no hidden figures",
+  "All numbers come with their assumptions shown, no hidden figures",
   "Solar data sourced from real satellite measurements for your location",
   "Results are saved and available to review, share, or audit at any time",
   "Honest flags when more site information is needed for a reliable result",
