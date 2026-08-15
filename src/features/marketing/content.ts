@@ -112,6 +112,40 @@ export const faqs = [
   },
 ] as const;
 
+export const countries = [
+  "Kenya",
+  "Tanzania",
+  "Uganda",
+  "Nigeria",
+  "Ghana",
+  "South Africa",
+  "Rwanda",
+  "Zambia",
+] as const;
+
+/** Illustrative sample report - not a calculated result. */
+export const sampleReport = {
+  label: "Illustrative example",
+  business: "Halisi Hotel",
+  location: "Naivasha, Kenya",
+  system: { solarKwp: "32", storageKwh: "64" },
+  metrics: [
+    { name: "Monthly saving", value: "KES 92,000" },
+    { name: "Bill reduction", value: "63%" },
+    { name: "Grid independence", value: "79%" },
+    { name: "Est. payback", value: "4.8 yr" },
+  ],
+  assumptions: [
+    "Monthly electricity bill: KES 145,000",
+    "Location irradiance: 5.8 kWh/m2/day (Naivasha)",
+    "Diesel backup rate: KES 180/litre",
+    "Tariff: Kenya Power time-of-use (EPRA 2024)",
+    "Equipment pricing: East Africa market rates",
+  ],
+  recommendation:
+    "Switch high-draw equipment such as laundry and kitchen cooling to run between 9am and 3pm. This captures peak solar output and cuts evening grid costs significantly.",
+} as const;
+
 /** Illustrative example only - not a calculated result. */
 export const demoDecision = {
   label: "Illustrative example",
