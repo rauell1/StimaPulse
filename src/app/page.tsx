@@ -1,15 +1,5 @@
 import Link from "next/link";
-import {
-  countries,
-  demoDecision,
-  faqs,
-  journey,
-  problemPoints,
-  productAreas,
-  sampleReport,
-  trustPoints,
-  useCases,
-} from "@/features/marketing/content";
+import { demoDecision, faqs, journey, sampleReport, trustPoints, useCases } from "@/features/marketing/content";
 import { WaitlistForm } from "@/features/waitlist/components/waitlist-form";
 import { SiteNav } from "@/features/marketing/components/site-nav";
 import { EstimatorWidget } from "@/features/marketing/components/estimator-widget";
@@ -28,25 +18,22 @@ export default function Home() {
             <em>will actually save you.</em>
           </h1>
           <p className="lede">
-            Get a clear picture of what solar, battery backup, and EV charging
-            would cost and save for your business in Africa, with honest numbers
-            you can take to a contractor or a bank.
+            Tell us where you are and what you spend on energy. SafariCharge
+            turns that into a simple estimate of your costs, savings, and next
+            steps. You do not need any engineering knowledge.
           </p>
           <EstimatorWidget />
-          <p className="hero-note">Free to use. New registrations are paused. Join the waitlist and we&apos;ll let you know when you can sign up.</p>
-          <p className="hero-countries">
-            {countries.join(", ")}, and more.
-          </p>
+          <p className="hero-note">Free to use. New accounts are currently paused, so join the waitlist for access.</p>
         </div>
 
         <div className="decision-card" aria-label="Illustrative system decision summary with example figures">
           <div className="card-topline">
-            <span><i /> Recommended system</span>
+            <span><i /> Example result</span>
             <small>{demoDecision.label}</small>
           </div>
           <div className="system-size">
-            <span>Solar panels + battery storage</span>
-            <strong>{demoDecision.solarKwp} <small>kWp</small> <b>+</b> {demoDecision.storageKwh} <small>kWh</small></strong>
+            <span>A solar and battery plan for one business</span>
+            <strong>Clear savings</strong>
           </div>
           <div className="energy-curve" aria-hidden="true">
             <svg viewBox="0 0 520 180" preserveAspectRatio="none">
@@ -61,7 +48,7 @@ export default function Home() {
               <path className="load-line" d="M0 130 C70 125 92 118 142 122 C208 128 240 115 292 119 C355 124 395 83 438 93 C473 100 492 112 520 106" />
             </svg>
             <span className="curve-label solar-label">Solar</span>
-            <span className="curve-label load-label">Demand</span>
+            <span className="curve-label load-label">Energy used</span>
           </div>
           <div className="decision-stats">
             {demoDecision.stats.map((stat) => (
@@ -72,26 +59,11 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="problem shell landing-section">
-        <div className="problem-intro">
-          <p className="eyebrow"><span /> The energy problem no one talks about</p>
-          <h2>You&apos;re probably overpaying.<br />The question is by how much.</h2>
-          <p>Businesses across Africa spend 15 to 25% of operating costs keeping the lights on. Most have no independent way to know how much of that bill is avoidable, or what solar and storage would realistically change.</p>
-        </div>
-        <div className="problem-cards">
-          {problemPoints.map((point) => (
-            <article key={point.title}>
-              <h3>{point.title}</h3>
-              <p>{point.text}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
       <section id="use-cases" className="use-cases shell landing-section">
         <div className="landing-heading compact">
-          <p className="eyebrow"><span /> Built for the people making the decision</p>
-          <h2>Useful well before you sign anything.</h2>
+          <p className="eyebrow"><span /> Who SafariCharge helps</p>
+          <h2>Make a confident energy decision.</h2>
+          <p>Use SafariCharge before asking for quotes, approving a budget, or choosing a solar and battery system.</p>
         </div>
         <div className="use-case-grid">
           {useCases.map((item) => (
@@ -102,9 +74,9 @@ export default function Home() {
 
       <section id="how-it-works" className="approach shell landing-section">
         <div className="section-intro">
-          <p className="eyebrow"><span /> From question to clarity</p>
-          <h2>Your energy project,<br />step by step.</h2>
-          <p>Answer straightforward questions and get a clear picture of your options, costs, and next steps. No engineering background needed.</p>
+          <p className="eyebrow"><span /> How it works</p>
+          <h2>Three simple steps.</h2>
+          <p>Answer everyday questions. We handle the calculations and explain the result in plain language.</p>
         </div>
         <ol className="flow-list">
           {journey.map((item) => (
@@ -116,28 +88,11 @@ export default function Home() {
         </ol>
       </section>
 
-      <section id="product" className="product-tour shell landing-section">
-        <div className="landing-heading">
-          <p className="eyebrow"><span /> What SafariCharge gives you</p>
-          <h2>Five steps. One clear picture.</h2>
-          <p>Describe your site, see your options, compare the numbers, and walk away with a report you can act on.</p>
-        </div>
-        <div className="product-grid">
-          {productAreas.map((area, index) => (
-            <article key={area.label} className={index === 0 ? "featured" : undefined}>
-              <span>{area.label}</span>
-              <h3>{area.title}</h3>
-              <p>{area.text}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="sample-report shell landing-section">
+      <section id="result" className="sample-report shell landing-section">
         <div className="landing-heading compact">
-          <p className="eyebrow"><span /> What your report looks like</p>
-          <h2>See a real result before you start.</h2>
-          <p>An illustrative report for a hotel in Kenya. Your report is based on your actual location, usage, and goals.</p>
+          <p className="eyebrow"><span /> What you get</p>
+          <h2>One clear result you can act on.</h2>
+          <p>This example shows the answer first: likely savings, a suitable plan, and the next practical step. Your result will use your own location and energy use.</p>
         </div>
         <div className="landing-report" aria-label="Illustrative sample report for Halisi Hotel, Naivasha, Kenya">
           <div className="landing-report-top">
@@ -147,12 +102,9 @@ export default function Home() {
               <p>{sampleReport.location}</p>
             </div>
             <div className="landing-report-system">
-              <span>Recommended system</span>
-              <strong>
-                {sampleReport.system.solarKwp} <small>kWp solar</small>
-                {" + "}
-                {sampleReport.system.storageKwh} <small>kWh storage</small>
-              </strong>
+              <span>Suggested option</span>
+              <strong>Solar + battery</strong>
+              <small>{sampleReport.system.solarKwp} kW solar, {sampleReport.system.storageKwh} kWh battery for your installer</small>
             </div>
           </div>
           <div className="landing-report-metrics">
@@ -165,13 +117,13 @@ export default function Home() {
           </div>
           <div className="landing-report-body">
             <div className="landing-report-assumptions">
-              <p>Assumptions used in this report</p>
+              <p>Information used for this estimate</p>
               <ul>
                 {sampleReport.assumptions.map((a) => <li key={a}>{a}</li>)}
               </ul>
             </div>
             <div className="landing-report-reco">
-              <span>Recommendation</span>
+              <span>Your next step</span>
               <p>{sampleReport.recommendation}</p>
             </div>
           </div>
@@ -180,9 +132,9 @@ export default function Home() {
 
       <section className="trust shell landing-section">
         <div className="trust-copy">
-          <p className="eyebrow"><span /> Numbers you can trust and explain</p>
-          <h2>Clear results, honest about what they&apos;re based on.</h2>
-          <p>SafariCharge shows you its working. Every result comes with the assumptions behind it, so you can share the numbers with confidence and know what questions to ask.</p>
+          <p className="eyebrow"><span /> Why you can trust the result</p>
+          <h2>See where every number comes from.</h2>
+          <p>SafariCharge shows the information behind each estimate. You can correct it, share it, and ask better questions before spending money.</p>
         </div>
         <ul>
           {trustPoints.map((point) => <li key={point}>{point}</li>)}
@@ -192,7 +144,7 @@ export default function Home() {
       <section id="faq" className="faq shell landing-section">
         <div className="landing-heading compact">
           <p className="eyebrow"><span /> Common questions</p>
-          <h2>Plain answers before you get started.</h2>
+          <h2>What you need to know.</h2>
         </div>
         <div className="faq-list">
           {faqs.map((faq) => (
@@ -207,8 +159,8 @@ export default function Home() {
       <section id="waitlist" className="newsletter waitlist-section shell" aria-label="Early-access waitlist">
         <div>
           <p className="eyebrow"><span /> Early access</p>
-          <h2>Be first to know when<br />we open registrations.</h2>
-          <p>Leave your email and we&apos;ll let you know as soon as SafariCharge is ready. One email, no spam.</p>
+          <h2>Get access when<br />new accounts reopen.</h2>
+          <p>Leave your email and we will let you know when you can create an account. One email, no spam.</p>
         </div>
         <WaitlistForm />
       </section>
