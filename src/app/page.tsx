@@ -4,6 +4,7 @@ import {
   demoDecision,
   faqs,
   journey,
+  problemPoints,
   productAreas,
   sampleReport,
   trustPoints,
@@ -11,6 +12,7 @@ import {
 } from "@/features/marketing/content";
 import { WaitlistForm } from "@/features/waitlist/components/waitlist-form";
 import { SiteNav } from "@/features/marketing/components/site-nav";
+import { EstimatorWidget } from "@/features/marketing/components/estimator-widget";
 import { LogoMark } from "@/features/brand/logo";
 
 export default function Home() {
@@ -30,10 +32,7 @@ export default function Home() {
             would cost and save for your business in Africa, with honest numbers
             you can take to a contractor or a bank.
           </p>
-          <div className="hero-actions">
-            <Link className="primary-button" href="#waitlist">Join the waitlist <span>→</span></Link>
-            <Link className="text-link" href="#how-it-works">See how it works <span>↓</span></Link>
-          </div>
+          <EstimatorWidget />
           <p className="hero-note">Free to use. New registrations are paused. Join the waitlist and we&apos;ll let you know when you can sign up.</p>
           <p className="hero-countries">
             {countries.join(", ")}, and more.
@@ -70,6 +69,22 @@ export default function Home() {
             ))}
           </div>
           <div className="recommendation"><span>What this means for you</span><p>{demoDecision.nextBestAction}</p></div>
+        </div>
+      </section>
+
+      <section className="problem shell landing-section">
+        <div className="problem-intro">
+          <p className="eyebrow"><span /> The energy problem no one talks about</p>
+          <h2>You&apos;re probably overpaying.<br />The question is by how much.</h2>
+          <p>Businesses across Africa spend 15 to 25% of operating costs keeping the lights on. Most have no independent way to know how much of that bill is avoidable, or what solar and storage would realistically change.</p>
+        </div>
+        <div className="problem-cards">
+          {problemPoints.map((point) => (
+            <article key={point.title}>
+              <h3>{point.title}</h3>
+              <p>{point.text}</p>
+            </article>
+          ))}
         </div>
       </section>
 
@@ -198,8 +213,7 @@ export default function Home() {
         <WaitlistForm />
       </section>
 
-
-<footer className="site-footer shell">
+      <footer className="site-footer shell">
         <Link className="brand" href="#top" aria-label="SafariCharge home">
           <LogoMark size={25} />
           <span>SafariCharge</span>
