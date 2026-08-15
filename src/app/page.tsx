@@ -21,9 +21,9 @@ export default function Home() {
           <small>V2.1</small>
         </Link>
         <div className="nav-links">
-          <Link href="#product">Product</Link>
           <Link href="#how-it-works">How it works</Link>
-          <Link href="#use-cases">Use cases</Link>
+          <Link href="#product">What you get</Link>
+          <Link href="#use-cases">Who it&apos;s for</Link>
           <Link href="#faq">FAQ</Link>
         </div>
         <div className="nav-actions">
@@ -34,21 +34,21 @@ export default function Home() {
 
       <section className="hero shell">
         <div className="hero-copy">
-          <p className="eyebrow"><span /> Energy decisions, made clear</p>
+          <p className="eyebrow"><span /> Clear energy decisions for your business</p>
           <h1>
-            Plan the system.<br />
-            <em>Explain the decision.</em>
+            Know what solar<br />
+            <em>will actually save you.</em>
           </h1>
           <p className="lede">
-            Plan solar, battery storage, and EV charging across Africa. Model a
-            site, compare performance, and turn the result into a clear report
-            or client-ready proposal.
+            Get a clear picture of what solar, battery backup, and EV charging
+            would cost and save for your business in Africa — with honest numbers
+            you can take to a contractor or a bank.
           </p>
           <div className="hero-actions">
             <Link className="primary-button" href="#waitlist">Join the waitlist <span>→</span></Link>
-            <Link className="text-link" href="#product">Explore the product <span>↓</span></Link>
+            <Link className="text-link" href="#how-it-works">See how it works <span>↓</span></Link>
           </div>
-          <p className="hero-note">New registrations are paused while we prepare SafariCharge for rollout.</p>
+          <p className="hero-note">New registrations are paused — join the waitlist and we&apos;ll let you know when you can sign up.</p>
         </div>
 
         <div className="decision-card" aria-label="Illustrative system decision summary with example figures">
@@ -57,7 +57,7 @@ export default function Home() {
             <small>{demoDecision.label}</small>
           </div>
           <div className="system-size">
-            <span>Solar + storage</span>
+            <span>Solar panels + battery storage</span>
             <strong>{demoDecision.solarKwp} <small>kWp</small> <b>+</b> {demoDecision.storageKwh} <small>kWh</small></strong>
           </div>
           <div className="energy-curve" aria-hidden="true">
@@ -80,15 +80,15 @@ export default function Home() {
               <div key={stat.name}><span>{stat.name}</span><strong>{stat.value}</strong></div>
             ))}
           </div>
-          <div className="recommendation"><span>Next best action</span><p>{demoDecision.nextBestAction}</p></div>
+          <div className="recommendation"><span>What this means for you</span><p>{demoDecision.nextBestAction}</p></div>
         </div>
       </section>
 
       <section id="how-it-works" className="approach shell landing-section">
         <div className="section-intro">
-          <p className="eyebrow"><span /> From question to recommendation</p>
-          <h2>One connected<br />planning journey.</h2>
-          <p>Every input stays connected to the scenario, calculation, and decision it supports.</p>
+          <p className="eyebrow"><span /> From question to clarity</p>
+          <h2>Your energy project,<br />step by step.</h2>
+          <p>Answer straightforward questions and get a clear picture of your options, costs, and next steps — no engineering background needed.</p>
         </div>
         <ol className="flow-list">
           {journey.map((item) => (
@@ -102,9 +102,9 @@ export default function Home() {
 
       <section id="product" className="product-tour shell landing-section">
         <div className="landing-heading">
-          <p className="eyebrow"><span /> The complete workspace</p>
-          <h2>Everything you need to move from site data to a defensible next step.</h2>
-          <p>The workspace keeps planning, simulation, comparison, reporting, and explanation in one continuous context.</p>
+          <p className="eyebrow"><span /> What SafariCharge gives you</p>
+          <h2>Everything you need to understand your energy options.</h2>
+          <p>From describing your site to comparing costs and getting a report — SafariCharge keeps it all in one place, with plain explanations at every step.</p>
         </div>
         <div className="product-grid">
           {productAreas.map((area, index) => (
@@ -119,8 +119,8 @@ export default function Home() {
 
       <section id="use-cases" className="use-cases shell landing-section">
         <div className="landing-heading compact">
-          <p className="eyebrow"><span /> Built for real decisions</p>
-          <h2>Useful before the detailed design begins.</h2>
+          <p className="eyebrow"><span /> Built for the people making the decision</p>
+          <h2>Useful well before you sign anything.</h2>
         </div>
         <div className="use-case-grid">
           {useCases.map((item) => (
@@ -131,9 +131,9 @@ export default function Home() {
 
       <section className="trust shell landing-section">
         <div className="trust-copy">
-          <p className="eyebrow"><span /> Decisions you can inspect</p>
-          <h2>Results keep their assumptions attached.</h2>
-          <p>SafariCharge is designed to make uncertainty visible. It supports early planning and option assessment; it does not replace a site survey, final engineering design, or local standards review.</p>
+          <p className="eyebrow"><span /> Numbers you can trust and explain</p>
+          <h2>Clear results, honest about what they're based on.</h2>
+          <p>SafariCharge shows you its working. Every result comes with the assumptions behind it, so you can share the numbers with confidence and know what questions to ask.</p>
         </div>
         <ul>
           {trustPoints.map((point) => <li key={point}>{point}</li>)}
@@ -143,7 +143,7 @@ export default function Home() {
       <section id="faq" className="faq shell landing-section">
         <div className="landing-heading compact">
           <p className="eyebrow"><span /> Common questions</p>
-          <h2>Know what to expect before you begin.</h2>
+          <h2>Plain answers before you get started.</h2>
         </div>
         <div className="faq-list">
           {faqs.map((faq) => (
@@ -158,8 +158,8 @@ export default function Home() {
       <section id="waitlist" className="newsletter waitlist-section shell" aria-label="Early-access waitlist">
         <div>
           <p className="eyebrow"><span /> Early access</p>
-          <h2>Be first in line when<br />registrations reopen.</h2>
-          <p>Join the SafariCharge waitlist for rollout updates. Email only, one confirmation, and no spam.</p>
+          <h2>Be first to know when<br />we open registrations.</h2>
+          <p>Leave your email and we&apos;ll let you know as soon as SafariCharge is ready. One email, no spam.</p>
         </div>
         <WaitlistForm />
       </section>
@@ -167,8 +167,8 @@ export default function Home() {
       <section id="newsletter" className="newsletter shell" aria-label="Newsletter sign-up">
         <div className="newsletter-copy">
           <p className="eyebrow"><span /> Stay in the loop</p>
-          <h2>Relevant energy insights,<br />straight to your inbox.</h2>
-          <p>Occasional, useful updates on planning solar, storage, and EV charging across African markets. No noise, unsubscribe anytime.</p>
+          <h2>Practical energy updates,<br />no jargon.</h2>
+          <p>Occasional, useful updates on solar, backup power, and EV charging for businesses across Africa. Plain language, no noise, unsubscribe anytime.</p>
         </div>
         <SubscribeForm />
       </section>
@@ -185,7 +185,7 @@ export default function Home() {
           <Link href="/cookie-policy">Cookie policy</Link>
           <Link href="#newsletter">Newsletter</Link>
         </nav>
-        <p>Planning support for solar, storage, and EV infrastructure across Africa.</p>
+        <p>Helping businesses across Africa understand their solar, storage, and EV charging options.</p>
       </footer>
 
       <script
