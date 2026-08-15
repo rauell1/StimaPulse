@@ -15,8 +15,8 @@ export const metadata = { title: "Projects | SafariCharge V2.1" };
 function ProjectsSkeleton() {
   return (
     <section aria-label="Loading projects" className="ws-card">
-      <h2>Scenarios</h2>
-      <p className="ws-muted">Loading saved scenarios and sites...</p>
+      <h2>Projects</h2>
+      <p className="ws-muted">Loading your projects and saved options...</p>
     </section>
   );
 }
@@ -56,8 +56,9 @@ async function ProjectsListContent({
 
   return (
     <>
-      <section aria-label="Scenarios" className="ws-card">
-        <h2>Scenarios</h2>
+      <details className="advanced-disclosure">
+        <summary>Saved options and comparisons</summary>
+        <div className="advanced-content">
         {compareWith && (
           <p className="plan-step-note" role="status">
             Comparing - pick the second scenario below, or{" "}
@@ -66,9 +67,8 @@ async function ProjectsListContent({
         )}
         {scenarioPage.items.length === 0 ? (
           <p className="ws-muted">
-            No saved scenarios yet. Walk the <Link href="/workspace/plan">Plan</Link>{" "}
-            and save your first one - each save keeps a versioned assumption
-            set and an immutable preview run.
+            No saved options yet. Start a <Link href="/workspace/plan">guided assessment</Link>{" "}
+            to create the first recommendation for a project.
           </p>
         ) : (
           <ul className="ws-site-list">
@@ -115,16 +115,18 @@ async function ProjectsListContent({
             </Link>
           </p>
         )}
-      </section>
+        </div>
+      </details>
 
-      <section aria-label="Sites">
+      <section aria-label="Projects">
+        <h2>Your projects</h2>
         {siteList.length === 0 ? (
           <div className="ws-empty">
-            <h2>No sites yet.</h2>
+            <h2>No projects yet.</h2>
             <p className="ws-muted">
               {canCreate
-                ? "Add your first site above - a site holds its scenarios, assumptions, and calculation history."
-                : "Your role is view-only; ask an organization member to add the first site."}
+                ? "Create your first project above. It will hold the site details, options, recommendations and proposals."
+                : "Your role is view-only; ask an organization member to create the first project."}
             </p>
           </div>
         ) : (
@@ -141,13 +143,18 @@ async function ProjectsListContent({
                       <span className="ws-badge" key={system}>{system}</span>
                     ))}
                   </div>
-                  {canCreate && <SiteSystemsForm site={site} />}
+                  {canCreate && (
+                    <details className="advanced-disclosure">
+                      <summary>Project systems</summary>
+                      <div className="advanced-content"><SiteSystemsForm site={site} /></div>
+                    </details>
+                  )}
                 </div>
                 <div className="site-data-links">
                   {(site.gridEnabled || site.solarEnabled || site.evChargingEnabled) && (
-                    <Link href="/workspace/plan">Energy planning ({site.scenarioCount})</Link>
+                    <Link href="/workspace/plan">Start assessment ({site.scenarioCount} saved)</Link>
                   )}
-                  {site.waterPumpingEnabled && <Link href="/workspace/water">Borehole data</Link>}
+                  {site.waterPumpingEnabled && <Link href="/workspace/water">Water system</Link>}
                 </div>
               </li>
             ))}
@@ -176,19 +183,23 @@ export default async function ProjectsPage({
         <p className="eyebrow">
           <span /> Projects
         </p>
-        <h1>Sites and scenarios.</h1>
+        <h1>Your client projects.</h1>
+        <p className="ws-muted">Open a project to assess options, review the recommendation and prepare a proposal.</p>
       </header>
 
       {canCreate && (
-        <section className="ws-card site-wizard-card" aria-label="Add a site">
+        <details className="advanced-disclosure site-wizard-card">
+          <summary>Create a new project</summary>
+          <div className="advanced-content">
           <div className="site-wizard-card-header">
             <div>
-              <h2>Add a site</h2>
-              <p className="ws-muted">Each site holds its own scenarios, assumptions and infrastructure records.</p>
+              <h2>Project location and systems</h2>
+              <p className="ws-muted">Start with a name and location. Refine technical details during the assessment.</p>
             </div>
           </div>
           <NewSiteForm />
-        </section>
+          </div>
+        </details>
       )}
 
       <Suspense fallback={<ProjectsSkeleton />}>

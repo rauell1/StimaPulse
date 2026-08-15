@@ -17,8 +17,8 @@ export function OnboardingForm() {
       </p>
       <h1>Name your organization.</h1>
       <p className="ws-muted">
-        Sites, scenarios, and calculation history belong to an organization,
-        so teammates can join later without re-parenting your work.
+        Your client projects, recommendations and proposals will live here.
+        Teammates can join the same workspace later.
       </p>
       <form action={formAction} className="ws-form">
         <label>

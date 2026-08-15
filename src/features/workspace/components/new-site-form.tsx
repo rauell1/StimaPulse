@@ -67,12 +67,12 @@ function StepIdentity({
     <div className="wizard-step">
       <div className="wizard-step-header">
         <span className="wizard-step-num">1 of 2</span>
-        <h2>Name your site</h2>
-        <p className="ws-muted">A site holds all scenarios, assumptions and records for one physical location.</p>
+        <h2>Name your project</h2>
+        <p className="ws-muted">Use the client, facility or location name that your team will recognize.</p>
       </div>
       <div className="wizard-fields">
         <label>
-          Site name
+          Project name
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -152,8 +152,8 @@ function StepSystems({
     <div className="wizard-step">
       <div className="wizard-step-header">
         <span className="wizard-step-num">2 of 2</span>
-        <h2>What systems are at this site?</h2>
-        <p className="ws-muted">Pick any combination. You can add or remove systems from site settings at any time.</p>
+        <h2>What should this project include?</h2>
+        <p className="ws-muted">Pick any combination. You can update these systems later.</p>
       </div>
 
       <div className="system-card-grid">
@@ -181,7 +181,7 @@ function StepSystems({
           disabled={pending || selected.size === 0}
           aria-busy={pending}
         >
-          {pending ? "Creating site…" : "Create site"}
+          {pending ? "Creating project..." : "Create project"}
         </button>
       </div>
     </div>

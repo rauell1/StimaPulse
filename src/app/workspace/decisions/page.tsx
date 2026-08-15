@@ -1,5 +1,6 @@
 import { getWorkspaceContext } from "@/features/workspace/queries";
 import { getDecisionPlatformSummary } from "@/features/decision-platform/queries";
+import { ProjectJourney } from "@/features/workspace/components/project-journey";
 import {
   createFinanceCaseAction,
   createFleetAssetAction,
@@ -10,26 +11,42 @@ import {
 } from "@/features/decision-platform/actions";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Decisions | SafariCharge" };
+export const metadata = { title: "Delivery | SafariCharge" };
 
 function SelectOptions({ options }: { options: Array<{ id: string; name: string; siteName?: string }> }) {
   return options.map((option) => <option key={option.id} value={option.id}>{option.siteName ? `${option.siteName} - ` : ""}{option.name}</option>);
 }
 
-export default async function DecisionsPage() {
+export default async function DecisionsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ scenario?: string }>;
+}) {
   const context = await getWorkspaceContext();
   if (!context?.organization) return null;
   const summary = await getDecisionPlatformSummary(context.organization.id);
   const hasSites = summary.siteOptions.length > 0;
   const hasScenarios = summary.scenarioOptions.length > 0;
+  const requestedScenarioId = (await searchParams).scenario;
+  const selectedScenarioId = summary.scenarioOptions.some((item) => item.id === requestedScenarioId)
+    ? requestedScenarioId
+    : undefined;
 
   return (
     <main>
       <header className="ws-header">
-        <p className="eyebrow"><span /> Decision platform</p>
-        <h1>Plan, finance, procure and verify infrastructure.</h1>
-        <p className="ws-muted">Every workflow remains organization-scoped, source-backed and connected to an engineering scenario.</p>
+        <p className="eyebrow"><span /> Delivery</p>
+        <h1>Move the recommendation toward implementation.</h1>
+        <p className="ws-muted">Bring finance, suppliers, mobility assets and performance evidence together when the client is ready.</p>
       </header>
+
+      {selectedScenarioId && <ProjectJourney scenarioId={selectedScenarioId} stage="delivery" />}
+
+      <section className="journey-grid" aria-label="Delivery workflow">
+        <article className="journey-card"><strong>Finance</strong><p>Test how the project could be funded and paid back.</p></article>
+        <article className="journey-card"><strong>Suppliers</strong><p>Prepare a private request and compare compliant offers.</p></article>
+        <article className="journey-card"><strong>Commission</strong><p>Connect operational data after installation and verify performance.</p></article>
+      </section>
 
       <section className="ws-stats" aria-label="Decision platform records">
         <article><strong>{summary.marketRecords}</strong><span>market records</span></article>
@@ -40,7 +57,9 @@ export default async function DecisionsPage() {
         <article><strong>{summary.telemetryConnections}</strong><span>telemetry connections</span></article>
       </section>
 
-      <div className="settings-grid">
+      {context.organization.role !== "viewer" ? <details className="advanced-disclosure">
+        <summary>Advanced delivery tools and records</summary>
+        <div className="advanced-content"><div className="settings-grid">
         <section className="settings-card">
           <p className="eyebrow">Phase 2</p><h2>Trusted market data</h2>
           <p className="ws-muted">Submit a sourced record for independent review. Submission does not activate it.</p>
@@ -62,7 +81,7 @@ export default async function DecisionsPage() {
           <p className="eyebrow">Phase 3</p><h2>Optimize a scenario</h2>
           <p className="ws-muted">Runs a constrained annual search through the signed background-job path.</p>
           <form action={requestOptimizationStudyAction} className="settings-form">
-            <label>Scenario<select name="scenarioId" required disabled={!hasScenarios}><SelectOptions options={summary.scenarioOptions} /></select></label>
+            <label>Project option<select name="scenarioId" defaultValue={selectedScenarioId} required disabled={!hasScenarios}><SelectOptions options={summary.scenarioOptions} /></select></label>
             <label>Objective<select name="objective"><option value="balanced">Balanced</option><option value="lowest-lifecycle-cost">Lowest lifecycle cost</option><option value="highest-resilience">Highest resilience</option><option value="lowest-emissions">Lowest emissions</option></select></label>
             <button className="primary-button" disabled={!hasScenarios} type="submit">Start optimization</button>
           </form>
@@ -82,7 +101,7 @@ export default async function DecisionsPage() {
         <section className="settings-card">
           <p className="eyebrow">Phase 5</p><h2>Finance case</h2>
           <form action={createFinanceCaseAction} className="settings-form">
-            <label>Scenario<select name="scenarioId" required disabled={!hasScenarios}><SelectOptions options={summary.scenarioOptions} /></select></label>
+            <label>Project option<select name="scenarioId" defaultValue={selectedScenarioId} required disabled={!hasScenarios}><SelectOptions options={summary.scenarioOptions} /></select></label>
             <label>Name<input name="name" required /></label>
             <label>CAPEX, minor units<input name="capexMinor" type="number" min="0" required /></label>
             <label>Annual revenue<input name="annualRevenueMinor" type="number" min="0" required /></label>
@@ -94,7 +113,7 @@ export default async function DecisionsPage() {
         <section className="settings-card">
           <p className="eyebrow">Phase 6</p><h2>Private procurement</h2>
           <form action={createRfqAction} className="settings-form">
-            <label>Scenario<select name="scenarioId" required disabled={!hasScenarios}><SelectOptions options={summary.scenarioOptions} /></select></label>
+            <label>Project option<select name="scenarioId" defaultValue={selectedScenarioId} required disabled={!hasScenarios}><SelectOptions options={summary.scenarioOptions} /></select></label>
             <label>RFQ title<input name="title" required /></label>
             <label>Evaluation currency<input name="currency" required maxLength={3} /></label>
             <button className="primary-button" disabled={!hasScenarios} type="submit">Create draft RFQ</button>
@@ -111,7 +130,13 @@ export default async function DecisionsPage() {
             <button className="primary-button" disabled={!hasSites} type="submit">Create pending connection</button>
           </form>
         </section>
-      </div>
+        </div></div>
+      </details> : (
+        <section className="ws-card">
+          <h2>Delivery records are view-only.</h2>
+          <p className="ws-muted">Ask an organization member to create finance, supplier or monitoring records.</p>
+        </section>
+      )}
     </main>
   );
 }

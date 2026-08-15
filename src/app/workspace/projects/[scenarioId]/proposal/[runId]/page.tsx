@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { energyInsights } from "@/domain/energy-insights";
 import { EnergyDonut } from "@/features/workspace/components/energy-donut";
 import { PrintReportButton } from "@/features/workspace/components/print-report-button";
+import { ProjectJourney } from "@/features/workspace/components/project-journey";
 import { DegradedNotice } from "@/features/workspace/components/degraded-notice";
 import { ProposalCharts } from "@/features/workspace/components/proposal-charts";
 import { getWorkspaceContext } from "@/features/workspace/queries";
@@ -130,22 +131,21 @@ export default async function ProposalPage({ params }: { params: Promise<{ scena
   return (
     <main className="report proposal-report">
       <div className="report-toolbar no-print">
-        <Link className="text-link" href={`/workspace/projects/${scenarioId}`}>Back to scenario</Link>
+        <Link className="text-link" href={`/workspace/projects/${scenarioId}`}>Back to project</Link>
         <PrintReportButton />
         <Link className="oauth-button" href={`/workspace/projects/${scenarioId}/report/${run.id}`}>Full engineering report</Link>
         <Link className="oauth-button" href={`/workspace/assistant?run=${run.id}`}>Ask about this proposal</Link>
       </div>
-
+      <div className="no-print"><ProjectJourney scenarioId={scenarioId} stage="proposal" proposalRunId={run.id} /></div>
       {!authoritative && (
         <p className="report-preview-banner" role="note">
           PLANNING PREVIEW. Confirm an authoritative run before using this proposal for a purchasing decision.
         </p>
       )}
-
       <header className="proposal-cover">
         <p className="eyebrow"><span /> SafariCharge proposal</p>
         <h1>A clearer energy future for {run.siteName}</h1>
-        <p>Prepared for {run.organizationName} using scenario {run.scenarioName}, assumptions v{run.assumptionVersion}.</p>
+        <p>Prepared for {run.organizationName} using the {run.scenarioName} project option.</p>
         <div className="proposal-hero-kpis">
           <strong>{inputs.pv.dcKwp.toFixed(1)} kWp solar</strong>
           <strong>{inputs.battery.usableKwh.toFixed(1)} kWh storage</strong>

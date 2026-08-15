@@ -37,21 +37,21 @@ export default async function PortfolioPage() {
         <p className="eyebrow"><span /> Portfolio</p>
         <h1>One view across every site.</h1>
         <p className="ws-muted">
-          Each total uses the latest successful persisted run for each scenario.
-          Scenarios without a completed run are omitted.
+          Each total uses the latest completed assessment for each saved option.
+          Options without a completed assessment are omitted.
         </p>
       </header>
 
       <section className="ws-stats" aria-label="Portfolio totals">
-        <article><strong>{runs.length}</strong><span>modeled scenarios</span></article>
+        <article><strong>{runs.length}</strong><span>assessed options</span></article>
         <article><strong>{totals.solarKwhDay.toFixed(0)}</strong><span>solar kWh/day</span></article>
         <article><strong>{totals.co2AvoidedKgYear.toFixed(0)}</strong><span>kg CO2 avoided/year</span></article>
       </section>
 
       {runs.length === 0 ? (
         <section className="ws-empty">
-          <h2>No completed portfolio runs yet.</h2>
-          <p className="ws-muted">Run a saved scenario to include it here.</p>
+          <h2>No completed portfolio assessments yet.</h2>
+          <p className="ws-muted">Complete a saved project option to include it here.</p>
           <Link className="text-link" href="/workspace/projects">View projects</Link>
         </section>
       ) : (
@@ -59,13 +59,13 @@ export default async function PortfolioPage() {
           <table className="compare-table">
             <thead>
               <tr>
-                <th scope="col">Scenario</th>
-                <th scope="col">Site</th>
+                <th scope="col">Project option</th>
+                <th scope="col">Project</th>
                 <th scope="col">Solar kWh/day</th>
                 <th scope="col">Demand kWh/day</th>
                 <th scope="col">Grid kWh/day</th>
                 <th scope="col">Renewable</th>
-                <th scope="col">Run</th>
+                <th scope="col">Assessment</th>
               </tr>
             </thead>
             <tbody>

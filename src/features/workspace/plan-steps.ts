@@ -65,22 +65,22 @@ export const PLAN_STEPS: PlanStep[] = [
   },
   {
     slug: "results",
-    title: "Simulation results",
-    summary: "See performance, resilience, cost, and the reasons behind the design.",
+    title: "Recommendation",
+    summary: "See the expected performance, resilience, cost, and reasons behind the option.",
     collects: [
       "Coverage, cost, resilience, and return",
       "Validation warnings and provenance",
-      "Preview vs. authoritative distinction",
+      "Assumptions and confidence notes",
     ],
   },
   {
     slug: "save",
-    title: "Save scenario",
-    summary: "Name the scenario and keep a versioned record.",
+    title: "Save project option",
+    summary: "Name this option and keep it with the project.",
     collects: [
-      "Scenario name and status",
-      "Versioned assumption set",
-      "Immutable run snapshot",
+      "Client-friendly option name",
+      "Saved assumptions",
+      "Reproducible assessment result",
     ],
   },
 ];

@@ -6,9 +6,10 @@ import { safeQuery } from "@/features/workspace/safe-query";
 import { loadSizingCatalog } from "@/features/workspace/sizing-catalog-source";
 import { DegradedNotice } from "@/features/workspace/components/degraded-notice";
 import { SimulationCockpit } from "@/features/workspace/components/simulation-cockpit";
+import Link from "next/link";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Simulate | SafariCharge V2.1" };
+export const metadata = { title: "Simulation lab | SafariCharge V2.1" };
 
 export default async function SimulatePage({ searchParams }: { searchParams: Promise<{ scenario?: string }> }) {
   const context = await getWorkspaceContext();
@@ -33,6 +34,12 @@ export default async function SimulatePage({ searchParams }: { searchParams: Pro
   const catalog = await loadSizingCatalog(initialDraft.countryCode);
   return (
     <main>
+      <header className="ws-header">
+        <p className="eyebrow"><span /> Advanced simulation lab</p>
+        <h1>Explore technical behavior.</h1>
+        <p className="ws-muted">Use this workspace for detailed dispatch exploration. Client-facing recommendations remain in the project.</p>
+        {scenario ? <Link className="text-link" href={`/workspace/projects/${scenario.id}`}>Back to project</Link> : null}
+      </header>
       <SimulationCockpit
         initialDraft={initialDraft}
         scenarioId={scenario?.id}

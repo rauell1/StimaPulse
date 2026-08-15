@@ -30,7 +30,7 @@ export function SaveScenarioForm({
   if (sites.length === 0) {
     return (
       <p className="ws-muted">
-        Add a Grid, Solar, or EV site in Projects first. Borehole-only sites use the Water workspace.
+        Add a solar, grid, or EV project first. Water-only projects use the Water workspace.
       </p>
     );
   }
@@ -42,7 +42,7 @@ export function SaveScenarioForm({
       <input type="hidden" name="draft" value={JSON.stringify(draft)} />
       {scenarioId && <input type="hidden" name="scenarioId" value={scenarioId} />}
       <label>
-        Site
+        Project
         <select name="siteId" defaultValue={sites[0]?.id}>
           {sites.map((s) => (
             <option key={s.id} value={s.id}>
@@ -52,7 +52,7 @@ export function SaveScenarioForm({
         </select>
       </label>
       <label>
-        Scenario name
+        Option name
         <input
           name="name"
           required
@@ -69,12 +69,11 @@ export function SaveScenarioForm({
           ? "Saving…"
           : scenarioId
             ? "Save new version"
-            : "Save scenario"}
+            : "Save project option"}
       </button>
       {scenarioId && (
         <small className="field-hint">
-          Saving writes the next assumption version - earlier versions and
-          their runs are kept.
+          Saving creates the next option version. Earlier assessments remain available.
         </small>
       )}
     </form>
