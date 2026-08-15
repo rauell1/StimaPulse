@@ -9,28 +9,13 @@ import {
 } from "@/features/marketing/content";
 import { SubscribeForm } from "@/features/newsletter/components/subscribe-form";
 import { WaitlistForm } from "@/features/waitlist/components/waitlist-form";
+import { SiteNav } from "@/features/marketing/components/site-nav";
 import { LogoMark } from "@/features/brand/logo";
 
 export default function Home() {
   return (
     <main id="top">
-      <nav className="nav shell" aria-label="Primary navigation">
-        <Link className="brand" href="#top" aria-label="SafariCharge home">
-          <LogoMark size={28} />
-          <span>SafariCharge</span>
-          <small>V2.1</small>
-        </Link>
-        <div className="nav-links">
-          <Link href="#how-it-works">How it works</Link>
-          <Link href="#product">What you get</Link>
-          <Link href="#use-cases">Who it&apos;s for</Link>
-          <Link href="#faq">FAQ</Link>
-        </div>
-        <div className="nav-actions">
-          <Link className="nav-sign-in" href="/auth/sign-in">Sign in</Link>
-          <Link className="nav-cta" href="#waitlist">Join waitlist <span>→</span></Link>
-        </div>
-      </nav>
+      <SiteNav />
 
       <section className="hero shell">
         <div className="hero-copy">
@@ -103,8 +88,8 @@ export default function Home() {
       <section id="product" className="product-tour shell landing-section">
         <div className="landing-heading">
           <p className="eyebrow"><span /> What SafariCharge gives you</p>
-          <h2>Everything you need to understand your energy options.</h2>
-          <p>From describing your site to comparing costs and getting a report, SafariCharge keeps it all in one place, with plain explanations at every step.</p>
+          <h2>Five steps. One clear picture.</h2>
+          <p>Describe your site, see your options, compare the numbers, and walk away with a report you can act on.</p>
         </div>
         <div className="product-grid">
           {productAreas.map((area, index) => (
