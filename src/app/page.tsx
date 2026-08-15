@@ -132,7 +132,7 @@ export default function Home() {
       <section className="trust shell landing-section">
         <div className="trust-copy">
           <p className="eyebrow"><span /> Numbers you can trust and explain</p>
-          <h2>Clear results, honest about what they're based on.</h2>
+          <h2>Clear results, honest about what they&apos;re based on.</h2>
           <p>SafariCharge shows you its working. Every result comes with the assumptions behind it, so you can share the numbers with confidence and know what questions to ask.</p>
         </div>
         <ul>
