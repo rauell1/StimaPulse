@@ -1,9 +1,11 @@
 import Link from "next/link";
 import {
+  countries,
   demoDecision,
   faqs,
   journey,
   productAreas,
+  sampleReport,
   trustPoints,
   useCases,
 } from "@/features/marketing/content";
@@ -32,7 +34,10 @@ export default function Home() {
             <Link className="primary-button" href="#waitlist">Join the waitlist <span>→</span></Link>
             <Link className="text-link" href="#how-it-works">See how it works <span>↓</span></Link>
           </div>
-          <p className="hero-note">New registrations are paused. Join the waitlist and we&apos;ll let you know when you can sign up.</p>
+          <p className="hero-note">Free to use. New registrations are paused. Join the waitlist and we&apos;ll let you know when you can sign up.</p>
+          <p className="hero-countries">
+            {countries.join(", ")}, and more.
+          </p>
         </div>
 
         <div className="decision-card" aria-label="Illustrative system decision summary with example figures">
@@ -110,6 +115,51 @@ export default function Home() {
               <p>{area.text}</p>
             </article>
           ))}
+        </div>
+      </section>
+
+      <section className="sample-report shell landing-section">
+        <div className="landing-heading compact">
+          <p className="eyebrow"><span /> What your report looks like</p>
+          <h2>See a real result before you start.</h2>
+          <p>An illustrative report for a hotel in Kenya. Your report is based on your actual location, usage, and goals.</p>
+        </div>
+        <div className="landing-report" aria-label="Illustrative sample report for Halisi Hotel, Naivasha, Kenya">
+          <div className="landing-report-top">
+            <div className="landing-report-identity">
+              <span className="landing-report-label">{sampleReport.label}</span>
+              <h3>{sampleReport.business}</h3>
+              <p>{sampleReport.location}</p>
+            </div>
+            <div className="landing-report-system">
+              <span>Recommended system</span>
+              <strong>
+                {sampleReport.system.solarKwp} <small>kWp solar</small>
+                {" + "}
+                {sampleReport.system.storageKwh} <small>kWh storage</small>
+              </strong>
+            </div>
+          </div>
+          <div className="landing-report-metrics">
+            {sampleReport.metrics.map((m) => (
+              <div key={m.name}>
+                <span>{m.name}</span>
+                <strong>{m.value}</strong>
+              </div>
+            ))}
+          </div>
+          <div className="landing-report-body">
+            <div className="landing-report-assumptions">
+              <p>Assumptions used in this report</p>
+              <ul>
+                {sampleReport.assumptions.map((a) => <li key={a}>{a}</li>)}
+              </ul>
+            </div>
+            <div className="landing-report-reco">
+              <span>Recommendation</span>
+              <p>{sampleReport.recommendation}</p>
+            </div>
+          </div>
         </div>
       </section>
 
