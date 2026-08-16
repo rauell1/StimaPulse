@@ -1,0 +1,85 @@
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { neon } from "@neondatabase/serverless";
+
+/**
+ * Pre-deploy guard: verifies the TARGET database has applied every migration
+ * committed in the repo before code that reads those tables/columns ships.
+ *
+ * It uses the same truth drizzle-kit uses: each entry in
+ * drizzle/meta/_journal.json has a SQL file whose md5 hash must appear in the
+ * database's __drizzle_migrations bookkeeping table. A missing hash means the
+ * migration was never applied (or the file drifted from what ran) and a
+ * deploy would hit a missing table/column at request time.
+ *
+ * Usage:
+ *   DATABASE_URL_UNPOOLED=<direct-neon-url> npm run db:check
+ * (falls back to DATABASE_URL when UNPOOLED is absent).
+ *
+ * Exit code 0 = database is up to date. Exit code 1 = blocking: run
+ * `DATABASE_URL_UNPOOLED=... npm run db:migrate` against the target database
+ * before deploying.
+ */
+async function main() {
+  const url = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
+  if (!url) {
+    throw new Error(
+      "DATABASE_URL_UNPOOLED (or DATABASE_URL) is required. Point it at the database you are about to deploy to.",
+    );
+  }
+
+  const journalPath = path.join(process.cwd(), "drizzle", "meta", "_journal.json");
+  const journal = JSON.parse(
+    readFileSync(journalPath, "utf8"),
+  ) as { entries: Array<{ idx: number; tag: string }> };
+  const entries = journal.entries;
+
+  const sql = neon(url);
+
+  let applied = new Set<string>();
+  try {
+    const rows = await sql`select hash from __drizzle_migrations`;
+    applied = new Set(rows.map((row) => String(row.hash)));
+  } catch {
+    // No migrations table yet - the database has applied nothing.
+  }
+
+  const missing: string[] = [];
+  for (const entry of entries) {
+    const file = path.join(process.cwd(), "drizzle", `${entry.tag}.sql`);
+    if (!existsSync(file)) {
+      missing.push(`${entry.tag} (SQL file missing from repo)`);
+      continue;
+    }
+    const hash = createHash("md5").update(readFileSync(file)).digest("hex");
+    if (!applied.has(hash)) missing.push(entry.tag);
+  }
+
+  if (applied.size > entries.length) {
+    console.warn(
+      `Warning: the database has ${applied.size} applied migrations but this checkout has ${entries.length} - the DB is ahead of this code.`,
+    );
+  }
+
+  if (missing.length > 0) {
+    console.error(
+      `Blocking deploy: database is behind the repo by ${missing.length} migration(s):`,
+    );
+    for (const tag of missing) console.error(`  - ${tag}`);
+    console.error("");
+    console.error("Apply them to the TARGET database before deploying:");
+    console.error("  DATABASE_URL_UNPOOLED=<direct-neon-url> npm run db:migrate");
+    process.exit(1);
+  }
+
+  const latest = entries[entries.length - 1]?.tag ?? "none";
+  console.log(
+    `OK: database has all ${entries.length} migrations applied (latest: ${latest}).`,
+  );
+}
+
+main().catch((error: unknown) => {
+  console.error(error instanceof Error ? error.message : String(error));
+  process.exit(1);
+});
