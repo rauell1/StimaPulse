@@ -239,6 +239,8 @@ npm run lint             # eslint + check:dashes
 npm test                 # vitest (~574 passing, integration tests skip w/o TEST_DATABASE_URL)
 npm run build            # needs .env with the 3 required vars; placeholder values are fine
 npm run db:check         # pre-deploy gate: target DB must have every migration (needs DATABASE_URL_UNPOOLED)
+npm run db:schema-check  # structural baseline: live schema must match the latest migration snapshot
+npm run deploy:verify    # post-push gate: production deployment must run the pushed commit (needs VERCEL_TOKEN)
 ```
 
 New features follow the repo patterns: server action -> org-fenced query ->

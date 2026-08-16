@@ -11,6 +11,10 @@ that cannot repeat.
 
 - Migrations are **forward-only**. There are no down migrations; you cannot
   "undo" an applied file.
+- **Never use `drizzle-kit push` against a deployed database.** It applies
+  schema without writing the journal - exactly how the production ledger went
+  missing (see "Schema baseline" below). Schema changes go through
+  `db:generate` -> commit -> `db:migrate` only.
 - **Never edit an applied migration file.** Drizzle records each file's hash
   in `__drizzle_migrations`; editing an applied file breaks `db:check` and
   CI's drift check, and `db:migrate` will refuse or re-apply unpredictably.
@@ -46,6 +50,26 @@ migration is applied to the target. The check is read-only (it only reads
 (`npm run db:migrate`). If the secret is missing, CI fails closed with the
 script's own error rather than silently passing. Point the gate at a
 different database (e.g., a preview branch) by changing the secret value.
+
+## Schema baseline (production, 16 Aug 2026)
+
+The production database's schema was originally applied outside the migration
+journal (via `drizzle-kit push`), so `__drizzle_migrations` was absent while
+all 31 tables existed. It was baselined in two steps:
+
+1. **Ledger reconciliation** - recorded all 12 committed migration hashes in
+   `__drizzle_migrations` WITHOUT re-running the SQL (the schema already
+   existed; re-running would have failed on existing objects). `db:check`
+   now passes against production.
+2. **Structural verification** - `DATABASE_URL_UNPOOLED=<target> npm run db:schema-check`
+   compares the live schema (tables, columns, types, defaults, indexes,
+   checks, FKs, composite PKs) against the journal's latest snapshot
+   (`drizzle/meta/0011_snapshot.json`), canonicalizing representation
+   differences (NOT NULL/pkey artifacts, `= ANY (ARRAY...)` vs `IN (...)`, FK
+   naming, literal casts, quoting, BETWEEN expansion). Result: **clean - all
+   31 tables match the snapshot**. Exit 1 reports any real drift.
+
+From this point the journal is the single source of truth for production.
 
 ## Local (dev) workflow
 

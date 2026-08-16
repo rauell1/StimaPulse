@@ -77,3 +77,25 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+
+  verify-production-deployment:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push'
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Deployed production commit matches main
+        run: npm run deploy:verify
+        env:
+          # Vercel access token from the VERCEL_TOKEN repo secret. Fail-closed:
+          # a missing secret fails this job with a clear error, never skips it.
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          EXPECTED_SHA: ${{ github.sha }}
+          # Project/team ids for energymonitoringdashboard (see .vercel/project.json)
+          VERCEL_PROJECT_ID: prj_nEvHvlSqD73pU2UMO53oRvQH2eCY
+          VERCEL_TEAM_ID: team_dexcJME1NOvfDttJI51sZGYV

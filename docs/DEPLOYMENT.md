@@ -40,6 +40,10 @@ The environment schema rejects partial Redis credentials and incomplete QStash/B
    enforces the same check on every push/PR). Full local/production steps
    and rollback notes: [docs/MIGRATIONS.md](./MIGRATIONS.md).
 3. Deploy to preview with staging Neon, Redis, QStash, and Blob resources.
+   After each push to main, CI's `verify-production-deployment` job confirms
+   the production deployment runs the exact pushed commit and is READY
+   (`npm run deploy:verify`, needs the `VERCEL_TOKEN` repo secret). A push
+   is only "green" once production is running it.
 4. Exercise sign-in limits, authoritative queue delivery, cancellation/idempotency, artifact generation, and cross-org download denial.
 5. Promote to production and monitor readiness, QStash retries/DLQ, Redis errors, Blob failures, and application logs.
 6. Roll back by redeploying the previous build; compatible migrations preserve the rollback window.
