@@ -67,7 +67,7 @@ function computeScenarios(
 
   return [
     {
-      label: "A — Grid pump",
+      label: "A - Grid pump",
       tag: "grid",
       capex: gridCapex,
       annualElecCost: Math.round(gridAnnualCost),
@@ -77,7 +77,7 @@ function computeScenarios(
       description: `Baseline. Full grid dependence at KES ${fmt(gridAnnualCost)}/year.`,
     },
     {
-      label: "B — Solar + pump",
+      label: "B - Solar + pump",
       tag: "solar",
       capex: Math.round(pvCapex),
       annualElecCost: Math.round(solarAnnualCost),
@@ -87,7 +87,7 @@ function computeScenarios(
       description: `${pvSizeKw.toFixed(1)} kW PV. Pump runs during daylight. ${Math.round(solarFractionB * 100)}% solar fraction.`,
     },
     {
-      label: "C — Solar + battery + pump",
+      label: "C - Solar + battery + pump",
       tag: "battery",
       capex: Math.round(battCapex),
       annualElecCost: Math.round(battAnnualCost),
@@ -97,7 +97,7 @@ function computeScenarios(
       description: `${pvSizeKw.toFixed(1)} kW PV + ${batteryCapKwh} kWh battery. Pump can run at night. ${Math.round(solarFractionC * 100)}% solar fraction.`,
     },
     {
-      label: "D — Solar + water tank",
+      label: "D - Solar + water tank",
       tag: "tank",
       capex: Math.round(tankCapex),
       annualElecCost: Math.round(tankAnnualCost),
@@ -163,10 +163,10 @@ export function StorageScenarios({ flowM3H = 5, tdhM = 95, hoursPerDay = 8 }: {
             <p className="scenario-label">{s.label}</p>
             <p className="scenario-desc">{s.description}</p>
             <dl className="scenario-kpis">
-              <div><dt>CAPEX</dt><dd>{s.capex === 0 ? "—" : KES(s.capex)}</dd></div>
+              <div><dt>CAPEX</dt><dd>{s.capex === 0 ? "-" : KES(s.capex)}</dd></div>
               <div><dt>Annual elec. cost</dt><dd>{KES(s.annualElecCost)}</dd></div>
-              <div><dt>Annual savings vs grid</dt><dd>{s.annualSavings === 0 ? "—" : KES(s.annualSavings)}</dd></div>
-              <div><dt>Simple payback</dt><dd>{s.paybackYears == null ? "—" : `${s.paybackYears} yr`}</dd></div>
+              <div><dt>Annual savings vs grid</dt><dd>{s.annualSavings === 0 ? "-" : KES(s.annualSavings)}</dd></div>
+              <div><dt>Simple payback</dt><dd>{s.paybackYears == null ? "-" : `${s.paybackYears} yr`}</dd></div>
               <div><dt>Solar fraction</dt><dd>{s.solarFraction}%</dd></div>
             </dl>
           </div>
@@ -175,7 +175,7 @@ export function StorageScenarios({ flowM3H = 5, tdhM = 95, hoursPerDay = 8 }: {
 
       {bestPayback && (
         <p className="scenario-insight">
-          <strong>Scenario {bestPayback.label.split("—")[0].trim()}</strong> offers the shortest payback at {bestPayback.paybackYears} years with a {bestPayback.solarFraction}% solar fraction.
+          <strong>Scenario {bestPayback.label.split("-")[0].trim()}</strong> offers the shortest payback at {bestPayback.paybackYears} years with a {bestPayback.solarFraction}% solar fraction.
           {bestPayback.tag === "tank"
             ? " Increasing water-storage capacity may be more economical than adding battery storage for this pumping load."
             : bestPayback.tag === "battery"

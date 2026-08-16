@@ -62,6 +62,13 @@ jobs:
           DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_UNPOOLED }}
           DATABASE_URL: ""
 
+      - name: Live schema matches the latest migration snapshot
+        run: npm run db:schema-check
+        env:
+          # Same fail-closed secret handling as the db:check step above.
+          DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_UNPOOLED }}
+          DATABASE_URL: ""
+
   browser-smoke:
     runs-on: ubuntu-latest
     env:

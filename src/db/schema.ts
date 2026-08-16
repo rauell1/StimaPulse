@@ -256,7 +256,7 @@ export const waterAssetEvents = pgTable("water_asset_events", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [index("water_events_borehole_date_idx").on(t.boreholeId, t.eventDate.desc())]);
 
-// Manual / demo telemetry readings — used before real IoT hardware is connected
+// Manual / demo telemetry readings - used before real IoT hardware is connected
 export const waterManualReadings = pgTable("water_manual_readings", {
   id: uuid("id").primaryKey().defaultRandom(),
   organizationId: uuid("organization_id").notNull().references(() => organizations.id, { onDelete: "cascade" }),

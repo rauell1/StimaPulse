@@ -138,7 +138,7 @@ export function PumpAssetForm({ boreholeId, existing }: {
       <label>Rated flow (m³/h)<input name="ratedFlowM3H" type="number" min="0" step="0.01" defaultValue={existing?.ratedFlowM3H ?? ""} /></label>
       <label>Rated head (m)<input name="ratedHeadM" type="number" min="0" step="0.1" defaultValue={existing?.ratedHeadM ?? ""} /></label>
       <label>Rated power (kW)<input name="ratedPowerKw" type="number" min="0" step="0.01" defaultValue={existing?.ratedPowerKw ?? ""} /></label>
-      <label>Motor efficiency (0–1)<input name="motorEfficiency" type="number" min="0.01" max="1" step="0.01" defaultValue={existing?.motorEfficiency ?? ""} placeholder="0.92" /></label>
+      <label>Motor efficiency (0-1)<input name="motorEfficiency" type="number" min="0.01" max="1" step="0.01" defaultValue={existing?.motorEfficiency ?? ""} placeholder="0.92" /></label>
       <label>Installation depth (m)<input name="installationDepthM" type="number" min="0" step="0.1" defaultValue={existing?.installationDepthM ?? ""} /></label>
       <label>Installation date<input name="installationDate" type="date" defaultValue={existing?.installationDate ?? ""} /></label>
       <Feedback state={state} />
@@ -154,7 +154,7 @@ export function TankForm({ siteId }: { siteId: string }) {
       <input type="hidden" name="siteId" value={siteId} />
       <label>Tank name<input name="name" required placeholder="Elevated storage tank 1" /></label>
       <label>Total capacity (m³)<input name="capacityM3" type="number" min="0.1" step="0.1" required /></label>
-      <label>Usable fraction (0–1)<input name="usableFraction" type="number" min="0.01" max="1" step="0.01" defaultValue="0.9" /></label>
+      <label>Usable fraction (0-1)<input name="usableFraction" type="number" min="0.01" max="1" step="0.01" defaultValue="0.9" /></label>
       <label>Elevation (m above pump discharge)<input name="elevationM" type="number" min="0" step="0.1" /></label>
       <Feedback state={state} />
       <button className="primary-button" disabled={pending}>{pending ? "Saving…" : "Add tank"}</button>

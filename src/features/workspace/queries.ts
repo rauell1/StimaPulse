@@ -192,7 +192,7 @@ export interface OrgSystems {
   siteCount: number;
 }
 
-/** Which systems are enabled across any active site in the org — used to gate nav items. */
+/** Which systems are enabled across any active site in the org - used to gate nav items. */
 export async function getOrgSystems(organizationId: string): Promise<OrgSystems> {
   const rows = await db()
     .select({

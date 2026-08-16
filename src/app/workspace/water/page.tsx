@@ -89,7 +89,7 @@ export default async function WaterPage() {
               <div className="water-section-head">
                 <div>
                   <p className="eyebrow"><span /> Field record</p>
-                  <h2>Test pumping — recent</h2>
+                  <h2>Test pumping - recent</h2>
                 </div>
                 {canWrite && (
                   <details>

@@ -40,11 +40,11 @@ const TABS = [
 type Tab = (typeof TABS)[number]["key"];
 
 function fmt(value: number | null | undefined, unit: string, decimals = 2) {
-  return value == null ? "—" : `${value.toFixed(decimals)} ${unit}`;
+  return value == null ? "-" : `${value.toFixed(decimals)} ${unit}`;
 }
 
 function fmtDate(value: string | null | undefined) {
-  return value ?? "—";
+  return value ?? "-";
 }
 
 function Kv({ label, value }: { label: string; value: string }) {
@@ -140,7 +140,7 @@ export default async function BoreholePage({
         </div>
         <div className="borehole-kpi">
           <span>Daily safe production</span>
-          <strong>{dailySafeProduction != null ? `${dailySafeProduction.toFixed(1)} m³/day` : "—"}</strong>
+          <strong>{dailySafeProduction != null ? `${dailySafeProduction.toFixed(1)} m³/day` : "-"}</strong>
         </div>
         <div className="borehole-kpi">
           <span>Daily demand</span>
@@ -151,7 +151,7 @@ export default async function BoreholePage({
           <strong>
             {dailySafeProduction != null && borehole.demandM3Day != null
               ? `${(dailySafeProduction - borehole.demandM3Day).toFixed(1)} m³/day`
-              : "—"}
+              : "-"}
           </strong>
         </div>
       </div>
@@ -176,10 +176,10 @@ export default async function BoreholePage({
               <Kv label="Name" value={borehole.name} />
               <Kv label="Status" value={borehole.status} />
               <Kv label="Site" value={siteName} />
-              <Kv label="County / region" value={borehole.countyRegion ?? "—"} />
+              <Kv label="County / region" value={borehole.countyRegion ?? "-"} />
               <Kv label="Intended use" value={borehole.intendedUse} />
               <Kv label="Commissioning date" value={fmtDate(borehole.commissioningDate)} />
-              <Kv label="GPS" value={borehole.latitude != null && borehole.longitude != null ? `${borehole.latitude.toFixed(5)}, ${borehole.longitude.toFixed(5)}` : "—"} />
+              <Kv label="GPS" value={borehole.latitude != null && borehole.longitude != null ? `${borehole.latitude.toFixed(5)}, ${borehole.longitude.toFixed(5)}` : "-"} />
             </dl>
           </Section>
 
@@ -189,10 +189,10 @@ export default async function BoreholePage({
               <Kv label="Effective depth" value={fmt(borehole.effectiveDepthM, "m", 1)} />
               <Kv label="Borehole diameter" value={fmt(borehole.boreholeDiameterMm, "mm", 0)} />
               <Kv label="Casing diameter" value={fmt(borehole.casingDiameterMm, "mm", 0)} />
-              <Kv label="Casing material" value={borehole.casingMaterial ?? "—"} />
+              <Kv label="Casing material" value={borehole.casingMaterial ?? "-"} />
               <Kv label="Casing depth" value={fmt(borehole.casingDepthM, "m", 1)} />
               <Kv label="Drilling date" value={fmtDate(borehole.drillingDate)} />
-              <Kv label="Drilling contractor" value={borehole.drillingContractor ?? "—"} />
+              <Kv label="Drilling contractor" value={borehole.drillingContractor ?? "-"} />
             </dl>
             {borehole.geologicalNotes && (
               <div className="borehole-notes">
@@ -208,8 +208,8 @@ export default async function BoreholePage({
               <Kv label="Pre-drilling expected yield" value={fmt(borehole.expectedYieldM3H, "m³/h")} />
               <Kv label="Post-drilling tested yield" value={fmt(borehole.testedYieldM3H, "m³/h")} />
               <Kv label="Safe design yield" value={fmt(safeYield, "m³/h")} />
-              <Kv label="Max pumping hours" value={maxHours != null ? `${maxHours} h/day` : "—"} />
-              <Kv label="Groundwater potential" value={borehole.groundwaterPotential ?? "—"} />
+              <Kv label="Max pumping hours" value={maxHours != null ? `${maxHours} h/day` : "-"} />
+              <Kv label="Groundwater potential" value={borehole.groundwaterPotential ?? "-"} />
             </dl>
             {borehole.aquiferInformation && (
               <div className="borehole-notes">
@@ -238,14 +238,14 @@ export default async function BoreholePage({
           >
             {pump ? (
               <dl className="borehole-dl-grid">
-                <Kv label="Manufacturer" value={pump.manufacturer ?? "—"} />
-                <Kv label="Model" value={pump.model ?? "—"} />
-                <Kv label="Serial number" value={pump.serialNumber ?? "—"} />
+                <Kv label="Manufacturer" value={pump.manufacturer ?? "-"} />
+                <Kv label="Model" value={pump.model ?? "-"} />
+                <Kv label="Serial number" value={pump.serialNumber ?? "-"} />
                 <Kv label="Type" value={pump.pumpType} />
                 <Kv label="Rated flow" value={fmt(pump.ratedFlowM3H, "m³/h")} />
                 <Kv label="Rated head" value={fmt(pump.ratedHeadM, "m", 0)} />
                 <Kv label="Rated power" value={fmt(pump.ratedPowerKw, "kW")} />
-                <Kv label="Motor efficiency" value={pump.motorEfficiency != null ? `${(pump.motorEfficiency * 100).toFixed(0)}%` : "—"} />
+                <Kv label="Motor efficiency" value={pump.motorEfficiency != null ? `${(pump.motorEfficiency * 100).toFixed(0)}%` : "-"} />
                 <Kv label="Installation depth" value={fmt(pump.installationDepthM, "m", 0)} />
                 <Kv label="Installation date" value={fmtDate(pump.installationDate)} />
               </dl>
@@ -287,15 +287,15 @@ export default async function BoreholePage({
           {borehole.demandM3Day != null ? (
             <>
               <dl className="borehole-dl-grid">
-                <Kv label="Demand category" value={borehole.demandCategory ?? "—"} />
+                <Kv label="Demand category" value={borehole.demandCategory ?? "-"} />
                 <Kv label="Estimated daily demand" value={`${borehole.demandM3Day.toFixed(1)} m³/day`} />
                 <Kv label="Safe design yield" value={fmt(safeYield, "m³/h")} />
-                <Kv label="Max pumping hours" value={maxHours != null ? `${maxHours} h/day` : "—"} />
-                <Kv label="Daily safe production" value={dailySafeProduction != null ? `${dailySafeProduction.toFixed(1)} m³/day` : "—"} />
+                <Kv label="Max pumping hours" value={maxHours != null ? `${maxHours} h/day` : "-"} />
+                <Kv label="Daily safe production" value={dailySafeProduction != null ? `${dailySafeProduction.toFixed(1)} m³/day` : "-"} />
                 <Kv label="Capacity margin" value={
                   dailySafeProduction != null
                     ? `${(dailySafeProduction - borehole.demandM3Day).toFixed(1)} m³/day`
-                    : "—"
+                    : "-"
                 } />
               </dl>
               {borehole.demandNotes && <p className="borehole-notes">{borehole.demandNotes}</p>}
@@ -348,7 +348,7 @@ export default async function BoreholePage({
                     <dl>
                       <div><dt>Total capacity</dt><dd>{tank.capacityM3} m³</dd></div>
                       <div><dt>Usable capacity</dt><dd>{(tank.capacityM3 * tank.usableFraction).toFixed(1)} m³</dd></div>
-                      <div><dt>Elevation</dt><dd>{tank.elevationM != null ? `${tank.elevationM} m` : "—"}</dd></div>
+                      <div><dt>Elevation</dt><dd>{tank.elevationM != null ? `${tank.elevationM} m` : "-"}</dd></div>
                       {borehole.demandM3Day && (
                         <div>
                           <dt>Autonomy</dt>
@@ -402,11 +402,11 @@ export default async function BoreholePage({
                     <Kv label="PWL" value={fmt(latestTest.pumpingWaterLevelM, "m")} />
                     <Kv label="Drawdown" value={fmt(latestTest.drawdownM, "m")} />
                     <Kv label="Specific capacity" value={fmt(latestTest.specificCapacityM3HPerM, "m³/h/m", 3)} />
-                    <Kv label="Duration" value={latestTest.durationHours != null ? `${latestTest.durationHours} h` : "—"} />
-                    <Kv label="Recovery time" value={latestTest.recoveryTimeMinutes != null ? `${latestTest.recoveryTimeMinutes} min` : "—"} />
+                    <Kv label="Duration" value={latestTest.durationHours != null ? `${latestTest.durationHours} h` : "-"} />
+                    <Kv label="Recovery time" value={latestTest.recoveryTimeMinutes != null ? `${latestTest.recoveryTimeMinutes} min` : "-"} />
                     <Kv label="Transmissivity" value={fmt(latestTest.transmissivityM2Day, "m²/day", 3)} />
                     <Kv label="Safe design yield" value={fmt(latestTest.safeDesignYieldM3H, "m³/h")} />
-                    <Kv label="Max pumping" value={latestTest.maxPumpingHoursDay != null ? `${latestTest.maxPumpingHoursDay} h/day` : "—"} />
+                    <Kv label="Max pumping" value={latestTest.maxPumpingHoursDay != null ? `${latestTest.maxPumpingHoursDay} h/day` : "-"} />
                   </dl>
                   {latestTest.comments && <p className="borehole-notes">{latestTest.comments}</p>}
                   <p className="report-note">
@@ -433,7 +433,7 @@ export default async function BoreholePage({
                             <td>{t.pumpingWaterLevelM.toFixed(2)} m</td>
                             <td>{t.drawdownM.toFixed(2)} m</td>
                             <td>{t.specificCapacityM3HPerM.toFixed(3)} m³/h/m</td>
-                            <td>{t.safeDesignYieldM3H != null ? `${t.safeDesignYieldM3H} m³/h` : "—"}</td>
+                            <td>{t.safeDesignYieldM3H != null ? `${t.safeDesignYieldM3H} m³/h` : "-"}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -482,13 +482,13 @@ export default async function BoreholePage({
                       return (
                         <tr key={r.id}>
                           <td>{r.readingDate}</td>
-                          <td>{r.staticWaterLevelM?.toFixed(2) ?? "—"}</td>
-                          <td>{r.pumpingWaterLevelM?.toFixed(2) ?? "—"}</td>
-                          <td>{r.flowM3H?.toFixed(2) ?? "—"}</td>
-                          <td>{r.powerKw?.toFixed(2) ?? "—"}</td>
-                          <td>{r.tankLevelM3?.toFixed(1) ?? "—"}</td>
-                          <td>{sec?.toFixed(3) ?? "—"}</td>
-                          <td>{r.notes ?? "—"}</td>
+                          <td>{r.staticWaterLevelM?.toFixed(2) ?? "-"}</td>
+                          <td>{r.pumpingWaterLevelM?.toFixed(2) ?? "-"}</td>
+                          <td>{r.flowM3H?.toFixed(2) ?? "-"}</td>
+                          <td>{r.powerKw?.toFixed(2) ?? "-"}</td>
+                          <td>{r.tankLevelM3?.toFixed(1) ?? "-"}</td>
+                          <td>{sec?.toFixed(3) ?? "-"}</td>
+                          <td>{r.notes ?? "-"}</td>
                         </tr>
                       );
                     })}
