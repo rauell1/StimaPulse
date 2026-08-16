@@ -18,6 +18,10 @@ export const SUPPORTED_MARKETS = [
   { countryCode: "UG", label: "Uganda", timezone: "Africa/Kampala", currency: "UGX", minorUnitExponent: 0 },
   { countryCode: "TZ", label: "Tanzania", timezone: "Africa/Dar_es_Salaam", currency: "TZS", minorUnitExponent: 2 },
   { countryCode: "EG", label: "Egypt", timezone: "Africa/Cairo", currency: "EGP", minorUnitExponent: 2 },
+  { countryCode: "DE", label: "Germany", timezone: "Europe/Berlin", currency: "EUR", minorUnitExponent: 2 },
+  { countryCode: "GB", label: "United Kingdom", timezone: "Europe/London", currency: "GBP", minorUnitExponent: 2 },
+  { countryCode: "ES", label: "Spain", timezone: "Europe/Madrid", currency: "EUR", minorUnitExponent: 2 },
+  { countryCode: "JP", label: "Japan", timezone: "Asia/Tokyo", currency: "JPY", minorUnitExponent: 0 },
 ] as const;
 
 export type SupportedMarket = (typeof SUPPORTED_MARKETS)[number];

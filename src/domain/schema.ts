@@ -14,8 +14,15 @@ import type { AnnualSimulationResult } from "./annual-schema";
  *   tariff, emissions, and feed-in values all arrive through these inputs.
  */
 
-export const SCHEMA_VERSION = "1.1.0";
-const supportedSchemaVersion = z.union([z.literal("1.0.0"), z.literal(SCHEMA_VERSION)]);
+export const SCHEMA_VERSION = "1.5.0";
+const supportedSchemaVersion = z.union([
+  z.literal("1.0.0"),
+  z.literal("1.1.0"),
+  z.literal("1.2.0"),
+  z.literal("1.3.0"),
+  z.literal("1.4.0"),
+  z.literal(SCHEMA_VERSION),
+]);
 
 const fraction = z.number().min(0).max(1);
 const nonNegative = z.number().min(0).finite();
@@ -38,6 +45,24 @@ export const solarResourceSchema = z.object({
   peakSunHours: z.number().min(0).max(14),
   /** Average daytime ambient temperature, °C (drives cell-temp derating). */
   ambientTempC: z.number().min(-20).max(55),
+  /** Calendar month (1-12) the representative day stands for. */
+  month: z.number().int().min(1).max(12).optional(),
+  /** Seasonal plane-of-array insolation per month, Jan-Dec. Present on v1.2.0 inputs. */
+  monthlyPeakSunHours: z.array(z.number().min(0).max(14)).length(12).optional(),
+  /** Seasonal average daytime ambient temperature per month, Jan-Dec (°C). */
+  monthlyAmbientTempC: z.array(z.number().min(-30).max(55)).length(12).optional(),
+  /** Assumed fixed-tilt plane angle behind the insolation values. */
+  tiltDeg: z.number().min(0).max(90).optional(),
+  /**
+   * Hourly shade factor per calendar month (12 rows x 24 hours), 1 = fully
+   * unshaded. Multiplies plane-of-array irradiance before the cell model, so
+   * rooftop/obstacle shading losses are quantified (raster-derived values
+   * land here). Absent = no shading; legacy inputs unchanged.
+   */
+  shadeFactorByMonthHour: z
+    .array(z.array(fraction).length(24))
+    .length(12)
+    .optional(),
   source: z.string().min(1),
   datasetVersion: z.string().min(1),
 });
@@ -50,6 +75,10 @@ export const pvSystemSchema = z.object({
   soilingLossFrac: fraction.default(0.03),
   otherLossFrac: fraction.default(0.08),
   degradationFracPerYear: fraction.default(0.005),
+  /** Output fraction lost to snow cover in `snowLossMonths` (0 = never). */
+  snowLossFrac: fraction.default(0),
+  /** Calendar months (1-12) where the snow-cover derate applies. */
+  snowLossMonths: z.array(z.number().int().min(1).max(12)).default([]),
 });
 
 export const inverterSchema = z.object({
@@ -95,6 +124,23 @@ export const tariffSchema = z.object({
   windows: z.array(tariffWindowSchema).min(1),
   /** Export credit per kWh; null = no export compensation in this market. */
   exportPricePerKwhMinor: minorUnits.nullable().default(null),
+  /**
+   * Demand charge per kW of monthly peak import, minor units per kW per
+   * month. The dominant C&I battery value driver (India/SEA). Absent = the
+   * utility bills no demand charge. The annual engine applies it against
+   * each calendar month's true peak import.
+   */
+  demandChargePerKwMinor: minorUnits.optional(),
+  /**
+   * How exported energy settles against imports:
+   * - "feed-in" (EU net billing, Japan FIP, UK SEG): every exported kWh is
+   *   credited at `exportPricePerKwhMinor`, independently of imports.
+   * - "net-metering" (India time-aware, Vietnam): within each billing
+   *   period, exports first offset imports inside the same time window
+   *   (price band); only the net import is charged, and a surplus export
+   *   is credited at `exportPricePerKwhMinor` when one is set (else lost).
+   */
+  netting: z.enum(["feed-in", "net-metering"]).default("feed-in"),
   source: z.string().min(1),
   version: z.string().min(1),
 });
@@ -195,6 +241,18 @@ export interface DispatchSummary {
   maxSocFrac: number;
   clippedKwhDay: number;
   conservationResidualKwh: number;
+  /**
+   * Demand-charge metrics for the representative day. `baselinePeakImportKw`
+   * is the import peak without battery discharge (solar present, battery
+   * disabled); `peakImportKw` is the system's peak with the battery shaving.
+   * Savings apply the tariff's demand-charge rate to the shaved kW; the
+   * month figure treats the day peak as the month peak, and the year figure
+   * is that estimate x 12 (labeled as such in the UI).
+   */
+  baselinePeakImportKw: number;
+  peakImportKw: number;
+  demandChargeSavingMonthMinor: number;
+  demandChargeSavingYearMinor: number;
 }
 
 export interface FinancialSummary {

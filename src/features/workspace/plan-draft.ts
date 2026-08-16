@@ -15,6 +15,8 @@ import {
   type SizingRequest,
 } from "@/domain/sizing";
 import { SUPPORTED_MARKETS, type SupportedMarket } from "./schemas";
+import { solarResourceFor, SOLAR_RESOURCE_VERSION } from "@/domain/solar-resource";
+import { shadeGridFor, type ShadePresetId } from "@/domain/shading";
 
 /**
  * The Plan stepper's editable draft, and its mapping onto the versioned
@@ -37,6 +39,25 @@ export const planDraftSchema = z.object({
   ),
   peakSunHours: z.number().min(0).max(14),
   ambientTempC: z.number().min(-20).max(55),
+  /**
+   * Calendar month (1-12) whose day the representative-day preview simulates.
+   * The annual assessment always uses the full 12-month profile.
+   */
+  solarMonth: z.number().int().min(1).max(12).default(6),
+  /** Seasonal plane-of-array insolation per month; null = resolve from market data. */
+  monthlyPeakSunHours: z.array(z.number().min(0).max(14)).length(12).nullable().default(null),
+  /** Seasonal daytime ambient temperature per month; null = resolve from market data. */
+  monthlyAmbientTempC: z.array(z.number().min(-30).max(55)).length(12).nullable().default(null),
+  /**
+   * Provenance of the seasonal profile. null = the market default
+   * (safaricharge-solar-v1); a lookup sets the measured dataset's source and
+   * version; manual edits record "user-input". Recorded so every result can
+   * state what its solar data is based on.
+   */
+  solarSource: z.string().max(300).nullable().default(null),
+  solarDatasetVersion: z.string().max(200).nullable().default(null),
+  /** Rooftop shading preset; maps to an hourly shade grid on the inputs. */
+  shadePreset: z.enum(["none", "morning", "afternoon", "heavy"]).default("none"),
   dailyLoadKwh: z.number().min(0).max(1_000_000),
   loadShape: z.enum(["residential", "commercial", "flat"]),
   measuredLoadKwByHour: z.array(z.number().min(0).max(100_000)).length(24).nullable().default(null),
@@ -55,10 +76,23 @@ export const planDraftSchema = z.object({
   backupHours: z.number().min(0).max(168).default(4),
   gridAvailable: z.boolean(),
   exportAllowed: z.boolean(),
+  /**
+   * Export power cap: "none" (unlimited), "kw" (fixed kW), or "pct-of-pv"
+   * (fraction of installed capacity - e.g. 20 for Vietnam's rooftop rule).
+   */
+  exportCapMode: z.enum(["none", "kw", "pct-of-pv"]).default("none"),
+  exportCapKw: z.number().min(0).max(100_000).nullable().default(null),
+  exportCapPctOfPv: z.number().min(0).max(100).nullable().default(null),
   outageStartHour: z.number().int().min(0).max(23).default(18),
   outageDurationHours: z.number().int().min(0).max(24).default(0),
   offPeakPriceMajor: z.number().min(0).max(1_000_000),
   peakPriceMajor: z.number().min(0).max(1_000_000),
+  /** Demand charge per kW of monthly peak import; null = no demand charge. */
+  demandChargePerKwMajor: z.number().min(0).max(1_000_000_000).nullable().default(null),
+  /** Export compensation per kWh (feed-in / net-billing rate); null = none. */
+  exportPricePerKwhMajor: z.number().min(0).max(1_000_000).nullable().default(null),
+  /** How exports settle: per-kWh feed-in credit, or monthly time-aware net metering. */
+  netting: z.enum(["feed-in", "net-metering"]).default("feed-in"),
   peakStartHour: z.number().int().min(0).max(23),
   peakEndHour: z.number().int().min(1).max(24),
   evChargerCount: z.number().int().min(0).max(1000),
@@ -103,6 +137,12 @@ export interface PlanDraft {
   countryCode: string;
   peakSunHours: number;
   ambientTempC: number;
+  solarMonth: number;
+  monthlyPeakSunHours: number[] | null;
+  monthlyAmbientTempC: number[] | null;
+  solarSource: string | null;
+  solarDatasetVersion: string | null;
+  shadePreset: ShadePresetId;
   dailyLoadKwh: number;
   loadShape: LoadShapeId;
   measuredLoadKwByHour: number[] | null;
@@ -118,10 +158,16 @@ export interface PlanDraft {
   backupHours: number;
   gridAvailable: boolean;
   exportAllowed: boolean;
+  exportCapMode: "none" | "kw" | "pct-of-pv";
+  exportCapKw: number | null;
+  exportCapPctOfPv: number | null;
   outageStartHour: number;
   outageDurationHours: number;
   offPeakPriceMajor: number;
   peakPriceMajor: number;
+  demandChargePerKwMajor: number | null;
+  exportPricePerKwhMajor: number | null;
+  netting: "feed-in" | "net-metering";
   peakStartHour: number;
   peakEndHour: number;
   evChargerCount: number;
@@ -167,6 +213,12 @@ export function defaultDraft(): PlanDraft {
     countryCode: "KE",
     peakSunHours: 5.5,
     ambientTempC: 25,
+    solarMonth: 6,
+    monthlyPeakSunHours: null,
+    monthlyAmbientTempC: null,
+    solarSource: null,
+    solarDatasetVersion: null,
+    shadePreset: "none",
     dailyLoadKwh: 30,
     loadShape: "residential",
     measuredLoadKwByHour: null,
@@ -182,10 +234,16 @@ export function defaultDraft(): PlanDraft {
     backupHours: 4,
     gridAvailable: true,
     exportAllowed: false,
+    exportCapMode: "none",
+    exportCapKw: null,
+    exportCapPctOfPv: null,
     outageStartHour: 18,
     outageDurationHours: 0,
     offPeakPriceMajor: 0,
     peakPriceMajor: 0,
+    demandChargePerKwMajor: null,
+    exportPricePerKwhMajor: null,
+    netting: "feed-in",
     peakStartHour: 18,
     peakEndHour: 22,
     evChargerCount: 0,
@@ -229,7 +287,37 @@ export function defaultDraft(): PlanDraft {
 
 export function normalizePlanDraft(value: unknown): PlanDraft | null {
   const parsed = planDraftSchema.safeParse(value);
-  return parsed.success ? parsed.data as PlanDraft : null;
+  if (!parsed.success) return null;
+  const draft = parsed.data as PlanDraft;
+  // Legacy drafts predate the seasonal profile; resolve the market default so
+  // stored drafts always carry a concrete 12-month resource.
+  if (!draft.monthlyPeakSunHours || !draft.monthlyAmbientTempC) {
+    const seasonal = solarResourceFor(draft.countryCode);
+    draft.monthlyPeakSunHours = seasonal.monthlyPeakSunHours;
+    draft.monthlyAmbientTempC = seasonal.monthlyAmbientTempC;
+  }
+  return draft;
+}
+
+/**
+ * The market's seasonal solar resource, honoring any draft-level override
+ * (a flat profile set when the user types a custom peak-sun-hours value).
+ */
+export function seasonalProfileFor(draft: PlanDraft): {
+  monthlyPeakSunHours: number[];
+  monthlyAmbientTempC: number[];
+  tiltDeg: number;
+  snowMonths: number[];
+  snowLossFrac: number;
+} {
+  const market = solarResourceFor(draft.countryCode);
+  return {
+    monthlyPeakSunHours: draft.monthlyPeakSunHours ?? market.monthlyPeakSunHours,
+    monthlyAmbientTempC: draft.monthlyAmbientTempC ?? market.monthlyAmbientTempC,
+    tiltDeg: market.tiltDeg,
+    snowMonths: market.snowMonths,
+    snowLossFrac: market.snowLossFrac,
+  };
 }
 
 export function draftToSizingRequest(draft: PlanDraft): SizingRequest {
@@ -341,6 +429,8 @@ export function draftToPreviewInputs(
       ]
     : [{ startHour: 0, endHour: 24, pricePerKwhMinor: offPeak }];
 
+  const seasonal = seasonalProfileFor(draft);
+
   const sessions = [];
   if (draft.evDaytimeFlexibleKwh > 0) {
     sessions.push({
@@ -369,10 +459,16 @@ export function draftToPreviewInputs(
       currency: market.currency,
     },
     solarResource: {
-      peakSunHours: draft.peakSunHours,
-      ambientTempC: draft.ambientTempC,
-      source: "user-input",
-      datasetVersion: "draft",
+      // The representative day uses the selected month's values.
+      peakSunHours: seasonal.monthlyPeakSunHours[draft.solarMonth - 1],
+      ambientTempC: seasonal.monthlyAmbientTempC[draft.solarMonth - 1],
+      month: draft.solarMonth,
+      monthlyPeakSunHours: seasonal.monthlyPeakSunHours,
+      monthlyAmbientTempC: seasonal.monthlyAmbientTempC,
+      tiltDeg: seasonal.tiltDeg,
+      shadeFactorByMonthHour: shadeGridFor(draft.shadePreset),
+      source: draft.solarSource ?? "safaricharge-solar-v1",
+      datasetVersion: draft.solarDatasetVersion ?? SOLAR_RESOURCE_VERSION,
     },
     pv: {
       dcKwp: draft.pvKwp,
@@ -381,6 +477,8 @@ export function draftToPreviewInputs(
       soilingLossFrac: 0.03,
       otherLossFrac: 0.08,
       degradationFracPerYear: 0.005,
+      snowLossFrac: seasonal.snowLossFrac,
+      snowLossMonths: seasonal.snowMonths,
     },
     inverter: {
       acKw: Math.max(draft.inverterAcKw, 0.1),
@@ -407,6 +505,16 @@ export function draftToPreviewInputs(
     grid: {
       available: draft.gridAvailable,
       exportAllowed: draft.exportAllowed && draft.gridAvailable,
+      // Vietnam-style rules cap export as a share of installed capacity; a
+      // fixed-kW cap is the other common form. Undefined = no export limit.
+      exportLimitKw:
+        draft.exportCapMode === "kw" && draft.exportCapKw && draft.exportCapKw > 0
+          ? draft.exportCapKw
+          : draft.exportCapMode === "pct-of-pv" &&
+              draft.exportCapPctOfPv &&
+              draft.exportCapPctOfPv > 0
+            ? (draft.exportCapPctOfPv / 100) * draft.pvKwp
+            : undefined,
       outageHours: Array.from(
         { length: draft.outageDurationHours },
         (_, index) => (draft.outageStartHour + index) % 24,
@@ -415,7 +523,15 @@ export function draftToPreviewInputs(
     tariff: {
       currency: market.currency,
       windows,
-      exportPricePerKwhMinor: null,
+      exportPricePerKwhMinor:
+        draft.exportPricePerKwhMajor !== null
+          ? minor(draft.exportPricePerKwhMajor)
+          : null,
+      netting: draft.netting,
+      demandChargePerKwMinor:
+        draft.demandChargePerKwMajor !== null
+          ? minor(draft.demandChargePerKwMajor)
+          : undefined,
       source: "user-input",
       version: "draft",
     },

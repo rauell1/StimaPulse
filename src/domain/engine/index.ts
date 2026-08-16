@@ -62,6 +62,17 @@ function collectWarnings(
       message: `${d.curtailedKwhDay.toFixed(1)} kWh/day of solar is curtailed (export is disabled in these assumptions).`,
     });
   }
+  if (
+    d.curtailedKwhDay > 1e-9 &&
+    inputs.grid.exportAllowed &&
+    inputs.grid.exportLimitKw !== undefined
+  ) {
+    warnings.push({
+      code: "curtailment-export-cap",
+      severity: "warning",
+      message: `${d.curtailedKwhDay.toFixed(1)} kWh/day of solar is curtailed by the ${inputs.grid.exportLimitKw.toFixed(1)} kW export cap; a larger battery could capture it.`,
+    });
+  }
   if (inputs.battery.usableKwh > 0 && inputs.battery.reserveFrac > 0.5) {
     warnings.push({
       code: "high-reserve",

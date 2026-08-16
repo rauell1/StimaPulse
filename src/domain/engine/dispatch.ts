@@ -175,6 +175,28 @@ export function runDispatch(
   const unservedKwhDay = sum((x) => x.unservedKw);
   const servedKwh = loadKwhDay + evKwhDay - unservedKwhDay;
 
+  // Demand-charge peak tracking. The baseline is the import peak the site
+  // would see without battery discharge (solar present, battery disabled) -
+  // the peak the utility would bill on - versus the system's actual peak
+  // with the battery shaving it. Savings apply the tariff rate to the
+  // shaved kW; the representative day's peak stands in for the month's.
+  let baselinePeakImportKw = 0;
+  for (let h = 0; h < 24; h++) {
+    const gridUp = grid.available && !grid.outageHours.includes(h);
+    if (!gridUp) continue;
+    const baselineImport = Math.min(
+      deficitKw[h],
+      grid.importLimitKw ?? deficitKw[h],
+    );
+    baselinePeakImportKw = Math.max(baselinePeakImportKw, baselineImport);
+  }
+  const peakImportKw = Math.max(0, ...hours.map((x) => x.gridImportKw));
+  const peakShavedKw = Math.max(0, baselinePeakImportKw - peakImportKw);
+  const demandChargeRateMinor = inputs.tariff.demandChargePerKwMinor ?? 0;
+  const demandChargeSavingMonthMinor = Math.round(
+    peakShavedKw * demandChargeRateMinor,
+  );
+
   const summary: DispatchSummary = {
     solarKwhDay,
     loadKwhDay,
@@ -198,6 +220,10 @@ export function runDispatch(
     maxSocFrac: Math.max(...hours.map((x) => x.socFrac)),
     clippedKwhDay: clipped,
     conservationResidualKwh: residual,
+    baselinePeakImportKw,
+    peakImportKw,
+    demandChargeSavingMonthMinor,
+    demandChargeSavingYearMinor: Math.round(peakShavedKw * demandChargeRateMinor * 12),
   };
 
   return { hours, summary };

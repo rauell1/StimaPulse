@@ -9,8 +9,15 @@ import {
   marketFor,
   resolveAutomaticDraft,
   draftToSizingRequest,
+  seasonalProfileFor,
   type PlanDraft,
 } from "@/features/workspace/plan-draft";
+import { MONTH_NAMES, solarResourceFor } from "@/domain/solar-resource";
+import {
+  shadeGridFor,
+  shadingLossFrac,
+  SHADE_PRESETS,
+} from "@/domain/shading";
 import { analyzeSizingSensitivity } from "@/domain/sizing";
 import { PreviewPanel } from "./preview-panel";
 import { SaveScenarioForm, type SiteOption } from "./save-scenario-form";
@@ -152,14 +159,141 @@ function RecommendationCard({ draft }: { draft: PlanDraft }) {
   );
 }
 
+/** True when the draft carries a flat override instead of the market profile. */
+function isFlatOverride(draft: PlanDraft): boolean {
+  const market = solarResourceFor(draft.countryCode);
+  if (!draft.monthlyPeakSunHours) return false;
+  return draft.monthlyPeakSunHours.some(
+    (value, index) => Math.abs(value - market.monthlyPeakSunHours[index]) > 1e-9,
+  );
+}
+
+function SeasonalSolarEditor({
+  draft,
+  update,
+}: {
+  draft: PlanDraft;
+  update: <K extends keyof PlanDraft>(key: K, value: PlanDraft[K]) => void;
+}) {
+  const seasonal = seasonalProfileFor(draft);
+  const max = Math.max(...seasonal.monthlyPeakSunHours, 0.1);
+  const snowMonths = new Set(seasonal.snowMonths);
+  const selected = draft.solarMonth - 1;
+  return (
+    <div className="solar-seasonal">
+      <label>
+        Representative day month
+        <select
+          value={draft.solarMonth}
+          onChange={(e) => update("solarMonth", Number(e.target.value))}
+        >
+          {MONTH_NAMES.map((name, index) => (
+            <option key={name} value={index + 1}>
+              {name}
+            </option>
+          ))}
+        </select>
+        <small className="field-hint">
+          The day-by-day preview simulates this month&apos;s sun hours; the
+          annual assessment always uses all 12 months of the seasonal
+          profile.
+        </small>
+      </label>
+      <div
+        className="solar-seasonal-strip"
+        role="img"
+        aria-label={`Seasonal plane-of-array insolation: ${seasonal.monthlyPeakSunHours
+          .map((v, i) => `${MONTH_NAMES[i]} ${v.toFixed(1)} kWh/m²/day`)
+          .join(", ")}`}
+      >
+        {seasonal.monthlyPeakSunHours.map((value, index) => {
+          const isSelected = index === selected;
+          const isSnow = snowMonths.has(index + 1);
+          return (
+            <div
+              key={MONTH_NAMES[index]}
+              className="solar-seasonal-col"
+              title={`${MONTH_NAMES[index]}: ${value.toFixed(1)} kWh/m²/day${isSnow ? " · snow derate applies" : ""}`}
+            >
+              <div
+                className="solar-seasonal-bar"
+                style={{
+                  height: `${Math.max(4, (value / max) * 100)}%`,
+                  background: isSelected
+                    ? "var(--accent, #2f7d5b)"
+                    : isSnow
+                      ? "#9db8d2"
+                      : "#c9d2cc",
+                }}
+              />
+              <span className="solar-seasonal-value">{value.toFixed(1)}</span>
+              <span className="solar-seasonal-month">{MONTH_NAMES[index].slice(0, 3)}</span>
+            </div>
+          );
+        })}
+      </div>
+      <small className="field-hint">
+        Monthly plane-of-array insolation (kWh/m²/day) at {seasonal.tiltDeg}°
+        tilt, from the {marketFor(draft.countryCode).label} solar resource.
+        {seasonal.snowMonths.length > 0
+          ? ` Snow cover derates winter output by ${(seasonal.snowLossFrac * 100).toFixed(0)}%.`
+          : ""}
+      </small>
+    </div>
+  );
+}
+
+function RooftopShadingControl({
+  draft,
+  update,
+}: {
+  draft: PlanDraft;
+  update: <K extends keyof PlanDraft>(key: K, value: PlanDraft[K]) => void;
+}) {
+  const shadeGrid = shadeGridFor(draft.shadePreset);
+  const lossPct = shadeGrid
+    ? Math.round(
+        shadingLossFrac(shadeGrid, seasonalProfileFor(draft).monthlyPeakSunHours) *
+          100,
+      )
+    : 0;
+  return (
+    <label>
+      Rooftop shading
+      <select
+        value={draft.shadePreset}
+        onChange={(e) =>
+          update("shadePreset", e.target.value as PlanDraft["shadePreset"])
+        }
+      >
+        {Object.values(SHADE_PRESETS).map((preset) => (
+          <option key={preset.id} value={preset.id}>
+            {preset.label}
+          </option>
+        ))}
+      </select>
+      <small className="field-hint">
+        {SHADE_PRESETS[draft.shadePreset].description}
+        {draft.shadePreset !== "none"
+          ? ` Shading reduces annual solar potential by about ${lossPct}%.`
+          : ""}
+      </small>
+    </label>
+  );
+}
+
 function StepFields({
   slug,
   draft,
   update,
+  googleAvailable,
+  eeaRestricted,
 }: {
   slug: string;
   draft: PlanDraft;
   update: <K extends keyof PlanDraft>(key: K, value: PlanDraft[K]) => void;
+  googleAvailable: boolean;
+  eeaRestricted: boolean;
 }) {
   const market = marketFor(draft.countryCode);
   switch (slug) {
@@ -170,7 +304,17 @@ function StepFields({
             Market
             <select
               value={draft.countryCode}
-              onChange={(e) => update("countryCode", e.target.value)}
+              onChange={(e) => {
+                const next = e.target.value;
+                update("countryCode", next);
+                // A market change resets the seasonal profile to that market's
+                // reviewed resource data (the data rows, not a UI invention).
+                const seasonal = solarResourceFor(next);
+                update("monthlyPeakSunHours", seasonal.monthlyPeakSunHours);
+                update("monthlyAmbientTempC", seasonal.monthlyAmbientTempC);
+                update("solarSource", null);
+                update("solarDatasetVersion", null);
+              }}
             >
               {SUPPORTED_MARKETS.map((m) => (
                 <option key={m.countryCode} value={m.countryCode}>
@@ -179,26 +323,69 @@ function StepFields({
               ))}
             </select>
           </label>
-          <NumberField
-            label="Peak sun hours"
-            suffix="kWh/m²/day"
-            value={draft.peakSunHours}
-            step={0.1}
-            max={14}
-            onChange={(v) => update("peakSunHours", v)}
-            hint="Default 5.5 - adjust for your site's solar resource, or fetch it below."
-          />
-          <SolarLookup
-            onResult={(peakSunHours) => update("peakSunHours", peakSunHours)}
-          />
-          <NumberField
-            label="Daytime ambient temperature"
-            suffix="°C"
-            value={draft.ambientTempC}
-            min={-20}
-            max={55}
-            onChange={(v) => update("ambientTempC", v)}
-          />
+          <SeasonalSolarEditor draft={draft} update={update} />
+          <details className="solar-override">
+            <summary>Measured or custom solar resource</summary>
+            <NumberField
+              label="Custom daily sun hours"
+              suffix="kWh/m²/day"
+              value={draft.peakSunHours}
+              step={0.1}
+              max={14}
+              onChange={(v) => {
+                update("peakSunHours", v);
+                // A custom value applies to every month (flat profile).
+                update("monthlyPeakSunHours", new Array(12).fill(v));
+                update("monthlyAmbientTempC", new Array(12).fill(draft.ambientTempC));
+                update("solarSource", "user-input");
+                update("solarDatasetVersion", null);
+              }}
+              hint="Applies the same value all year; the market seasonal profile is otherwise used."
+            />
+            <SolarLookup
+              googleAvailable={googleAvailable}
+              eeaRestricted={eeaRestricted}
+              onResult={(result) => {
+                update("peakSunHours", result.peakSunHours);
+                if (result.monthlyAmbientTempC) {
+                  update("ambientTempC", result.monthlyAmbientTempC[0]);
+                  update("monthlyAmbientTempC", result.monthlyAmbientTempC);
+                }
+                update("monthlyPeakSunHours", result.monthlyPeakSunHours);
+                update("solarSource", result.source);
+                update("solarDatasetVersion", result.datasetVersion);
+              }}
+            />
+            <RooftopShadingControl draft={draft} update={update} />
+            <NumberField
+              label="Custom daytime ambient temperature"
+              suffix="°C"
+              value={draft.ambientTempC}
+              min={-20}
+              max={55}
+              onChange={(v) => {
+                update("ambientTempC", v);
+                update("monthlyAmbientTempC", new Array(12).fill(v));
+                update("solarSource", "user-input");
+                update("solarDatasetVersion", null);
+              }}
+            />
+            {isFlatOverride(draft) && (
+              <button
+                type="button"
+                className="link-button"
+                onClick={() => {
+                  const seasonal = solarResourceFor(draft.countryCode);
+                  update("monthlyPeakSunHours", seasonal.monthlyPeakSunHours);
+                  update("monthlyAmbientTempC", seasonal.monthlyAmbientTempC);
+                  update("solarSource", null);
+                  update("solarDatasetVersion", null);
+                }}
+              >
+                Use the {marketFor(draft.countryCode).label} seasonal profile instead
+              </button>
+            )}
+          </details>
         </div>
       );
     case "demand":
@@ -254,6 +441,76 @@ function StepFields({
                 checked={draft.exportAllowed}
                 onChange={(v) => update("exportAllowed", v)}
               />
+              {draft.exportAllowed && (
+                <>
+                  <label>
+                    Export cap
+                    <select
+                      value={draft.exportCapMode}
+                      onChange={(e) => {
+                        const mode = e.target.value as PlanDraft["exportCapMode"];
+                        update("exportCapMode", mode);
+                        if (mode === "kw" && draft.exportCapKw === null) {
+                          update("exportCapKw", 1);
+                        }
+                        if (mode === "pct-of-pv" && draft.exportCapPctOfPv === null) {
+                          update("exportCapPctOfPv", 20);
+                        }
+                      }}
+                    >
+                      <option value="none">No export limit</option>
+                      <option value="kw">Fixed kW cap</option>
+                      <option value="pct-of-pv">% of PV capacity</option>
+                    </select>
+                  </label>
+                  {draft.exportCapMode === "kw" && (
+                    <NumberField
+                      label="Export cap"
+                      suffix="kW"
+                      value={draft.exportCapKw ?? 0}
+                      step={0.5}
+                      onChange={(v) => update("exportCapKw", v)}
+                      hint="The utility meter allows this much power out; surplus above it is curtailed."
+                    />
+                  )}
+                  {draft.exportCapMode === "pct-of-pv" && (
+                    <NumberField
+                      label="Export cap"
+                      suffix="% of PV capacity"
+                      value={draft.exportCapPctOfPv ?? 20}
+                      step={5}
+                      max={100}
+                      onChange={(v) => update("exportCapPctOfPv", v)}
+                      hint="e.g. 20% matches Vietnam&apos;s rooftop rule - export limited to 20% of installed capacity."
+                    />
+                  )}
+                  <NumberField
+                    label="Export price (optional)"
+                    suffix={`${market.currency}/kWh`}
+                    value={draft.exportPricePerKwhMajor ?? 0}
+                    step={0.5}
+                    onChange={(v) => update("exportPricePerKwhMajor", v === 0 ? null : v)}
+                    hint="Feed-in or net-billing rate per kWh exported; 0 means no compensation."
+                  />
+                  <label>
+                    Export settlement
+                    <select
+                      value={draft.netting}
+                      onChange={(e) =>
+                        update("netting", e.target.value as PlanDraft["netting"])
+                      }
+                    >
+                      <option value="feed-in">Feed-in credit (every kWh paid)</option>
+                      <option value="net-metering">Net metering (exports offset imports)</option>
+                    </select>
+                    <small className="field-hint">
+                      Feed-in matches EU net billing, Japan FIP, and UK SEG. Net
+                      metering matches India and Vietnam rules: exports first
+                      offset imports within each time window of the month.
+                    </small>
+                  </label>
+                </>
+              )}
               <NumberField
                 label="Energy price"
                 suffix={`${market.currency}/kWh`}
@@ -269,6 +526,14 @@ function StepFields({
                 step={0.5}
                 onChange={(v) => update("peakPriceMajor", v)}
                 hint="Leave 0 for a flat tariff."
+              />
+              <NumberField
+                label="Demand charge (optional)"
+                suffix={`${market.currency}/kW per month`}
+                value={draft.demandChargePerKwMajor ?? 0}
+                step={10}
+                onChange={(v) => update("demandChargePerKwMajor", v === 0 ? null : v)}
+                hint="Billed on the month&apos;s peak import kW - the main battery value driver for C&amp;I sites (common in India and Southeast Asia)."
               />
               <NumberField label="Typical outage duration" suffix="hours" value={draft.outageDurationHours} max={24} onChange={(v) => update("outageDurationHours", Math.round(v))} hint="Use 0 when outages are not part of the representative day." />
               {draft.outageDurationHours > 0 ? <NumberField label="Outage starts" suffix="hour of day" value={draft.outageStartHour} max={23} onChange={(v) => update("outageStartHour", Math.round(v))} /> : null}
@@ -340,11 +605,15 @@ export function PlanStepper({
   scenarioId,
   scenarioName,
   initialDraft,
+  googleAvailable = false,
+  eeaRestricted = false,
 }: {
   sites: SiteOption[];
   scenarioId?: string;
   scenarioName?: string;
   initialDraft?: PlanDraft | null;
+  googleAvailable?: boolean;
+  eeaRestricted?: boolean;
 }) {
   const [index, setIndex] = useState(0);
   const [draft, setDraft] = useState<PlanDraft>(
@@ -394,7 +663,13 @@ export function PlanStepper({
             initialName={scenarioName}
           />
         ) : (
-          <StepFields slug={step.slug} draft={draft} update={update} />
+          <StepFields
+            slug={step.slug}
+            draft={draft}
+            update={update}
+            googleAvailable={googleAvailable}
+            eeaRestricted={eeaRestricted}
+          />
         )}
 
         <div className="plan-step-nav">

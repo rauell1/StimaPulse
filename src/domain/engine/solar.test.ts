@@ -52,6 +52,7 @@ describe("priceByHour", () => {
       currency: "NGN",
       windows: [{ startHour: 0, endHour: 24, pricePerKwhMinor: 100 }],
       exportPricePerKwhMinor: null,
+      netting: "feed-in",
       source: "t",
       version: "t",
     });
@@ -66,6 +67,7 @@ describe("priceByHour", () => {
         { startHour: 6, endHour: 22, pricePerKwhMinor: 20 },
       ],
       exportPricePerKwhMinor: null,
+      netting: "feed-in",
       source: "t",
       version: "t",
     });
@@ -81,6 +83,7 @@ describe("priceByHour", () => {
         currency: "KES",
         windows: [{ startHour: 0, endHour: 12, pricePerKwhMinor: 10 }],
         exportPricePerKwhMinor: null,
+        netting: "feed-in",
         source: "t",
         version: "t",
       }),

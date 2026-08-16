@@ -4,23 +4,66 @@ import { scheduleEv } from "./engine/ev";
 import { previewInputsSchema, type PreviewInputs } from "./schema";
 
 /**
- * Compatibility bridge for existing scenarios. It repeats the documented
- * representative day into an explicit 8760 series. The provenance label is
- * deliberately unambiguous: this is not measured weather or an annual TMY.
+ * Number of days per month (2025, non-leap year -> 8760 hours).
+ */
+const MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+const HOURS_PER_DAY = 24;
+
+/**
+ * Compatibility bridge from the representative-day preview contract to the
+ * chronological annual engine.
+ *
+ * When the solar resource carries a monthly profile (v1.2.0+ inputs), each
+ * calendar month is represented by its own representative day: that month's
+ * plane-of-array insolation, ambient temperature, snow-cover derate, and the
+ * EV schedule its solar surplus supports. Months without a profile fall back
+ * to the single representative-day values (legacy behavior - all months
+ * identical). The 12 days are then repeated across the month's real day count
+ * into an explicit 8760 series.
+ *
+ * Snow cover is baked into the plane-of-array irradiance series here (scaling
+ * the winter months by 1 - snowLossFrac); the annual engine applies the other
+ * DC-side losses itself.
+ *
+ * The provenance label is deliberately unambiguous: this is a seasonal
+ * synthetic series built from monthly representative days, not measured
+ * weather or an annual TMY.
  */
 export function annualizePreviewInputs(rawInputs: unknown): AnnualSimulationInputs {
   const inputs: PreviewInputs = previewInputsSchema.parse(rawInputs);
-  const solar = solarProfile(inputs);
-  const surplus = solar.map((hour, index) => hour.acKw - inputs.loadKwByHour[index]);
-  const ev = scheduleEv(inputs.ev, surplus);
-  const count = 8_760;
-  const repeat = <T>(day: T[]): T[] => Array.from({ length: count }, (_, index) => day[index % 24]);
   const prices = new Array<number>(24).fill(-1);
   for (const window of inputs.tariff.windows) {
     const end = window.endHour % 24;
     const length = end === window.startHour ? 24 : (end - window.startHour + 24) % 24;
     for (let index = 0; index < length; index++) prices[(window.startHour + index) % 24] = window.pricePerKwhMinor;
   }
+
+  const poaIrradianceWm2: number[] = [];
+  const ambientTempC: number[] = [];
+  const loadKw: number[] = [];
+  const evKw: number[] = [];
+
+  for (let month = 0; month < 12; month++) {
+    const solar = solarProfile(inputs, month);
+    const surplus = solar.map((hour, index) => hour.acKw - inputs.loadKwByHour[index]);
+    const ev = scheduleEv(inputs.ev, surplus);
+    const snowLoss = inputs.pv.snowLossMonths.includes(month + 1)
+      ? inputs.pv.snowLossFrac
+      : 0;
+    const ambient =
+      inputs.solarResource.monthlyAmbientTempC?.[month] ??
+      inputs.solarResource.ambientTempC;
+    for (let day = 0; day < MONTH_DAYS[month]; day++) {
+      for (let hour = 0; hour < HOURS_PER_DAY; hour++) {
+        poaIrradianceWm2.push(solar[hour].irradianceWm2 * (1 - snowLoss));
+        ambientTempC.push(ambient);
+        loadKw.push(inputs.loadKwByHour[hour]);
+        evKw.push(ev.evKwByHour[hour]);
+      }
+    }
+  }
+
+  const hasSeasonalProfile = inputs.solarResource.monthlyPeakSunHours !== undefined;
   const annual = {
     schemaVersion: ANNUAL_SCHEMA_VERSION,
     resolutionMinutes: 60 as const,
@@ -28,10 +71,10 @@ export function annualizePreviewInputs(rawInputs: unknown): AnnualSimulationInpu
     timezone: inputs.site.timezone,
     currency: inputs.site.currency,
     series: {
-      poaIrradianceWm2: repeat(solar.map((hour) => hour.irradianceWm2)),
-      ambientTempC: new Array(count).fill(inputs.solarResource.ambientTempC),
-      loadKw: repeat(inputs.loadKwByHour),
-      evKw: repeat(ev.evKwByHour),
+      poaIrradianceWm2,
+      ambientTempC,
+      loadKw,
+      evKw,
     },
     pv: {
       ...inputs.pv,
@@ -61,9 +104,14 @@ export function annualizePreviewInputs(rawInputs: unknown): AnnualSimulationInpu
     tariff: {
       source: inputs.tariff.source,
       version: inputs.tariff.version,
-      importPriceMinorPerKwh: repeat(prices),
+      importPriceMinorPerKwh: Array.from({ length: 8_760 }, (_, index) => prices[index % 24]),
       exportPriceMinorPerKwh: inputs.tariff.exportPricePerKwhMinor,
-      demandChargeMinorPerKwByMonth: new Array(12).fill(0),
+      netting: inputs.tariff.netting,
+      // A flat monthly per-kW demand charge; the annual engine applies it to
+      // each calendar month's true peak import (not the representative day's).
+      demandChargeMinorPerKwByMonth: new Array(12).fill(
+        inputs.tariff.demandChargePerKwMinor ?? 0,
+      ),
       fixedChargeMinorPerMonth: 0,
     },
     financial: {
@@ -75,7 +123,9 @@ export function annualizePreviewInputs(rawInputs: unknown): AnnualSimulationInpu
       replacements: inputs.financial.replacements,
     },
     provenance: {
-      weatherSource: "representative-day-repeat",
+      weatherSource: hasSeasonalProfile
+        ? "monthly-representative-days"
+        : "representative-day-repeat",
       weatherDatasetVersion: inputs.solarResource.datasetVersion,
       loadSource: "representative-day-repeat",
       regionalDataVersions: inputs.regionalDataVersions,

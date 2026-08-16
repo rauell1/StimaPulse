@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const ANNUAL_SCHEMA_VERSION = "2.0.0";
+export const ANNUAL_SCHEMA_VERSION = "2.1.0";
 export const annualResolutionSchema = z.union([
   z.literal(15),
   z.literal(30),
@@ -69,6 +69,9 @@ export const annualSimulationInputsSchema = z
       version: z.string().min(1),
       importPriceMinorPerKwh: z.array(minorUnits).min(1).max(35_136),
       exportPriceMinorPerKwh: minorUnits.nullable(),
+      // "feed-in" credits every export; "net-metering" nets exports against
+      // imports within the same price band per month before billing.
+      netting: z.enum(["feed-in", "net-metering"]),
       demandChargeMinorPerKwByMonth: z.array(minorUnits).length(12),
       fixedChargeMinorPerMonth: minorUnits,
     }),

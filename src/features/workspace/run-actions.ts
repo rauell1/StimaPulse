@@ -22,7 +22,14 @@ import {
   ENGINE_VERSION,
 } from "@/domain/engine";
 import { SCHEMA_VERSION, type PreviewInputs } from "@/domain/schema";
-import { fetchSolarResource } from "@/lib/solar/nasa-power";
+import {
+  fetchSolarResource,
+  type SolarResourceLookup,
+} from "@/lib/solar/nasa-power";
+import {
+  fetchGoogleBuildingInsights,
+  solarProviderCapabilities,
+} from "@/lib/solar/google-solar";
 import { getWorkspaceContext } from "./queries";
 import { processAuthoritativeRun } from "./run-worker";
 import { dispatchAuthoritativeRun } from "@/lib/jobs/authoritative-runs";
@@ -289,9 +296,46 @@ export interface SolarLookupState {
   error?: string;
   peakSunHours?: number;
   source?: string;
+  datasetVersion?: string;
+  monthlyPeakSunHours?: number[];
+  monthlyAmbientTempC?: number[];
+  provider?: "nasa" | "google";
+  googleAvailable?: boolean;
+  eeaRestricted?: boolean;
+  /** Rooftop layout from Google buildingInsights, when provided. */
+  panelCount?: number;
+  roofAreaM2?: number;
+  annualProductionKwh?: number;
+  /** Informational note about provider fallback or data composition. */
+  note?: string;
 }
 
-/** NASA POWER lookup for the Plan site step; degrades visibly on failure. */
+const round2 = (value: number) => Math.round(value * 100) / 100;
+const round1 = (value: number) => Math.round(value * 10) / 10;
+
+function nasaState(result: SolarResourceLookup): Pick<
+  SolarLookupState,
+  "peakSunHours" | "source" | "datasetVersion" | "monthlyPeakSunHours" | "monthlyAmbientTempC"
+> {
+  return {
+    peakSunHours: round2(result.peakSunHours),
+    source: result.source,
+    datasetVersion: result.datasetVersion,
+    monthlyPeakSunHours: result.monthlyPeakSunHours.map(round1),
+    monthlyAmbientTempC: result.monthlyAmbientTempC.map(round1),
+  };
+}
+
+/**
+ * Solar resource lookup for the Plan site step.
+ *
+ * Provider selection: NASA POWER by default; the Google Solar API
+ * (buildingInsights) when configured and requested, with NASA as the
+ * always-on fallback. Returns the full measured seasonal profile (monthly
+ * insolation and temperature) plus the annual figure, so the caller can
+ * apply a real site-specific profile instead of a flat average. All
+ * failures degrade visibly - never a silently invented number.
+ */
 export async function lookupSolarResourceAction(
   _previous: SolarLookupState,
   formData: FormData,
@@ -301,17 +345,87 @@ export async function lookupSolarResourceAction(
 
   const latitude = Number(formData.get("latitude"));
   const longitude = Number(formData.get("longitude"));
+  const requestedProvider = String(formData.get("provider") ?? "nasa");
+  const capabilities = solarProviderCapabilities();
+  const google = requestedProvider === "google" && capabilities.googleAvailable;
+  const baseState = {
+    googleAvailable: capabilities.googleAvailable,
+    eeaRestricted: capabilities.eeaRestricted,
+  };
+
+  const outOfRangeError = {
+    ...baseState,
+    error: "Enter a valid latitude (−90…90) and longitude (−180…180).",
+  };
+  if (
+    !Number.isFinite(latitude) ||
+    !Number.isFinite(longitude) ||
+    Math.abs(latitude) > 90 ||
+    Math.abs(longitude) > 180
+  ) {
+    return outOfRangeError;
+  }
+
+  if (google) {
+    const googleResult = await fetchGoogleBuildingInsights(latitude, longitude);
+    if (googleResult.ok) {
+      // Google has no temperature; fill it from NASA when reachable, else
+      // leave it to the caller to keep the plan's current values.
+      const nasa = await fetchSolarResource(latitude, longitude);
+      return {
+        ...baseState,
+        provider: "google",
+        peakSunHours: round2(googleResult.peakSunHours),
+        source: googleResult.source,
+        datasetVersion: googleResult.datasetVersion,
+        monthlyPeakSunHours: googleResult.monthlyPeakSunHours.map(round1),
+        monthlyAmbientTempC: nasa.ok
+          ? nasa.monthlyAmbientTempC.map(round1)
+          : undefined,
+        panelCount: googleResult.panelCount,
+        roofAreaM2: googleResult.roofAreaM2,
+        annualProductionKwh: googleResult.annualProductionKwh,
+        note: nasa.ok
+          ? `Rooftop layout from Google Solar API; ambient temperature from ${nasa.source}.`
+          : "Rooftop layout from Google Solar API; ambient temperature kept from the plan (NASA POWER unreachable).",
+      };
+    }
+    // Google failed for this location: fall back to NASA with a visible note.
+    const nasa = await fetchSolarResource(latitude, longitude);
+    if (nasa.ok) {
+      return {
+        ...baseState,
+        provider: "nasa",
+        ...nasaState(nasa),
+        note:
+          googleResult.reason === "no-building"
+            ? "No building found near this location in the Solar API - fell back to NASA POWER."
+            : "Google Solar API unavailable right now - fell back to NASA POWER.",
+      };
+    }
+    return {
+      ...baseState,
+      provider: "nasa",
+      error:
+        nasa.reason === "out-of-range"
+          ? outOfRangeError.error
+          : "Neither the Google Solar API nor NASA POWER is reachable - keep your manual value; nothing was changed.",
+    };
+  }
+
   const result = await fetchSolarResource(latitude, longitude);
   if (!result.ok) {
     return {
+      ...baseState,
       error:
         result.reason === "out-of-range"
-          ? "Enter a valid latitude (−90…90) and longitude (−180…180)."
+          ? outOfRangeError.error
           : "NASA POWER is unreachable right now - keep your manual value; nothing was changed.",
     };
   }
   return {
-    peakSunHours: Math.round(result.peakSunHours * 100) / 100,
-    source: result.source,
+    ...baseState,
+    provider: "nasa",
+    ...nasaState(result),
   };
 }

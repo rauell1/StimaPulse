@@ -76,6 +76,16 @@ const serverEnvSchema = z.object({
   // NVIDIA with key rotation and model fallback; when absent, it falls back to
   // the gateway AI_MODEL above. Optional so the app never fails to boot on it.
   NVIDIA_API_KEY: z.string().min(1).optional(),
+  // Google Maps Platform Solar API key. Optional and key-gated: when absent the
+  // solar lookup uses NASA POWER only and the provider selector is hidden.
+  GOOGLE_SOLAR_API_KEY: z.string().min(1).optional(),
+  // Set true when this deployment's Google billing account is EEA-based. Under
+  // Google's EEA terms (8 July 2025) some Solar API content is not returned;
+  // the UI surfaces a notice and results can fall back to NASA POWER.
+  GOOGLE_SOLAR_EEA_RESTRICTED: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((value) => value === "true"),
   FORECAST_SERVICE_URL: z.string().url().startsWith("https://").optional(),
   OPTIMIZATION_SERVICE_URL: z.string().url().startsWith("https://").optional(),
   SCIENTIFIC_VALIDATION_SERVICE_URL: z.string().url().startsWith("https://").optional(),

@@ -10,6 +10,9 @@ import { PrintReportButton } from "@/features/workspace/components/print-report-
 import { BomDetails } from "@/features/workspace/components/bom-details";
 import { ReportMultiDayOutlook } from "@/features/workspace/components/report-multi-day-outlook";
 import { energyInsights } from "@/domain/energy-insights";
+import { MONTH_NAMES } from "@/domain/solar-resource";
+import { shadingLossFrac } from "@/domain/shading";
+import { SolarProvenanceBadge } from "@/features/workspace/components/solar-provenance-badge";
 import { formatMoneyMinor } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -65,6 +68,11 @@ export default async function ReportPage({
   const totalDemand = d.loadKwhDay + d.evKwhDay + d.evUnservedKwhDay;
   const insights = energyInsights(outputs);
   const sizing = inputs.engineeringSizing ?? null;
+  const flatAnnualSolarKwh = d.solarKwhDay * 365;
+  const seasonalityFrac =
+    outputs.annual && flatAnnualSolarKwh > 0
+      ? outputs.annual.annual.solarKwh / flatAnnualSolarKwh
+      : null;
 
   return (
     <main className="report">
@@ -152,15 +160,15 @@ export default async function ReportPage({
         <h2>System Design &amp; Input Parameters</h2>
         <table className="report-table">
           <tbody>
-            <tr><th>Solar Resource</th><td>{inputs.solarResource.peakSunHours} Peak Sun Hours (kWh/m²/day) · Ambient Temp: {inputs.solarResource.ambientTempC} °C · Source: {inputs.solarResource.source}</td></tr>
+            <tr><th>Solar Resource</th><td><SolarProvenanceBadge source={inputs.solarResource.source} /> {inputs.solarResource.peakSunHours} Peak Sun Hours (kWh/m²/day) · Ambient Temp: {inputs.solarResource.ambientTempC} °C · Source: {inputs.solarResource.source}{inputs.solarResource.monthlyPeakSunHours ? ` · Seasonal profile: ${inputs.solarResource.monthlyPeakSunHours.map((value, index) => `${MONTH_NAMES[index].slice(0, 3)} ${value.toFixed(1)}`).join(", ")}${inputs.solarResource.tiltDeg !== undefined ? ` at ${inputs.solarResource.tiltDeg}° tilt` : ""}` : ""}{inputs.pv.snowLossMonths.length > 0 ? ` · Snow derate ${(inputs.pv.snowLossFrac * 100).toFixed(0)}% (${inputs.pv.snowLossMonths.join(", ")})` : ""}{inputs.solarResource.shadeFactorByMonthHour ? ` · Rooftop shading: ${Math.round(shadingLossFrac(inputs.solarResource.shadeFactorByMonthHour, inputs.solarResource.monthlyPeakSunHours ?? []) * 100)}% annual loss` : ""}</td></tr>
             <tr><th>PV Array</th><td>{inputs.pv.dcKwp.toFixed(1)} kWp DC · Soiling Loss: {(inputs.pv.soilingLossFrac * 100).toFixed(0)}% · System Losses: {(inputs.pv.otherLossFrac * 100).toFixed(0)}% · Annual Degradation: {(inputs.pv.degradationFracPerYear * 100).toFixed(1)}%/yr</td></tr>
             <tr><th>Inverter Capacity</th><td>{inputs.inverter.acKw.toFixed(1)} kW AC · Efficiency: {(inputs.inverter.efficiencyFrac * 100).toFixed(0)}%</td></tr>
             <tr><th>Battery Storage</th><td>{inputs.battery.usableKwh.toFixed(1)} kWh Usable · Max Charge/Discharge: {inputs.battery.maxChargeKw}/{inputs.battery.maxDischargeKw} kW · Round-Trip Efficiency: {(inputs.battery.roundTripEffFrac * 100).toFixed(0)}% · Reserve Threshold: {(inputs.battery.reserveFrac * 100).toFixed(0)}%</td></tr>
-            <tr><th>Grid Connection</th><td>{inputs.grid.available ? `Grid Connected · Export: ${inputs.grid.exportAllowed ? "Enabled" : "Disabled"}${inputs.grid.outageHours.length ? ` · Scheduled Outages: Hours ${inputs.grid.outageHours.join(", ")}` : ""}` : "Off-Grid Standalone"}</td></tr>
+            <tr><th>Grid Connection</th><td>{inputs.grid.available ? `Grid Connected · Export: ${inputs.grid.exportAllowed ? `Enabled${inputs.grid.exportLimitKw !== undefined ? ` (capped at ${inputs.grid.exportLimitKw.toFixed(1)} kW)` : ""}` : "Disabled"}${inputs.grid.outageHours.length ? ` · Scheduled Outages: Hours ${inputs.grid.outageHours.join(", ")}` : ""}` : "Off-Grid Standalone"}</td></tr>
             {inputs.generator && (
               <tr><th>Backup Generator</th><td>{inputs.generator.ratedKw.toFixed(1)} kW · Consumption: {inputs.generator.litersPerKwh} L/kWh · Fuel Cost: {money(inputs.generator.fuelCostPerLMinor, currency)}/L</td></tr>
             )}
-            <tr><th>Electricity Tariff</th><td>{inputs.tariff.windows.map((w) => `${String(w.startHour).padStart(2, "0")}:00-${String(w.endHour).padStart(2, "0")}:00 @ ${money(w.pricePerKwhMinor, currency)}/kWh`).join(" · ")}</td></tr>
+            <tr><th>Electricity Tariff</th><td>{inputs.tariff.windows.map((w) => `${String(w.startHour).padStart(2, "0")}:00-${String(w.endHour).padStart(2, "0")}:00 @ ${money(w.pricePerKwhMinor, currency)}/kWh`).join(" · ")}{inputs.tariff.exportPricePerKwhMinor !== null ? ` · Export: ${money(inputs.tariff.exportPricePerKwhMinor, currency)}/kWh (${inputs.tariff.netting === "net-metering" ? "monthly net metering" : "feed-in credit"})` : ""}</td></tr>
             <tr><th>Electric Vehicle Charging</th><td>{inputs.ev.sessions.length === 0 ? "No active EV profile configured" : `${inputs.ev.chargers.count} × ${inputs.ev.chargers.powerKw} kW chargers · ${inputs.ev.sessions.map((s) => `${s.energyKwh} kWh ${s.flexible ? "flexible" : "fixed"} (${String(s.arrivalHour).padStart(2, "0")}:00-${String(s.departureHour).padStart(2, "0")}:00)`).join(" · ")}`}</td></tr>
             <tr><th>Financial Assumptions</th><td>Capital Expenditure: {money(inputs.financial.capexMinor, currency)} · Annual O&amp;M: {money(inputs.financial.omPerYearMinor, currency)}/yr · Discount Rate: {(inputs.financial.discountRateFrac * 100).toFixed(1)}% over {inputs.financial.analysisYears} Years</td></tr>
           </tbody>
@@ -189,9 +197,15 @@ export default async function ReportPage({
             <tr><th>Site Base Demand</th><td>{d.loadKwhDay.toFixed(1)} kWh/day</td></tr>
             <tr><th>EV Charging Demand</th><td>{evServedKwh.toFixed(1)} kWh/day{d.evUnservedKwhDay > 0 ? ` (${d.evUnservedKwhDay.toFixed(1)} kWh unserved due to window constraints)` : ""}</td></tr>
             <tr><th>Grid Energy Import</th><td>{d.gridImportKwhDay.toFixed(1)} kWh/day</td></tr>
+            <tr><th>Peak Import Demand (before battery)</th><td>{d.baselinePeakImportKw === undefined ? "-" : `${d.baselinePeakImportKw.toFixed(1)} kW`}</td></tr>
+            <tr><th>Peak Import Demand (with battery)</th><td>{d.peakImportKw === undefined ? "-" : `${d.peakImportKw.toFixed(1)} kW`}</td></tr>
+            {inputs.tariff.demandChargePerKwMinor !== undefined && d.demandChargeSavingMonthMinor !== undefined && (
+              <tr><th>Demand Charge Saving (est.)</th><td>{money(d.demandChargeSavingMonthMinor, currency)}/month on the representative day</td></tr>
+            )}
             <tr><th>Grid Energy Export</th><td>{d.gridExportKwhDay.toFixed(1)} kWh/day</td></tr>
+            <tr><th>Self-Consumption Ratio</th><td>{d.selfConsumptionFrac === null ? "N/A" : `${(d.selfConsumptionFrac * 100).toFixed(0)}%`}</td></tr>
             <tr><th>Generator Contribution</th><td>{d.generatorKwhDay.toFixed(1)} kWh/day</td></tr>
-            <tr><th>Curtailed Solar</th><td>{d.curtailedKwhDay.toFixed(1)} kWh/day</td></tr>
+            <tr><th>Curtailed Solar{inputs.grid.exportLimitKw !== undefined ? " (export cap)" : ""}</th><td>{d.curtailedKwhDay.toFixed(1)} kWh/day</td></tr>
             <tr><th>Unserved Energy</th><td>{d.unservedKwhDay.toFixed(1)} kWh/day</td></tr>
           </tbody>
         </table>
@@ -215,6 +229,11 @@ export default async function ReportPage({
           <table className="report-table">
             <tbody>
               <tr><th>Annual Solar Generation</th><td>{outputs.annual.annual.solarKwh.toFixed(0)} kWh</td></tr>
+              <tr><th>Annual Demand Charges</th><td>{outputs.annual.annual.demandChargeMinor > 0 ? `${money(outputs.annual.annual.demandChargeMinor, currency)} billed on monthly peak import` : "None"}</td></tr>
+              <tr><th>Annual Export Credit</th><td>{outputs.annual.annual.exportCreditMinor > 0 ? money(outputs.annual.annual.exportCreditMinor, currency) : "None"}</td></tr>
+              <tr><th>Annual Self-Consumption</th><td>{outputs.annual.annual.selfConsumptionFrac === null ? "N/A" : `${(outputs.annual.annual.selfConsumptionFrac * 100).toFixed(1)}%`}</td></tr>
+              <tr><th>Annual Curtailed Energy</th><td>{outputs.annual.annual.curtailedKwh.toFixed(0)} kWh{inputs.grid.exportLimitKw !== undefined ? ` (export capped at ${inputs.grid.exportLimitKw.toFixed(1)} kW)` : ""}</td></tr>
+              <tr><th>Seasonality vs flat year-round</th><td>{seasonalityFrac === null ? "N/A" : `${(seasonalityFrac * 100).toFixed(0)}% of the representative day x 365${seasonalityFrac < 0.97 ? " - winter months produce less than the preview day" : seasonalityFrac > 1.03 ? " - peak months produce more than the preview day" : " - matches the representative day"}`}</td></tr>
               <tr><th>Annual Grid Import</th><td>{outputs.annual.annual.gridImportKwh.toFixed(0)} kWh</td></tr>
               <tr><th>Annual Generator Energy</th><td>{outputs.annual.annual.generatorKwh.toFixed(0)} kWh</td></tr>
               <tr><th>Annual Unserved Energy</th><td>{outputs.annual.annual.unservedKwh.toFixed(1)} kWh</td></tr>
@@ -224,6 +243,23 @@ export default async function ReportPage({
               <tr><th>Discounted Lifecycle Cost</th><td>{money(outputs.annual.financial.discountedLifecycleCostMinor, currency)}</td></tr>
             </tbody>
           </table>
+          {outputs.annual.months && (
+            <table className="report-table" style={{ marginTop: "12px" }}>
+              <caption>Monthly peak import &amp; demand charges</caption>
+              <thead>
+                <tr><th>Month</th><th>Peak Import</th><th>Demand Charge</th></tr>
+              </thead>
+              <tbody>
+                {outputs.annual.months.map((month) => (
+                  <tr key={month.month}>
+                    <td>{MONTH_NAMES[month.month - 1]}</td>
+                    <td>{month.peakImportKw.toFixed(1)} kW</td>
+                    <td>{month.demandChargeMinor > 0 ? money(month.demandChargeMinor, currency) : "-"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
         </section>
       )}
 

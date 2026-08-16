@@ -89,9 +89,9 @@ describe("siteInputSchema", () => {
 });
 
 describe("SUPPORTED_MARKETS", () => {
-  it("matches the 8 seeded regional presets", () => {
+  it("matches the 12 seeded regional presets", () => {
     expect(SUPPORTED_MARKETS.map((m) => m.countryCode).sort()).toEqual([
-      "EG", "GH", "KE", "NG", "RW", "TZ", "UG", "ZA",
+      "DE", "EG", "ES", "GB", "GH", "JP", "KE", "NG", "RW", "TZ", "UG", "ZA",
     ]);
   });
 });

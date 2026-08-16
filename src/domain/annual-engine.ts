@@ -7,7 +7,7 @@ import {
   type AnnualSimulationResult,
 } from "./annual-schema";
 
-export const ANNUAL_ENGINE_VERSION = "2.0.0";
+export const ANNUAL_ENGINE_VERSION = "2.1.0";
 const CONSERVATION_TOLERANCE_FRAC = 0.001;
 const STC_CELL_TEMP_C = 25;
 const STC_IRRADIANCE_W_M2 = 1000;
@@ -34,7 +34,6 @@ function addInterval(
   summary: AnnualPeriodSummary,
   flow: AnnualIntervalFlow,
   durationHours: number,
-  exportPriceMinor: number,
 ): void {
   summary.solarKwh += flow.solarAcKw * durationHours;
   summary.loadKwh += flow.loadKw * durationHours;
@@ -45,10 +44,8 @@ function addInterval(
   summary.curtailedKwh += flow.curtailedKw * durationHours;
   summary.unservedKwh += flow.unservedKw * durationHours;
   summary.batteryThroughputKwh += Math.abs(flow.batteryKw) * durationHours;
-  summary.importEnergyCostMinor +=
-    flow.gridImportKw * durationHours * flow.priceMinorPerKwh;
-  summary.exportCreditMinor +=
-    flow.gridExportKw * durationHours * exportPriceMinor;
+  // Import cost and export credit are settled per (month, price band) below
+  // so feed-in and net-metering settlement share one code path.
 }
 
 function lifecycleFinancials(
@@ -95,6 +92,10 @@ export function runAnnualSimulation(rawInputs: unknown): AnnualSimulationResult 
   }));
   const annual = emptySummary();
   const intervals: AnnualIntervalFlow[] = [];
+  // Import/export energy per calendar month, bucketed by import price band,
+  // so monthly netting can settle exports against imports within a window.
+  const monthlyWindows: Array<Map<number, { importKwh: number; exportKwh: number }>> =
+    Array.from({ length: 12 }, () => new Map());
 
   for (let index = 0; index < inputs.series.loadKw.length; index++) {
     const timestampMs = startMs + index * inputs.resolutionMinutes * 60_000;
@@ -201,22 +202,41 @@ export function runAnnualSimulation(rawInputs: unknown): AnnualSimulationResult 
       priceMinorPerKwh: inputs.tariff.importPriceMinorPerKwh[index],
     };
     intervals.push(flow);
-    addInterval(
-      months[monthIndex],
-      flow,
-      durationHours,
-      inputs.tariff.exportPriceMinorPerKwh ?? 0,
-    );
-    addInterval(
-      annual,
-      flow,
-      durationHours,
-      inputs.tariff.exportPriceMinorPerKwh ?? 0,
-    );
+    addInterval(months[monthIndex], flow, durationHours);
+    addInterval(annual, flow, durationHours);
     months[monthIndex].peakImportKw = Math.max(
       months[monthIndex].peakImportKw,
       gridImportKw,
     );
+    const window = monthlyWindows[monthIndex].get(flow.priceMinorPerKwh) ?? {
+      importKwh: 0,
+      exportKwh: 0,
+    };
+    window.importKwh += gridImportKw * durationHours;
+    window.exportKwh += gridExportKw * durationHours;
+    monthlyWindows[monthIndex].set(flow.priceMinorPerKwh, window);
+  }
+
+  // Settle energy charges per month and price band. Feed-in credits every
+  // exported kWh; net-metering offsets exports against imports in the same
+  // band first and only bills (or credits) the net position.
+  const exportPriceMinor = inputs.tariff.exportPriceMinorPerKwh ?? 0;
+  for (const month of months) {
+    for (const [price, bucket] of monthlyWindows[month.month - 1]) {
+      if (inputs.tariff.netting === "net-metering") {
+        const netKwh = bucket.importKwh - bucket.exportKwh;
+        if (netKwh > 0) {
+          month.importEnergyCostMinor += netKwh * price;
+        } else {
+          month.exportCreditMinor += -netKwh * exportPriceMinor;
+        }
+      } else {
+        month.importEnergyCostMinor += bucket.importKwh * price;
+        month.exportCreditMinor += bucket.exportKwh * exportPriceMinor;
+      }
+    }
+    annual.importEnergyCostMinor += month.importEnergyCostMinor;
+    annual.exportCreditMinor += month.exportCreditMinor;
   }
 
   for (const month of months) {

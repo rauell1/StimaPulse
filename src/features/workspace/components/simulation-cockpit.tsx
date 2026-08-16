@@ -11,6 +11,9 @@ import {
   resolveAutomaticDraft,
   type PlanDraft,
 } from "@/features/workspace/plan-draft";
+import { MONTH_NAMES } from "@/domain/solar-resource";
+import { shadingLossFrac } from "@/domain/shading";
+import { SolarProvenanceBadge } from "./solar-provenance-badge";
 import {
   DEFAULT_SIZING_CATALOG,
   type SizingCatalog,
@@ -370,6 +373,7 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
   const result = outcome.result;
   const activeDraft = outcome.activeDraft;
   const sizing = outcome.sizing;
+  const previewInputs = draftToPreviewInputs(activeDraft);
   if (!activeDraft || !sizing) return null;
   const clock = (tick / TICKS_PER_DAY) * 24;
   const point = interpolatedFlow(result.hours, clock);
@@ -516,7 +520,7 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
         </section>
       )}
 
-      <p className="sim-basis" role="note">Expected representative day computed at one-hour resolution and interpolated for smooth playback. Solar resource: {activeDraft.peakSunHours} peak sun hours from {draftToPreviewInputs(activeDraft).solarResource.source}. Demand basis: {activeDraft.loadShape} template at {activeDraft.dailyLoadKwh} kWh/day. This is a simulation, not live site telemetry.</p>
+      <p className="sim-basis" role="note"><SolarProvenanceBadge source={previewInputs.solarResource.source} /> Expected representative day computed at one-hour resolution and interpolated for smooth playback. Solar resource: {previewInputs.solarResource.peakSunHours} peak sun hours for the {MONTH_NAMES[(previewInputs.solarResource.month ?? 6) - 1]} representative day from {previewInputs.solarResource.source}; the annual assessment uses the full {previewInputs.solarResource.monthlyPeakSunHours ? "12-month seasonal profile" : "representative-day repeat"}.{previewInputs.solarResource.shadeFactorByMonthHour ? ` Rooftop shading: ${Math.round(shadingLossFrac(previewInputs.solarResource.shadeFactorByMonthHour, previewInputs.solarResource.monthlyPeakSunHours ?? []) * 100)}% annual loss.` : ""} Demand basis: {activeDraft.loadShape} template at {activeDraft.dailyLoadKwh} kWh/day. This is a simulation, not live site telemetry.</p>
     </div>
   );
 }

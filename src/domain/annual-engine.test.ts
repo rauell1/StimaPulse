@@ -51,6 +51,7 @@ function annualFixture(resolutionMinutes: 15 | 30 | 60 = 60): AnnualSimulationIn
       version: "1",
       importPriceMinorPerKwh: new Array(count).fill(2_500),
       exportPriceMinorPerKwh: null,
+      netting: "feed-in",
       demandChargeMinorPerKwByMonth: new Array(12).fill(1_000),
       fixedChargeMinorPerMonth: 10_000,
     },
@@ -79,7 +80,7 @@ describe("annual simulation engine", () => {
     expect(result.annual.solarKwh).toBeGreaterThan(0);
     expect(result.annual.gridImportKwh).toBeGreaterThan(0);
     expect(Math.abs(result.annual.conservationResidualKwh)).toBeLessThan(1e-6);
-    expect(result.metadata.engineVersion).toBe("2.0.0");
+    expect(result.metadata.engineVersion).toBe("2.1.0");
   });
 
   it("preserves energy conservation at 15-minute resolution", () => {

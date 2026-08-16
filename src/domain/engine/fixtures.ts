@@ -1,4 +1,4 @@
-import { SCHEMA_VERSION, type PreviewInputs } from "../schema";
+import { SCHEMA_VERSION, type PreviewInputs, type Tariff } from "../schema";
 
 /**
  * Parity fixtures F1-F12 (docs/V1_FEATURE_PARITY.md). Each fixture is a
@@ -12,7 +12,7 @@ export function loadProfile(dailyKwh: number, shape: LoadShapeId): number[] {
   return loadProfileFromDaily(dailyKwh, shape);
 }
 
-const KES_TOU = {
+const KES_TOU: Tariff = {
   currency: "KES",
   windows: [
     { startHour: 0, endHour: 18, pricePerKwhMinor: 2500 },
@@ -20,6 +20,7 @@ const KES_TOU = {
     { startHour: 22, endHour: 24, pricePerKwhMinor: 2500 },
   ],
   exportPricePerKwhMinor: null,
+  netting: "feed-in",
   source: "fixture: indicative KE ToU",
   version: "fixture-1",
 };
@@ -41,6 +42,8 @@ export function baseFixture(): PreviewInputs {
       soilingLossFrac: 0.03,
       otherLossFrac: 0.08,
       degradationFracPerYear: 0.005,
+      snowLossFrac: 0,
+      snowLossMonths: [],
     },
     inverter: { acKw: 5, efficiencyFrac: 0.96 },
     battery: {
@@ -140,6 +143,7 @@ export function allFixtures(): Fixture[] {
     currency: "NGN",
     windows: [{ startHour: 0, endHour: 24, pricePerKwhMinor: 22_500 }],
     exportPricePerKwhMinor: null,
+    netting: "feed-in",
     source: "fixture: indicative NG Band A",
     version: "fixture-1",
   };

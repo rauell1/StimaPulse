@@ -5,24 +5,31 @@ import { cacheGet, cacheSet } from "@/lib/cache/redis";
  * NASA POWER climatology integration (port of V1's nasa-power-api.ts).
  *
  * Fetches long-term average all-sky surface shortwave irradiance
- * (kWh/m²/day) for a coordinate - exactly the "peak sun hours" input the
- * engine needs. Responses are cached by the framework fetch cache for a
- * week (climatology changes on NASA's release cadence, not daily).
- * Failures return a typed error so the UI can degrade to the user's manual
- * value with a visible notice - never a silently invented number.
+ * (kWh/m²/day) and 2 m air temperature for a coordinate - the measured
+ * seasonal profile the engine consumes (monthly insolation and ambient
+ * temperature, plus the annual-average "peak sun hours" figure). Responses
+ * are cached by the framework fetch cache for a week (climatology changes
+ * on NASA's release cadence, not daily). Failures return a typed error so
+ * the UI can degrade to the user's manual value with a visible notice -
+ * never a silently invented number.
  */
 
 const NASA_POWER_BASE =
   "https://power.larc.nasa.gov/api/temporal/climatology/point";
-const PARAMETER = "ALLSKY_SFC_SW_DWN";
+const INSOLATION_PARAMETER = "ALLSKY_SFC_SW_DWN";
+const TEMPERATURE_PARAMETER = "T2M";
 const TIMEOUT_MS = 8_000;
 const CACHE_SECONDS = 7 * 24 * 3600;
+const MONTH_KEYS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"] as const;
 
 export interface SolarResourceLookup {
   ok: true;
   /** Annual-average daily insolation, kWh/m²/day. */
   peakSunHours: number;
-  monthly: Record<string, number>;
+  /** Measured monthly plane-of-array insolation, kWh/m²/day, Jan-Dec. */
+  monthlyPeakSunHours: number[];
+  /** Measured monthly mean 2 m air temperature, °C, Jan-Dec. */
+  monthlyAmbientTempC: number[];
   source: string;
   datasetVersion: string;
 }
@@ -38,32 +45,47 @@ export type SolarResourceResult = SolarResourceLookup | SolarResourceFailure;
 export function parseClimatologyResponse(
   payload: unknown,
 ): SolarResourceResult {
-  const parameter = (
+  const parameters = (
     payload as {
       properties?: { parameter?: Record<string, Record<string, number>> };
     }
-  )?.properties?.parameter?.[PARAMETER];
-  if (!parameter) return { ok: false, reason: "bad-response" };
+  )?.properties?.parameter;
+  if (!parameters) return { ok: false, reason: "bad-response" };
 
-  const annual = parameter.ANN;
+  const insolation = parameters[INSOLATION_PARAMETER];
+  const temperature = parameters[TEMPERATURE_PARAMETER];
+  if (!insolation || !temperature) return { ok: false, reason: "bad-response" };
+
+  const annual = insolation.ANN;
   if (typeof annual !== "number" || !Number.isFinite(annual) || annual < 0) {
     return { ok: false, reason: "bad-response" };
   }
   // NASA uses large negative fill values for missing cells.
   if (annual > 14) return { ok: false, reason: "bad-response" };
 
-  const monthly: Record<string, number> = {};
-  for (const [month, value] of Object.entries(parameter)) {
-    if (month !== "ANN" && typeof value === "number" && value >= 0) {
-      monthly[month] = value;
-    }
+  const monthlyInPlane = MONTH_KEYS.map((key) => insolation[key]);
+  const monthlyTemp = MONTH_KEYS.map((key) => temperature[key]);
+  const plausible = (value: unknown, min: number, max: number) =>
+    typeof value === "number" &&
+    Number.isFinite(value) &&
+    value >= min &&
+    value <= max;
+  // A measured seasonal profile must be complete: any month missing or a
+  // fill value makes the whole lookup unusable rather than silently partial.
+  if (
+    !monthlyInPlane.every((value) => plausible(value, 0, 14)) ||
+    !monthlyTemp.every((value) => plausible(value, -50, 50))
+  ) {
+    return { ok: false, reason: "bad-response" };
   }
+
   return {
     ok: true,
     peakSunHours: annual,
-    monthly,
-    source: "NASA POWER climatology (ALLSKY_SFC_SW_DWN)",
-    datasetVersion: `nasa-power-climatology-${PARAMETER}`,
+    monthlyPeakSunHours: monthlyInPlane as number[],
+    monthlyAmbientTempC: monthlyTemp as number[],
+    source: `NASA POWER climatology (${INSOLATION_PARAMETER}, ${TEMPERATURE_PARAMETER})`,
+    datasetVersion: `nasa-power-climatology-${INSOLATION_PARAMETER}-${TEMPERATURE_PARAMETER}`,
   };
 }
 
@@ -87,7 +109,7 @@ export async function fetchSolarResource(
   }
 
   const url =
-    `${NASA_POWER_BASE}?parameters=${PARAMETER}&community=RE` +
+    `${NASA_POWER_BASE}?parameters=${INSOLATION_PARAMETER},${TEMPERATURE_PARAMETER}&community=RE` +
     `&latitude=${latitude.toFixed(4)}&longitude=${longitude.toFixed(4)}&format=JSON`;
 
   try {

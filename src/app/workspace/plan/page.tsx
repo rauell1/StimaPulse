@@ -10,6 +10,7 @@ import {
   isEnergySystem,
   systemById,
 } from "@/features/workspace/systems";
+import { solarProviderCapabilities } from "@/lib/solar/google-solar";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "New assessment | SafariCharge V2.1" };
@@ -73,6 +74,8 @@ export default async function PlanPage({
             .map((id) => systemById(id).shortLabel),
         }))}
         initialDraft={null}
+        googleAvailable={solarProviderCapabilities().googleAvailable}
+        eeaRestricted={solarProviderCapabilities().eeaRestricted}
       />
     </main>
   );

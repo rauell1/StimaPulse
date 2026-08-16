@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { defaultDraft, draftToPreviewInputs, toMinor } from "./plan-draft";
+import { defaultDraft, draftToPreviewInputs, normalizePlanDraft, toMinor } from "./plan-draft";
 import { previewInputsSchema } from "@/domain/schema";
 import { runPreview } from "@/domain/engine";
+import { MARKET_SOLAR_RESOURCE } from "@/domain/solar-resource";
 
 describe("toMinor", () => {
   it("converts with the ISO 4217 exponent", () => {
@@ -69,5 +70,162 @@ describe("draftToPreviewInputs", () => {
   it("never invents a tariff: default prices are zero", () => {
     const inputs = draftToPreviewInputs(defaultDraft());
     expect(inputs.tariff.windows.every((w) => w.pricePerKwhMinor === 0)).toBe(true);
+  });
+
+  it("resolves the market seasonal profile by default", () => {
+    const inputs = draftToPreviewInputs(defaultDraft()); // KE
+    expect(inputs.solarResource.monthlyPeakSunHours).toEqual(
+      MARKET_SOLAR_RESOURCE.KE.monthlyPeakSunHours,
+    );
+    expect(inputs.solarResource.month).toBe(6);
+    // The preview day uses the selected month's insolation and temperature.
+    expect(inputs.solarResource.peakSunHours).toBe(
+      MARKET_SOLAR_RESOURCE.KE.monthlyPeakSunHours[5],
+    );
+    expect(inputs.solarResource.tiltDeg).toBe(MARKET_SOLAR_RESOURCE.KE.tiltDeg);
+    expect(inputs.pv.snowLossMonths).toEqual([]);
+    expect(inputs.pv.snowLossFrac).toBe(0);
+  });
+
+  it("selects the representative month's values for the preview day", () => {
+    const draft = defaultDraft();
+    draft.countryCode = "DE";
+    draft.monthlyPeakSunHours = MARKET_SOLAR_RESOURCE.DE.monthlyPeakSunHours;
+    draft.monthlyAmbientTempC = MARKET_SOLAR_RESOURCE.DE.monthlyAmbientTempC;
+    draft.solarMonth = 12;
+    const inputs = draftToPreviewInputs(draft);
+    expect(inputs.solarResource.peakSunHours).toBe(
+      MARKET_SOLAR_RESOURCE.DE.monthlyPeakSunHours[11],
+    );
+    expect(inputs.solarResource.ambientTempC).toBe(
+      MARKET_SOLAR_RESOURCE.DE.monthlyAmbientTempC[11],
+    );
+    expect(inputs.pv.snowLossMonths).toEqual([12, 1, 2]);
+    expect(inputs.pv.snowLossFrac).toBe(0.08);
+  });
+
+  it("honors a flat custom override applied to every month", () => {
+    const draft = defaultDraft();
+    draft.monthlyPeakSunHours = new Array(12).fill(4.2);
+    draft.monthlyAmbientTempC = new Array(12).fill(22);
+    draft.solarMonth = 1;
+    const inputs = draftToPreviewInputs(draft);
+    expect(inputs.solarResource.peakSunHours).toBe(4.2);
+    expect(inputs.solarResource.monthlyPeakSunHours?.every((v) => v === 4.2)).toBe(
+      true,
+    );
+    expect(inputs.solarResource.month).toBe(1);
+  });
+
+  it("fills legacy drafts with the market seasonal profile on normalize", () => {
+    const legacy = { ...defaultDraft(), countryCode: "ES" };
+    const draft = normalizePlanDraft(legacy);
+    expect(draft).not.toBeNull();
+    expect(draft?.monthlyPeakSunHours).toEqual(
+      MARKET_SOLAR_RESOURCE.ES.monthlyPeakSunHours,
+    );
+    expect(draft?.monthlyAmbientTempC).toEqual(
+      MARKET_SOLAR_RESOURCE.ES.monthlyAmbientTempC,
+    );
+  });
+
+  it("leaves export unlimited when no cap mode is set", () => {
+    const draft = defaultDraft();
+    draft.exportAllowed = true;
+    const inputs = draftToPreviewInputs(draft);
+    expect(inputs.grid.exportAllowed).toBe(true);
+    expect(inputs.grid.exportLimitKw).toBeUndefined();
+  });
+
+  it("maps a fixed-kW export cap onto the grid connection", () => {
+    const draft = defaultDraft();
+    draft.exportAllowed = true;
+    draft.exportCapMode = "kw";
+    draft.exportCapKw = 2.5;
+    const inputs = draftToPreviewInputs(draft);
+    expect(inputs.grid.exportLimitKw).toBe(2.5);
+  });
+
+  it("maps a %-of-PV cap against the installed capacity (Vietnam rule)", () => {
+    const draft = defaultDraft();
+    draft.exportAllowed = true;
+    draft.exportCapMode = "pct-of-pv";
+    draft.exportCapPctOfPv = 20;
+    // Auto-sizing resolves pvKwp before the cap is derived.
+    const inputs = draftToPreviewInputs(draft);
+    expect(inputs.grid.exportLimitKw).toBeCloseTo(
+      (20 / 100) * inputs.pv.dcKwp,
+      6,
+    );
+    expect(inputs.grid.exportLimitKw).toBeGreaterThan(0);
+  });
+
+  it("ignores a zero export cap as no limit", () => {
+    const draft = defaultDraft();
+    draft.exportAllowed = true;
+    draft.exportCapMode = "kw";
+    draft.exportCapKw = 0;
+    const inputs = draftToPreviewInputs(draft);
+    expect(inputs.grid.exportLimitKw).toBeUndefined();
+  });
+
+  it("maps a per-kW demand charge into the tariff minor units", () => {
+    const draft = defaultDraft();
+    draft.demandChargePerKwMajor = 400; // KE: 400 KES/kW/month
+    const inputs = draftToPreviewInputs(draft);
+    expect(inputs.tariff.demandChargePerKwMinor).toBe(40000);
+  });
+
+  it("leaves the demand charge unset when none is given", () => {
+    const inputs = draftToPreviewInputs(defaultDraft());
+    expect(inputs.tariff.demandChargePerKwMinor).toBeUndefined();
+  });
+
+  it("maps the export price and settlement mode onto the tariff", () => {
+    const draft = defaultDraft();
+    draft.exportAllowed = true;
+    draft.exportPricePerKwhMajor = 12.5;
+    draft.netting = "net-metering";
+    const inputs = draftToPreviewInputs(draft);
+    expect(inputs.tariff.exportPricePerKwhMinor).toBe(1250);
+    expect(inputs.tariff.netting).toBe("net-metering");
+  });
+
+  it("defaults to feed-in settlement with no export price", () => {
+    const inputs = draftToPreviewInputs(defaultDraft());
+    expect(inputs.tariff.exportPricePerKwhMinor).toBeNull();
+    expect(inputs.tariff.netting).toBe("feed-in");
+  });
+
+  it("records the market default provenance when no source is set", () => {
+    const inputs = draftToPreviewInputs(defaultDraft());
+    expect(inputs.solarResource.source).toBe("safaricharge-solar-v1");
+    expect(inputs.solarResource.datasetVersion).toBe("safaricharge-solar-v1");
+  });
+
+  it("carries a measured source and dataset version onto the inputs", () => {
+    const draft = defaultDraft();
+    draft.solarSource = "NASA POWER climatology (ALLSKY_SFC_SW_DWN, T2M)";
+    draft.solarDatasetVersion = "nasa-power-climatology-v1";
+    const inputs = draftToPreviewInputs(draft);
+    expect(inputs.solarResource.source).toContain("NASA POWER");
+    expect(inputs.solarResource.datasetVersion).toBe("nasa-power-climatology-v1");
+  });
+
+  it("leaves the inputs unshaded when no shading preset is set", () => {
+    const inputs = draftToPreviewInputs(defaultDraft());
+    expect(inputs.solarResource.shadeFactorByMonthHour).toBeUndefined();
+  });
+
+  it("maps a shading preset onto a 12x24 shade grid", () => {
+    const draft = defaultDraft();
+    draft.shadePreset = "morning";
+    const inputs = draftToPreviewInputs(draft);
+    const grid = inputs.solarResource.shadeFactorByMonthHour;
+    expect(grid).toHaveLength(12);
+    expect(grid?.[0]).toHaveLength(24);
+    // Morning shading reduces the early daylight hours.
+    expect(grid?.[0]?.[7]).toBeLessThan(1);
+    expect(grid?.[0]?.[12]).toBe(1);
   });
 });

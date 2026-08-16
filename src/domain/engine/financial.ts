@@ -60,20 +60,42 @@ export function computeSystemCostDayMinor(
   inputs: PreviewInputs,
   hours: HourFlow[],
 ): number {
-  let costMinor = 0;
+  // The representative day is the settlement period for the preview.
+  // Import/export energy is bucketed per price band so net-metering offsets
+  // exports against imports within the same window; feed-in credits each
+  // exported kWh at the export price independently of imports.
+  const buckets = new Map<number, { importKwh: number; exportKwh: number }>();
+  let generatorCostMinor = 0;
   for (const h of hours) {
-    costMinor += h.gridImportKw * h.priceMinorPerKwh;
+    const bucket = buckets.get(h.priceMinorPerKwh) ?? { importKwh: 0, exportKwh: 0 };
+    bucket.importKwh += h.gridImportKw;
+    bucket.exportKwh += h.gridExportKw;
+    buckets.set(h.priceMinorPerKwh, bucket);
     if (inputs.generator) {
-      costMinor +=
+      generatorCostMinor +=
         h.generatorKw *
         inputs.generator.litersPerKwh *
         inputs.generator.fuelCostPerLMinor;
     }
-    if (inputs.tariff.exportPricePerKwhMinor !== null) {
-      costMinor -= h.gridExportKw * inputs.tariff.exportPricePerKwhMinor;
+  }
+  const exportPrice = inputs.tariff.exportPricePerKwhMinor;
+  let energyCostMinor = 0;
+  for (const [price, bucket] of buckets) {
+    if (inputs.tariff.netting === "net-metering") {
+      const netKwh = bucket.importKwh - bucket.exportKwh;
+      if (netKwh > 0) {
+        energyCostMinor += netKwh * price;
+      } else if (exportPrice !== null) {
+        energyCostMinor += netKwh * exportPrice; // negative: surplus credit
+      }
+    } else {
+      energyCostMinor += bucket.importKwh * price;
+      if (exportPrice !== null) {
+        energyCostMinor -= bucket.exportKwh * exportPrice;
+      }
     }
   }
-  return round(costMinor);
+  return round(energyCostMinor + generatorCostMinor);
 }
 
 export function npvMinor(

@@ -14,6 +14,19 @@ export interface EnergyInsights {
   renewableFrac: number | null;
 }
 
+export interface SolarDisposition {
+  /** DC energy before inverter clipping (the total solar the array produces). */
+  generatedDcKwh: number;
+  /** Lost to inverter AC clipping. */
+  clippedKwh: number;
+  usedDirectlyKwh: number;
+  batteryKwh: number;
+  exportedKwh: number;
+  /** Lost to the export power cap (or to disabled export). */
+  curtailedKwh: number;
+  exportLimitKw: number | null;
+}
+
 const COLORS = {
   solar: "#84a900",
   battery: "#168568",
@@ -76,5 +89,31 @@ export function energyInsights(result: PreviewResult): EnergyInsights {
     servedKwh: Math.max(0, demandKwh - unserved),
     demandKwh,
     renewableFrac: result.dispatch.renewableFrac,
+  };
+}
+
+/**
+ * Where the array's solar energy went, for sizing trade-offs between
+ * inverter capacity, an export power cap, and battery storage. `clippedKwh`
+ * is lost before the inverter; `curtailedKwh` is lost after it when the
+ * export cap (or disabled export) blocks the surplus.
+ */
+export function solarDisposition(
+  result: PreviewResult,
+  exportLimitKw?: number,
+): SolarDisposition {
+  const slices = new Map(
+    energyInsights(result).solarDestination.map((slice) => [slice.label, slice.kwh]),
+  );
+  const generatedAc = result.dispatch.solarKwhDay;
+  const clipped = result.dispatch.clippedKwhDay;
+  return {
+    generatedDcKwh: generatedAc + clipped,
+    clippedKwh: clipped,
+    usedDirectlyKwh: slices.get("Used directly") ?? 0,
+    batteryKwh: slices.get("Battery charging") ?? 0,
+    exportedKwh: slices.get("Grid export") ?? 0,
+    curtailedKwh: slices.get("Curtailed") ?? 0,
+    exportLimitKw: exportLimitKw ?? null,
   };
 }
