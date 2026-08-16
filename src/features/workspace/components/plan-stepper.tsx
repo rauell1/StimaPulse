@@ -13,6 +13,7 @@ import {
   type PlanDraft,
 } from "@/features/workspace/plan-draft";
 import { MONTH_NAMES, solarResourceFor } from "@/domain/solar-resource";
+import type { ApprovedTariffRate } from "@/domain/market-data";
 import {
   shadeGridFor,
   shadingLossFrac,
@@ -288,12 +289,14 @@ function StepFields({
   update,
   googleAvailable,
   eeaRestricted,
+  approvedTariffs,
 }: {
   slug: string;
   draft: PlanDraft;
   update: <K extends keyof PlanDraft>(key: K, value: PlanDraft[K]) => void;
   googleAvailable: boolean;
   eeaRestricted: boolean;
+  approvedTariffs?: Record<string, ApprovedTariffRate>;
 }) {
   const market = marketFor(draft.countryCode);
   switch (slug) {
@@ -314,6 +317,12 @@ function StepFields({
                 update("monthlyAmbientTempC", seasonal.monthlyAmbientTempC);
                 update("solarSource", null);
                 update("solarDatasetVersion", null);
+                // A new market's approved tariff record becomes the rate
+                // default - but only while the user hasn't set a price yet.
+                const approved = approvedTariffs?.[next];
+                if (approved && draft.offPeakPriceMajor === 0) {
+                  update("offPeakPriceMajor", approved.rateMajor);
+                }
               }}
             >
               {SUPPORTED_MARKETS.map((m) => (
@@ -511,13 +520,34 @@ function StepFields({
                   </label>
                 </>
               )}
+              {(() => {
+                const approved = approvedTariffs?.[market.countryCode];
+                if (!approved) return null;
+                const applied = draft.offPeakPriceMajor === approved.rateMajor;
+                return (
+                  <div className={`approved-tariff-note${applied ? " applied" : ""}`}>
+                    <strong>{applied ? "Using the approved market-data rate" : "Approved tariff on record"}</strong>
+                    <p>
+                      {approved.rateMajor} {market.currency}/kWh · {approved.sourceTitle} · v{approved.version}
+                      {applied ? " - prefilled as the energy price default." : " - adopt it as the energy price, or enter your own."}
+                    </p>
+                    {!applied && (
+                      <button type="button" className="link-button" onClick={() => update("offPeakPriceMajor", approved.rateMajor)}>
+                        Use this rate
+                      </button>
+                    )}
+                  </div>
+                );
+              })()}
               <NumberField
                 label="Energy price"
                 suffix={`${market.currency}/kWh`}
                 value={draft.offPeakPriceMajor}
                 step={0.5}
                 onChange={(v) => update("offPeakPriceMajor", v)}
-                hint="From your bill or utility tariff - no default is assumed."
+                hint={approvedTariffs?.[market.countryCode]
+                  ? "Prefilled from the approved market-data record; change it to match your bill."
+                  : "From your bill or utility tariff - no default is assumed."}
               />
               <NumberField
                 label="Peak price (optional)"
@@ -605,6 +635,7 @@ export function PlanStepper({
   scenarioId,
   scenarioName,
   initialDraft,
+  approvedTariffs,
   googleAvailable = false,
   eeaRestricted = false,
 }: {
@@ -612,6 +643,7 @@ export function PlanStepper({
   scenarioId?: string;
   scenarioName?: string;
   initialDraft?: PlanDraft | null;
+  approvedTariffs?: Record<string, ApprovedTariffRate>;
   googleAvailable?: boolean;
   eeaRestricted?: boolean;
 }) {
@@ -669,6 +701,7 @@ export function PlanStepper({
             update={update}
             googleAvailable={googleAvailable}
             eeaRestricted={eeaRestricted}
+            approvedTariffs={approvedTariffs}
           />
         )}
 

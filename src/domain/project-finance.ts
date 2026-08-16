@@ -26,6 +26,76 @@ export interface FinanceCaseInput {
   structure: z.infer<typeof financingStructureSchema>;
 }
 
+/**
+ * The stored finance-case payload, ready for report-style display.
+ * `money` formats a minor-unit figure (the caller supplies the market
+ * currency) so the domain stays currency-agnostic and testable.
+ */
+export interface FinanceCaseDisplayPayload {
+  assumptions: {
+    "Project CAPEX": string | null;
+    "Annual revenue": string | null;
+    "Annual operating cost": string | null;
+    "Analysis years": number;
+    "Discount rate": string;
+    Structure: string;
+  };
+  results: {
+    "Project NPV": string | null;
+    "Minimum DSCR": string | null;
+    Cashflows: Array<{
+      year: number;
+      project: string | null;
+      equity: string | null;
+      debtService: string | null;
+      dscr: string | null;
+    }>;
+  };
+}
+
+function minorOrNull(value: unknown): number | null {
+  return typeof value === "number" && Number.isFinite(value) ? value : null;
+}
+
+export function formatFinanceCaseForDisplay(
+  stored: { assumptions: unknown; results: unknown },
+  money: (minor: number) => string,
+): FinanceCaseDisplayPayload {
+  const assumptions = (stored.assumptions ?? {}) as Record<string, unknown>;
+  const results = (stored.results ?? {}) as Record<string, unknown>;
+  const structure = (assumptions.structure ?? {}) as Record<string, unknown>;
+  const cashflows = Array.isArray(results.cashflows) ? results.cashflows : [];
+  const minimumDscr = typeof results.minimumDscr === "number"
+    ? (Number.isFinite(results.minimumDscr) ? results.minimumDscr : null)
+    : null;
+
+  return {
+    assumptions: {
+      "Project CAPEX": minorOrNull(assumptions.projectCapexMinor) === null ? null : money(minorOrNull(assumptions.projectCapexMinor)!),
+      "Annual revenue": minorOrNull(assumptions.annualRevenueMinor) === null ? null : money(minorOrNull(assumptions.annualRevenueMinor)!),
+      "Annual operating cost": minorOrNull(assumptions.annualOperatingCostMinor) === null ? null : money(minorOrNull(assumptions.annualOperatingCostMinor)!),
+      "Analysis years": typeof assumptions.analysisYears === "number" ? assumptions.analysisYears : 0,
+      "Discount rate": typeof assumptions.discountRateFrac === "number" ? `${(assumptions.discountRateFrac * 100).toFixed(0)}%` : "-",
+      Structure: typeof structure.type === "string" ? structure.type : "-",
+    },
+    results: {
+      "Project NPV": minorOrNull(results.projectNpvMinor) === null ? null : money(minorOrNull(results.projectNpvMinor)!),
+      "Minimum DSCR": minimumDscr === null ? null : minimumDscr.toFixed(2),
+      Cashflows: cashflows.map((row) => {
+        const cash = (row ?? {}) as Record<string, unknown>;
+        const dscr = typeof cash.dscr === "number" && Number.isFinite(cash.dscr) ? cash.dscr : null;
+        return {
+          year: typeof cash.year === "number" ? cash.year : 0,
+          project: minorOrNull(cash.projectMinor) === null ? null : money(minorOrNull(cash.projectMinor)!),
+          equity: minorOrNull(cash.equityMinor) === null ? null : money(minorOrNull(cash.equityMinor)!),
+          debtService: minorOrNull(cash.debtServiceMinor) === null ? null : money(minorOrNull(cash.debtServiceMinor)!),
+          dscr: dscr === null ? null : dscr.toFixed(2),
+        };
+      }),
+    },
+  };
+}
+
 export function evaluateFinancingCase(input: FinanceCaseInput) {
   const structure = financingStructureSchema.parse(input.structure);
   const cashflows: Array<{ year: number; projectMinor: number; equityMinor: number; debtServiceMinor: number; dscr: number | null }> = [];

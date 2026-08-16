@@ -44,6 +44,58 @@ export const marketDataRecordSchema = z.object({
 
 export type MarketDataRecord = z.infer<typeof marketDataRecordSchema>;
 
+/** A resolved tariff rate that new simulations can adopt as a default. */
+export interface ApprovedTariffRate {
+  rateMajor: number;
+  sourceTitle: string;
+  sourceUrl: string;
+  version: string;
+  effectiveFrom: string;
+}
+
+/**
+ * Interpret a tariff market-data record's `value` as a per-kWh rate in
+ * major units ("32.5" or "KES 32.50" both parse to 32.5). Returns null
+ * when the record does not carry a parseable rate, so callers fall back
+ * to their own default instead of inventing a number.
+ */
+const AUDIT_ACTION_LABELS: Record<string, string> = {
+  submit: "Submitted for review",
+  approve: "Approved",
+  reject: "Rejected",
+  resubmit: "Resubmitted",
+  create: "Created",
+  update: "Updated",
+  delete: "Deleted",
+  request: "Requested",
+  start: "Started",
+  succeed: "Succeeded",
+  fail: "Failed",
+  cancel: "Cancelled",
+};
+
+/**
+ * Human label for an audit event action, matched on its verb suffix so
+ * every subject (market-data, fleet, finance, procurement, telemetry)
+ * shares one vocabulary: "market-data.submit" and "fleet.create" both
+ * label correctly. Unknown verbs fall back to the prettified verb.
+ */
+export function auditActionLabel(action: string): string {
+  const verb = action.split(".").pop() ?? action;
+  return AUDIT_ACTION_LABELS[verb] ?? verb.replace(/-/g, " ");
+}
+
+export function tariffRateMajorFromRecord(
+  record: Pick<MarketDataRecord, "payload">,
+): number | null {
+  const value = record.payload?.value;
+  if (typeof value !== "string") return null;
+  const match = value.match(/\d+(?:\.\d+)?/);
+  if (!match) return null;
+  const parsed = Number(match[0]);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+}
+
 export function submitMarketData(record: MarketDataRecord): MarketDataRecord {
   const parsed = marketDataRecordSchema.parse(record);
   if (parsed.reviewStatus !== "draft" && parsed.reviewStatus !== "rejected") {
@@ -61,6 +113,20 @@ export function approveMarketData(
   return marketDataRecordSchema.parse({
     ...record,
     reviewStatus: "approved",
+    reviewedBy: reviewerId,
+    reviewedAt,
+  });
+}
+
+export function rejectMarketData(
+  record: MarketDataRecord,
+  reviewerId: string,
+  reviewedAt: string,
+): MarketDataRecord {
+  if (record.reviewStatus !== "in-review") throw new Error("Record is not awaiting review.");
+  return marketDataRecordSchema.parse({
+    ...record,
+    reviewStatus: "rejected",
     reviewedBy: reviewerId,
     reviewedAt,
   });

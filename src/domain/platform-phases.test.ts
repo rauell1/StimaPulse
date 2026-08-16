@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { approveMarketData, marketDataRecordSchema, submitMarketData } from "./market-data";
+import { approveMarketData, marketDataRecordSchema, rejectMarketData, submitMarketData } from "./market-data";
 import { scheduleFleetCharging } from "./mobility";
 import { planSeasonalSolarPumping } from "./productive-use";
 import { evaluateFinancingCase } from "./project-finance";
@@ -29,6 +29,122 @@ describe("phase 2 market data governance", () => {
     });
     const approved = approveMarketData(submitMarketData(draft), "reviewer-1", "2026-08-14T10:00:00Z");
     expect(approved.reviewStatus).toBe("approved");
+  });
+
+  it("rejects an in-review record with reviewer evidence", () => {
+    const draft = marketDataRecordSchema.parse({
+      id: "00000000-0000-4000-8000-000000000002",
+      type: "tariff",
+      countryCode: "KE",
+      admin1: null,
+      utility: "Fixture Utility",
+      currency: "KES",
+      version: "2026-02",
+      effectiveFrom: "2026-02-01",
+      effectiveTo: null,
+      sourceUrl: "https://example.test/tariff-2",
+      sourceTitle: "Fixture tariff 2",
+      payload: { windows: [] },
+      completeness: "complete",
+      reviewStatus: "draft",
+      reviewedBy: null,
+      reviewedAt: null,
+      notes: "Value looks inflated vs published rates",
+    });
+    const rejected = rejectMarketData(
+      submitMarketData(draft),
+      "reviewer-1",
+      "2026-08-14T10:00:00Z",
+    );
+    expect(rejected.reviewStatus).toBe("rejected");
+    expect(rejected.reviewedBy).toBe("reviewer-1");
+    expect(rejected.reviewedAt).toBe("2026-08-14T10:00:00Z");
+    // The rejection reason is carried on the record for the requester.
+    expect(rejected.notes).toBe("Value looks inflated vs published rates");
+  });
+
+  it("restarts the review loop when a rejected record is resubmitted", () => {
+    const draft = marketDataRecordSchema.parse({
+      id: "00000000-0000-4000-8000-000000000004",
+      type: "tariff",
+      countryCode: "KE",
+      admin1: null,
+      utility: "Fixture Utility",
+      currency: "KES",
+      version: "2026-04",
+      effectiveFrom: "2026-04-01",
+      effectiveTo: null,
+      sourceUrl: "https://example.test/tariff-4",
+      sourceTitle: "Fixture tariff 4",
+      payload: { windows: [] },
+      completeness: "complete",
+      reviewStatus: "draft",
+      reviewedBy: null,
+      reviewedAt: null,
+      notes: "",
+    });
+    const rejected = rejectMarketData(
+      submitMarketData(draft),
+      "reviewer-1",
+      "2026-08-14T10:00:00Z",
+    );
+    const resubmitted = submitMarketData(rejected);
+    expect(resubmitted.reviewStatus).toBe("in-review");
+    expect(resubmitted.reviewedBy).toBeNull();
+    expect(resubmitted.reviewedAt).toBeNull();
+  });
+
+  it("will not resubmit a record that is not rejected", () => {
+    const draft = marketDataRecordSchema.parse({
+      id: "00000000-0000-4000-8000-000000000005",
+      type: "tariff",
+      countryCode: "KE",
+      admin1: null,
+      utility: "Fixture Utility",
+      currency: "KES",
+      version: "2026-05",
+      effectiveFrom: "2026-05-01",
+      effectiveTo: null,
+      sourceUrl: "https://example.test/tariff-5",
+      sourceTitle: "Fixture tariff 5",
+      payload: { windows: [] },
+      completeness: "complete",
+      reviewStatus: "draft",
+      reviewedBy: null,
+      reviewedAt: null,
+      notes: "",
+    });
+    const approved = approveMarketData(
+      submitMarketData(draft),
+      "reviewer-1",
+      "2026-08-14T10:00:00Z",
+    );
+    expect(() => submitMarketData(approved))
+      .toThrow("Only draft or rejected records can be submitted for review.");
+  });
+
+  it("only reviews records that are awaiting review", () => {
+    const draft = marketDataRecordSchema.parse({
+      id: "00000000-0000-4000-8000-000000000003",
+      type: "tariff",
+      countryCode: "KE",
+      admin1: null,
+      utility: "Fixture Utility",
+      currency: "KES",
+      version: "2026-03",
+      effectiveFrom: "2026-03-01",
+      effectiveTo: null,
+      sourceUrl: "https://example.test/tariff-3",
+      sourceTitle: "Fixture tariff 3",
+      payload: { windows: [] },
+      completeness: "complete",
+      reviewStatus: "draft",
+      reviewedBy: null,
+      reviewedAt: null,
+      notes: "",
+    });
+    expect(() => rejectMarketData(draft, "reviewer-1", "2026-08-14T10:00:00Z"))
+      .toThrow("Record is not awaiting review.");
   });
 });
 

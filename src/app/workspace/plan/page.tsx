@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { permanentRedirect } from "next/navigation";
 import { getWorkspaceContext, listSites } from "@/features/workspace/queries";
+import { listApprovedTariffs } from "@/features/decision-platform/queries";
 import { PlanStepper } from "@/features/workspace/components/plan-stepper";
 import { safeQuery } from "@/features/workspace/safe-query";
 import { DegradedNotice } from "@/features/workspace/components/degraded-notice";
@@ -29,11 +30,12 @@ export default async function PlanPage({
     permanentRedirect(`/workspace/projects/${params.scenario}/assessment`);
   }
 
-  const planData = await safeQuery("assessment sites", () =>
-    listSites(organization.id),
+  const planData = await safeQuery("assessment plan", () =>
+    Promise.all([listSites(organization.id), listApprovedTariffs(organization.id)]),
   );
   if (!planData.ok) return <DegradedNotice />;
-  const energySites = planData.data.filter(hasEnergySystems);
+  const [allSites, approvedTariffs] = planData.data;
+  const energySites = allSites.filter(hasEnergySystems);
 
   if (energySites.length === 0) {
     return (
@@ -74,6 +76,7 @@ export default async function PlanPage({
             .map((id) => systemById(id).shortLabel),
         }))}
         initialDraft={null}
+        approvedTariffs={approvedTariffs}
         googleAvailable={solarProviderCapabilities().googleAvailable}
         eeaRestricted={solarProviderCapabilities().eeaRestricted}
       />
