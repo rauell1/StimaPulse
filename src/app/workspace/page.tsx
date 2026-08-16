@@ -1,8 +1,10 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { getWorkspaceContext, getOverviewStats } from "@/features/workspace/queries";
+import { mostActionableScenario } from "@/features/workspace/scenario-queries";
 import { safeQuery } from "@/features/workspace/safe-query";
 import { DegradedNotice } from "@/features/workspace/components/degraded-notice";
+import { ContinueHero } from "@/features/workspace/components/continue-hero";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Home | SafariCharge V2.1" };
@@ -12,23 +14,23 @@ function HomeSkeleton() {
 }
 
 async function HomeContent({ organizationId }: { organizationId: string }) {
-  const result = await safeQuery("home summary", () => getOverviewStats(organizationId));
+  const result = await safeQuery("home summary", () =>
+    Promise.all([
+      getOverviewStats(organizationId),
+      mostActionableScenario(organizationId),
+    ]),
+  );
   if (!result.ok) return <DegradedNotice />;
-  const stats = result.data;
-  const nextAction = stats.siteCount === 0
-    ? { href: "/workspace/projects", label: "Create your first project", text: "Start with the location and the outcome you want." }
-    : stats.latestScenarioId
-      ? { href: `/workspace/projects/${stats.latestScenarioId}`, label: "Continue your latest project", text: "Review the recommendation and choose the next step." }
+  const [stats, heroScenario] = result.data;
+  const fallback = heroScenario
+    ? undefined
+    : stats.siteCount === 0
+      ? { href: "/workspace/projects", label: "Create your first project", text: "Start with the location and the outcome you want." }
       : { href: "/workspace/plan", label: "Start an assessment", text: "Answer a guided set of questions to create your first option." };
 
   return (
     <>
-      <section className="ws-card ws-next" aria-label="Recommended next action">
-        <p className="eyebrow">Recommended next step</p>
-        <h2>{nextAction.label}</h2>
-        <p>{nextAction.text}</p>
-        <Link className="primary-button" href={nextAction.href}>Continue</Link>
-      </section>
+      <ContinueHero scenario={heroScenario} fallback={fallback} />
 
       <section className="journey-grid" aria-label="How SafariCharge works">
         <article className="journey-card"><strong>1. Project</strong><p>Describe the site, systems and goals.</p></article>

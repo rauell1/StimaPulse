@@ -7,8 +7,25 @@ export default defineConfig({
       "@": path.resolve(__dirname, "src"),
     },
   },
+  ssr: {
+    resolve: {
+      // Inlined node_modules deps resolve through the SSR pipeline; the
+      // "server-only" package exports an empty entry under this condition,
+      // letting query modules (scenario-queries, run-queries) import cleanly
+      // in integration tests.
+      conditions: ["react-server"],
+    },
+  },
   test: {
     environment: "node",
     include: ["src/**/*.test.ts", "scripts/**/*.test.ts"],
+    server: {
+      deps: {
+        // server-only would otherwise be externalized (loaded by Node, which
+        // ignores export conditions); inlining lets Vite's SSR resolver apply
+        // the react-server condition above.
+        inline: ["server-only"],
+      },
+    },
   },
 });

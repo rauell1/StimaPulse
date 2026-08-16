@@ -1,12 +1,23 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { getWorkspaceContext, listSites } from "@/features/workspace/queries";
-import { listScenarios } from "@/features/workspace/scenario-queries";
+import {
+  latestScenarioPerSite,
+  listScenarios,
+  mostActionableScenario,
+} from "@/features/workspace/scenario-queries";
 import { safeQuery } from "@/features/workspace/safe-query";
 import { DegradedNotice } from "@/features/workspace/components/degraded-notice";
+import { ContinueHero } from "@/features/workspace/components/continue-hero";
 import { NewSiteForm } from "@/features/workspace/components/new-site-form";
 import { SiteSystemsForm } from "@/features/workspace/components/site-systems-form";
 import { SUPPORTED_MARKETS } from "@/features/workspace/schemas";
+import { nextStepFor } from "@/features/workspace/next-step";
+import {
+  enabledSystemIds,
+  hasEnergySystems,
+  systemById,
+} from "@/features/workspace/systems";
 
 export const dynamic = "force-dynamic";
 
@@ -36,37 +47,24 @@ async function ProjectsListContent({
     Promise.all([
       listSites(organizationId),
       listScenarios(organizationId, cursor),
+      latestScenarioPerSite(organizationId),
+      mostActionableScenario(organizationId),
     ]),
   );
   if (!listsResult.ok) return <DegradedNotice />;
-  const [siteList, scenarioPage] = listsResult.data;
+  const [siteList, scenarioPage, latestScenarioBySite, heroScenario] = listsResult.data;
   const marketLabel = (code: string) =>
     SUPPORTED_MARKETS.find((m) => m.countryCode === code)?.label ?? code;
-  const systemsFor = (site: {
-    solarEnabled: boolean;
-    evChargingEnabled: boolean;
-    gridEnabled: boolean;
-    waterPumpingEnabled: boolean;
-  }) => [
-    site.solarEnabled ? "Solar" : null,
-    site.evChargingEnabled ? "EV" : null,
-    site.gridEnabled ? "Electricity" : null,
-    site.waterPumpingEnabled ? "Water" : null,
-  ].filter((system): system is string => Boolean(system));
-  const latestScenarioFor = new Map<string, (typeof scenarioPage.items)[number]>();
-  for (const scenario of scenarioPage.items) {
-    if (!latestScenarioFor.has(scenario.siteId)) {
-      latestScenarioFor.set(scenario.siteId, scenario);
-    }
-  }
 
   return (
     <>
+      <ContinueHero scenario={heroScenario} />
+
       <section className="projects-section" aria-label="Projects">
         <div className="projects-section-heading">
           <div>
             <p className="eyebrow"><span /> Your projects</p>
-            <h2>Choose a project to continue.</h2>
+            <h2>All projects</h2>
           </div>
         </div>
         {siteList.length === 0 ? (
@@ -80,46 +78,51 @@ async function ProjectsListContent({
           </div>
         ) : (
           <ul className="project-card-grid">
-            {siteList.map((site) => (
-              <li className="project-card" key={site.id}>
-                <div className="project-card-main">
-                  <div className="project-card-heading">
-                    <div>
-                  <h3>{site.name}</h3>
-                  <p className="ws-muted">
-                        {marketLabel(site.countryCode)}
-                  </p>
+            {siteList.map((site) => {
+              const latest = latestScenarioBySite.get(site.id);
+              const next = latest ? nextStepFor(latest) : null;
+              return (
+                <li className="project-card" key={site.id}>
+                  <div className="project-card-main">
+                    <div className="project-card-heading">
+                      <div>
+                        <h3>{site.name}</h3>
+                        <p className="ws-muted">{marketLabel(site.countryCode)}</p>
+                      </div>
+                      <span className="project-count">
+                        {site.scenarioCount === 0
+                          ? "Not assessed"
+                          : `${site.scenarioCount} saved ${site.scenarioCount === 1 ? "assessment" : "assessments"}`}
+                      </span>
                     </div>
-                    <span className="project-count">
-                      {site.scenarioCount === 0
-                        ? "Not assessed"
-                        : `${site.scenarioCount} saved ${site.scenarioCount === 1 ? "assessment" : "assessments"}`}
-                    </span>
+                    <div className="site-system-badges">
+                      {enabledSystemIds(site).map((id) => (
+                        <span className="ws-badge" key={id}>{systemById(id).shortLabel}</span>
+                      ))}
+                    </div>
                   </div>
-                  <div className="site-system-badges">
-                    {systemsFor(site).map((system) => (
-                      <span className="ws-badge" key={system}>{system}</span>
-                    ))}
+                  <div className="project-card-actions">
+                    {next ? (
+                      <>
+                        <Link className="primary-button" href={next.href}>{next.label}</Link>
+                        {next.kind === "review-recommendation" && (
+                          <Link className="text-link" href={next.proposal.href}>{next.proposal.label}</Link>
+                        )}
+                      </>
+                    ) : hasEnergySystems(site) ? (
+                      <Link className="primary-button" href="/workspace/plan">Start assessment</Link>
+                    ) : null}
+                    {site.waterPumpingEnabled && <Link className="text-link" href="/workspace/water">Open water plan</Link>}
+                    {canCreate && (
+                      <details className="project-settings">
+                        <summary>Change included systems</summary>
+                        <SiteSystemsForm site={site} />
+                      </details>
+                    )}
                   </div>
-                </div>
-                <div className="project-card-actions">
-                  {latestScenarioFor.get(site.id) ? (
-                    <Link className="primary-button" href={`/workspace/projects/${latestScenarioFor.get(site.id)!.id}`}>
-                      Continue project
-                    </Link>
-                  ) : (site.gridEnabled || site.solarEnabled || site.evChargingEnabled) ? (
-                    <Link className="primary-button" href="/workspace/plan">Start assessment</Link>
-                  ) : null}
-                  {site.waterPumpingEnabled && <Link className="text-link" href="/workspace/water">Open water plan</Link>}
-                  {canCreate && (
-                    <details className="project-settings">
-                      <summary>Change included systems</summary>
-                      <SiteSystemsForm site={site} />
-                    </details>
-                  )}
-                </div>
-              </li>
-            ))}
+                </li>
+              );
+            })}
           </ul>
         )}
       </section>

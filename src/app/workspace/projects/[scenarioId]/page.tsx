@@ -7,6 +7,7 @@ import { ScenarioActions } from "@/features/workspace/components/scenario-row-ac
 import { RequestRunButton, CancelRunButton, DeleteRunButton } from "@/features/workspace/components/run-controls";
 import { ProjectJourney } from "@/features/workspace/components/project-journey";
 import { marketFor } from "@/features/workspace/plan-draft";
+import { nextStepFor } from "@/features/workspace/next-step";
 import { safeQuery } from "@/features/workspace/safe-query";
 import { DegradedNotice } from "@/features/workspace/components/degraded-notice";
 import { formatMoneyMinor } from "@/lib/format";
@@ -32,6 +33,34 @@ export default async function ProjectPage({ params }: { params: Promise<{ scenar
   const runs = detail.data.runs;
   const run = scenario.latestRun;
   const outputs = run?.outputs ?? null;
+  const hasInFlightRun = runs.some(
+    (r) =>
+      (r.status === "queued" || r.status === "running") &&
+      r.authority === "authoritative",
+  );
+  const nextStep = nextStepFor({
+    id: scenario.id,
+    latestRun: run ? { id: run.id, hasOutputs: Boolean(run.outputs) } : null,
+    hasInFlightRun,
+  });
+  const hasRecommendation = nextStep.kind === "review-recommendation";
+  const nextStepCopy = {
+    "review-recommendation": {
+      subtitle: "Recommendation ready",
+      heading: "Review the recommendation",
+      body: "Check the expected savings, renewable contribution and resilience before preparing the client proposal.",
+    },
+    "calculation-in-progress": {
+      subtitle: "Calculation in progress",
+      heading: "Calculation in progress",
+      body: "SafariCharge is still calculating this scenario. The result will appear here when the run finishes.",
+    },
+    "continue-assessment": {
+      subtitle: "Assessment in progress",
+      heading: "Complete the assessment",
+      body: "Confirm the project needs and assumptions so SafariCharge can prepare a recommendation.",
+    },
+  }[nextStep.kind];
   const market = scenario.draft ? marketFor(scenario.draft.countryCode) : null;
   const money = (minor: number) => market
     ? formatMoneyMinor(minor, market.currency, market.minorUnitExponent, market.countryCode)
@@ -44,29 +73,31 @@ export default async function ProjectPage({ params }: { params: Promise<{ scenar
       <header className="ws-header">
         <p className="eyebrow"><span /> {scenario.siteName}</p>
         <h1>{scenario.name}</h1>
-        <p className="ws-muted">
-          {outputs ? "Recommendation ready" : "Assessment in progress"}
-        </p>
+        <p className="ws-muted">{nextStepCopy.subtitle}</p>
       </header>
 
       <ProjectJourney scenarioId={scenario.id} stage="overview" proposalRunId={run?.id} />
 
       <section className="ws-card" aria-label="Project next action">
         <p className="eyebrow">Next step</p>
-        <h2>{outputs ? "Review the recommendation" : "Complete the assessment"}</h2>
-        <p className="ws-muted">
-          {outputs
-            ? "Check the expected savings, renewable contribution and resilience before preparing the client proposal."
-            : "Confirm the project needs and assumptions so SafariCharge can prepare a recommendation."}
-        </p>
+        <h2>{nextStepCopy.heading}</h2>
+        <p className="ws-muted">{nextStepCopy.body}</p>
         <div className="scenario-toolbar">
-          <Link className="primary-button" href={outputs ? "#recommendation" : `/workspace/projects/${scenario.id}/assessment`}>
-            {outputs ? "View recommendation" : "Continue assessment"}
-          </Link>
-          {outputs && (
-            <Link className="oauth-button" href={`/workspace/projects/${scenario.id}/proposal/${run!.id}`}>
-              Open client proposal
-            </Link>
+          {nextStep.kind === "calculation-in-progress" ? (
+            <button type="button" className="primary-button" disabled aria-busy="true">
+              Calculating…
+            </button>
+          ) : (
+            <>
+              <Link className="primary-button" href={nextStep.href}>
+                {nextStep.label}
+              </Link>
+              {hasRecommendation && (
+                <Link className="oauth-button" href={nextStep.proposal.href}>
+                  Open client proposal
+                </Link>
+              )}
+            </>
           )}
         </div>
       </section>
@@ -104,8 +135,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ scenar
         <p className="eyebrow">Proposal</p>
         <h2>Turn the recommendation into a client conversation.</h2>
         <p className="ws-muted">The proposal explains the recommended system, commercial value, assumptions and delivery steps in plain language.</p>
-        {run ? (
-          <Link className="primary-button" href={`/workspace/projects/${scenario.id}/proposal/${run.id}`}>View proposal</Link>
+        {hasRecommendation ? (
+          <Link className="primary-button" href={nextStep.proposal.href}>View proposal</Link>
         ) : (
           <p className="ws-muted">A proposal becomes available after the first completed assessment.</p>
         )}

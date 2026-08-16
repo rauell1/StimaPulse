@@ -25,6 +25,7 @@ import {
 } from "./plan-draft";
 import { getWorkspaceContext } from "./queries";
 import type { ActionState } from "./schemas";
+import { hasEnergySystems } from "./systems";
 import { persistMultiDayOutlook, runMultiDay } from "./multi-day";
 import { DEFAULT_SIZING_CATALOG } from "@/domain/sizing/catalog";
 
@@ -130,8 +131,8 @@ export async function saveScenarioAction(
 
   const site = await siteInOrg(payload.siteId, ctx.organizationId);
   if (!site) return { error: "That site was not found." };
-  if (!site.gridEnabled && !site.solarEnabled && !site.evChargingEnabled) {
-    return { error: "Energy scenarios require Grid, Solar, or EV to be enabled for the site." };
+  if (!hasEnergySystems(site)) {
+    return { error: "Energy scenarios require Electricity, Solar, or EV to be enabled for the site." };
   }
 
   if (payload.scenarioId) {

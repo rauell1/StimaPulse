@@ -4,6 +4,12 @@ import { getWorkspaceContext, listSites } from "@/features/workspace/queries";
 import { PlanStepper } from "@/features/workspace/components/plan-stepper";
 import { safeQuery } from "@/features/workspace/safe-query";
 import { DegradedNotice } from "@/features/workspace/components/degraded-notice";
+import {
+  enabledSystemIds,
+  hasEnergySystems,
+  isEnergySystem,
+  systemById,
+} from "@/features/workspace/systems";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "New assessment | SafariCharge V2.1" };
@@ -26,9 +32,7 @@ export default async function PlanPage({
     listSites(organization.id),
   );
   if (!planData.ok) return <DegradedNotice />;
-  const energySites = planData.data.filter(
-    (site) => site.gridEnabled || site.solarEnabled || site.evChargingEnabled,
-  );
+  const energySites = planData.data.filter(hasEnergySystems);
 
   if (energySites.length === 0) {
     return (
@@ -64,11 +68,9 @@ export default async function PlanPage({
         sites={energySites.map((site) => ({
           id: site.id,
           name: site.name,
-          systems: [
-            site.solarEnabled ? "Solar" : null,
-            site.evChargingEnabled ? "EV" : null,
-            site.gridEnabled ? "Grid" : null,
-          ].filter((system): system is string => Boolean(system)),
+          systems: enabledSystemIds(site)
+            .filter(isEnergySystem)
+            .map((id) => systemById(id).shortLabel),
         }))}
         initialDraft={null}
       />

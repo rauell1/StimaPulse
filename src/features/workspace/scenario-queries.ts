@@ -1,6 +1,6 @@
 import "server-only";
-import { and, desc, eq, inArray, isNull, lt, or } from "drizzle-orm";
-import { db } from "@/db";
+import { and, desc, eq, inArray, isNull, lt, ne, or } from "drizzle-orm";
+import { db, type Database } from "@/db";
 import {
   sites,
   scenarios,
@@ -14,6 +14,7 @@ import {
   encodeCursor,
   DEFAULT_PAGE_SIZE,
 } from "./pagination";
+import { compareActionability, nextStepFor } from "./next-step";
 
 /**
  * Scenario reads. EVERY function takes the verified organizationId from the
@@ -33,7 +34,8 @@ export interface ScenarioListItem {
   solarEnabled: boolean;
   evChargingEnabled: boolean;
   waterPumpingEnabled: boolean;
-  assumptionVersion: number | null;
+  /** Latest succeeded run, when one exists - lets list consumers decide the scenario's next action. */
+  latestRun: { id: string; hasOutputs: boolean } | null;
   createdAt: Date;
 }
 
@@ -70,7 +72,6 @@ export async function listScenarios(
       solarEnabled: sites.solarEnabled,
       evChargingEnabled: sites.evChargingEnabled,
       waterPumpingEnabled: sites.waterPumpingEnabled,
-      activeAssumptionSetId: scenarios.activeAssumptionSetId,
       createdAt: scenarios.createdAt,
     })
     .from(scenarios)
@@ -87,7 +88,7 @@ export async function listScenarios(
     .limit(pageSize + 1);
 
   const page = rows.slice(0, pageSize);
-  const versions = await versionsFor(page.map((r) => r.activeAssumptionSetId));
+  const runs = await latestRunFor(page);
 
   return {
     items: page.map((r) => ({
@@ -101,7 +102,7 @@ export async function listScenarios(
       solarEnabled: r.solarEnabled,
       evChargingEnabled: r.evChargingEnabled,
       waterPumpingEnabled: r.waterPumpingEnabled,
-      assumptionVersion: versions.get(r.activeAssumptionSetId ?? "") ?? null,
+      latestRun: runs.get(r.id) ?? null,
       createdAt: r.createdAt,
     })),
     nextCursor:
@@ -114,16 +115,187 @@ export async function listScenarios(
   };
 }
 
-async function versionsFor(
-  ids: (string | null)[],
-): Promise<Map<string, number>> {
-  const present = ids.filter((x): x is string => x !== null);
-  if (present.length === 0) return new Map();
+/**
+ * Scenarios with a queued or running authoritative run: the user is
+ * waiting on a real calculation, so the scenario's next step is "in
+ * progress" rather than resume or review. Preview runs are synchronous and
+ * illustrative runs are lab-side, so only authoritative runs count.
+ */
+async function inFlightRunFor(
+  page: { id: string }[],
+  client: Database = db(),
+): Promise<Set<string>> {
+  if (page.length === 0) return new Set();
+  const rows = await client
+    .select({ scenarioId: calculationRuns.scenarioId })
+    .from(calculationRuns)
+    .where(
+      and(
+        inArray(
+          calculationRuns.scenarioId,
+          page.map((r) => r.id),
+        ),
+        inArray(calculationRuns.status, ["queued", "running"]),
+        eq(calculationRuns.authority, "authoritative"),
+      ),
+    );
+  return new Set(rows.map((r) => r.scenarioId));
+}
+
+/**
+ * The single newest scenario per site (with its latest succeeded run and
+ * in-flight status), used by the projects card grid to drive each card's
+ * next-step CTA. Independent of scenario pagination, so "continue" always
+ * points at the true latest saved assessment for the site, no matter which
+ * page is being viewed.
+ */
+export interface LatestScenarioPerSite {
+  id: string;
+  latestRun: { id: string; hasOutputs: boolean } | null;
+  hasInFlightRun: boolean;
+}
+
+export async function latestScenarioPerSite(
+  organizationId: string,
+): Promise<Map<string, LatestScenarioPerSite>> {
   const rows = await db()
-    .select({ id: assumptionSets.id, version: assumptionSets.version })
-    .from(assumptionSets)
-    .where(inArray(assumptionSets.id, present));
-  return new Map(rows.map((r) => [r.id, r.version]));
+    .selectDistinctOn([sites.id], {
+      siteId: sites.id,
+      id: scenarios.id,
+    })
+    .from(sites)
+    .innerJoin(scenarios, eq(scenarios.siteId, sites.id))
+    .where(
+      and(
+        eq(sites.organizationId, organizationId),
+        isNull(sites.deletedAt),
+        isNull(scenarios.deletedAt),
+      ),
+    )
+    .orderBy(sites.id, desc(scenarios.createdAt), desc(scenarios.id));
+
+  const [runs, inFlight] = await Promise.all([
+    latestRunFor(rows),
+    inFlightRunFor(rows),
+  ]);
+  return new Map(
+    rows.map((r) => [
+      r.siteId,
+      {
+        id: r.id,
+        latestRun: runs.get(r.id) ?? null,
+        hasInFlightRun: inFlight.has(r.id),
+      },
+    ]),
+  );
+}
+
+/**
+ * Latest succeeded run per scenario (id, whether it produced outputs, and
+ * when it ran), so list consumers can decide a scenario's next action and
+ * recency without per-row queries. Runs are immutable once terminal, so
+ * this never changes under a reader.
+ */
+async function latestRunFor(
+  page: { id: string }[],
+  client: Database = db(),
+): Promise<Map<string, { id: string; hasOutputs: boolean; createdAt: Date }>> {
+  if (page.length === 0) return new Map();
+  const rows = await client
+    .selectDistinctOn([calculationRuns.scenarioId], {
+      scenarioId: calculationRuns.scenarioId,
+      id: calculationRuns.id,
+      outputs: calculationRuns.outputs,
+      createdAt: calculationRuns.createdAt,
+    })
+    .from(calculationRuns)
+    .where(
+      and(
+        inArray(
+          calculationRuns.scenarioId,
+          page.map((r) => r.id),
+        ),
+        eq(calculationRuns.status, "succeeded"),
+      ),
+    )
+    .orderBy(calculationRuns.scenarioId, desc(calculationRuns.createdAt));
+  return new Map(
+    rows.map((r) => [
+      r.scenarioId,
+      {
+        id: r.id,
+        hasOutputs: Boolean(r.outputs),
+        createdAt: r.createdAt,
+      },
+    ]),
+  );
+}
+
+export interface MostActionableScenario {
+  id: string;
+  name: string;
+  siteName: string;
+  latestRun: { id: string; hasOutputs: boolean; createdAt: Date } | null;
+  hasInFlightRun: boolean;
+  createdAt: Date;
+}
+
+/**
+ * The single most actionable scenario across the organization, for the
+ * projects page's "Continue" hero. An in-flight authoritative calculation
+ * ranks first, then unfinished assessments, then ready recommendations;
+ * within the same tier the most recently active scenario wins (activity =
+ * scenario creation or its latest run). Archived scenarios are never
+ * candidates.
+ */
+export async function mostActionableScenario(
+  organizationId: string,
+  client: Database = db(),
+): Promise<MostActionableScenario | null> {
+  const rows = await client
+    .select({
+      id: scenarios.id,
+      name: scenarios.name,
+      siteId: sites.id,
+      siteName: sites.name,
+      createdAt: scenarios.createdAt,
+    })
+    .from(scenarios)
+    .innerJoin(sites, eq(scenarios.siteId, sites.id))
+    .where(
+      and(
+        eq(sites.organizationId, organizationId),
+        isNull(sites.deletedAt),
+        isNull(scenarios.deletedAt),
+        ne(scenarios.status, "archived"),
+      ),
+    );
+
+  const [runs, inFlight] = await Promise.all([
+    latestRunFor(rows, client),
+    inFlightRunFor(rows, client),
+  ]);
+  const candidates = rows.map((row) => {
+    const latestRun = runs.get(row.id) ?? null;
+    const hasInFlightRun = inFlight.has(row.id);
+    return {
+      scenario: {
+        id: row.id,
+        name: row.name,
+        siteName: row.siteName,
+        latestRun,
+        hasInFlightRun,
+        createdAt: row.createdAt,
+      },
+      step: nextStepFor({ id: row.id, latestRun, hasInFlightRun }),
+      lastActiveAt: Math.max(
+        row.createdAt.getTime(),
+        latestRun ? latestRun.createdAt.getTime() : 0,
+      ),
+    };
+  });
+  candidates.sort(compareActionability);
+  return candidates[0]?.scenario ?? null;
 }
 
 export interface ScenarioDetail {

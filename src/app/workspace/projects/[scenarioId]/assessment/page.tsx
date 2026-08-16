@@ -6,6 +6,12 @@ import { PlanStepper } from "@/features/workspace/components/plan-stepper";
 import { ProjectJourney } from "@/features/workspace/components/project-journey";
 import { safeQuery } from "@/features/workspace/safe-query";
 import { DegradedNotice } from "@/features/workspace/components/degraded-notice";
+import {
+  enabledSystemIds,
+  hasEnergySystems,
+  isEnergySystem,
+  systemById,
+} from "@/features/workspace/systems";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Project assessment | SafariCharge" };
@@ -28,9 +34,7 @@ export default async function ProjectAssessmentPage({
   if (!result.ok) return <DegradedNotice />;
   if (!result.data.scenario) notFound();
   const scenario = result.data.scenario;
-  const energySites = result.data.sites.filter(
-    (site) => site.gridEnabled || site.solarEnabled || site.evChargingEnabled,
-  );
+  const energySites = result.data.sites.filter(hasEnergySystems);
 
   return (
     <main>
@@ -50,11 +54,9 @@ export default async function ProjectAssessmentPage({
         sites={energySites.map((site) => ({
           id: site.id,
           name: site.name,
-          systems: [
-            site.solarEnabled ? "Solar" : null,
-            site.evChargingEnabled ? "EV" : null,
-            site.gridEnabled ? "Grid" : null,
-          ].filter((system): system is string => Boolean(system)),
+          systems: enabledSystemIds(site)
+            .filter(isEnergySystem)
+            .map((id) => systemById(id).shortLabel),
         }))}
         scenarioId={scenario.id}
         scenarioName={scenario.name}

@@ -3,51 +3,9 @@
 import { useActionState, useState } from "react";
 import { createSiteAction } from "@/features/workspace/actions";
 import { SUPPORTED_MARKETS, type ActionState } from "@/features/workspace/schemas";
+import { SYSTEMS, type SystemId } from "@/features/workspace/systems";
 
-// ── System component definitions ──────────────────────────────────────────────
-
-const SYSTEMS = [
-  {
-    id: "solarEnabled",
-    label: "Solar panels",
-    icon: "☀",
-    description: "See how solar panels could reduce your bill and what a suitable system may cost.",
-    recommended: true,
-  },
-  {
-    id: "gridEnabled",
-    label: "Electricity grid",
-    icon: "⚡",
-    description: "Include the electricity you buy from your utility and compare it with solar.",
-    recommended: false,
-  },
-  {
-    id: "batteryEnabled",
-    label: "Battery backup",
-    icon: "🔋",
-    description: "See how a battery could keep essential equipment running and reduce peak costs.",
-    recommended: false,
-    formName: "batteryEnabled",
-  },
-  {
-    id: "evChargingEnabled",
-    label: "EV charging",
-    icon: "🚗",
-    description: "Estimate the power and cost needed to charge your vehicles.",
-    recommended: false,
-  },
-  {
-    id: "waterPumpingEnabled",
-    label: "Water pumping",
-    icon: "💧",
-    description: "Plan borehole pumping, water storage, and the energy needed to run the pump.",
-    recommended: false,
-  },
-] as const;
-
-type SystemId = (typeof SYSTEMS)[number]["id"];
-
-// ── Step 1 — Site identity ─────────────────────────────────────────────────────
+// ── Step 1: Site identity ─────────────────────────────────────────────────────
 
 function StepIdentity({
   name,
@@ -104,14 +62,14 @@ function StepIdentity({
   );
 }
 
-// ── Step 2 — System selection ──────────────────────────────────────────────────
+// ── Step 2: System selection ──────────────────────────────────────────────────
 
 function SystemCard({
   system,
   selected,
   onToggle,
 }: {
-  system: typeof SYSTEMS[number];
+  system: (typeof SYSTEMS)[number];
   selected: boolean;
   onToggle: () => void;
 }) {
@@ -214,10 +172,14 @@ export function NewSiteForm() {
       <input type="hidden" name="name" value={name} />
       <input type="hidden" name="countryCode" value={countryCode} />
       <input type="hidden" name="timezone" value={market?.timezone ?? ""} />
-      <input type="hidden" name="solarEnabled" value={selected.has("solarEnabled") ? "on" : ""} />
-      <input type="hidden" name="gridEnabled" value={selected.has("gridEnabled") ? "on" : ""} />
-      <input type="hidden" name="evChargingEnabled" value={selected.has("evChargingEnabled") ? "on" : ""} />
-      <input type="hidden" name="waterPumpingEnabled" value={selected.has("waterPumpingEnabled") ? "on" : ""} />
+      {SYSTEMS.map((system) => (
+        <input
+          key={system.id}
+          type="hidden"
+          name={system.id}
+          value={selected.has(system.id) ? "on" : ""}
+        />
+      ))}
 
       {step === 1 ? (
         <StepIdentity
