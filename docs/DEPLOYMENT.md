@@ -48,6 +48,21 @@ The environment schema rejects partial Redis credentials and incomplete QStash/B
 5. Promote to production and monitor readiness, QStash retries/DLQ, Redis errors, Blob failures, and application logs.
 6. Roll back by redeploying the previous build; compatible migrations preserve the rollback window.
 
+## CI gates and secrets
+
+The CI workflow (`ci.yml`) enforces three production-facing gates that
+require repo secrets (GitHub > Settings > Secrets > Actions):
+
+- `DATABASE_URL_UNPOOLED` - the deploy-target Neon unpooled URL. `db:check`
+  fails a push when the target database lacks the repo's migrations, and
+  `db:schema-check` fails when its schema drifts from the latest snapshot.
+- `VERCEL_TOKEN` - a Vercel access token (Account > Settings > Tokens).
+  `verify-production-deployment` fails a push until Vercel production runs
+  the exact pushed commit and is READY.
+
+Both are fail-closed: a missing secret fails CI with a clear message rather
+than skipping the gate.
+
 ## Remaining operational work
 
 - Provision QStash, Upstash Redis, and optional Vercel Blob through the Vercel Marketplace and sync environment variables.
