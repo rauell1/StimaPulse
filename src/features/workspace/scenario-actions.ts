@@ -349,5 +349,12 @@ export async function deleteScenarioAction(
   ]);
 
   revalidatePath("/workspace/projects");
+  revalidatePath("/workspace/portfolio");
+  // Deleters may choose where to land (e.g. stay on the portfolio page). Only
+  // same-origin paths are accepted; anything else falls back to projects.
+  const redirectTo = String(formData.get("redirectTo") ?? "");
+  if (redirectTo.startsWith("/") && !redirectTo.startsWith("//")) {
+    redirect(redirectTo);
+  }
   redirect("/workspace/projects");
 }

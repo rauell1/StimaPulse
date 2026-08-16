@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { DegradedNotice } from "@/features/workspace/components/degraded-notice";
+import { PortfolioDeleteButton } from "@/features/workspace/components/portfolio-row-actions";
 import { getWorkspaceContext, listPortfolioRuns } from "@/features/workspace/queries";
 import { safeQuery } from "@/features/workspace/safe-query";
 
@@ -30,6 +31,7 @@ export default async function PortfolioPage() {
     }),
     { solarKwhDay: 0, demandKwhDay: 0, gridImportKwhDay: 0, co2AvoidedKgYear: 0 },
   );
+  const canDelete = organization.role === "owner" || organization.role === "admin";
 
   return (
     <main>
@@ -56,16 +58,18 @@ export default async function PortfolioPage() {
         </section>
       ) : (
         <div className="compare-table-wrap">
-          <table className="compare-table">
+          <table className="compare-table portfolio-table">
             <thead>
               <tr>
                 <th scope="col">Project option</th>
                 <th scope="col">Project</th>
-                <th scope="col">Solar kWh/day</th>
-                <th scope="col">Demand kWh/day</th>
-                <th scope="col">Grid kWh/day</th>
-                <th scope="col">Renewable</th>
+                <th scope="col" className="num">Solar kWh/day</th>
+                <th scope="col" className="num">Demand kWh/day</th>
+                <th scope="col" className="num">Grid kWh/day</th>
+                <th scope="col" className="num">Renewable</th>
                 <th scope="col">Assessment</th>
+                <th scope="col" className="num">Last assessed</th>
+                {canDelete && <th scope="col" aria-label="Actions" />}
               </tr>
             </thead>
             <tbody>
@@ -77,11 +81,21 @@ export default async function PortfolioPage() {
                     </Link>
                   </th>
                   <td>{run.siteName} ({run.countryCode})</td>
-                  <td>{run.outputs.dispatch.solarKwhDay.toFixed(1)}</td>
-                  <td>{(run.outputs.dispatch.loadKwhDay + run.outputs.dispatch.evKwhDay).toFixed(1)}</td>
-                  <td>{run.outputs.dispatch.gridImportKwhDay.toFixed(1)}</td>
-                  <td>{run.outputs.dispatch.renewableFrac === null ? "-" : `${(run.outputs.dispatch.renewableFrac * 100).toFixed(0)}%`}</td>
-                  <td>{run.authority}</td>
+                  <td className="num">{run.outputs.dispatch.solarKwhDay.toFixed(1)}</td>
+                  <td className="num">{(run.outputs.dispatch.loadKwhDay + run.outputs.dispatch.evKwhDay).toFixed(1)}</td>
+                  <td className="num">{run.outputs.dispatch.gridImportKwhDay.toFixed(1)}</td>
+                  <td className="num">{run.outputs.dispatch.renewableFrac === null ? "-" : `${(run.outputs.dispatch.renewableFrac * 100).toFixed(0)}%`}</td>
+                  <td>
+                    <span className={`assessment-badge assessment-${run.authority}`}>
+                      {run.authority}
+                    </span>
+                  </td>
+                  <td className="num">{run.createdAt.toISOString().slice(0, 10)}</td>
+                  {canDelete && (
+                    <td className="portfolio-actions">
+                      <PortfolioDeleteButton scenarioId={run.scenarioId} />
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>

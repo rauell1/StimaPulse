@@ -439,6 +439,17 @@ a { color:inherit; text-decoration:none; }
 .compare-table thead th { font:600 15px var(--font-display); letter-spacing:-.01em; }
 .compare-table tbody th { color:var(--muted); font-weight:600; font-size:12px; white-space:nowrap; }
 .compare-table tr:last-child th,.compare-table tr:last-child td { border-bottom:0; }
+.compare-table .num { text-align:right; font-variant-numeric:tabular-nums; }
+.portfolio-table tbody th a { color:var(--ink); font-weight:700; text-decoration:none; }
+.portfolio-table tbody th a:hover { text-decoration:underline; }
+.assessment-badge { display:inline-block; padding:4px 10px; border-radius:99px; font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.06em; white-space:nowrap; }
+.assessment-authoritative { background:var(--moss); color:#fff; }
+.assessment-preview { background:#275d4a12; border:1px solid #275d4a33; color:var(--moss); }
+.portfolio-actions { text-align:right; white-space:nowrap; }
+.portfolio-actions .auth-error:empty { display:none; }
+.portfolio-delete { border:1px solid #a52d2d55; background:#fff; color:#a52d2d; border-radius:7px; padding:6px 12px; font:700 12px var(--font-body); cursor:pointer; }
+.portfolio-delete:hover { background:#a52d2d0d; }
+.portfolio-delete:disabled { opacity:.55; cursor:wait; }
 .plan-step-nav { display:flex; justify-content:space-between; gap:14px; margin-top:28px; }
 .plan-step-nav button { width:auto; cursor:pointer; }
 .plan-step-nav .primary-button { border:0; }
