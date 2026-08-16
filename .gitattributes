@@ -1,0 +1,5 @@
+# Migration files are hashed (md5) by db:check, db:schema-check, and
+# drizzle-kit's own bookkeeping. CRLF vs LF changes the hash, so these must
+# be stored and checked out as LF on every platform.
+drizzle/*.sql text eol=lf
+drizzle/meta/*.json text eol=lf

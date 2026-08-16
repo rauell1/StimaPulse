@@ -19,6 +19,11 @@ that cannot repeat.
   in `__drizzle_migrations`; editing an applied file breaks `db:check` and
   CI's drift check, and `db:migrate` will refuse or re-apply unpredictably.
   To reverse something, write a NEW migration.
+- **Migration SQL files are LF-only** (pinned in `.gitattributes`). The hash
+  checks compare file bytes, so CRLF vs LF would make `db:check` disagree
+  between Windows and Linux. Never introduce CRLF into `drizzle/*.sql` or
+  `drizzle/meta/*.json`; if a fresh checkout shows them as CRLF, fix with
+  `git add --renormalize drizzle`.
 - Prefer **additive (expand) migrations** - new tables/columns, nullable or
   defaulted - so the previous build keeps working against the new schema.
   This preserves the rollback window (old code ignores new schema objects).
