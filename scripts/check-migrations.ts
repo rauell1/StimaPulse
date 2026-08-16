@@ -28,6 +28,16 @@ async function main() {
       "DATABASE_URL_UNPOOLED (or DATABASE_URL) is required. Point it at the database you are about to deploy to.",
     );
   }
+  // Name the target on every verdict so a check against the wrong database is
+  // visible in CI logs (the host/port/database are not secret).
+  const target = (() => {
+    try {
+      const parsed = new URL(url);
+      return `${parsed.host}${parsed.pathname !== "/" ? parsed.pathname : ""}`;
+    } catch {
+      return "(unparsable URL)";
+    }
+  })();
 
   const journalPath = path.join(process.cwd(), "drizzle", "meta", "_journal.json");
   const journal = JSON.parse(
@@ -64,7 +74,7 @@ async function main() {
 
   if (missing.length > 0) {
     console.error(
-      `Blocking deploy: database is behind the repo by ${missing.length} migration(s):`,
+      `Blocking deploy: database is behind the repo by ${missing.length} migration(s) (target: ${target}):`,
     );
     for (const tag of missing) console.error(`  - ${tag}`);
     console.error("");
@@ -75,7 +85,7 @@ async function main() {
 
   const latest = entries[entries.length - 1]?.tag ?? "none";
   console.log(
-    `OK: database has all ${entries.length} migrations applied (latest: ${latest}).`,
+    `OK: database has all ${entries.length} migrations applied (latest: ${latest}) (target: ${target}).`,
   );
 }
 
