@@ -280,8 +280,11 @@ are consistent in-repo; the production DB is the suspect.
 **Prevention going forward (the pre-deploy gate):** never deploy code that
 reads a table/column before the migration that creates it has been applied to
 the target database. The gate is `DATABASE_URL_UNPOOLED=<target> npm run db:check`
-(script: `scripts/check-migrations.ts`) — run it in CI or before any manual
-`vercel deploy`; exit 1 blocks the deploy and names the missing migrations.
+(script: `scripts/check-migrations.ts`) — CI's `verify` job now runs it on
+every push/PR against the repo's `DATABASE_URL_UNPOOLED` secret (the deploy
+target), so a PR fails when that database lacks the latest migrations; also
+run it before any manual `vercel deploy`; exit 1 blocks the deploy and names
+the missing migrations.
 For any schema change: `npm run db:generate`, commit the migration, apply it
 locally AND to the deployment database, and only then deploy. If you change
 `audit_events` metadata usage, jsonb payload shapes, or the `weights` field,

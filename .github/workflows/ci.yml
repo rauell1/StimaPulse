@@ -51,6 +51,17 @@ jobs:
         env:
           DATABASE_URL_UNPOOLED: postgresql://ci:ci@ci-placeholder.example/ci
 
+      - name: Target database has the latest migrations
+        run: npm run db:check
+        env:
+          # Deploy-target database (production Neon unpooled URL) from the
+          # DATABASE_URL_UNPOOLED repo secret. Overrides the job-level
+          # placeholder; DATABASE_URL is blanked so a missing secret fails
+          # closed with the script's own error. Read-only: it only reads
+          # __drizzle_migrations, it never applies migrations.
+          DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_UNPOOLED }}
+          DATABASE_URL: ""
+
   browser-smoke:
     runs-on: ubuntu-latest
     env:

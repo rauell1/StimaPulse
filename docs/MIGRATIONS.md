@@ -34,6 +34,19 @@ database is up to date. **Exit 1** = blocks the deploy and lists the missing
 migrations. Run it in CI and before any manual `vercel deploy`; always point
 it at the database the deploy will use.
 
+### Enforced in CI
+
+The `verify` job in `.github/workflows/ci.yml` runs `npm run db:check` on
+every push to `main` and every pull request, against the database whose
+unpooled URL is stored in the repo's `DATABASE_URL_UNPOOLED` **secret** (the
+deploy target - production). A pull request fails whenever that database
+lacks any committed migration, so a schema change cannot merge before its
+migration is applied to the target. The check is read-only (it only reads
+`__drizzle_migrations`); applying migrations stays a deliberate human step
+(`npm run db:migrate`). If the secret is missing, CI fails closed with the
+script's own error rather than silently passing. Point the gate at a
+different database (e.g., a preview branch) by changing the secret value.
+
 ## Local (dev) workflow
 
 1. `cp .env.example .env.local` and fill in `DATABASE_URL` (pooled) and
@@ -114,5 +127,5 @@ preference:
   and names the missing migrations.
 - **Fix:** apply them with `npm run db:migrate` against the target database,
   then redeploy.
-- **Prevention:** the gate above, run in CI (add a step) and before any
-  manual deploy.
+- **Prevention:** the gate above, enforced in CI (see "Enforced in CI") and
+  before any manual deploy.

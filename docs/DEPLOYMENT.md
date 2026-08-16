@@ -36,8 +36,9 @@ The environment schema rejects partial Redis credentials and incomplete QStash/B
 1. Run lint, typecheck, tests, security audit, build, and migration-drift checks.
 2. Apply committed expand/contract database migrations with the unpooled URL.
    Run `DATABASE_URL_UNPOOLED=<target> npm run db:check` first — it blocks
-   the deploy when the target database is behind the repo's migrations. Full
-   local/production steps and rollback notes: [docs/MIGRATIONS.md](./MIGRATIONS.md).
+   the deploy when the target database is behind the repo's migrations (CI
+   enforces the same check on every push/PR). Full local/production steps
+   and rollback notes: [docs/MIGRATIONS.md](./MIGRATIONS.md).
 3. Deploy to preview with staging Neon, Redis, QStash, and Blob resources.
 4. Exercise sign-in limits, authoritative queue delivery, cancellation/idempotency, artifact generation, and cross-org download denial.
 5. Promote to production and monitor readiness, QStash retries/DLQ, Redis errors, Blob failures, and application logs.
