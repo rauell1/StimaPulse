@@ -97,14 +97,17 @@ function RecordHistoryTimeline({ history }: { history: MarketDataHistoryEntry[] 
   if (history.length === 0) return null;
   return (
     <ul className="record-history-timeline">
-      {history.map((entry, index) => (
-        <li key={index}>
-          <span>{auditActionLabel(entry.action)}{entry.actorName ? ` · ${entry.actorName}` : ""}</span>
-          <time dateTime={entry.createdAt.toISOString()}>
-            {entry.createdAt.toISOString().slice(0, 16).replace("T", " ")} UTC
-          </time>
-        </li>
-      ))}
+      {history.map((entry, index) => {
+        const d = typeof entry.createdAt === "string" ? new Date(entry.createdAt) : entry.createdAt;
+        return (
+          <li key={index}>
+            <span>{auditActionLabel(entry.action)}{entry.actorName ? ` · ${entry.actorName}` : ""}</span>
+            <time dateTime={d.toISOString()}>
+              {d.toISOString().slice(0, 16).replace("T", " ")} UTC
+            </time>
+          </li>
+        );
+      })}
     </ul>
   );
 }
@@ -115,17 +118,26 @@ function financePayload(item: {
   results: unknown;
   countryCode: string;
 }) {
-  const market = marketFor(item.countryCode);
-  return formatFinanceCaseForDisplay(
-    { assumptions: item.assumptions, results: item.results },
-    (minor) =>
-      formatMoneyMinor(
-        minor,
-        market.currency,
-        market.minorUnitExponent,
-        market.countryCode,
-      ),
-  );
+  try {
+    const market = marketFor(item.countryCode);
+    return formatFinanceCaseForDisplay(
+      { assumptions: item.assumptions, results: item.results },
+      (minor) =>
+        formatMoneyMinor(
+          minor,
+          market.currency,
+          market.minorUnitExponent,
+          market.countryCode,
+        ),
+    );
+  } catch (err: unknown) {
+    return {
+      error: "Failed to load finance case data",
+      message: err instanceof Error ? err.message : String(err),
+      assumptions: item.assumptions,
+      results: item.results,
+    };
+  }
 }
 
 /**
