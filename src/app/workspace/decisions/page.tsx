@@ -185,15 +185,35 @@ export default async function DecisionsPage({
 }) {
   const context = await getWorkspaceContext();
   if (!context?.organization) return null;
-  const summary = await getDecisionPlatformSummary(context.organization.id);
-  const [marketHistory, fleetHistory, financeHistory, rfqHistory, telemetryHistory, studyHistory] = await Promise.all([
-    listAuditHistory(context.organization.id, "market_data_record", summary.recentMarketData.map((record) => record.id)),
-    listAuditHistory(context.organization.id, "fleet_asset", summary.recentFleetAssets.map((asset) => asset.id)),
-    listAuditHistory(context.organization.id, "finance_case", summary.recentFinanceCases.map((item) => item.id)),
-    listAuditHistory(context.organization.id, "procurement_rfq", summary.recentRfqs.map((rfq) => rfq.id)),
-    listAuditHistory(context.organization.id, "telemetry_connection", summary.recentTelemetryConnections.map((connection) => connection.id)),
-    listAuditHistory(context.organization.id, "optimization_study", summary.recentStudies.map((study) => study.id)),
-  ]);
+
+  let summary;
+  let historyDict;
+  let errorMsg = null;
+  let errorStack = null;
+  
+  try {
+    summary = await getDecisionPlatformSummary(context.organization.id);
+    historyDict = await Promise.all([
+      listAuditHistory(context.organization.id, "market_data_record", summary.recentMarketData.map((record) => record.id)),
+      listAuditHistory(context.organization.id, "fleet_asset", summary.recentFleetAssets.map((asset) => asset.id)),
+      listAuditHistory(context.organization.id, "finance_case", summary.recentFinanceCases.map((item) => item.id)),
+      listAuditHistory(context.organization.id, "procurement_rfq", summary.recentRfqs.map((rfq) => rfq.id)),
+      listAuditHistory(context.organization.id, "telemetry_connection", summary.recentTelemetryConnections.map((connection) => connection.id)),
+      listAuditHistory(context.organization.id, "optimization_study", summary.recentStudies.map((study) => study.id)),
+    ]);
+  } catch (err: unknown) {
+    errorMsg = err instanceof Error ? err.message : String(err);
+    errorStack = err instanceof Error ? err.stack : null;
+    return (
+      <div className="workspace-page shell decisions-dashboard" style={{ padding: '2rem' }}>
+        <h1>Server Error in DecisionsPage Render</h1>
+        <p style={{ color: 'red' }}><strong>Message:</strong> {errorMsg}</p>
+        <pre style={{ whiteSpace: 'pre-wrap', fontSize: '0.8rem', background: '#f5f5f5', padding: '1rem', marginTop: '1rem' }}>{errorStack}</pre>
+      </div>
+    );
+  }
+
+  const [marketHistory, fleetHistory, financeHistory, rfqHistory, telemetryHistory, studyHistory] = historyDict;
   const hasSites = summary.siteOptions.length > 0;
   const hasScenarios = summary.scenarioOptions.length > 0;
   const requestedScenarioId = (await searchParams).scenario;
