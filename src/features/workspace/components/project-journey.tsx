@@ -43,36 +43,29 @@ export function ProjectJourney({
     // Listen for hash changes
     window.addEventListener("hashchange", handleHashChange);
     
-    // Also set up IntersectionObserver for scroll tracking on the main page
-    const observer = new IntersectionObserver(
-      (entries) => {
-        // Find the most visible section
-        const visibleEntries = entries.filter(e => e.isIntersecting);
-        if (visibleEntries.length > 0) {
-          // Sort by intersection ratio (most visible first)
-          visibleEntries.sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-          const id = visibleEntries[0].target.id;
-          if (id === "recommendation") setActiveStage("recommendation");
-          else if (id === "proposal" && !proposalRunId) setActiveStage("proposal");
-          else if (id === "overview-top") setActiveStage("overview");
-        }
-      },
-      { threshold: 0.5, rootMargin: "-100px 0px -100px 0px" }
-    );
+    // Simpler scroll tracking
+    const handleScroll = () => {
+      const rec = document.getElementById("recommendation");
+      const prop = document.getElementById("proposal");
+      
+      // Determine which section is currently at or near the top of the viewport
+      // 300px gives a nice threshold so it only switches when the section is clearly in focus
+      if (prop && !proposalRunId && prop.getBoundingClientRect().top < 300) {
+        setActiveStage("proposal");
+      } else if (rec && rec.getBoundingClientRect().top < 300) {
+        setActiveStage("recommendation");
+      } else {
+        setActiveStage("overview");
+      }
+    };
 
-    const sections = [
-      document.getElementById("recommendation"),
-      document.getElementById("proposal"),
-    ].filter(Boolean) as HTMLElement[];
-
-    // Add a dummy target for the top of the page if needed, or just let scroll handling 
-    // fallback if no other section is intersecting.
-
-    sections.forEach(s => observer.observe(s));
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    // Trigger once on mount to set correct initial state
+    handleScroll();
 
     return () => {
       window.removeEventListener("hashchange", handleHashChange);
-      observer.disconnect();
+      window.removeEventListener("scroll", handleScroll);
     };
   }, [pathname, scenarioId, initialStage, proposalRunId]);
 
