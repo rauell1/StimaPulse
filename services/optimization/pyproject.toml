@@ -1,0 +1,13 @@
+[project]
+name = "optimization"
+version = "0.1.0"
+description = "SafariCharge dispatch and sizing engine"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115.0",
+    "pydantic>=2.9.2",
+    "uvicorn>=0.31.0",
+    "numpy>=2.1.2",
+    "pulp>=2.8.0",
+]

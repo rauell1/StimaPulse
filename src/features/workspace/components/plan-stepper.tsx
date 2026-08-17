@@ -660,70 +660,84 @@ export function PlanStepper({
   const showPreview = step.slug === "results";
 
   return (
-    <div className="plan-shell">
-      <nav aria-label="Assessment steps">
-        <ol className="plan-steps">
-          {PLAN_STEPS.map((s, i) => (
-            <li key={s.slug}>
-              <button
-                type="button"
-                onClick={() => setIndex(i)}
-                aria-current={i === index ? "step" : undefined}
-                className={i === index ? "active" : undefined}
-              >
-                <span>{String(i + 1).padStart(2, "0")}</span> {s.title}
-              </button>
-            </li>
-          ))}
-        </ol>
-      </nav>
+    <div className="plan-shell-redesign">
+      <div className="plan-sidebar">
+        <nav aria-label="Assessment steps" className="plan-stepper-nav">
+          <ol>
+            {PLAN_STEPS.map((s, i) => (
+              <li key={s.slug}>
+                <button
+                  type="button"
+                  onClick={() => setIndex(i)}
+                  aria-current={i === index ? "step" : undefined}
+                  className={i === index ? "active" : undefined}
+                >
+                  <span>{String(i + 1).padStart(2, "0")}</span> {s.title}
+                </button>
+              </li>
+            ))}
+          </ol>
+        </nav>
 
-      <section className="plan-step-panel" aria-live="polite">
-        <p className="eyebrow">
-          <span /> Step {index + 1} of {PLAN_STEPS.length}
-        </p>
-        <h2>{step.title}</h2>
-        <p className="ws-muted">{step.summary}</p>
+        <section className="plan-form-area" aria-live="polite">
+          <p className="eyebrow">
+            <span /> Step {index + 1} of {PLAN_STEPS.length}
+          </p>
+          <h2>{step.title}</h2>
+          <p className="ws-muted" style={{ marginBottom: "24px" }}>{step.summary}</p>
 
-        {showPreview ? (
+          {showPreview ? (
+            <PreviewPanel draft={draft} />
+          ) : step.slug === "save" ? (
+            <SaveScenarioForm
+              sites={sites}
+              draft={draft}
+              scenarioId={scenarioId}
+              initialName={scenarioName}
+            />
+          ) : (
+            <StepFields
+              slug={step.slug}
+              draft={draft}
+              update={update}
+              googleAvailable={googleAvailable}
+              eeaRestricted={eeaRestricted}
+              approvedTariffs={approvedTariffs}
+            />
+          )}
+
+          <div className="plan-step-nav" style={{ marginTop: '32px', paddingTop: '24px', borderTop: '1px solid var(--line)', display: 'flex', gap: '12px' }}>
+            <button
+              type="button"
+              className="oauth-button"
+              onClick={() => setIndex((i) => Math.max(0, i - 1))}
+              disabled={index === 0}
+            >
+              ← Back
+            </button>
+            <button
+              type="button"
+              className="primary-button"
+              onClick={() => setIndex((i) => Math.min(PLAN_STEPS.length - 1, i + 1))}
+              disabled={index === PLAN_STEPS.length - 1}
+            >
+              Next →
+            </button>
+          </div>
+        </section>
+      </div>
+
+      {!showPreview && step.slug !== "save" && (
+        <aside className="plan-sticky-preview">
+          <div className="sim-section-head" style={{ marginBottom: 0 }}>
+            <div>
+              <p className="eyebrow"><span /> Live calculation</p>
+              <h3>Instant preview</h3>
+            </div>
+          </div>
           <PreviewPanel draft={draft} />
-        ) : step.slug === "save" ? (
-          <SaveScenarioForm
-            sites={sites}
-            draft={draft}
-            scenarioId={scenarioId}
-            initialName={scenarioName}
-          />
-        ) : (
-          <StepFields
-            slug={step.slug}
-            draft={draft}
-            update={update}
-            googleAvailable={googleAvailable}
-            eeaRestricted={eeaRestricted}
-            approvedTariffs={approvedTariffs}
-          />
-        )}
-
-        <div className="plan-step-nav">
-          <button
-            type="button"
-            className="oauth-button"
-            onClick={() => setIndex((i) => Math.max(0, i - 1))}
-            disabled={index === 0}
-          >
-            ← Back
-          </button>
-          <button
-            type="button"
-            className="primary-button"
-            onClick={() => setIndex((i) => Math.min(PLAN_STEPS.length - 1, i + 1))}
-            disabled={index === PLAN_STEPS.length - 1}
-          >
-            Next →
-          </button>
-        </div>
-      </section>
+        </aside>
+      )}
     </div>
   );
 }

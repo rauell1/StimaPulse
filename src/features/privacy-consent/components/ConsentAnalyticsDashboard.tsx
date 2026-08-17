@@ -4,8 +4,7 @@ import React, { useState } from "react";
 import { ConsentLoggerEngine } from "../engine/consent-logger";
 
 export function ConsentAnalyticsDashboard() {
-  const [logs, setLogs] = useState(() => ConsentLoggerEngine.getLogs());
-  const [copied, setCopied] = useState<string | null>(null);
+  const [logs] = useState(() => ConsentLoggerEngine.getLogs());
 
   const analytics = ConsentLoggerEngine.getAnalyticsSummary(logs);
 

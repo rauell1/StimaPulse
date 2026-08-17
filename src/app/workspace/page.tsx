@@ -1,16 +1,17 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { getWorkspaceContext, getOverviewStats } from "@/features/workspace/queries";
+import { getWorkspaceContext, getOverviewStats, getPortfolioAggregates } from "@/features/workspace/queries";
 import { mostActionableScenario } from "@/features/workspace/scenario-queries";
 import { safeQuery } from "@/features/workspace/safe-query";
 import { DegradedNotice } from "@/features/workspace/components/degraded-notice";
 import { ContinueHero } from "@/features/workspace/components/continue-hero";
+import { OverviewMetrics } from "@/features/workspace/components/overview-metrics";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Home | SafariCharge V2.1" };
+export const metadata = { title: "Overview | SafariCharge V2.1" };
 
 function HomeSkeleton() {
-  return <section className="ws-card"><p className="ws-muted">Loading your projects...</p></section>;
+  return <section className="ws-card"><p className="ws-muted">Loading your portfolio...</p></section>;
 }
 
 async function HomeContent({ organizationId }: { organizationId: string }) {
@@ -18,10 +19,11 @@ async function HomeContent({ organizationId }: { organizationId: string }) {
     Promise.all([
       getOverviewStats(organizationId),
       mostActionableScenario(organizationId),
+      getPortfolioAggregates(organizationId),
     ]),
   );
   if (!result.ok) return <DegradedNotice />;
-  const [stats, heroScenario] = result.data;
+  const [stats, heroScenario, aggregates] = result.data;
   const fallback = heroScenario
     ? undefined
     : stats.siteCount === 0
@@ -32,12 +34,9 @@ async function HomeContent({ organizationId }: { organizationId: string }) {
     <>
       <ContinueHero scenario={heroScenario} fallback={fallback} />
 
-      <section className="journey-grid" aria-label="How SafariCharge works">
-        <article className="journey-card"><strong>1. Project</strong><p>Describe the site, systems and goals.</p></article>
-        <article className="journey-card"><strong>2. Assessment</strong><p>Answer guided energy and budget questions.</p></article>
-        <article className="journey-card"><strong>3. Recommendation</strong><p>Review cost, savings, resilience and tradeoffs.</p></article>
-        <article className="journey-card"><strong>4. Proposal</strong><p>Share a clear, client-ready next step.</p></article>
-      </section>
+      {stats.siteCount > 0 && (
+        <OverviewMetrics aggregates={aggregates} />
+      )}
 
       <section className="ws-stats" aria-label="Workspace summary">
         <article><strong>{stats.siteCount}</strong><span>{stats.siteCount === 1 ? "project" : "projects"}</span></article>
@@ -56,9 +55,9 @@ export default async function HomePage() {
   return (
     <main>
       <header className="ws-header">
-        <p className="eyebrow"><span /> Home</p>
+        <p className="eyebrow"><span /> Portfolio Overview</p>
         <h1>Good to see you, {context.displayName}.</h1>
-        <p className="ws-muted">Pick up where you left off or start a new client project.</p>
+        <p className="ws-muted">Here is the current state of your energy portfolio.</p>
       </header>
       <Suspense fallback={<HomeSkeleton />}>
         <HomeContent organizationId={context.organization.id} />

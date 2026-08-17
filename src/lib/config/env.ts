@@ -86,9 +86,9 @@ const serverEnvSchema = z.object({
     .enum(["true", "false"])
     .default("false")
     .transform((value) => value === "true"),
-  FORECAST_SERVICE_URL: z.string().url().startsWith("https://").optional(),
-  OPTIMIZATION_SERVICE_URL: z.string().url().startsWith("https://").optional(),
-  SCIENTIFIC_VALIDATION_SERVICE_URL: z.string().url().startsWith("https://").optional(),
+  FORECAST_SERVICE_URL: z.string().url().optional(),
+  OPTIMIZATION_SERVICE_URL: z.string().url().optional(),
+  SCIENTIFIC_VALIDATION_SERVICE_URL: z.string().url().optional(),
   DECISION_SERVICE_TOKEN: z.string().min(16).optional(),
 }).superRefine((value, context) => {
   const redisConfigured = Boolean(

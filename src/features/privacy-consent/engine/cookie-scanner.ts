@@ -22,7 +22,7 @@ export class CookieScannerEngine {
       const trimmed = raw.trim();
       if (!trimmed) continue;
 
-      const [name, ...valParts] = trimmed.split("=");
+      const [name] = trimmed.split("=");
       const known = KNOWN_TRACKERS[name] || {};
 
       items.push({

@@ -260,3 +260,54 @@ export async function listPortfolioRuns(
 
   return rows.map((row) => ({ ...row, outputs: row.outputs as PreviewResult }));
 }
+
+export interface PortfolioAggregates {
+  totalLifetimeSavingsMinor: number;
+  totalYear1SavingsMinor: number;
+  totalCo2AvoidedKgYear: number;
+  blendedRenewableFrac: number;
+  currency: string;
+}
+
+export async function getPortfolioAggregates(
+  organizationId: string,
+): Promise<PortfolioAggregates> {
+  const runs = await listPortfolioRuns(organizationId);
+  
+  let totalLifetimeSavingsMinor = 0;
+  let totalYear1SavingsMinor = 0;
+  let totalCo2AvoidedKgYear = 0;
+  let totalLoadKwh = 0;
+  let totalRenewableKwh = 0;
+  let currency = "USD";
+  
+  if (runs.length > 0) {
+    currency = runs[0].outputs.financial?.currency || "USD";
+  }
+
+  for (const run of runs) {
+    const outputs = run.outputs;
+    if (!outputs) continue;
+    
+    // Financials
+    totalLifetimeSavingsMinor += outputs.financial?.lifetimeSavingsMinor || 0;
+    totalYear1SavingsMinor += outputs.financial?.savingsYear1Minor || 0;
+    
+    // Environmental
+    totalCo2AvoidedKgYear += outputs.financial?.co2AvoidedKgYear || 0;
+    
+    // Renewables
+    const load = outputs.dispatch?.loadKwhDay || 0;
+    const frac = outputs.dispatch?.renewableFrac || 0;
+    totalLoadKwh += load;
+    totalRenewableKwh += (load * frac);
+  }
+
+  return {
+    totalLifetimeSavingsMinor,
+    totalYear1SavingsMinor,
+    totalCo2AvoidedKgYear,
+    blendedRenewableFrac: totalLoadKwh > 0 ? totalRenewableKwh / totalLoadKwh : 0,
+    currency,
+  };
+}

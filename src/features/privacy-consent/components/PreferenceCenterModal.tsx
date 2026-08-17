@@ -16,8 +16,6 @@ export function PreferenceCenterModal() {
     setRegion,
     theme,
     setTheme,
-    ccpaOptOut,
-    toggleCcpaOptOut,
   } = usePrivacyConsent();
 
   const [localCategories, setLocalCategories] = useState(categories);

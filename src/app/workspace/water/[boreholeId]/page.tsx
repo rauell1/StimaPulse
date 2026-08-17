@@ -22,7 +22,7 @@ type Params = Promise<{ boreholeId: string }>;
 type SearchParams = Promise<{ tab?: string }>;
 
 export async function generateMetadata({ params }: { params: Params }) {
-  const { boreholeId: _ } = await params;
+  await params;
   return { title: "Borehole | SafariCharge V2.1" };
 }
 

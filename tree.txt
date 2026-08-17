@@ -1,0 +1,398 @@
+C:\Users\royok\.gemini\antigravity\worktrees\safaricharge-v2\fetch_and_pull_updates
+├── AGENTS.md
+├── CLAUDE.md
+├── CODEX_HANDOFF.md
+├── docs
+|  ├── ADR-0001-v1-migration-architecture.md
+|  ├── ADR-0002-authoritative-runs.md
+|  ├── ADR-0003-report-delivery.md
+|  ├── AI_ASSISTANT.md
+|  ├── AI_MODELS.md
+|  ├── ARCHITECTURE.md
+|  ├── CONTINUATION_BRIEF.md
+|  ├── CUTOVER_RUNBOOK.md
+|  ├── DATABASE_DESIGN.md
+|  ├── DATA_MIGRATION_PLAN.md
+|  ├── DECISION_PLATFORM.md
+|  ├── DEPLOYMENT.md
+|  ├── DOMAIN_CONTRACT.md
+|  ├── EMAIL_BRANDING.md
+|  ├── IMPROVEMENT_ROADMAP.md
+|  ├── INTEGRATION_GATES.md
+|  ├── MIGRATIONS.md
+|  ├── MIGRATION_PLAN.md
+|  ├── PRODUCTION_READINESS_AUDIT.md
+|  ├── SCALABILITY.md
+|  ├── tasks
+|  |  ├── detailed-report.md
+|  |  ├── multi-day-variation.md
+|  |  └── phase-2-account-deletion.md
+|  ├── THREAT_MODEL.md
+|  ├── V1_FEATURE_PARITY.md
+|  └── VALIDATION.md
+├── drizzle
+|  ├── 0000_init_tenancy_and_runs.sql
+|  ├── 0001_v1_identity_map.sql
+|  ├── 0002_sizing_catalogs.sql
+|  ├── 0003_peaceful_skaar.sql
+|  ├── 0004_colossal_doorman.sql
+|  ├── 0005_oval_monster_badoon.sql
+|  ├── 0006_living_jack_murdock.sql
+|  ├── 0007_youthful_tarantula.sql
+|  ├── 0008_stormy_skin.sql
+|  ├── 0009_wealthy_skrulls.sql
+|  ├── 0010_water_v21_readings.sql
+|  ├── 0011_aspiring_alice.sql
+|  └── meta
+|     ├── 0000_snapshot.json
+|     ├── 0001_snapshot.json
+|     ├── 0002_snapshot.json
+|     ├── 0003_snapshot.json
+|     ├── 0004_snapshot.json
+|     ├── 0005_snapshot.json
+|     ├── 0006_snapshot.json
+|     ├── 0007_snapshot.json
+|     ├── 0008_snapshot.json
+|     ├── 0009_snapshot.json
+|     ├── 0010_snapshot.json
+|     ├── 0011_snapshot.json
+|     └── _journal.json
+├── drizzle.config.ts
+├── e2e
+|  ├── authenticated-workspace.spec.ts
+|  ├── public-accessibility.spec.ts
+|  └── public-and-csp.spec.ts
+├── eslint.config.mjs
+├── mockups
+|  ├── index.html
+|  ├── social
+|  |  └── safaricharge-v1-v2-launch-cover.png
+|  └── SOCIAL_MEDIA_MOCKUP_BRIEF.md
+├── next.config.ts
+├── package-lock.json
+├── package.json
+├── playwright.config.ts
+├── postcss.config.mjs
+├── public
+|  ├── apple-touch-icon.png
+|  ├── favicon-16x16.png
+|  ├── favicon-32x32.png
+|  ├── favicon.ico
+|  ├── logo-full.svg
+|  ├── logo-paper.svg
+|  ├── logo-transparent.png
+|  ├── logo.png
+|  ├── logo.svg
+|  ├── og-image.png
+|  └── site.webmanifest
+├── README.md
+├── scripts
+|  ├── check-migrations.ts
+|  ├── check-production-deployment.ts
+|  ├── check-prohibited-dashes.mjs
+|  ├── check-schema-drift.ts
+|  ├── generate-all-brand-assets.mjs
+|  ├── import-sizing-catalog.ts
+|  ├── migration
+|  |  ├── export-snapshot.ts
+|  |  ├── import.ts
+|  |  ├── inventory.ts
+|  |  ├── snapshot-schema.ts
+|  |  ├── synthetic-snapshot.ts
+|  |  ├── transform.test.ts
+|  |  └── transform.ts
+|  └── seed.ts
+├── SECURITY.md
+├── services
+|  └── optimization
+|     ├── main.py
+|     ├── models.py
+|     ├── pyproject.toml
+|     ├── README.md
+|     ├── solver.py
+|     ├── test_solver.py
+|     ├── uv.lock
+|     └── __pycache__
+|        ├── models.cpython-312.pyc
+|        └── solver.cpython-312.pyc
+├── src
+|  ├── app
+|  |  ├── account
+|  |  |  ├── delete
+|  |  |  └── deleted
+|  |  ├── api
+|  |  |  ├── assistant
+|  |  |  ├── auth
+|  |  |  ├── client-error
+|  |  |  ├── health
+|  |  |  ├── jobs
+|  |  |  ├── newsletter
+|  |  |  ├── ready
+|  |  |  ├── reports
+|  |  |  ├── runs
+|  |  |  └── waitlist
+|  |  ├── apple-icon.png
+|  |  ├── auth
+|  |  |  ├── sign-in
+|  |  |  └── [view]
+|  |  ├── cookie-policy
+|  |  |  └── page.tsx
+|  |  ├── error.tsx
+|  |  ├── favicon.ico
+|  |  ├── global-error.tsx
+|  |  ├── globals.css
+|  |  ├── icon.png
+|  |  ├── layout.tsx
+|  |  ├── llms.txt
+|  |  |  └── route.ts
+|  |  ├── newsletter
+|  |  |  ├── confirm
+|  |  |  └── unsubscribe
+|  |  ├── not-found.tsx
+|  |  ├── opengraph-image.png
+|  |  ├── page.tsx
+|  |  ├── privacy
+|  |  |  └── page.tsx
+|  |  ├── robots.ts
+|  |  ├── sitemap.ts
+|  |  ├── terms
+|  |  |  └── page.tsx
+|  |  ├── waitlist
+|  |  |  └── confirm
+|  |  └── workspace
+|  |     ├── account
+|  |     ├── assistant
+|  |     ├── decisions
+|  |     ├── layout.tsx
+|  |     ├── loading.tsx
+|  |     ├── nav-links.tsx
+|  |     ├── page.tsx
+|  |     ├── plan
+|  |     ├── portfolio
+|  |     ├── privacy-compliance
+|  |     ├── projects
+|  |     ├── sign-out-button.tsx
+|  |     ├── simulate
+|  |     └── water
+|  ├── db
+|  |  ├── index.ts
+|  |  ├── isolation.integration.test.ts
+|  |  ├── schema.ts
+|  |  └── seed
+|  |     ├── regional-presets.test.ts
+|  |     ├── regional-presets.ts
+|  |     └── sizing-catalog.ts
+|  ├── domain
+|  |  ├── annual-engine.test.ts
+|  |  ├── annual-engine.ts
+|  |  ├── annual-schema.ts
+|  |  ├── annualize-preview.test.ts
+|  |  ├── annualize-preview.ts
+|  |  ├── decision-service-transport.ts
+|  |  ├── energy-insights.test.ts
+|  |  ├── energy-insights.ts
+|  |  ├── engine
+|  |  |  ├── demand-charge.test.ts
+|  |  |  ├── dispatch.ts
+|  |  |  ├── ev.ts
+|  |  |  ├── export-cap.test.ts
+|  |  |  ├── financial.test.ts
+|  |  |  ├── financial.ts
+|  |  |  ├── fixtures.test.ts
+|  |  |  ├── fixtures.ts
+|  |  |  ├── index.ts
+|  |  |  ├── netting.test.ts
+|  |  |  ├── parity.test.ts
+|  |  |  ├── solar.test.ts
+|  |  |  └── solar.ts
+|  |  ├── ev-variation.test.ts
+|  |  ├── ev-variation.ts
+|  |  ├── external-services.test.ts
+|  |  ├── external-services.ts
+|  |  ├── load-profiles.test.ts
+|  |  ├── load-profiles.ts
+|  |  ├── market-data.test.ts
+|  |  ├── market-data.ts
+|  |  ├── measured-load.test.ts
+|  |  ├── measured-load.ts
+|  |  ├── mobility.ts
+|  |  ├── optimizer.test.ts
+|  |  ├── optimizer.ts
+|  |  ├── platform-phases.test.ts
+|  |  ├── procurement.ts
+|  |  ├── productive-use.ts
+|  |  ├── project-finance.test.ts
+|  |  ├── project-finance.ts
+|  |  ├── rng.ts
+|  |  ├── schema.ts
+|  |  ├── shading.test.ts
+|  |  ├── shading.ts
+|  |  ├── sizing
+|  |  |  ├── catalog-governance.test.ts
+|  |  |  ├── catalog-governance.ts
+|  |  |  ├── catalog.ts
+|  |  |  ├── index.ts
+|  |  |  ├── sizing-reference.test.ts
+|  |  |  └── sizing.test.ts
+|  |  ├── solar-clouds.test.ts
+|  |  ├── solar-clouds.ts
+|  |  ├── solar-resource.test.ts
+|  |  ├── solar-resource.ts
+|  |  ├── tariffs.test.ts
+|  |  ├── tariffs.ts
+|  |  ├── telemetry.ts
+|  |  ├── water-engineering.test.ts
+|  |  └── water-engineering.ts
+|  ├── features
+|  |  ├── account-deletion
+|  |  |  ├── actions.ts
+|  |  |  ├── service.test.ts
+|  |  |  └── service.ts
+|  |  ├── assistant
+|  |  |  ├── assistant-chat.tsx
+|  |  |  └── assistant-widget.tsx
+|  |  ├── authentication
+|  |  |  ├── components
+|  |  |  ├── lib
+|  |  |  └── schemas
+|  |  ├── brand
+|  |  |  └── logo.tsx
+|  |  ├── decision-platform
+|  |  |  ├── actions.ts
+|  |  |  ├── optimization-worker.ts
+|  |  |  └── queries.ts
+|  |  ├── legal
+|  |  |  └── legal-page-shell.tsx
+|  |  ├── marketing
+|  |  |  ├── components
+|  |  |  └── content.ts
+|  |  ├── newsletter
+|  |  |  ├── actions.ts
+|  |  |  ├── components
+|  |  |  ├── schemas.test.ts
+|  |  |  ├── schemas.ts
+|  |  |  └── service.ts
+|  |  ├── privacy-consent
+|  |  |  ├── admin.ts
+|  |  |  ├── components
+|  |  |  ├── config
+|  |  |  ├── context
+|  |  |  ├── engine
+|  |  |  └── types
+|  |  ├── waitlist
+|  |  |  ├── components
+|  |  |  ├── schemas.test.ts
+|  |  |  ├── schemas.ts
+|  |  |  └── service.ts
+|  |  ├── water
+|  |  |  ├── actions.ts
+|  |  |  ├── components
+|  |  |  ├── queries.ts
+|  |  |  └── schemas.ts
+|  |  └── workspace
+|  |     ├── actions.ts
+|  |     ├── claim-actions.ts
+|  |     ├── claim-email.ts
+|  |     ├── components
+|  |     ├── most-actionable.integration.test.ts
+|  |     ├── multi-day.test.ts
+|  |     ├── multi-day.ts
+|  |     ├── next-step.test.ts
+|  |     ├── next-step.ts
+|  |     ├── organization-actions.ts
+|  |     ├── pagination.test.ts
+|  |     ├── pagination.ts
+|  |     ├── plan-draft.test.ts
+|  |     ├── plan-draft.ts
+|  |     ├── plan-steps.ts
+|  |     ├── playback.test.ts
+|  |     ├── playback.ts
+|  |     ├── queries.ts
+|  |     ├── report-worker.ts
+|  |     ├── run-actions.ts
+|  |     ├── run-queries.ts
+|  |     ├── run-worker.ts
+|  |     ├── safe-query.ts
+|  |     ├── scenario-actions.ts
+|  |     ├── scenario-queries.ts
+|  |     ├── schemas.test.ts
+|  |     ├── schemas.ts
+|  |     ├── simulation-session.test.ts
+|  |     ├── simulation-session.ts
+|  |     ├── sizing-catalog-source.ts
+|  |     ├── systems.ts
+|  |     ├── v1-claim.ts
+|  |     ├── workspace-context.test.ts
+|  |     └── workspace-context.ts
+|  ├── lib
+|  |  ├── ai
+|  |  |  ├── models.ts
+|  |  |  ├── nvidia.test.ts
+|  |  |  ├── nvidia.ts
+|  |  |  ├── sanitize.test.ts
+|  |  |  └── sanitize.ts
+|  |  ├── api
+|  |  |  └── responses.ts
+|  |  ├── auth-client.ts
+|  |  ├── auth-cookie-propagation.test.ts
+|  |  ├── auth.ts
+|  |  ├── authz
+|  |  |  ├── membership.ts
+|  |  |  ├── policy.test.ts
+|  |  |  └── policy.ts
+|  |  ├── cache
+|  |  |  └── redis.ts
+|  |  ├── config
+|  |  |  ├── env.test.ts
+|  |  |  └── env.ts
+|  |  ├── email
+|  |  |  ├── categories.test.ts
+|  |  |  ├── categories.ts
+|  |  |  ├── client.ts
+|  |  |  ├── templates.test.ts
+|  |  |  ├── templates.ts
+|  |  |  ├── tokens.test.ts
+|  |  |  └── tokens.ts
+|  |  ├── format.test.ts
+|  |  ├── format.ts
+|  |  ├── http
+|  |  |  └── base-url.ts
+|  |  ├── jobs
+|  |  |  ├── authoritative-runs.ts
+|  |  |  ├── optimization.ts
+|  |  |  └── report-artifacts.ts
+|  |  ├── observability
+|  |  |  ├── logger.ts
+|  |  |  ├── redact.test.ts
+|  |  |  └── redact.ts
+|  |  ├── optimization
+|  |  |  └── client.ts
+|  |  ├── security
+|  |  |  ├── csp.test.ts
+|  |  |  ├── csp.ts
+|  |  |  ├── quota-window.ts
+|  |  |  ├── quotas.test.ts
+|  |  |  ├── quotas.ts
+|  |  |  ├── rate-limit.test.ts
+|  |  |  ├── rate-limit.ts
+|  |  |  ├── redirect.test.ts
+|  |  |  ├── redirect.ts
+|  |  |  ├── request-kind.test.ts
+|  |  |  └── request-kind.ts
+|  |  ├── services
+|  |  |  ├── decision-services.test.ts
+|  |  |  └── decision-services.ts
+|  |  └── solar
+|  |     ├── google-solar.test.ts
+|  |     ├── google-solar.ts
+|  |     ├── nasa-power.test.ts
+|  |     └── nasa-power.ts
+|  └── proxy.ts
+├── tsconfig.json
+├── tsconfig.tsbuildinfo
+├── V2_BLUEPRINT.md
+└── vitest.config.ts
+
+directory: 1823 file: 11318
+
+ignored: directory (280)
