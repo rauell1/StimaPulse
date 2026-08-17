@@ -100,6 +100,7 @@ export function ProjectJourney({
           href={item.href}
           onClick={(e) => {
             if (item.id === "overview" && pathname?.endsWith(scenarioId)) {
+              e.preventDefault();
               window.scrollTo({ top: 0, behavior: 'smooth' });
               window.history.pushState(null, '', pathname);
               setActiveStage("overview");
