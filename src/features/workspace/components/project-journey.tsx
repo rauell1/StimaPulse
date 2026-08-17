@@ -98,6 +98,13 @@ export function ProjectJourney({
           className={activeStage === item.id ? "active" : undefined}
           aria-current={activeStage === item.id ? "step" : undefined}
           href={item.href}
+          onClick={(e) => {
+            if (item.id === "overview" && pathname?.endsWith(scenarioId)) {
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+              window.history.pushState(null, '', pathname);
+              setActiveStage("overview");
+            }
+          }}
         >
           {item.label}
         </Link>
