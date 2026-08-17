@@ -29,7 +29,11 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Delivery | SafariCharge" };
 
 function SelectOptions({ options }: { options: Array<{ id: string; name: string; siteName?: string }> }) {
-  return options.map((option) => <option key={option.id} value={option.id}>{option.siteName ? `${option.siteName} - ` : ""}{option.name}</option>);
+  try {
+    return options.map((option) => <option key={option.id} value={option.id}>{option.siteName ? `${option.siteName} - ` : ""}{option.name}</option>);
+  } catch (err) {
+    return <option disabled>Error in SelectOptions: {String(err)}</option>;
+  }
 }
 
 const STATUS_TONE: Record<string, string> = {
@@ -53,63 +57,75 @@ const STATUS_TONE: Record<string, string> = {
 };
 
 function StatusBadge({ status }: { status: string }) {
-  return (
-    <span className={`settings-record-status ${STATUS_TONE[status] ?? "settings-status-neutral"}`}>
-      {status.replace(/-/g, " ")}
-    </span>
-  );
+  try {
+    return (
+      <span className={`settings-record-status ${STATUS_TONE[status] ?? "settings-status-neutral"}`}>
+        {status.replace(/-/g, " ")}
+      </span>
+    );
+  } catch (err) {
+    return <span style={{ color: "red" }}>Error in StatusBadge</span>;
+  }
 }
 
 /** Recursive read-only renderer for a record's stored payload. */
 function JsonDetail({ data }: { data: unknown }) {
-  if (data === null || data === undefined) {
-    return <span className="record-json-empty">null</span>;
-  }
-  if (typeof data === "object") {
-    if (Array.isArray(data)) {
-      if (data.length === 0) return <span className="record-json-empty">[]</span>;
+  try {
+    if (data === null || data === undefined) {
+      return <span className="record-json-empty">null</span>;
+    }
+    if (typeof data === "object") {
+      if (Array.isArray(data)) {
+        if (data.length === 0) return <span className="record-json-empty">[]</span>;
+        return (
+          <ul className="record-json-list">
+            {data.map((item, index) => (
+              <li key={index}><JsonDetail data={item} /></li>
+            ))}
+          </ul>
+        );
+      }
+      const entries = Object.entries(data as Record<string, unknown>);
+      if (entries.length === 0) return <span className="record-json-empty">{}</span>;
       return (
-        <ul className="record-json-list">
-          {data.map((item, index) => (
-            <li key={index}><JsonDetail data={item} /></li>
+        <dl className="record-json">
+          {entries.map(([key, value]) => (
+            <div key={key}>
+              <dt>{key}</dt>
+              <dd><JsonDetail data={value} /></dd>
+            </div>
           ))}
-        </ul>
+        </dl>
       );
     }
-    const entries = Object.entries(data as Record<string, unknown>);
-    if (entries.length === 0) return <span className="record-json-empty">{}</span>;
-    return (
-      <dl className="record-json">
-        {entries.map(([key, value]) => (
-          <div key={key}>
-            <dt>{key}</dt>
-            <dd><JsonDetail data={value} /></dd>
-          </div>
-        ))}
-      </dl>
-    );
+    return <span>{String(data)}</span>;
+  } catch (err) {
+    return <span style={{ color: "red" }}>Error in JsonDetail: {String(err)}</span>;
   }
-  return <span>{String(data)}</span>;
 }
 
 /** Audit-trail timeline lines (oldest first), with actor attribution. */
 function RecordHistoryTimeline({ history }: { history: MarketDataHistoryEntry[] }) {
-  if (history.length === 0) return null;
-  return (
-    <ul className="record-history-timeline">
-      {history.map((entry, index) => {
-        const d = typeof entry.createdAt === "string" ? new Date(entry.createdAt) : entry.createdAt;
-        return (
-          <li key={index}>
-            <span>{auditActionLabel(entry.action)}{entry.actorName ? ` · ${entry.actorName}` : ""}</span>
-            <time dateTime={d.toISOString()}>
-              {d.toISOString().slice(0, 16).replace("T", " ")} UTC
-            </time>
-          </li>
-        );
-      })}
-    </ul>
-  );
+  try {
+    if (history.length === 0) return null;
+    return (
+      <ul className="record-history-timeline">
+        {history.map((entry, index) => {
+          const d = typeof entry.createdAt === "string" ? new Date(entry.createdAt) : entry.createdAt;
+          return (
+            <li key={index}>
+              <span>{auditActionLabel(entry.action)}{entry.actorName ? ` · ${entry.actorName}` : ""}</span>
+              <time dateTime={d.toISOString()}>
+                {d.toISOString().slice(0, 16).replace("T", " ")} UTC
+              </time>
+            </li>
+          );
+        })}
+      </ul>
+    );
+  } catch (err) {
+    return <div style={{ color: "red" }}>Error in RecordHistoryTimeline: {String(err)}</div>;
+  }
 }
 
 /** Finance payload with minor-unit money rendered in the market currency. */
@@ -151,31 +167,35 @@ function RecordDetails({
   history: MarketDataHistoryEntry[];
   payload?: unknown;
 }) {
-  const hasPayload =
-    payload !== null &&
-    payload !== undefined &&
-    typeof payload === "object" &&
-    Object.keys(payload as object).length > 0;
-  if (history.length === 0 && !hasPayload) return null;
-  return (
-    <details className="record-details">
-      <summary>Details</summary>
-      <div className="record-details-body">
-        {history.length > 0 && (
-          <div>
-            <h4>Review history</h4>
-            <RecordHistoryTimeline history={history} />
-          </div>
-        )}
-        {hasPayload && (
-          <div>
-            <h4>Record data</h4>
-            <JsonDetail data={payload} />
-          </div>
-        )}
-      </div>
-    </details>
-  );
+  try {
+    const hasPayload =
+      payload !== null &&
+      payload !== undefined &&
+      typeof payload === "object" &&
+      Object.keys(payload as object).length > 0;
+    if (history.length === 0 && !hasPayload) return null;
+    return (
+      <details className="record-details">
+        <summary>Details</summary>
+        <div className="record-details-body">
+          {history.length > 0 && (
+            <div>
+              <h4>Review history</h4>
+              <RecordHistoryTimeline history={history} />
+            </div>
+          )}
+          {hasPayload && (
+            <div>
+              <h4>Record data</h4>
+              <JsonDetail data={payload} />
+            </div>
+          )}
+        </div>
+      </details>
+    );
+  } catch (err) {
+    return <div style={{ color: "red" }}>Error in RecordDetails: {String(err)}</div>;
+  }
 }
 
 export default async function DecisionsPage({
