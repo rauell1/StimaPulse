@@ -469,6 +469,4 @@ export default async function DecisionsPage({
       </div>
     );
   }
-    </main>
-  );
 }
