@@ -6,23 +6,23 @@ import { formatFinanceCaseForDisplay } from "@/domain/project-finance";
 import { marketFor } from "@/features/workspace/plan-draft";
 import { formatMoneyMinor } from "@/lib/format";
 import { ProjectJourney } from "@/features/workspace/components/project-journey";
-import { FormWithState } from "@/features/workspace/components/form-with-state";
 import { RecordDeleteButton } from "@/features/workspace/components/record-delete-button";
 import { MarketDataReviewControls } from "@/features/workspace/components/market-data-review-controls";
 import { MarketDataResubmitForm } from "@/features/workspace/components/market-data-resubmit-form";
-import { OptimizationControls } from "@/features/workspace/components/optimization-controls";
+import { 
+  MarketDataForm,
+  OptimizationRequestForm,
+  FleetAssetForm,
+  FinanceCaseForm,
+  RfqForm,
+  TelemetryConnectionForm
+} from "@/features/workspace/components/delivery-forms";
 import {
-  createFinanceCaseAction,
-  createFleetAssetAction,
-  createMarketDataAction,
-  createRfqAction,
-  createTelemetryConnectionAction,
   deleteFinanceCaseAction,
   deleteFleetAssetAction,
   deleteMarketDataAction,
   deleteRfqAction,
   deleteTelemetryConnectionAction,
-  requestOptimizationStudyAction,
 } from "@/features/decision-platform/actions";
 
 export const dynamic = "force-dynamic";
@@ -256,22 +256,7 @@ export default async function DecisionsPage({
           <section className="settings-card">
             <p className="eyebrow">Phase 2</p><h2>Trusted market data</h2>
             <p className="ws-muted">Submit a sourced record for independent review. Submission does not activate it.</p>
-            <FormWithState action={createMarketDataAction} className="settings-form">
-              {(pending) => (
-                <>
-                  <label>Type<select name="type" required><option value="tariff">Tariff</option><option value="fuel-price">Fuel price</option><option value="grid-emissions">Grid emissions</option><option value="outage-profile">Outage profile</option></select></label>
-                  <label>Country code<input name="countryCode" required maxLength={2} placeholder="KE" /></label>
-                  <label>Utility<input name="utility" placeholder="Utility or regulator" /></label>
-                  <label>Currency<input name="currency" maxLength={3} placeholder="KES" /></label>
-                  <label>Version<input name="version" required placeholder="2026-08" /></label>
-                  <label>Effective from<input name="effectiveFrom" type="date" required /></label>
-                  <label>Source title<input name="sourceTitle" required /></label>
-                  <label>Source URL<input name="sourceUrl" type="url" required /></label>
-                  <label>Value<input name="value" required /></label>
-                  <button className="primary-button" type="submit" disabled={pending}>{pending ? "Submitting…" : "Submit for review"}</button>
-                </>
-              )}
-            </FormWithState>
+            <MarketDataForm />
             {summary.recentMarketData.length > 0 && (
               <ul className="settings-records">
                 {summary.recentMarketData.map((record) => (
@@ -319,15 +304,11 @@ export default async function DecisionsPage({
           <section className="settings-card">
             <p className="eyebrow">Phase 3</p><h2>Optimize a scenario</h2>
             <p className="ws-muted">Runs a constrained annual search through the signed background-job path.</p>
-            <FormWithState action={requestOptimizationStudyAction} className="settings-form">
-              {(pending) => (
-                <>
-                  <label>Project option<select name="scenarioId" defaultValue={selectedScenarioId} required disabled={!hasScenarios}><SelectOptions options={summary.scenarioOptions} /></select></label>
-                  <OptimizationControls />
-                  <button className="primary-button" disabled={!hasScenarios || pending} type="submit">{pending ? "Starting…" : "Start optimization"}</button>
-                </>
-              )}
-            </FormWithState>
+            <OptimizationRequestForm 
+              selectedScenarioId={selectedScenarioId} 
+              hasScenarios={hasScenarios} 
+              scenarioOptions={summary.scenarioOptions} 
+            />
             {summary.recentStudies.length > 0 && (
               <ul className="settings-records">
                 {summary.recentStudies.map((study) => (
@@ -350,16 +331,10 @@ export default async function DecisionsPage({
 
           <section className="settings-card">
             <p className="eyebrow">Phase 4</p><h2>Fleet and depot assets</h2>
-            <FormWithState action={createFleetAssetAction} className="settings-form">
-              {(pending) => (
-                <>
-                  <label>Site<select name="siteId" required disabled={!hasSites}><SelectOptions options={summary.siteOptions} /></select></label>
-                  <label>Asset type<select name="assetType"><option value="vehicle">Vehicle</option><option value="charger">Charger</option><option value="swap-cabinet">Swap cabinet</option><option value="transformer">Transformer</option></select></label>
-                  <label>Name<input name="name" required /></label>
-                  <button className="primary-button" disabled={!hasSites || pending} type="submit">{pending ? "Adding…" : "Add asset"}</button>
-                </>
-              )}
-            </FormWithState>
+            <FleetAssetForm 
+              hasSites={hasSites} 
+              siteOptions={summary.siteOptions} 
+            />
             {summary.recentFleetAssets.length > 0 && (
               <ul className="settings-records">
                 {summary.recentFleetAssets.map((asset) => (
@@ -380,18 +355,11 @@ export default async function DecisionsPage({
 
           <section className="settings-card">
             <p className="eyebrow">Phase 5</p><h2>Finance case</h2>
-            <FormWithState action={createFinanceCaseAction} className="settings-form">
-              {(pending) => (
-                <>
-                  <label>Project option<select name="scenarioId" defaultValue={selectedScenarioId} required disabled={!hasScenarios}><SelectOptions options={summary.scenarioOptions} /></select></label>
-                  <label>Name<input name="name" required /></label>
-                  <label>CAPEX, minor units<input name="capexMinor" type="number" min="0" required /></label>
-                  <label>Annual revenue<input name="annualRevenueMinor" type="number" min="0" required /></label>
-                  <label>Annual operating cost<input name="annualOperatingCostMinor" type="number" min="0" required /></label>
-                  <button className="primary-button" disabled={!hasScenarios || pending} type="submit">{pending ? "Evaluating…" : "Evaluate cash case"}</button>
-                </>
-              )}
-            </FormWithState>
+            <FinanceCaseForm 
+              selectedScenarioId={selectedScenarioId} 
+              hasScenarios={hasScenarios} 
+              scenarioOptions={summary.scenarioOptions} 
+            />
             {summary.recentFinanceCases.length > 0 && (
               <ul className="settings-records">
                 {summary.recentFinanceCases.map((item) => (
@@ -411,16 +379,11 @@ export default async function DecisionsPage({
 
           <section className="settings-card">
             <p className="eyebrow">Phase 6</p><h2>Private procurement</h2>
-            <FormWithState action={createRfqAction} className="settings-form">
-              {(pending) => (
-                <>
-                  <label>Project option<select name="scenarioId" defaultValue={selectedScenarioId} required disabled={!hasScenarios}><SelectOptions options={summary.scenarioOptions} /></select></label>
-                  <label>RFQ title<input name="title" required /></label>
-                  <label>Evaluation currency<input name="currency" required maxLength={3} /></label>
-                  <button className="primary-button" disabled={!hasScenarios || pending} type="submit">{pending ? "Creating…" : "Create draft RFQ"}</button>
-                </>
-              )}
-            </FormWithState>
+            <RfqForm 
+              selectedScenarioId={selectedScenarioId} 
+              hasScenarios={hasScenarios} 
+              scenarioOptions={summary.scenarioOptions} 
+            />
             {summary.recentRfqs.length > 0 && (
               <ul className="settings-records">
                 {summary.recentRfqs.map((rfq) => (
@@ -442,16 +405,10 @@ export default async function DecisionsPage({
           <section className="settings-card">
             <p className="eyebrow">Phase 7</p><h2>Operational evidence</h2>
             <p className="ws-muted">Connections remain pending until ownership and credentials are verified.</p>
-            <FormWithState action={createTelemetryConnectionAction} className="settings-form">
-              {(pending) => (
-                <>
-                  <label>Site<select name="siteId" required disabled={!hasSites}><SelectOptions options={summary.siteOptions} /></select></label>
-                  <label>Provider<select name="provider"><option value="victron-vrm">Victron VRM</option><option value="generic-csv">Generic interval CSV</option><option value="ocpp">OCPP provider</option></select></label>
-                  <label>External site ID<input name="externalSiteId" required /></label>
-                  <button className="primary-button" disabled={!hasSites || pending} type="submit">{pending ? "Creating…" : "Create pending connection"}</button>
-                </>
-              )}
-            </FormWithState>
+            <TelemetryConnectionForm 
+              hasSites={hasSites} 
+              siteOptions={summary.siteOptions} 
+            />
             {summary.recentTelemetryConnections.length > 0 && (
               <ul className="settings-records">
                 {summary.recentTelemetryConnections.map((connection) => (
