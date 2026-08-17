@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { DM_Sans, Fraunces } from "next/font/google";
+import { Plus_Jakarta_Sans, Fraunces } from "next/font/google";
 import { ConsentAnalytics } from "@/features/authentication/components/recovery-form";
 import { auth } from "@/lib/auth";
 import { isPrivacyAdminEmail } from "@/features/privacy-consent/admin";
 import { AdvancedPrivacyConsent } from "@/features/privacy-consent/components/AdvancedPrivacyConsent";
 import "./globals.css";
 
-const bodyFont = DM_Sans({
+const bodyFont = Plus_Jakarta_Sans({
   variable: "--font-body",
   subsets: ["latin"],
   display: "swap",
