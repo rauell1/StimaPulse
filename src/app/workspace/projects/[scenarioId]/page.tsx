@@ -146,7 +146,14 @@ export default async function ProjectPage({ params }: { params: Promise<{ scenar
         <p className="eyebrow">Delivery</p>
         <h2>Move from recommendation to implementation.</h2>
         <p className="ws-muted">Explore finance, suppliers, fleet assets and performance monitoring when the client is ready.</p>
-        <Link className="text-link" href={`/workspace/decisions?scenario=${scenario.id}`}>Open delivery workspace</Link>
+        <Link className="primary-button" href={`/workspace/decisions?scenario=${scenario.id}`}>Open delivery workspace</Link>
+      </section>
+
+      <section className="ws-card" aria-label="Simulation Lab">
+        <p className="eyebrow">Simulation Lab</p>
+        <h2>Test engineering assumptions and explore alternative designs.</h2>
+        <p className="ws-muted">Interactively tune solar, battery and load parameters to see how the system performs across a full representative year.</p>
+        <Link className="primary-button" href={`/workspace/simulate?scenario=${scenario.id}`}>Open simulation lab</Link>
       </section>
 
       <details className="advanced-disclosure">
@@ -154,7 +161,6 @@ export default async function ProjectPage({ params }: { params: Promise<{ scenar
         <div className="advanced-content">
           <div className="scenario-toolbar">
             <Link className="oauth-button" href={`/workspace/projects/${scenario.id}/assessment`}>Edit technical assumptions</Link>
-            <Link className="oauth-button" href={`/workspace/simulate?scenario=${scenario.id}`}>Open simulation lab</Link>
             <ScenarioActions scenarioId={scenario.id} canDelete={canDelete} />
           </div>
           <RequestRunButton scenarioId={scenario.id} />
