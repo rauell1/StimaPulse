@@ -753,3 +753,42 @@ a { color:inherit; text-decoration:none; }
     grid-template-columns: 1fr;
   }
 }
+
+/* Plan Shell Redesign (3-column layout) */
+.plan-shell-redesign {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 500px) minmax(300px, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+
+.plan-sticky-preview {
+  position: sticky;
+  top: 24px;
+}
+
+.plan-sticky-preview-inner {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  padding: 24px;
+}
+
+.plan-sticky-preview-content {
+  margin-top: 16px;
+}
+
+@media (max-width: 1024px) {
+  .plan-shell-redesign {
+    grid-template-columns: 240px 1fr;
+  }
+  .plan-sticky-preview {
+    display: none; /* Hide sticky preview on smaller screens to avoid horizontal scroll */
+  }
+}
+
+@media (max-width: 768px) {
+  .plan-shell-redesign {
+    grid-template-columns: 1fr;
+  }
+}
