@@ -543,6 +543,12 @@ function StepFields({
                   </div>
                 );
               })()}
+              {market.tariffIsPartial && !approvedTariffs?.[market.countryCode] && (
+                <p className="ws-degraded" style={{gridColumn: "1 / -1"}}>
+                  No verified tariff data for {market.label} yet — enter the rate
+                  directly from your utility bill.
+                </p>
+              )}
               <NumberField
                 label="Energy price"
                 suffix={`${market.currency}/kWh`}
@@ -551,7 +557,7 @@ function StepFields({
                 onChange={(v) => update("offPeakPriceMajor", v)}
                 hint={approvedTariffs?.[market.countryCode]
                   ? "Prefilled from the approved market-data record; change it to match your bill."
-                  : "From your bill or utility tariff - no default is assumed."}
+                  : "Enter the rate from your utility bill — no verified default is available for this market."}
               />
               <NumberField
                 label="Peak price (optional)"

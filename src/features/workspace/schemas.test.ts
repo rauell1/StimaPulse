@@ -94,4 +94,10 @@ describe("SUPPORTED_MARKETS", () => {
       "DE", "EG", "ES", "GB", "GH", "JP", "KE", "NG", "RW", "TZ", "UG", "ZA",
     ]);
   });
+
+  it("declares tariffIsPartial on every market so the UI can surface the unverified-data notice", () => {
+    for (const market of SUPPORTED_MARKETS) {
+      expect(typeof market.tariffIsPartial).toBe("boolean");
+    }
+  });
 });
