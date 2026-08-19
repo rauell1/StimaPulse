@@ -11,6 +11,7 @@ import { DegradedNotice } from "@/features/workspace/components/degraded-notice"
 import { ContinueHero } from "@/features/workspace/components/continue-hero";
 import { NewSiteForm } from "@/features/workspace/components/new-site-form";
 import { SiteSystemsForm } from "@/features/workspace/components/site-systems-form";
+import { SiteDeleteButton } from "@/features/workspace/components/site-delete-button";
 import { SUPPORTED_MARKETS } from "@/features/workspace/schemas";
 import { nextStepFor } from "@/features/workspace/next-step";
 import {
@@ -119,6 +120,7 @@ async function ProjectsListContent({
                         <SiteSystemsForm site={site} />
                       </details>
                     )}
+                    {canCreate && <SiteDeleteButton siteId={site.id} />}
                   </div>
                 </li>
               );

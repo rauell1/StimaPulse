@@ -74,6 +74,16 @@ export const PLAN_STEPS: PlanStep[] = [
     ],
   },
   {
+    slug: "simulation",
+    title: "Simulation Lab",
+    summary: "Interact with your system's design and explore power flows.",
+    collects: [
+      "Open temporary simulation",
+      "Tweak panel count, battery size",
+      "View detailed daily operations"
+    ],
+  },
+  {
     slug: "save",
     title: "Save project option",
     summary: "Name this option and keep it with the project.",

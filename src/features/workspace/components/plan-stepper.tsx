@@ -12,6 +12,10 @@ import {
   seasonalProfileFor,
   type PlanDraft,
 } from "@/features/workspace/plan-draft";
+import {
+  SIMULATION_SESSION_STORAGE_KEY,
+  serializeSimulationSession,
+} from "@/features/workspace/simulation-session";
 import { MONTH_NAMES, solarResourceFor } from "@/domain/solar-resource";
 import type { ApprovedTariffRate } from "@/domain/market-data";
 import {
@@ -623,6 +627,33 @@ function StepFields({
           </div></details>
 
           <details className="engineering-details"><summary>Generator backup</summary><div className="ws-form"><Toggle label="Backup generator available" checked={draft.hasGenerator} onChange={(v) => update("hasGenerator", v)} />{draft.hasGenerator ? <><NumberField label="Generator size" suffix="kW" value={draft.generatorKw} step={0.5} onChange={(v) => update("generatorKw", v)} /><NumberField label="Fuel price" suffix={`${market.currency}/litre`} value={draft.fuelPricePerLMajor} step={1} onChange={(v) => update("fuelPricePerLMajor", v)} /></> : null}</div></details>
+        </div>
+      );
+    case "simulation":
+      return (
+        <div className="sim-recommendation">
+          <p className="ws-muted" style={{ marginBottom: 20 }}>
+            Before saving, you can explore an interactive simulation of this system.
+            The Simulation Lab lets you experiment with panel counts, battery sizes, and view hour-by-hour power flows.
+          </p>
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={() => {
+              try {
+                const now = Date.now();
+                window.sessionStorage.setItem(
+                  SIMULATION_SESSION_STORAGE_KEY,
+                  serializeSimulationSession(draft, now, 1)
+                );
+                window.open("/workspace/simulate", "_blank");
+              } catch (err) {
+                console.error(err);
+              }
+            }}
+          >
+            Open Simulation Lab (New Tab)
+          </button>
         </div>
       );
     default:

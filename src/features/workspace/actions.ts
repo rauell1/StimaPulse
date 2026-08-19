@@ -214,3 +214,51 @@ export async function updateSiteSystemsAction(
   revalidatePath("/workspace/water");
   return {};
 }
+
+export async function deleteSiteAction(
+  _previous: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const authUserId = await requireAuthUserId();
+  const siteId = formData.get("siteId");
+  if (typeof siteId !== "string" || !siteId) {
+    return { error: "Missing site ID." };
+  }
+
+  const context = await getWorkspaceContext();
+  const organizationId = context?.organization?.id;
+  if (!organizationId) return { error: "Create an organization first." };
+
+  const actor = await resolveActor(authUserId, organizationId);
+  if (!actor || !can(actor, "site.delete", { organizationId })) {
+    return { error: "You don't have permission to delete projects." };
+  }
+
+  try {
+    await db().batch([
+      db().update(sites).set({
+        deletedAt: new Date(),
+        updatedAt: new Date(),
+      }).where(and(
+        eq(sites.id, siteId),
+        eq(sites.organizationId, organizationId),
+      )),
+      db().insert(auditEvents).values({
+        organizationId,
+        authUserId,
+        action: "site.delete",
+        subjectType: "site",
+        subjectId: siteId,
+      }),
+    ]);
+  } catch (error) {
+    logger.error("workspace: site delete failed", {
+      reason: error instanceof Error ? error.message : "unknown",
+    });
+    return { error: "We couldn't delete the project. Please try again." };
+  }
+
+  revalidatePath("/workspace/projects");
+  revalidatePath("/workspace/plan");
+  return {};
+}
