@@ -10,7 +10,6 @@ export function WorkspaceNavLinks({ showPortfolio }: { showPortfolio: boolean })
   const destinations = [
     { href: "/workspace", label: "Home" },
     { href: "/workspace/projects", label: "Projects" },
-    ...(showPortfolio ? [{ href: "/workspace/portfolio", label: "Portfolio" }] : []),
   ];
 
   return (

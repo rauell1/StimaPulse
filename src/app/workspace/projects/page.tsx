@@ -1,6 +1,10 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { getWorkspaceContext, listSites } from "@/features/workspace/queries";
+import {
+  getWorkspaceContext,
+  listSites,
+  listPortfolioRuns,
+} from "@/features/workspace/queries";
 import {
   latestScenarioPerSite,
   listScenarios,
@@ -50,15 +54,32 @@ async function ProjectsListContent({
       listScenarios(organizationId, cursor),
       latestScenarioPerSite(organizationId),
       mostActionableScenario(organizationId),
+      listPortfolioRuns(organizationId),
     ]),
   );
   if (!listsResult.ok) return <DegradedNotice />;
-  const [siteList, scenarioPage, latestScenarioBySite, heroScenario] = listsResult.data;
+  const [siteList, scenarioPage, latestScenarioBySite, heroScenario, portfolioRuns] = listsResult.data;
   const marketLabel = (code: string) =>
     SUPPORTED_MARKETS.find((m) => m.countryCode === code)?.label ?? code;
 
+  const totals = portfolioRuns.reduce(
+    (total, run) => ({
+      solarKwhDay: total.solarKwhDay + run.outputs.dispatch.solarKwhDay,
+      co2AvoidedKgYear: total.co2AvoidedKgYear + (run.outputs.financial.co2AvoidedKgYear ?? 0),
+    }),
+    { solarKwhDay: 0, co2AvoidedKgYear: 0 },
+  );
+
   return (
     <>
+      {portfolioRuns.length > 0 && (
+        <section className="ws-stats" aria-label="Portfolio totals" style={{ marginBottom: 32 }}>
+          <article><strong>{portfolioRuns.length}</strong><span>assessed options</span></article>
+          <article><strong>{totals.solarKwhDay.toFixed(0)}</strong><span>solar kWh/day</span></article>
+          <article><strong>{totals.co2AvoidedKgYear.toFixed(0)}</strong><span>kg CO2 avoided/year</span></article>
+        </section>
+      )}
+
       <ContinueHero scenario={heroScenario} />
 
       <section className="projects-section" aria-label="Projects">
