@@ -58,8 +58,10 @@ const serverEnvSchema = z.object({
   QSTASH_NEXT_SIGNING_KEY: z.string().min(1).optional(),
   REPORT_ARTIFACTS_MODE: z.enum(["dynamic", "blob"]).default("dynamic"),
   BLOB_READ_WRITE_TOKEN: z.string().min(1).optional(),
-  // Shared Redis credentials are optional outside production. Abuse-sensitive
-  // production endpoints fail closed when the pair is absent or unreachable.
+  // Shared Redis credentials. Required in production — rate limiting uses a
+  // sliding-window counter in Redis to enforce limits across all serverless
+  // instances. In development/test the pair is optional and the rate limiter
+  // falls back to per-process memory (no cross-instance protection).
   UPSTASH_REDIS_REST_URL: z.string().url().optional(),
   UPSTASH_REDIS_REST_TOKEN: z.string().min(1).optional(),
   // Signs stateless email tokens (HMAC). Falls back to NEON_AUTH_COOKIE_SECRET
@@ -103,6 +105,20 @@ const serverEnvSchema = z.object({
       path: ["UPSTASH_REDIS_REST_URL"],
       message: "UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN must be set together",
     });
+  }
+  if (value.NODE_ENV === "production" && !redisConfigured) {
+    for (const name of [
+      "UPSTASH_REDIS_REST_URL",
+      "UPSTASH_REDIS_REST_TOKEN",
+    ] as const) {
+      if (!value[name]) {
+        context.addIssue({
+          code: "custom",
+          path: [name],
+          message: `${name} is required in production (rate limiting requires a shared Redis store across serverless instances)`,
+        });
+      }
+    }
   }
 
   if (value.BACKGROUND_JOBS_MODE === "qstash") {
