@@ -50,6 +50,22 @@ describe("parseServerEnv", () => {
     ).toThrow(/must be set together/);
   });
 
+  it("requires Redis credentials in production", () => {
+    expect(() =>
+      parseServerEnv({ ...VALID, NODE_ENV: "production" }),
+    ).toThrow(/UPSTASH_REDIS_REST_URL/);
+  });
+
+  it("accepts a production environment with Redis fully configured", () => {
+    const env = parseServerEnv({
+      ...VALID,
+      NODE_ENV: "production",
+      UPSTASH_REDIS_REST_URL: "https://redis.upstash.io",
+      UPSTASH_REDIS_REST_TOKEN: "token",
+    });
+    expect(env.UPSTASH_REDIS_REST_URL).toBe("https://redis.upstash.io");
+  });
+
   it("rejects a missing base URL and names the variable", () => {
     expect(() =>
       parseServerEnv({ ...VALID, NEON_AUTH_BASE_URL: undefined }),
