@@ -23,7 +23,7 @@ import {
   shadingLossFrac,
   SHADE_PRESETS,
 } from "@/domain/shading";
-import { analyzeSizingSensitivity } from "@/domain/sizing";
+import { analyzeSizingSensitivity, DEFAULT_SIZING_CATALOG, type SizingCatalog } from "@/domain/sizing";
 import { localeForCountry } from "@/lib/format";
 import { PreviewPanel } from "./preview-panel";
 import { SaveScenarioForm, type SiteOption } from "./save-scenario-form";
@@ -97,11 +97,11 @@ function Toggle({
   );
 }
 
-function RecommendationCard({ draft }: { draft: PlanDraft }) {
+function RecommendationCard({ draft, catalog }: { draft: PlanDraft; catalog: SizingCatalog }) {
   let sizing;
   let errorMessage: string | null = null;
   try {
-    sizing = resolveAutomaticDraft(draft).sizing;
+    sizing = resolveAutomaticDraft(draft, catalog).sizing;
   } catch (error) {
     errorMessage = error instanceof Error ? error.message : "Check the design inputs.";
   }
@@ -111,7 +111,7 @@ function RecommendationCard({ draft }: { draft: PlanDraft }) {
   const battery = sizing.battery.product
     ? `${sizing.battery.modules} x ${sizing.battery.product.model}`
     : "No battery required";
-  const sensitivity = analyzeSizingSensitivity(draftToSizingRequest(draft));
+  const sensitivity = analyzeSizingSensitivity(draftToSizingRequest(draft), catalog);
   const market = marketFor(draft.countryCode);
   const locale = localeForCountry(draft.countryCode);
   return (
@@ -299,6 +299,7 @@ function StepFields({
   googleAvailable,
   eeaRestricted,
   approvedTariffs,
+  catalog,
 }: {
   slug: string;
   draft: PlanDraft;
@@ -306,8 +307,10 @@ function StepFields({
   googleAvailable: boolean;
   eeaRestricted: boolean;
   approvedTariffs?: Record<string, ApprovedTariffRate>;
+  catalog: SizingCatalog;
 }) {
   const market = marketFor(draft.countryCode);
+  const inverterBrands = [...new Set(catalog.inverters.map((inv) => inv.brand))].sort();
   switch (slug) {
     case "site":
       return (
@@ -639,13 +642,13 @@ function StepFields({
       return (
         <div className="system-recommendation-stack">
           <Toggle label="Automatically size a compatible system" checked={draft.autoSize} onChange={(v) => update("autoSize", v)} />
-          <RecommendationCard draft={draft} />
+          <RecommendationCard draft={draft} catalog={catalog} />
           {!draft.autoSize ? <div className="ws-form"><NumberField label="Solar array" suffix="kWp DC" value={draft.pvKwp} step={0.5} onChange={(v) => update("pvKwp", v)} /><NumberField label="Inverter" suffix="kW AC" value={draft.inverterAcKw} step={0.5} onChange={(v) => update("inverterAcKw", v)} /><NumberField label="Battery capacity" suffix="usable kWh" value={draft.batteryKwh} step={0.5} onChange={(v) => update("batteryKwh", v)} /><NumberField label="Battery power" suffix="kW" value={draft.batteryPowerKw} step={0.5} onChange={(v) => update("batteryPowerKw", v)} /><NumberField label="Battery reserve" suffix="%" value={draft.reservePct} max={80} onChange={(v) => update("reservePct", v)} /></div> : null}
 
           <details className="engineering-details"><summary>Engineering options</summary><div className="ws-form">
             <label>Architecture<select value={draft.architecture} onChange={(e) => update("architecture", e.target.value as PlanDraft["architecture"])}><option value="auto">Automatic</option><option value="hybrid">Hybrid</option><option value="grid-tied">Grid-tied</option><option value="off-grid">Off-grid</option></select></label>
             <label>Phase<select value={draft.phase} onChange={(e) => update("phase", e.target.value as PlanDraft["phase"])}><option value="auto">Automatic</option><option value="1P">Single phase</option><option value="3P">Three phase</option></select></label>
-            <label>Preferred inverter brand<select value={draft.preferredBrand} onChange={(e) => update("preferredBrand", e.target.value as PlanDraft["preferredBrand"])}><option value="auto">Best catalog match</option><option value="Deye">Deye</option><option value="Solis">Solis</option></select></label>
+            <label>Preferred inverter brand<select value={draft.preferredBrand} onChange={(e) => update("preferredBrand", e.target.value)}><option value="auto">Best catalog match</option>{inverterBrands.map((brand) => <option key={brand} value={brand}>{brand}</option>)}</select></label>
             <NumberField label="Panel power" suffix="W" value={draft.panelWatts} step={5} min={100} max={1000} onChange={(v) => update("panelWatts", v)} /><NumberField label="Solar to inverter ratio" value={draft.dcAcRatio} step={0.05} min={0.8} max={2} onChange={(v) => update("dcAcRatio", v)} /><NumberField label="Minimum site temperature" suffix="C" value={draft.minimumAmbientC} min={-20} max={40} onChange={(v) => update("minimumAmbientC", v)} /><label>Cable installation<select value={draft.installationMethod} onChange={(e) => update("installationMethod", e.target.value as PlanDraft["installationMethod"])}><option value="free-air">Free air</option><option value="conduit">Conduit</option><option value="bundled">Bundled</option></select></label><NumberField label="Cable ambient temperature" suffix="C" value={draft.cableAmbientC} min={-20} max={70} onChange={(v) => update("cableAmbientC", v)} />
           </div></details>
 
@@ -698,6 +701,7 @@ export function PlanStepper({
   approvedTariffs,
   googleAvailable = false,
   eeaRestricted = false,
+  catalog = DEFAULT_SIZING_CATALOG,
 }: {
   sites: SiteOption[];
   scenarioId?: string;
@@ -706,6 +710,7 @@ export function PlanStepper({
   approvedTariffs?: Record<string, ApprovedTariffRate>;
   googleAvailable?: boolean;
   eeaRestricted?: boolean;
+  catalog?: SizingCatalog;
 }) {
   const [index, setIndex] = useState(0);
   const [draft, setDraft] = useState<PlanDraft>(
@@ -762,6 +767,7 @@ export function PlanStepper({
             googleAvailable={googleAvailable}
             eeaRestricted={eeaRestricted}
             approvedTariffs={approvedTariffs}
+            catalog={catalog}
           />
         )}
 

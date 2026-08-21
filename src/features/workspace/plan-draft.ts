@@ -9,7 +9,6 @@ import {
   sizeSystem,
   type Architecture,
   type BuildableSystem,
-  type InverterProduct,
   type Phase,
   type SizingCatalog,
   type SizingRequest,
@@ -102,7 +101,7 @@ export const planDraftSchema = z.object({
   autoSize: z.boolean().default(false),
   autoCost: z.boolean().default(false),
   architecture: z.enum(["auto", "hybrid", "grid-tied", "off-grid"]).default("auto"),
-  preferredBrand: z.enum(["auto", "Deye", "Solis", "Jinko"]).default("auto"),
+  preferredBrand: z.string().default("auto"),
   phase: z.enum(["auto", "1P", "3P"]).default("auto"),
   dcAcRatio: z.number().min(0.8).max(2).default(1.3),
   panelWatts: z.number().min(100).max(1000).default(620),
@@ -177,7 +176,7 @@ export interface PlanDraft {
   autoSize: boolean;
   autoCost: boolean;
   architecture: Architecture | "auto";
-  preferredBrand: InverterProduct["brand"] | "auto";
+  preferredBrand: string;
   phase: Phase | "auto";
   dcAcRatio: number;
   panelWatts: number;

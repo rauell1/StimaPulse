@@ -19,7 +19,7 @@ export interface SizingRequest {
   gridAvailable: boolean;
   exportAllowed: boolean;
   architecture: Architecture | "auto";
-  preferredBrand: InverterProduct["brand"] | "auto";
+  preferredBrand: string;
   phase: Phase | "auto";
   targetPvKwp?: number;
   dcAcRatio: number;
