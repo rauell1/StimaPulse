@@ -30,7 +30,7 @@ export async function sendEmail(
 ): Promise<SendEmailResult> {
   const env = serverEnv();
   // Require real email only in the main Vercel production deployment.
-  // Preview deployments have NODE_ENV=production but VERCEL_ENV=preview —
+  // Preview deployments have NODE_ENV=production but VERCEL_ENV=preview -
   // treat those the same as development so previews never need RESEND_API_KEY.
   const isProduction =
     env.NODE_ENV === "production" &&

@@ -28,13 +28,6 @@ import {
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Delivery | SafariCharge" };
 
-function SelectOptions({ options }: { options: Array<{ id: string; name: string; siteName?: string }> }) {
-  try {
-    return options.map((option) => <option key={option.id} value={option.id}>{option.siteName ? `${option.siteName} - ` : ""}{option.name}</option>);
-  } catch (err) {
-    return <option disabled>Error in SelectOptions: {String(err)}</option>;
-  }
-}
 
 const STATUS_TONE: Record<string, string> = {
   approved: "settings-status-ok",
@@ -57,75 +50,63 @@ const STATUS_TONE: Record<string, string> = {
 };
 
 function StatusBadge({ status }: { status: string }) {
-  try {
-    return (
-      <span className={`settings-record-status ${STATUS_TONE[status] ?? "settings-status-neutral"}`}>
-        {status.replace(/-/g, " ")}
-      </span>
-    );
-  } catch (err) {
-    return <span style={{ color: "red" }}>Error in StatusBadge</span>;
-  }
+  return (
+    <span className={`settings-record-status ${STATUS_TONE[status] ?? "settings-status-neutral"}`}>
+      {status.replace(/-/g, " ")}
+    </span>
+  );
 }
 
 /** Recursive read-only renderer for a record's stored payload. */
 function JsonDetail({ data }: { data: unknown }) {
-  try {
-    if (data === null || data === undefined) {
-      return <span className="record-json-empty">null</span>;
-    }
-    if (typeof data === "object") {
-      if (Array.isArray(data)) {
-        if (data.length === 0) return <span className="record-json-empty">[]</span>;
-        return (
-          <ul className="record-json-list">
-            {data.map((item, index) => (
-              <li key={index}><JsonDetail data={item} /></li>
-            ))}
-          </ul>
-        );
-      }
-      const entries = Object.entries(data as Record<string, unknown>);
-      if (entries.length === 0) return <span className="record-json-empty">{}</span>;
+  if (data === null || data === undefined) {
+    return <span className="record-json-empty">null</span>;
+  }
+  if (typeof data === "object") {
+    if (Array.isArray(data)) {
+      if (data.length === 0) return <span className="record-json-empty">[]</span>;
       return (
-        <dl className="record-json">
-          {entries.map(([key, value]) => (
-            <div key={key}>
-              <dt>{key}</dt>
-              <dd><JsonDetail data={value} /></dd>
-            </div>
+        <ul className="record-json-list">
+          {data.map((item, index) => (
+            <li key={index}><JsonDetail data={item} /></li>
           ))}
-        </dl>
+        </ul>
       );
     }
-    return <span>{String(data)}</span>;
-  } catch (err) {
-    return <span style={{ color: "red" }}>Error in JsonDetail: {String(err)}</span>;
+    const entries = Object.entries(data as Record<string, unknown>);
+    if (entries.length === 0) return <span className="record-json-empty">{"{}"}</span>;
+    return (
+      <dl className="record-json">
+        {entries.map(([key, value]) => (
+          <div key={key}>
+            <dt>{key}</dt>
+            <dd><JsonDetail data={value} /></dd>
+          </div>
+        ))}
+      </dl>
+    );
   }
+  return <span>{String(data)}</span>;
 }
 
 /** Audit-trail timeline lines (oldest first), with actor attribution. */
 function RecordHistoryTimeline({ history }: { history: MarketDataHistoryEntry[] }) {
-  try {
-    if (history.length === 0) return null;
-    return (
-      <ul className="record-history-timeline">
-        {history.map((entry, index) => {
-          const d = typeof entry.createdAt === "string" ? new Date(entry.createdAt) : entry.createdAt;
-          return (
-            <li key={index}>
-              <span>{auditActionLabel(entry.action)}{entry.actorName ? ` · ${entry.actorName}` : ""}</span>
-              <time dateTime={d.toISOString()}>
-                {d.toISOString().slice(0, 16).replace("T", " ")} UTC
-              </time>
-            </li>
-          );
-        })}
-      </ul>
-    );
-  } catch (err) {
-    return <div style={{ color: "red" }}>Error in RecordHistoryTimeline: {String(err)}</div>;
-  }
+  if (history.length === 0) return null;
+  return (
+    <ul className="record-history-timeline">
+      {history.map((entry, index) => {
+        const d = typeof entry.createdAt === "string" ? new Date(entry.createdAt) : entry.createdAt;
+        return (
+          <li key={index}>
+            <span>{auditActionLabel(entry.action)}{entry.actorName ? ` · ${entry.actorName}` : ""}</span>
+            <time dateTime={d.toISOString()}>
+              {d.toISOString().slice(0, 16).replace("T", " ")} UTC
+            </time>
+          </li>
+        );
+      })}
+    </ul>
+  );
 }
 
 /** Finance payload with minor-unit money rendered in the market currency. */
@@ -167,35 +148,31 @@ function RecordDetails({
   history: MarketDataHistoryEntry[];
   payload?: unknown;
 }) {
-  try {
-    const hasPayload =
-      payload !== null &&
-      payload !== undefined &&
-      typeof payload === "object" &&
-      Object.keys(payload as object).length > 0;
-    if (history.length === 0 && !hasPayload) return null;
-    return (
-      <details className="record-details">
-        <summary>Details</summary>
-        <div className="record-details-body">
-          {history.length > 0 && (
-            <div>
-              <h4>Review history</h4>
-              <RecordHistoryTimeline history={history} />
-            </div>
-          )}
-          {hasPayload && (
-            <div>
-              <h4>Record data</h4>
-              <JsonDetail data={payload} />
-            </div>
-          )}
-        </div>
-      </details>
-    );
-  } catch (err) {
-    return <div style={{ color: "red" }}>Error in RecordDetails: {String(err)}</div>;
-  }
+  const hasPayload =
+    payload !== null &&
+    payload !== undefined &&
+    typeof payload === "object" &&
+    Object.keys(payload as object).length > 0;
+  if (history.length === 0 && !hasPayload) return null;
+  return (
+    <details className="record-details">
+      <summary>Details</summary>
+      <div className="record-details-body">
+        {history.length > 0 && (
+          <div>
+            <h4>Review history</h4>
+            <RecordHistoryTimeline history={history} />
+          </div>
+        )}
+        {hasPayload && (
+          <div>
+            <h4>Record data</h4>
+            <JsonDetail data={payload} />
+          </div>
+        )}
+      </div>
+    </details>
+  );
 }
 
 export default async function DecisionsPage({
@@ -206,9 +183,19 @@ export default async function DecisionsPage({
   const context = await getWorkspaceContext();
   if (!context?.organization) return null;
 
+  type FetchError = { message: string; stack: string | null };
+  let fetchError: FetchError | null = null;
+  let summary: Awaited<ReturnType<typeof getDecisionPlatformSummary>> | null = null;
+  let marketHistory: Awaited<ReturnType<typeof listAuditHistory>> = {};
+  let fleetHistory: Awaited<ReturnType<typeof listAuditHistory>> = {};
+  let financeHistory: Awaited<ReturnType<typeof listAuditHistory>> = {};
+  let rfqHistory: Awaited<ReturnType<typeof listAuditHistory>> = {};
+  let telemetryHistory: Awaited<ReturnType<typeof listAuditHistory>> = {};
+  let studyHistory: Awaited<ReturnType<typeof listAuditHistory>> = {};
+
   try {
-    const summary = await getDecisionPlatformSummary(context.organization.id);
-    const historyDict = await Promise.all([
+    summary = await getDecisionPlatformSummary(context.organization.id);
+    [marketHistory, fleetHistory, financeHistory, rfqHistory, telemetryHistory, studyHistory] = await Promise.all([
       listAuditHistory(context.organization.id, "market_data_record", summary.recentMarketData.map((record) => record.id)),
       listAuditHistory(context.organization.id, "fleet_asset", summary.recentFleetAssets.map((asset) => asset.id)),
       listAuditHistory(context.organization.id, "finance_case", summary.recentFinanceCases.map((item) => item.id)),
@@ -216,234 +203,238 @@ export default async function DecisionsPage({
       listAuditHistory(context.organization.id, "telemetry_connection", summary.recentTelemetryConnections.map((connection) => connection.id)),
       listAuditHistory(context.organization.id, "optimization_study", summary.recentStudies.map((study) => study.id)),
     ]);
-
-    const [marketHistory, fleetHistory, financeHistory, rfqHistory, telemetryHistory, studyHistory] = historyDict;
-    const hasSites = summary.siteOptions.length > 0;
-    const hasScenarios = summary.scenarioOptions.length > 0;
-    const requestedScenarioId = (await searchParams).scenario;
-    const selectedScenarioId = summary.scenarioOptions.some((item) => item.id === requestedScenarioId)
-      ? requestedScenarioId
-      : undefined;
-
-    return (
-      <main>
-        <header className="ws-header">
-          <p className="eyebrow"><span /> Delivery</p>
-          <h1>Move the recommendation toward implementation.</h1>
-          <p className="ws-muted">Bring finance, suppliers, mobility assets and performance evidence together when the client is ready.</p>
-        </header>
-
-        {selectedScenarioId && <ProjectJourney scenarioId={selectedScenarioId} stage="delivery" />}
-
-        <section className="journey-grid" aria-label="Delivery workflow">
-          <article className="journey-card"><strong>Finance</strong><p>Test how the project could be funded and paid back.</p></article>
-          <article className="journey-card"><strong>Suppliers</strong><p>Prepare a private request and compare compliant offers.</p></article>
-          <article className="journey-card"><strong>Commission</strong><p>Connect operational data after installation and verify performance.</p></article>
-        </section>
-
-        <section className="ws-stats" aria-label="Decision platform records">
-          <article><strong>{summary.marketRecords}</strong><span>market records</span></article>
-          <article><strong>{summary.optimizationStudies}</strong><span>optimization studies</span></article>
-          <article><strong>{summary.fleetAssets}</strong><span>mobility assets</span></article>
-          <article><strong>{summary.financeCases}</strong><span>finance cases</span></article>
-          <article><strong>{summary.rfqs}</strong><span>RFQs</span></article>
-          <article><strong>{summary.telemetryConnections}</strong><span>telemetry connections</span></article>
-        </section>
-
-        {context.organization.role !== "viewer" ? <details className="advanced-disclosure">
-          <summary>Advanced delivery tools and records</summary>
-          <div className="advanced-content"><div className="settings-grid">
-          <section className="settings-card">
-            <p className="eyebrow">Phase 2</p><h2>Trusted market data</h2>
-            <p className="ws-muted">Submit a sourced record for independent review. Submission does not activate it.</p>
-            <MarketDataForm />
-            {summary.recentMarketData.length > 0 && (
-              <ul className="settings-records">
-                {summary.recentMarketData.map((record) => (
-                  <li key={record.id}>
-                    <div className="settings-record-row">
-                      <span><strong>{record.sourceTitle}</strong> · {record.type} · {record.countryCode}{record.utility ? ` · ${record.utility}` : ""} · v{record.version}</span>
-                      <span className="settings-record-side">
-                        <StatusBadge status={record.reviewStatus} />
-                        {record.reviewStatus === "in-review" && (
-                          <MarketDataReviewControls recordId={record.id} />
-                        )}
-                        <RecordDeleteButton action={deleteMarketDataAction} recordId={record.id} confirmMessage="Delete this market data record? This cannot be undone." />
-                      </span>
-                    </div>
-                    {record.reviewStatus === "rejected" && (
-                      <>
-                        {record.notes ? (
-                          <p className="record-rejection-reason" role="note">
-                            <strong>Rejected:</strong> {record.notes}
-                          </p>
-                        ) : null}
-                        <RecordDetails history={marketHistory[record.id] ?? []} payload={record.payload} />
-                        <details className="record-resubmit">
-                          <summary>Resubmit after editing</summary>
-                          <MarketDataResubmitForm record={{
-                            id: record.id,
-                            utility: record.utility,
-                            currency: record.currency,
-                            version: record.version,
-                            effectiveFrom: record.effectiveFrom,
-                            sourceUrl: record.sourceUrl,
-                            sourceTitle: record.sourceTitle,
-                            value: String((record.payload as { value?: unknown } | null)?.value ?? ""),
-                            notes: record.notes,
-                          }} />
-                        </details>
-                      </>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-
-          <section className="settings-card">
-            <p className="eyebrow">Phase 3</p><h2>Optimize a scenario</h2>
-            <p className="ws-muted">Runs a constrained annual search through the signed background-job path.</p>
-            <OptimizationRequestForm 
-              selectedScenarioId={selectedScenarioId} 
-              hasScenarios={hasScenarios} 
-              scenarioOptions={summary.scenarioOptions} 
-            />
-            {summary.recentStudies.length > 0 && (
-              <ul className="settings-records">
-                {summary.recentStudies.map((study) => (
-                  <li key={study.id}>
-                    <div className="settings-record-row">
-                      <span><strong>{study.objective}</strong> · {new Date(study.createdAt).toISOString().slice(0, 10)}</span>
-                      <span className="settings-record-side">
-                        {study.status === "succeeded" && (
-                          <Link className="study-results-link" href={`/workspace/decisions/optimization/${study.id}`}>View results</Link>
-                        )}
-                        <StatusBadge status={study.status} />
-                      </span>
-                    </div>
-                    <RecordDetails history={studyHistory[study.id] ?? []} />
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-
-          <section className="settings-card">
-            <p className="eyebrow">Phase 4</p><h2>Fleet and depot assets</h2>
-            <FleetAssetForm 
-              hasSites={hasSites} 
-              siteOptions={summary.siteOptions} 
-            />
-            {summary.recentFleetAssets.length > 0 && (
-              <ul className="settings-records">
-                {summary.recentFleetAssets.map((asset) => (
-                  <li key={asset.id}>
-                    <div className="settings-record-row">
-                      <span><strong>{asset.name}</strong> · {asset.assetType} · {asset.siteName}</span>
-                      <span className="settings-record-side">
-                        <StatusBadge status={asset.status} />
-                        <RecordDeleteButton action={deleteFleetAssetAction} recordId={asset.id} confirmMessage="Delete this asset? This cannot be undone." />
-                      </span>
-                    </div>
-                    <RecordDetails history={fleetHistory[asset.id] ?? []} payload={asset.specifications} />
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-
-          <section className="settings-card">
-            <p className="eyebrow">Phase 5</p><h2>Finance case</h2>
-            <FinanceCaseForm 
-              selectedScenarioId={selectedScenarioId} 
-              hasScenarios={hasScenarios} 
-              scenarioOptions={summary.scenarioOptions} 
-            />
-            {summary.recentFinanceCases.length > 0 && (
-              <ul className="settings-records">
-                {summary.recentFinanceCases.map((item) => (
-                  <li key={item.id}>
-                    <div className="settings-record-row">
-                      <span><strong>{item.name}</strong> · {item.scenarioName} · {item.structureType} structure</span>
-                      <span className="settings-record-side">
-                        <RecordDeleteButton action={deleteFinanceCaseAction} recordId={item.id} confirmMessage="Delete this finance case? This cannot be undone." />
-                      </span>
-                    </div>
-                    <RecordDetails history={financeHistory[item.id] ?? []} payload={financePayload(item)} />
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-
-          <section className="settings-card">
-            <p className="eyebrow">Phase 6</p><h2>Private procurement</h2>
-            <RfqForm 
-              selectedScenarioId={selectedScenarioId} 
-              hasScenarios={hasScenarios} 
-              scenarioOptions={summary.scenarioOptions} 
-            />
-            {summary.recentRfqs.length > 0 && (
-              <ul className="settings-records">
-                {summary.recentRfqs.map((rfq) => (
-                  <li key={rfq.id}>
-                    <div className="settings-record-row">
-                      <span><strong>{rfq.title}</strong> · {rfq.scenarioName} · {rfq.evaluationCurrency}</span>
-                      <span className="settings-record-side">
-                        <StatusBadge status={rfq.status} />
-                        <RecordDeleteButton action={deleteRfqAction} recordId={rfq.id} confirmMessage="Delete this RFQ? This cannot be undone." />
-                      </span>
-                    </div>
-                    <RecordDetails history={rfqHistory[rfq.id] ?? []} payload={{ status: rfq.status, lines: rfq.lines }} />
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-
-          <section className="settings-card">
-            <p className="eyebrow">Phase 7</p><h2>Operational evidence</h2>
-            <p className="ws-muted">Connections remain pending until ownership and credentials are verified.</p>
-            <TelemetryConnectionForm 
-              hasSites={hasSites} 
-              siteOptions={summary.siteOptions} 
-            />
-            {summary.recentTelemetryConnections.length > 0 && (
-              <ul className="settings-records">
-                {summary.recentTelemetryConnections.map((connection) => (
-                  <li key={connection.id}>
-                    <div className="settings-record-row">
-                      <span><strong>{connection.externalSiteId}</strong> · {connection.provider} · {connection.siteName}</span>
-                      <span className="settings-record-side">
-                        <StatusBadge status={connection.status} />
-                        <RecordDeleteButton action={deleteTelemetryConnectionAction} recordId={connection.id} confirmMessage="Delete this connection? This cannot be undone." />
-                      </span>
-                    </div>
-                    <RecordDetails history={telemetryHistory[connection.id] ?? []} payload={connection.configuration} />
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-          </div></div>
-        </details> : (
-          <section className="ws-card">
-            <h2>Delivery records are view-only.</h2>
-            <p className="ws-muted">Ask an organization member to create finance, supplier or monitoring records.</p>
-          </section>
-        )}
-      </main>
-    );
   } catch (err: unknown) {
-    const errorMsg = err instanceof Error ? err.message : String(err);
-    const errorStack = err instanceof Error ? err.stack : null;
+    fetchError = {
+      message: err instanceof Error ? err.message : String(err),
+      stack: err instanceof Error ? (err.stack ?? null) : null,
+    };
+  }
+
+  if (fetchError || !summary) {
     return (
       <div className="workspace-page shell decisions-dashboard" style={{ padding: '2rem' }}>
         <h1>Server Error in DecisionsPage Render</h1>
-        <p style={{ color: 'red' }}><strong>Message:</strong> {errorMsg}</p>
-        <pre style={{ whiteSpace: 'pre-wrap', fontSize: '0.8rem', background: '#f5f5f5', padding: '1rem', marginTop: '1rem' }}>{errorStack}</pre>
+        <p style={{ color: 'red' }}><strong>Message:</strong> {fetchError?.message ?? "Unknown error"}</p>
+        <pre style={{ whiteSpace: 'pre-wrap', fontSize: '0.8rem', background: '#f5f5f5', padding: '1rem', marginTop: '1rem' }}>{fetchError?.stack}</pre>
       </div>
     );
   }
+
+  const hasSites = summary.siteOptions.length > 0;
+  const hasScenarios = summary.scenarioOptions.length > 0;
+  const requestedScenarioId = (await searchParams).scenario;
+  const selectedScenarioId = summary.scenarioOptions.some((item) => item.id === requestedScenarioId)
+    ? requestedScenarioId
+    : undefined;
+
+  return (
+    <main>
+      <header className="ws-header">
+        <p className="eyebrow"><span /> Delivery</p>
+        <h1>Move the recommendation toward implementation.</h1>
+        <p className="ws-muted">Bring finance, suppliers, mobility assets and performance evidence together when the client is ready.</p>
+      </header>
+
+      {selectedScenarioId && <ProjectJourney scenarioId={selectedScenarioId} stage="delivery" />}
+
+      <section className="journey-grid" aria-label="Delivery workflow">
+        <article className="journey-card"><strong>Finance</strong><p>Test how the project could be funded and paid back.</p></article>
+        <article className="journey-card"><strong>Suppliers</strong><p>Prepare a private request and compare compliant offers.</p></article>
+        <article className="journey-card"><strong>Commission</strong><p>Connect operational data after installation and verify performance.</p></article>
+      </section>
+
+      <section className="ws-stats" aria-label="Decision platform records">
+        <article><strong>{summary.marketRecords}</strong><span>market records</span></article>
+        <article><strong>{summary.optimizationStudies}</strong><span>optimization studies</span></article>
+        <article><strong>{summary.fleetAssets}</strong><span>mobility assets</span></article>
+        <article><strong>{summary.financeCases}</strong><span>finance cases</span></article>
+        <article><strong>{summary.rfqs}</strong><span>RFQs</span></article>
+        <article><strong>{summary.telemetryConnections}</strong><span>telemetry connections</span></article>
+      </section>
+
+      {context.organization.role !== "viewer" ? <details className="advanced-disclosure">
+        <summary>Advanced delivery tools and records</summary>
+        <div className="advanced-content"><div className="settings-grid">
+        <section className="settings-card">
+          <p className="eyebrow">Phase 2</p><h2>Trusted market data</h2>
+          <p className="ws-muted">Submit a sourced record for independent review. Submission does not activate it.</p>
+          <MarketDataForm />
+          {summary.recentMarketData.length > 0 && (
+            <ul className="settings-records">
+              {summary.recentMarketData.map((record) => (
+                <li key={record.id}>
+                  <div className="settings-record-row">
+                    <span><strong>{record.sourceTitle}</strong> · {record.type} · {record.countryCode}{record.utility ? ` · ${record.utility}` : ""} · v{record.version}</span>
+                    <span className="settings-record-side">
+                      <StatusBadge status={record.reviewStatus} />
+                      {record.reviewStatus === "in-review" && (
+                        <MarketDataReviewControls recordId={record.id} />
+                      )}
+                      <RecordDeleteButton action={deleteMarketDataAction} recordId={record.id} confirmMessage="Delete this market data record? This cannot be undone." />
+                    </span>
+                  </div>
+                  {record.reviewStatus === "rejected" && (
+                    <>
+                      {record.notes ? (
+                        <p className="record-rejection-reason" role="note">
+                          <strong>Rejected:</strong> {record.notes}
+                        </p>
+                      ) : null}
+                      <RecordDetails history={marketHistory[record.id] ?? []} payload={record.payload} />
+                      <details className="record-resubmit">
+                        <summary>Resubmit after editing</summary>
+                        <MarketDataResubmitForm record={{
+                          id: record.id,
+                          utility: record.utility,
+                          currency: record.currency,
+                          version: record.version,
+                          effectiveFrom: record.effectiveFrom,
+                          sourceUrl: record.sourceUrl,
+                          sourceTitle: record.sourceTitle,
+                          value: String((record.payload as { value?: unknown } | null)?.value ?? ""),
+                          notes: record.notes,
+                        }} />
+                      </details>
+                    </>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section className="settings-card">
+          <p className="eyebrow">Phase 3</p><h2>Optimize a scenario</h2>
+          <p className="ws-muted">Runs a constrained annual search through the signed background-job path.</p>
+          <OptimizationRequestForm
+            selectedScenarioId={selectedScenarioId}
+            hasScenarios={hasScenarios}
+            scenarioOptions={summary.scenarioOptions}
+          />
+          {summary.recentStudies.length > 0 && (
+            <ul className="settings-records">
+              {summary.recentStudies.map((study) => (
+                <li key={study.id}>
+                  <div className="settings-record-row">
+                    <span><strong>{study.objective}</strong> · {new Date(study.createdAt).toISOString().slice(0, 10)}</span>
+                    <span className="settings-record-side">
+                      {study.status === "succeeded" && (
+                        <Link className="study-results-link" href={`/workspace/decisions/optimization/${study.id}`}>View results</Link>
+                      )}
+                      <StatusBadge status={study.status} />
+                    </span>
+                  </div>
+                  <RecordDetails history={studyHistory[study.id] ?? []} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section className="settings-card">
+          <p className="eyebrow">Phase 4</p><h2>Fleet and depot assets</h2>
+          <FleetAssetForm
+            hasSites={hasSites}
+            siteOptions={summary.siteOptions}
+          />
+          {summary.recentFleetAssets.length > 0 && (
+            <ul className="settings-records">
+              {summary.recentFleetAssets.map((asset) => (
+                <li key={asset.id}>
+                  <div className="settings-record-row">
+                    <span><strong>{asset.name}</strong> · {asset.assetType} · {asset.siteName}</span>
+                    <span className="settings-record-side">
+                      <StatusBadge status={asset.status} />
+                      <RecordDeleteButton action={deleteFleetAssetAction} recordId={asset.id} confirmMessage="Delete this asset? This cannot be undone." />
+                    </span>
+                  </div>
+                  <RecordDetails history={fleetHistory[asset.id] ?? []} payload={asset.specifications} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section className="settings-card">
+          <p className="eyebrow">Phase 5</p><h2>Finance case</h2>
+          <FinanceCaseForm
+            selectedScenarioId={selectedScenarioId}
+            hasScenarios={hasScenarios}
+            scenarioOptions={summary.scenarioOptions}
+          />
+          {summary.recentFinanceCases.length > 0 && (
+            <ul className="settings-records">
+              {summary.recentFinanceCases.map((item) => (
+                <li key={item.id}>
+                  <div className="settings-record-row">
+                    <span><strong>{item.name}</strong> · {item.scenarioName} · {item.structureType} structure</span>
+                    <span className="settings-record-side">
+                      <RecordDeleteButton action={deleteFinanceCaseAction} recordId={item.id} confirmMessage="Delete this finance case? This cannot be undone." />
+                    </span>
+                  </div>
+                  <RecordDetails history={financeHistory[item.id] ?? []} payload={financePayload(item)} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section className="settings-card">
+          <p className="eyebrow">Phase 6</p><h2>Private procurement</h2>
+          <RfqForm
+            selectedScenarioId={selectedScenarioId}
+            hasScenarios={hasScenarios}
+            scenarioOptions={summary.scenarioOptions}
+          />
+          {summary.recentRfqs.length > 0 && (
+            <ul className="settings-records">
+              {summary.recentRfqs.map((rfq) => (
+                <li key={rfq.id}>
+                  <div className="settings-record-row">
+                    <span><strong>{rfq.title}</strong> · {rfq.scenarioName} · {rfq.evaluationCurrency}</span>
+                    <span className="settings-record-side">
+                      <StatusBadge status={rfq.status} />
+                      <RecordDeleteButton action={deleteRfqAction} recordId={rfq.id} confirmMessage="Delete this RFQ? This cannot be undone." />
+                    </span>
+                  </div>
+                  <RecordDetails history={rfqHistory[rfq.id] ?? []} payload={{ status: rfq.status, lines: rfq.lines }} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section className="settings-card">
+          <p className="eyebrow">Phase 7</p><h2>Operational evidence</h2>
+          <p className="ws-muted">Connections remain pending until ownership and credentials are verified.</p>
+          <TelemetryConnectionForm
+            hasSites={hasSites}
+            siteOptions={summary.siteOptions}
+          />
+          {summary.recentTelemetryConnections.length > 0 && (
+            <ul className="settings-records">
+              {summary.recentTelemetryConnections.map((connection) => (
+                <li key={connection.id}>
+                  <div className="settings-record-row">
+                    <span><strong>{connection.externalSiteId}</strong> · {connection.provider} · {connection.siteName}</span>
+                    <span className="settings-record-side">
+                      <StatusBadge status={connection.status} />
+                      <RecordDeleteButton action={deleteTelemetryConnectionAction} recordId={connection.id} confirmMessage="Delete this connection? This cannot be undone." />
+                    </span>
+                  </div>
+                  <RecordDetails history={telemetryHistory[connection.id] ?? []} payload={connection.configuration} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+        </div></div>
+      </details> : (
+        <section className="ws-card">
+          <h2>Delivery records are view-only.</h2>
+          <p className="ws-muted">Ask an organization member to create finance, supplier or monitoring records.</p>
+        </section>
+      )}
+    </main>
+  );
 }

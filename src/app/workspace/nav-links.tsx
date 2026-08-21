@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-export function WorkspaceNavLinks({ showPortfolio }: { showPortfolio: boolean }) {
+export function WorkspaceNavLinks() {
   const pathname = usePathname();
   const isActive = (href: string) =>
     href === "/workspace" ? pathname === "/workspace" : pathname.startsWith(href);
