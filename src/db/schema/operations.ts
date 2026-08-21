@@ -1,0 +1,130 @@
+import { sql } from "drizzle-orm";
+import {
+  pgTable,
+  uuid,
+  text,
+  bigint,
+  boolean,
+  timestamp,
+  jsonb,
+  uniqueIndex,
+  index,
+  check,
+} from "drizzle-orm/pg-core";
+import { organizations } from "./tenancy";
+import { calculationRuns } from "./planning";
+
+export const uploadedAssets = pgTable(
+  "uploaded_assets",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    objectKey: text("object_key").notNull(),
+    fileName: text("file_name").notNull(),
+    contentType: text("content_type").notNull(),
+    byteSize: bigint("byte_size", { mode: "number" }).notNull(),
+    scanStatus: text("scan_status").notNull().default("pending"),
+    uploadedBy: text("uploaded_by").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+  },
+  (t) => [
+    uniqueIndex("uploaded_assets_object_key_unique").on(t.objectKey),
+    index("uploaded_assets_org_idx").on(t.organizationId),
+    check("uploaded_assets_byte_size_positive", sql`${t.byteSize} > 0`),
+  ],
+);
+
+export const generatedReports = pgTable(
+  "generated_reports",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    calculationRunId: uuid("calculation_run_id")
+      .notNull()
+      .references(() => calculationRuns.id),
+    format: text("format").notNull(), // 'pdf' | 'xlsx' | ...
+    status: text("status").notNull().default("queued"),
+    objectKey: text("object_key"),
+    requestedBy: text("requested_by").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+  },
+  (t) => [
+    uniqueIndex("generated_reports_run_format_unique").on(
+      t.calculationRunId,
+      t.format,
+    ),
+    index("generated_reports_org_created_idx").on(
+      t.organizationId,
+      t.createdAt.desc(),
+    ),
+  ],
+);
+
+export const auditEvents = pgTable(
+  "audit_events",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    authUserId: text("auth_user_id").notNull(),
+    action: text("action").notNull(), // e.g. 'scenario.delete'
+    subjectType: text("subject_type").notNull(),
+    subjectId: uuid("subject_id"),
+    metadata: jsonb("metadata").notNull().default({}),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index("audit_events_org_created_idx").on(
+      t.organizationId,
+      t.createdAt.desc(),
+    ),
+  ],
+);
+
+/**
+ * Restricted V1→V2 identity mapping (docs/DATA_MIGRATION_PLAN.md §3).
+ * Ownership of imported data attaches ONLY through the claim flow: a
+ * signed-in Neon Auth user with a VERIFIED email exactly matching a
+ * verified V1 email. Never queried by general app code.
+ */
+export const v1IdentityMap = pgTable(
+  "v1_identity_map",
+  {
+    v1UserId: uuid("v1_user_id").primaryKey(),
+    normalizedEmail: text("normalized_email").notNull(),
+    v1EmailVerified: boolean("v1_email_verified").notNull(),
+    importedOrganizationId: uuid("imported_organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    claimStatus: text("claim_status")
+      .$type<"unclaimed" | "claimed" | "quarantined">()
+      .notNull()
+      .default("unclaimed"),
+    claimedByAuthUserId: text("claimed_by_auth_user_id"),
+    claimedAt: timestamp("claimed_at", { withTimezone: true }),
+    importedAt: timestamp("imported_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    sourceSnapshot: text("source_snapshot").notNull(),
+  },
+  (t) => [
+    index("v1_identity_map_email_idx").on(t.normalizedEmail),
+    check(
+      "v1_identity_map_claim_status_valid",
+      sql`${t.claimStatus} IN ('unclaimed','claimed','quarantined')`,
+    ),
+  ],
+);
