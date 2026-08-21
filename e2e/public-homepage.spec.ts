@@ -42,11 +42,13 @@ test.describe("homepage — public", () => {
     await expect(first).not.toHaveAttribute("open");
   });
 
-  test("skip link is in the DOM and navigates to main content on focus", async ({ page }) => {
+  test("skip link is in the DOM and targets main-content", async ({ page }) => {
     await page.goto("/");
     const skipLink = page.locator(".skip-link").first();
-    await expect(skipLink).toBeInViewport({ ratio: 0 }); // hidden off-screen by default
-    // Tab to it so it becomes active/visible
+    // The link lives off-screen until focused — verify it exists and has the right target.
+    await expect(skipLink).toBeAttached();
+    await expect(skipLink).toHaveAttribute("href", "#main-content");
+    // Tab to it and confirm keyboard focus lands on the skip link.
     await page.keyboard.press("Tab");
     await expect(page.locator(":focus")).toHaveAttribute("href", "#main-content");
   });

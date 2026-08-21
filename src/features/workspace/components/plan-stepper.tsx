@@ -24,6 +24,7 @@ import {
   SHADE_PRESETS,
 } from "@/domain/shading";
 import { analyzeSizingSensitivity } from "@/domain/sizing";
+import { localeForCountry } from "@/lib/format";
 import { PreviewPanel } from "./preview-panel";
 import { SaveScenarioForm, type SiteOption } from "./save-scenario-form";
 import { SolarLookup } from "./solar-lookup";
@@ -111,6 +112,8 @@ function RecommendationCard({ draft }: { draft: PlanDraft }) {
     ? `${sizing.battery.modules} x ${sizing.battery.product.model}`
     : "No battery required";
   const sensitivity = analyzeSizingSensitivity(draftToSizingRequest(draft));
+  const market = marketFor(draft.countryCode);
+  const locale = localeForCountry(draft.countryCode);
   return (
       <section className="sizing-summary" aria-label="Automatic system recommendation">
         <div className="sim-section-head">
@@ -126,8 +129,10 @@ function RecommendationCard({ draft }: { draft: PlanDraft }) {
           <div><dt>Battery</dt><dd>{battery}</dd><small>{sizing.battery.usableKwh.toFixed(1)} kWh usable</small></div>
           <div><dt>Backup target</dt><dd>{sizing.battery.backupHoursAtEndOfLife === null ? "Not requested" : `${sizing.battery.backupHoursAtEndOfLife.toFixed(1)} hours`}</dd><small>At end-of-life capacity</small></div>
         </dl>
-        {draft.autoCost && sizing.cost.currency === "KES" ? (
-          <p className="sizing-cost">Budgetary installed cost: <strong>{sizing.cost.currency} {sizing.cost.total.toLocaleString("en")}</strong>, including VAT.</p>
+        {draft.autoCost && sizing.cost.total > 0 ? (
+          <p className="sizing-cost">Budgetary installed cost: <strong>{sizing.cost.currency} {sizing.cost.total.toLocaleString(locale, { maximumFractionDigits: 0 })}</strong>, including VAT.</p>
+        ) : !draft.autoCost && draft.capexMajor > 0 ? (
+          <p className="sizing-cost">Installed cost (your estimate): <strong>{market.currency} {draft.capexMajor.toLocaleString(locale, { maximumFractionDigits: 0 })}</strong></p>
         ) : null}
         <ul className="constraint-list">
           {sizing.constraints.map((constraint) => <li key={constraint}>{constraint}</li>)}
@@ -437,6 +442,24 @@ function StepFields({
             update("peakLoadKw", profile.peakKw);
           }} />
           {draft.measuredLoadSource ? <p className="report-note">Using measured profile from {draft.measuredLoadSource}. Change the file to replace it.</p> : null}
+          <details style={{ gridColumn: "1 / -1" }}>
+            <summary className="field-hint" style={{ cursor: "pointer" }}>Reference ranges for common business types</summary>
+            <table className="report-table" style={{ marginTop: "8px", fontSize: "0.85em", width: "100%" }}>
+              <thead>
+                <tr><th>Business type</th><th>Daily use (kWh)</th><th>Peak load (kW)</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Small office (5–10 staff)</td><td>10–25</td><td>3–8</td></tr>
+                <tr><td>Restaurant or café</td><td>30–80</td><td>10–25</td></tr>
+                <tr><td>Clinic or health post</td><td>15–40</td><td>5–15</td></tr>
+                <tr><td>School (day use)</td><td>20–80</td><td>10–30</td></tr>
+                <tr><td>Petrol station</td><td>50–150</td><td>15–40</td></tr>
+                <tr><td>Mid-size hotel (20–50 rooms)</td><td>100–300</td><td>30–80</td></tr>
+                <tr><td>Cold storage (small)</td><td>80–200</td><td>20–60</td></tr>
+              </tbody>
+            </table>
+            <p style={{ fontSize: "0.8em", marginTop: "4px", color: "var(--text-muted, #6b7280)" }}>Indicative ranges only. Use an actual bill or meter reading where possible.</p>
+          </details>
         </div>
       );
     case "grid-tariff":
