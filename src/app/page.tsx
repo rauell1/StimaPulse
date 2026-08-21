@@ -6,6 +6,7 @@ import { EstimatorWidget } from "@/features/marketing/components/estimator-widge
 import { LogoMark } from "@/features/brand/logo";
 
 export default function Home() {
+  const appUrl = process.env.APP_BASE_URL ?? "https://safaricharge.app";
   return (
     <main id="top">
       <SiteNav />
@@ -187,18 +188,18 @@ export default function Home() {
             "@graph": [
               {
                 "@type": "SoftwareApplication",
-                name: "SafariCharge V2.1",
+                name: "SafariCharge",
                 applicationCategory: "BusinessApplication",
                 operatingSystem: "Web Browser",
                 description: "Plan solar, battery storage, and EV charging across Africa, compare performance, and create clear reports and proposals.",
-                url: "https://energymonitoringdashboard.vercel.app",
+                url: appUrl,
                 offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
               },
               {
                 "@type": "Organization",
                 name: "SafariCharge",
-                url: "https://energymonitoringdashboard.vercel.app",
-                logo: "https://energymonitoringdashboard.vercel.app/icon.png",
+                url: appUrl,
+                logo: `${appUrl}/icon.png`,
               },
             ],
           }),

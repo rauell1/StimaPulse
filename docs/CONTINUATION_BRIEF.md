@@ -80,7 +80,7 @@ conversations still exists; verify it.
 
 - Before every commit run: `npm run lint && npm run typecheck && npm test &&
   npm run build`. All must pass. Do not describe work as done without this.
-- Database changes: edit `src/db/schema.ts` → `npm run db:generate` (commit the
+- Database changes: edit the relevant file under `src/db/schema/` → `npm run db:generate` (commit the
   SQL) → apply to a Neon BRANCH and verify → only then production. Migrations use
   the unpooled URL; app queries use the pooled one.
 - Commit focused, reviewable changes with clear messages (match the existing
