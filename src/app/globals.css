@@ -632,7 +632,8 @@ a { color:inherit; text-decoration:none; transition: color 0.2s ease, opacity 0.
 .water-monitoring-empty{border-left:4px solid #b6c1bc;padding:18px 20px}.water-monitoring-empty p:first-child{font-size:14px;font-weight:600;margin:0 0 8px}.water-monitoring-empty p:last-child{font-size:13px;color:var(--muted);margin:0;line-height:1.6}
 @media(max-width:900px){.borehole-kpi-strip{gap:0}.borehole-kpi{flex:1 1 120px;padding:12px 14px}.borehole-tabs{gap:0}.scenario-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.borehole-kpi-strip{flex-direction:column}.borehole-kpi{border-right:none;border-bottom:1px solid var(--line)}.borehole-kpi:last-child{border-bottom:none}.borehole-tabs a{padding:8px 10px;font-size:11px}.scenario-grid{grid-template-columns:1fr}.asset-timeline{grid-template-columns:1fr}.timeline-entry{grid-template-columns:80px 18px 1fr}.timeline-entry:not(:last-child):before{left:90px}}
-.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.visually-hidden,.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip-link{position:absolute;left:-9999px;top:8px;z-index:9999;padding:8px 16px;background:var(--moss);color:#fff;border-radius:6px;font-size:14px;font-weight:700;text-decoration:none}.skip-link:focus{left:8px}
 .hero-countries{margin:8px 0 0;color:var(--muted);font-size:11px}
 .estimator{margin:28px 0 0;padding:20px;background:#fff;border:1px solid var(--line);border-radius:10px}
 .estimator label{display:grid;gap:8px}

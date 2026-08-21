@@ -8,7 +8,7 @@ import { LogoMark } from "@/features/brand/logo";
 export default function Home() {
   const appUrl = process.env.APP_BASE_URL ?? "https://safaricharge.app";
   return (
-    <main id="top">
+    <main id="main-content">
       <SiteNav />
 
       <section className="hero shell">
@@ -167,7 +167,7 @@ export default function Home() {
       </section>
 
       <footer className="site-footer shell">
-        <Link className="brand" href="#top" aria-label="SafariCharge home">
+        <Link className="brand" href="#main-content" aria-label="SafariCharge home">
           <LogoMark size={25} />
           <span>SafariCharge</span>
         </Link>
