@@ -1,4 +1,4 @@
-import { describe, expect, it, vi, afterEach } from "vitest";
+import { describe, expect, it, vi, afterEach, beforeEach } from "vitest";
 import {
   createInMemoryRateLimiter,
   getClientIp,
@@ -23,6 +23,23 @@ describe("rateLimitKey", () => {
 });
 
 describe("createInMemoryRateLimiter", () => {
+  // Force in-memory path: clear Redis env vars so the limiter doesn't attempt
+  // a real network connection to a placeholder or production Upstash endpoint.
+  let savedUrl: string | undefined;
+  let savedToken: string | undefined;
+  beforeEach(() => {
+    savedUrl = process.env.UPSTASH_REDIS_REST_URL;
+    savedToken = process.env.UPSTASH_REDIS_REST_TOKEN;
+    delete process.env.UPSTASH_REDIS_REST_URL;
+    delete process.env.UPSTASH_REDIS_REST_TOKEN;
+  });
+  afterEach(() => {
+    if (savedUrl !== undefined) process.env.UPSTASH_REDIS_REST_URL = savedUrl;
+    else delete process.env.UPSTASH_REDIS_REST_URL;
+    if (savedToken !== undefined) process.env.UPSTASH_REDIS_REST_TOKEN = savedToken;
+    else delete process.env.UPSTASH_REDIS_REST_TOKEN;
+  });
+
   it("allows up to the limit and then blocks", async () => {
     const limiter = createInMemoryRateLimiter({ limit: 2, windowMs: 60_000 });
     expect((await limiter.check("k")).allowed).toBe(true);
@@ -91,4 +108,3 @@ describe("rateLimitUnavailableResponse", () => {
     expect((await response.json()).code).toBe("RATE_LIMIT_UNAVAILABLE");
   });
 });
-

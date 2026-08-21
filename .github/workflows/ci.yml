@@ -15,6 +15,8 @@ jobs:
       NEON_AUTH_BASE_URL: https://ci-placeholder.neonauth.example
       NEON_AUTH_COOKIE_SECRET: ci-placeholder-secret-0123456789abcdef
       DATABASE_URL: postgresql://ci:ci@ci-placeholder.example/ci
+      UPSTASH_REDIS_REST_URL: https://ci-placeholder.upstash.io
+      UPSTASH_REDIS_REST_TOKEN: ci-placeholder-redis-token-0123456789abcdef
     steps:
       - uses: actions/checkout@v5
 
@@ -93,6 +95,8 @@ jobs:
       NEON_AUTH_BASE_URL: https://ci-placeholder.neonauth.example
       NEON_AUTH_COOKIE_SECRET: ci-placeholder-secret-0123456789abcdef
       DATABASE_URL: postgresql://ci:ci@ci-placeholder.example/ci
+      UPSTASH_REDIS_REST_URL: https://ci-placeholder.upstash.io
+      UPSTASH_REDIS_REST_TOKEN: ci-placeholder-redis-token-0123456789abcdef
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
