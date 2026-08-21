@@ -9,7 +9,7 @@ import { z } from "zod";
  * `minorUnitExponent` follows ISO 4217 (RWF and UGX have no minor unit).
  * Money entered in major units is converted with 10^exponent.
  *
- * `tariffIsPartial` — true while the regional preset's tariff figures have not
+ * `tariffIsPartial` - true while the regional preset's tariff figures have not
  * been reviewed against a primary source. The UI surfaces a notice when this
  * is true and no org-level approved tariff record exists, so users know to
  * enter the rate from their utility bill rather than expecting a verified

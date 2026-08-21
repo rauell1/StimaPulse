@@ -63,7 +63,7 @@ const serverEnvSchema = z.object({
   QSTASH_NEXT_SIGNING_KEY: z.string().min(1).optional(),
   REPORT_ARTIFACTS_MODE: z.enum(["dynamic", "blob"]).default("dynamic"),
   BLOB_READ_WRITE_TOKEN: z.string().min(1).optional(),
-  // Shared Redis credentials. Required in production — rate limiting uses a
+  // Shared Redis credentials. Required in production - rate limiting uses a
   // sliding-window counter in Redis to enforce limits across all serverless
   // instances. In development/test the pair is optional and the rate limiter
   // falls back to per-process memory (no cross-instance protection).

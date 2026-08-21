@@ -21,53 +21,45 @@ export function ProjectJourney({
   proposalRunId?: string | null;
 }) {
   const pathname = usePathname();
-  const [activeStage, setActiveStage] = useState<ProjectStage>(initialStage);
+  const isOverviewPage = !!(pathname && pathname.endsWith(scenarioId));
+  const [scrolledStage, setScrolledStage] = useState<ProjectStage>(initialStage);
+  const activeStage = isOverviewPage ? scrolledStage : initialStage;
 
   useEffect(() => {
-    // If we're not on the main overview page, rely on the passed stage
-    if (!pathname?.endsWith(scenarioId)) {
-      setActiveStage(initialStage);
-      return;
-    }
+    if (!isOverviewPage) return;
 
     const handleHashChange = () => {
       const hash = window.location.hash;
-      if (hash === "#recommendation") setActiveStage("recommendation");
-      else if (hash === "#proposal" && !proposalRunId) setActiveStage("proposal");
-      else setActiveStage("overview");
+      if (hash === "#recommendation") setScrolledStage("recommendation");
+      else if (hash === "#proposal" && !proposalRunId) setScrolledStage("proposal");
+      else setScrolledStage("overview");
     };
 
-    // Initial check
     handleHashChange();
 
-    // Listen for hash changes
     window.addEventListener("hashchange", handleHashChange);
-    
-    // Simpler scroll tracking
+
     const handleScroll = () => {
       const rec = document.getElementById("recommendation");
       const prop = document.getElementById("proposal");
-      
-      // Determine which section is currently at or near the top of the viewport
-      // 300px gives a nice threshold so it only switches when the section is clearly in focus
+
       if (prop && !proposalRunId && prop.getBoundingClientRect().top < 300) {
-        setActiveStage("proposal");
+        setScrolledStage("proposal");
       } else if (rec && rec.getBoundingClientRect().top < 300) {
-        setActiveStage("recommendation");
+        setScrolledStage("recommendation");
       } else {
-        setActiveStage("overview");
+        setScrolledStage("overview");
       }
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
-    // Trigger once on mount to set correct initial state
     handleScroll();
 
     return () => {
       window.removeEventListener("hashchange", handleHashChange);
       window.removeEventListener("scroll", handleScroll);
     };
-  }, [pathname, scenarioId, initialStage, proposalRunId]);
+  }, [isOverviewPage, scenarioId, proposalRunId]);
 
   const stages = [
     { id: "overview", label: "1. Overview", href: `/workspace/projects/${scenarioId}` },
@@ -92,11 +84,11 @@ export function ProjectJourney({
           aria-current={activeStage === item.id ? "step" : undefined}
           href={item.href}
           onClick={(e) => {
-            if (item.id === "overview" && pathname?.endsWith(scenarioId)) {
+            if (item.id === "overview" && isOverviewPage) {
               e.preventDefault();
               window.scrollTo({ top: 0, behavior: 'smooth' });
               window.history.pushState(null, '', pathname);
-              setActiveStage("overview");
+              setScrolledStage("overview");
             }
           }}
         >

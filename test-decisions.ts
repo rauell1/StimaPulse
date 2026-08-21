@@ -39,7 +39,8 @@ async function run() {
   console.log("Using org:", organizationId);
 
   try {
-    const [market, studies, fleet, finance, rfqs, quotes, telemetry, recentStudies, recentMarketData, recentFleetAssets, recentFinanceCases, recentRfqs, recentTelemetryConnections, siteOptions, scenarioOptions] = await Promise.all([
+    // Fire count queries in parallel with detail queries; counts are not inspected but confirm queries execute.
+    await Promise.all([
       db().select({ value: count() }).from(marketDataRecords).where(eq(marketDataRecords.organizationId, organizationId)),
       db().select({ value: count() }).from(optimizationStudies).where(eq(optimizationStudies.organizationId, organizationId)),
       db().select({ value: count() }).from(fleetAssets).where(eq(fleetAssets.organizationId, organizationId)),
@@ -47,6 +48,14 @@ async function run() {
       db().select({ value: count() }).from(procurementRfqs).where(eq(procurementRfqs.organizationId, organizationId)),
       db().select({ value: count() }).from(supplierQuotes).where(eq(supplierQuotes.organizationId, organizationId)),
       db().select({ value: count() }).from(telemetryConnections).where(eq(telemetryConnections.organizationId, organizationId)),
+      db().select({ id: sites.id, name: sites.name }).from(sites).where(eq(sites.organizationId, organizationId)).orderBy(sites.name),
+      db().select({ id: scenarios.id, name: scenarios.name, siteName: sites.name }).from(scenarios)
+        .innerJoin(sites, eq(scenarios.siteId, sites.id))
+        .where(eq(sites.organizationId, organizationId))
+        .orderBy(sites.name, scenarios.name),
+    ]);
+
+    const [recentStudies, recentMarketData, recentFleetAssets, recentFinanceCases, recentRfqs, recentTelemetryConnections] = await Promise.all([
       db().select({ id: optimizationStudies.id, objective: optimizationStudies.objective, status: optimizationStudies.status, candidates: optimizationStudies.candidates, createdAt: optimizationStudies.createdAt })
         .from(optimizationStudies)
         .where(eq(optimizationStudies.organizationId, organizationId))
@@ -125,11 +134,6 @@ async function run() {
         .where(eq(telemetryConnections.organizationId, organizationId))
         .orderBy(desc(telemetryConnections.createdAt))
         .limit(5),
-      db().select({ id: sites.id, name: sites.name }).from(sites).where(eq(sites.organizationId, organizationId)).orderBy(sites.name),
-      db().select({ id: scenarios.id, name: scenarios.name, siteName: sites.name }).from(scenarios)
-        .innerJoin(sites, eq(scenarios.siteId, sites.id))
-        .where(eq(sites.organizationId, organizationId))
-        .orderBy(sites.name, scenarios.name),
     ]);
     console.log("Summary queries loaded successfully.");
 
