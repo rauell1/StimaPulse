@@ -472,7 +472,7 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
       <section className="sim-surface sim-timeline-card">
         <div className="sim-section-head"><div><p>Simulation day {dayNumber}</p><h2>Solar, demand, storage, and grid</h2></div><div className="sim-playback"><button type="button" className="primary-button" onClick={nextDay}>Generate next day &rarr;</button><button type="button" onClick={() => setRunning((value) => !value)}>{running ? "Pause" : "Play"}</button>{SPEEDS.map((value) => <button key={value} type="button" className={speed === value ? "active" : ""} onClick={() => setSpeed(value)}>{value}x</button>)}</div></div>
         <OperationsChart result={result} cursor={clock} onPick={(value) => { setTickFromHour(value); setRunning(false); }} />
-        <div className="sim-scrubber"><input type="range" min="0" max={TICKS_PER_DAY - 1} value={tick} onChange={(event) => { setTick(Number(event.target.value)); setRunning(false); }} /><div><span>00:00</span><strong>{formatClock(clock)}</strong><span>23:59</span></div></div>
+        <div className="sim-scrubber"><input type="range" min="0" max={TICKS_PER_DAY - 1} value={tick} aria-label="Simulation time" aria-valuetext={formatClock(clock)} onChange={(event) => { setTick(Number(event.target.value)); setRunning(false); }} /><div><span>00:00</span><strong>{formatClock(clock)}</strong><span>23:59</span></div></div>
       </section>
 
       <section className="sim-outcomes">

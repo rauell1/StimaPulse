@@ -49,6 +49,7 @@ export default async function WorkspaceLayout({
 
   return (
     <div className="workspace-page shell">
+      <a href="#ws-main" className="skip-link">Skip to main content</a>
       <nav className="workspace-nav" aria-label="Workspace">
         <Link className="brand" href="/">
           <LogoMark size={28} />
@@ -88,12 +89,12 @@ export default async function WorkspaceLayout({
       )}
 
       {context.organization || context.degraded ? (
-        children
+        <div id="ws-main">{children}</div>
       ) : (
-        <>
+        <div id="ws-main">
           {claimAvailable && <V1ClaimCard />}
           <OnboardingForm />
-        </>
+        </div>
       )}
 
       {context.organization && <AssistantWidget />}
