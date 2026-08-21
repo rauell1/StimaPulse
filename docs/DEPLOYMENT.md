@@ -15,6 +15,7 @@ Vercel with Next.js 16 and Node 24. The application uses Neon Postgres, Neon Aut
 | `DATABASE_URL` | Pooled Neon URL for application queries |
 | `DATABASE_URL_UNPOOLED` | Direct URL for migrations only |
 | `APP_BASE_URL` | Canonical HTTPS origin for job and email URLs |
+| `PUBLIC_REGISTRATIONS_ENABLED` | Defaults to `false` — **keep `false` during private rollout**. The app is deliberately invite-only until launch; this flag gates both the public auth UI and the server-side auth gateway. Set to `true` only after WAF/bot rules are in place and you are ready to accept new registrations. See [Remaining operational work](#remaining-operational-work). |
 | `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | Required together in production; sensitive routes fail closed without them |
 | `BACKGROUND_JOBS_MODE` | Set to `qstash` in production |
 | `QSTASH_TOKEN` | Job publishing credential |
@@ -68,4 +69,4 @@ than skipping the gate.
 - Provision QStash, Upstash Redis, and optional Vercel Blob through the Vercel Marketplace and sync environment variables.
 - Run queue, rate-limit, artifact-download, load, and backup/restore drills in staging.
 - Attach structured logs to an error-tracking sink.
-- Add provider bot/WAF rules before public registration opens.
+- Add provider bot/WAF rules and set `PUBLIC_REGISTRATIONS_ENABLED=true` when ready to open registrations.
