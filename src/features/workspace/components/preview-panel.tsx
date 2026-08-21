@@ -7,16 +7,12 @@ import { solarDisposition } from "@/domain/energy-insights";
 import { shadingLossFrac } from "@/domain/shading";
 import { draftToPreviewInputs, marketFor, resolveAutomaticDraft, type PlanDraft } from "@/features/workspace/plan-draft";
 import { SolarProvenanceBadge } from "./solar-provenance-badge";
+import { formatMoneyMinor } from "@/lib/format";
 
 /**
  * Live planning preview. Everything shown here is produced by the
  * deterministic browser engine and is explicitly non-authoritative.
  */
-
-function formatMoney(minor: number, currency: string, exponent: number): string {
-  const major = minor / 10 ** exponent;
-  return `${currency} ${major.toLocaleString("en", { maximumFractionDigits: exponent > 0 ? 0 : 0 })}`;
-}
 
 function Chart({ result }: { result: PreviewResult }) {
   const width = 520;
@@ -88,7 +84,7 @@ export function PreviewPanel({ draft }: { draft: PlanDraft }) {
   const sizing = outcome.sizing;
   if (!activeDraft || !sizing) return null;
   const previewInputs = draftToPreviewInputs(activeDraft);
-  const money = (minor: number) => formatMoney(minor, market.currency, market.minorUnitExponent);
+  const money = (minor: number) => formatMoneyMinor(minor, market.currency, market.minorUnitExponent, market.countryCode);
   const noTariff = financial.baselineCostDayMinor === 0;
 
   return (
