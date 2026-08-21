@@ -12,6 +12,7 @@ import {
   systemById,
 } from "@/features/workspace/systems";
 import { solarProviderCapabilities } from "@/lib/solar/google-solar";
+import { loadSizingCatalog } from "@/features/workspace/sizing-catalog-source";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "New assessment | SafariCharge V2.1" };
@@ -31,10 +32,10 @@ export default async function PlanPage({
   }
 
   const planData = await safeQuery("assessment plan", () =>
-    Promise.all([listSites(organization.id), listApprovedTariffs(organization.id)]),
+    Promise.all([listSites(organization.id), listApprovedTariffs(organization.id), loadSizingCatalog()]),
   );
   if (!planData.ok) return <DegradedNotice />;
-  const [allSites, approvedTariffs] = planData.data;
+  const [allSites, approvedTariffs, catalog] = planData.data;
   const energySites = allSites.filter(hasEnergySystems);
 
   if (energySites.length === 0) {
@@ -79,6 +80,7 @@ export default async function PlanPage({
         approvedTariffs={approvedTariffs}
         googleAvailable={solarProviderCapabilities().googleAvailable}
         eeaRestricted={solarProviderCapabilities().eeaRestricted}
+        catalog={catalog}
       />
     </main>
   );

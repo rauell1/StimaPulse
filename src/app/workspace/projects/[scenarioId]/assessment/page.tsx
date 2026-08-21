@@ -12,6 +12,7 @@ import {
   isEnergySystem,
   systemById,
 } from "@/features/workspace/systems";
+import { loadSizingCatalog } from "@/features/workspace/sizing-catalog-source";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Project assessment | SafariCharge" };
@@ -25,16 +26,18 @@ export default async function ProjectAssessmentPage({
   if (!context?.organization) return null;
   const { scenarioId } = await params;
   const result = await safeQuery("project assessment", async () => {
-    const [scenario, sites] = await Promise.all([
+    const [scenario, sites, catalog] = await Promise.all([
       getScenario(context.organization!.id, scenarioId),
       listSites(context.organization!.id),
+      loadSizingCatalog(),
     ]);
-    return { scenario, sites };
+    return { scenario, sites, catalog };
   });
   if (!result.ok) return <DegradedNotice />;
   if (!result.data.scenario) notFound();
   const scenario = result.data.scenario;
   const energySites = result.data.sites.filter(hasEnergySystems);
+  const catalog = result.data.catalog;
 
   return (
     <main>
@@ -61,6 +64,7 @@ export default async function ProjectAssessmentPage({
         scenarioId={scenario.id}
         scenarioName={scenario.name}
         initialDraft={scenario.draft}
+        catalog={catalog}
       />
     </main>
   );
