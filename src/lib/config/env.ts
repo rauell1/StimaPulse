@@ -73,7 +73,7 @@ const serverEnvSchema = z.object({
   // Optional local AI Gateway credential. Vercel deployments normally use
   // the platform-injected OIDC token instead.
   AI_GATEWAY_API_KEY: z.string().min(1).optional(),
-  AI_MODEL: z.string().regex(/^openai\//).default("openai/gpt-5.6-terra"),
+  AI_MODEL: z.string().regex(/^openai\//).default("openai/gpt-4o"),
   // Comma-separated NVIDIA API keys (build.nvidia.com). When present, AI runs on
   // NVIDIA with key rotation and model fallback; when absent, it falls back to
   // the gateway AI_MODEL above. Optional so the app never fails to boot on it.
