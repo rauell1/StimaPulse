@@ -50,18 +50,19 @@ export function ResetPasswordForm({ token }: { token: string | null }) {
   const [message, setMessage] = useState("");
   const [error, setError] = useState(token ? "" : "This reset link is missing its token.");
   const [pending, setPending] = useState(false);
+  const inFlight = useRef(false);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!token || pending) return;
+    if (!token || inFlight.current) return;
     const parsed = parseResetPassword(Object.fromEntries(new FormData(event.currentTarget)));
     if (!parsed.data) return setError(parsed.error ?? "Check the form and try again.");
-    setPending(true); setError("");
+    inFlight.current = true; setPending(true); setError("");
     try {
       const result = await authClient.resetPassword({ newPassword: parsed.data.password, token });
       if (result.error) return setError(result.error.message || "This reset link is invalid or expired.");
       setMessage("Your password has been reset. You can now sign in.");
     } catch { setError("The recovery service is unavailable. Please try again."); }
-    finally { setPending(false); }
+    finally { inFlight.current = false; setPending(false); }
   }
   return <AuthShell>
     <p className="eyebrow"><span /> Account recovery</p><h1>Choose a new password.</h1>
