@@ -8,20 +8,27 @@ import { z } from "zod";
 /**
  * `minorUnitExponent` follows ISO 4217 (RWF and UGX have no minor unit).
  * Money entered in major units is converted with 10^exponent.
+ *
+ * `tariffIsPartial` — true while the regional preset's tariff figures have not
+ * been reviewed against a primary source. The UI surfaces a notice when this
+ * is true and no org-level approved tariff record exists, so users know to
+ * enter the rate from their utility bill rather than expecting a verified
+ * default. Flip to false once the corresponding regional preset row carries a
+ * real reviewed source (see docs/MIGRATION_PLAN.md risk R4).
  */
 export const SUPPORTED_MARKETS = [
-  { countryCode: "KE", label: "Kenya", timezone: "Africa/Nairobi", currency: "KES", minorUnitExponent: 2 },
-  { countryCode: "NG", label: "Nigeria", timezone: "Africa/Lagos", currency: "NGN", minorUnitExponent: 2 },
-  { countryCode: "ZA", label: "South Africa", timezone: "Africa/Johannesburg", currency: "ZAR", minorUnitExponent: 2 },
-  { countryCode: "GH", label: "Ghana", timezone: "Africa/Accra", currency: "GHS", minorUnitExponent: 2 },
-  { countryCode: "RW", label: "Rwanda", timezone: "Africa/Kigali", currency: "RWF", minorUnitExponent: 0 },
-  { countryCode: "UG", label: "Uganda", timezone: "Africa/Kampala", currency: "UGX", minorUnitExponent: 0 },
-  { countryCode: "TZ", label: "Tanzania", timezone: "Africa/Dar_es_Salaam", currency: "TZS", minorUnitExponent: 2 },
-  { countryCode: "EG", label: "Egypt", timezone: "Africa/Cairo", currency: "EGP", minorUnitExponent: 2 },
-  { countryCode: "DE", label: "Germany", timezone: "Europe/Berlin", currency: "EUR", minorUnitExponent: 2 },
-  { countryCode: "GB", label: "United Kingdom", timezone: "Europe/London", currency: "GBP", minorUnitExponent: 2 },
-  { countryCode: "ES", label: "Spain", timezone: "Europe/Madrid", currency: "EUR", minorUnitExponent: 2 },
-  { countryCode: "JP", label: "Japan", timezone: "Asia/Tokyo", currency: "JPY", minorUnitExponent: 0 },
+  { countryCode: "KE", label: "Kenya", timezone: "Africa/Nairobi", currency: "KES", minorUnitExponent: 2, tariffIsPartial: true },
+  { countryCode: "NG", label: "Nigeria", timezone: "Africa/Lagos", currency: "NGN", minorUnitExponent: 2, tariffIsPartial: true },
+  { countryCode: "ZA", label: "South Africa", timezone: "Africa/Johannesburg", currency: "ZAR", minorUnitExponent: 2, tariffIsPartial: true },
+  { countryCode: "GH", label: "Ghana", timezone: "Africa/Accra", currency: "GHS", minorUnitExponent: 2, tariffIsPartial: true },
+  { countryCode: "RW", label: "Rwanda", timezone: "Africa/Kigali", currency: "RWF", minorUnitExponent: 0, tariffIsPartial: true },
+  { countryCode: "UG", label: "Uganda", timezone: "Africa/Kampala", currency: "UGX", minorUnitExponent: 0, tariffIsPartial: true },
+  { countryCode: "TZ", label: "Tanzania", timezone: "Africa/Dar_es_Salaam", currency: "TZS", minorUnitExponent: 2, tariffIsPartial: true },
+  { countryCode: "EG", label: "Egypt", timezone: "Africa/Cairo", currency: "EGP", minorUnitExponent: 2, tariffIsPartial: true },
+  { countryCode: "DE", label: "Germany", timezone: "Europe/Berlin", currency: "EUR", minorUnitExponent: 2, tariffIsPartial: true },
+  { countryCode: "GB", label: "United Kingdom", timezone: "Europe/London", currency: "GBP", minorUnitExponent: 2, tariffIsPartial: true },
+  { countryCode: "ES", label: "Spain", timezone: "Europe/Madrid", currency: "EUR", minorUnitExponent: 2, tariffIsPartial: true },
+  { countryCode: "JP", label: "Japan", timezone: "Asia/Tokyo", currency: "JPY", minorUnitExponent: 0, tariffIsPartial: true },
 ] as const;
 
 export type SupportedMarket = (typeof SUPPORTED_MARKETS)[number];
