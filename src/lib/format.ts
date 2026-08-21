@@ -48,3 +48,7 @@ export function formatMoneyMinor(
     exponent === 0 ? 0 : 2,
   );
 }
+
+export function formatEnergy(kwh: number, countryCode?: string | null): string {
+  return formatNumber(kwh, countryCode, { maximumFractionDigits: 1 }) + " kWh";
+}

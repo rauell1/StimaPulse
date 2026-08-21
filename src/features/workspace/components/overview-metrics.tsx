@@ -1,23 +1,16 @@
 import type { PortfolioAggregates } from "../queries";
-
-function formatCurrency(minorUnits: number, currency: string) {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: currency,
-    maximumFractionDigits: 0,
-  }).format(minorUnits / 100);
-}
+import { formatMoneyMinor } from "@/lib/format";
 
 export function OverviewMetrics({ aggregates }: { aggregates: PortfolioAggregates }) {
   return (
     <section className="overview-metrics-grid" aria-label="Portfolio Key Outcomes">
       <article className="metric-card">
         <strong>Lifetime Savings</strong>
-        <p>{formatCurrency(aggregates.totalLifetimeSavingsMinor, aggregates.currency)}</p>
+        <p>{formatMoneyMinor(aggregates.totalLifetimeSavingsMinor, aggregates.currency, 2)}</p>
       </article>
       <article className="metric-card">
         <strong>Annual Savings (Yr 1)</strong>
-        <p>{formatCurrency(aggregates.totalYear1SavingsMinor, aggregates.currency)}</p>
+        <p>{formatMoneyMinor(aggregates.totalYear1SavingsMinor, aggregates.currency, 2)}</p>
       </article>
       <article className="metric-card">
         <strong>Renewable Fraction</strong>

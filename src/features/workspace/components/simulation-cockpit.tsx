@@ -23,6 +23,7 @@ import { MultiDayTimeline } from "./multi-day-timeline";
 import { EnergyDonut } from "./energy-donut";
 import { AssistantChat, type PreviewAssistantContext } from "@/features/assistant/assistant-chat";
 import { runMultiDay } from "@/features/workspace/multi-day";
+import { formatMoneyMinor } from "@/lib/format";
 import {
   TICKS_PER_DAY,
   FRAME_MS,
@@ -67,14 +68,6 @@ function formatHour(hour: number): string {
   return `${String(hour).padStart(2, "0")}:00`;
 }
 
-function formatMoney(minor: number, currency: string, exponent: number): string {
-  const major = minor / 10 ** exponent;
-  return new Intl.NumberFormat("en", {
-    style: "currency",
-    currency,
-    maximumFractionDigits: 0,
-  }).format(major);
-}
 
 function flowExplanation(hour: HourFlow, draft: PlanDraft): string {
   const demand = hour.loadKw + hour.evKw;
@@ -379,7 +372,7 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
   const point = interpolatedFlow(result.hours, clock);
   const demandKw = point.loadKw + point.evKw;
   const market = marketFor(activeDraft.countryCode);
-  const systemCost = formatMoney(result.financial.systemCostDayMinor, market.currency, market.minorUnitExponent);
+  const systemCost = formatMoneyMinor(result.financial.systemCostDayMinor, market.currency, market.minorUnitExponent, market.countryCode);
   const insights = energyInsights(result);
 
   function updateDesignNumber(key: "peakLoadKw" | "backupHours" | "dcAcRatio", value: number) {
@@ -447,7 +440,7 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
 
       <section className="sim-main-grid">
         <article className="sim-surface sim-flow-card">
-          <div className="sim-section-head"><div><p>Calculated power flow</p><h2>{formatClock(clock)}</h2></div><span>{point.priceMinorPerKwh > 0 ? `${formatMoney(point.priceMinorPerKwh, market.currency, market.minorUnitExponent)}/kWh` : "Tariff not entered"}</span></div>
+          <div className="sim-section-head"><div><p>Calculated power flow</p><h2>{formatClock(clock)}</h2></div><span>{point.priceMinorPerKwh > 0 ? `${formatMoneyMinor(point.priceMinorPerKwh, market.currency, market.minorUnitExponent, market.countryCode)}/kWh` : "Tariff not entered"}</span></div>
           <PowerFlowDiagram point={point} demandKw={demandKw} hasGenerator={activeDraft.hasGenerator} />
           <div className="pf-legend" aria-hidden="true">
             <span className="pf-key pf-key-solar">Solar {point.solarAcKw.toFixed(1)} kW</span>
