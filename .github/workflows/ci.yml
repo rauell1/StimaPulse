@@ -69,6 +69,24 @@ jobs:
           DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_UNPOOLED }}
           DATABASE_URL: ""
 
+  python-optimization:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/optimization
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: uv sync
+
+      - name: Run solver tests
+        run: uv run pytest
+
   browser-smoke:
     runs-on: ubuntu-latest
     env:
