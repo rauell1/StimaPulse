@@ -1,0 +1,57 @@
+import { sql } from "drizzle-orm";
+import {
+  pgTable,
+  uuid,
+  text,
+  timestamp,
+  primaryKey,
+  index,
+  check,
+} from "drizzle-orm/pg-core";
+import { timestamps } from "./_shared";
+
+export const organizations = pgTable(
+  "organizations",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: text("name").notNull(),
+    ...timestamps,
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+  },
+  (t) => [
+    check(
+      "organizations_name_length",
+      sql`length(${t.name}) BETWEEN 1 AND 200`,
+    ),
+  ],
+);
+
+export const ORGANIZATION_ROLES = [
+  "owner",
+  "admin",
+  "member",
+  "viewer",
+] as const;
+export type OrganizationRole = (typeof ORGANIZATION_ROLES)[number];
+
+export const organizationMembers = pgTable(
+  "organization_members",
+  {
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    authUserId: text("auth_user_id").notNull(),
+    role: text("role").$type<OrganizationRole>().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.organizationId, t.authUserId] }),
+    index("organization_members_auth_user_idx").on(t.authUserId),
+    check(
+      "organization_members_role_valid",
+      sql`${t.role} IN ('owner','admin','member','viewer')`,
+    ),
+  ],
+);
