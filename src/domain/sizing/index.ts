@@ -588,13 +588,15 @@ export function sizeSystem(
       },
       {
         title: `${round(actualKwp)} kWp PV array`,
-        why: `The array uses ${panelCount} catalog modules and a ${round(actualKwp / acKw)} DC/AC ratio without exceeding the inverter PV input rating.`,
+        why: `${panelCount} × ${panel.watts} W modules at a ${round(actualKwp / acKw)} DC/AC ratio are sized to offset a ${request.dailyLoadKwh} kWh/day site load. Actual daily yield depends on the site's solar resource and shading.`,
         bindingConstraint: requestedPvKwp > maxPvKwp ? `${round(maxPvKwp)} kWp inverter PV input limit` : `${round(targetPvKwp)} kWp design target`,
         confirmation: "Confirm roof or ground area, shading, orientation, and final string layout on site.",
       },
       {
         title: battery.product ? `${round(battery.usableKwh)} kWh usable storage` : "No battery storage",
-        why: battery.product ? `The selected modules meet the ${round(request.backupHours)}-hour end-of-life backup target and inverter battery-voltage class.` : "No storage autonomy target applies to the selected grid-tied architecture.",
+        why: battery.product
+          ? `${battery.modules} × ${battery.product.moduleKwh} kWh modules at ${round(request.batteryDodFrac * 100, 0)}% DoD give ${round(battery.usableKwh)} kWh usable — enough to run ${round(request.essentialLoadKw)} kW essential load for ${round(request.backupHours)} h at end-of-life capacity.`
+          : "No storage autonomy target applies to the selected grid-tied architecture.",
         bindingConstraint: battery.product ? `${round(request.essentialLoadKw)} kW essential load at ${round(request.backupHours)} hours` : "No requested outage autonomy",
         confirmation: battery.product ? "Confirm cabinet layout, ventilation, protection, and manufacturer-approved inverter compatibility." : "Revisit storage if resilience or tariff shifting becomes a project objective.",
       },
