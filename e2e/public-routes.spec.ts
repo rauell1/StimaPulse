@@ -44,8 +44,8 @@ test.describe("legal pages", () => {
     test(`${route} loads with a heading`, async ({ page }) => {
       const response = await page.goto(route);
       expect(response?.status()).toBe(200);
-      await expect(page.getByRole("heading").first()).toBeVisible();
-      await expect(page.getByRole("heading", { name: heading })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await expect(page.getByRole("heading", { name: heading, level: 1 })).toBeVisible();
     });
   }
 });
