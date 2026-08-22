@@ -48,13 +48,16 @@ async function main() {
   const sql = neon(url);
 
   let applied = new Set<string>();
+  let totalRows = 0;
   try {
-    const rows = await sql`select hash from __drizzle_migrations`;
+    const rows = await sql`select hash from drizzle.__drizzle_migrations`;
+    totalRows = rows.length;
     applied = new Set(rows.map((row) => String(row.hash)));
   } catch (err) {
     // Log the real error so CI shows auth failures instead of "all migrations missing".
-    console.error("Warning: could not read __drizzle_migrations:", err instanceof Error ? err.message : String(err));
+    console.error("Warning: could not read drizzle.__drizzle_migrations:", err instanceof Error ? err.message : String(err));
   }
+  console.log(`drizzle.__drizzle_migrations: ${totalRows} rows, ${applied.size} distinct hashes`);
 
   const missing: string[] = [];
   for (const entry of entries) {
@@ -63,7 +66,7 @@ async function main() {
       missing.push(`${entry.tag} (SQL file missing from repo)`);
       continue;
     }
-    const hash = createHash("md5").update(readFileSync(file)).digest("hex");
+    const hash = createHash("sha256").update(readFileSync(file, "utf8")).digest("hex");
     if (!applied.has(hash)) missing.push(entry.tag);
   }
 
