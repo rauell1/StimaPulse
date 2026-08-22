@@ -1,0 +1,63 @@
+# Current implementation state
+
+Last reviewed: 2026-08-22. This document is the current operational snapshot. Migration plans, continuation briefs, and audits are historical records unless this page links to them for an active constraint.
+
+## Product capabilities
+
+- The authenticated workspace covers planning, versioned scenarios, deterministic previews, authoritative persisted runs, engineering reports, proposals, decisions, procurement, water assets, and telemetry reconciliation.
+- Organization-scoped authorization and organization switching are implemented. Privileged operations retain audit evidence.
+- The calculation domain includes annual simulation, storage and EV dispatch, demand charges, export settlement, project finance, optimization, equipment sizing, measured-load ingestion, and governed tariff and equipment data.
+- Password recovery, accessible public navigation, locale-aware currency output, nonce-based script CSP, public browser coverage, and optional authenticated browser coverage are implemented.
+
+## Verification boundary
+
+- Vitest covers domain, security, configuration, migration, and feature behavior. Database integration tests remain gated by `TEST_DATABASE_URL`.
+- Playwright covers public desktop and mobile behavior on every CI run. Authenticated tests accept either a pre-generated `E2E_AUTH_STORAGE_STATE` or non-production `E2E_AUTH_EMAIL` and `E2E_AUTH_PASSWORD` credentials that generate state during the run.
+- CI runs lint, type checking, unit tests, dependency audit, production build, migration drift checks, Python solver tests, browser tests, and production-deployment identity verification.
+- The Python dispatch reference now verifies explicit 15, 30, and 60-minute power-to-energy handling and returns reproducible dispatch evidence. Independent pvlib or SAM comparison, deployed load testing, and real measured-site calibration remain validation gaps. See [VALIDATION.md](./VALIDATION.md).
+
+## External activation gates
+
+Repository code cannot complete the following work without product owners, approved data, credentials, or deployed infrastructure:
+
+1. Approve complete tariff sources for the first production market.
+2. Deploy and operate forecasting, optimization, and scientific-validation services.
+3. Select and authorize a real telemetry provider.
+4. Agree supplier participation, attachment handling, retention, and commercial terms.
+5. Define plan entitlements, pricing, taxation, refunds, and a payment provider.
+
+The exact acceptance requirements are maintained in [INTEGRATION_GATES.md](./INTEGRATION_GATES.md).
+
+## Immediate engineering priorities
+
+1. Run the authenticated critical journey in CI against a disposable database and non-production identity.
+2. Establish independent numerical comparison fixtures and accepted tolerances.
+3. Reduce churn in the Plan, Simulation, Decisions, and global-style surfaces through bounded, behavior-preserving extraction.
+4. Add business-journey telemetry for plan completion, authoritative runs, reports, and external-service fallbacks.
+5. Keep this snapshot current whenever a capability crosses between planned, implemented, and operational.
+
+## Local verification
+
+Run `npm run doctor` first. It reports configuration names and status without printing secrets. Before committing, run:
+
+```bash
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npm run test:e2e
+```
+
+Authenticated browser tests can use either:
+
+```bash
+E2E_AUTH_STORAGE_STATE=/absolute/path/to/member.json npm run test:e2e
+```
+
+or a dedicated non-production test member:
+
+```bash
+E2E_AUTH_EMAIL=e2e@example.test E2E_AUTH_PASSWORD='test-only-password' npm run test:e2e
+```
+
+Never use production credentials or a production database for browser automation.

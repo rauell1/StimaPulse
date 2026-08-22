@@ -1,20 +1,22 @@
-import pulp
-import numpy as np
+import hashlib
+import json
 import math
-from typing import List, Dict, Any
+
+import pulp
+
 from models import OptimizationRequest, OptimizationResponse
+
+
+def request_hash(request: OptimizationRequest) -> str:
+    payload = json.dumps(request.model_dump(mode="json"), sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 def optimize_dispatch(request: OptimizationRequest) -> OptimizationResponse:
     """
     Optimizes the battery dispatch to minimize electricity cost over the horizon.
     """
     N = len(request.series.load_kw)
-    if N == 0:
-        return OptimizationResponse(status="error", message="Empty series", total_cost=0.0)
-
-    # Validate length consistency
-    if len(request.series.solar_kw) != N or len(request.tariff.import_price) != N:
-        return OptimizationResponse(status="error", message="Series length mismatch", total_cost=0.0)
+    input_hash = request_hash(request)
 
     # Initialize the LP Problem
     prob = pulp.LpProblem("Battery_Dispatch_Optimization", pulp.LpMinimize)
@@ -24,11 +26,11 @@ def optimize_dispatch(request: OptimizationRequest) -> OptimizationResponse:
 
     # Create Variables
     # Battery charging and discharging power (kW)
-    P_ch = pulp.LpVariable.dicts("P_ch", T, lowBound=0, upBound=request.battery.max_charge_kw)
-    P_dis = pulp.LpVariable.dicts("P_dis", T, lowBound=0, upBound=request.battery.max_discharge_kw)
+    P_ch = prob.add_variable_dicts("P_ch", T, lowBound=0, upBound=request.battery.max_charge_kw)
+    P_dis = prob.add_variable_dicts("P_dis", T, lowBound=0, upBound=request.battery.max_discharge_kw)
     
     # State of Charge (kWh)
-    SOC = pulp.LpVariable.dicts("SOC", T, lowBound=0, upBound=request.battery.usable_kwh)
+    SOC = prob.add_variable_dicts("SOC", T, lowBound=0, upBound=request.battery.usable_kwh)
     
     # Grid interaction (kW)
     # Upper bounds depend on whether a grid limit exists. 
@@ -38,15 +40,15 @@ def optimize_dispatch(request: OptimizationRequest) -> OptimizationResponse:
     if max_export == 0 and request.tariff.export_price is None:
         max_export = 0
         
-    P_imp = pulp.LpVariable.dicts("P_imp", T, lowBound=0, upBound=max_import)
-    P_exp = pulp.LpVariable.dicts("P_exp", T, lowBound=0, upBound=max_export)
+    P_imp = prob.add_variable_dicts("P_imp", T, lowBound=0, upBound=max_import)
+    P_exp = prob.add_variable_dicts("P_exp", T, lowBound=0, upBound=max_export)
 
     # Efficiency (assuming symmetric round trip efficiency applied half on charge, half on discharge)
     eta = math.sqrt(request.battery.round_trip_eff_frac)
     
-    # Time delta (assume 1 hour resolution for this basic dispatch)
-    # TODO: Pass resolution from request if we support 15-min data. 
-    dt = 1.0
+    # Power series contain average kW. Convert each interval to energy for SOC
+    # and settlement rather than silently treating sub-hourly values as kWh.
+    dt = request.interval_minutes / 60
 
     # Constraints
     initial_soc_kwh = request.battery.usable_kwh * request.battery.initial_soc_frac
@@ -100,14 +102,31 @@ def optimize_dispatch(request: OptimizationRequest) -> OptimizationResponse:
         return OptimizationResponse(
             status="error",
             message=f"Solver finished with status: {status_str}",
-            total_cost=0.0
+            total_cost=0.0,
+            input_hash=input_hash,
+            interval_minutes=request.interval_minutes,
         )
         
     # Extract total cost
     optimal_cost = pulp.value(prob.objective)
     
+    dispatch = [
+        {
+            "interval": t,
+            "battery_charge_kw": max(0.0, float(pulp.value(P_ch[t]) or 0)),
+            "battery_discharge_kw": max(0.0, float(pulp.value(P_dis[t]) or 0)),
+            "battery_soc_kwh": max(0.0, float(pulp.value(SOC[t]) or 0)),
+            "grid_import_kw": max(0.0, float(pulp.value(P_imp[t]) or 0)),
+            "grid_export_kw": max(0.0, float(pulp.value(P_exp[t]) or 0)),
+        }
+        for t in T
+    ]
+
     return OptimizationResponse(
         status="success",
         message="Optimal dispatch found",
-        total_cost=float(optimal_cost)
+        total_cost=float(optimal_cost),
+        input_hash=input_hash,
+        interval_minutes=request.interval_minutes,
+        dispatch=dispatch,
     )

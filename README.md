@@ -4,6 +4,8 @@ A focused planning workspace for solar, battery storage, and EV infrastructure a
 
 Product direction and engineering rules live in [V2_BLUEPRINT.md](./V2_BLUEPRINT.md) — read it before adding features or backend services.
 
+For the maintained operational snapshot and current priorities, see [docs/CURRENT_STATE.md](./docs/CURRENT_STATE.md). Migration plans and continuation briefs are historical records rather than active backlogs.
+
 ## Current implementation status
 
 **Implemented** (migration phases 0–7 complete; see [docs/MIGRATION_PLAN.md](./docs/MIGRATION_PLAN.md))
@@ -16,11 +18,11 @@ Product direction and engineering rules live in [V2_BLUEPRINT.md](./V2_BLUEPRINT
 - Engineering reports rendered from persisted runs (print-to-PDF) and JSON run exports; validation scope in [docs/VALIDATION.md](./docs/VALIDATION.md).
 - V1 data-migration machinery (rehearsed; production cutover was a verified no-op — V1 held no user data).
 - Typed startup environment validation, structured JSON logging with redaction, security headers, error boundaries, `/api/health` + `/api/ready` (with DB check), CI (lint/typecheck/tests/audit/build/migration-drift).
-- 259 unit tests + an env-gated database isolation test.
+- A broad Vitest suite, env-gated database integration tests, and Playwright coverage for public and optional authenticated journeys.
 - Decision-platform expansion: chronological annual simulation, governed market data, explainable optimization, fleet/depot and seasonal pumping models, structured project finance, private procurement, and vendor-neutral telemetry reconciliation. See [docs/DECISION_PLATFORM.md](./docs/DECISION_PLATFORM.md).
 
-**Planned, not implemented** (tracked in ADRs 0002/0003)
-- Optional Python forecasting and pvlib/SAM validation services (parity suite gates their acceptance); live vendor telemetry activation; supplier invitation/attachment delivery; PDF artifact rendering; bot/WAF protection; reviewed regional tariff presets (seeds are flagged `partial`).
+**Implemented but externally gated**
+- Forecasting, optimization, scientific-validation, telemetry, tariff, catalog, procurement, queue, and artifact contracts are present. Production activation still requires approved data, deployed services, credentials, operational ownership, or commercial decisions as described in [docs/INTEGRATION_GATES.md](./docs/INTEGRATION_GATES.md).
 
 Design documents for the unbuilt parts: [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md), [docs/DATABASE_DESIGN.md](./docs/DATABASE_DESIGN.md), [docs/SCALABILITY.md](./docs/SCALABILITY.md), [docs/THREAT_MODEL.md](./docs/THREAT_MODEL.md), [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md), [docs/PRODUCTION_READINESS_AUDIT.md](./docs/PRODUCTION_READINESS_AUDIT.md).
 
@@ -35,11 +37,12 @@ Design documents for the unbuilt parts: [docs/ARCHITECTURE.md](./docs/ARCHITECTU
 
 ## Getting started
 
-Prerequisites: Node.js 20+ and npm; a Neon project with Auth enabled.
+Prerequisites: Node.js 20.9+ and npm; CI uses Node.js 24; a Neon project with Auth enabled.
 
 ```bash
 npm install
 cp .env.example .env.local   # then fill in values
+npm run doctor
 npm run dev
 ```
 
@@ -63,6 +66,7 @@ npm run typecheck  # tsc --noEmit
 npm test           # vitest unit tests
 npm run build      # production build
 npm start          # serve the production build
+npm run doctor     # check local runtime, Git, and environment readiness
 ```
 
 ## Folder structure
@@ -98,9 +102,9 @@ See [SECURITY.md](./SECURITY.md) and [docs/THREAT_MODEL.md](./docs/THREAT_MODEL.
 
 - **Database/migrations:** Drizzle ORM with committed migrations (`drizzle/`); 12 application tables (tenancy, scenarios, versioned assumptions, immutable calculation runs, regional presets, audit). `npm run db:generate` / `db:migrate` (uses `DATABASE_URL_UNPOOLED`) / `db:seed`. Central authorization policy in `src/lib/authz/`. Regional preset seeds are flagged `partial` pending tariff source review.
 - **Background jobs:** authoritative runs use signed, retrying QStash delivery when `BACKGROUND_JOBS_MODE=qstash`; local/test environments can execute inline. Successful runs can enqueue private JSON reproducibility artifacts in Vercel Blob.
-- **File storage:** design only; no provider selected.
+- **File storage:** private reproducibility artifacts can use Vercel Blob when queue mode and credentials are configured.
 - **Health checks:** `GET /api/health` (liveness), `GET /api/ready` (readiness).
-- **Deployment:** guidance in [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md); no verified production pipeline yet.
+- **Deployment:** CI verifies migrations and confirms that the expected commit reaches the configured Vercel production project. See [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md).
 
 ## Troubleshooting
 

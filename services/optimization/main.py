@@ -11,10 +11,11 @@ async def optimize(request: OptimizationRequest):
         if response.status == "error":
             raise HTTPException(status_code=400, detail=response.message)
         return response
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.get("/health")
 async def health():
-    return {"status": "ok", "version": "0.1.0"}
-
+    return {"status": "ok", "version": "0.2.0", "model": "dispatch-lp-0.2.0"}
