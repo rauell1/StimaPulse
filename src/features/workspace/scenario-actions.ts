@@ -16,6 +16,7 @@ import {
 import { resolveActor } from "@/lib/authz/membership";
 import { can, type Action } from "@/lib/authz/policy";
 import { logger } from "@/lib/observability/logger";
+import { emitTelemetry } from "@/lib/observability/telemetry";
 import { runPreview, ENGINE_NAME, ENGINE_VERSION } from "@/domain/engine";
 import { SCHEMA_VERSION } from "@/domain/schema";
 import {
@@ -238,6 +239,13 @@ export async function saveScenarioAction(
     return { error: "We couldn't save the scenario. Please try again." };
   }
 
+  emitTelemetry({
+    event: "plan.save.completed",
+    organizationId: ctx.organizationId,
+    scenarioId,
+    isNew: !payload.scenarioId,
+    assumptionVersion: version,
+  });
   revalidatePath("/workspace");
   revalidatePath("/workspace/projects");
   redirect(`/workspace/projects/${scenarioId}`);

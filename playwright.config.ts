@@ -1,7 +1,14 @@
 import { defineConfig, devices } from "@playwright/test";
+import { existsSync } from "node:fs";
 import { hasAuthCredentials } from "./e2e/auth-state";
 
 const baseURL = process.env.E2E_BASE_URL ?? "http://127.0.0.1:3000";
+
+// In remote execution environments the pre-installed Chromium may be at a
+// different revision than the one @playwright/test was built against. Point
+// directly at the symlink so tests run without a full browser download.
+const localChromium = "/opt/pw-browsers/chromium";
+const executablePath = existsSync(localChromium) ? localChromium : undefined;
 
 export default defineConfig({
   testDir: "./e2e",
@@ -12,6 +19,7 @@ export default defineConfig({
     baseURL,
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
+    ...(executablePath ? { launchOptions: { executablePath } } : {}),
   },
   projects: [
     ...(hasAuthCredentials ? [{ name: "auth-setup", testMatch: /auth\.setup\.ts/ }] : []),

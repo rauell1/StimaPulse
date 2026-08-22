@@ -1,9 +1,15 @@
 import { expect, test as setup } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
 import { dirname } from "node:path";
-import { generatedAuthState, hasAuthCredentials } from "./auth-state";
+import { generatedAuthState, hasAuthCredentials, requireAuth } from "./auth-state";
 
 setup("authenticate the E2E member", async ({ request }) => {
+  if (requireAuth && !hasAuthCredentials) {
+    throw new Error(
+      "E2E_REQUIRE_AUTH=true but E2E_AUTH_EMAIL and E2E_AUTH_PASSWORD are not set. " +
+        "Provide non-production credentials to generate authenticated browser state.",
+    );
+  }
   setup.skip(!hasAuthCredentials, "Set both E2E_AUTH_EMAIL and E2E_AUTH_PASSWORD to generate browser state.");
 
   const response = await request.post("/api/auth/sign-in/email", {

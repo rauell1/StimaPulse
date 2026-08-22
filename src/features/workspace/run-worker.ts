@@ -8,6 +8,7 @@ import { runAnnualSimulation } from "@/domain/annual-engine";
 import { annualizePreviewInputs } from "@/domain/annualize-preview";
 import type { PreviewInputs, PreviewResult } from "@/domain/schema";
 import { logger } from "@/lib/observability/logger";
+import { emitTelemetry } from "@/lib/observability/telemetry";
 import { dispatchReportArtifact } from "@/lib/jobs/report-artifacts";
 
 export type RunWorkerResult =
@@ -96,6 +97,7 @@ export async function processAuthoritativeRun(
       .insert(calculationRunEvents)
       .values({ runId, sequence: 3, eventType: "succeeded" })
       .onConflictDoNothing();
+    emitTelemetry({ event: "run.authoritative.succeeded", runId });
     await dispatchReportArtifact(runId).catch((error) => {
       logger.error("report artifact dispatch failed", {
         runId,
@@ -128,6 +130,7 @@ export async function processAuthoritativeRun(
         .insert(calculationRunEvents)
         .values({ runId, sequence: 3, eventType: "failed" })
         .onConflictDoNothing();
+      emitTelemetry({ event: "run.authoritative.failed", runId });
     }
     throw error;
   }
