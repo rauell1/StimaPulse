@@ -93,16 +93,21 @@ jobs:
   browser-smoke:
     runs-on: ubuntu-latest
     env:
-      NEON_AUTH_BASE_URL: https://ci-placeholder.neonauth.example
-      NEON_AUTH_COOKIE_SECRET: ci-placeholder-secret-0123456789abcdef
-      DATABASE_URL: postgresql://ci:ci@ci-placeholder.example/ci
+      # Real Neon Auth credentials so the local dev server can authenticate.
+      # NEON_AUTH_BASE_URL and NEON_AUTH_COOKIE_SECRET are project-level (not
+      # branch-specific) and are required for the sign-in API to work.
+      NEON_AUTH_BASE_URL: ${{ secrets.NEON_AUTH_BASE_URL || 'https://ci-placeholder.neonauth.example' }}
+      NEON_AUTH_COOKIE_SECRET: ${{ secrets.NEON_AUTH_COOKIE_SECRET || 'ci-placeholder-secret-0123456789abcdef' }}
+      # Non-production e2e branch database. Falls back to a placeholder so the
+      # build step passes even when the secret is absent (tests skip in that case).
+      DATABASE_URL: ${{ secrets.E2E_DATABASE_URL || 'postgresql://ci:ci@ci-placeholder.example/ci' }}
       UPSTASH_REDIS_REST_URL: https://ci-placeholder.upstash.io
       UPSTASH_REDIS_REST_TOKEN: ci-placeholder-redis-token-0123456789abcdef
       # Authenticated E2E coverage. Tests skip when unset; set E2E_REQUIRE_AUTH=true
       # once a disposable non-production identity is configured so absence fails loudly.
       E2E_AUTH_EMAIL: ${{ secrets.E2E_AUTH_EMAIL }}
       E2E_AUTH_PASSWORD: ${{ secrets.E2E_AUTH_PASSWORD }}
-      E2E_REQUIRE_AUTH: ${{ secrets.E2E_AUTH_EMAIL != '' && 'true' || 'false' }}
+      E2E_REQUIRE_AUTH: ${{ secrets.E2E_AUTH_EMAIL != '' && secrets.NEON_AUTH_BASE_URL != '' && 'true' || 'false' }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
