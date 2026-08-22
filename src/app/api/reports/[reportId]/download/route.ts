@@ -7,6 +7,7 @@ import { apiError } from "@/lib/api/responses";
 import { resolveActor } from "@/lib/authz/membership";
 import { can } from "@/lib/authz/policy";
 import { serverEnv } from "@/lib/config/env";
+import { emitTelemetry } from "@/lib/observability/telemetry";
 import { getWorkspaceContext } from "@/features/workspace/queries";
 
 export const runtime = "nodejs";
@@ -51,6 +52,7 @@ export async function GET(
   if (!blob || blob.statusCode !== 200 || !blob.stream) {
     return apiError(404, "not_found", "Not found.");
   }
+  emitTelemetry({ event: "report.accessed", organizationId, reportId, runId: report.runId });
   return new Response(blob.stream, {
     headers: {
       "content-type": blob.blob.contentType,

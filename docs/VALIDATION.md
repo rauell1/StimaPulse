@@ -29,7 +29,7 @@ Status labels: **Verified** (by executable test in this repo) · **Externally ch
 
 ## Python dispatch reference
 
-The bounded linear-programming service under `services/optimization` now treats 15, 30, and 60-minute power series explicitly. Its executable fixtures verify power-to-energy conversion, tariff arbitrage, request hashing, and interval dispatch evidence. The request contract rejects monthly net metering because that settlement model is not implemented.
+The bounded linear-programming service under `services/optimization` treats 15, 30, and 60-minute power series explicitly. Six executable test fixtures verify power-to-energy conversion for each supported resolution (15, 30, and 60 minutes), tariff arbitrage, request hashing, dispatch evidence return, and validation rejection of unsupported resolutions, unsupported net-metering settlement, and invalid inputs. The request contract rejects monthly net metering because that settlement model is not implemented.
 
 This is an independent optimization implementation, but it is not a pvlib or SAM solar-production comparison. It must not be used to mark the scientific-validation gate complete.
 

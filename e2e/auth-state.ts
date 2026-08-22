@@ -6,3 +6,11 @@ export const hasAuthCredentials = Boolean(
 );
 export const authenticatedStorageState = process.env.E2E_AUTH_STORAGE_STATE?.trim()
   || (hasAuthCredentials ? generatedAuthState : undefined);
+
+/**
+ * When E2E_REQUIRE_AUTH=true the CI run explicitly requires authenticated
+ * coverage. Any test that would skip due to missing credentials must instead
+ * fail with a clear message so the absence of credentials is surfaced rather
+ * than silently omitted.
+ */
+export const requireAuth = process.env.E2E_REQUIRE_AUTH === "true";

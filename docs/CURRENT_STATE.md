@@ -1,6 +1,6 @@
 # Current implementation state
 
-Last reviewed: 2026-08-22. This document is the current operational snapshot. Migration plans, continuation briefs, and audits are historical records unless this page links to them for an active constraint.
+Last reviewed: 2026-08-22 (updated). This document is the current operational snapshot. Migration plans, continuation briefs, and audits are historical records unless this page links to them for an active constraint.
 
 ## Product capabilities
 
@@ -14,7 +14,9 @@ Last reviewed: 2026-08-22. This document is the current operational snapshot. Mi
 - Vitest covers domain, security, configuration, migration, and feature behavior. Database integration tests remain gated by `TEST_DATABASE_URL`.
 - Playwright covers public desktop and mobile behavior on every CI run. Authenticated tests accept either a pre-generated `E2E_AUTH_STORAGE_STATE` or non-production `E2E_AUTH_EMAIL` and `E2E_AUTH_PASSWORD` credentials that generate state during the run.
 - CI runs lint, type checking, unit tests, dependency audit, production build, migration drift checks, Python solver tests, browser tests, and production-deployment identity verification.
-- The Python dispatch reference now verifies explicit 15, 30, and 60-minute power-to-energy handling and returns reproducible dispatch evidence. Independent pvlib or SAM comparison, deployed load testing, and real measured-site calibration remain validation gaps. See [VALIDATION.md](./VALIDATION.md).
+- The Python dispatch reference verifies explicit 15, 30, and 60-minute power-to-energy handling (six test fixtures) and returns reproducible dispatch evidence including request hash and model version. Independent pvlib or SAM comparison, deployed load testing, and real measured-site calibration remain validation gaps. See [VALIDATION.md](./VALIDATION.md).
+- Business-journey telemetry events are emitted via the structured logger for plan save, authoritative run requested/dispatched/succeeded/failed, report access, and external-service unavailability. Events carry org-safe correlation IDs (organizationId, runId, scenarioId) and no personal data.
+- Authenticated E2E tests support an `E2E_REQUIRE_AUTH=true` CI mode that fails clearly when auth credentials are absent, rather than silently skipping. Without that flag, tests skip when unconfigured (honest local-dev behavior).
 
 ## External activation gates
 
@@ -30,11 +32,10 @@ The exact acceptance requirements are maintained in [INTEGRATION_GATES.md](./INT
 
 ## Immediate engineering priorities
 
-1. Run the authenticated critical journey in CI against a disposable database and non-production identity.
-2. Establish independent numerical comparison fixtures and accepted tolerances.
+1. Authenticated critical-journey CI: the wiring and `E2E_REQUIRE_AUTH` fail mode are in place. A disposable non-production identity and database are still needed to activate this gate in CI. See `.env.example` for the required variables.
+2. Independent pvlib/SAM numerical comparison: the Python dispatch harness is complete for LP behavior. A pvlib comparison requires an owner decision on the Python service hosting milestone (see VALIDATION.md — deferred section).
 3. Reduce churn in the Plan, Simulation, Decisions, and global-style surfaces through bounded, behavior-preserving extraction.
-4. Add business-journey telemetry for plan completion, authoritative runs, reports, and external-service fallbacks.
-5. Keep this snapshot current whenever a capability crosses between planned, implemented, and operational.
+4. Keep this snapshot current whenever a capability crosses between planned, implemented, and operational.
 
 ## Local verification
 
