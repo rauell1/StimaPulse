@@ -1,6 +1,13 @@
 import { expect, test } from "@playwright/test";
-import { authenticatedStorageState } from "./auth-state";
+import { authenticatedStorageState, requireAuth } from "./auth-state";
 
+if (requireAuth && !authenticatedStorageState) {
+  throw new Error(
+    "E2E_REQUIRE_AUTH=true but no authenticated state is configured. " +
+      "Set E2E_AUTH_STORAGE_STATE to a pre-generated state file, or set " +
+      "E2E_AUTH_EMAIL and E2E_AUTH_PASSWORD to a non-production test member.",
+  );
+}
 test.skip(!authenticatedStorageState, "Set an authenticated state or the non-production E2E member credentials.");
 test.use({ storageState: authenticatedStorageState });
 

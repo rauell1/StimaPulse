@@ -33,6 +33,7 @@ import {
 import { getWorkspaceContext } from "./queries";
 import { processAuthoritativeRun } from "./run-worker";
 import { dispatchAuthoritativeRun } from "@/lib/jobs/authoritative-runs";
+import { emitTelemetry } from "@/lib/observability/telemetry";
 import type { ActionState } from "./schemas";
 
 /**
@@ -175,8 +176,17 @@ export async function requestAuthoritativeRunAction(
         .values({ runId, sequence: 2, eventType: "dispatch_failed" })
         .onConflictDoNothing(),
     ]);
+    emitTelemetry({ event: "run.authoritative.dispatch_failed", organizationId: ctx.organizationId, runId });
     return { error: "The run could not be queued. Please try again shortly." };
   }
+
+  emitTelemetry({
+    event: "run.authoritative.requested",
+    organizationId: ctx.organizationId,
+    runId,
+    scenarioId,
+    mode: dispatch.mode,
+  });
 
   if (dispatch.mode === "inline") {
     try {
@@ -403,6 +413,7 @@ export async function lookupSolarResourceAction(
             : "Google Solar API unavailable right now - fell back to NASA POWER.",
       };
     }
+    emitTelemetry({ event: "service.external.unavailable", service: "solar-data", reason: nasa.reason });
     return {
       ...baseState,
       provider: "nasa",
@@ -415,6 +426,9 @@ export async function lookupSolarResourceAction(
 
   const result = await fetchSolarResource(latitude, longitude);
   if (!result.ok) {
+    if (result.reason !== "out-of-range") {
+      emitTelemetry({ event: "service.external.unavailable", service: "nasa-power", reason: result.reason });
+    }
     return {
       ...baseState,
       error:

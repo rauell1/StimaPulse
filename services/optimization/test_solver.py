@@ -64,6 +64,25 @@ def test_fifteen_minute_resolution_converts_power_to_energy():
     assert response.dispatch[-1].battery_soc_kwh == pytest.approx(0)
 
 
+def test_thirty_minute_resolution_converts_power_to_energy():
+    # Two 30-minute 4 kW charging intervals store 4 kWh. The following two
+    # intervals discharge at 4 kW to serve the same 4 kWh load.
+    request = request_for(
+        solar_kw=[0] * 4,
+        load_kw=[0] * 2 + [4] * 2,
+        import_price=[10] * 2 + [50] * 2,
+        interval_minutes=30,
+    )
+
+    response = optimize_dispatch(request)
+
+    assert response.status == "success"
+    assert response.interval_minutes == 30
+    assert response.total_cost == pytest.approx(40)
+    assert response.dispatch[1].battery_soc_kwh == pytest.approx(4)
+    assert response.dispatch[-1].battery_soc_kwh == pytest.approx(0)
+
+
 def test_rejects_mismatched_series_and_unsupported_resolution():
     with pytest.raises(ValidationError, match="matching lengths"):
         Series(solar_kw=[0], load_kw=[0, 1])
