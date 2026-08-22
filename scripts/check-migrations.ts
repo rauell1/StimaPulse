@@ -55,7 +55,6 @@ async function main() {
     // Log the real error so CI shows auth failures instead of "all migrations missing".
     console.error("Warning: could not read __drizzle_migrations:", err instanceof Error ? err.message : String(err));
   }
-  console.log(`Debug: found ${applied.size} applied migration hashes in __drizzle_migrations (target: ${target})`);
 
   const missing: string[] = [];
   for (const entry of entries) {
