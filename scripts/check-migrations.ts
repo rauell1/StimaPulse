@@ -49,12 +49,13 @@ async function main() {
 
   let applied = new Set<string>();
   try {
-    const rows = await sql`select hash from __drizzle_migrations`;
+    const rows = await sql`select hash from drizzle.__drizzle_migrations`;
     applied = new Set(rows.map((row) => String(row.hash)));
   } catch (err) {
     // Log the real error so CI shows auth failures instead of "all migrations missing".
-    console.error("Warning: could not read __drizzle_migrations:", err instanceof Error ? err.message : String(err));
+    console.error("Warning: could not read drizzle.__drizzle_migrations:", err instanceof Error ? err.message : String(err));
   }
+  console.log(`Applied migration hashes found in drizzle.__drizzle_migrations: ${applied.size}`);
 
   const missing: string[] = [];
   for (const entry of entries) {
