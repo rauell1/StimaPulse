@@ -48,14 +48,16 @@ async function main() {
   const sql = neon(url);
 
   let applied = new Set<string>();
+  let totalRows = 0;
   try {
     const rows = await sql`select hash from drizzle.__drizzle_migrations`;
+    totalRows = rows.length;
     applied = new Set(rows.map((row) => String(row.hash)));
   } catch (err) {
     // Log the real error so CI shows auth failures instead of "all migrations missing".
     console.error("Warning: could not read drizzle.__drizzle_migrations:", err instanceof Error ? err.message : String(err));
   }
-  console.log(`Applied migration hashes found in drizzle.__drizzle_migrations: ${applied.size}`);
+  console.log(`drizzle.__drizzle_migrations: ${totalRows} rows, ${applied.size} distinct hashes`);
 
   const missing: string[] = [];
   for (const entry of entries) {
