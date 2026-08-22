@@ -64,7 +64,7 @@ async function main() {
       missing.push(`${entry.tag} (SQL file missing from repo)`);
       continue;
     }
-    const hash = createHash("md5").update(readFileSync(file)).digest("hex");
+    const hash = createHash("sha256").update(readFileSync(file, "utf8")).digest("hex");
     if (!applied.has(hash)) missing.push(entry.tag);
   }
 
