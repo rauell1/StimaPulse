@@ -27,6 +27,12 @@ Status labels: **Verified** (by executable test in this repo) · **Externally ch
 - **NASA POWER integration**: live climatology request for Nairobi (−1.2921, 36.8219) returned 5.82 kWh/m²/day annual — consistent with published East-African insolation; parser rejects NASA −999 fill values (unit-tested).
 - **Engine throughput** (local benchmark, Node 24, 2 000 mixed-fixture runs after warmup): **0.083 ms/run (~12 000 runs/s)** — supporting ADR-0002's in-invocation execution model with ~5 orders of magnitude of headroom against the 300 s function cap.
 
+## Python dispatch reference
+
+The bounded linear-programming service under `services/optimization` now treats 15, 30, and 60-minute power series explicitly. Its executable fixtures verify power-to-energy conversion, tariff arbitrage, request hashing, and interval dispatch evidence. The request contract rejects monthly net metering because that settlement model is not implemented.
+
+This is an independent optimization implementation, but it is not a pvlib or SAM solar-production comparison. It must not be used to mark the scientific-validation gate complete.
+
 ## Deferred — explicitly NOT yet validated
 
 | Item | Why deferred | Planned gate |

@@ -452,13 +452,13 @@ function StepFields({
                 <tr><th>Business type</th><th>Daily use (kWh)</th><th>Peak load (kW)</th></tr>
               </thead>
               <tbody>
-                <tr><td>Small office (5–10 staff)</td><td>10–25</td><td>3–8</td></tr>
-                <tr><td>Restaurant or café</td><td>30–80</td><td>10–25</td></tr>
-                <tr><td>Clinic or health post</td><td>15–40</td><td>5–15</td></tr>
-                <tr><td>School (day use)</td><td>20–80</td><td>10–30</td></tr>
-                <tr><td>Petrol station</td><td>50–150</td><td>15–40</td></tr>
-                <tr><td>Mid-size hotel (20–50 rooms)</td><td>100–300</td><td>30–80</td></tr>
-                <tr><td>Cold storage (small)</td><td>80–200</td><td>20–60</td></tr>
+                <tr><td>Small office (5 to 10 staff)</td><td>10 to 25</td><td>3 to 8</td></tr>
+                <tr><td>Restaurant or café</td><td>30 to 80</td><td>10 to 25</td></tr>
+                <tr><td>Clinic or health post</td><td>15 to 40</td><td>5 to 15</td></tr>
+                <tr><td>School (day use)</td><td>20 to 80</td><td>10 to 30</td></tr>
+                <tr><td>Petrol station</td><td>50 to 150</td><td>15 to 40</td></tr>
+                <tr><td>Mid-size hotel (20 to 50 rooms)</td><td>100 to 300</td><td>30 to 80</td></tr>
+                <tr><td>Cold storage (small)</td><td>80 to 200</td><td>20 to 60</td></tr>
               </tbody>
             </table>
             <p style={{ fontSize: "0.8em", marginTop: "4px", color: "var(--text-muted, #6b7280)" }}>Indicative ranges only. Use an actual bill or meter reading where possible.</p>

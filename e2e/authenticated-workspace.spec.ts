@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
+import { authenticatedStorageState } from "./auth-state";
 
-const storageState = process.env.E2E_AUTH_STORAGE_STATE;
-test.skip(!storageState, "Set E2E_AUTH_STORAGE_STATE to a non-production authenticated browser state.");
-test.use({ storageState });
+test.skip(!authenticatedStorageState, "Set an authenticated state or the non-production E2E member credentials.");
+test.use({ storageState: authenticatedStorageState });
 
 test("authenticated planning and report surfaces remain navigable", async ({ page }) => {
   await page.goto("/workspace");

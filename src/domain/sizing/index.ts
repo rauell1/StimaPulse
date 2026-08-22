@@ -595,7 +595,7 @@ export function sizeSystem(
       {
         title: battery.product ? `${round(battery.usableKwh)} kWh usable storage` : "No battery storage",
         why: battery.product
-          ? `${battery.modules} × ${battery.product.moduleKwh} kWh modules at ${round(request.batteryDodFrac * 100, 0)}% DoD give ${round(battery.usableKwh)} kWh usable — enough to run ${round(request.essentialLoadKw)} kW essential load for ${round(request.backupHours)} h at end-of-life capacity.`
+          ? `${battery.modules} × ${battery.product.moduleKwh} kWh modules at ${round(request.batteryDodFrac * 100, 0)}% DoD give ${round(battery.usableKwh)} kWh usable, enough to run ${round(request.essentialLoadKw)} kW essential load for ${round(request.backupHours)} h at end-of-life capacity.`
           : "No storage autonomy target applies to the selected grid-tied architecture.",
         bindingConstraint: battery.product ? `${round(request.essentialLoadKw)} kW essential load at ${round(request.backupHours)} hours` : "No requested outage autonomy",
         confirmation: battery.product ? "Confirm cabinet layout, ventilation, protection, and manufacturer-approved inverter compatibility." : "Revisit storage if resilience or tariff shifting becomes a project objective.",

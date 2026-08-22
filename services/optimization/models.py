@@ -1,36 +1,73 @@
-from pydantic import BaseModel, Field
-from typing import List, Optional, Literal
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, Field, model_validator
+
+
+IntervalMinutes = Literal[15, 30, 60]
+NonNegativeFinite = Annotated[float, Field(ge=0, allow_inf_nan=False)]
+
 
 class Series(BaseModel):
-    # Actually, for battery dispatch we just need the net load or the solar output and load separately.
-    solar_kw: List[float] = Field(..., description="Hourly solar generation in kW")
-    load_kw: List[float] = Field(..., description="Hourly load in kW")
+    solar_kw: list[NonNegativeFinite] = Field(..., min_length=1, description="Average solar power per interval in kW")
+    load_kw: list[NonNegativeFinite] = Field(..., min_length=1, description="Average load power per interval in kW")
+
+    @model_validator(mode="after")
+    def matching_lengths(self):
+        if len(self.solar_kw) != len(self.load_kw):
+            raise ValueError("solar_kw and load_kw must have matching lengths")
+        return self
+
 
 class Tariff(BaseModel):
-    import_price: List[float] = Field(..., description="Hourly import price in minor units")
-    export_price: Optional[float] = Field(None, description="Export price in minor units")
-    netting: Literal["feed-in", "net-metering"]
+    import_price: list[NonNegativeFinite] = Field(..., min_length=1, description="Import price per kWh in minor units")
+    export_price: NonNegativeFinite | None = Field(None, description="Export price per kWh in minor units")
+    netting: Literal["feed-in"] = Field(description="Only interval feed-in settlement is currently implemented")
+
 
 class Battery(BaseModel):
-    usable_kwh: float
-    max_charge_kw: float
-    max_discharge_kw: float
-    round_trip_eff_frac: float
-    initial_soc_frac: float
+    usable_kwh: float = Field(ge=0)
+    max_charge_kw: float = Field(ge=0)
+    max_discharge_kw: float = Field(ge=0)
+    round_trip_eff_frac: float = Field(gt=0, le=1)
+    initial_soc_frac: float = Field(ge=0, le=1)
+
 
 class Grid(BaseModel):
-    import_limit_kw: Optional[float] = None
-    export_limit_kw: Optional[float] = None
+    import_limit_kw: float | None = Field(None, ge=0)
+    export_limit_kw: float | None = Field(None, ge=0)
+
 
 class OptimizationRequest(BaseModel):
+    contract_version: Literal["1"] = "1"
+    interval_minutes: IntervalMinutes = 60
     series: Series
     tariff: Tariff
     battery: Battery
     grid: Grid
 
+    @model_validator(mode="after")
+    def tariff_matches_series(self):
+        if len(self.tariff.import_price) != len(self.series.load_kw):
+            raise ValueError("import_price and power series must have matching lengths")
+        if self.tariff.export_price is not None and self.tariff.export_price > min(self.tariff.import_price):
+            raise ValueError("export_price cannot exceed the lowest import_price")
+        return self
+
+
+class DispatchInterval(BaseModel):
+    interval: int = Field(ge=0)
+    battery_charge_kw: float = Field(ge=0)
+    battery_discharge_kw: float = Field(ge=0)
+    battery_soc_kwh: float = Field(ge=0)
+    grid_import_kw: float = Field(ge=0)
+    grid_export_kw: float = Field(ge=0)
+
+
 class OptimizationResponse(BaseModel):
-    status: str
+    status: Literal["success", "error"]
     message: str
     total_cost: float
-    # We might want to return the full 8760 dispatch profile if needed,
-    # but for sizing evaluation we just need the total operating cost.
+    model_version: str = "dispatch-lp-0.2.0"
+    input_hash: str = ""
+    interval_minutes: IntervalMinutes = 60
+    dispatch: list[DispatchInterval] = Field(default_factory=list)
