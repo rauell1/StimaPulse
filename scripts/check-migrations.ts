@@ -51,8 +51,9 @@ async function main() {
   try {
     const rows = await sql`select hash from __drizzle_migrations`;
     applied = new Set(rows.map((row) => String(row.hash)));
-  } catch {
-    // No migrations table yet - the database has applied nothing.
+  } catch (err) {
+    // Log the real error so CI shows auth failures instead of "all migrations missing".
+    console.error("Warning: could not read __drizzle_migrations:", err instanceof Error ? err.message : String(err));
   }
 
   const missing: string[] = [];
