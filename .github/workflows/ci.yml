@@ -97,6 +97,11 @@ jobs:
       DATABASE_URL: postgresql://ci:ci@ci-placeholder.example/ci
       UPSTASH_REDIS_REST_URL: https://ci-placeholder.upstash.io
       UPSTASH_REDIS_REST_TOKEN: ci-placeholder-redis-token-0123456789abcdef
+      # Authenticated E2E coverage. Tests skip when unset; set E2E_REQUIRE_AUTH=true
+      # once a disposable non-production identity is configured so absence fails loudly.
+      E2E_AUTH_EMAIL: ${{ secrets.E2E_AUTH_EMAIL }}
+      E2E_AUTH_PASSWORD: ${{ secrets.E2E_AUTH_PASSWORD }}
+      E2E_REQUIRE_AUTH: ${{ secrets.E2E_AUTH_EMAIL != '' && 'true' || 'false' }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
