@@ -137,10 +137,7 @@ export function PreviewPanel({ draft }: { draft: PlanDraft }) {
         </p>
       )}
 
-      <section className="sizing-summary" aria-label="Recommended equipment">
-        <div className="sim-section-head"><div><p>Buildable recommendation</p><h3>{sizing.pv.actualKwp.toFixed(1)} kWp solar with {sizing.inverter.acKw.toFixed(1)} kW inverter</h3></div><span>{sizing.architecture} {sizing.phase}</span></div>
-        <dl className="sizing-grid"><div><dt>Panels</dt><dd>{sizing.pv.panelCount} x {sizing.pv.panel.model}</dd></div><div><dt>Inverter</dt><dd>{sizing.inverter.units} x {sizing.inverter.product.model}</dd></div><div><dt>Battery</dt><dd>{sizing.battery.product ? `${sizing.battery.modules} x ${sizing.battery.product.model}` : "Not required"}</dd></div><div><dt>End-of-life backup</dt><dd>{sizing.battery.backupHoursAtEndOfLife === null ? "Not requested" : `${sizing.battery.backupHoursAtEndOfLife.toFixed(1)} hours`}</dd></div></dl>
-      </section>
+
 
       <Chart result={outcome.result} />
 
