@@ -22,9 +22,9 @@ export function BomDetails({ sizing }: { sizing: BuildableSystem }) {
   ];
 
   return (
-    <div className="bom-details-container" style={{ display: "grid", gap: "20px", marginTop: "16px" }}>
+    <div className="bom-details-container" style={{ marginTop: "16px" }}>
       {/* 1. Itemized Equipment Table */}
-      <div className="bom-section">
+      <div className="bom-section" style={{ marginBottom: "24px" }}>
         <h4 style={{ margin: "0 0 10px 0", fontSize: "14px", fontWeight: 700, color: "var(--ink)" }}>
           1. Versioned Installer Bill of Materials
         </h4>
@@ -67,7 +67,7 @@ export function BomDetails({ sizing }: { sizing: BuildableSystem }) {
       </div>
 
       {/* 2. CapEx Summary Breakdown */}
-      <div className="bom-section">
+      <div className="bom-section" style={{ marginBottom: "24px" }}>
         <h4 style={{ margin: "0 0 10px 0", fontSize: "14px", fontWeight: 700, color: "var(--ink)" }}>
           2. Turnkey Cost Breakdown ({cost.currency})
         </h4>
@@ -96,7 +96,7 @@ export function BomDetails({ sizing }: { sizing: BuildableSystem }) {
       </div>
 
       {/* 3. IEC 60364-5-52 Cable Sizing Schedule */}
-      <div className="bom-section">
+      <div className="bom-section" style={{ marginBottom: "24px" }}>
         <h4 style={{ margin: "0 0 10px 0", fontSize: "14px", fontWeight: 700, color: "var(--ink)" }}>
           3. IEC 60364-5-52 Cable Engineering Schedule
         </h4>
