@@ -270,7 +270,7 @@ a { color:inherit; text-decoration:none; transition: color 0.2s ease, opacity 0.
 .solar-override .link-button { border:0; background:none; padding:0; color:var(--moss); font-size:11px; font-weight:800; cursor:pointer; text-decoration:underline; justify-self:start; }
 .toggle-field { display:flex !important; flex-direction:row; align-items:center; gap:10px; font-size:13px !important; }
 .toggle-field input { width:auto !important; accent-color:var(--moss); }
-.preview-panel { margin-top:10px; }
+.preview-panel { margin-top:10px; padding:0 16px; }
 .preview-authority { display:inline-block; margin:0 0 16px; padding:7px 12px; background:#275d4a12; border:1px solid #275d4a33; border-radius:99px; color:var(--moss); font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.08em; }
 .preview-provenance { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:0 0 16px; font-size:11px; color:var(--muted); }
 .preview-provenance-source { opacity:.7; font-size:10px; }
