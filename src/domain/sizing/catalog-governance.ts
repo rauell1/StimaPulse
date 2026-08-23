@@ -49,7 +49,7 @@ const panelSchema = z.object({
 
 const inverterSchema = z.object({
   id: z.string().trim().min(1),
-  brand: z.enum(["Deye", "Solis", "Jinko"]),
+  brand: z.enum(["Deye", "Solis", "Jinko", "GoodWe", "Huawei"]),
   model: z.string().trim().min(1),
   architecture: z.enum(["hybrid", "grid-tied", "off-grid"]),
   phase: z.enum(["1P", "3P"]),

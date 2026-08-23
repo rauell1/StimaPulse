@@ -53,7 +53,7 @@ export interface PanelProduct {
 
 export interface InverterProduct {
   id: string;
-  brand: "Deye" | "Solis" | "Jinko";
+  brand: "Deye" | "Solis" | "Jinko" | "GoodWe" | "Huawei";
   model: string;
   architecture: Architecture;
   phase: Phase;
@@ -136,7 +136,7 @@ export interface SizingCatalog {
   costBook: CostBook;
 }
 
-export const CATALOG_VERSION = "sizing-catalog-2026-08-23-r2";
+export const CATALOG_VERSION = "sizing-catalog-2026-08-23-r3";
 export const CATALOG_SOURCE = "solar_sizing_calculator_Final.xlsx";
 
 export const SEED_PANELS: PanelProduct[] = [
@@ -154,6 +154,12 @@ const DEYE_HV_REF = "https://www.deyeinverter.com/product/hybrid-inverter-3phase
 
 // ─── Solis refs ────────────────────────────────────────────────────────────
 const SOLIS_REF = "https://www.soliscloud.com/#/product/series";
+
+// ─── GoodWe refs ───────────────────────────────────────────────────────────
+const GOODWE_HT_REF = "https://en.goodwe.com/commercial-inverter";
+
+// ─── Huawei refs ───────────────────────────────────────────────────────────
+const HUAWEI_HV_REF = "https://solar.huawei.com/commercial/inverters";
 
 export const SEED_INVERTERS: InverterProduct[] = [
 
@@ -180,7 +186,8 @@ export const SEED_INVERTERS: InverterProduct[] = [
   { id: "deye-hv-25", brand: "Deye", model: "SUN-25K-SG01HP3-EU-AM2", architecture: "hybrid", phase: "3P", batteryClass: "HV", ratedAcKw: 25, maxPvKwp: 37.5, mpptCount: 2, maxBatteryCurrentA: 50,  batteryVoltageMinV: 160, batteryVoltageMaxV: 700, maxParallelUnits: 10, efficiencyFrac: 0.98, price: 480000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: DEYE_HV_REF, replacedById: null } },
   { id: "deye-hv-30", brand: "Deye", model: "SUN-30K-SG01HP3-EU-BM3", architecture: "hybrid", phase: "3P", batteryClass: "HV", ratedAcKw: 30, maxPvKwp: 45,   mpptCount: 2, maxBatteryCurrentA: 75,  batteryVoltageMinV: 160, batteryVoltageMaxV: 800, maxParallelUnits: 10, efficiencyFrac: 0.98, price: 560000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: DEYE_HV_REF, replacedById: null } },
   { id: "deye-hv-40", brand: "Deye", model: "SUN-40K-SG01HP3-EU-BM4", architecture: "hybrid", phase: "3P", batteryClass: "HV", ratedAcKw: 40, maxPvKwp: 60,   mpptCount: 2, maxBatteryCurrentA: 100, batteryVoltageMinV: 160, batteryVoltageMaxV: 800, maxParallelUnits: 10, efficiencyFrac: 0.98, price: 700000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: DEYE_HV_REF, replacedById: null } },
-  { id: "deye-hv-50", brand: "Deye", model: "SUN-50K-SG01HP3-EU-BM4", architecture: "hybrid", phase: "3P", batteryClass: "HV", ratedAcKw: 50, maxPvKwp: 75,   mpptCount: 2, maxBatteryCurrentA: 100, batteryVoltageMinV: 160, batteryVoltageMaxV: 800, maxParallelUnits: 10, efficiencyFrac: 0.98, price: 850000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: DEYE_HV_REF, replacedById: null } },
+  { id: "deye-hv-50", brand: "Deye", model: "SUN-50K-SG01HP3-EU-BM4", architecture: "hybrid", phase: "3P", batteryClass: "HV", ratedAcKw: 50, maxPvKwp: 75,   mpptCount: 2, maxBatteryCurrentA: 100, batteryVoltageMinV: 160, batteryVoltageMaxV: 800, maxParallelUnits: 10, efficiencyFrac: 0.98, price: 850000, confidence: "confirmed",  governance: { lifecycleStatus: "active",     referenceUrl: DEYE_HV_REF,  replacedById: null } },
+  { id: "deye-hv-100", brand: "Deye", model: "SUN-100K-SG01HP3-EU",   architecture: "hybrid", phase: "3P", batteryClass: "HV", ratedAcKw: 100, maxPvKwp: 150, mpptCount: 4, maxBatteryCurrentA: 200, batteryVoltageMinV: 200, batteryVoltageMaxV: 800, maxParallelUnits: 10, efficiencyFrac: 0.985, price: 1700000, confidence: "indicative", governance: { lifecycleStatus: "active",     referenceUrl: DEYE_HV_REF,  replacedById: null } },
 
   // ── Solis S6-EH Hybrid LV 1-Phase ──────────────────────────────────────
   { id: "solis-eh-lv-5-1p",  brand: "Solis", model: "S6-EH1P5K-L-PLUS",          architecture: "hybrid", phase: "1P", batteryClass: "LV", ratedAcKw: 5,  maxPvKwp: 8,    mpptCount: 2, maxBatteryCurrentA: 105, batteryVoltageMinV: 40, batteryVoltageMaxV: 60, maxParallelUnits: 6, efficiencyFrac: 0.97, price: 120000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: SOLIS_REF, replacedById: null } },
@@ -221,6 +228,17 @@ export const SEED_INVERTERS: InverterProduct[] = [
   { id: "jinko-lv-8-3p",  brand: "Jinko", model: "Jinko 8K TP Hybrid LV",  architecture: "hybrid", phase: "3P", batteryClass: "LV", ratedAcKw: 8,  maxPvKwp: 12, mpptCount: 2, maxBatteryCurrentA: 160, batteryVoltageMinV: 40, batteryVoltageMaxV: 60, maxParallelUnits: 6, efficiencyFrac: 0.97, price: 276000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: null, replacedById: null } },
   { id: "jinko-lv-10-3p", brand: "Jinko", model: "Jinko 10K TP Hybrid LV", architecture: "hybrid", phase: "3P", batteryClass: "LV", ratedAcKw: 10, maxPvKwp: 15, mpptCount: 2, maxBatteryCurrentA: 200, batteryVoltageMinV: 40, batteryVoltageMaxV: 60, maxParallelUnits: 6, efficiencyFrac: 0.97, price: 260000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: null, replacedById: null } },
   { id: "jinko-lv-12-3p", brand: "Jinko", model: "Jinko 12K TP Hybrid LV", architecture: "hybrid", phase: "3P", batteryClass: "LV", ratedAcKw: 12, maxPvKwp: 18, mpptCount: 2, maxBatteryCurrentA: 240, batteryVoltageMinV: 40, batteryVoltageMaxV: 60, maxParallelUnits: 6, efficiencyFrac: 0.97, price: 310500, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: null, replacedById: null } },
+
+  // ── GoodWe HT Commercial HV Hybrid 3-Phase ─────────────────────────────
+  // HT = High-power Three-phase; battery port 200-1000 V (compatible with
+  // Dyness Stack100 / STACK280 at 4-15 modules per bank).
+  { id: "goodwe-hv-80",  brand: "GoodWe", model: "GW80K-HT",  architecture: "hybrid", phase: "3P", batteryClass: "HV", ratedAcKw: 80,  maxPvKwp: 120, mpptCount: 6, maxBatteryCurrentA: 150, batteryVoltageMinV: 200, batteryVoltageMaxV: 1000, maxParallelUnits: 10, efficiencyFrac: 0.985, price: 1350000, confidence: "indicative", governance: { lifecycleStatus: "active", referenceUrl: GOODWE_HT_REF, replacedById: null } },
+  { id: "goodwe-hv-100", brand: "GoodWe", model: "GW100K-HT", architecture: "hybrid", phase: "3P", batteryClass: "HV", ratedAcKw: 100, maxPvKwp: 150, mpptCount: 8, maxBatteryCurrentA: 200, batteryVoltageMinV: 200, batteryVoltageMaxV: 1000, maxParallelUnits: 10, efficiencyFrac: 0.985, price: 1650000, confidence: "indicative", governance: { lifecycleStatus: "active", referenceUrl: GOODWE_HT_REF, replacedById: null } },
+
+  // ── Huawei SUN2000-H3 Commercial HV Hybrid 3-Phase ──────────────────────
+  // H3 = three-phase hybrid with battery port; pairs with LUNA2000 or
+  // compatible third-party HV batteries in the 200-1000 V window.
+  { id: "huawei-hv-100", brand: "Huawei", model: "SUN2000-100KTL-H3", architecture: "hybrid", phase: "3P", batteryClass: "HV", ratedAcKw: 100, maxPvKwp: 200, mpptCount: 12, maxBatteryCurrentA: 200, batteryVoltageMinV: 200, batteryVoltageMaxV: 1000, maxParallelUnits: 10, efficiencyFrac: 0.989, price: 2200000, confidence: "indicative", governance: { lifecycleStatus: "active", referenceUrl: HUAWEI_HV_REF,  replacedById: null } },
 
   // ── Solis Grid-Tied (small, S5/S6-GR) ──────────────────────────────────
   { id: "solis-grid-5",  brand: "Solis", model: "S5-GR3P5K",  architecture: "grid-tied", phase: "3P", batteryClass: "none", ratedAcKw: 5,  maxPvKwp: 6.5, mpptCount: 2, maxBatteryCurrentA: 0, batteryVoltageMinV: null, batteryVoltageMaxV: null, maxParallelUnits: 20, efficiencyFrac: 0.98, price: 60000,  confidence: "estimated", governance: { lifecycleStatus: "quote-required", referenceUrl: SOLIS_REF, replacedById: null } },
