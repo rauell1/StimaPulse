@@ -11,9 +11,9 @@ export function MarketFeedbackPrompt({ market }: { market: SupportedMarket }) {
 
   useEffect(() => {
     if (state && typeof state.error === "string" && !state.error && pending === false) {
-      setSubmitted(true);
-      const timer = setTimeout(() => setIsOpen(false), 2000);
-      return () => clearTimeout(timer);
+      const t1 = setTimeout(() => setSubmitted(true), 0);
+      const t2 = setTimeout(() => setIsOpen(false), 2000);
+      return () => { clearTimeout(t1); clearTimeout(t2); };
     }
   }, [state, pending]);
 

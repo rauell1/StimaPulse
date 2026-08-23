@@ -647,18 +647,22 @@ export function analyzeSizingSensitivity(
     { id: "lower-pv", label: "−10% PV", request: { ...request, targetPvKwp: base.pv.actualKwp * 0.9 } },
     { id: "higher-pv", label: "+10% PV", request: { ...request, targetPvKwp: base.pv.actualKwp * 1.1 } },
   ];
-  return variants.map((variant) => {
-    const result = sizeSystem(variant.request, catalog);
-    return {
-      id: variant.id,
-      label: variant.label,
-      pvKwp: result.pv.actualKwp,
-      inverterAcKw: result.inverter.acKw,
-      batteryUsableKwh: result.battery.usableKwh,
-      capex: result.cost.total,
-      currency: result.cost.currency,
-      warningCount: result.warnings.length,
-    };
+  return variants.flatMap((variant) => {
+    try {
+      const result = sizeSystem(variant.request, catalog);
+      return [{
+        id: variant.id,
+        label: variant.label,
+        pvKwp: result.pv.actualKwp,
+        inverterAcKw: result.inverter.acKw,
+        batteryUsableKwh: result.battery.usableKwh,
+        capex: result.cost.total,
+        currency: result.cost.currency,
+        warningCount: result.warnings.length,
+      }];
+    } catch {
+      return [];
+    }
   });
 }
 
