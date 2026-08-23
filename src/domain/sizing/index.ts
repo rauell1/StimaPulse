@@ -191,14 +191,29 @@ function selectInverter(
     products = inverters.filter((product) => product.architecture === "hybrid");
   }
 
-  const combinations = products.flatMap((product) => {
-    const units = Math.max(1, Math.ceil(requiredAcKw / product.ratedAcKw));
-    if (units > product.maxParallelUnits) return [];
+  const score = (product: InverterProduct, units: number): number => {
     const acKw = units * product.ratedAcKw;
-    const price = units * product.price;
-    const oversizePenalty = Math.max(0, acKw - requiredAcKw) * 7000;
-    return [{ product, units, score: price + oversizePenalty }];
-  });
+    return units * product.price + Math.max(0, acKw - requiredAcKw) * 7000;
+  };
+
+  const buildCombinations = (candidates: InverterProduct[]) =>
+    candidates.flatMap((product) => {
+      const units = Math.max(1, Math.ceil(requiredAcKw / product.ratedAcKw));
+      if (units > product.maxParallelUnits) return [];
+      return [{ product, units, score: score(product, units) }];
+    });
+
+  let combinations = buildCombinations(products);
+
+  // Off-grid inverters are small; when the load exceeds their parallel limit,
+  // fall back to hybrid inverters — these support island mode without a grid.
+  if (combinations.length === 0 && architecture === "off-grid") {
+    let hybridCandidates = inverters.filter((p) => p.architecture === "hybrid");
+    const hybridPhaseMatches = hybridCandidates.filter((p) => p.phase === preferredPhase);
+    if (hybridPhaseMatches.length > 0) hybridCandidates = hybridPhaseMatches;
+    combinations = buildCombinations(hybridCandidates);
+  }
+
   combinations.sort((a, b) => a.score - b.score || a.product.ratedAcKw - b.product.ratedAcKw);
   const selected = combinations[0];
   if (!selected) throw new Error("No compatible inverter configuration is available.");
