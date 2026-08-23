@@ -192,7 +192,7 @@ function selectInverter(
   }
 
   const combinations = products.flatMap((product) => {
-    const units = Math.max(1, Math.ceil((requiredAcKw * 0.95) / product.ratedAcKw));
+    const units = Math.max(1, Math.ceil(requiredAcKw / product.ratedAcKw));
     if (units > product.maxParallelUnits) return [];
     const acKw = units * product.ratedAcKw;
     const price = units * product.price;
