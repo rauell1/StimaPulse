@@ -33,13 +33,6 @@ function exponentFor(currency: string): number {
 function QuotationTable({ sizing, currency }: { sizing: BuildableSystem; currency: string }) {
   const { bom, cost } = sizing;
 
-  // Group line items: equipment items get listed individually; cable and BOS
-  // are rolled up into one line each for a client-friendly view.
-  const equipment = bom.lineItems.filter((item) => item.category === "equipment");
-  const bosTotal = bom.lineItems
-    .filter((item) => item.category === "cable" || item.category === "balance-of-system")
-    .reduce((sum, item) => sum + item.total, 0);
-
   return (
     <div className="proposal-quotation">
       <p className="proposal-quotation-note">
@@ -57,51 +50,42 @@ function QuotationTable({ sizing, currency }: { sizing: BuildableSystem; currenc
             </tr>
           </thead>
           <tbody>
-            {equipment.map((item) => (
-              <tr key={item.itemId}>
+            {bom.lineItems.map((item) => (
+              <tr key={`${item.category}-${item.itemId}`}>
                 <td>
+                  <small style={{ display: "block", color: "var(--muted)", textTransform: "uppercase", fontSize: "10px", letterSpacing: "0.5px", marginBottom: "2px" }}>
+                    {item.category.replace(/-/g, " ")}
+                  </small>
                   <strong>{item.description}</strong>
                   <br />
                   <small style={{ color: "#6d7f6a" }}>{item.specification}</small>
                 </td>
-                <td style={{ textAlign: "right" }}>{item.quantity} {item.unit}</td>
-                <td style={{ textAlign: "right" }}>{moneyMajor(item.unitPrice, currency)}</td>
-                <td style={{ textAlign: "right", fontWeight: 600 }}>{moneyMajor(item.total, currency)}</td>
+                <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>{item.quantity} {item.unit}</td>
+                <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>{moneyMajor(item.unitPrice, currency)}</td>
+                <td style={{ textAlign: "right", fontWeight: 600, whiteSpace: "nowrap" }}>{moneyMajor(item.total, currency)}</td>
               </tr>
             ))}
-            {bosTotal > 0 && (
-              <tr>
-                <td>
-                  <strong>Balance of system</strong>
-                  <br />
-                  <small style={{ color: "#6d7f6a" }}>Mounting structure, cabling, connectors, protection, earthing, transport</small>
-                </td>
-                <td style={{ textAlign: "right" }}>1 lot</td>
-                <td style={{ textAlign: "right" }}>&mdash;</td>
-                <td style={{ textAlign: "right", fontWeight: 600 }}>{moneyMajor(bosTotal, currency)}</td>
-              </tr>
-            )}
           </tbody>
           <tfoot>
             <tr>
-              <td colSpan={3} style={{ paddingTop: "12px", fontWeight: 700 }}>Equipment &amp; balance of system</td>
-              <td style={{ textAlign: "right", fontWeight: 700, paddingTop: "12px" }}>{moneyMajor(cost.equipment + bosTotal, currency)}</td>
+              <th colSpan={3}>Equipment &amp; balance of system</th>
+              <td style={{ textAlign: "right", fontWeight: 700, paddingTop: "12px", whiteSpace: "nowrap" }}>{moneyMajor(cost.equipment + cost.bos, currency)}</td>
             </tr>
             <tr>
-              <td colSpan={3}>Installation &amp; commissioning (10% of equipment &amp; BOS)</td>
-              <td style={{ textAlign: "right" }}>{moneyMajor(cost.installation, currency)}</td>
+              <th colSpan={3}>Installation &amp; commissioning <span style={{ fontWeight: 400, color: "var(--muted)" }}>(10% of equipment &amp; BOS)</span></th>
+              <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>{moneyMajor(cost.installation, currency)}</td>
             </tr>
             <tr style={{ borderBottom: "2px solid #cfd5cc" }}>
-              <td colSpan={3} style={{ fontWeight: 700 }}>Sub-total before VAT</td>
-              <td style={{ textAlign: "right", fontWeight: 700 }}>{moneyMajor(cost.preVat, currency)}</td>
+              <th colSpan={3} style={{ fontWeight: 700 }}>Sub-total before VAT</th>
+              <td style={{ textAlign: "right", fontWeight: 700, whiteSpace: "nowrap" }}>{moneyMajor(cost.preVat, currency)}</td>
             </tr>
             <tr>
-              <td colSpan={3}>VAT (16%)</td>
-              <td style={{ textAlign: "right" }}>{moneyMajor(cost.vat, currency)}</td>
+              <th colSpan={3}>VAT (16%)</th>
+              <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>{moneyMajor(cost.vat, currency)}</td>
             </tr>
             <tr className="proposal-bom-total">
-              <td colSpan={3} style={{ fontWeight: 800, fontSize: "15px" }}>Total turnkey cost</td>
-              <td style={{ textAlign: "right", fontWeight: 800, fontSize: "15px" }}>{moneyMajor(cost.total, currency)}</td>
+              <th colSpan={3} style={{ fontWeight: 800, fontSize: "15px" }}>Total turnkey cost</th>
+              <td style={{ textAlign: "right", fontWeight: 800, fontSize: "15px", whiteSpace: "nowrap" }}>{moneyMajor(cost.total, currency)}</td>
             </tr>
           </tfoot>
         </table>
