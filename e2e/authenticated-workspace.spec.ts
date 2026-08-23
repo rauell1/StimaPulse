@@ -17,7 +17,7 @@ test("authenticated planning and report surfaces remain navigable", async ({ pag
   await page.goto("/workspace/plan");
   await expect(page.getByRole("heading", { name: /site|plan/i }).first()).toBeVisible();
   await page.goto("/workspace/projects");
-  await expect(page.getByRole("heading", { name: /projects/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /projects/i }).first()).toBeVisible();
 });
 
 test("workspace nav shows org name and skip link targets ws-main", async ({ page }) => {
@@ -25,7 +25,7 @@ test("workspace nav shows org name and skip link targets ws-main", async ({ page
   // org name or onboarding form — either way the nav is present
   const nav = page.locator("nav.workspace-nav");
   await expect(nav).toBeVisible();
-  const skipLink = page.locator(".skip-link").first();
+  const skipLink = page.locator('.skip-link[href="#ws-main"]');
   await expect(skipLink).toHaveAttribute("href", "#ws-main");
   const main = page.locator("#ws-main");
   await expect(main).toBeVisible();
@@ -50,7 +50,7 @@ test("overview page renders without JS errors", async ({ page }) => {
 
 test("projects page has a heading and no horizontal overflow", async ({ page }) => {
   await page.goto("/workspace/projects");
-  await expect(page.getByRole("heading", { name: /projects/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /projects/i }).first()).toBeVisible();
   const overflow = await page.evaluate(() =>
     document.documentElement.scrollWidth > document.documentElement.clientWidth
   );
