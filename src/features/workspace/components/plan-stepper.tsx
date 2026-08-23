@@ -265,12 +265,6 @@ function RecommendationCard({ draft, catalog }: { draft: PlanDraft; catalog: Siz
           </table>
         </div>
       </details>
-      <details className="engineering-details" style={{ marginTop: 8 }}>
-        <summary>Bill of Materials &amp; Cable Schedule</summary>
-        <div style={{ padding: "16px" }}>
-          <BomDetails sizing={sizing} />
-        </div>
-      </details>
     </section>
   );
 }
@@ -304,8 +298,16 @@ export function PlanStepper({
   const market = marketFor(draft.countryCode);
   const inverterBrands = [...new Set(catalog.inverters.map((inv) => inv.brand))].sort();
 
+  let topLevelSizing;
+  try {
+    topLevelSizing = resolveAutomaticDraft(draft, catalog).sizing;
+  } catch (error) {
+    // leave undefined
+  }
+
   return (
-    <div className="plan-calculator">
+    <>
+      <div className="plan-calculator">
       {/* Column A: Inputs */}
       <div className="calc-col calc-col-inputs">
         <div className="calc-col-header">
@@ -640,6 +642,13 @@ export function PlanStepper({
           </div>
       </div>
     </div>
+    {topLevelSizing && (
+      <div className="full-width-engineering-report" style={{ marginTop: "32px", padding: "32px", background: "#fff", borderTop: "1px solid var(--line)" }}>
+        <h2 style={{ fontSize: "20px", fontWeight: 700, marginBottom: "24px", color: "var(--ink)" }}>Detailed Engineering Report &amp; Bill of Materials</h2>
+        <BomDetails sizing={topLevelSizing} />
+      </div>
+    )}
+    </>
   );
 }
 
