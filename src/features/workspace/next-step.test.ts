@@ -36,7 +36,7 @@ describe("nextStepFor", () => {
       }),
     ).toEqual({
       kind: "review-recommendation",
-      label: "Review recommendation",
+      label: "Open project",
       href: "/workspace/projects/scenario-1#recommendation",
       proposal: {
         label: "Open proposal",
@@ -79,7 +79,7 @@ describe("actionabilityRank", () => {
     kind === "continue-assessment"
       ? { kind, label: "Continue assessment", href: "/x" }
       : kind === "review-recommendation"
-        ? { kind, label: "Review recommendation", href: "/x", proposal: { label: "Open proposal", href: "/x" } }
+        ? { kind, label: "Open project", href: "/x", proposal: { label: "Open proposal", href: "/x" } }
         : { kind, label: "Calculation in progress", href: "/x" };
 
   it("ranks unfinished assessment work above a ready recommendation", () => {
@@ -101,7 +101,7 @@ describe("compareActionability", () => {
       kind === "continue-assessment"
         ? { kind, label: "Continue assessment", href: "/x" }
         : kind === "review-recommendation"
-          ? { kind, label: "Review recommendation", href: "/x", proposal: { label: "Open proposal", href: "/x" } }
+          ? { kind, label: "Open project", href: "/x", proposal: { label: "Open proposal", href: "/x" } }
           : { kind, label: "Calculation in progress", href: "/x" };
     return { step, lastActiveAt };
   };
