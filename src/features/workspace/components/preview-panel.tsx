@@ -35,7 +35,15 @@ function Chart({ result }: { result: PreviewResult }) {
         <polyline className="chart-load" points={line((h) => h.loadKw + h.evKw, yKw)} />
         <polyline className="chart-soc" points={line((h) => h.socFrac, ySoc)} />
         {[0, 6, 12, 18, 23].map((h) => (
-          <text key={h} x={x(h)} y={height - 10} className="tick">{h}h</text>
+          <text 
+            key={h} 
+            x={x(h)} 
+            y={height - 10} 
+            className="tick"
+            style={{ textAnchor: h === 0 ? "start" : h === 23 ? "end" : "middle" }}
+          >
+            {h}h
+          </text>
         ))}
       </svg>
       <figcaption>

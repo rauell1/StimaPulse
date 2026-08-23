@@ -286,7 +286,7 @@ a { color:inherit; text-decoration:none; transition: color 0.2s ease, opacity 0.
 .key-solar:before { background:#a8bf2a; }
 .key-load:before { background:var(--ink); }
 .key-soc:before { background:var(--moss); }
-.preview-kpis { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:10px; overflow:hidden; margin:0 0 18px; }
+.preview-kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:10px; overflow:hidden; margin:0 0 18px; }
 .preview-kpis>div { background:#fff; padding:14px 16px; }
 .preview-kpis dt { font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin-bottom:5px; }
 .preview-kpis dd { margin:0; font:600 17px var(--font-display); letter-spacing:-.02em; }
