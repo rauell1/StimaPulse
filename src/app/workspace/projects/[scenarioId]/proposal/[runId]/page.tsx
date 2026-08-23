@@ -10,13 +10,18 @@ import { getWorkspaceContext } from "@/features/workspace/queries";
 import { getRunRecord } from "@/features/workspace/run-queries";
 import { safeQuery } from "@/features/workspace/safe-query";
 import { SUPPORTED_MARKETS } from "@/features/workspace/schemas";
-import { formatMoneyMinor } from "@/lib/format";
+import { formatMoneyMinor, formatCurrencyAmount } from "@/lib/format";
 import type { BuildableSystem } from "@/domain/sizing";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Client proposal | SafariCharge V2.1" };
 
-function money(minor: number, currency: string): string {
+function moneyMajor(amount: number, currency: string): string {
+  const market = SUPPORTED_MARKETS.find((item) => item.currency === currency);
+  return formatCurrencyAmount(amount, currency, market?.countryCode, 2);
+}
+
+function moneyMinor(minor: number, currency: string): string {
   const market = SUPPORTED_MARKETS.find((item) => item.currency === currency);
   return formatMoneyMinor(minor, currency, market?.minorUnitExponent ?? 2, market?.countryCode);
 }
@@ -60,8 +65,8 @@ function QuotationTable({ sizing, currency }: { sizing: BuildableSystem; currenc
                   <small style={{ color: "#6d7f6a" }}>{item.specification}</small>
                 </td>
                 <td style={{ textAlign: "right" }}>{item.quantity} {item.unit}</td>
-                <td style={{ textAlign: "right" }}>{money(item.unitPrice, currency)}</td>
-                <td style={{ textAlign: "right", fontWeight: 600 }}>{money(item.total, currency)}</td>
+                <td style={{ textAlign: "right" }}>{moneyMajor(item.unitPrice, currency)}</td>
+                <td style={{ textAlign: "right", fontWeight: 600 }}>{moneyMajor(item.total, currency)}</td>
               </tr>
             ))}
             {bosTotal > 0 && (
@@ -73,30 +78,30 @@ function QuotationTable({ sizing, currency }: { sizing: BuildableSystem; currenc
                 </td>
                 <td style={{ textAlign: "right" }}>1 lot</td>
                 <td style={{ textAlign: "right" }}>&mdash;</td>
-                <td style={{ textAlign: "right", fontWeight: 600 }}>{money(bosTotal, currency)}</td>
+                <td style={{ textAlign: "right", fontWeight: 600 }}>{moneyMajor(bosTotal, currency)}</td>
               </tr>
             )}
           </tbody>
           <tfoot>
             <tr>
               <td colSpan={3} style={{ paddingTop: "12px", fontWeight: 700 }}>Equipment &amp; balance of system</td>
-              <td style={{ textAlign: "right", fontWeight: 700, paddingTop: "12px" }}>{money(cost.equipment + bosTotal, currency)}</td>
+              <td style={{ textAlign: "right", fontWeight: 700, paddingTop: "12px" }}>{moneyMajor(cost.equipment + bosTotal, currency)}</td>
             </tr>
             <tr>
               <td colSpan={3}>Installation &amp; commissioning (10% of equipment &amp; BOS)</td>
-              <td style={{ textAlign: "right" }}>{money(cost.installation, currency)}</td>
+              <td style={{ textAlign: "right" }}>{moneyMajor(cost.installation, currency)}</td>
             </tr>
             <tr style={{ borderBottom: "2px solid #cfd5cc" }}>
               <td colSpan={3} style={{ fontWeight: 700 }}>Sub-total before VAT</td>
-              <td style={{ textAlign: "right", fontWeight: 700 }}>{money(cost.preVat, currency)}</td>
+              <td style={{ textAlign: "right", fontWeight: 700 }}>{moneyMajor(cost.preVat, currency)}</td>
             </tr>
             <tr>
               <td colSpan={3}>VAT (16%)</td>
-              <td style={{ textAlign: "right" }}>{money(cost.vat, currency)}</td>
+              <td style={{ textAlign: "right" }}>{moneyMajor(cost.vat, currency)}</td>
             </tr>
             <tr className="proposal-bom-total">
               <td colSpan={3} style={{ fontWeight: 800, fontSize: "15px" }}>Total turnkey cost</td>
-              <td style={{ textAlign: "right", fontWeight: 800, fontSize: "15px" }}>{money(cost.total, currency)}</td>
+              <td style={{ textAlign: "right", fontWeight: 800, fontSize: "15px" }}>{moneyMajor(cost.total, currency)}</td>
             </tr>
           </tfoot>
         </table>
@@ -150,7 +155,7 @@ export default async function ProposalPage({ params }: { params: Promise<{ scena
           <strong>{inputs.pv.dcKwp.toFixed(1)} kWp solar</strong>
           <strong>{inputs.battery.usableKwh.toFixed(1)} kWh storage</strong>
           <strong>{renewable === null ? "Renewable share not calculated" : `${renewable.toFixed(0)}% renewable share`}</strong>
-          {sizing && <strong>{money(sizing.cost.total, currency)} turnkey est.</strong>}
+          {sizing && <strong>{moneyMajor(sizing.cost.total, currency)} turnkey est.</strong>}
         </div>
       </header>
 
@@ -161,7 +166,7 @@ export default async function ProposalPage({ params }: { params: Promise<{ scena
           {inputs.inverter.acKw.toFixed(1)} kW inverter and {inputs.battery.usableKwh.toFixed(1)} kWh usable battery.
           The design serves {(dispatch.loadKwhDay + dispatch.evKwhDay).toFixed(1)} kWh on the assessed day while importing{" "}
           {dispatch.gridImportKwhDay.toFixed(1)} kWh from the grid.
-          {sizing && ` The indicative turnkey cost including VAT is ${money(sizing.cost.total, currency)}.`}
+          {sizing && ` The indicative turnkey cost including VAT is ${moneyMajor(sizing.cost.total, currency)}.`}
         </p>
       </section>
 
@@ -205,12 +210,12 @@ export default async function ProposalPage({ params }: { params: Promise<{ scena
         {financial.baselineCostDayMinor > 0 ? (
           <table className="report-table">
             <tbody>
-              <tr><th>Estimated first-year saving</th><td>{money(financial.savingsYear1Minor, currency)}</td></tr>
+              <tr><th>Estimated first-year saving</th><td>{moneyMinor(financial.savingsYear1Minor, currency)}</td></tr>
               <tr><th>Simple payback</th><td>{financial.simplePaybackYears === null ? "Not reached within the entered assumptions" : `${financial.simplePaybackYears.toFixed(1)} years`}</td></tr>
-              <tr><th>Net present value</th><td>{money(financial.npvMinor, currency)}</td></tr>
+              <tr><th>Net present value</th><td>{moneyMinor(financial.npvMinor, currency)}</td></tr>
               <tr><th>Internal rate of return</th><td>{financial.irrFrac === null ? "Not available" : `${(financial.irrFrac * 100).toFixed(1)}%`}</td></tr>
-              <tr><th>Levelized cost of energy</th><td>{financial.lcoeMinorPerKwh === null ? "Not available" : `${money(Math.round(financial.lcoeMinorPerKwh), currency)}/kWh`}</td></tr>
-              <tr><th>Lifetime saving</th><td>{money(financial.lifetimeSavingsMinor, currency)}</td></tr>
+              <tr><th>Levelized cost of energy</th><td>{financial.lcoeMinorPerKwh === null ? "Not available" : `${moneyMinor(Math.round(financial.lcoeMinorPerKwh), currency)}/kWh`}</td></tr>
+              <tr><th>Lifetime saving</th><td>{moneyMinor(financial.lifetimeSavingsMinor, currency)}</td></tr>
             </tbody>
           </table>
         ) : (
