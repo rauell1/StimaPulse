@@ -116,6 +116,10 @@ export interface CostBook {
   earthing: number;
   containment: number;
   batteryRackPerBank: number;
+  batteryFusePerBank: number;
+  batteryConnectorPerBank: number;
+  dcIsolatorPerInverter: number;
+  monitoringDonglePerInverter: number;
   transport: number;
   installationFrac: number;
   vatFrac: number;
@@ -132,7 +136,7 @@ export interface SizingCatalog {
   costBook: CostBook;
 }
 
-export const CATALOG_VERSION = "sizing-catalog-2026-08-23";
+export const CATALOG_VERSION = "sizing-catalog-2026-08-23-r2";
 export const CATALOG_SOURCE = "solar_sizing_calculator_Final.xlsx";
 
 export const SEED_PANELS: PanelProduct[] = [
@@ -362,6 +366,10 @@ export const KENYA_COST_BOOK: CostBook = {
   earthing: 65000,
   containment: 60000,
   batteryRackPerBank: 45000,
+  batteryFusePerBank: 5397,
+  batteryConnectorPerBank: 3480,
+  dcIsolatorPerInverter: 4080,
+  monitoringDonglePerInverter: 18000,
   transport: 45000,
   installationFrac: 0.1,
   vatFrac: 0.16,

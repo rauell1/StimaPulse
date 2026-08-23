@@ -459,12 +459,16 @@ export function sizeSystem(
     actualKwp * bos.mc4PerKwp +
     units * bos.dcCombinerPerInverter +
     units * bos.dcSpdPerInverter +
+    units * bos.dcIsolatorPerInverter +
     bos.acDistributionBoard +
     units * bos.mccbPerInverter +
     bos.acSpd +
     bos.earthing +
     bos.containment +
     battery.banks * bos.batteryRackPerBank +
+    battery.banks * bos.batteryFusePerBank +
+    battery.banks * bos.batteryConnectorPerBank +
+    units * bos.monitoringDonglePerInverter +
     bos.transport +
     cableCost;
   const installation = (equipment + bosCost) * bos.installationFrac;
@@ -486,12 +490,18 @@ export function sizeSystem(
     { category: "balance-of-system", itemId: "mc4", description: "PV connectors", specification: "MC4 connector allowance", quantity: actualKwp, unit: "kWp", unitPrice: bos.mc4PerKwp, total: actualKwp * bos.mc4PerKwp, source: bos.source, confidence: "indicative" },
     { category: "balance-of-system", itemId: "dc-combiner", description: "DC combiner", specification: "Per-inverter allowance", quantity: units, unit: "unit", unitPrice: bos.dcCombinerPerInverter, total: units * bos.dcCombinerPerInverter, source: bos.source, confidence: "indicative" },
     { category: "balance-of-system", itemId: "dc-spd", description: "DC surge protection", specification: "Per-inverter allowance", quantity: units, unit: "unit", unitPrice: bos.dcSpdPerInverter, total: units * bos.dcSpdPerInverter, source: bos.source, confidence: "indicative" },
+    { category: "balance-of-system", itemId: "dc-isolator", description: "DC isolator switch", specification: "Suntree 4P 32A 1000VDC per inverter unit", quantity: units, unit: "unit", unitPrice: bos.dcIsolatorPerInverter, total: units * bos.dcIsolatorPerInverter, source: bos.source, confidence: "confirmed" },
+    { category: "balance-of-system", itemId: "monitoring", description: "Wi-Fi monitoring dongle", specification: "Remote monitoring per inverter", quantity: units, unit: "unit", unitPrice: bos.monitoringDonglePerInverter, total: units * bos.monitoringDonglePerInverter, source: bos.source, confidence: "confirmed" },
     { category: "balance-of-system", itemId: "ac-db", description: "AC distribution board", specification: "System allowance", quantity: 1, unit: "lot", unitPrice: bos.acDistributionBoard, total: bos.acDistributionBoard, source: bos.source, confidence: "indicative" },
     { category: "balance-of-system", itemId: "mccb", description: "Inverter MCCB protection", specification: "Per-inverter allowance", quantity: units, unit: "unit", unitPrice: bos.mccbPerInverter, total: units * bos.mccbPerInverter, source: bos.source, confidence: "indicative" },
     { category: "balance-of-system", itemId: "ac-spd", description: "AC surge protection", specification: "System allowance", quantity: 1, unit: "lot", unitPrice: bos.acSpd, total: bos.acSpd, source: bos.source, confidence: "indicative" },
     { category: "balance-of-system", itemId: "earthing", description: "Earthing and bonding", specification: "System allowance", quantity: 1, unit: "lot", unitPrice: bos.earthing, total: bos.earthing, source: bos.source, confidence: "indicative" },
     { category: "balance-of-system", itemId: "containment", description: "Cable containment", specification: "System allowance", quantity: 1, unit: "lot", unitPrice: bos.containment, total: bos.containment, source: bos.source, confidence: "indicative" },
-    ...(battery.banks > 0 ? [{ category: "balance-of-system" as const, itemId: "battery-rack", description: "Battery rack or cabinet", specification: "Per-bank allowance", quantity: battery.banks, unit: "unit", unitPrice: bos.batteryRackPerBank, total: battery.banks * bos.batteryRackPerBank, source: bos.source, confidence: "indicative" as const }] : []),
+    ...(battery.banks > 0 ? [
+      { category: "balance-of-system" as const, itemId: "battery-rack", description: "Battery rack or cabinet", specification: "Per-bank allowance", quantity: battery.banks, unit: "unit", unitPrice: bos.batteryRackPerBank, total: battery.banks * bos.batteryRackPerBank, source: bos.source, confidence: "indicative" as const },
+      { category: "balance-of-system" as const, itemId: "battery-fuse", description: "Battery main fuse", specification: "Per-bank protection fuse", quantity: battery.banks, unit: "unit", unitPrice: bos.batteryFusePerBank, total: battery.banks * bos.batteryFusePerBank, source: bos.source, confidence: "confirmed" as const },
+      { category: "balance-of-system" as const, itemId: "battery-connector", description: "Battery main connector", specification: "Per-bank interconnection pair", quantity: battery.banks, unit: "pair", unitPrice: bos.batteryConnectorPerBank, total: battery.banks * bos.batteryConnectorPerBank, source: bos.source, confidence: "confirmed" as const },
+    ] : []),
     { category: "balance-of-system", itemId: "transport", description: "Transport and delivery", specification: "Project allowance", quantity: 1, unit: "lot", unitPrice: bos.transport, total: bos.transport, source: bos.source, confidence: "indicative" },
     { category: "service", itemId: "installation", description: "Installation and labour", specification: `${round(bos.installationFrac * 100, 0)}% of equipment and BOS`, quantity: 1, unit: "lot", unitPrice: installation, total: installation, source: bos.source, confidence: "indicative" },
   ];

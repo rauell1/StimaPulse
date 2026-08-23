@@ -29,7 +29,7 @@ describe("sizing reference case (vs. source workbook)", () => {
   it("inverter carries the workbook's 25% peak margin", () => {
     // Workbook: "Suggested inverter size = Peak load x 1.25 safety margin".
     expect(s.inverter.acKw).toBeGreaterThanOrEqual(REQUEST.peakLoadKw * 1.25);
-    expect(s.inverter.product.id).toBe("deye-hv-50");
+    expect(s.inverter.product.id).toBe("solis-eh-hv-50-3p");
     expect(s.inverter.units).toBe(1);
     expect(s.phase).toBe("3P");
   });
@@ -44,8 +44,8 @@ describe("sizing reference case (vs. source workbook)", () => {
 
   it("cold-temperature string sizing matches the workbook Voc rule", () => {
     // Workbook: coldest-case string Voc = panel Voc x (1 + (25 - Tmin) x
-    // 0.0029). For jinko-620 (Voc 53.87) at 10 degC that is 56.21 V; a Deye
-    // HV 850 V window admits floor(850/56.21) = 15 panels per string.
+    // 0.0029). For jinko-620 (Voc 53.87) at 10 degC that is 56.21 V; the
+    // Solis EH HV 850 V window admits floor(850/56.21) = 15 panels per string.
     expect(s.pv.panelsPerString).toBe(15);
     expect(s.pv.stringCount).toBe(7);
   });
@@ -88,7 +88,7 @@ describe("sizing reference case (vs. source workbook)", () => {
     // round(preVat+vat) can differ from round(preVat)+round(vat) by 1.
     expect(Math.abs(s.cost.total - (s.cost.preVat + s.cost.vat))).toBeLessThanOrEqual(1);
     // Regression pin on the fully-derived budgetary total (KES).
-    expect(s.cost.total).toBe(9023738);
+    expect(s.cost.total).toBe(8887816);
   });
 
   it("is deterministic", () => {
