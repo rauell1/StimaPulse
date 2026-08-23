@@ -29,11 +29,11 @@ export function BomDetails({ sizing }: { sizing: BuildableSystem }) {
           1. Versioned Installer Bill of Materials
         </h4>
         <p style={{ margin: "0 0 10px", fontSize: "11px", color: "var(--muted)" }}>
-          Catalog {bom.version} · Source: {bom.source} · Review: {bom.reviewStatus ?? "legacy-unreviewed"}
+          Catalog {bom.version} &middot; Source: {bom.source} &middot; Review: {bom.reviewStatus ?? "legacy-unreviewed"}
           {bom.effectiveFrom ? ` · Effective ${bom.effectiveFrom}` : ""}
         </p>
         <div style={{ overflowX: "auto", border: "1px solid var(--line)", borderRadius: "8px" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "12px", textAlign: "left" }}>
+          <table style={{ minWidth: "520px", width: "100%", borderCollapse: "collapse", fontSize: "12px", textAlign: "left" }}>
             <thead>
               <tr style={{ background: "#f0f3ee", borderBottom: "1px solid var(--line)" }}>
                 <th style={{ padding: "8px 12px" }}>Category / Component</th>
@@ -102,7 +102,7 @@ export function BomDetails({ sizing }: { sizing: BuildableSystem }) {
           3. IEC 60364-5-52 Cable Engineering Schedule
         </h4>
         <div style={{ overflowX: "auto", border: "1px solid var(--line)", borderRadius: "8px" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "12px", textAlign: "left" }}>
+          <table style={{ minWidth: "560px", width: "100%", borderCollapse: "collapse", fontSize: "12px", textAlign: "left", whiteSpace: "nowrap" }}>
             <thead>
               <tr style={{ background: "#f0f3ee", borderBottom: "1px solid var(--line)" }}>
                 <th style={{ padding: "8px 12px" }}>Circuit Segment</th>
