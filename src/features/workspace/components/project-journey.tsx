@@ -64,15 +64,14 @@ export function ProjectJourney({
   const stages = [
     { id: "overview", label: "1. Overview", href: `/workspace/projects/${scenarioId}` },
     { id: "assessment", label: "2. Assessment", href: `/workspace/projects/${scenarioId}/assessment` },
-    { id: "recommendation", label: "3. Recommendation", href: `/workspace/projects/${scenarioId}#recommendation` },
     {
       id: "proposal",
-      label: "4. Proposal",
+      label: "3. Proposal",
       href: proposalRunId
         ? `/workspace/projects/${scenarioId}/proposal/${proposalRunId}`
         : `/workspace/projects/${scenarioId}#proposal`,
     },
-    { id: "delivery", label: "5. Delivery", href: `/workspace/decisions?scenario=${scenarioId}` },
+    { id: "delivery", label: "4. Delivery", href: `/workspace/decisions?scenario=${scenarioId}` },
   ] as const;
 
   return (

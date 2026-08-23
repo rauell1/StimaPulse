@@ -16,7 +16,7 @@ export type ScenarioNextStep =
     }
   | {
       kind: "review-recommendation";
-      label: "Review recommendation";
+      label: "Open project";
       /** Open the project page scrolled to the recommendation. */
       href: string;
       proposal: {
@@ -56,8 +56,8 @@ export function nextStepFor(scenario: {
   }
   return {
     kind: "review-recommendation",
-    label: "Review recommendation",
-    href: `/workspace/projects/${scenario.id}#recommendation`,
+    label: "Open project",
+    href: `/workspace/projects/${scenario.id}`,
     proposal: {
       label: "Open proposal",
       href: `/workspace/projects/${scenario.id}/proposal/${run.id}`,

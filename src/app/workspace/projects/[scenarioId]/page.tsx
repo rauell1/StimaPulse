@@ -47,8 +47,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ scenar
   const nextStepCopy = {
     "review-recommendation": {
       subtitle: "Recommendation ready",
-      heading: "Review the recommendation",
-      body: "Check the expected savings, renewable contribution and resilience before preparing the client proposal.",
+      heading: "Prepare the client proposal",
+      body: "The recommendation is ready. You can now generate the client proposal document.",
     },
     "calculation-in-progress": {
       subtitle: "Calculation in progress",
@@ -87,17 +87,14 @@ export default async function ProjectPage({ params }: { params: Promise<{ scenar
             <button type="button" className="primary-button" disabled aria-busy="true">
               Calculating…
             </button>
+          ) : nextStep.kind === "review-recommendation" ? (
+            <Link className="primary-button" href={nextStep.proposal.href}>
+              Open client proposal
+            </Link>
           ) : (
-            <>
-              <Link className="primary-button" href={nextStep.href}>
-                {nextStep.label}
-              </Link>
-              {hasRecommendation && (
-                <Link className="oauth-button" href={nextStep.proposal.href}>
-                  Open client proposal
-                </Link>
-              )}
-            </>
+            <Link className="primary-button" href={nextStep.href}>
+              {nextStep.label}
+            </Link>
           )}
         </div>
       </section>
