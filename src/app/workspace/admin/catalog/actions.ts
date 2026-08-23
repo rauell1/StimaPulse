@@ -13,9 +13,12 @@ import type {
   BatteryProduct,
 } from "@/domain/sizing/catalog";
 
+const ADMIN_EMAIL = "royokola3@gmail.com";
+
 async function requireOwner() {
   const { data: session } = await auth.getSession();
   if (!session?.user) redirect("/auth/sign-in");
+  if (session.user.email?.toLowerCase() !== ADMIN_EMAIL) redirect("/workspace");
   return session.user;
 }
 

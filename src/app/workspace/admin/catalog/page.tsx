@@ -1,16 +1,16 @@
 import { redirect } from "next/navigation";
-import { getWorkspaceContext } from "@/features/workspace/queries";
+import { auth } from "@/lib/auth";
 import { loadSizingCatalog } from "@/features/workspace/sizing-catalog-source";
 import { CatalogEditor } from "./catalog-editor";
 
 export const dynamic = "force-dynamic";
 
+const ADMIN_EMAIL = "royokola3@gmail.com";
+
 export default async function AdminCatalogPage() {
-  const context = await getWorkspaceContext();
-  if (!context || !context.organization) redirect("/auth/sign-in");
-  if (context.organization.role !== "owner" && context.organization.role !== "admin") {
-    redirect("/workspace");
-  }
+  const { data: session } = await auth.getSession();
+  if (!session?.user) redirect("/auth/sign-in");
+  if (session.user.email?.toLowerCase() !== ADMIN_EMAIL) redirect("/workspace");
 
   const catalog = await loadSizingCatalog("KE");
 

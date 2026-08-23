@@ -45,7 +45,7 @@ function InverterRow({
   onDeleted,
 }: {
   inv: InverterProduct;
-  onSaved: () => void;
+  onSaved: (updated: InverterProduct) => void;
   onDeleted: () => void;
 }) {
   const [editing, setEditing] = useState(false);
@@ -58,7 +58,7 @@ function InverterRow({
       const res = await upsertInverterAction(draft);
       if (res.error) { setError(res.error); return; }
       setEditing(false);
-      onSaved();
+      onSaved(draft);
     });
   }
 
@@ -154,7 +154,7 @@ function PanelRow({
   onDeleted,
 }: {
   panel: PanelProduct;
-  onSaved: () => void;
+  onSaved: (updated: PanelProduct) => void;
   onDeleted: () => void;
 }) {
   const [editing, setEditing] = useState(false);
@@ -167,7 +167,7 @@ function PanelRow({
       const res = await upsertPanelAction(draft);
       if (res.error) { setError(res.error); return; }
       setEditing(false);
-      onSaved();
+      onSaved(draft);
     });
   }
 
@@ -239,7 +239,7 @@ function BatteryRow({
   onDeleted,
 }: {
   battery: BatteryProduct;
-  onSaved: () => void;
+  onSaved: (updated: BatteryProduct) => void;
   onDeleted: () => void;
 }) {
   const [editing, setEditing] = useState(false);
@@ -252,7 +252,7 @@ function BatteryRow({
       const res = await upsertBatteryAction(draft);
       if (res.error) { setError(res.error); return; }
       setEditing(false);
-      onSaved();
+      onSaved(draft);
     });
   }
 
@@ -368,9 +368,11 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
 
   function saveNewInverter() {
     if (!newInv.id.trim()) { setAddError("ID is required."); return; }
+    const item = { ...newInv };
     start(async () => {
-      const res = await upsertInverterAction(newInv);
+      const res = await upsertInverterAction(item);
       if (res.error) { setAddError(res.error); return; }
+      setInverters((prev) => [...prev, item].sort((a, b) => a.id.localeCompare(b.id)));
       setAddingInverter(false);
       setNewInv(blankInverter());
       setAddError(null);
@@ -379,9 +381,11 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
 
   function saveNewPanel() {
     if (!newPanel.id.trim()) { setAddError("ID is required."); return; }
+    const item = { ...newPanel };
     start(async () => {
-      const res = await upsertPanelAction(newPanel);
+      const res = await upsertPanelAction(item);
       if (res.error) { setAddError(res.error); return; }
+      setPanels((prev) => [...prev, item].sort((a, b) => a.id.localeCompare(b.id)));
       setAddingPanel(false);
       setNewPanel(blankPanel());
       setAddError(null);
@@ -390,9 +394,11 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
 
   function saveNewBattery() {
     if (!newBattery.id.trim()) { setAddError("ID is required."); return; }
+    const item = { ...newBattery };
     start(async () => {
-      const res = await upsertBatteryAction(newBattery);
+      const res = await upsertBatteryAction(item);
       if (res.error) { setAddError(res.error); return; }
+      setBatteries((prev) => [...prev, item].sort((a, b) => a.id.localeCompare(b.id)));
       setAddingBattery(false);
       setNewBattery(blankBattery());
       setAddError(null);
@@ -491,7 +497,12 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
               </thead>
               <tbody>
                 {inverters.map((inv) => (
-                  <InverterRow key={inv.id} inv={inv} onSaved={() => {}} onDeleted={() => setInverters((p) => p.filter((i) => i.id !== inv.id))} />
+                  <InverterRow
+                    key={inv.id}
+                    inv={inv}
+                    onSaved={(updated) => setInverters((p) => p.map((i) => i.id === inv.id ? updated : i))}
+                    onDeleted={() => setInverters((p) => p.filter((i) => i.id !== inv.id))}
+                  />
                 ))}
               </tbody>
             </table>
@@ -537,7 +548,12 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
               </thead>
               <tbody>
                 {panels.map((p) => (
-                  <PanelRow key={p.id} panel={p} onSaved={() => {}} onDeleted={() => setPanels((prev) => prev.filter((x) => x.id !== p.id))} />
+                  <PanelRow
+                    key={p.id}
+                    panel={p}
+                    onSaved={(updated) => setPanels((prev) => prev.map((x) => x.id === p.id ? updated : x))}
+                    onDeleted={() => setPanels((prev) => prev.filter((x) => x.id !== p.id))}
+                  />
                 ))}
               </tbody>
             </table>
@@ -586,7 +602,12 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
               </thead>
               <tbody>
                 {batteries.map((b) => (
-                  <BatteryRow key={b.id} battery={b} onSaved={() => {}} onDeleted={() => setBatteries((prev) => prev.filter((x) => x.id !== b.id))} />
+                  <BatteryRow
+                    key={b.id}
+                    battery={b}
+                    onSaved={(updated) => setBatteries((prev) => prev.map((x) => x.id === b.id ? updated : x))}
+                    onDeleted={() => setBatteries((prev) => prev.filter((x) => x.id !== b.id))}
+                  />
                 ))}
               </tbody>
             </table>
