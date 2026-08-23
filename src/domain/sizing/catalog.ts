@@ -132,44 +132,200 @@ export interface SizingCatalog {
   costBook: CostBook;
 }
 
-export const CATALOG_VERSION = "sizing-catalog-2026-08-21";
+export const CATALOG_VERSION = "sizing-catalog-2026-08-23";
 export const CATALOG_SOURCE = "solar_sizing_calculator_Final.xlsx";
 
 export const SEED_PANELS: PanelProduct[] = [
-  { id: "jinko-450", brand: "Jinko", model: "450W Mono PERC", watts: 450, vmpV: 33.21, vocV: 39.07, iscA: 14, gammaFracPerC: -0.0035, price: 9200, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: "https://www.jinkosolar.com/en/site/product/detail/1755", replacedById: "jinko-580" } },
-  { id: "jinko-580", brand: "Jinko", model: "580W N-Type TOPCon", watts: 580, vmpV: 42.59, vocV: 50.11, iscA: 14.37, gammaFracPerC: -0.0029, price: 10500, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: "https://www.jinkosolar.com/en/site/product/detail/1834", replacedById: null } },
-  { id: "jinko-615", brand: "Jinko", model: "615W Bifacial TOPCon", watts: 615, vmpV: 45.79, vocV: 53.87, iscA: 14.14, gammaFracPerC: -0.0029, price: 14391, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: "https://www.jinkosolar.com/en/site/product/detail/1884", replacedById: null } },
-  { id: "jinko-620", brand: "Jinko", model: "620W Bifacial TOPCon", watts: 620, vmpV: 45.79, vocV: 53.87, iscA: 14.25, gammaFracPerC: -0.0029, price: 11900, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: "https://www.jinkosolar.com/en/site/product/detail/1884", replacedById: null } },
-  { id: "jinko-625", brand: "Jinko", model: "625W Bifacial TOPCon", watts: 625, vmpV: 45.79, vocV: 53.87, iscA: 14.37, gammaFracPerC: -0.0029, price: 14625, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: "https://www.jinkosolar.com/en/site/product/detail/1884", replacedById: null } },
+  { id: "jinko-450", brand: "Jinko", model: "450W Mono PERC", watts: 450, vmpV: 33.21, vocV: 39.07, iscA: 14, gammaFracPerC: -0.0035, price: 9200, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: null, replacedById: "jinko-580" } },
+  { id: "jinko-580", brand: "Jinko", model: "580W N-Type TOPCon", watts: 580, vmpV: 42.59, vocV: 50.11, iscA: 14.37, gammaFracPerC: -0.0029, price: 10500, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: null, replacedById: null } },
+  { id: "jinko-615", brand: "Jinko", model: "615W Bifacial TOPCon", watts: 615, vmpV: 45.79, vocV: 53.87, iscA: 14.14, gammaFracPerC: -0.0029, price: 14391, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: null, replacedById: null } },
+  { id: "jinko-620", brand: "Jinko", model: "620W Bifacial TOPCon", watts: 620, vmpV: 45.79, vocV: 53.87, iscA: 14.25, gammaFracPerC: -0.0029, price: 11900, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: null, replacedById: null } },
+  { id: "jinko-625", brand: "Jinko", model: "625W Bifacial TOPCon", watts: 625, vmpV: 45.79, vocV: 53.87, iscA: 14.37, gammaFracPerC: -0.0029, price: 14625, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: null, replacedById: null } },
 ];
 
+// ─── Deye LV Hybrid ────────────────────────────────────────────────────────
+const DEYE_LV_REF = "https://www.deyeinverter.com/product/hybrid-inverter-1phase/";
+const DEYE_LV_REF_3P = "https://www.deyeinverter.com/product/hybrid-inverter-3phase/";
+const DEYE_HV_REF = "https://www.deyeinverter.com/product/hybrid-inverter-3phase/";
+
+// ─── Solis refs ────────────────────────────────────────────────────────────
+const SOLIS_REF = "https://www.soliscloud.com/#/product/series";
+
 export const SEED_INVERTERS: InverterProduct[] = [
-  { id: "deye-lv-5-1p", brand: "Deye", model: "SUN-5K-SG04LP1-EU", architecture: "hybrid", phase: "1P", batteryClass: "LV", ratedAcKw: 5, maxPvKwp: 6.5, mpptCount: 2, maxBatteryCurrentA: 120, batteryVoltageMinV: 40, batteryVoltageMaxV: 60, maxParallelUnits: 6, efficiencyFrac: 0.97, price: 110000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: "https://www.deyeinverter.com/product/hybrid-inverter-1phase/sun-3-6k-sg04lp1-eu.html", replacedById: null } },
-  { id: "deye-lv-8-1p", brand: "Deye", model: "SUN-8K-SG01LP1-EU", architecture: "hybrid", phase: "1P", batteryClass: "LV", ratedAcKw: 8, maxPvKwp: 12, mpptCount: 2, maxBatteryCurrentA: 185, batteryVoltageMinV: 40, batteryVoltageMaxV: 60, maxParallelUnits: 6, efficiencyFrac: 0.97, price: 162900, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: "https://www.deyeinverter.com/product/hybrid-inverter-1phase/sun-5-8k-sg01lp1-eu.html", replacedById: null } },
-  { id: "deye-lv-12-1p", brand: "Deye", model: "SUN-12K-SG01LP1-EU", architecture: "hybrid", phase: "1P", batteryClass: "LV", ratedAcKw: 12, maxPvKwp: 18, mpptCount: 3, maxBatteryCurrentA: 240, batteryVoltageMinV: 40, batteryVoltageMaxV: 60, maxParallelUnits: 6, efficiencyFrac: 0.97, price: 235000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: "https://www.deyeinverter.com/product/hybrid-inverter-1phase/sun-10-12k-sg01lp1-eu.html", replacedById: null } },
-  { id: "deye-lv-8-3p", brand: "Deye", model: "SUN-8K-SG04LP3-EU", architecture: "hybrid", phase: "3P", batteryClass: "LV", ratedAcKw: 8, maxPvKwp: 10.4, mpptCount: 2, maxBatteryCurrentA: 160, batteryVoltageMinV: 40, batteryVoltageMaxV: 60, maxParallelUnits: 6, efficiencyFrac: 0.97, price: 185000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: "https://www.deyeinverter.com/product/hybrid-inverter-3phase/sun-5-12k-sg04lp3-eu.html", replacedById: null } },
-  { id: "deye-lv-10-3p", brand: "Deye", model: "SUN-10K-SG04LP3-EU", architecture: "hybrid", phase: "3P", batteryClass: "LV", ratedAcKw: 10, maxPvKwp: 13, mpptCount: 2, maxBatteryCurrentA: 200, batteryVoltageMinV: 40, batteryVoltageMaxV: 60, maxParallelUnits: 6, efficiencyFrac: 0.97, price: 210000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: "https://www.deyeinverter.com/product/hybrid-inverter-3phase/sun-5-12k-sg04lp3-eu.html", replacedById: null } },
-  { id: "deye-lv-12-3p", brand: "Deye", model: "SUN-12K-SG04LP3-EU", architecture: "hybrid", phase: "3P", batteryClass: "LV", ratedAcKw: 12, maxPvKwp: 15.6, mpptCount: 2, maxBatteryCurrentA: 240, batteryVoltageMinV: 40, batteryVoltageMaxV: 60, maxParallelUnits: 6, efficiencyFrac: 0.97, price: 240000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: "https://www.deyeinverter.com/product/hybrid-inverter-3phase/sun-5-12k-sg04lp3-eu.html", replacedById: null } },
-  { id: "deye-hv-10", brand: "Deye", model: "SUN-10K-SG01HP3-EU-AM2", architecture: "hybrid", phase: "3P", batteryClass: "HV", ratedAcKw: 10, maxPvKwp: 15, mpptCount: 2, maxBatteryCurrentA: 37, batteryVoltageMinV: 160, batteryVoltageMaxV: 700, maxParallelUnits: 10, efficiencyFrac: 0.98, price: 265000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: "https://www.deyeinverter.com/product/hybrid-inverter-3phase/sun-10-12k-sg01hp3-eu.html", replacedById: null } },
-  { id: "deye-hv-15", brand: "Deye", model: "SUN-15K-SG01HP3-EU-AM2", architecture: "hybrid", phase: "3P", batteryClass: "HV", ratedAcKw: 15, maxPvKwp: 19.5, mpptCount: 2, maxBatteryCurrentA: 37, batteryVoltageMinV: 160, batteryVoltageMaxV: 700, maxParallelUnits: 10, efficiencyFrac: 0.98, price: 345000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: "https://www.deyeinverter.com/product/hybrid-inverter-3phase/sun-15-20k-sg01hp3-eu.html", replacedById: null } },
-  { id: "deye-hv-20", brand: "Deye", model: "SUN-20K-SG01HP3-EU-AM2", architecture: "hybrid", phase: "3P", batteryClass: "HV", ratedAcKw: 20, maxPvKwp: 30, mpptCount: 2, maxBatteryCurrentA: 50, batteryVoltageMinV: 160, batteryVoltageMaxV: 700, maxParallelUnits: 10, efficiencyFrac: 0.98, price: 410000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: "https://www.deyeinverter.com/product/hybrid-inverter-3phase/sun-15-20k-sg01hp3-eu.html", replacedById: null } },
-  { id: "deye-hv-25", brand: "Deye", model: "SUN-25K-SG01HP3-EU-AM2", architecture: "hybrid", phase: "3P", batteryClass: "HV", ratedAcKw: 25, maxPvKwp: 37.5, mpptCount: 2, maxBatteryCurrentA: 50, batteryVoltageMinV: 160, batteryVoltageMaxV: 700, maxParallelUnits: 10, efficiencyFrac: 0.98, price: 480000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: "https://www.deyeinverter.com/product/hybrid-inverter-3phase/sun-25-30k-sg01hp3-eu.html", replacedById: null } },
-  { id: "deye-hv-30", brand: "Deye", model: "SUN-30K-SG01HP3-EU-BM3", architecture: "hybrid", phase: "3P", batteryClass: "HV", ratedAcKw: 30, maxPvKwp: 45, mpptCount: 2, maxBatteryCurrentA: 75, batteryVoltageMinV: 160, batteryVoltageMaxV: 800, maxParallelUnits: 10, efficiencyFrac: 0.98, price: 560000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: "https://www.deyeinverter.com/product/hybrid-inverter-3phase/sun-25-30k-sg01hp3-eu.html", replacedById: null } },
-  { id: "deye-hv-40", brand: "Deye", model: "SUN-40K-SG01HP3-EU-BM4", architecture: "hybrid", phase: "3P", batteryClass: "HV", ratedAcKw: 40, maxPvKwp: 60, mpptCount: 2, maxBatteryCurrentA: 100, batteryVoltageMinV: 160, batteryVoltageMaxV: 800, maxParallelUnits: 10, efficiencyFrac: 0.98, price: 700000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: "https://www.deyeinverter.com/product/hybrid-inverter-3phase/sun-40-50k-sg01hp3-eu.html", replacedById: null } },
-  { id: "deye-hv-50", brand: "Deye", model: "SUN-50K-SG01HP3-EU-BM4", architecture: "hybrid", phase: "3P", batteryClass: "HV", ratedAcKw: 50, maxPvKwp: 75, mpptCount: 2, maxBatteryCurrentA: 100, batteryVoltageMinV: 160, batteryVoltageMaxV: 800, maxParallelUnits: 10, efficiencyFrac: 0.98, price: 850000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: "https://www.deyeinverter.com/product/hybrid-inverter-3phase/sun-40-50k-sg01hp3-eu.html", replacedById: null } },
-  { id: "solis-grid-5", brand: "Solis", model: "S5-GR3P5K", architecture: "grid-tied", phase: "3P", batteryClass: "none", ratedAcKw: 5, maxPvKwp: 6.5, mpptCount: 2, maxBatteryCurrentA: 0, batteryVoltageMinV: null, batteryVoltageMaxV: null, maxParallelUnits: 20, efficiencyFrac: 0.98, price: 60000, confidence: "estimated", governance: { lifecycleStatus: "quote-required", referenceUrl: "https://www.soliscloud.com/#/product/series", replacedById: null } },
-  { id: "solis-grid-10", brand: "Solis", model: "S5-GR3P10K", architecture: "grid-tied", phase: "3P", batteryClass: "none", ratedAcKw: 10, maxPvKwp: 13, mpptCount: 2, maxBatteryCurrentA: 0, batteryVoltageMinV: null, batteryVoltageMaxV: null, maxParallelUnits: 20, efficiencyFrac: 0.98, price: 120000, confidence: "estimated", governance: { lifecycleStatus: "quote-required", referenceUrl: "https://www.soliscloud.com/#/product/series", replacedById: null } },
-  { id: "solis-grid-25", brand: "Solis", model: "S6-GC25K-US", architecture: "grid-tied", phase: "3P", batteryClass: "none", ratedAcKw: 25, maxPvKwp: 37.5, mpptCount: 3, maxBatteryCurrentA: 0, batteryVoltageMinV: null, batteryVoltageMaxV: null, maxParallelUnits: 20, efficiencyFrac: 0.98, price: 260000, confidence: "estimated", governance: { lifecycleStatus: "quote-required", referenceUrl: "https://www.soliscloud.com/#/product/series", replacedById: null } },
-  { id: "solis-grid-50", brand: "Solis", model: "S6-GC50K-US", architecture: "grid-tied", phase: "3P", batteryClass: "none", ratedAcKw: 50, maxPvKwp: 75, mpptCount: 4, maxBatteryCurrentA: 0, batteryVoltageMinV: null, batteryVoltageMaxV: null, maxParallelUnits: 20, efficiencyFrac: 0.98, price: 519000, confidence: "estimated", governance: { lifecycleStatus: "quote-required", referenceUrl: "https://www.soliscloud.com/#/product/series", replacedById: null } },
-  { id: "solis-offgrid-5", brand: "Solis", model: "S6-EO1P5K-48", architecture: "off-grid", phase: "1P", batteryClass: "LV", ratedAcKw: 5, maxPvKwp: 6, mpptCount: 2, maxBatteryCurrentA: 104, batteryVoltageMinV: 40, batteryVoltageMaxV: 60, maxParallelUnits: 6, efficiencyFrac: 0.95, price: 60000, confidence: "indicative", governance: { lifecycleStatus: "quote-required", referenceUrl: "https://www.soliscloud.com/#/product/series", replacedById: null } },
-  { id: "solis-offgrid-6", brand: "Solis", model: "S6-EO1P6K-48", architecture: "off-grid", phase: "1P", batteryClass: "LV", ratedAcKw: 6, maxPvKwp: 7.2, mpptCount: 2, maxBatteryCurrentA: 125, batteryVoltageMinV: 40, batteryVoltageMaxV: 60, maxParallelUnits: 6, efficiencyFrac: 0.95, price: 122000, confidence: "indicative", governance: { lifecycleStatus: "quote-required", referenceUrl: "https://www.soliscloud.com/#/product/series", replacedById: null } },
+
+  // ── Deye LV Hybrid 1-Phase ─────────────────────────────────────────────
+  { id: "deye-lv-5-1p",  brand: "Deye", model: "SUN-5K-SG04LP1-EU",  architecture: "hybrid", phase: "1P", batteryClass: "LV", ratedAcKw: 5,  maxPvKwp: 6.5, mpptCount: 2, maxBatteryCurrentA: 120, batteryVoltageMinV: 40, batteryVoltageMaxV: 60, maxParallelUnits: 6,  efficiencyFrac: 0.97, price: 110000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: DEYE_LV_REF,    replacedById: null } },
+  { id: "deye-lv-8-1p",  brand: "Deye", model: "SUN-8K-SG01LP1-EU",  architecture: "hybrid", phase: "1P", batteryClass: "LV", ratedAcKw: 8,  maxPvKwp: 12,  mpptCount: 2, maxBatteryCurrentA: 185, batteryVoltageMinV: 40, batteryVoltageMaxV: 60, maxParallelUnits: 6,  efficiencyFrac: 0.97, price: 162900, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: DEYE_LV_REF,    replacedById: null } },
+  { id: "deye-lv-12-1p", brand: "Deye", model: "SUN-12K-SG01LP1-EU", architecture: "hybrid", phase: "1P", batteryClass: "LV", ratedAcKw: 12, maxPvKwp: 18,  mpptCount: 3, maxBatteryCurrentA: 240, batteryVoltageMinV: 40, batteryVoltageMaxV: 60, maxParallelUnits: 6,  efficiencyFrac: 0.97, price: 235000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: DEYE_LV_REF,    replacedById: null } },
+  { id: "deye-lv-16-1p", brand: "Deye", model: "SUN-16K-SG04LP1-EU", architecture: "hybrid", phase: "1P", batteryClass: "LV", ratedAcKw: 16, maxPvKwp: 24,  mpptCount: 3, maxBatteryCurrentA: 240, batteryVoltageMinV: 40, batteryVoltageMaxV: 60, maxParallelUnits: 6,  efficiencyFrac: 0.97, price: 295000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: DEYE_LV_REF,    replacedById: null } },
+
+  // ── Deye LV Hybrid 3-Phase ─────────────────────────────────────────────
+  { id: "deye-lv-5-3p",  brand: "Deye", model: "SUN-5K-SG04LP3-EU",  architecture: "hybrid", phase: "3P", batteryClass: "LV", ratedAcKw: 5,  maxPvKwp: 6.5,  mpptCount: 2, maxBatteryCurrentA: 120, batteryVoltageMinV: 40, batteryVoltageMaxV: 60, maxParallelUnits: 6, efficiencyFrac: 0.97, price: 145300, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: DEYE_LV_REF_3P, replacedById: null } },
+  { id: "deye-lv-6-3p",  brand: "Deye", model: "SUN-6K-SG04LP3-EU",  architecture: "hybrid", phase: "3P", batteryClass: "LV", ratedAcKw: 6,  maxPvKwp: 7.8,  mpptCount: 2, maxBatteryCurrentA: 120, batteryVoltageMinV: 40, batteryVoltageMaxV: 60, maxParallelUnits: 6, efficiencyFrac: 0.97, price: 158000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: DEYE_LV_REF_3P, replacedById: null } },
+  { id: "deye-lv-8-3p",  brand: "Deye", model: "SUN-8K-SG04LP3-EU",  architecture: "hybrid", phase: "3P", batteryClass: "LV", ratedAcKw: 8,  maxPvKwp: 10.4, mpptCount: 2, maxBatteryCurrentA: 160, batteryVoltageMinV: 40, batteryVoltageMaxV: 60, maxParallelUnits: 6, efficiencyFrac: 0.97, price: 185000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: DEYE_LV_REF_3P, replacedById: null } },
+  { id: "deye-lv-10-3p", brand: "Deye", model: "SUN-10K-SG04LP3-EU", architecture: "hybrid", phase: "3P", batteryClass: "LV", ratedAcKw: 10, maxPvKwp: 13,   mpptCount: 2, maxBatteryCurrentA: 200, batteryVoltageMinV: 40, batteryVoltageMaxV: 60, maxParallelUnits: 6, efficiencyFrac: 0.97, price: 210000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: DEYE_LV_REF_3P, replacedById: null } },
+  { id: "deye-lv-12-3p", brand: "Deye", model: "SUN-12K-SG04LP3-EU", architecture: "hybrid", phase: "3P", batteryClass: "LV", ratedAcKw: 12, maxPvKwp: 15.6, mpptCount: 2, maxBatteryCurrentA: 240, batteryVoltageMinV: 40, batteryVoltageMaxV: 60, maxParallelUnits: 6, efficiencyFrac: 0.97, price: 240000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: DEYE_LV_REF_3P, replacedById: null } },
+
+  // ── Deye HV Hybrid 3-Phase ─────────────────────────────────────────────
+  { id: "deye-hv-5",  brand: "Deye", model: "SUN-5K-SG01HP3-EU-AM2",  architecture: "hybrid", phase: "3P", batteryClass: "HV", ratedAcKw: 5,  maxPvKwp: 7.5,  mpptCount: 2, maxBatteryCurrentA: 30,  batteryVoltageMinV: 160, batteryVoltageMaxV: 700, maxParallelUnits: 10, efficiencyFrac: 0.98, price: 175000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: DEYE_HV_REF, replacedById: null } },
+  { id: "deye-hv-8",  brand: "Deye", model: "SUN-8K-SG01HP3-EU-AM2",  architecture: "hybrid", phase: "3P", batteryClass: "HV", ratedAcKw: 8,  maxPvKwp: 12,   mpptCount: 2, maxBatteryCurrentA: 37,  batteryVoltageMinV: 160, batteryVoltageMaxV: 700, maxParallelUnits: 10, efficiencyFrac: 0.98, price: 230000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: DEYE_HV_REF, replacedById: null } },
+  { id: "deye-hv-10", brand: "Deye", model: "SUN-10K-SG01HP3-EU-AM2", architecture: "hybrid", phase: "3P", batteryClass: "HV", ratedAcKw: 10, maxPvKwp: 15,   mpptCount: 2, maxBatteryCurrentA: 37,  batteryVoltageMinV: 160, batteryVoltageMaxV: 700, maxParallelUnits: 10, efficiencyFrac: 0.98, price: 265000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: DEYE_HV_REF, replacedById: null } },
+  { id: "deye-hv-12", brand: "Deye", model: "SUN-12K-SG01HP3-EU-AM2", architecture: "hybrid", phase: "3P", batteryClass: "HV", ratedAcKw: 12, maxPvKwp: 18,   mpptCount: 2, maxBatteryCurrentA: 37,  batteryVoltageMinV: 160, batteryVoltageMaxV: 700, maxParallelUnits: 10, efficiencyFrac: 0.98, price: 295000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: DEYE_HV_REF, replacedById: null } },
+  { id: "deye-hv-15", brand: "Deye", model: "SUN-15K-SG01HP3-EU-AM2", architecture: "hybrid", phase: "3P", batteryClass: "HV", ratedAcKw: 15, maxPvKwp: 19.5, mpptCount: 2, maxBatteryCurrentA: 37,  batteryVoltageMinV: 160, batteryVoltageMaxV: 700, maxParallelUnits: 10, efficiencyFrac: 0.98, price: 345000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: DEYE_HV_REF, replacedById: null } },
+  { id: "deye-hv-20", brand: "Deye", model: "SUN-20K-SG01HP3-EU-AM2", architecture: "hybrid", phase: "3P", batteryClass: "HV", ratedAcKw: 20, maxPvKwp: 30,   mpptCount: 2, maxBatteryCurrentA: 50,  batteryVoltageMinV: 160, batteryVoltageMaxV: 700, maxParallelUnits: 10, efficiencyFrac: 0.98, price: 410000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: DEYE_HV_REF, replacedById: null } },
+  { id: "deye-hv-25", brand: "Deye", model: "SUN-25K-SG01HP3-EU-AM2", architecture: "hybrid", phase: "3P", batteryClass: "HV", ratedAcKw: 25, maxPvKwp: 37.5, mpptCount: 2, maxBatteryCurrentA: 50,  batteryVoltageMinV: 160, batteryVoltageMaxV: 700, maxParallelUnits: 10, efficiencyFrac: 0.98, price: 480000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: DEYE_HV_REF, replacedById: null } },
+  { id: "deye-hv-30", brand: "Deye", model: "SUN-30K-SG01HP3-EU-BM3", architecture: "hybrid", phase: "3P", batteryClass: "HV", ratedAcKw: 30, maxPvKwp: 45,   mpptCount: 2, maxBatteryCurrentA: 75,  batteryVoltageMinV: 160, batteryVoltageMaxV: 800, maxParallelUnits: 10, efficiencyFrac: 0.98, price: 560000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: DEYE_HV_REF, replacedById: null } },
+  { id: "deye-hv-40", brand: "Deye", model: "SUN-40K-SG01HP3-EU-BM4", architecture: "hybrid", phase: "3P", batteryClass: "HV", ratedAcKw: 40, maxPvKwp: 60,   mpptCount: 2, maxBatteryCurrentA: 100, batteryVoltageMinV: 160, batteryVoltageMaxV: 800, maxParallelUnits: 10, efficiencyFrac: 0.98, price: 700000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: DEYE_HV_REF, replacedById: null } },
+  { id: "deye-hv-50", brand: "Deye", model: "SUN-50K-SG01HP3-EU-BM4", architecture: "hybrid", phase: "3P", batteryClass: "HV", ratedAcKw: 50, maxPvKwp: 75,   mpptCount: 2, maxBatteryCurrentA: 100, batteryVoltageMinV: 160, batteryVoltageMaxV: 800, maxParallelUnits: 10, efficiencyFrac: 0.98, price: 850000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: DEYE_HV_REF, replacedById: null } },
+
+  // ── Solis S6-EH Hybrid LV 1-Phase ──────────────────────────────────────
+  { id: "solis-eh-lv-5-1p",  brand: "Solis", model: "S6-EH1P5K-L-PLUS",          architecture: "hybrid", phase: "1P", batteryClass: "LV", ratedAcKw: 5,  maxPvKwp: 8,    mpptCount: 2, maxBatteryCurrentA: 105, batteryVoltageMinV: 40, batteryVoltageMaxV: 60, maxParallelUnits: 6, efficiencyFrac: 0.97, price: 120000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: SOLIS_REF, replacedById: null } },
+  { id: "solis-eh-lv-6-1p",  brand: "Solis", model: "S6-EH1P6K-L-PLUS",          architecture: "hybrid", phase: "1P", batteryClass: "LV", ratedAcKw: 6,  maxPvKwp: 9.6,  mpptCount: 2, maxBatteryCurrentA: 120, batteryVoltageMinV: 40, batteryVoltageMaxV: 60, maxParallelUnits: 6, efficiencyFrac: 0.97, price: 145000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: SOLIS_REF, replacedById: null } },
+  { id: "solis-eh-lv-8-1p",  brand: "Solis", model: "S6-EH1P8K-L-PLUS",          architecture: "hybrid", phase: "1P", batteryClass: "LV", ratedAcKw: 8,  maxPvKwp: 12.8, mpptCount: 2, maxBatteryCurrentA: 150, batteryVoltageMinV: 40, batteryVoltageMaxV: 60, maxParallelUnits: 6, efficiencyFrac: 0.97, price: 168000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: SOLIS_REF, replacedById: null } },
+  { id: "solis-eh-lv-10-1p", brand: "Solis", model: "S6-EH1P10K-L-PLUS",         architecture: "hybrid", phase: "1P", batteryClass: "LV", ratedAcKw: 10, maxPvKwp: 16,   mpptCount: 4, maxBatteryCurrentA: 200, batteryVoltageMinV: 40, batteryVoltageMaxV: 60, maxParallelUnits: 6, efficiencyFrac: 0.97, price: 204000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: SOLIS_REF, replacedById: null } },
+  { id: "solis-eh-lv-12-1p", brand: "Solis", model: "S6-EH1P12K03-NV-YD-L",      architecture: "hybrid", phase: "1P", batteryClass: "LV", ratedAcKw: 12, maxPvKwp: 19.2, mpptCount: 4, maxBatteryCurrentA: 240, batteryVoltageMinV: 40, batteryVoltageMaxV: 60, maxParallelUnits: 6, efficiencyFrac: 0.97, price: 276000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: SOLIS_REF, replacedById: null } },
+  { id: "solis-eh-lv-16-1p", brand: "Solis", model: "S6-EH1P16K03-NV-YD-L",      architecture: "hybrid", phase: "1P", batteryClass: "LV", ratedAcKw: 16, maxPvKwp: 25.6, mpptCount: 4, maxBatteryCurrentA: 240, batteryVoltageMinV: 40, batteryVoltageMaxV: 60, maxParallelUnits: 6, efficiencyFrac: 0.97, price: 318000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: SOLIS_REF, replacedById: null } },
+
+  // ── Solis S6-EH Hybrid LV 3-Phase ──────────────────────────────────────
+  { id: "solis-eh-lv-10-3p", brand: "Solis", model: "S6-EH3P10K02-NV-YD-L", architecture: "hybrid", phase: "3P", batteryClass: "LV", ratedAcKw: 10, maxPvKwp: 16,   mpptCount: 4, maxBatteryCurrentA: 200, batteryVoltageMinV: 40, batteryVoltageMaxV: 60, maxParallelUnits: 6, efficiencyFrac: 0.97, price: 282000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: SOLIS_REF, replacedById: null } },
+  { id: "solis-eh-lv-12-3p", brand: "Solis", model: "S6-EH3P12K02-NV-YD-L", architecture: "hybrid", phase: "3P", batteryClass: "LV", ratedAcKw: 12, maxPvKwp: 19.2, mpptCount: 4, maxBatteryCurrentA: 240, batteryVoltageMinV: 40, batteryVoltageMaxV: 60, maxParallelUnits: 6, efficiencyFrac: 0.97, price: 294000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: SOLIS_REF, replacedById: null } },
+  { id: "solis-eh-lv-15-3p", brand: "Solis", model: "S6-EH3P15K02-NV-YD-L", architecture: "hybrid", phase: "3P", batteryClass: "LV", ratedAcKw: 15, maxPvKwp: 24,   mpptCount: 4, maxBatteryCurrentA: 240, batteryVoltageMinV: 40, batteryVoltageMaxV: 60, maxParallelUnits: 6, efficiencyFrac: 0.97, price: 308400, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: SOLIS_REF, replacedById: null } },
+
+  // ── Solis S6-EH Hybrid HV 1-Phase ──────────────────────────────────────
+  { id: "solis-eh-hv-5-1p",    brand: "Solis", model: "S6-EH1P5K-H",    architecture: "hybrid", phase: "1P", batteryClass: "HV", ratedAcKw: 5,    maxPvKwp: 7.5,  mpptCount: 3, maxBatteryCurrentA: 25, batteryVoltageMinV: 150, batteryVoltageMaxV: 850, maxParallelUnits: 6, efficiencyFrac: 0.98, price: 180000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: SOLIS_REF, replacedById: null } },
+  { id: "solis-eh-hv-7.6-1p",  brand: "Solis", model: "S6-EH1P7.6K-H",  architecture: "hybrid", phase: "1P", batteryClass: "HV", ratedAcKw: 7.6,  maxPvKwp: 11.4, mpptCount: 3, maxBatteryCurrentA: 25, batteryVoltageMinV: 150, batteryVoltageMaxV: 850, maxParallelUnits: 6, efficiencyFrac: 0.98, price: 215000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: SOLIS_REF, replacedById: null } },
+  { id: "solis-eh-hv-10-1p",   brand: "Solis", model: "S6-EH1P10K-H",   architecture: "hybrid", phase: "1P", batteryClass: "HV", ratedAcKw: 10,   maxPvKwp: 15,   mpptCount: 4, maxBatteryCurrentA: 35, batteryVoltageMinV: 150, batteryVoltageMaxV: 850, maxParallelUnits: 6, efficiencyFrac: 0.98, price: 260000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: SOLIS_REF, replacedById: null } },
+  { id: "solis-eh-hv-11.4-1p", brand: "Solis", model: "S6-EH1P11.4K-H", architecture: "hybrid", phase: "1P", batteryClass: "HV", ratedAcKw: 11.4, maxPvKwp: 17.1, mpptCount: 4, maxBatteryCurrentA: 35, batteryVoltageMinV: 150, batteryVoltageMaxV: 850, maxParallelUnits: 6, efficiencyFrac: 0.98, price: 280000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: SOLIS_REF, replacedById: null } },
+
+  // ── Solis S6-EH Hybrid HV 3-Phase ──────────────────────────────────────
+  { id: "solis-eh-hv-5-3p",    brand: "Solis", model: "S6-EH3P5K-H",    architecture: "hybrid", phase: "3P", batteryClass: "HV", ratedAcKw: 5,    maxPvKwp: 10,   mpptCount: 3, maxBatteryCurrentA: 25, batteryVoltageMinV: 150, batteryVoltageMaxV: 850, maxParallelUnits: 10, efficiencyFrac: 0.98, price: 195000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: SOLIS_REF, replacedById: null } },
+  { id: "solis-eh-hv-8-3p",    brand: "Solis", model: "S6-EH3P8K-H",    architecture: "hybrid", phase: "3P", batteryClass: "HV", ratedAcKw: 8,    maxPvKwp: 16,   mpptCount: 4, maxBatteryCurrentA: 35, batteryVoltageMinV: 150, batteryVoltageMaxV: 850, maxParallelUnits: 10, efficiencyFrac: 0.98, price: 245000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: SOLIS_REF, replacedById: null } },
+  { id: "solis-eh-hv-10-3p",   brand: "Solis", model: "S6-EH3P10K-H",   architecture: "hybrid", phase: "3P", batteryClass: "HV", ratedAcKw: 10,   maxPvKwp: 20,   mpptCount: 4, maxBatteryCurrentA: 35, batteryVoltageMinV: 150, batteryVoltageMaxV: 850, maxParallelUnits: 10, efficiencyFrac: 0.98, price: 204000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: SOLIS_REF, replacedById: null } },
+  { id: "solis-eh-hv-15-3p",   brand: "Solis", model: "S6-EH3P15K-H",   architecture: "hybrid", phase: "3P", batteryClass: "HV", ratedAcKw: 15,   maxPvKwp: 30,   mpptCount: 4, maxBatteryCurrentA: 50, batteryVoltageMinV: 150, batteryVoltageMaxV: 850, maxParallelUnits: 10, efficiencyFrac: 0.98, price: 246000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: SOLIS_REF, replacedById: null } },
+  { id: "solis-eh-hv-20-3p",   brand: "Solis", model: "S6-EH3P20K-H",   architecture: "hybrid", phase: "3P", batteryClass: "HV", ratedAcKw: 20,   maxPvKwp: 40,   mpptCount: 4, maxBatteryCurrentA: 50, batteryVoltageMinV: 150, batteryVoltageMaxV: 850, maxParallelUnits: 10, efficiencyFrac: 0.98, price: 294000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: SOLIS_REF, replacedById: null } },
+  { id: "solis-eh-hv-29.9-3p", brand: "Solis", model: "S6-EH3P29.9K-H", architecture: "hybrid", phase: "3P", batteryClass: "HV", ratedAcKw: 29.9, maxPvKwp: 59.8, mpptCount: 4, maxBatteryCurrentA: 70, batteryVoltageMinV: 150, batteryVoltageMaxV: 850, maxParallelUnits: 10, efficiencyFrac: 0.98, price: 480000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: SOLIS_REF, replacedById: null } },
+  { id: "solis-eh-hv-30-3p",   brand: "Solis", model: "S6-EH3P30K-H",   architecture: "hybrid", phase: "3P", batteryClass: "HV", ratedAcKw: 30,   maxPvKwp: 60,   mpptCount: 4, maxBatteryCurrentA: 70, batteryVoltageMinV: 150, batteryVoltageMaxV: 850, maxParallelUnits: 10, efficiencyFrac: 0.98, price: 552000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: SOLIS_REF, replacedById: null } },
+  { id: "solis-eh-hv-40-3p",   brand: "Solis", model: "S6-EH3P40K-H",   architecture: "hybrid", phase: "3P", batteryClass: "HV", ratedAcKw: 40,   maxPvKwp: 80,   mpptCount: 4, maxBatteryCurrentA: 70, batteryVoltageMinV: 150, batteryVoltageMaxV: 850, maxParallelUnits: 10, efficiencyFrac: 0.98, price: 560000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: SOLIS_REF, replacedById: null } },
+  { id: "solis-eh-hv-50-3p",   brand: "Solis", model: "S6-EH3P50K-H",   architecture: "hybrid", phase: "3P", batteryClass: "HV", ratedAcKw: 50,   maxPvKwp: 100,  mpptCount: 4, maxBatteryCurrentA: 70, batteryVoltageMinV: 150, batteryVoltageMaxV: 850, maxParallelUnits: 10, efficiencyFrac: 0.98, price: 708000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: SOLIS_REF, replacedById: null } },
+
+  // ── Jinko Hybrid LV 1-Phase ─────────────────────────────────────────────
+  { id: "jinko-lv-3.6-1p", brand: "Jinko", model: "JKS-3.6K-SG03LP1-EU",  architecture: "hybrid", phase: "1P", batteryClass: "LV", ratedAcKw: 3.6, maxPvKwp: 5.4, mpptCount: 2, maxBatteryCurrentA: 80,  batteryVoltageMinV: 40, batteryVoltageMaxV: 60, maxParallelUnits: 6, efficiencyFrac: 0.97, price: 87000,  confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: null, replacedById: null } },
+  { id: "jinko-lv-5-1p",   brand: "Jinko", model: "JKS-5K-SG03LP1-EU",    architecture: "hybrid", phase: "1P", batteryClass: "LV", ratedAcKw: 5,   maxPvKwp: 7.5, mpptCount: 2, maxBatteryCurrentA: 110, batteryVoltageMinV: 40, batteryVoltageMaxV: 60, maxParallelUnits: 6, efficiencyFrac: 0.97, price: 149500, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: null, replacedById: null } },
+  { id: "jinko-lv-8-1p",   brand: "Jinko", model: "Jinko 8K SP Hybrid LV", architecture: "hybrid", phase: "1P", batteryClass: "LV", ratedAcKw: 8,   maxPvKwp: 12,  mpptCount: 2, maxBatteryCurrentA: 160, batteryVoltageMinV: 40, batteryVoltageMaxV: 60, maxParallelUnits: 6, efficiencyFrac: 0.97, price: 180000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: null, replacedById: null } },
+
+  // ── Jinko Hybrid LV 3-Phase ─────────────────────────────────────────────
+  { id: "jinko-lv-8-3p",  brand: "Jinko", model: "Jinko 8K TP Hybrid LV",  architecture: "hybrid", phase: "3P", batteryClass: "LV", ratedAcKw: 8,  maxPvKwp: 12, mpptCount: 2, maxBatteryCurrentA: 160, batteryVoltageMinV: 40, batteryVoltageMaxV: 60, maxParallelUnits: 6, efficiencyFrac: 0.97, price: 276000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: null, replacedById: null } },
+  { id: "jinko-lv-10-3p", brand: "Jinko", model: "Jinko 10K TP Hybrid LV", architecture: "hybrid", phase: "3P", batteryClass: "LV", ratedAcKw: 10, maxPvKwp: 15, mpptCount: 2, maxBatteryCurrentA: 200, batteryVoltageMinV: 40, batteryVoltageMaxV: 60, maxParallelUnits: 6, efficiencyFrac: 0.97, price: 260000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: null, replacedById: null } },
+  { id: "jinko-lv-12-3p", brand: "Jinko", model: "Jinko 12K TP Hybrid LV", architecture: "hybrid", phase: "3P", batteryClass: "LV", ratedAcKw: 12, maxPvKwp: 18, mpptCount: 2, maxBatteryCurrentA: 240, batteryVoltageMinV: 40, batteryVoltageMaxV: 60, maxParallelUnits: 6, efficiencyFrac: 0.97, price: 310500, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: null, replacedById: null } },
+
+  // ── Solis Grid-Tied (small, S5/S6-GR) ──────────────────────────────────
+  { id: "solis-grid-5",  brand: "Solis", model: "S5-GR3P5K",  architecture: "grid-tied", phase: "3P", batteryClass: "none", ratedAcKw: 5,  maxPvKwp: 6.5, mpptCount: 2, maxBatteryCurrentA: 0, batteryVoltageMinV: null, batteryVoltageMaxV: null, maxParallelUnits: 20, efficiencyFrac: 0.98, price: 60000,  confidence: "estimated", governance: { lifecycleStatus: "quote-required", referenceUrl: SOLIS_REF, replacedById: null } },
+  { id: "solis-grid-10", brand: "Solis", model: "S5-GR3P10K", architecture: "grid-tied", phase: "3P", batteryClass: "none", ratedAcKw: 10, maxPvKwp: 13,  mpptCount: 2, maxBatteryCurrentA: 0, batteryVoltageMinV: null, batteryVoltageMaxV: null, maxParallelUnits: 20, efficiencyFrac: 0.98, price: 120000, confidence: "estimated", governance: { lifecycleStatus: "quote-required", referenceUrl: SOLIS_REF, replacedById: null } },
+
+  // ── Solis Grid-Tied (large, S6-GC commercial string inverters) ─────────
+  // maxParallelUnits sized so N × ratedAcKw ≥ 1 MW is achievable.
+  { id: "solis-gc-25",  brand: "Solis", model: "S6-GC25K",  architecture: "grid-tied", phase: "3P", batteryClass: "none", ratedAcKw: 25,  maxPvKwp: 37.5, mpptCount: 3,  maxBatteryCurrentA: 0, batteryVoltageMinV: null, batteryVoltageMaxV: null, maxParallelUnits: 20, efficiencyFrac: 0.98, price: 260000,  confidence: "estimated", governance: { lifecycleStatus: "quote-required", referenceUrl: SOLIS_REF, replacedById: null } },
+  { id: "solis-gc-36",  brand: "Solis", model: "S6-GC36K",  architecture: "grid-tied", phase: "3P", batteryClass: "none", ratedAcKw: 36,  maxPvKwp: 54,   mpptCount: 4,  maxBatteryCurrentA: 0, batteryVoltageMinV: null, batteryVoltageMaxV: null, maxParallelUnits: 20, efficiencyFrac: 0.98, price: 360000,  confidence: "estimated", governance: { lifecycleStatus: "quote-required", referenceUrl: SOLIS_REF, replacedById: null } },
+  { id: "solis-gc-50",  brand: "Solis", model: "S6-GC50K",  architecture: "grid-tied", phase: "3P", batteryClass: "none", ratedAcKw: 50,  maxPvKwp: 75,   mpptCount: 4,  maxBatteryCurrentA: 0, batteryVoltageMinV: null, batteryVoltageMaxV: null, maxParallelUnits: 20, efficiencyFrac: 0.98, price: 519000,  confidence: "estimated", governance: { lifecycleStatus: "quote-required", referenceUrl: SOLIS_REF, replacedById: null } },
+  { id: "solis-gc-60",  brand: "Solis", model: "S6-GC60K",  architecture: "grid-tied", phase: "3P", batteryClass: "none", ratedAcKw: 60,  maxPvKwp: 90,   mpptCount: 6,  maxBatteryCurrentA: 0, batteryVoltageMinV: null, batteryVoltageMaxV: null, maxParallelUnits: 17, efficiencyFrac: 0.98, price: 600000,  confidence: "estimated", governance: { lifecycleStatus: "quote-required", referenceUrl: SOLIS_REF, replacedById: null } },
+  { id: "solis-gc-80",  brand: "Solis", model: "S6-GC80K",  architecture: "grid-tied", phase: "3P", batteryClass: "none", ratedAcKw: 80,  maxPvKwp: 120,  mpptCount: 8,  maxBatteryCurrentA: 0, batteryVoltageMinV: null, batteryVoltageMaxV: null, maxParallelUnits: 13, efficiencyFrac: 0.98, price: 800000,  confidence: "estimated", governance: { lifecycleStatus: "quote-required", referenceUrl: SOLIS_REF, replacedById: null } },
+  { id: "solis-gc-100", brand: "Solis", model: "S6-GC100K", architecture: "grid-tied", phase: "3P", batteryClass: "none", ratedAcKw: 100, maxPvKwp: 150,  mpptCount: 10, maxBatteryCurrentA: 0, batteryVoltageMinV: null, batteryVoltageMaxV: null, maxParallelUnits: 10, efficiencyFrac: 0.98, price: 1000000, confidence: "estimated", governance: { lifecycleStatus: "quote-required", referenceUrl: SOLIS_REF, replacedById: null } },
+  { id: "solis-gc-110", brand: "Solis", model: "S6-GC110K", architecture: "grid-tied", phase: "3P", batteryClass: "none", ratedAcKw: 110, maxPvKwp: 165,  mpptCount: 10, maxBatteryCurrentA: 0, batteryVoltageMinV: null, batteryVoltageMaxV: null, maxParallelUnits: 10, efficiencyFrac: 0.98, price: 1100000, confidence: "estimated", governance: { lifecycleStatus: "quote-required", referenceUrl: SOLIS_REF, replacedById: null } },
+  { id: "solis-gc-125", brand: "Solis", model: "S6-GC125K", architecture: "grid-tied", phase: "3P", batteryClass: "none", ratedAcKw: 125, maxPvKwp: 187.5, mpptCount: 12, maxBatteryCurrentA: 0, batteryVoltageMinV: null, batteryVoltageMaxV: null, maxParallelUnits: 8, efficiencyFrac: 0.98, price: 1250000, confidence: "estimated", governance: { lifecycleStatus: "quote-required", referenceUrl: SOLIS_REF, replacedById: null } },
+  { id: "solis-gc-136", brand: "Solis", model: "S6-GC136K", architecture: "grid-tied", phase: "3P", batteryClass: "none", ratedAcKw: 136, maxPvKwp: 204,  mpptCount: 12, maxBatteryCurrentA: 0, batteryVoltageMinV: null, batteryVoltageMaxV: null, maxParallelUnits: 8, efficiencyFrac: 0.98, price: 1360000, confidence: "estimated", governance: { lifecycleStatus: "quote-required", referenceUrl: SOLIS_REF, replacedById: null } },
+  { id: "solis-gc-150", brand: "Solis", model: "S6-GC150K", architecture: "grid-tied", phase: "3P", batteryClass: "none", ratedAcKw: 150, maxPvKwp: 225,  mpptCount: 12, maxBatteryCurrentA: 0, batteryVoltageMinV: null, batteryVoltageMaxV: null, maxParallelUnits: 7, efficiencyFrac: 0.98, price: 1500000, confidence: "estimated", governance: { lifecycleStatus: "quote-required", referenceUrl: SOLIS_REF, replacedById: null } },
+  { id: "solis-gc-255", brand: "Solis", model: "S6-GC255K", architecture: "grid-tied", phase: "3P", batteryClass: "none", ratedAcKw: 255, maxPvKwp: 382.5, mpptCount: 16, maxBatteryCurrentA: 0, batteryVoltageMinV: null, batteryVoltageMaxV: null, maxParallelUnits: 4, efficiencyFrac: 0.98, price: 2550000, confidence: "estimated", governance: { lifecycleStatus: "quote-required", referenceUrl: SOLIS_REF, replacedById: null } },
+  { id: "solis-gc-350", brand: "Solis", model: "S6-GC350K", architecture: "grid-tied", phase: "3P", batteryClass: "none", ratedAcKw: 350, maxPvKwp: 525,  mpptCount: 16, maxBatteryCurrentA: 0, batteryVoltageMinV: null, batteryVoltageMaxV: null, maxParallelUnits: 3, efficiencyFrac: 0.98, price: 3500000, confidence: "estimated", governance: { lifecycleStatus: "quote-required", referenceUrl: SOLIS_REF, replacedById: null } },
+
+  // ── Solis Off-Grid ──────────────────────────────────────────────────────
+  { id: "solis-offgrid-4", brand: "Solis", model: "S6-EO1P4K-48", architecture: "off-grid", phase: "1P", batteryClass: "LV", ratedAcKw: 4, maxPvKwp: 4.8, mpptCount: 2, maxBatteryCurrentA: 83,  batteryVoltageMinV: 40, batteryVoltageMaxV: 60, maxParallelUnits: 6, efficiencyFrac: 0.95, price: 88500,  confidence: "confirmed",  governance: { lifecycleStatus: "active",        referenceUrl: SOLIS_REF, replacedById: null } },
+  { id: "solis-offgrid-5", brand: "Solis", model: "S6-EO1P5K-48", architecture: "off-grid", phase: "1P", batteryClass: "LV", ratedAcKw: 5, maxPvKwp: 6,   mpptCount: 2, maxBatteryCurrentA: 104, batteryVoltageMinV: 40, batteryVoltageMaxV: 60, maxParallelUnits: 6, efficiencyFrac: 0.95, price: 60000,  confidence: "confirmed",  governance: { lifecycleStatus: "active",        referenceUrl: SOLIS_REF, replacedById: null } },
+  { id: "solis-offgrid-6", brand: "Solis", model: "S6-EO1P6K-48", architecture: "off-grid", phase: "1P", batteryClass: "LV", ratedAcKw: 6, maxPvKwp: 7.2, mpptCount: 2, maxBatteryCurrentA: 125, batteryVoltageMinV: 40, batteryVoltageMaxV: 60, maxParallelUnits: 6, efficiencyFrac: 0.95, price: 122000, confidence: "confirmed",  governance: { lifecycleStatus: "active",        referenceUrl: SOLIS_REF, replacedById: null } },
 ];
 
 export const SEED_BATTERIES: BatteryProduct[] = [
-  { id: "dyness-dl5", brand: "Dyness", model: "DL5.0C", batteryClass: "LV", moduleKwh: 5.12, moduleVoltageV: 51.2, minModulesPerBank: 1, maxModulesPerBank: 40, maxBanks: 1, maxContinuousC: 1, price: 115263.9, bduPrice: 0, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: "https://www.dyness-battery.com/products/", replacedById: null } },
-  { id: "dyness-stack100", brand: "Dyness", model: "Stack100 S51100", batteryClass: "HV", moduleKwh: 5.12, moduleVoltageV: 51.2, minModulesPerBank: 3, maxModulesPerBank: 15, maxBanks: 12, maxContinuousC: 1, price: 132500, bduPrice: 95000, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: "https://www.dyness-battery.com/products/", replacedById: null } },
-  { id: "pylontech-us5000", brand: "Pylontech", model: "US5000B", batteryClass: "LV", moduleKwh: 4.8, moduleVoltageV: 48, minModulesPerBank: 1, maxModulesPerBank: 8, maxBanks: 4, maxContinuousC: 1, price: 112000, bduPrice: 0, confidence: "indicative", governance: { lifecycleStatus: "active", referenceUrl: "https://en.pylontech.com.cn/products/home-energy-storage/us5000/", replacedById: null } },
-  { id: "pylontech-us3000c", brand: "Pylontech", model: "US3000C", batteryClass: "LV", moduleKwh: 3.55, moduleVoltageV: 48, minModulesPerBank: 1, maxModulesPerBank: 8, maxBanks: 4, maxContinuousC: 0.5, price: 82000, bduPrice: 0, confidence: "indicative", governance: { lifecycleStatus: "active", referenceUrl: "https://en.pylontech.com.cn/products/home-energy-storage/us3000c/", replacedById: "pylontech-us5000" } },
+  // ── Dyness LV (parallel modules at 48V) ────────────────────────────────
+  {
+    id: "dyness-dl5", brand: "Dyness", model: "DL5.0C / B51100",
+    batteryClass: "LV", moduleKwh: 5.12, moduleVoltageV: 51.2,
+    minModulesPerBank: 1, maxModulesPerBank: 40, maxBanks: 1,
+    maxContinuousC: 1, price: 115263.9, bduPrice: 0,
+    confidence: "confirmed",
+    governance: { lifecycleStatus: "active", referenceUrl: "https://www.dyness-battery.com/products/", replacedById: null },
+  },
+
+  // ── Dyness Stack100 HV (series modules per tower, towers in parallel) ──
+  {
+    id: "dyness-stack100", brand: "Dyness", model: "Stack100 S51100",
+    batteryClass: "HV", moduleKwh: 5.12, moduleVoltageV: 51.2,
+    minModulesPerBank: 3, maxModulesPerBank: 15, maxBanks: 12,
+    maxContinuousC: 1, price: 132500, bduPrice: 95000,
+    confidence: "confirmed",
+    governance: { lifecycleStatus: "active", referenceUrl: "https://www.dyness-battery.com/products/", replacedById: null },
+  },
+
+  // ── Dyness STACK280 HV (high-capacity series/parallel rack system) ──────
+  // Each 280Ah module: 51.2V × 280Ah = 14.34 kWh. Stack 3-16 in series for
+  // HV range 153-819V; parallel stacks for higher capacity.
+  {
+    id: "dyness-stack280-07c", brand: "Dyness", model: "STACK280 HV 0.7C",
+    batteryClass: "HV", moduleKwh: 14.3, moduleVoltageV: 51.2,
+    minModulesPerBank: 3, maxModulesPerBank: 16, maxBanks: 8,
+    maxContinuousC: 0.7, price: 288877, bduPrice: 95000,
+    confidence: "confirmed",
+    governance: { lifecycleStatus: "active", referenceUrl: "https://www.dyness-battery.com/products/", replacedById: null },
+  },
+  {
+    id: "dyness-stack280-05c", brand: "Dyness", model: "STACK280 HV 0.5C",
+    batteryClass: "HV", moduleKwh: 14.3, moduleVoltageV: 51.2,
+    minModulesPerBank: 3, maxModulesPerBank: 16, maxBanks: 8,
+    maxContinuousC: 0.5, price: 292878, bduPrice: 95000,
+    confidence: "confirmed",
+    governance: { lifecycleStatus: "active", referenceUrl: "https://www.dyness-battery.com/products/", replacedById: null },
+  },
+  {
+    id: "dyness-stack280-1c", brand: "Dyness", model: "STACK280 HV 1C",
+    batteryClass: "HV", moduleKwh: 14.3, moduleVoltageV: 51.2,
+    minModulesPerBank: 3, maxModulesPerBank: 16, maxBanks: 8,
+    maxContinuousC: 1, price: 270840, bduPrice: 95000,
+    confidence: "confirmed",
+    governance: { lifecycleStatus: "active", referenceUrl: "https://www.dyness-battery.com/products/", replacedById: null },
+  },
+
+  // ── Dyness Tower series (fixed-voltage HV towers, treated as 1 module) ─
+  { id: "dyness-tower-t7",  brand: "Dyness", model: "Tower T7",  batteryClass: "HV", moduleKwh: 7.1,   moduleVoltageV: 192, minModulesPerBank: 1, maxModulesPerBank: 1, maxBanks: 8, maxContinuousC: 0.5, price: 350000, bduPrice: 0, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: "https://www.dyness-battery.com/products/", replacedById: null } },
+  { id: "dyness-tower-t10", brand: "Dyness", model: "Tower T10", batteryClass: "HV", moduleKwh: 10.66, moduleVoltageV: 288, minModulesPerBank: 1, maxModulesPerBank: 1, maxBanks: 8, maxContinuousC: 0.5, price: 500000, bduPrice: 0, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: "https://www.dyness-battery.com/products/", replacedById: null } },
+  { id: "dyness-tower-t14", brand: "Dyness", model: "Tower T14", batteryClass: "HV", moduleKwh: 14.21, moduleVoltageV: 384, minModulesPerBank: 1, maxModulesPerBank: 1, maxBanks: 8, maxContinuousC: 0.5, price: 650000, bduPrice: 0, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: "https://www.dyness-battery.com/products/", replacedById: null } },
+  { id: "dyness-tower-t17", brand: "Dyness", model: "Tower T17", batteryClass: "HV", moduleKwh: 17.76, moduleVoltageV: 480, minModulesPerBank: 1, maxModulesPerBank: 1, maxBanks: 8, maxContinuousC: 0.5, price: 800000, bduPrice: 0, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: "https://www.dyness-battery.com/products/", replacedById: null } },
+  { id: "dyness-tower-t21", brand: "Dyness", model: "Tower T21", batteryClass: "HV", moduleKwh: 21.31, moduleVoltageV: 576, minModulesPerBank: 1, maxModulesPerBank: 1, maxBanks: 8, maxContinuousC: 0.5, price: 950000, bduPrice: 0, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: "https://www.dyness-battery.com/products/", replacedById: null } },
+
+  // ── Maqbul LV ──────────────────────────────────────────────────────────
+  {
+    id: "maqbul-lv-5", brand: "Maqbul", model: "LV 5.12 kWh",
+    batteryClass: "LV", moduleKwh: 5.12, moduleVoltageV: 51.2,
+    minModulesPerBank: 1, maxModulesPerBank: 24, maxBanks: 1,
+    maxContinuousC: 1, price: 111800, bduPrice: 0,
+    confidence: "confirmed",
+    governance: { lifecycleStatus: "active", referenceUrl: null, replacedById: null },
+  },
+  {
+    id: "maqbul-lv-14", brand: "Maqbul", model: "LV 14.3 kWh",
+    batteryClass: "LV", moduleKwh: 14.3, moduleVoltageV: 51.2,
+    minModulesPerBank: 1, maxModulesPerBank: 8, maxBanks: 1,
+    maxContinuousC: 1, price: 247000, bduPrice: 0,
+    confidence: "confirmed",
+    governance: { lifecycleStatus: "active", referenceUrl: null, replacedById: null },
+  },
+
+  // ── Jinko Battery LV ────────────────────────────────────────────────────
+  {
+    id: "jinko-batt-4.8", brand: "Jinko", model: "4.8 kWh LV 48V",
+    batteryClass: "LV", moduleKwh: 4.8, moduleVoltageV: 48,
+    minModulesPerBank: 1, maxModulesPerBank: 8, maxBanks: 4,
+    maxContinuousC: 1, price: 141600, bduPrice: 0,
+    confidence: "confirmed",
+    governance: { lifecycleStatus: "active", referenceUrl: null, replacedById: null },
+  },
 ];
 
 export const SEED_CABLES: CableReference[] = [
@@ -188,9 +344,9 @@ export const SEED_CABLES: CableReference[] = [
 }));
 
 /**
- * Kenya balance-of-system cost book. Indicative rates from the sizing
- * workbook; VAT 16% and a 10% installation fraction are Kenya-specific.
- * Other markets get their own cost book (seeded per region).
+ * Kenya balance-of-system cost book. Rates confirmed from Solar Store East
+ * Africa / Megawatt Energies Platinum Price Book, May-June 2026.
+ * VAT 16% and a 10% installation fraction are Kenya-specific.
  */
 export const KENYA_COST_BOOK: CostBook = {
   currency: "KES",
@@ -217,12 +373,12 @@ export const DEFAULT_SIZING_CATALOG: SizingCatalog = {
   source: CATALOG_SOURCE,
   governance: {
     reviewStatus: "draft",
-    effectiveFrom: "2026-07-17",
+    effectiveFrom: "2026-08-23",
     reviewedAt: null,
     sourceTitle: CATALOG_SOURCE,
     sourceUrl: null,
     sourceRevision: CATALOG_VERSION,
-    notes: "Internal workbook source. Supplier availability and pricing require confirmation before procurement.",
+    notes: "Full equipment database from sizing workbook. Solis S6-GC grid-tied prices are indicative - confirm before procurement.",
   },
   panels: SEED_PANELS.map((item) => ({
     ...item,
