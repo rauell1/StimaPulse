@@ -589,7 +589,7 @@ a { color:inherit; text-decoration:none; transition: color 0.2s ease, opacity 0.
 /* ── Option A: Inputs full-height left, Equipment + Results stacked right ─── */
 .plan-calculator {
   display: grid;
-  grid-template-columns: minmax(240px, 1fr) minmax(480px, 2fr);
+  grid-template-columns: minmax(160px, 1fr) minmax(480px, 3fr);
   grid-template-rows: auto auto;
 
   align-items: start;
@@ -687,13 +687,16 @@ a { color:inherit; text-decoration:none; transition: color 0.2s ease, opacity 0.
 }
 .calc-section[open] > summary::after { transform: rotate(270deg); }
 .calc-section-body {
-  padding: 14px 16px;
+  padding: 12px 12px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   /* clip horizontal bleed without trapping child scroll containers */
   overflow-x: clip;
 }
+/* Inputs column gets tighter padding so it occupies less width */
+.calc-col-inputs .calc-section-body { padding: 10px 10px; gap: 8px; }
+.calc-col-inputs .calc-section > summary { padding: 8px 12px; }
 .calc-section-body .ws-form { padding: 0; max-width: none; }
 /* Tables inside accordion panels must be able to scroll, not compress */
 .engineering-details .compare-table-wrap {
@@ -733,11 +736,11 @@ a { color:inherit; text-decoration:none; transition: color 0.2s ease, opacity 0.
   max-width: 100%;
 }
 .bom-details-container {
-  overflow-x: hidden;
+  overflow-x: visible;
   max-width: 100%;
 }
 details.engineering-details {
-  overflow-x: hidden;
+  overflow-x: visible;
   max-width: 100%;
 }
 /* Make every label inside the calculator sections stack like ws-form labels */
