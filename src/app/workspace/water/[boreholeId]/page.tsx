@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getWorkspaceContext } from "@/features/workspace/queries";
 import { safeQuery } from "@/features/workspace/safe-query";
 import { DegradedNotice } from "@/features/workspace/components/degraded-notice";
@@ -89,7 +89,7 @@ export default async function BoreholePage({
 
   const context = await getWorkspaceContext();
   const organization = context?.organization;
-  if (!organization) return null;
+  if (!organization) redirect("/auth/sign-in");
 
   const result = await safeQuery("borehole detail", () => getBoreholeDetail(organization.id, boreholeId));
   if (!result.ok) return <main><DegradedNotice /></main>;

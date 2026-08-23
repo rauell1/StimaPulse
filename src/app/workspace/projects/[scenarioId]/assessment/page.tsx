@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getWorkspaceContext, listSites } from "@/features/workspace/queries";
 import { getScenario } from "@/features/workspace/scenario-queries";
 import { PlanStepper } from "@/features/workspace/components/plan-stepper";
@@ -23,7 +23,7 @@ export default async function ProjectAssessmentPage({
   params: Promise<{ scenarioId: string }>;
 }) {
   const context = await getWorkspaceContext();
-  if (!context?.organization) return null;
+  if (!context?.organization) redirect("/auth/sign-in");
   const { scenarioId } = await params;
   const result = await safeQuery("project assessment", async () => {
     const [scenario, sites, catalog] = await Promise.all([

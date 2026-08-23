@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getWorkspaceContext } from "@/features/workspace/queries";
 import { getScenario } from "@/features/workspace/scenario-queries";
 import { listRuns } from "@/features/workspace/run-queries";
@@ -17,7 +17,7 @@ export const metadata = { title: "Project | SafariCharge V2.1" };
 
 export default async function ProjectPage({ params }: { params: Promise<{ scenarioId: string }> }) {
   const context = await getWorkspaceContext();
-  if (!context?.organization) return null;
+  if (!context?.organization) redirect("/auth/sign-in");
   const { scenarioId } = await params;
   const detail = await safeQuery("project detail", async () => {
     const [scenario, runs] = await Promise.all([

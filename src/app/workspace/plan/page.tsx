@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { permanentRedirect } from "next/navigation";
+import { permanentRedirect, redirect } from "next/navigation";
 import { getWorkspaceContext, listSites } from "@/features/workspace/queries";
 import { listApprovedTariffs } from "@/features/decision-platform/queries";
 import { PlanStepper } from "@/features/workspace/components/plan-stepper";
@@ -24,7 +24,7 @@ export default async function PlanPage({
 }) {
   const context = await getWorkspaceContext();
   const organization = context?.organization;
-  if (!context || !organization) return null;
+  if (!context || !organization) redirect("/auth/sign-in");
 
   const params = await searchParams;
   if (params.scenario) {

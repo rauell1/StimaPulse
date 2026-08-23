@@ -8,7 +8,7 @@ import { neon } from "@neondatabase/serverless";
  * committed in the repo before code that reads those tables/columns ships.
  *
  * It uses the same truth drizzle-kit uses: each entry in
- * drizzle/meta/_journal.json has a SQL file whose md5 hash must appear in the
+ * drizzle/meta/_journal.json has a SQL file whose sha256 hash must appear in the
  * database's __drizzle_migrations bookkeeping table. A missing hash means the
  * migration was never applied (or the file drifted from what ran) and a
  * deploy would hit a missing table/column at request time.

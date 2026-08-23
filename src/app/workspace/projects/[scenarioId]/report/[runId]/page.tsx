@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getWorkspaceContext } from "@/features/workspace/queries";
 import { getRunRecord } from "@/features/workspace/run-queries";
 import { SUPPORTED_MARKETS } from "@/features/workspace/schemas";
@@ -36,7 +36,7 @@ export default async function ReportPage({
 }) {
   const context = await getWorkspaceContext();
   const organization = context?.organization;
-  if (!context || !organization) return null;
+  if (!context || !organization) redirect("/auth/sign-in");
 
   const { scenarioId, runId } = await params;
   const runResult = await safeQuery("report run record", () =>

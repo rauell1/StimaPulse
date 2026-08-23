@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { getWorkspaceContext } from "@/features/workspace/queries";
 import { getDecisionPlatformSummary, listAuditHistory, type MarketDataHistoryEntry } from "@/features/decision-platform/queries";
 import { auditActionLabel } from "@/domain/market-data";
@@ -17,6 +18,7 @@ import {
   RfqForm,
   TelemetryConnectionForm
 } from "@/features/workspace/components/delivery-forms";
+import { DegradedNotice } from "@/features/workspace/components/degraded-notice";
 import {
   deleteFinanceCaseAction,
   deleteFleetAssetAction,
@@ -181,10 +183,9 @@ export default async function DecisionsPage({
   searchParams: Promise<{ scenario?: string }>;
 }) {
   const context = await getWorkspaceContext();
-  if (!context?.organization) return null;
+  if (!context?.organization) redirect("/auth/sign-in");
 
-  type FetchError = { message: string; stack: string | null };
-  let fetchError: FetchError | null = null;
+  let fetchError = false;
   let summary: Awaited<ReturnType<typeof getDecisionPlatformSummary>> | null = null;
   let marketHistory: Awaited<ReturnType<typeof listAuditHistory>> = {};
   let fleetHistory: Awaited<ReturnType<typeof listAuditHistory>> = {};
@@ -203,22 +204,11 @@ export default async function DecisionsPage({
       listAuditHistory(context.organization.id, "telemetry_connection", summary.recentTelemetryConnections.map((connection) => connection.id)),
       listAuditHistory(context.organization.id, "optimization_study", summary.recentStudies.map((study) => study.id)),
     ]);
-  } catch (err: unknown) {
-    fetchError = {
-      message: err instanceof Error ? err.message : String(err),
-      stack: err instanceof Error ? (err.stack ?? null) : null,
-    };
+  } catch {
+    fetchError = true;
   }
 
-  if (fetchError || !summary) {
-    return (
-      <div className="workspace-page shell decisions-dashboard" style={{ padding: '2rem' }}>
-        <h1>Server Error in DecisionsPage Render</h1>
-        <p style={{ color: 'red' }}><strong>Message:</strong> {fetchError?.message ?? "Unknown error"}</p>
-        <pre style={{ whiteSpace: 'pre-wrap', fontSize: '0.8rem', background: '#f5f5f5', padding: '1rem', marginTop: '1rem' }}>{fetchError?.stack}</pre>
-      </div>
-    );
-  }
+  if (fetchError || !summary) return <DegradedNotice />;
 
   const hasSites = summary.siteOptions.length > 0;
   const hasScenarios = summary.scenarioOptions.length > 0;
