@@ -13,6 +13,11 @@ import { logger } from "@/lib/observability/logger";
 const catalogMemoryCache = new Map<string, { catalog: SizingCatalog; expiresAt: number }>();
 const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
 
+export function clearCatalogCache(region?: string) {
+  if (region) catalogMemoryCache.delete(region);
+  else catalogMemoryCache.clear();
+}
+
 /**
  * Loads the active sizing catalog for a region from the database (the
  * runtime source of truth), falling back to the in-code

@@ -1,0 +1,598 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import {
+  upsertInverterAction,
+  deleteInverterAction,
+  upsertPanelAction,
+  deletePanelAction,
+  upsertBatteryAction,
+  deleteBatteryAction,
+} from "./actions";
+import type {
+  InverterProduct,
+  PanelProduct,
+  BatteryProduct,
+  Architecture,
+  Phase,
+  BatteryClass,
+  DataConfidence,
+} from "@/domain/sizing/catalog";
+
+type Tab = "inverters" | "panels" | "batteries";
+
+interface Props {
+  inverters: InverterProduct[];
+  panels: PanelProduct[];
+  batteries: BatteryProduct[];
+}
+
+const CONFIDENCE_OPTIONS: DataConfidence[] = ["confirmed", "indicative", "estimated"];
+const ARCH_OPTIONS: Architecture[] = ["hybrid", "grid-tied", "off-grid"];
+const PHASE_OPTIONS: Phase[] = ["1P", "3P"];
+const BATT_CLASS_OPTIONS: BatteryClass[] = ["LV", "HV", "none"];
+const BRANDS = ["Deye", "Solis", "Jinko", "GoodWe", "Huawei"] as const;
+
+function fmt(n: number) {
+  return n.toLocaleString();
+}
+
+// ── Inverter editor ──────────────────────────────────────────────────────────
+
+function InverterRow({
+  inv,
+  onSaved,
+  onDeleted,
+}: {
+  inv: InverterProduct;
+  onSaved: () => void;
+  onDeleted: () => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState<InverterProduct>({ ...inv });
+  const [pending, start] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+
+  function save() {
+    start(async () => {
+      const res = await upsertInverterAction(draft);
+      if (res.error) { setError(res.error); return; }
+      setEditing(false);
+      onSaved();
+    });
+  }
+
+  function remove() {
+    if (!confirm(`Delete inverter "${inv.id}"?`)) return;
+    start(async () => {
+      const res = await deleteInverterAction(inv.id);
+      if (res.error) { setError(res.error); return; }
+      onDeleted();
+    });
+  }
+
+  if (!editing) {
+    return (
+      <tr>
+        <td className="admin-cell"><code style={{ fontSize: 11 }}>{inv.id}</code></td>
+        <td className="admin-cell">{inv.brand}</td>
+        <td className="admin-cell">{inv.model}</td>
+        <td className="admin-cell">{inv.architecture}</td>
+        <td className="admin-cell">{inv.phase}</td>
+        <td className="admin-cell" style={{ textAlign: "right" }}>{inv.ratedAcKw} kW</td>
+        <td className="admin-cell" style={{ textAlign: "right" }}>{fmt(inv.price)}</td>
+        <td className="admin-cell">
+          <span className={`conf-badge conf-${inv.confidence}`}>{inv.confidence}</span>
+        </td>
+        <td className="admin-cell">
+          <button className="admin-btn" onClick={() => setEditing(true)}>Edit</button>
+          <button className="admin-btn admin-btn-danger" onClick={remove} disabled={pending}>Del</button>
+        </td>
+      </tr>
+    );
+  }
+
+  const set = (k: keyof InverterProduct, v: unknown) =>
+    setDraft((d) => ({ ...d, [k]: v }));
+
+  return (
+    <tr className="admin-edit-row">
+      <td colSpan={9}>
+        <div className="admin-edit-grid">
+          <label>ID<input value={draft.id} onChange={(e) => set("id", e.target.value)} /></label>
+          <label>Brand
+            <select value={draft.brand} onChange={(e) => set("brand", e.target.value)}>
+              {BRANDS.map((b) => <option key={b}>{b}</option>)}
+            </select>
+          </label>
+          <label>Model<input value={draft.model} onChange={(e) => set("model", e.target.value)} /></label>
+          <label>Architecture
+            <select value={draft.architecture} onChange={(e) => set("architecture", e.target.value as Architecture)}>
+              {ARCH_OPTIONS.map((a) => <option key={a}>{a}</option>)}
+            </select>
+          </label>
+          <label>Phase
+            <select value={draft.phase} onChange={(e) => set("phase", e.target.value as Phase)}>
+              {PHASE_OPTIONS.map((p) => <option key={p}>{p}</option>)}
+            </select>
+          </label>
+          <label>Battery class
+            <select value={draft.batteryClass} onChange={(e) => set("batteryClass", e.target.value as BatteryClass)}>
+              {BATT_CLASS_OPTIONS.map((b) => <option key={b}>{b}</option>)}
+            </select>
+          </label>
+          <label>Rated AC kW<input type="number" value={draft.ratedAcKw} onChange={(e) => set("ratedAcKw", parseFloat(e.target.value))} /></label>
+          <label>Max PV kWp<input type="number" value={draft.maxPvKwp} onChange={(e) => set("maxPvKwp", parseFloat(e.target.value))} /></label>
+          <label>MPPTs<input type="number" value={draft.mpptCount} onChange={(e) => set("mpptCount", parseInt(e.target.value))} /></label>
+          <label>Max parallel units<input type="number" value={draft.maxParallelUnits} onChange={(e) => set("maxParallelUnits", parseInt(e.target.value))} /></label>
+          <label>Max batt A<input type="number" value={draft.maxBatteryCurrentA} onChange={(e) => set("maxBatteryCurrentA", parseFloat(e.target.value))} /></label>
+          <label>Batt V min<input type="number" value={draft.batteryVoltageMinV ?? ""} onChange={(e) => set("batteryVoltageMinV", e.target.value ? parseFloat(e.target.value) : null)} /></label>
+          <label>Batt V max<input type="number" value={draft.batteryVoltageMaxV ?? ""} onChange={(e) => set("batteryVoltageMaxV", e.target.value ? parseFloat(e.target.value) : null)} /></label>
+          <label>Efficiency<input type="number" step="0.001" value={draft.efficiencyFrac} onChange={(e) => set("efficiencyFrac", parseFloat(e.target.value))} /></label>
+          <label>Price (KES)<input type="number" value={draft.price} onChange={(e) => set("price", parseInt(e.target.value))} /></label>
+          <label>Confidence
+            <select value={draft.confidence} onChange={(e) => set("confidence", e.target.value as DataConfidence)}>
+              {CONFIDENCE_OPTIONS.map((c) => <option key={c}>{c}</option>)}
+            </select>
+          </label>
+        </div>
+        {error && <p className="admin-error">{error}</p>}
+        <div className="admin-edit-actions">
+          <button className="admin-btn admin-btn-primary" onClick={save} disabled={pending}>{pending ? "Saving..." : "Save"}</button>
+          <button className="admin-btn" onClick={() => { setEditing(false); setDraft({ ...inv }); }}>Cancel</button>
+        </div>
+      </td>
+    </tr>
+  );
+}
+
+// ── Panel editor ─────────────────────────────────────────────────────────────
+
+function PanelRow({
+  panel,
+  onSaved,
+  onDeleted,
+}: {
+  panel: PanelProduct;
+  onSaved: () => void;
+  onDeleted: () => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState<PanelProduct>({ ...panel });
+  const [pending, start] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+
+  function save() {
+    start(async () => {
+      const res = await upsertPanelAction(draft);
+      if (res.error) { setError(res.error); return; }
+      setEditing(false);
+      onSaved();
+    });
+  }
+
+  function remove() {
+    if (!confirm(`Delete panel "${panel.id}"?`)) return;
+    start(async () => {
+      const res = await deletePanelAction(panel.id);
+      if (res.error) { setError(res.error); return; }
+      onDeleted();
+    });
+  }
+
+  const set = (k: keyof PanelProduct, v: unknown) =>
+    setDraft((d) => ({ ...d, [k]: v }));
+
+  if (!editing) {
+    return (
+      <tr>
+        <td className="admin-cell"><code style={{ fontSize: 11 }}>{panel.id}</code></td>
+        <td className="admin-cell">{panel.brand}</td>
+        <td className="admin-cell">{panel.model}</td>
+        <td className="admin-cell" style={{ textAlign: "right" }}>{panel.watts} W</td>
+        <td className="admin-cell" style={{ textAlign: "right" }}>{fmt(panel.price)}</td>
+        <td className="admin-cell">
+          <span className={`conf-badge conf-${panel.confidence}`}>{panel.confidence}</span>
+        </td>
+        <td className="admin-cell">
+          <button className="admin-btn" onClick={() => setEditing(true)}>Edit</button>
+          <button className="admin-btn admin-btn-danger" onClick={remove} disabled={pending}>Del</button>
+        </td>
+      </tr>
+    );
+  }
+
+  return (
+    <tr className="admin-edit-row">
+      <td colSpan={7}>
+        <div className="admin-edit-grid">
+          <label>ID<input value={draft.id} onChange={(e) => set("id", e.target.value)} /></label>
+          <label>Brand<input value={draft.brand} onChange={(e) => set("brand", e.target.value)} /></label>
+          <label>Model<input value={draft.model} onChange={(e) => set("model", e.target.value)} /></label>
+          <label>Watts<input type="number" value={draft.watts} onChange={(e) => set("watts", parseFloat(e.target.value))} /></label>
+          <label>Vmp (V)<input type="number" step="0.01" value={draft.vmpV} onChange={(e) => set("vmpV", parseFloat(e.target.value))} /></label>
+          <label>Voc (V)<input type="number" step="0.01" value={draft.vocV} onChange={(e) => set("vocV", parseFloat(e.target.value))} /></label>
+          <label>Isc (A)<input type="number" step="0.01" value={draft.iscA} onChange={(e) => set("iscA", parseFloat(e.target.value))} /></label>
+          <label>Gamma (%/C)<input type="number" step="0.0001" value={draft.gammaFracPerC} onChange={(e) => set("gammaFracPerC", parseFloat(e.target.value))} /></label>
+          <label>Price (KES)<input type="number" value={draft.price} onChange={(e) => set("price", parseInt(e.target.value))} /></label>
+          <label>Confidence
+            <select value={draft.confidence} onChange={(e) => set("confidence", e.target.value as DataConfidence)}>
+              {CONFIDENCE_OPTIONS.map((c) => <option key={c}>{c}</option>)}
+            </select>
+          </label>
+        </div>
+        {error && <p className="admin-error">{error}</p>}
+        <div className="admin-edit-actions">
+          <button className="admin-btn admin-btn-primary" onClick={save} disabled={pending}>{pending ? "Saving..." : "Save"}</button>
+          <button className="admin-btn" onClick={() => { setEditing(false); setDraft({ ...panel }); }}>Cancel</button>
+        </div>
+      </td>
+    </tr>
+  );
+}
+
+// ── Battery editor ───────────────────────────────────────────────────────────
+
+function BatteryRow({
+  battery,
+  onSaved,
+  onDeleted,
+}: {
+  battery: BatteryProduct;
+  onSaved: () => void;
+  onDeleted: () => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState<BatteryProduct>({ ...battery });
+  const [pending, start] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+
+  function save() {
+    start(async () => {
+      const res = await upsertBatteryAction(draft);
+      if (res.error) { setError(res.error); return; }
+      setEditing(false);
+      onSaved();
+    });
+  }
+
+  function remove() {
+    if (!confirm(`Delete battery "${battery.id}"?`)) return;
+    start(async () => {
+      const res = await deleteBatteryAction(battery.id);
+      if (res.error) { setError(res.error); return; }
+      onDeleted();
+    });
+  }
+
+  const set = (k: keyof BatteryProduct, v: unknown) =>
+    setDraft((d) => ({ ...d, [k]: v }));
+
+  if (!editing) {
+    return (
+      <tr>
+        <td className="admin-cell"><code style={{ fontSize: 11 }}>{battery.id}</code></td>
+        <td className="admin-cell">{battery.brand}</td>
+        <td className="admin-cell">{battery.model}</td>
+        <td className="admin-cell">{battery.batteryClass}</td>
+        <td className="admin-cell" style={{ textAlign: "right" }}>{battery.moduleKwh} kWh</td>
+        <td className="admin-cell" style={{ textAlign: "right" }}>{fmt(battery.price)}</td>
+        <td className="admin-cell">
+          <span className={`conf-badge conf-${battery.confidence}`}>{battery.confidence}</span>
+        </td>
+        <td className="admin-cell">
+          <button className="admin-btn" onClick={() => setEditing(true)}>Edit</button>
+          <button className="admin-btn admin-btn-danger" onClick={remove} disabled={pending}>Del</button>
+        </td>
+      </tr>
+    );
+  }
+
+  return (
+    <tr className="admin-edit-row">
+      <td colSpan={8}>
+        <div className="admin-edit-grid">
+          <label>ID<input value={draft.id} onChange={(e) => set("id", e.target.value)} /></label>
+          <label>Brand<input value={draft.brand} onChange={(e) => set("brand", e.target.value)} /></label>
+          <label>Model<input value={draft.model} onChange={(e) => set("model", e.target.value)} /></label>
+          <label>Class
+            <select value={draft.batteryClass} onChange={(e) => set("batteryClass", e.target.value as Exclude<BatteryClass, "none">)}>
+              {["LV", "HV"].map((c) => <option key={c}>{c}</option>)}
+            </select>
+          </label>
+          <label>Module kWh<input type="number" step="0.01" value={draft.moduleKwh} onChange={(e) => set("moduleKwh", parseFloat(e.target.value))} /></label>
+          <label>Module V<input type="number" step="0.1" value={draft.moduleVoltageV} onChange={(e) => set("moduleVoltageV", parseFloat(e.target.value))} /></label>
+          <label>Min modules/bank<input type="number" value={draft.minModulesPerBank} onChange={(e) => set("minModulesPerBank", parseInt(e.target.value))} /></label>
+          <label>Max modules/bank<input type="number" value={draft.maxModulesPerBank} onChange={(e) => set("maxModulesPerBank", parseInt(e.target.value))} /></label>
+          <label>Max banks<input type="number" value={draft.maxBanks} onChange={(e) => set("maxBanks", parseInt(e.target.value))} /></label>
+          <label>Max cont C<input type="number" step="0.1" value={draft.maxContinuousC} onChange={(e) => set("maxContinuousC", parseFloat(e.target.value))} /></label>
+          <label>Price (KES)<input type="number" value={draft.price} onChange={(e) => set("price", parseInt(e.target.value))} /></label>
+          <label>BDU price (KES)<input type="number" value={draft.bduPrice} onChange={(e) => set("bduPrice", parseInt(e.target.value))} /></label>
+          <label>Confidence
+            <select value={draft.confidence} onChange={(e) => set("confidence", e.target.value as DataConfidence)}>
+              {CONFIDENCE_OPTIONS.map((c) => <option key={c}>{c}</option>)}
+            </select>
+          </label>
+        </div>
+        {error && <p className="admin-error">{error}</p>}
+        <div className="admin-edit-actions">
+          <button className="admin-btn admin-btn-primary" onClick={save} disabled={pending}>{pending ? "Saving..." : "Save"}</button>
+          <button className="admin-btn" onClick={() => { setEditing(false); setDraft({ ...battery }); }}>Cancel</button>
+        </div>
+      </td>
+    </tr>
+  );
+}
+
+// ── New-item blank helpers ────────────────────────────────────────────────────
+
+function blankInverter(): InverterProduct {
+  return {
+    id: "", brand: "Deye", model: "", architecture: "hybrid", phase: "3P",
+    batteryClass: "HV", ratedAcKw: 10, maxPvKwp: 15, mpptCount: 2,
+    maxBatteryCurrentA: 50, batteryVoltageMinV: 160, batteryVoltageMaxV: 800,
+    maxParallelUnits: 10, efficiencyFrac: 0.98, price: 0, confidence: "indicative",
+  };
+}
+
+function blankPanel(): PanelProduct {
+  return {
+    id: "", brand: "Jinko", model: "", watts: 580, vmpV: 42.59, vocV: 50.11,
+    iscA: 14.37, gammaFracPerC: -0.0029, price: 0, confidence: "indicative",
+  };
+}
+
+function blankBattery(): BatteryProduct {
+  return {
+    id: "", brand: "Dyness", model: "", batteryClass: "HV", moduleKwh: 5.12,
+    moduleVoltageV: 51.2, minModulesPerBank: 3, maxModulesPerBank: 15,
+    maxBanks: 8, maxContinuousC: 1, price: 0, bduPrice: 0, confidence: "indicative",
+  };
+}
+
+// ── Main editor ──────────────────────────────────────────────────────────────
+
+export function CatalogEditor({ inverters: initInverters, panels: initPanels, batteries: initBatteries }: Props) {
+  const [tab, setTab] = useState<Tab>("inverters");
+  const [inverters, setInverters] = useState(initInverters);
+  const [panels, setPanels] = useState(initPanels);
+  const [batteries, setBatteries] = useState(initBatteries);
+  const [addingInverter, setAddingInverter] = useState(false);
+  const [addingPanel, setAddingPanel] = useState(false);
+  const [addingBattery, setAddingBattery] = useState(false);
+  const [newInv, setNewInv] = useState<InverterProduct>(blankInverter());
+  const [newPanel, setNewPanel] = useState<PanelProduct>(blankPanel());
+  const [newBattery, setNewBattery] = useState<BatteryProduct>(blankBattery());
+  const [pending, start] = useTransition();
+  const [addError, setAddError] = useState<string | null>(null);
+
+  function saveNewInverter() {
+    if (!newInv.id.trim()) { setAddError("ID is required."); return; }
+    start(async () => {
+      const res = await upsertInverterAction(newInv);
+      if (res.error) { setAddError(res.error); return; }
+      setAddingInverter(false);
+      setNewInv(blankInverter());
+      setAddError(null);
+    });
+  }
+
+  function saveNewPanel() {
+    if (!newPanel.id.trim()) { setAddError("ID is required."); return; }
+    start(async () => {
+      const res = await upsertPanelAction(newPanel);
+      if (res.error) { setAddError(res.error); return; }
+      setAddingPanel(false);
+      setNewPanel(blankPanel());
+      setAddError(null);
+    });
+  }
+
+  function saveNewBattery() {
+    if (!newBattery.id.trim()) { setAddError("ID is required."); return; }
+    start(async () => {
+      const res = await upsertBatteryAction(newBattery);
+      if (res.error) { setAddError(res.error); return; }
+      setAddingBattery(false);
+      setNewBattery(blankBattery());
+      setAddError(null);
+    });
+  }
+
+  const setInv = (k: keyof InverterProduct, v: unknown) =>
+    setNewInv((d) => ({ ...d, [k]: v }));
+  const setPnl = (k: keyof PanelProduct, v: unknown) =>
+    setNewPanel((d) => ({ ...d, [k]: v }));
+  const setBatt = (k: keyof BatteryProduct, v: unknown) =>
+    setNewBattery((d) => ({ ...d, [k]: v }));
+
+  return (
+    <div className="admin-editor">
+      <style>{`
+        .admin-editor { font-size: 14px; }
+        .admin-tabs { display: flex; gap: 4px; margin-bottom: 20px; border-bottom: 1px solid var(--line, #ddd); }
+        .admin-tab { padding: 8px 20px; border: none; background: none; cursor: pointer; border-bottom: 3px solid transparent; font-weight: 600; font-size: 14px; color: var(--text-muted, #666); }
+        .admin-tab.active { border-bottom-color: var(--accent, #2a7a50); color: var(--accent, #2a7a50); }
+        .admin-table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        .admin-cell { padding: 8px 10px; border-bottom: 1px solid var(--line, #eee); white-space: nowrap; }
+        th.admin-cell { background: var(--surface-2, #f5f5f5); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+        .admin-edit-row td { background: var(--surface-2, #f9f9f9); padding: 16px; }
+        .admin-edit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+        .admin-edit-grid label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; }
+        .admin-edit-grid input, .admin-edit-grid select { padding: 5px 8px; border: 1px solid var(--line, #ccc); border-radius: 4px; font-size: 13px; background: var(--surface, #fff); color: var(--text, #111); }
+        .admin-edit-actions { margin-top: 12px; display: flex; gap: 8px; }
+        .admin-btn { padding: 5px 12px; border-radius: 4px; border: 1px solid var(--line, #ccc); cursor: pointer; font-size: 13px; background: var(--surface, #fff); color: var(--text, #111); }
+        .admin-btn:disabled { opacity: .5; cursor: default; }
+        .admin-btn-primary { background: var(--accent, #2a7a50); color: #fff; border-color: transparent; font-weight: 600; }
+        .admin-btn-danger { color: #c0392b; border-color: #c0392b; }
+        .conf-badge { padding: 2px 7px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+        .conf-confirmed { background: #d4edda; color: #155724; }
+        .conf-indicative { background: #fff3cd; color: #856404; }
+        .conf-estimated { background: #f8d7da; color: #721c24; }
+        .admin-error { color: #c0392b; font-size: 13px; margin: 6px 0 0; }
+        .admin-add-bar { margin-bottom: 12px; }
+        .admin-section-title { font-size: 13px; font-weight: 700; color: var(--text-muted, #666); margin: 0 0 4px; }
+      `}</style>
+
+      <div className="admin-tabs">
+        <button className={`admin-tab${tab === "inverters" ? " active" : ""}`} onClick={() => setTab("inverters")}>
+          Inverters ({inverters.length})
+        </button>
+        <button className={`admin-tab${tab === "panels" ? " active" : ""}`} onClick={() => setTab("panels")}>
+          Panels ({panels.length})
+        </button>
+        <button className={`admin-tab${tab === "batteries" ? " active" : ""}`} onClick={() => setTab("batteries")}>
+          Batteries ({batteries.length})
+        </button>
+      </div>
+
+      {tab === "inverters" && (
+        <>
+          <div className="admin-add-bar">
+            <button className="admin-btn admin-btn-primary" onClick={() => { setAddingInverter(true); setAddError(null); }}>+ Add Inverter</button>
+          </div>
+          {addingInverter && (
+            <div style={{ background: "var(--surface-2, #f9f9f9)", padding: 16, borderRadius: 8, marginBottom: 16, border: "1px solid var(--line, #ddd)" }}>
+              <p className="admin-section-title">New Inverter</p>
+              <div className="admin-edit-grid">
+                <label>ID<input placeholder="e.g. deye-hv-75" value={newInv.id} onChange={(e) => setInv("id", e.target.value)} /></label>
+                <label>Brand<select value={newInv.brand} onChange={(e) => setInv("brand", e.target.value)}>{BRANDS.map((b) => <option key={b}>{b}</option>)}</select></label>
+                <label>Model<input value={newInv.model} onChange={(e) => setInv("model", e.target.value)} /></label>
+                <label>Architecture<select value={newInv.architecture} onChange={(e) => setInv("architecture", e.target.value as Architecture)}>{ARCH_OPTIONS.map((a) => <option key={a}>{a}</option>)}</select></label>
+                <label>Phase<select value={newInv.phase} onChange={(e) => setInv("phase", e.target.value as Phase)}>{PHASE_OPTIONS.map((p) => <option key={p}>{p}</option>)}</select></label>
+                <label>Battery class<select value={newInv.batteryClass} onChange={(e) => setInv("batteryClass", e.target.value as BatteryClass)}>{BATT_CLASS_OPTIONS.map((b) => <option key={b}>{b}</option>)}</select></label>
+                <label>Rated AC kW<input type="number" value={newInv.ratedAcKw} onChange={(e) => setInv("ratedAcKw", parseFloat(e.target.value))} /></label>
+                <label>Max PV kWp<input type="number" value={newInv.maxPvKwp} onChange={(e) => setInv("maxPvKwp", parseFloat(e.target.value))} /></label>
+                <label>MPPTs<input type="number" value={newInv.mpptCount} onChange={(e) => setInv("mpptCount", parseInt(e.target.value))} /></label>
+                <label>Max parallel<input type="number" value={newInv.maxParallelUnits} onChange={(e) => setInv("maxParallelUnits", parseInt(e.target.value))} /></label>
+                <label>Max batt A<input type="number" value={newInv.maxBatteryCurrentA} onChange={(e) => setInv("maxBatteryCurrentA", parseFloat(e.target.value))} /></label>
+                <label>Batt V min<input type="number" value={newInv.batteryVoltageMinV ?? ""} onChange={(e) => setInv("batteryVoltageMinV", e.target.value ? parseFloat(e.target.value) : null)} /></label>
+                <label>Batt V max<input type="number" value={newInv.batteryVoltageMaxV ?? ""} onChange={(e) => setInv("batteryVoltageMaxV", e.target.value ? parseFloat(e.target.value) : null)} /></label>
+                <label>Efficiency<input type="number" step="0.001" value={newInv.efficiencyFrac} onChange={(e) => setInv("efficiencyFrac", parseFloat(e.target.value))} /></label>
+                <label>Price (KES)<input type="number" value={newInv.price} onChange={(e) => setInv("price", parseInt(e.target.value))} /></label>
+                <label>Confidence<select value={newInv.confidence} onChange={(e) => setInv("confidence", e.target.value as DataConfidence)}>{CONFIDENCE_OPTIONS.map((c) => <option key={c}>{c}</option>)}</select></label>
+              </div>
+              {addError && <p className="admin-error">{addError}</p>}
+              <div className="admin-edit-actions">
+                <button className="admin-btn admin-btn-primary" onClick={saveNewInverter} disabled={pending}>{pending ? "Saving..." : "Save"}</button>
+                <button className="admin-btn" onClick={() => { setAddingInverter(false); setAddError(null); }}>Cancel</button>
+              </div>
+            </div>
+          )}
+          <div className="admin-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  {["ID", "Brand", "Model", "Arch", "Phase", "AC kW", "Price (KES)", "Confidence", ""].map((h) => (
+                    <th key={h} className="admin-cell" style={{ textAlign: h === "AC kW" || h === "Price (KES)" ? "right" : "left" }}>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {inverters.map((inv) => (
+                  <InverterRow key={inv.id} inv={inv} onSaved={() => {}} onDeleted={() => setInverters((p) => p.filter((i) => i.id !== inv.id))} />
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+
+      {tab === "panels" && (
+        <>
+          <div className="admin-add-bar">
+            <button className="admin-btn admin-btn-primary" onClick={() => { setAddingPanel(true); setAddError(null); }}>+ Add Panel</button>
+          </div>
+          {addingPanel && (
+            <div style={{ background: "var(--surface-2, #f9f9f9)", padding: 16, borderRadius: 8, marginBottom: 16, border: "1px solid var(--line, #ddd)" }}>
+              <p className="admin-section-title">New Panel</p>
+              <div className="admin-edit-grid">
+                <label>ID<input placeholder="e.g. jinko-650" value={newPanel.id} onChange={(e) => setPnl("id", e.target.value)} /></label>
+                <label>Brand<input value={newPanel.brand} onChange={(e) => setPnl("brand", e.target.value)} /></label>
+                <label>Model<input value={newPanel.model} onChange={(e) => setPnl("model", e.target.value)} /></label>
+                <label>Watts<input type="number" value={newPanel.watts} onChange={(e) => setPnl("watts", parseFloat(e.target.value))} /></label>
+                <label>Vmp (V)<input type="number" step="0.01" value={newPanel.vmpV} onChange={(e) => setPnl("vmpV", parseFloat(e.target.value))} /></label>
+                <label>Voc (V)<input type="number" step="0.01" value={newPanel.vocV} onChange={(e) => setPnl("vocV", parseFloat(e.target.value))} /></label>
+                <label>Isc (A)<input type="number" step="0.01" value={newPanel.iscA} onChange={(e) => setPnl("iscA", parseFloat(e.target.value))} /></label>
+                <label>Gamma (%/C)<input type="number" step="0.0001" value={newPanel.gammaFracPerC} onChange={(e) => setPnl("gammaFracPerC", parseFloat(e.target.value))} /></label>
+                <label>Price (KES)<input type="number" value={newPanel.price} onChange={(e) => setPnl("price", parseInt(e.target.value))} /></label>
+                <label>Confidence<select value={newPanel.confidence} onChange={(e) => setPnl("confidence", e.target.value as DataConfidence)}>{CONFIDENCE_OPTIONS.map((c) => <option key={c}>{c}</option>)}</select></label>
+              </div>
+              {addError && <p className="admin-error">{addError}</p>}
+              <div className="admin-edit-actions">
+                <button className="admin-btn admin-btn-primary" onClick={saveNewPanel} disabled={pending}>{pending ? "Saving..." : "Save"}</button>
+                <button className="admin-btn" onClick={() => { setAddingPanel(false); setAddError(null); }}>Cancel</button>
+              </div>
+            </div>
+          )}
+          <div className="admin-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  {["ID", "Brand", "Model", "Watts", "Price (KES)", "Confidence", ""].map((h) => (
+                    <th key={h} className="admin-cell" style={{ textAlign: h === "Watts" || h === "Price (KES)" ? "right" : "left" }}>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {panels.map((p) => (
+                  <PanelRow key={p.id} panel={p} onSaved={() => {}} onDeleted={() => setPanels((prev) => prev.filter((x) => x.id !== p.id))} />
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+
+      {tab === "batteries" && (
+        <>
+          <div className="admin-add-bar">
+            <button className="admin-btn admin-btn-primary" onClick={() => { setAddingBattery(true); setAddError(null); }}>+ Add Battery</button>
+          </div>
+          {addingBattery && (
+            <div style={{ background: "var(--surface-2, #f9f9f9)", padding: 16, borderRadius: 8, marginBottom: 16, border: "1px solid var(--line, #ddd)" }}>
+              <p className="admin-section-title">New Battery</p>
+              <div className="admin-edit-grid">
+                <label>ID<input placeholder="e.g. dyness-stack100-v2" value={newBattery.id} onChange={(e) => setBatt("id", e.target.value)} /></label>
+                <label>Brand<input value={newBattery.brand} onChange={(e) => setBatt("brand", e.target.value)} /></label>
+                <label>Model<input value={newBattery.model} onChange={(e) => setBatt("model", e.target.value)} /></label>
+                <label>Class<select value={newBattery.batteryClass} onChange={(e) => setBatt("batteryClass", e.target.value as "LV" | "HV")}>{["LV", "HV"].map((c) => <option key={c}>{c}</option>)}</select></label>
+                <label>Module kWh<input type="number" step="0.01" value={newBattery.moduleKwh} onChange={(e) => setBatt("moduleKwh", parseFloat(e.target.value))} /></label>
+                <label>Module V<input type="number" step="0.1" value={newBattery.moduleVoltageV} onChange={(e) => setBatt("moduleVoltageV", parseFloat(e.target.value))} /></label>
+                <label>Min mod/bank<input type="number" value={newBattery.minModulesPerBank} onChange={(e) => setBatt("minModulesPerBank", parseInt(e.target.value))} /></label>
+                <label>Max mod/bank<input type="number" value={newBattery.maxModulesPerBank} onChange={(e) => setBatt("maxModulesPerBank", parseInt(e.target.value))} /></label>
+                <label>Max banks<input type="number" value={newBattery.maxBanks} onChange={(e) => setBatt("maxBanks", parseInt(e.target.value))} /></label>
+                <label>Max cont C<input type="number" step="0.1" value={newBattery.maxContinuousC} onChange={(e) => setBatt("maxContinuousC", parseFloat(e.target.value))} /></label>
+                <label>Price (KES)<input type="number" value={newBattery.price} onChange={(e) => setBatt("price", parseInt(e.target.value))} /></label>
+                <label>BDU price (KES)<input type="number" value={newBattery.bduPrice} onChange={(e) => setBatt("bduPrice", parseInt(e.target.value))} /></label>
+                <label>Confidence<select value={newBattery.confidence} onChange={(e) => setBatt("confidence", e.target.value as DataConfidence)}>{CONFIDENCE_OPTIONS.map((c) => <option key={c}>{c}</option>)}</select></label>
+              </div>
+              {addError && <p className="admin-error">{addError}</p>}
+              <div className="admin-edit-actions">
+                <button className="admin-btn admin-btn-primary" onClick={saveNewBattery} disabled={pending}>{pending ? "Saving..." : "Save"}</button>
+                <button className="admin-btn" onClick={() => { setAddingBattery(false); setAddError(null); }}>Cancel</button>
+              </div>
+            </div>
+          )}
+          <div className="admin-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  {["ID", "Brand", "Model", "Class", "kWh/module", "Price (KES)", "Confidence", ""].map((h) => (
+                    <th key={h} className="admin-cell" style={{ textAlign: h === "kWh/module" || h === "Price (KES)" ? "right" : "left" }}>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {batteries.map((b) => (
+                  <BatteryRow key={b.id} battery={b} onSaved={() => {}} onDeleted={() => setBatteries((prev) => prev.filter((x) => x.id !== b.id))} />
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

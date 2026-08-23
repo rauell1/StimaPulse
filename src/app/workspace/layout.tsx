@@ -57,7 +57,12 @@ export default async function WorkspaceLayout({
           <small>V2.1</small>
         </Link>
         {context.organization && (
-          <WorkspaceNavLinks />
+          <WorkspaceNavLinks
+            isAdmin={
+              context.organization.role === "owner" ||
+              context.organization.role === "admin"
+            }
+          />
         )}
         <div className="workspace-nav-right">
           {context.organization && (
