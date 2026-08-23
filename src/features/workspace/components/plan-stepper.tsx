@@ -307,7 +307,7 @@ export function PlanStepper({
   return (
     <div className="plan-calculator">
       {/* Column A: Inputs */}
-      <div className="calc-col">
+      <div className="calc-col calc-col-inputs">
         <div className="calc-col-header">
           <h2>Inputs</h2>
           <span>Site &middot; Load &middot; Grid &middot; Finance</span>
@@ -539,7 +539,7 @@ export function PlanStepper({
       </div>
 
       {/* Column B: Equipment */}
-      <div className="calc-col">
+      <div className="calc-col calc-col-equipment">
         <div className="calc-col-header">
           <h2>Equipment</h2>
           <span>Auto-sized recommendation</span>
@@ -602,17 +602,14 @@ export function PlanStepper({
         </div>
       </div>
 
-      {/* Row: Results — full width */}
+      {/* Column C: Results */}
       <div className="calc-col calc-col-results">
         <div className="calc-col-header">
           <h2>Results</h2>
           <span>Real-time preview</span>
         </div>
-        <div className="calc-results-inner">
-          <div className="preview-panel-wrap">
-            <PreviewPanel draft={draft} />
-          </div>
-          <div className="calc-actions">
+        <PreviewPanel draft={draft} />
+        <div className="calc-actions">
             <button
               type="button"
               className="calc-sim-button"
@@ -638,7 +635,6 @@ export function PlanStepper({
               initialName={scenarioName}
             />
           </div>
-        </div>
       </div>
     </div>
   );
