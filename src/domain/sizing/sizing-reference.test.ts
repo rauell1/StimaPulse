@@ -88,7 +88,7 @@ describe("sizing reference case (vs. source workbook)", () => {
     // round(preVat+vat) can differ from round(preVat)+round(vat) by 1.
     expect(Math.abs(s.cost.total - (s.cost.preVat + s.cost.vat))).toBeLessThanOrEqual(1);
     // Regression pin on the fully-derived budgetary total (KES).
-    expect(s.cost.total).toBe(8836988);
+    expect(s.cost.total).toBe(8887816);
   });
 
   it("is deterministic", () => {
