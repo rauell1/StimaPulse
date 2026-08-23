@@ -616,11 +616,11 @@ export function analyzeSizingSensitivity(
 ): SizingSensitivityCase[] {
   const base = sizeSystem(request, catalog);
   const variants: Array<{ id: string; label: string; request: SizingRequest }> = [
-    { id: "base", label: "Current recommendation", request },
-    { id: "load-growth", label: "20% load growth", request: { ...request, dailyLoadKwh: request.dailyLoadKwh * 1.2, peakLoadKw: request.peakLoadKw * 1.2, essentialLoadKw: request.essentialLoadKw * 1.2 } },
-    { id: "longer-backup", label: "50% longer backup", request: { ...request, backupHours: request.backupHours * 1.5 } },
-    { id: "lower-pv", label: "10% smaller PV target", request: { ...request, targetPvKwp: base.pv.actualKwp * 0.9 } },
-    { id: "higher-pv", label: "10% larger PV target", request: { ...request, targetPvKwp: base.pv.actualKwp * 1.1 } },
+    { id: "base", label: "Baseline", request },
+    { id: "load-growth", label: "+20% load", request: { ...request, dailyLoadKwh: request.dailyLoadKwh * 1.2, peakLoadKw: request.peakLoadKw * 1.2, essentialLoadKw: request.essentialLoadKw * 1.2 } },
+    { id: "longer-backup", label: "+50% backup", request: { ...request, backupHours: request.backupHours * 1.5 } },
+    { id: "lower-pv", label: "−10% PV", request: { ...request, targetPvKwp: base.pv.actualKwp * 0.9 } },
+    { id: "higher-pv", label: "+10% PV", request: { ...request, targetPvKwp: base.pv.actualKwp * 1.1 } },
   ];
   return variants.map((variant) => {
     const result = sizeSystem(variant.request, catalog);

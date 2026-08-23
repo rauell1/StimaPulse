@@ -33,12 +33,11 @@ export function BomDetails({ sizing }: { sizing: BuildableSystem }) {
           {bom.effectiveFrom ? ` · Effective ${bom.effectiveFrom}` : ""}
         </p>
         <div style={{ overflowX: "auto", border: "1px solid var(--line)", borderRadius: "8px" }}>
-          <table style={{ minWidth: "520px", width: "100%", borderCollapse: "collapse", fontSize: "12px", textAlign: "left" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "12px", textAlign: "left" }}>
             <thead>
               <tr style={{ background: "#f0f3ee", borderBottom: "1px solid var(--line)" }}>
-                <th style={{ padding: "8px 12px" }}>Category / Component</th>
-                <th style={{ padding: "8px 12px" }}>Specification</th>
-                <th style={{ padding: "8px 12px", textAlign: "right" }}>Qty / Unit</th>
+                <th style={{ padding: "8px 12px" }}>Component</th>
+                <th style={{ padding: "8px 12px", textAlign: "right" }}>Qty</th>
                 <th style={{ padding: "8px 12px", textAlign: "right" }}>Unit Price</th>
                 <th style={{ padding: "8px 12px", textAlign: "right" }}>Total ({cost.currency})</th>
               </tr>
@@ -46,14 +45,14 @@ export function BomDetails({ sizing }: { sizing: BuildableSystem }) {
             <tbody>
               {bom.lineItems.map((item) => (
                 <tr key={`${item.category}-${item.itemId}`} style={{ borderBottom: "1px solid var(--line)" }}>
-                  <td style={{ padding: "8px 12px", fontWeight: 600 }}>
-                    <small style={{ display: "block", color: "var(--muted)", textTransform: "uppercase" }}>{item.category}</small>
-                    {item.description}
+                  <td style={{ padding: "8px 12px" }}>
+                    <small style={{ display: "block", color: "var(--muted)", textTransform: "uppercase", fontSize: "10px" }}>{item.category}</small>
+                    <span style={{ fontWeight: 600 }}>{item.description}</span>
+                    <small style={{ display: "block", color: "var(--muted)" }}>{item.specification}</small>
                   </td>
-                  <td style={{ padding: "8px 12px" }}>{item.specification}<small style={{ display: "block", color: "var(--muted)" }}>ID: {item.itemId} · {item.confidence}</small></td>
-                  <td style={{ padding: "8px 12px", textAlign: "right" }}>{formatNumber(item.quantity)} {item.unit}</td>
-                  <td style={{ padding: "8px 12px", textAlign: "right" }}>{formatCurrency(item.unitPrice, "")}</td>
-                  <td style={{ padding: "8px 12px", textAlign: "right", fontWeight: 600 }}>{formatCurrency(item.total, "")}</td>
+                  <td style={{ padding: "8px 12px", textAlign: "right", whiteSpace: "nowrap" }}>{formatNumber(item.quantity)} {item.unit}</td>
+                  <td style={{ padding: "8px 12px", textAlign: "right", whiteSpace: "nowrap" }}>{formatCurrency(item.unitPrice, "")}</td>
+                  <td style={{ padding: "8px 12px", textAlign: "right", fontWeight: 600, whiteSpace: "nowrap" }}>{formatCurrency(item.total, "")}</td>
                 </tr>
               ))}
             </tbody>
