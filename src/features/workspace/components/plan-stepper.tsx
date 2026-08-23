@@ -249,17 +249,16 @@ function RecommendationCard({ draft, catalog }: { draft: PlanDraft; catalog: Siz
       <details className="engineering-details" style={{ marginTop: 12 }}>
         <summary>Design sensitivities</summary>
         <div className="compare-table-wrap">
-          <table className="report-table">
-            <thead><tr><th>Case</th><th>PV</th><th>Inverter</th><th>Battery</th><th>CapEx</th><th>Checks</th></tr></thead>
+          <table className="report-table sens-table">
+            <thead><tr><th>Scenario</th><th>PV</th><th>Inv.</th><th>Batt.</th><th>Cost</th></tr></thead>
             <tbody>
               {sensitivity.map((item) => (
                 <tr key={item.id}>
-                  <td>{item.label}</td>
+                  <td className="sens-case">{item.label}</td>
                   <td>{item.pvKwp.toFixed(1)} kWp</td>
                   <td>{item.inverterAcKw.toFixed(1)} kW</td>
                   <td>{item.batteryUsableKwh.toFixed(1)} kWh</td>
                   <td>{item.currency} {item.capex.toLocaleString("en")}</td>
-                  <td>{item.warningCount === 0 ? "Clear" : `${item.warningCount} review`}</td>
                 </tr>
               ))}
             </tbody>
