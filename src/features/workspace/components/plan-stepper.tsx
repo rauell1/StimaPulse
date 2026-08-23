@@ -51,8 +51,10 @@ function NumberField({
 }) {
   return (
     <label>
-      {label}
-      {suffix ? <small className="field-suffix"> ({suffix})</small> : null}
+      <span className="field-name">
+        {label}
+        {suffix ? <small> ({suffix})</small> : null}
+      </span>
       <input
         type="number"
         value={Number.isFinite(value) ? value : ""}
@@ -112,7 +114,7 @@ function SeasonalSolarEditor({
   return (
     <div className="solar-seasonal">
       <label>
-        Representative day month
+        <span className="field-name">Representative Month</span>
         <select
           value={draft.solarMonth}
           onChange={(e) => update("solarMonth", Number(e.target.value))}
@@ -122,8 +124,8 @@ function SeasonalSolarEditor({
           ))}
         </select>
         <small className="field-hint">
-          The day-by-day preview simulates this month&apos;s sun hours; the
-          annual assessment uses all 12 months.
+          The preview simulates this month&apos;s solar resource; the annual
+          assessment uses all 12 months.
         </small>
       </label>
       <div
@@ -138,7 +140,7 @@ function SeasonalSolarEditor({
             <div
               key={MONTH_NAMES[index]}
               className="solar-seasonal-col"
-              title={`${MONTH_NAMES[index]}: ${value.toFixed(1)} kWh/m²/day${isSnow ? " · snow" : ""}`}
+              title={`${MONTH_NAMES[index]}: ${value.toFixed(1)} kWh/m2/day${isSnow ? " - snow" : ""}`}
             >
               <div
                 className="solar-seasonal-bar"
@@ -154,7 +156,7 @@ function SeasonalSolarEditor({
         })}
       </div>
       <small className="field-hint">
-        Monthly plane-of-array insolation (kWh/m²/day) at {seasonal.tiltDeg}° tilt.
+        Monthly plane-of-array insolation (kWh/m2/day) at {seasonal.tiltDeg} deg tilt.
         {seasonal.snowMonths.length > 0 ? ` Snow derates winter output by ${(seasonal.snowLossFrac * 100).toFixed(0)}%.` : ""}
       </small>
     </div>
@@ -174,7 +176,7 @@ function RooftopShadingControl({
     : 0;
   return (
     <label>
-      Rooftop shading
+      <span className="field-name">Rooftop Shading</span>
       <select
         value={draft.shadePreset}
         onChange={(e) => update("shadePreset", e.target.value as PlanDraft["shadePreset"])}
@@ -185,7 +187,7 @@ function RooftopShadingControl({
       </select>
       <small className="field-hint">
         {SHADE_PRESETS[draft.shadePreset].description}
-        {draft.shadePreset !== "none" ? ` Reduces annual solar by ~${lossPct}%.` : ""}
+        {draft.shadePreset !== "none" ? ` Reduces annual solar yield by approx. ${lossPct}%.` : ""}
       </small>
     </label>
   );
@@ -212,7 +214,7 @@ function RecommendationCard({ draft, catalog }: { draft: PlanDraft; catalog: Siz
     <section className="sizing-summary" aria-label="Automatic system recommendation">
       <div className="sim-section-head">
         <div>
-          <p>Workbook-based recommendation</p>
+          <p>Catalog-based recommendation</p>
           <h3>{sizing.architecture} {sizing.phase} system</h3>
         </div>
         <span>{sizing.catalogVersion}</span>
@@ -309,7 +311,7 @@ export function PlanStepper({
       <div className="calc-col">
         <div className="calc-col-header">
           <h2>Inputs</h2>
-          <span>Site · Load · Grid · Finance</span>
+          <span>Site &middot; Load &middot; Grid &middot; Finance</span>
         </div>
 
         {/* Section: Site & Solar */}
@@ -317,7 +319,7 @@ export function PlanStepper({
           <summary>Site &amp; Solar</summary>
           <div className="calc-section-body">
             <label>
-              Market
+              <span className="field-name">Market</span>
               <select
                 value={draft.countryCode}
                 onChange={(e) => {
@@ -343,10 +345,10 @@ export function PlanStepper({
             </label>
             <SeasonalSolarEditor draft={draft} update={update} />
             <details className="solar-override">
-              <summary>Measured or custom solar resource</summary>
+              <summary>Custom or measured solar resource</summary>
               <NumberField
-                label="Custom daily sun hours"
-                suffix="kWh/m²/day"
+                label="Daily Sun Hours"
+                suffix="kWh/m2/day"
                 value={draft.peakSunHours}
                 step={0.1}
                 max={14}
@@ -357,7 +359,7 @@ export function PlanStepper({
                   update("solarSource", "user-input");
                   update("solarDatasetVersion", null);
                 }}
-                hint="Applies the same value all year; the market seasonal profile is otherwise used."
+                hint="Applies a flat value across all months; the market seasonal profile is otherwise used."
               />
               <SolarLookup
                 googleAvailable={googleAvailable}
@@ -375,8 +377,8 @@ export function PlanStepper({
               />
               <RooftopShadingControl draft={draft} update={update} />
               <NumberField
-                label="Custom daytime ambient temperature"
-                suffix="°C"
+                label="Daytime Ambient Temperature"
+                suffix="deg C"
                 value={draft.ambientTempC}
                 min={-20}
                 max={55}
@@ -399,7 +401,7 @@ export function PlanStepper({
                     update("solarDatasetVersion", null);
                   }}
                 >
-                  Use the {market.label} seasonal profile instead
+                  Restore {market.label} seasonal profile
                 </button>
               )}
             </details>
@@ -410,18 +412,18 @@ export function PlanStepper({
         <details className="calc-section" open>
           <summary>Energy Needs</summary>
           <div className="calc-section-body">
-            <NumberField label="Daily consumption" suffix="kWh/day" value={draft.dailyLoadKwh} step={1} onChange={(v) => update("dailyLoadKwh", v)} />
-            <NumberField label="Peak running load" suffix="kW" value={draft.peakLoadKw} step={0.5} onChange={(v) => update("peakLoadKw", v)} hint="Most equipment running simultaneously." />
-            <NumberField label="Essential load during an outage" suffix="kW" value={draft.essentialLoadKw} step={0.5} max={draft.peakLoadKw} onChange={(v) => update("essentialLoadKw", v)} />
-            <NumberField label="Backup required" suffix="hours" value={draft.backupHours} step={0.5} max={168} onChange={(v) => update("backupHours", v)} />
+            <NumberField label="Daily Consumption" suffix="kWh/day" value={draft.dailyLoadKwh} step={1} onChange={(v) => update("dailyLoadKwh", v)} />
+            <NumberField label="Peak Load" suffix="kW" value={draft.peakLoadKw} step={0.5} onChange={(v) => update("peakLoadKw", v)} hint="Maximum simultaneous demand across all connected loads." />
+            <NumberField label="Essential Load" suffix="kW" value={draft.essentialLoadKw} step={0.5} max={draft.peakLoadKw} onChange={(v) => update("essentialLoadKw", v)} hint="Critical loads that must remain powered during a grid outage." />
+            <NumberField label="Backup Duration" suffix="hours" value={draft.backupHours} step={0.5} max={168} onChange={(v) => update("backupHours", v)} />
             <label>
-              Load shape
+              <span className="field-name">Load Profile</span>
               <select value={draft.loadShape} onChange={(e) => update("loadShape", e.target.value as LoadShapeId)}>
                 {Object.entries(LOAD_SHAPES).map(([id, s]) => (
                   <option key={id} value={id}>{s.label}</option>
                 ))}
               </select>
-              <small className="field-hint">Template shape - measured profiles replace this when you have data.</small>
+              <small className="field-hint">Template shape applied when no measured demand profile is loaded.</small>
             </label>
             <MeasuredLoadImport onImport={(profile) => {
               update("measuredLoadKwByHour", profile.hourlyKw);
@@ -431,7 +433,7 @@ export function PlanStepper({
             }} />
             {draft.measuredLoadSource ? <p className="report-note">Using measured profile from {draft.measuredLoadSource}.</p> : null}
 
-            {/* EV Charging - folded in as optional toggle */}
+            {/* EV Charging - optional toggle */}
             <div className="calc-ev-toggle">
               <Toggle
                 label="EV charging on site"
@@ -447,10 +449,10 @@ export function PlanStepper({
               />
               {showEv && (
                 <div className="calc-ev-fields">
-                  <NumberField label="Chargers" value={draft.evChargerCount} onChange={(v) => update("evChargerCount", Math.round(v))} />
-                  <NumberField label="Charger power" suffix="kW" value={draft.evChargerPowerKw} step={0.5} onChange={(v) => update("evChargerPowerKw", v)} />
-                  <NumberField label="Flexible daytime charging" suffix="kWh/day, 08:00-17:00" value={draft.evDaytimeFlexibleKwh} onChange={(v) => update("evDaytimeFlexibleKwh", v)} hint="Sessions that can shift toward solar surplus." />
-                  <NumberField label="Evening charging" suffix="kWh/day, 18:00-23:00" value={draft.evEveningKwh} onChange={(v) => update("evEveningKwh", v)} hint="Fixed sessions - not assumed to move into solar hours." />
+                  <NumberField label="Number of Chargers" value={draft.evChargerCount} onChange={(v) => update("evChargerCount", Math.round(v))} />
+                  <NumberField label="Charger Power" suffix="kW" value={draft.evChargerPowerKw} step={0.5} onChange={(v) => update("evChargerPowerKw", v)} />
+                  <NumberField label="Daytime Solar Charging" suffix="kWh/day, 08:00-17:00" value={draft.evDaytimeFlexibleKwh} onChange={(v) => update("evDaytimeFlexibleKwh", v)} hint="Sessions eligible to shift into solar surplus hours." />
+                  <NumberField label="Evening Charging" suffix="kWh/day, 18:00-23:00" value={draft.evEveningKwh} onChange={(v) => update("evEveningKwh", v)} hint="Fixed sessions not eligible for solar shifting." />
                 </div>
               )}
             </div>
@@ -464,11 +466,11 @@ export function PlanStepper({
             <Toggle label="Grid connection available" checked={draft.gridAvailable} onChange={(v) => update("gridAvailable", v)} />
             {draft.gridAvailable && (
               <>
-                <Toggle label="Export to grid allowed" checked={draft.exportAllowed} onChange={(v) => update("exportAllowed", v)} />
+                <Toggle label="Export to grid permitted" checked={draft.exportAllowed} onChange={(v) => update("exportAllowed", v)} />
                 {draft.exportAllowed && (
                   <>
                     <label>
-                      Export cap
+                      <span className="field-name">Export Limit</span>
                       <select
                         value={draft.exportCapMode}
                         onChange={(e) => {
@@ -484,16 +486,16 @@ export function PlanStepper({
                       </select>
                     </label>
                     {draft.exportCapMode === "kw" && (
-                      <NumberField label="Export cap" suffix="kW" value={draft.exportCapKw ?? 0} step={0.5} onChange={(v) => update("exportCapKw", v)} hint="Surplus above this is curtailed." />
+                      <NumberField label="Export Limit" suffix="kW" value={draft.exportCapKw ?? 0} step={0.5} onChange={(v) => update("exportCapKw", v)} hint="Solar surplus above this threshold is curtailed." />
                     )}
                     {draft.exportCapMode === "pct-of-pv" && (
-                      <NumberField label="Export cap" suffix="% of PV capacity" value={draft.exportCapPctOfPv ?? 20} step={5} max={100} onChange={(v) => update("exportCapPctOfPv", v)} hint="e.g. 20% matches Vietnam's rooftop rule." />
+                      <NumberField label="Export Limit" suffix="% of PV capacity" value={draft.exportCapPctOfPv ?? 20} step={5} max={100} onChange={(v) => update("exportCapPctOfPv", v)} hint="e.g. 20% reflects Vietnam's rooftop solar policy." />
                     )}
-                    <NumberField label="Export price (optional)" suffix={`${market.currency}/kWh`} value={draft.exportPricePerKwhMajor ?? 0} step={0.5} onChange={(v) => update("exportPricePerKwhMajor", v === 0 ? null : v)} hint="Feed-in or net-billing rate; 0 means no compensation." />
+                    <NumberField label="Feed-in / Export Rate" suffix={`${market.currency}/kWh`} value={draft.exportPricePerKwhMajor ?? 0} step={0.5} onChange={(v) => update("exportPricePerKwhMajor", v === 0 ? null : v)} hint="Leave at 0 if no compensation is paid for grid exports." />
                     <label>
-                      Export settlement
+                      <span className="field-name">Export Settlement</span>
                       <select value={draft.netting} onChange={(e) => update("netting", e.target.value as PlanDraft["netting"])}>
-                        <option value="feed-in">Feed-in credit (every kWh paid)</option>
+                        <option value="feed-in">Feed-in credit (each kWh compensated)</option>
                         <option value="net-metering">Net metering (exports offset imports)</option>
                       </select>
                     </label>
@@ -506,18 +508,18 @@ export function PlanStepper({
                   return (
                     <div className={`approved-tariff-note${applied ? " applied" : ""}`}>
                       <strong>{applied ? "Using approved rate" : "Approved tariff on record"}</strong>
-                      <p>{approved.rateMajor} {market.currency}/kWh · {approved.sourceTitle} · v{approved.version}</p>
+                      <p>{approved.rateMajor} {market.currency}/kWh &middot; {approved.sourceTitle} &middot; v{approved.version}</p>
                       {!applied && (
-                        <button type="button" className="link-button" onClick={() => update("offPeakPriceMajor", approved.rateMajor)}>Use this rate</button>
+                        <button type="button" className="link-button" onClick={() => update("offPeakPriceMajor", approved.rateMajor)}>Apply this rate</button>
                       )}
                     </div>
                   );
                 })()}
-                <NumberField label="Energy price" suffix={`${market.currency}/kWh`} value={draft.offPeakPriceMajor} step={0.5} onChange={(v) => update("offPeakPriceMajor", v)} hint="Enter the rate from your utility bill." />
-                <NumberField label="Peak price (optional)" suffix={`${market.currency}/kWh, ${draft.peakStartHour}:00-${draft.peakEndHour}:00`} value={draft.peakPriceMajor} step={0.5} onChange={(v) => update("peakPriceMajor", v)} hint="Leave 0 for a flat tariff." />
-                <NumberField label="Demand charge (optional)" suffix={`${market.currency}/kW per month`} value={draft.demandChargePerKwMajor ?? 0} step={10} onChange={(v) => update("demandChargePerKwMajor", v === 0 ? null : v)} hint="Billed on the month's peak import kW." />
-                <NumberField label="Typical outage duration" suffix="hours" value={draft.outageDurationHours} max={24} onChange={(v) => update("outageDurationHours", Math.round(v))} hint="Use 0 when outages are not part of the representative day." />
-                {draft.outageDurationHours > 0 ? <NumberField label="Outage starts" suffix="hour of day" value={draft.outageStartHour} max={23} onChange={(v) => update("outageStartHour", Math.round(v))} /> : null}
+                <NumberField label="Grid Energy Rate" suffix={`${market.currency}/kWh`} value={draft.offPeakPriceMajor} step={0.5} onChange={(v) => update("offPeakPriceMajor", v)} hint="From your most recent utility bill." />
+                <NumberField label="Peak Rate" suffix={`${market.currency}/kWh, ${draft.peakStartHour}:00-${draft.peakEndHour}:00`} value={draft.peakPriceMajor} step={0.5} onChange={(v) => update("peakPriceMajor", v)} hint="Set to 0 for a flat single-rate tariff." />
+                <NumberField label="Demand Charge" suffix={`${market.currency}/kW per month`} value={draft.demandChargePerKwMajor ?? 0} step={10} onChange={(v) => update("demandChargePerKwMajor", v === 0 ? null : v)} hint="Applied to the peak import kW recorded in the billing month." />
+                <NumberField label="Outage Duration" suffix="hours" value={draft.outageDurationHours} max={24} onChange={(v) => update("outageDurationHours", Math.round(v))} hint="Set to 0 to exclude outages from the simulation." />
+                {draft.outageDurationHours > 0 ? <NumberField label="Outage Start" suffix="hour of day" value={draft.outageStartHour} max={23} onChange={(v) => update("outageStartHour", Math.round(v))} /> : null}
               </>
             )}
           </div>
@@ -527,12 +529,12 @@ export function PlanStepper({
         <details className="calc-section">
           <summary>Financing</summary>
           <div className="calc-section-body">
-            <NumberField label="Debt fraction" suffix="%" value={draft.debtFractionPct} max={100} step={5} onChange={(v) => update("debtFractionPct", v)} hint="Share of capex financed by a loan; 0 = fully equity-funded." />
-            <NumberField label="Loan interest rate" suffix="%/year" value={draft.loanInterestRatePct} max={50} step={0.5} onChange={(v) => update("loanInterestRatePct", v)} />
-            <NumberField label="Loan term" suffix="years" value={draft.loanTermYears} min={1} max={30} onChange={(v) => update("loanTermYears", Math.round(v))} />
-            <NumberField label="Discount rate" suffix="%" value={draft.discountRatePct} max={50} step={0.5} onChange={(v) => update("discountRatePct", v)} />
-            <NumberField label="Analysis horizon" suffix="years" value={draft.analysisYears} min={1} max={40} onChange={(v) => update("analysisYears", Math.round(v))} />
-            <NumberField label="Tariff escalation" suffix="%/year" value={draft.escalationPct} max={30} step={0.5} onChange={(v) => update("escalationPct", v)} />
+            <NumberField label="Loan Portion" suffix="%" value={draft.debtFractionPct} max={100} step={5} onChange={(v) => update("debtFractionPct", v)} hint="Percentage of capital cost financed by debt. Set to 0 for fully equity-funded." />
+            <NumberField label="Annual Interest Rate" suffix="%/year" value={draft.loanInterestRatePct} max={50} step={0.5} onChange={(v) => update("loanInterestRatePct", v)} />
+            <NumberField label="Loan Term" suffix="years" value={draft.loanTermYears} min={1} max={30} onChange={(v) => update("loanTermYears", Math.round(v))} />
+            <NumberField label="Discount Rate" suffix="%" value={draft.discountRatePct} max={50} step={0.5} onChange={(v) => update("discountRatePct", v)} />
+            <NumberField label="Analysis Period" suffix="years" value={draft.analysisYears} min={1} max={40} onChange={(v) => update("analysisYears", Math.round(v))} />
+            <NumberField label="Annual Tariff Escalation" suffix="%/year" value={draft.escalationPct} max={30} step={0.5} onChange={(v) => update("escalationPct", v)} />
           </div>
         </details>
       </div>
@@ -544,14 +546,14 @@ export function PlanStepper({
           <span>Auto-sized recommendation</span>
         </div>
         <div className="calc-section-body">
-          <Toggle label="Automatically size a compatible system" checked={draft.autoSize} onChange={(v) => update("autoSize", v)} />
+          <Toggle label="Auto-size a compatible system" checked={draft.autoSize} onChange={(v) => update("autoSize", v)} />
           {!draft.autoSize && (
             <div className="ws-form" style={{ marginTop: 8 }}>
-              <NumberField label="Solar array" suffix="kWp DC" value={draft.pvKwp} step={0.5} onChange={(v) => update("pvKwp", v)} />
+              <NumberField label="Solar Array" suffix="kWp DC" value={draft.pvKwp} step={0.5} onChange={(v) => update("pvKwp", v)} />
               <NumberField label="Inverter" suffix="kW AC" value={draft.inverterAcKw} step={0.5} onChange={(v) => update("inverterAcKw", v)} />
-              <NumberField label="Battery capacity" suffix="usable kWh" value={draft.batteryKwh} step={0.5} onChange={(v) => update("batteryKwh", v)} />
-              <NumberField label="Battery power" suffix="kW" value={draft.batteryPowerKw} step={0.5} onChange={(v) => update("batteryPowerKw", v)} />
-              <NumberField label="Battery reserve" suffix="%" value={draft.reservePct} max={80} onChange={(v) => update("reservePct", v)} />
+              <NumberField label="Battery Capacity" suffix="usable kWh" value={draft.batteryKwh} step={0.5} onChange={(v) => update("batteryKwh", v)} />
+              <NumberField label="Battery Power" suffix="kW" value={draft.batteryPowerKw} step={0.5} onChange={(v) => update("batteryPowerKw", v)} />
+              <NumberField label="Battery Reserve" suffix="%" value={draft.reservePct} max={80} onChange={(v) => update("reservePct", v)} />
             </div>
           )}
           <RecommendationCard draft={draft} catalog={catalog} />
@@ -559,41 +561,41 @@ export function PlanStepper({
           <details className="engineering-details" style={{ marginTop: 8 }}>
             <summary>Engineering options</summary>
             <div className="ws-form" style={{ padding: 16, maxWidth: "none" }}>
-              <label>Architecture<select value={draft.architecture} onChange={(e) => update("architecture", e.target.value as PlanDraft["architecture"])}><option value="auto">Automatic</option><option value="hybrid">Hybrid</option><option value="grid-tied">Grid-tied</option><option value="off-grid">Off-grid</option></select></label>
-              <label>Phase<select value={draft.phase} onChange={(e) => update("phase", e.target.value as PlanDraft["phase"])}><option value="auto">Automatic</option><option value="1P">Single phase</option><option value="3P">Three phase</option></select></label>
-              <label>Preferred inverter brand<select value={draft.preferredBrand} onChange={(e) => update("preferredBrand", e.target.value)}><option value="auto">Best catalog match</option>{inverterBrands.map((brand) => <option key={brand} value={brand}>{brand}</option>)}</select></label>
-              <NumberField label="Panel power" suffix="W" value={draft.panelWatts} step={5} min={100} max={1000} onChange={(v) => update("panelWatts", v)} />
-              <NumberField label="Solar to inverter ratio" value={draft.dcAcRatio} step={0.05} min={0.8} max={2} onChange={(v) => update("dcAcRatio", v)} />
-              <NumberField label="Minimum site temperature" suffix="°C" value={draft.minimumAmbientC} min={-20} max={40} onChange={(v) => update("minimumAmbientC", v)} />
-              <label>Cable installation<select value={draft.installationMethod} onChange={(e) => update("installationMethod", e.target.value as PlanDraft["installationMethod"])}><option value="free-air">Free air</option><option value="conduit">Conduit</option><option value="bundled">Bundled</option></select></label>
-              <NumberField label="Cable ambient temperature" suffix="°C" value={draft.cableAmbientC} min={-20} max={70} onChange={(v) => update("cableAmbientC", v)} />
+              <label><span className="field-name">Architecture</span><select value={draft.architecture} onChange={(e) => update("architecture", e.target.value as PlanDraft["architecture"])}><option value="auto">Automatic</option><option value="hybrid">Hybrid</option><option value="grid-tied">Grid-tied</option><option value="off-grid">Off-grid</option></select></label>
+              <label><span className="field-name">Phase</span><select value={draft.phase} onChange={(e) => update("phase", e.target.value as PlanDraft["phase"])}><option value="auto">Automatic</option><option value="1P">Single phase</option><option value="3P">Three phase</option></select></label>
+              <label><span className="field-name">Inverter Brand</span><select value={draft.preferredBrand} onChange={(e) => update("preferredBrand", e.target.value)}><option value="auto">Best catalog match</option>{inverterBrands.map((brand) => <option key={brand} value={brand}>{brand}</option>)}</select></label>
+              <NumberField label="Panel Power" suffix="W" value={draft.panelWatts} step={5} min={100} max={1000} onChange={(v) => update("panelWatts", v)} />
+              <NumberField label="DC/AC Ratio" value={draft.dcAcRatio} step={0.05} min={0.8} max={2} onChange={(v) => update("dcAcRatio", v)} />
+              <NumberField label="Min. Site Temperature" suffix="deg C" value={draft.minimumAmbientC} min={-20} max={40} onChange={(v) => update("minimumAmbientC", v)} />
+              <label><span className="field-name">Cable Installation Method</span><select value={draft.installationMethod} onChange={(e) => update("installationMethod", e.target.value as PlanDraft["installationMethod"])}><option value="free-air">Free air</option><option value="conduit">Conduit</option><option value="bundled">Bundled</option></select></label>
+              <NumberField label="Cable Ambient Temperature" suffix="deg C" value={draft.cableAmbientC} min={-20} max={70} onChange={(v) => update("cableAmbientC", v)} />
             </div>
           </details>
 
           <details className="engineering-details" style={{ marginTop: 8 }}>
             <summary>Cost &amp; return assumptions</summary>
             <div className="ws-form" style={{ padding: 16, maxWidth: "none" }}>
-              <Toggle label="Use workbook-based budget rates" checked={draft.autoCost} onChange={(v) => update("autoCost", v)} />
+              <Toggle label="Use catalog budget rates" checked={draft.autoCost} onChange={(v) => update("autoCost", v)} />
               {(!draft.autoCost || draft.countryCode !== "KE") && (
                 <>
-                  <NumberField label="System cost" suffix={market.currency} value={draft.capexMajor} step={1000} onChange={(v) => update("capexMajor", v)} />
-                  <NumberField label="O&M per year" suffix={market.currency} value={draft.omPerYearMajor} step={100} onChange={(v) => update("omPerYearMajor", v)} />
+                  <NumberField label="Total System Cost" suffix={market.currency} value={draft.capexMajor} step={1000} onChange={(v) => update("capexMajor", v)} />
+                  <NumberField label="Annual O&M Cost" suffix={market.currency} value={draft.omPerYearMajor} step={100} onChange={(v) => update("omPerYearMajor", v)} />
                 </>
               )}
-              <NumberField label="Battery replacement year" suffix="year" value={draft.batteryReplacementYear} min={0} max={40} onChange={(v) => update("batteryReplacementYear", Math.round(v))} />
-              <NumberField label="Battery replacement cost" suffix={market.currency} value={draft.batteryReplacementCostMajor} step={1000} onChange={(v) => update("batteryReplacementCostMajor", v)} />
-              <NumberField label="O&M escalation" suffix="%/year" value={draft.omEscalationPct} max={30} step={0.5} onChange={(v) => update("omEscalationPct", v)} />
+              <NumberField label="Battery Replacement Year" suffix="year" value={draft.batteryReplacementYear} min={0} max={40} onChange={(v) => update("batteryReplacementYear", Math.round(v))} />
+              <NumberField label="Battery Replacement Cost" suffix={market.currency} value={draft.batteryReplacementCostMajor} step={1000} onChange={(v) => update("batteryReplacementCostMajor", v)} />
+              <NumberField label="O&M Escalation" suffix="%/year" value={draft.omEscalationPct} max={30} step={0.5} onChange={(v) => update("omEscalationPct", v)} />
             </div>
           </details>
 
           <details className="engineering-details" style={{ marginTop: 8 }}>
             <summary>Generator backup</summary>
             <div className="ws-form" style={{ padding: 16, maxWidth: "none" }}>
-              <Toggle label="Backup generator available" checked={draft.hasGenerator} onChange={(v) => update("hasGenerator", v)} />
+              <Toggle label="Generator available" checked={draft.hasGenerator} onChange={(v) => update("hasGenerator", v)} />
               {draft.hasGenerator && (
                 <>
-                  <NumberField label="Generator size" suffix="kW" value={draft.generatorKw} step={0.5} onChange={(v) => update("generatorKw", v)} />
-                  <NumberField label="Fuel price" suffix={`${market.currency}/litre`} value={draft.fuelPricePerLMajor} step={1} onChange={(v) => update("fuelPricePerLMajor", v)} />
+                  <NumberField label="Generator Capacity" suffix="kW" value={draft.generatorKw} step={0.5} onChange={(v) => update("generatorKw", v)} />
+                  <NumberField label="Fuel Price" suffix={`${market.currency}/litre`} value={draft.fuelPricePerLMajor} step={1} onChange={(v) => update("fuelPricePerLMajor", v)} />
                 </>
               )}
             </div>
@@ -606,7 +608,7 @@ export function PlanStepper({
         <div className="calc-results-inner">
           <div className="calc-col-header">
             <h2>Results</h2>
-            <span>Live preview</span>
+            <span>Real-time preview</span>
           </div>
           <PreviewPanel draft={draft} />
           <div className="calc-actions">
@@ -620,7 +622,7 @@ export function PlanStepper({
                     SIMULATION_SESSION_STORAGE_KEY,
                     serializeSimulationSession(draft, now, 1),
                   );
-                  window.open("/workspace/simulate", "_blank");
+                  window.open(`/workspace/simulate?country=${encodeURIComponent(draft.countryCode)}`, "_blank");
                 } catch (err) {
                   console.error(err);
                 }

@@ -11,12 +11,12 @@ import Link from "next/link";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Simulation lab | SafariCharge V2.1" };
 
-export default async function SimulatePage({ searchParams }: { searchParams: Promise<{ scenario?: string }> }) {
+export default async function SimulatePage({ searchParams }: { searchParams: Promise<{ scenario?: string; country?: string }> }) {
   const context = await getWorkspaceContext();
   const organization = context?.organization;
   if (!context || !organization) redirect("/auth/sign-in");
 
-  const { scenario: scenarioId } = await searchParams;
+  const { scenario: scenarioId, country } = await searchParams;
   const data = await safeQuery("simulation data", async () => {
     const [scenarioPage, scenario] = await Promise.all([
       listScenarios(organization.id, null, 50),
@@ -29,9 +29,10 @@ export default async function SimulatePage({ searchParams }: { searchParams: Pro
   const { scenarios, scenario } = data.data;
   if (scenarioId && !scenario) notFound();
   const initialDraft = scenario?.draft ?? defaultDraft();
-  // Load the sizing catalog for the draft's market from the database
-  // (falls back to the in-code catalog if unseeded/unreachable).
-  const catalog = await loadSizingCatalog(initialDraft.countryCode);
+  // Use the country from the calculator session (passed via ?country=) so the
+  // catalog matches the user's selected market, not just the default draft market.
+  const catalogCountry = (!scenarioId && country) ? country : initialDraft.countryCode;
+  const catalog = await loadSizingCatalog(catalogCountry);
   return (
     <main>
       <header className="ws-header">
