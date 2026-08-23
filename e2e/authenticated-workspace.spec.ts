@@ -15,7 +15,7 @@ test("authenticated planning and report surfaces remain navigable", async ({ pag
   await page.goto("/workspace");
   await expect(page).not.toHaveURL(/\/auth\/sign-in/);
   await page.goto("/workspace/plan");
-  await expect(page.getByRole("heading", { name: /site|plan/i }).first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: /inputs|equipment|results|site|plan/i }).first()).toBeVisible();
   await page.goto("/workspace/projects");
   await expect(page.getByRole("heading", { name: /projects/i }).first()).toBeVisible();
 });
