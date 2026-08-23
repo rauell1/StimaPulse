@@ -345,7 +345,7 @@ export const SEED_CABLES: CableReference[] = [
 
 /**
  * Kenya balance-of-system cost book. Rates confirmed from Solar Store East
- * Africa / Megawatt Energies Platinum Price Book, May–June 2026.
+ * Africa / Megawatt Energies Platinum Price Book, May-June 2026.
  * VAT 16% and a 10% installation fraction are Kenya-specific.
  */
 export const KENYA_COST_BOOK: CostBook = {
@@ -378,7 +378,7 @@ export const DEFAULT_SIZING_CATALOG: SizingCatalog = {
     sourceTitle: CATALOG_SOURCE,
     sourceUrl: null,
     sourceRevision: CATALOG_VERSION,
-    notes: "Full equipment database from sizing workbook. Solis S6-GC grid-tied prices are indicative — confirm before procurement.",
+    notes: "Full equipment database from sizing workbook. Solis S6-GC grid-tied prices are indicative - confirm before procurement.",
   },
   panels: SEED_PANELS.map((item) => ({
     ...item,
