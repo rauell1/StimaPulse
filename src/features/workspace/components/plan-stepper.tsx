@@ -29,6 +29,7 @@ import { SaveScenarioForm, type SiteOption } from "./save-scenario-form";
 import { SolarLookup } from "./solar-lookup";
 import { BomDetails } from "./bom-details";
 import { MeasuredLoadImport } from "./measured-load-import";
+import { MarketFeedbackPrompt } from "./market-feedback";
 
 function NumberField({
   label,
@@ -464,6 +465,7 @@ export function PlanStepper({
         {/* Section: Grid & Tariff */}
         <details className="calc-section" open>
           <summary>Grid &amp; Tariff</summary>
+          <MarketFeedbackPrompt market={market} />
           <div className="calc-section-body">
             <Toggle label="Grid connection available" checked={draft.gridAvailable} onChange={(v) => update("gridAvailable", v)} />
             {draft.gridAvailable && (

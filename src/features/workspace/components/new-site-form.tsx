@@ -43,10 +43,27 @@ function StepIdentity({
         <label>
           Country / market
           <select value={countryCode} onChange={(e) => setCountryCode(e.target.value)}>
-            {SUPPORTED_MARKETS.map((m) => (
-              <option key={m.countryCode} value={m.countryCode}>{m.label}</option>
-            ))}
+            {SUPPORTED_MARKETS.map((m) => {
+              const suffix = m.tier === "beta" ? " (Beta)" : m.tier === "unlocked" ? " (Unlocked)" : "";
+              return (
+                <option key={m.countryCode} value={m.countryCode}>
+                  {m.label}{suffix}
+                </option>
+              );
+            })}
           </select>
+          {market && market.tier !== "verified" && (
+            <div style={{ marginTop: "8px", fontSize: "12px", color: "var(--muted)", display: "flex", gap: "6px" }}>
+              <span style={{ fontWeight: "700", color: market.tier === "beta" ? "#b1891f" : "#6d5713" }}>
+                {market.tier === "beta" ? "Beta Market:" : "Unlocked Market:"}
+              </span>
+              <span>
+                {market.tier === "beta" 
+                  ? "We are crowd-sourcing tariff verification for this region. You may need to update defaults." 
+                  : "You must fully configure your own tariffs and constraints."}
+              </span>
+            </div>
+          )}
         </label>
         <input type="hidden" name="timezone" value={market?.timezone ?? ""} />
       </div>

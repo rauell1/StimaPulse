@@ -262,3 +262,27 @@ export async function deleteSiteAction(
   revalidatePath("/workspace/plan");
   return {};
 }
+
+export async function submitMarketFeedbackAction(
+  _previous: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const authUserId = await requireAuthUserId();
+  const context = await getWorkspaceContext();
+  const organizationId = context?.organization?.id;
+
+  const data = {
+    countryCode: formData.get("countryCode"),
+    baseTariff: formData.get("baseTariff"),
+    netMetering: formData.get("netMetering"),
+    notes: formData.get("notes"),
+  };
+
+  logger.info("market feedback submitted", {
+    organizationId,
+    authUserId,
+    data,
+  });
+
+  return { error: "" }; // success, no error message
+}
