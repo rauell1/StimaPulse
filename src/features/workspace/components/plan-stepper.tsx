@@ -602,14 +602,16 @@ export function PlanStepper({
         </div>
       </div>
 
-      {/* Column C: Results (sticky) */}
+      {/* Row: Results — full width */}
       <div className="calc-col calc-col-results">
+        <div className="calc-col-header">
+          <h2>Results</h2>
+          <span>Real-time preview</span>
+        </div>
         <div className="calc-results-inner">
-          <div className="calc-col-header">
-            <h2>Results</h2>
-            <span>Real-time preview</span>
+          <div className="preview-panel-wrap">
+            <PreviewPanel draft={draft} />
           </div>
-          <PreviewPanel draft={draft} />
           <div className="calc-actions">
             <button
               type="button"
@@ -641,3 +643,4 @@ export function PlanStepper({
     </div>
   );
 }
+

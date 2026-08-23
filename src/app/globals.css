@@ -586,10 +586,10 @@ a { color:inherit; text-decoration:none; transition: color 0.2s ease, opacity 0.
 @media(max-width:620px){.nav-sign-in{display:none}.nav-actions{gap:0}.nav-cta span{display:none}.product-grid{grid-template-columns:1fr}.product-grid article.featured{grid-column:auto}.use-case-grid{grid-template-columns:1fr}.use-case-grid article{border-right:0;border-bottom:1px solid var(--line)}.use-case-grid article:last-child{border-bottom:0}.trust{padding:34px 24px}.site-footer{grid-template-columns:1fr}.site-footer nav{justify-content:flex-start}.site-footer>p{grid-column:auto}}
 @media(max-width:520px){.shell{width:min(100% - 28px,1180px)}.nav{height:75px}.nav-cta{padding:11px 13px}.brand small{display:none}.hero h1{font-size:48px}.decision-card{padding:18px}.card-topline small{display:none}.system-size{align-items:flex-start;flex-direction:column;gap:8px}.decision-stats{grid-template-columns:1fr}.estimator-actions{align-items:flex-start;flex-direction:column}.architecture{padding:24px 18px}.plan-step-panel{padding:20px 16px}.ws-site-list li{flex-wrap:wrap;gap:8px}.ws-site-list li>div{min-width:0;word-break:break-word}.product-grid article{min-height:0;padding:26px}.product-grid h3{margin-top:26px}.landing-cta{padding-block:60px}.landing-report-top{padding:20px}.landing-report-metrics>div{padding:16px 18px}.landing-report-assumptions,.landing-report-reco{padding:22px 20px}.problem-cards article{padding:22px 20px}}
 
-/* ── 3-column calculator layout ──────────────────────────────────────────── */
+/* ── 2-column + full-width results layout ─────────────────────────────────── */
 .plan-calculator {
   display: grid;
-  grid-template-columns: minmax(260px, 1fr) minmax(260px, 1fr) minmax(260px, 1fr);
+  grid-template-columns: minmax(280px, 1fr) minmax(280px, 1fr);
   align-items: start;
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -755,10 +755,25 @@ a { color:inherit; text-decoration:none; transition: color 0.2s ease, opacity 0.
 /* field suffix / hint reset so they don't inherit the label uppercase */
 .calc-section-body label small { font-size: 11px; font-weight: 400; color: var(--muted); text-transform: none; letter-spacing: 0; }
 .calc-col-results {
-  position: sticky;
-  top: 0;
-  max-height: 100vh;
-  overflow-y: auto;
+  grid-column: 1 / -1;
+  position: static;
+  max-height: none;
+}
+.calc-results-inner {
+  display: flex;
+  flex-direction: row;
+  align-items: start;
+  gap: 0;
+}
+.calc-results-inner > .preview-panel-wrap {
+  flex: 1;
+  min-width: 0;
+}
+.calc-results-inner > .calc-actions {
+  width: 260px;
+  flex-shrink: 0;
+  padding: 16px;
+  border-left: 1px solid var(--line);
 }
 .calc-results-inner {
   padding: 0;
@@ -805,13 +820,11 @@ a { color:inherit; text-decoration:none; transition: color 0.2s ease, opacity 0.
   padding-top: 12px;
   border-top: 1px solid var(--line);
 }
-@media (max-width: 1100px) {
-  .plan-calculator { grid-template-columns: 1fr 1fr; }
-  .calc-col-results { position: static; max-height: none; grid-column: 1 / -1; }
-}
 @media (max-width: 700px) {
   .plan-calculator { grid-template-columns: 1fr; }
   .calc-col-results { grid-column: auto; }
+  .calc-results-inner { flex-direction: column; }
+  .calc-results-inner > .calc-actions { width: auto; border-left: none; border-top: 1px solid var(--line); }
 }
 
 /* Simulation cockpit */
