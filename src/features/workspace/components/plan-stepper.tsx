@@ -309,6 +309,7 @@ export function PlanStepper({
       {/* Column A: Inputs */}
       <div className="calc-col calc-col-inputs">
         <div className="calc-col-header">
+          <span className="calc-col-num">1</span>
           <h2>Inputs</h2>
           <span>Site &middot; Load &middot; Grid &middot; Finance</span>
         </div>
@@ -541,6 +542,7 @@ export function PlanStepper({
       {/* Column B: Equipment */}
       <div className="calc-col calc-col-equipment">
         <div className="calc-col-header">
+          <span className="calc-col-num">2</span>
           <h2>Equipment</h2>
           <span>Auto-sized recommendation</span>
         </div>
@@ -605,6 +607,7 @@ export function PlanStepper({
       {/* Column C: Results */}
       <div className="calc-col calc-col-results">
         <div className="calc-col-header">
+          <span className="calc-col-num">3</span>
           <h2>Results</h2>
           <span>Real-time preview</span>
         </div>
