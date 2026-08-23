@@ -8,7 +8,7 @@ describe("sizeSystem", () => {
     const second = sizeSystem(DEFAULT_SIZING_REQUEST);
     expect(first).toEqual(second);
     expect(first.inverter.acKw).toBeGreaterThanOrEqual(
-      DEFAULT_SIZING_REQUEST.peakLoadKw * 1.25 * 0.95,
+      DEFAULT_SIZING_REQUEST.peakLoadKw * 1.25,
     );
     expect(first.pv.panelCount).toBeGreaterThan(0);
     expect(first.cost.total).toBeGreaterThan(first.cost.equipment);
