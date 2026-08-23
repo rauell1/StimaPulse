@@ -421,7 +421,7 @@ export function PlanStepper({
                   <option key={id} value={id}>{s.label}</option>
                 ))}
               </select>
-              <small className="field-hint">Template shape — measured profiles replace this when you have data.</small>
+              <small className="field-hint">Template shape - measured profiles replace this when you have data.</small>
             </label>
             <MeasuredLoadImport onImport={(profile) => {
               update("measuredLoadKwByHour", profile.hourlyKw);
@@ -431,7 +431,7 @@ export function PlanStepper({
             }} />
             {draft.measuredLoadSource ? <p className="report-note">Using measured profile from {draft.measuredLoadSource}.</p> : null}
 
-            {/* EV Charging — folded in as optional toggle */}
+            {/* EV Charging - folded in as optional toggle */}
             <div className="calc-ev-toggle">
               <Toggle
                 label="EV charging on site"
@@ -450,7 +450,7 @@ export function PlanStepper({
                   <NumberField label="Chargers" value={draft.evChargerCount} onChange={(v) => update("evChargerCount", Math.round(v))} />
                   <NumberField label="Charger power" suffix="kW" value={draft.evChargerPowerKw} step={0.5} onChange={(v) => update("evChargerPowerKw", v)} />
                   <NumberField label="Flexible daytime charging" suffix="kWh/day, 08:00-17:00" value={draft.evDaytimeFlexibleKwh} onChange={(v) => update("evDaytimeFlexibleKwh", v)} hint="Sessions that can shift toward solar surplus." />
-                  <NumberField label="Evening charging" suffix="kWh/day, 18:00-23:00" value={draft.evEveningKwh} onChange={(v) => update("evEveningKwh", v)} hint="Fixed sessions — not assumed to move into solar hours." />
+                  <NumberField label="Evening charging" suffix="kWh/day, 18:00-23:00" value={draft.evEveningKwh} onChange={(v) => update("evEveningKwh", v)} hint="Fixed sessions - not assumed to move into solar hours." />
                 </div>
               )}
             </div>

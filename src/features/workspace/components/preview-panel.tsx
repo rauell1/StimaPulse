@@ -184,8 +184,8 @@ export function PreviewPanel({ draft }: { draft: PlanDraft }) {
         {payback !== null && (
           <div style={{ gridColumn: "1 / -1", fontSize: "0.82em", color: "var(--muted)", paddingTop: 6, display: "flex", gap: 20 }}>
             <span>±10% solar yield sensitivity:</span>
-            <span>Cautious (−10%): <strong style={{ color: "var(--ink)" }}>{paybackCautious !== null ? `${paybackCautious.toFixed(1)} yr` : "—"}</strong></span>
-            <span>Favourable (+10%): <strong style={{ color: "var(--ink)" }}>{paybackFavourable !== null ? `${paybackFavourable.toFixed(1)} yr` : "—"}</strong></span>
+            <span>Cautious (-10%): <strong style={{ color: "var(--ink)" }}>{paybackCautious !== null ? `${paybackCautious.toFixed(1)} yr` : "n/a"}</strong></span>
+            <span>Favourable (+10%): <strong style={{ color: "var(--ink)" }}>{paybackFavourable !== null ? `${paybackFavourable.toFixed(1)} yr` : "n/a"}</strong></span>
           </div>
         )}
       </dl>
