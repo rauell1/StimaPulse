@@ -669,6 +669,10 @@ a { color:inherit; text-decoration:none; transition: color 0.2s ease, opacity 0.
 .engineering-details .compare-table-wrap {
   overflow-x: auto;
   max-width: 100%;
+  border-radius: 8px;
+  box-shadow: none;
+  margin-bottom: 0;
+  border: 1px solid var(--line);
 }
 .engineering-details .compare-table-wrap .report-table,
 .engineering-details .compare-table-wrap table {
@@ -679,6 +683,12 @@ a { color:inherit; text-decoration:none; transition: color 0.2s ease, opacity 0.
 .engineering-details .compare-table-wrap .report-table td,
 .engineering-details .compare-table-wrap table td {
   white-space: nowrap;
+  padding: 8px 12px;
+}
+.engineering-details .compare-table-wrap .report-table th,
+.engineering-details .compare-table-wrap table th {
+  padding: 8px 12px;
+  width: auto;
 }
 /* BomDetails and other scroll wrappers inside accordion panels */
 .engineering-details [style*="overflowX"] {
