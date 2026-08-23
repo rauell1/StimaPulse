@@ -37,7 +37,7 @@ describe("nextStepFor", () => {
     ).toEqual({
       kind: "review-recommendation",
       label: "Open project",
-      href: "/workspace/projects/scenario-1#recommendation",
+      href: "/workspace/projects/scenario-1",
       proposal: {
         label: "Open proposal",
         href: "/workspace/projects/scenario-1/proposal/run-1",
