@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { getWorkspaceContext, getOverviewStats, getPortfolioAggregates } from "@/features/workspace/queries";
 import { mostActionableScenario } from "@/features/workspace/scenario-queries";
 import { safeQuery } from "@/features/workspace/safe-query";
@@ -51,7 +52,7 @@ async function HomeContent({ organizationId }: { organizationId: string }) {
 
 export default async function HomePage() {
   const context = await getWorkspaceContext();
-  if (!context?.organization) return null;
+  if (!context?.organization) redirect("/auth/sign-in");
   return (
     <main>
       <header className="ws-header">

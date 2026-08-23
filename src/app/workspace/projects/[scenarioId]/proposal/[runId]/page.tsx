@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { energyInsights } from "@/domain/energy-insights";
 import { EnergyDonut } from "@/features/workspace/components/energy-donut";
 import { PrintReportButton } from "@/features/workspace/components/print-report-button";
@@ -112,7 +112,7 @@ function QuotationTable({ sizing, currency }: { sizing: BuildableSystem; currenc
 export default async function ProposalPage({ params }: { params: Promise<{ scenarioId: string; runId: string }> }) {
   const context = await getWorkspaceContext();
   const organization = context?.organization;
-  if (!context || !organization) return null;
+  if (!context || !organization) redirect("/auth/sign-in");
   const { scenarioId, runId } = await params;
   const query = await safeQuery("client proposal run", () => getRunRecord(organization.id, runId));
   if (!query.ok) return <DegradedNotice />;

@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getWorkspaceContext } from "@/features/workspace/queries";
 import { getScenario, listScenarios } from "@/features/workspace/scenario-queries";
 import { defaultDraft } from "@/features/workspace/plan-draft";
@@ -14,7 +14,7 @@ export const metadata = { title: "Simulation lab | SafariCharge V2.1" };
 export default async function SimulatePage({ searchParams }: { searchParams: Promise<{ scenario?: string }> }) {
   const context = await getWorkspaceContext();
   const organization = context?.organization;
-  if (!context || !organization) return null;
+  if (!context || !organization) redirect("/auth/sign-in");
 
   const { scenario: scenarioId } = await searchParams;
   const data = await safeQuery("simulation data", async () => {

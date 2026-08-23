@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getWorkspaceContext } from "@/features/workspace/queries";
 import { getOptimizationStudy, getSavedDesignMetrics } from "@/features/decision-platform/queries";
 import { clampBalancedWeights, costSensitivityAnalysis, objectiveWeightings, DEFAULT_BALANCED_WEIGHTS, MAX_BALANCED_WEIGHT, type BalancedWeights } from "@/domain/optimizer";
@@ -31,7 +31,7 @@ export default async function OptimizationStudyPage({
   params: Promise<{ studyId: string }>;
 }) {
   const context = await getWorkspaceContext();
-  if (!context?.organization) return null;
+  if (!context?.organization) redirect("/auth/sign-in");
   const { studyId } = await params;
   const result = await safeQuery("optimization study", () =>
     getOptimizationStudy(context.organization!.id, studyId),

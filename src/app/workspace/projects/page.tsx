@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import {
   getWorkspaceContext,
   listSites,
@@ -199,7 +200,7 @@ export default async function ProjectsPage({
 }) {
   const context = await getWorkspaceContext();
   const organization = context?.organization;
-  if (!context || !organization) return null;
+  if (!context || !organization) redirect("/auth/sign-in");
 
   const params = await searchParams;
   const canCreate = organization.role !== "viewer";

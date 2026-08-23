@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getWorkspaceContext } from "@/features/workspace/queries";
 import { getScenario, type ScenarioDetail } from "@/features/workspace/scenario-queries";
 import { marketFor } from "@/features/workspace/plan-draft";
@@ -31,7 +31,7 @@ export default async function ComparePage({
 }) {
   const context = await getWorkspaceContext();
   const organization = context?.organization;
-  if (!context || !organization) return null;
+  if (!context || !organization) redirect("/auth/sign-in");
 
   const { a, b } = await searchParams;
   if (!a || !b) notFound();
