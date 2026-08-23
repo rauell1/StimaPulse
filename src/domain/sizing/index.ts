@@ -206,7 +206,7 @@ function selectInverter(
   let combinations = buildCombinations(products);
 
   // Off-grid inverters are small; when the load exceeds their parallel limit,
-  // fall back to hybrid inverters — these support island mode without a grid.
+  // fall back to hybrid inverters - these support island mode without a grid.
   if (combinations.length === 0 && architecture === "off-grid") {
     let hybridCandidates = inverters.filter((p) => p.architecture === "hybrid");
     const hybridPhaseMatches = hybridCandidates.filter((p) => p.phase === preferredPhase);

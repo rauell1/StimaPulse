@@ -301,7 +301,7 @@ export function PlanStepper({
   let topLevelSizing;
   try {
     topLevelSizing = resolveAutomaticDraft(draft, catalog).sizing;
-  } catch (error) {
+  } catch {
     // leave undefined
   }
 
