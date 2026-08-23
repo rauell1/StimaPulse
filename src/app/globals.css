@@ -733,7 +733,11 @@ a { color:inherit; text-decoration:none; transition: color 0.2s ease, opacity 0.
   max-width: 100%;
 }
 .bom-details-container {
-  overflow-x: auto;
+  overflow-x: hidden;
+  max-width: 100%;
+}
+details.engineering-details {
+  overflow-x: hidden;
   max-width: 100%;
 }
 /* Make every label inside the calculator sections stack like ws-form labels */
