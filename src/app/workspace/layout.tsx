@@ -32,6 +32,9 @@ export default async function WorkspaceLayout({
   });
   if (!context) redirect("/auth/sign-in");
 
+  const { data: _adminSession } = await auth.getSession();
+  const isAdminUser = _adminSession?.user?.email?.toLowerCase() === "royokola3@gmail.com";
+
   // First-run only: offer V1 data claiming before fresh-org creation.
   let claimAvailable = false;
   if (!context.organization && !context.degraded) {
@@ -57,7 +60,7 @@ export default async function WorkspaceLayout({
           <small>V2.1</small>
         </Link>
         {context.organization && (
-          <WorkspaceNavLinks />
+          <WorkspaceNavLinks isAdmin={isAdminUser} />
         )}
         <div className="workspace-nav-right">
           {context.organization && (
