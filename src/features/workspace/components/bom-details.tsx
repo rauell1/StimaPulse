@@ -71,7 +71,7 @@ export function BomDetails({ sizing }: { sizing: BuildableSystem }) {
         <h4 style={{ margin: "0 0 10px 0", fontSize: "14px", fontWeight: 700, color: "var(--ink)" }}>
           2. Turnkey Cost Breakdown ({cost.currency})
         </h4>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "10px" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))", gap: "10px" }}>
           <div style={{ padding: "12px", border: "1px solid var(--line)", borderRadius: "8px", background: "#fff" }}>
             <span style={{ fontSize: "10px", fontWeight: 700, color: "var(--muted)", textTransform: "uppercase" }}>Equipment</span>
             <div style={{ fontSize: "16px", fontWeight: 700, marginTop: "4px", color: "var(--ink)" }}>{formatCurrency(cost.equipment, "")}</div>
