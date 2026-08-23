@@ -130,6 +130,9 @@ export const planDraftSchema = z.object({
   omEscalationPct: z.number().min(-10).max(30).default(5),
   batteryReplacementYear: z.number().int().min(0).max(40).default(11),
   batteryReplacementCostMajor: z.number().min(0).max(1e12).default(0),
+  debtFractionPct: z.number().min(0).max(100).default(0),
+  loanInterestRatePct: z.number().min(0).max(50).default(12),
+  loanTermYears: z.number().int().min(1).max(30).default(7),
 });
 
 export interface PlanDraft {
@@ -205,6 +208,9 @@ export interface PlanDraft {
   omEscalationPct: number;
   batteryReplacementYear: number;
   batteryReplacementCostMajor: number;
+  debtFractionPct: number;
+  loanInterestRatePct: number;
+  loanTermYears: number;
 }
 
 export function defaultDraft(): PlanDraft {
@@ -281,6 +287,9 @@ export function defaultDraft(): PlanDraft {
     omEscalationPct: 5,
     batteryReplacementYear: 11,
     batteryReplacementCostMajor: 0,
+    debtFractionPct: 0,
+    loanInterestRatePct: 12,
+    loanTermYears: 7,
   };
 }
 

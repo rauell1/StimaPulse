@@ -87,6 +87,25 @@ export function PreviewPanel({ draft }: { draft: PlanDraft }) {
   const money = (minor: number) => formatMoneyMinor(minor, market.currency, market.minorUnitExponent, market.countryCode);
   const noTariff = financial.baselineCostDayMinor === 0;
 
+  // LCOE: simple (undiscounted) total lifecycle cost / total lifetime solar kWh
+  const capexMajor = activeDraft.autoCost && sizing.cost.total > 0
+    ? sizing.cost.total
+    : activeDraft.capexMajor;
+  const years = activeDraft.analysisYears;
+  const totalCostMajor = capexMajor + (activeDraft.omPerYearMajor * years) + activeDraft.batteryReplacementCostMajor;
+  let totalSolarKwh = 0;
+  for (let t = 1; t <= years; t++) totalSolarKwh += dispatch.solarKwhDay * 365 * Math.pow(1 - 0.005, t - 1);
+  const lcoeMajor = capexMajor > 0 && totalSolarKwh > 0 ? totalCostMajor / totalSolarKwh : null;
+  const lcoeMinor = lcoeMajor !== null ? Math.round(lcoeMajor * Math.pow(10, market.minorUnitExponent)) : null;
+  const gridPriceMinor = activeDraft.offPeakPriceMajor > 0
+    ? Math.round(activeDraft.offPeakPriceMajor * Math.pow(10, market.minorUnitExponent))
+    : null;
+
+  // ±10% solar yield sensitivity on simple payback
+  const payback = financial.simplePaybackYears;
+  const paybackCautious = payback !== null ? payback / 0.9 : null;
+  const paybackFavourable = payback !== null ? payback / 1.1 : null;
+
   return (
     <div className="preview-panel">
       <p className="preview-authority" role="note">
@@ -146,6 +165,28 @@ export function PreviewPanel({ draft }: { draft: PlanDraft }) {
             <div><dt>Discounted payback</dt><dd>{financial.discountedPaybackYears === null ? "no payback" : `${financial.discountedPaybackYears.toFixed(1)} yr`}</dd></div>
             <div><dt>Lifetime saving</dt><dd>{money(financial.lifetimeSavingsMinor)}</dd></div>
           </>
+        )}
+        {lcoeMinor !== null && (
+          <div style={{ gridColumn: "1 / -1", borderTop: "1px solid var(--line)", paddingTop: 10, marginTop: 4 }}>
+            <dt>LCOE</dt>
+            <dd>
+              {money(lcoeMinor)}/kWh
+              {gridPriceMinor !== null && (
+                <span style={{ marginLeft: 8, fontSize: "0.85em", color: lcoeMinor < gridPriceMinor ? "var(--moss)" : "#a52d2d" }}>
+                  {lcoeMinor < gridPriceMinor
+                    ? `${money(gridPriceMinor - lcoeMinor)}/kWh below grid`
+                    : `${money(lcoeMinor - gridPriceMinor)}/kWh above grid`}
+                </span>
+              )}
+            </dd>
+          </div>
+        )}
+        {payback !== null && (
+          <div style={{ gridColumn: "1 / -1", fontSize: "0.82em", color: "var(--muted)", paddingTop: 6, display: "flex", gap: 20 }}>
+            <span>±10% solar yield sensitivity:</span>
+            <span>Cautious (-10%): <strong style={{ color: "var(--ink)" }}>{paybackCautious !== null ? `${paybackCautious.toFixed(1)} yr` : "n/a"}</strong></span>
+            <span>Favourable (+10%): <strong style={{ color: "var(--ink)" }}>{paybackFavourable !== null ? `${paybackFavourable.toFixed(1)} yr` : "n/a"}</strong></span>
+          </div>
         )}
       </dl>
 
