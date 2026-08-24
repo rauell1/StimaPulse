@@ -13,8 +13,8 @@ export function FloatingConsentTrigger() {
     return () => window.clearTimeout(timer);
   }, [hasConsented, isBannerVisible]);
 
-  // Show floating badge if user has already made a choice and the initial banner is closed
-  if (!hasConsented || isBannerVisible) return null;
+  // Hide floating badge completely as requested by user
+  return null;
 
   return (
     <button
