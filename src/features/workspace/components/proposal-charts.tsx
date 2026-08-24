@@ -2,14 +2,13 @@ import type { HourFlow } from "@/domain/schema";
 import type { PreviewInputs } from "@/domain/schema";
 import type { FinancialSummary } from "@/domain/schema";
 
-// Chart canvas dimensions
 const W = 560;
 const H = 196;
 const PL = 52; // left pad (y-axis labels)
-const PR = 12; // right pad
+const PR = 32; // right pad (soc axis labels)
 const PT = 12; // top pad
 const PB = 36; // bottom pad (x-axis labels)
-const CW = W - PL - PR; // 496
+const CW = W - PL - PR; // 476
 const CH = H - PT - PB; // 148
 
 function round2(n: number): number {
@@ -76,9 +75,13 @@ function DailyEnergyChart({ hours }: { hours: HourFlow[] }) {
         {yTicks.map((t) => (
           <line key={t.label} x1={PL} y1={t.y} x2={W - PR} y2={t.y} stroke="#e2e6df" strokeWidth="1" />
         ))}
-        {/* Y-axis labels */}
+        {/* Y-axis labels (kW) */}
         {yTicks.map((t) => (
           <text key={t.label} x={PL - 6} y={t.y + 4} textAnchor="end" fontSize="9" fill="#6d7f6a">{t.label} kW</text>
+        ))}
+        {/* Y-axis labels (SOC %) */}
+        {yTicks.map((t, i) => (
+          <text key={`soc-${i}`} x={W - PR + 6} y={t.y + 4} textAnchor="start" fontSize="9" fill="#275d4a">{i * 25}%</text>
         ))}
         {/* Solar area fill */}
         <polygon points={solarAreaPts} fill="#d9f95f" fillOpacity="0.3" />
