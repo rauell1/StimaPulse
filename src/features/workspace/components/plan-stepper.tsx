@@ -22,7 +22,7 @@ import {
   shadingLossFrac,
   SHADE_PRESETS,
 } from "@/domain/shading";
-import { analyzeSizingSensitivity, DEFAULT_SIZING_CATALOG, type SizingCatalog } from "@/domain/sizing";
+import { analyzeSizingSensitivityReport, DEFAULT_SIZING_CATALOG, type SizingCatalog } from "@/domain/sizing";
 import { localeForCountry } from "@/lib/format";
 import { PreviewPanel } from "./preview-panel";
 import { SaveScenarioForm, type SiteOption } from "./save-scenario-form";
@@ -208,7 +208,8 @@ function RecommendationCard({ draft, catalog }: { draft: PlanDraft; catalog: Siz
   const battery = sizing.battery.product
     ? `${sizing.battery.modules} x ${sizing.battery.product.model}`
     : "No battery required";
-  const sensitivity = analyzeSizingSensitivity(draftToSizingRequest(draft), catalog);
+  const { cases: sensitivity, excluded: sensitivityExcluded } =
+    analyzeSizingSensitivityReport(draftToSizingRequest(draft), catalog);
   const market = marketFor(draft.countryCode);
   const locale = localeForCountry(draft.countryCode);
   return (
@@ -265,6 +266,15 @@ function RecommendationCard({ draft, catalog }: { draft: PlanDraft; catalog: Siz
             </tbody>
           </table>
         </div>
+        {sensitivityExcluded.length > 0 && (
+          <ul style={{ margin: "10px 0 0", paddingLeft: 18, fontSize: 13 }}>
+            {sensitivityExcluded.map((item) => (
+              <li key={item.id}>
+                <strong>{item.label}</strong> not shown: {item.reason}
+              </li>
+            ))}
+          </ul>
+        )}
       </details>
     </section>
   );

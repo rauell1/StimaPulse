@@ -14,6 +14,7 @@ import { MONTH_NAMES } from "@/domain/solar-resource";
 import { shadingLossFrac } from "@/domain/shading";
 import { SolarProvenanceBadge } from "@/features/workspace/components/solar-provenance-badge";
 import { formatMoneyMinor } from "@/lib/format";
+import { loadSizingCatalog } from "@/features/workspace/sizing-catalog-source";
 
 export const dynamic = "force-dynamic";
 
@@ -68,6 +69,13 @@ export default async function ReportPage({
   const totalDemand = d.loadKwhDay + d.evKwhDay + d.evUnservedKwhDay;
   const insights = energyInsights(outputs);
   const sizing = inputs.engineeringSizing ?? null;
+  // Catalog prices can be edited after a run is computed, which leaves the
+  // costs below reflecting the catalog as it stood at computation time.
+  const liveCatalog = await loadSizingCatalog();
+  const catalogEditedAt = liveCatalog.governance.operatorEditedAt ?? null;
+  const pricesChangedSinceRun = Boolean(
+    catalogEditedAt && new Date(catalogEditedAt) > run.createdAt,
+  );
   const flatAnnualSolarKwh = d.solarKwhDay * 365;
   const seasonalityFrac =
     outputs.annual && flatAnnualSolarKwh > 0
@@ -95,6 +103,15 @@ export default async function ReportPage({
       {!authoritative && (
         <p className="report-preview-banner" role="note">
           PLANNING PREVIEW - This report was generated from a preliminary simulation. Confirm an authoritative run for final procurement decisions.
+        </p>
+      )}
+
+      {pricesChangedSinceRun && (
+        <p className="report-preview-banner" role="note">
+          EQUIPMENT PRICES UPDATED - The catalog was edited on{" "}
+          {new Date(catalogEditedAt!).toISOString().slice(0, 10)}, after this
+          report was computed. Costs below reflect the prices in force at
+          computation time. Re-run the assessment for current pricing.
         </p>
       )}
 

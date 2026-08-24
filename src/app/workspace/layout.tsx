@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
+import { isCatalogAdmin } from "@/lib/catalog-admin";
 import { logger } from "@/lib/observability/logger";
 import { getWorkspaceContext } from "@/features/workspace/queries";
 import { findClaimableImport } from "@/features/workspace/v1-claim";
@@ -32,8 +33,8 @@ export default async function WorkspaceLayout({
   });
   if (!context) redirect("/auth/sign-in");
 
-  const { data: _adminSession } = await auth.getSession();
-  const isAdminUser = _adminSession?.user?.email?.toLowerCase() === "royokola3@gmail.com";
+  const { data: adminSession } = await auth.getSession();
+  const isAdminUser = isCatalogAdmin(adminSession?.user?.email);
 
   // First-run only: offer V1 data claiming before fresh-org creation.
   let claimAvailable = false;

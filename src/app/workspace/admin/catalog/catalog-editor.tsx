@@ -8,6 +8,7 @@ import {
   deletePanelAction,
   upsertBatteryAction,
   deleteBatteryAction,
+  exportCatalogAction,
 } from "./actions";
 import type {
   InverterProduct,
@@ -17,14 +18,34 @@ import type {
   Phase,
   BatteryClass,
   DataConfidence,
+  CatalogAuditEntry,
+  CatalogItemGovernance,
 } from "@/domain/sizing/catalog";
 
-type Tab = "inverters" | "panels" | "batteries";
+type Tab = "inverters" | "panels" | "batteries" | "history";
 
 interface Props {
   inverters: InverterProduct[];
   panels: PanelProduct[];
   batteries: BatteryProduct[];
+  auditLog: CatalogAuditEntry[];
+}
+
+/** Operator-added products are live; the server applies the same default. */
+const NEW_ITEM_GOVERNANCE: CatalogItemGovernance = {
+  lifecycleStatus: "active",
+  referenceUrl: null,
+  replacedById: null,
+};
+
+/**
+ * Parses a numeric field. An empty or malformed entry becomes NaN rather
+ * than a silent 0, so the server rejects it with a field-specific message
+ * instead of writing a wrong price.
+ */
+function num(value: string): number {
+  if (value.trim() === "") return Number.NaN;
+  return Number(value);
 }
 
 const CONFIDENCE_OPTIONS: DataConfidence[] = ["confirmed", "indicative", "estimated"];
@@ -121,15 +142,15 @@ function InverterRow({
               {BATT_CLASS_OPTIONS.map((b) => <option key={b}>{b}</option>)}
             </select>
           </label>
-          <label>Rated AC kW<input type="number" value={draft.ratedAcKw} onChange={(e) => set("ratedAcKw", parseFloat(e.target.value))} /></label>
-          <label>Max PV kWp<input type="number" value={draft.maxPvKwp} onChange={(e) => set("maxPvKwp", parseFloat(e.target.value))} /></label>
-          <label>MPPTs<input type="number" value={draft.mpptCount} onChange={(e) => set("mpptCount", parseInt(e.target.value))} /></label>
-          <label>Max parallel units<input type="number" value={draft.maxParallelUnits} onChange={(e) => set("maxParallelUnits", parseInt(e.target.value))} /></label>
-          <label>Max batt A<input type="number" value={draft.maxBatteryCurrentA} onChange={(e) => set("maxBatteryCurrentA", parseFloat(e.target.value))} /></label>
-          <label>Batt V min<input type="number" value={draft.batteryVoltageMinV ?? ""} onChange={(e) => set("batteryVoltageMinV", e.target.value ? parseFloat(e.target.value) : null)} /></label>
-          <label>Batt V max<input type="number" value={draft.batteryVoltageMaxV ?? ""} onChange={(e) => set("batteryVoltageMaxV", e.target.value ? parseFloat(e.target.value) : null)} /></label>
-          <label>Efficiency<input type="number" step="0.001" value={draft.efficiencyFrac} onChange={(e) => set("efficiencyFrac", parseFloat(e.target.value))} /></label>
-          <label>Price (KES)<input type="number" value={draft.price} onChange={(e) => set("price", parseInt(e.target.value))} /></label>
+          <label>Rated AC kW<input type="number" value={draft.ratedAcKw} onChange={(e) => set("ratedAcKw", num(e.target.value))} /></label>
+          <label>Max PV kWp<input type="number" value={draft.maxPvKwp} onChange={(e) => set("maxPvKwp", num(e.target.value))} /></label>
+          <label>MPPTs<input type="number" value={draft.mpptCount} onChange={(e) => set("mpptCount", num(e.target.value))} /></label>
+          <label>Max parallel units<input type="number" value={draft.maxParallelUnits} onChange={(e) => set("maxParallelUnits", num(e.target.value))} /></label>
+          <label>Max batt A<input type="number" value={draft.maxBatteryCurrentA} onChange={(e) => set("maxBatteryCurrentA", num(e.target.value))} /></label>
+          <label>Batt V min<input type="number" value={draft.batteryVoltageMinV ?? ""} onChange={(e) => set("batteryVoltageMinV", e.target.value ? num(e.target.value) : null)} /></label>
+          <label>Batt V max<input type="number" value={draft.batteryVoltageMaxV ?? ""} onChange={(e) => set("batteryVoltageMaxV", e.target.value ? num(e.target.value) : null)} /></label>
+          <label>Efficiency<input type="number" step="0.001" value={draft.efficiencyFrac} onChange={(e) => set("efficiencyFrac", num(e.target.value))} /></label>
+          <label>Price (KES)<input type="number" value={draft.price} onChange={(e) => set("price", num(e.target.value))} /></label>
           <label>Confidence
             <select value={draft.confidence} onChange={(e) => set("confidence", e.target.value as DataConfidence)}>
               {CONFIDENCE_OPTIONS.map((c) => <option key={c}>{c}</option>)}
@@ -209,12 +230,12 @@ function PanelRow({
           <label>ID<input value={draft.id} onChange={(e) => set("id", e.target.value)} /></label>
           <label>Brand<input value={draft.brand} onChange={(e) => set("brand", e.target.value)} /></label>
           <label>Model<input value={draft.model} onChange={(e) => set("model", e.target.value)} /></label>
-          <label>Watts<input type="number" value={draft.watts} onChange={(e) => set("watts", parseFloat(e.target.value))} /></label>
-          <label>Vmp (V)<input type="number" step="0.01" value={draft.vmpV} onChange={(e) => set("vmpV", parseFloat(e.target.value))} /></label>
-          <label>Voc (V)<input type="number" step="0.01" value={draft.vocV} onChange={(e) => set("vocV", parseFloat(e.target.value))} /></label>
-          <label>Isc (A)<input type="number" step="0.01" value={draft.iscA} onChange={(e) => set("iscA", parseFloat(e.target.value))} /></label>
-          <label>Gamma (%/C)<input type="number" step="0.0001" value={draft.gammaFracPerC} onChange={(e) => set("gammaFracPerC", parseFloat(e.target.value))} /></label>
-          <label>Price (KES)<input type="number" value={draft.price} onChange={(e) => set("price", parseInt(e.target.value))} /></label>
+          <label>Watts<input type="number" value={draft.watts} onChange={(e) => set("watts", num(e.target.value))} /></label>
+          <label>Vmp (V)<input type="number" step="0.01" value={draft.vmpV} onChange={(e) => set("vmpV", num(e.target.value))} /></label>
+          <label>Voc (V)<input type="number" step="0.01" value={draft.vocV} onChange={(e) => set("vocV", num(e.target.value))} /></label>
+          <label>Isc (A)<input type="number" step="0.01" value={draft.iscA} onChange={(e) => set("iscA", num(e.target.value))} /></label>
+          <label>Gamma (%/C)<input type="number" step="0.0001" value={draft.gammaFracPerC} onChange={(e) => set("gammaFracPerC", num(e.target.value))} /></label>
+          <label>Price (KES)<input type="number" value={draft.price} onChange={(e) => set("price", num(e.target.value))} /></label>
           <label>Confidence
             <select value={draft.confidence} onChange={(e) => set("confidence", e.target.value as DataConfidence)}>
               {CONFIDENCE_OPTIONS.map((c) => <option key={c}>{c}</option>)}
@@ -300,14 +321,14 @@ function BatteryRow({
               {["LV", "HV"].map((c) => <option key={c}>{c}</option>)}
             </select>
           </label>
-          <label>Module kWh<input type="number" step="0.01" value={draft.moduleKwh} onChange={(e) => set("moduleKwh", parseFloat(e.target.value))} /></label>
-          <label>Module V<input type="number" step="0.1" value={draft.moduleVoltageV} onChange={(e) => set("moduleVoltageV", parseFloat(e.target.value))} /></label>
-          <label>Min modules/bank<input type="number" value={draft.minModulesPerBank} onChange={(e) => set("minModulesPerBank", parseInt(e.target.value))} /></label>
-          <label>Max modules/bank<input type="number" value={draft.maxModulesPerBank} onChange={(e) => set("maxModulesPerBank", parseInt(e.target.value))} /></label>
-          <label>Max banks<input type="number" value={draft.maxBanks} onChange={(e) => set("maxBanks", parseInt(e.target.value))} /></label>
-          <label>Max cont C<input type="number" step="0.1" value={draft.maxContinuousC} onChange={(e) => set("maxContinuousC", parseFloat(e.target.value))} /></label>
-          <label>Price (KES)<input type="number" value={draft.price} onChange={(e) => set("price", parseInt(e.target.value))} /></label>
-          <label>BDU price (KES)<input type="number" value={draft.bduPrice} onChange={(e) => set("bduPrice", parseInt(e.target.value))} /></label>
+          <label>Module kWh<input type="number" step="0.01" value={draft.moduleKwh} onChange={(e) => set("moduleKwh", num(e.target.value))} /></label>
+          <label>Module V<input type="number" step="0.1" value={draft.moduleVoltageV} onChange={(e) => set("moduleVoltageV", num(e.target.value))} /></label>
+          <label>Min modules/bank<input type="number" value={draft.minModulesPerBank} onChange={(e) => set("minModulesPerBank", num(e.target.value))} /></label>
+          <label>Max modules/bank<input type="number" value={draft.maxModulesPerBank} onChange={(e) => set("maxModulesPerBank", num(e.target.value))} /></label>
+          <label>Max banks<input type="number" value={draft.maxBanks} onChange={(e) => set("maxBanks", num(e.target.value))} /></label>
+          <label>Max cont C<input type="number" step="0.1" value={draft.maxContinuousC} onChange={(e) => set("maxContinuousC", num(e.target.value))} /></label>
+          <label>Price (KES)<input type="number" value={draft.price} onChange={(e) => set("price", num(e.target.value))} /></label>
+          <label>BDU price (KES)<input type="number" value={draft.bduPrice} onChange={(e) => set("bduPrice", num(e.target.value))} /></label>
           <label>Confidence
             <select value={draft.confidence} onChange={(e) => set("confidence", e.target.value as DataConfidence)}>
               {CONFIDENCE_OPTIONS.map((c) => <option key={c}>{c}</option>)}
@@ -332,6 +353,7 @@ function blankInverter(): InverterProduct {
     batteryClass: "HV", ratedAcKw: 10, maxPvKwp: 15, mpptCount: 2,
     maxBatteryCurrentA: 50, batteryVoltageMinV: 160, batteryVoltageMaxV: 800,
     maxParallelUnits: 10, efficiencyFrac: 0.98, price: 0, confidence: "indicative",
+    governance: NEW_ITEM_GOVERNANCE,
   };
 }
 
@@ -339,6 +361,7 @@ function blankPanel(): PanelProduct {
   return {
     id: "", brand: "Jinko", model: "", watts: 580, vmpV: 42.59, vocV: 50.11,
     iscA: 14.37, gammaFracPerC: -0.0029, price: 0, confidence: "indicative",
+    governance: NEW_ITEM_GOVERNANCE,
   };
 }
 
@@ -347,13 +370,16 @@ function blankBattery(): BatteryProduct {
     id: "", brand: "Dyness", model: "", batteryClass: "HV", moduleKwh: 5.12,
     moduleVoltageV: 51.2, minModulesPerBank: 3, maxModulesPerBank: 15,
     maxBanks: 8, maxContinuousC: 1, price: 0, bduPrice: 0, confidence: "indicative",
+    governance: NEW_ITEM_GOVERNANCE,
   };
 }
 
 // ── Main editor ──────────────────────────────────────────────────────────────
 
-export function CatalogEditor({ inverters: initInverters, panels: initPanels, batteries: initBatteries }: Props) {
+export function CatalogEditor({ inverters: initInverters, panels: initPanels, batteries: initBatteries, auditLog }: Props) {
   const [tab, setTab] = useState<Tab>("inverters");
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
   const [inverters, setInverters] = useState(initInverters);
   const [panels, setPanels] = useState(initPanels);
   const [batteries, setBatteries] = useState(initBatteries);
@@ -405,6 +431,28 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
     });
   }
 
+  async function exportCatalog() {
+    setExporting(true);
+    setExportError(null);
+    try {
+      const res = await exportCatalogAction();
+      if (res.error || !res.json) {
+        setExportError(res.error ?? "Export failed.");
+        return;
+      }
+      const url = URL.createObjectURL(
+        new Blob([res.json], { type: "application/json" }),
+      );
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = res.filename ?? "sizing-catalog.json";
+      link.click();
+      URL.revokeObjectURL(url);
+    } finally {
+      setExporting(false);
+    }
+  }
+
   const setInv = (k: keyof InverterProduct, v: unknown) =>
     setNewInv((d) => ({ ...d, [k]: v }));
   const setPnl = (k: keyof PanelProduct, v: unknown) =>
@@ -451,7 +499,17 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
         <button className={`admin-tab${tab === "batteries" ? " active" : ""}`} onClick={() => setTab("batteries")}>
           Batteries ({batteries.length})
         </button>
+        <button className={`admin-tab${tab === "history" ? " active" : ""}`} onClick={() => setTab("history")}>
+          History ({auditLog.length})
+        </button>
+        <span style={{ marginLeft: "auto", alignSelf: "center", paddingBottom: 6 }}>
+          <button className="admin-btn" onClick={exportCatalog} disabled={exporting}>
+            {exporting ? "Exporting..." : "Export JSON"}
+          </button>
+        </span>
       </div>
+
+      {exportError && <p className="admin-error">{exportError}</p>}
 
       {tab === "inverters" && (
         <>
@@ -468,15 +526,15 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
                 <label>Architecture<select value={newInv.architecture} onChange={(e) => setInv("architecture", e.target.value as Architecture)}>{ARCH_OPTIONS.map((a) => <option key={a}>{a}</option>)}</select></label>
                 <label>Phase<select value={newInv.phase} onChange={(e) => setInv("phase", e.target.value as Phase)}>{PHASE_OPTIONS.map((p) => <option key={p}>{p}</option>)}</select></label>
                 <label>Battery class<select value={newInv.batteryClass} onChange={(e) => setInv("batteryClass", e.target.value as BatteryClass)}>{BATT_CLASS_OPTIONS.map((b) => <option key={b}>{b}</option>)}</select></label>
-                <label>Rated AC kW<input type="number" value={newInv.ratedAcKw} onChange={(e) => setInv("ratedAcKw", parseFloat(e.target.value))} /></label>
-                <label>Max PV kWp<input type="number" value={newInv.maxPvKwp} onChange={(e) => setInv("maxPvKwp", parseFloat(e.target.value))} /></label>
-                <label>MPPTs<input type="number" value={newInv.mpptCount} onChange={(e) => setInv("mpptCount", parseInt(e.target.value))} /></label>
-                <label>Max parallel<input type="number" value={newInv.maxParallelUnits} onChange={(e) => setInv("maxParallelUnits", parseInt(e.target.value))} /></label>
-                <label>Max batt A<input type="number" value={newInv.maxBatteryCurrentA} onChange={(e) => setInv("maxBatteryCurrentA", parseFloat(e.target.value))} /></label>
-                <label>Batt V min<input type="number" value={newInv.batteryVoltageMinV ?? ""} onChange={(e) => setInv("batteryVoltageMinV", e.target.value ? parseFloat(e.target.value) : null)} /></label>
-                <label>Batt V max<input type="number" value={newInv.batteryVoltageMaxV ?? ""} onChange={(e) => setInv("batteryVoltageMaxV", e.target.value ? parseFloat(e.target.value) : null)} /></label>
-                <label>Efficiency<input type="number" step="0.001" value={newInv.efficiencyFrac} onChange={(e) => setInv("efficiencyFrac", parseFloat(e.target.value))} /></label>
-                <label>Price (KES)<input type="number" value={newInv.price} onChange={(e) => setInv("price", parseInt(e.target.value))} /></label>
+                <label>Rated AC kW<input type="number" value={newInv.ratedAcKw} onChange={(e) => setInv("ratedAcKw", num(e.target.value))} /></label>
+                <label>Max PV kWp<input type="number" value={newInv.maxPvKwp} onChange={(e) => setInv("maxPvKwp", num(e.target.value))} /></label>
+                <label>MPPTs<input type="number" value={newInv.mpptCount} onChange={(e) => setInv("mpptCount", num(e.target.value))} /></label>
+                <label>Max parallel<input type="number" value={newInv.maxParallelUnits} onChange={(e) => setInv("maxParallelUnits", num(e.target.value))} /></label>
+                <label>Max batt A<input type="number" value={newInv.maxBatteryCurrentA} onChange={(e) => setInv("maxBatteryCurrentA", num(e.target.value))} /></label>
+                <label>Batt V min<input type="number" value={newInv.batteryVoltageMinV ?? ""} onChange={(e) => setInv("batteryVoltageMinV", e.target.value ? num(e.target.value) : null)} /></label>
+                <label>Batt V max<input type="number" value={newInv.batteryVoltageMaxV ?? ""} onChange={(e) => setInv("batteryVoltageMaxV", e.target.value ? num(e.target.value) : null)} /></label>
+                <label>Efficiency<input type="number" step="0.001" value={newInv.efficiencyFrac} onChange={(e) => setInv("efficiencyFrac", num(e.target.value))} /></label>
+                <label>Price (KES)<input type="number" value={newInv.price} onChange={(e) => setInv("price", num(e.target.value))} /></label>
                 <label>Confidence<select value={newInv.confidence} onChange={(e) => setInv("confidence", e.target.value as DataConfidence)}>{CONFIDENCE_OPTIONS.map((c) => <option key={c}>{c}</option>)}</select></label>
               </div>
               {addError && <p className="admin-error">{addError}</p>}
@@ -522,12 +580,12 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
                 <label>ID<input placeholder="e.g. jinko-650" value={newPanel.id} onChange={(e) => setPnl("id", e.target.value)} /></label>
                 <label>Brand<input value={newPanel.brand} onChange={(e) => setPnl("brand", e.target.value)} /></label>
                 <label>Model<input value={newPanel.model} onChange={(e) => setPnl("model", e.target.value)} /></label>
-                <label>Watts<input type="number" value={newPanel.watts} onChange={(e) => setPnl("watts", parseFloat(e.target.value))} /></label>
-                <label>Vmp (V)<input type="number" step="0.01" value={newPanel.vmpV} onChange={(e) => setPnl("vmpV", parseFloat(e.target.value))} /></label>
-                <label>Voc (V)<input type="number" step="0.01" value={newPanel.vocV} onChange={(e) => setPnl("vocV", parseFloat(e.target.value))} /></label>
-                <label>Isc (A)<input type="number" step="0.01" value={newPanel.iscA} onChange={(e) => setPnl("iscA", parseFloat(e.target.value))} /></label>
-                <label>Gamma (%/C)<input type="number" step="0.0001" value={newPanel.gammaFracPerC} onChange={(e) => setPnl("gammaFracPerC", parseFloat(e.target.value))} /></label>
-                <label>Price (KES)<input type="number" value={newPanel.price} onChange={(e) => setPnl("price", parseInt(e.target.value))} /></label>
+                <label>Watts<input type="number" value={newPanel.watts} onChange={(e) => setPnl("watts", num(e.target.value))} /></label>
+                <label>Vmp (V)<input type="number" step="0.01" value={newPanel.vmpV} onChange={(e) => setPnl("vmpV", num(e.target.value))} /></label>
+                <label>Voc (V)<input type="number" step="0.01" value={newPanel.vocV} onChange={(e) => setPnl("vocV", num(e.target.value))} /></label>
+                <label>Isc (A)<input type="number" step="0.01" value={newPanel.iscA} onChange={(e) => setPnl("iscA", num(e.target.value))} /></label>
+                <label>Gamma (%/C)<input type="number" step="0.0001" value={newPanel.gammaFracPerC} onChange={(e) => setPnl("gammaFracPerC", num(e.target.value))} /></label>
+                <label>Price (KES)<input type="number" value={newPanel.price} onChange={(e) => setPnl("price", num(e.target.value))} /></label>
                 <label>Confidence<select value={newPanel.confidence} onChange={(e) => setPnl("confidence", e.target.value as DataConfidence)}>{CONFIDENCE_OPTIONS.map((c) => <option key={c}>{c}</option>)}</select></label>
               </div>
               {addError && <p className="admin-error">{addError}</p>}
@@ -574,14 +632,14 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
                 <label>Brand<input value={newBattery.brand} onChange={(e) => setBatt("brand", e.target.value)} /></label>
                 <label>Model<input value={newBattery.model} onChange={(e) => setBatt("model", e.target.value)} /></label>
                 <label>Class<select value={newBattery.batteryClass} onChange={(e) => setBatt("batteryClass", e.target.value as "LV" | "HV")}>{["LV", "HV"].map((c) => <option key={c}>{c}</option>)}</select></label>
-                <label>Module kWh<input type="number" step="0.01" value={newBattery.moduleKwh} onChange={(e) => setBatt("moduleKwh", parseFloat(e.target.value))} /></label>
-                <label>Module V<input type="number" step="0.1" value={newBattery.moduleVoltageV} onChange={(e) => setBatt("moduleVoltageV", parseFloat(e.target.value))} /></label>
-                <label>Min mod/bank<input type="number" value={newBattery.minModulesPerBank} onChange={(e) => setBatt("minModulesPerBank", parseInt(e.target.value))} /></label>
-                <label>Max mod/bank<input type="number" value={newBattery.maxModulesPerBank} onChange={(e) => setBatt("maxModulesPerBank", parseInt(e.target.value))} /></label>
-                <label>Max banks<input type="number" value={newBattery.maxBanks} onChange={(e) => setBatt("maxBanks", parseInt(e.target.value))} /></label>
-                <label>Max cont C<input type="number" step="0.1" value={newBattery.maxContinuousC} onChange={(e) => setBatt("maxContinuousC", parseFloat(e.target.value))} /></label>
-                <label>Price (KES)<input type="number" value={newBattery.price} onChange={(e) => setBatt("price", parseInt(e.target.value))} /></label>
-                <label>BDU price (KES)<input type="number" value={newBattery.bduPrice} onChange={(e) => setBatt("bduPrice", parseInt(e.target.value))} /></label>
+                <label>Module kWh<input type="number" step="0.01" value={newBattery.moduleKwh} onChange={(e) => setBatt("moduleKwh", num(e.target.value))} /></label>
+                <label>Module V<input type="number" step="0.1" value={newBattery.moduleVoltageV} onChange={(e) => setBatt("moduleVoltageV", num(e.target.value))} /></label>
+                <label>Min mod/bank<input type="number" value={newBattery.minModulesPerBank} onChange={(e) => setBatt("minModulesPerBank", num(e.target.value))} /></label>
+                <label>Max mod/bank<input type="number" value={newBattery.maxModulesPerBank} onChange={(e) => setBatt("maxModulesPerBank", num(e.target.value))} /></label>
+                <label>Max banks<input type="number" value={newBattery.maxBanks} onChange={(e) => setBatt("maxBanks", num(e.target.value))} /></label>
+                <label>Max cont C<input type="number" step="0.1" value={newBattery.maxContinuousC} onChange={(e) => setBatt("maxContinuousC", num(e.target.value))} /></label>
+                <label>Price (KES)<input type="number" value={newBattery.price} onChange={(e) => setBatt("price", num(e.target.value))} /></label>
+                <label>BDU price (KES)<input type="number" value={newBattery.bduPrice} onChange={(e) => setBatt("bduPrice", num(e.target.value))} /></label>
                 <label>Confidence<select value={newBattery.confidence} onChange={(e) => setBatt("confidence", e.target.value as DataConfidence)}>{CONFIDENCE_OPTIONS.map((c) => <option key={c}>{c}</option>)}</select></label>
               </div>
               {addError && <p className="admin-error">{addError}</p>}
@@ -613,6 +671,38 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
             </table>
           </div>
         </>
+      )}
+
+      {tab === "history" && (
+        <div className="admin-table-wrap">
+          {auditLog.length === 0 ? (
+            <p style={{ fontSize: 13, color: "var(--text-muted, #666)" }}>
+              No edits have been recorded for this catalog row yet.
+            </p>
+          ) : (
+            <table>
+              <thead>
+                <tr>
+                  {["When", "Who", "Action", "Type", "Item", "Detail"].map((h) => (
+                    <th key={h} className="admin-cell" style={{ textAlign: "left" }}>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {auditLog.map((row, index) => (
+                  <tr key={`${row.at}-${row.entityId}-${index}`}>
+                    <td className="admin-cell">{new Date(row.at).toLocaleString()}</td>
+                    <td className="admin-cell">{row.actor}</td>
+                    <td className="admin-cell">{row.action}</td>
+                    <td className="admin-cell">{row.entity}</td>
+                    <td className="admin-cell"><code style={{ fontSize: 11 }}>{row.entityId}</code></td>
+                    <td className="admin-cell">{row.summary}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
       )}
     </div>
   );

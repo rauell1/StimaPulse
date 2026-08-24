@@ -56,3 +56,60 @@ describe("sizing catalog governance", () => {
     ).toThrow(/duplicated/);
   });
 });
+
+describe("catalog validation guards admin writes", () => {
+  const base = DEFAULT_SIZING_CATALOG;
+
+  it("accepts a catalog carrying operator audit metadata", () => {
+    const edited = {
+      ...base,
+      governance: {
+        ...base.governance,
+        operatorEditedAt: "2026-08-24T10:00:00.000Z",
+        auditLog: [
+          {
+            at: "2026-08-24T10:00:00.000Z",
+            actor: "operator@example.com",
+            action: "upsert" as const,
+            entity: "inverter" as const,
+            entityId: base.inverters[0]!.id,
+            summary: "price change",
+          },
+        ],
+      },
+    };
+    expect(() => parseGovernedSizingCatalog(edited)).not.toThrow();
+  });
+
+  it("still accepts a catalog with no audit metadata", () => {
+    expect(() => parseGovernedSizingCatalog(base)).not.toThrow();
+  });
+
+  it("rejects a negative price so a bad edit is never written", () => {
+    const broken = {
+      ...base,
+      inverters: base.inverters.map((item, index) =>
+        index === 0 ? { ...item, price: -1 } : item,
+      ),
+    };
+    expect(() => parseGovernedSizingCatalog(broken)).toThrow();
+  });
+
+  it("rejects a duplicated component id", () => {
+    const broken = {
+      ...base,
+      panels: [...base.panels, base.panels[0]!],
+    };
+    expect(() => parseGovernedSizingCatalog(broken)).toThrow();
+  });
+
+  it("rejects a positive temperature coefficient", () => {
+    const broken = {
+      ...base,
+      panels: base.panels.map((item, index) =>
+        index === 0 ? { ...item, gammaFracPerC: 0.004 } : item,
+      ),
+    };
+    expect(() => parseGovernedSizingCatalog(broken)).toThrow();
+  });
+});

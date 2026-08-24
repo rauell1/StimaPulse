@@ -1,5 +1,6 @@
 import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
+import { desc, eq } from "drizzle-orm";
 import { regionalPresets, sizingCatalogs } from "../src/db/schema";
 import { regionalPresetSeeds } from "../src/db/seed/regional-presets";
 import { sizingCatalogSeeds } from "../src/db/seed/sizing-catalog";
@@ -50,6 +51,45 @@ async function main() {
       skipped: presetSkipped,
     }),
   );
+
+  // A newly seeded catalog version becomes the row the app serves, so any
+  // price the operator edited through the admin dashboard on the previous
+  // version stops being used. That is intended, but it must never be
+  // silent: warn loudly enough to be seen in the deploy log.
+  for (const seed of sizingCatalogSeeds) {
+    const existing = await db
+      .select({
+        version: sizingCatalogs.version,
+        governance: sizingCatalogs.governance,
+      })
+      .from(sizingCatalogs)
+      .where(eq(sizingCatalogs.slug, seed.slug))
+      .orderBy(desc(sizingCatalogs.createdAt))
+      .limit(1);
+
+    const live = existing[0];
+    if (!live || live.version === seed.version) continue;
+    const governance = live.governance as {
+      operatorEditedAt?: string | null;
+      auditLog?: unknown[];
+    } | null;
+    if (!governance?.operatorEditedAt) continue;
+
+    console.warn(
+      JSON.stringify({
+        warning: "operator_catalog_edits_superseded",
+        slug: seed.slug,
+        supersededVersion: live.version,
+        newVersion: seed.version,
+        lastOperatorEditAt: governance.operatorEditedAt,
+        recordedEdits: Array.isArray(governance.auditLog)
+          ? governance.auditLog.length
+          : 0,
+        detail:
+          "Admin dashboard price edits on the superseded version are no longer served. Re-apply them or fold them into the seed.",
+      }),
+    );
+  }
 
   let catalogInserted = 0;
   let catalogSkipped = 0;
