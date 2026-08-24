@@ -24,7 +24,7 @@ export const catalogAuditEntrySchema = z.object({
   at: z.iso.datetime(),
   actor: z.string().trim().min(1).max(320),
   action: z.enum(["upsert", "delete"]),
-  entity: z.enum(["inverter", "panel", "battery"]),
+  entity: z.enum(["inverter", "panel", "battery", "cost-book"]),
   entityId: z.string().trim().min(1).max(120),
   summary: z.string().trim().max(500),
 }).strict();
@@ -114,7 +114,7 @@ const cableSchema = z.object({
   acPricePerMeter: finiteNonNegative,
 }).strict();
 
-const costBookSchema = z.object({
+export const costBookSchema = z.object({
   currency: z.string().trim().regex(/^[A-Z]{3}$/),
   region: z.string().trim().regex(/^[A-Z]{2}$/),
   source: z.string().trim().min(1),

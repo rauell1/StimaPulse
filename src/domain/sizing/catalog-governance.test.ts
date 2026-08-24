@@ -113,3 +113,54 @@ describe("catalog validation guards admin writes", () => {
     expect(() => parseGovernedSizingCatalog(broken)).toThrow();
   });
 });
+
+describe("cost book guards", () => {
+  const base = DEFAULT_SIZING_CATALOG;
+
+  it("accepts a plausible rate change", () => {
+    const edited = {
+      ...base,
+      costBook: { ...base.costBook, vatFrac: 0.18, mountingPerKwp: 9000 },
+    };
+    expect(() => parseGovernedSizingCatalog(edited)).not.toThrow();
+  });
+
+  it("rejects a VAT fraction above 1, which would be a percentage typo", () => {
+    const broken = { ...base, costBook: { ...base.costBook, vatFrac: 16 } };
+    expect(() => parseGovernedSizingCatalog(broken)).toThrow();
+  });
+
+  it("rejects a negative installation fraction", () => {
+    const broken = {
+      ...base,
+      costBook: { ...base.costBook, installationFrac: -0.1 },
+    };
+    expect(() => parseGovernedSizingCatalog(broken)).toThrow();
+  });
+
+  it("rejects a negative balance-of-system rate", () => {
+    const broken = { ...base, costBook: { ...base.costBook, transport: -1 } };
+    expect(() => parseGovernedSizingCatalog(broken)).toThrow();
+  });
+
+  it("records a cost-book audit entry", () => {
+    const edited = {
+      ...base,
+      governance: {
+        ...base.governance,
+        operatorEditedAt: "2026-08-24T12:00:00.000Z",
+        auditLog: [
+          {
+            at: "2026-08-24T12:00:00.000Z",
+            actor: "operator@example.com",
+            action: "upsert" as const,
+            entity: "cost-book" as const,
+            entityId: "cost-book",
+            summary: "VAT 0.18",
+          },
+        ],
+      },
+    };
+    expect(() => parseGovernedSizingCatalog(edited)).not.toThrow();
+  });
+});

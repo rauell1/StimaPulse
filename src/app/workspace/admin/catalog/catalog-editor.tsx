@@ -9,6 +9,7 @@ import {
   upsertBatteryAction,
   deleteBatteryAction,
   exportCatalogAction,
+  upsertCostBookAction,
 } from "./actions";
 import type {
   InverterProduct,
@@ -20,15 +21,50 @@ import type {
   DataConfidence,
   CatalogAuditEntry,
   CatalogItemGovernance,
+  CostBook,
 } from "@/domain/sizing/catalog";
 
-type Tab = "inverters" | "panels" | "batteries" | "history";
+type Tab = "inverters" | "panels" | "batteries" | "costs" | "history";
 
 interface Props {
   inverters: InverterProduct[];
   panels: PanelProduct[];
   batteries: BatteryProduct[];
+  costBook: CostBook;
   auditLog: CatalogAuditEntry[];
+}
+
+/** The cost book rates an operator may edit, in display order. */
+const COST_MONEY_FIELDS: { key: EditableCostKey; label: string; per: string }[] = [
+  { key: "mountingPerKwp", label: "Mounting", per: "per kWp" },
+  { key: "mc4PerKwp", label: "MC4 connectors", per: "per kWp" },
+  { key: "dcCombinerPerInverter", label: "DC combiner", per: "per inverter" },
+  { key: "dcSpdPerInverter", label: "DC surge protection", per: "per inverter" },
+  { key: "dcIsolatorPerInverter", label: "DC isolator", per: "per inverter" },
+  { key: "mccbPerInverter", label: "MCCB", per: "per inverter" },
+  { key: "monitoringDonglePerInverter", label: "Monitoring dongle", per: "per inverter" },
+  { key: "acDistributionBoard", label: "AC distribution board", per: "per system" },
+  { key: "acSpd", label: "AC surge protection", per: "per system" },
+  { key: "earthing", label: "Earthing", per: "per system" },
+  { key: "containment", label: "Containment", per: "per system" },
+  { key: "transport", label: "Transport", per: "per system" },
+  { key: "batteryRackPerBank", label: "Battery rack", per: "per bank" },
+  { key: "batteryFusePerBank", label: "Battery fuse", per: "per bank" },
+  { key: "batteryConnectorPerBank", label: "Battery connector", per: "per bank" },
+];
+
+type EditableCostKey = keyof Omit<CostBook, "currency" | "region" | "source">;
+type EditableCostBook = Pick<CostBook, EditableCostKey>;
+
+function toEditableCostBook(book: CostBook): EditableCostBook {
+  const keys: EditableCostKey[] = [
+    ...COST_MONEY_FIELDS.map((field) => field.key),
+    "installationFrac",
+    "vatFrac",
+  ];
+  return Object.fromEntries(
+    keys.map((key) => [key, book[key]]),
+  ) as EditableCostBook;
 }
 
 /** Operator-added products are live; the server applies the same default. */
@@ -76,7 +112,7 @@ function InverterRow({
 
   function save() {
     start(async () => {
-      const res = await upsertInverterAction(draft);
+      const res = await upsertInverterAction(draft, inv.id);
       if (res.error) { setError(res.error); return; }
       setEditing(false);
       onSaved(draft);
@@ -185,7 +221,7 @@ function PanelRow({
 
   function save() {
     start(async () => {
-      const res = await upsertPanelAction(draft);
+      const res = await upsertPanelAction(draft, panel.id);
       if (res.error) { setError(res.error); return; }
       setEditing(false);
       onSaved(draft);
@@ -270,7 +306,7 @@ function BatteryRow({
 
   function save() {
     start(async () => {
-      const res = await upsertBatteryAction(draft);
+      const res = await upsertBatteryAction(draft, battery.id);
       if (res.error) { setError(res.error); return; }
       setEditing(false);
       onSaved(draft);
@@ -345,6 +381,94 @@ function BatteryRow({
   );
 }
 
+// ── Cost book editor ─────────────────────────────────────────────────────────
+
+function CostBookEditor({ costBook }: { costBook: CostBook }) {
+  const [draft, setDraft] = useState<EditableCostBook>(toEditableCostBook(costBook));
+  const [pending, start] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+
+  const set = (k: EditableCostKey, v: number) => {
+    setSaved(false);
+    setDraft((d) => ({ ...d, [k]: v }));
+  };
+
+  function save() {
+    setError(null);
+    start(async () => {
+      const res = await upsertCostBookAction(draft);
+      if (res.error) { setError(res.error); return; }
+      setSaved(true);
+    });
+  }
+
+  const pct = (value: number) =>
+    Number.isFinite(value) ? `${(value * 100).toFixed(1)}%` : "-";
+
+  return (
+    <div>
+      <p className="admin-section-title">
+        Balance-of-system rates, in {costBook.currency} ({costBook.region})
+      </p>
+      <p style={{ fontSize: 13, color: "var(--text-muted, #666)", margin: "0 0 16px" }}>
+        These rates apply to every quote the engine produces. Currency, region,
+        and source identify the cost book and are not editable here.
+      </p>
+
+      <div className="admin-edit-grid">
+        {COST_MONEY_FIELDS.map((field) => (
+          <label key={field.key}>
+            {field.label} <span style={{ fontWeight: 400, opacity: 0.7 }}>({field.per})</span>
+            <input
+              type="number"
+              value={draft[field.key]}
+              onChange={(e) => set(field.key, num(e.target.value))}
+            />
+          </label>
+        ))}
+        <label>
+          Installation <span style={{ fontWeight: 400, opacity: 0.7 }}>(fraction = {pct(draft.installationFrac)})</span>
+          <input
+            type="number"
+            step="0.01"
+            value={draft.installationFrac}
+            onChange={(e) => set("installationFrac", num(e.target.value))}
+          />
+        </label>
+        <label>
+          VAT <span style={{ fontWeight: 400, opacity: 0.7 }}>(fraction = {pct(draft.vatFrac)})</span>
+          <input
+            type="number"
+            step="0.01"
+            value={draft.vatFrac}
+            onChange={(e) => set("vatFrac", num(e.target.value))}
+          />
+        </label>
+      </div>
+
+      {error && <p className="admin-error">{error}</p>}
+      {saved && !error && (
+        <p style={{ color: "#2f6d55", fontSize: 13, margin: "6px 0 0", fontWeight: 600 }}>
+          Saved. New assessments use these rates immediately.
+        </p>
+      )}
+      <div className="admin-edit-actions">
+        <button className="admin-btn admin-btn-primary" onClick={save} disabled={pending}>
+          {pending ? "Saving..." : "Save rates"}
+        </button>
+        <button
+          className="admin-btn"
+          onClick={() => { setDraft(toEditableCostBook(costBook)); setError(null); setSaved(false); }}
+          disabled={pending}
+        >
+          Reset
+        </button>
+      </div>
+    </div>
+  );
+}
+
 // ── New-item blank helpers ────────────────────────────────────────────────────
 
 function blankInverter(): InverterProduct {
@@ -376,7 +500,7 @@ function blankBattery(): BatteryProduct {
 
 // ── Main editor ──────────────────────────────────────────────────────────────
 
-export function CatalogEditor({ inverters: initInverters, panels: initPanels, batteries: initBatteries, auditLog }: Props) {
+export function CatalogEditor({ inverters: initInverters, panels: initPanels, batteries: initBatteries, costBook, auditLog }: Props) {
   const [tab, setTab] = useState<Tab>("inverters");
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
@@ -499,6 +623,9 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
         <button className={`admin-tab${tab === "batteries" ? " active" : ""}`} onClick={() => setTab("batteries")}>
           Batteries ({batteries.length})
         </button>
+        <button className={`admin-tab${tab === "costs" ? " active" : ""}`} onClick={() => setTab("costs")}>
+          Costs
+        </button>
         <button className={`admin-tab${tab === "history" ? " active" : ""}`} onClick={() => setTab("history")}>
           History ({auditLog.length})
         </button>
@@ -558,7 +685,7 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
                   <InverterRow
                     key={inv.id}
                     inv={inv}
-                    onSaved={(updated) => setInverters((p) => p.map((i) => i.id === inv.id ? updated : i))}
+                    onSaved={(updated) => setInverters((p) => p.map((i) => i.id === inv.id ? updated : i).sort((a, b) => a.id.localeCompare(b.id)))}
                     onDeleted={() => setInverters((p) => p.filter((i) => i.id !== inv.id))}
                   />
                 ))}
@@ -609,7 +736,7 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
                   <PanelRow
                     key={p.id}
                     panel={p}
-                    onSaved={(updated) => setPanels((prev) => prev.map((x) => x.id === p.id ? updated : x))}
+                    onSaved={(updated) => setPanels((prev) => prev.map((x) => x.id === p.id ? updated : x).sort((a, b) => a.id.localeCompare(b.id)))}
                     onDeleted={() => setPanels((prev) => prev.filter((x) => x.id !== p.id))}
                   />
                 ))}
@@ -663,7 +790,7 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
                   <BatteryRow
                     key={b.id}
                     battery={b}
-                    onSaved={(updated) => setBatteries((prev) => prev.map((x) => x.id === b.id ? updated : x))}
+                    onSaved={(updated) => setBatteries((prev) => prev.map((x) => x.id === b.id ? updated : x).sort((a, b) => a.id.localeCompare(b.id)))}
                     onDeleted={() => setBatteries((prev) => prev.filter((x) => x.id !== b.id))}
                   />
                 ))}
@@ -672,6 +799,8 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
           </div>
         </>
       )}
+
+      {tab === "costs" && <CostBookEditor costBook={costBook} />}
 
       {tab === "history" && (
         <div className="admin-table-wrap">

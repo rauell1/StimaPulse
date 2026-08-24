@@ -7,10 +7,12 @@ import { auth } from "@/lib/auth";
 import { db } from "@/db";
 import { sizingCatalogs } from "@/db/schema";
 import { isCatalogAdmin } from "@/lib/catalog-admin";
+import { upsertById } from "./upsert-by-id";
 import { logger } from "@/lib/observability/logger";
 import {
   CATALOG_AUDIT_LIMIT,
   batterySchema,
+  costBookSchema,
   governedSizingCatalogSchema,
   inverterSchema,
   normalizeStoredSizingCatalog,
@@ -20,6 +22,7 @@ import type {
   BatteryProduct,
   CatalogAuditEntry,
   CatalogItemGovernance,
+  CostBook,
   InverterProduct,
   PanelProduct,
   SizingCatalog,
@@ -49,12 +52,6 @@ function describe(error: z.ZodError): string {
   return path ? `${path}: ${issue.message}` : issue.message;
 }
 
-function upsertById<T extends { id: string }>(list: T[], item: T): T[] {
-  const next = list.filter((entry) => entry.id !== item.id);
-  next.push(item);
-  return next.sort((a, b) => a.id.localeCompare(b.id));
-}
-
 /**
  * Loads the active catalog, applies one mutation, and writes it back only
  * when the whole resulting document still satisfies the governed catalog
@@ -67,7 +64,7 @@ function upsertById<T extends { id: string }>(list: T[], item: T): T[] {
  */
 async function mutateActiveCatalog(
   entry: Pick<CatalogAuditEntry, "action" | "entity" | "entityId" | "summary">,
-  apply: (catalog: SizingCatalog) => SizingCatalog,
+  apply: (catalog: SizingCatalog) => SizingCatalog | { error: string },
 ): Promise<CatalogActionResult> {
   const { data: session } = await auth.getSession();
   const email = session?.user?.email;
@@ -101,6 +98,7 @@ async function mutateActiveCatalog(
   const at = new Date().toISOString();
   const auditEntry: CatalogAuditEntry = { at, actor, ...entry };
   const mutated = apply(current);
+  if ("error" in mutated) return { error: mutated.error };
   const candidate: SizingCatalog = {
     ...mutated,
     governance: {
@@ -123,6 +121,8 @@ async function mutateActiveCatalog(
       panels: next.panels,
       inverters: next.inverters,
       batteries: next.batteries,
+      cables: next.cables,
+      costBook: next.costBook,
       governance: next.governance,
     })
     .where(eq(sizingCatalogs.id, row.id));
@@ -147,6 +147,7 @@ async function mutateActiveCatalog(
 
 export async function upsertInverterAction(
   input: InverterProduct,
+  originalId?: string,
 ): Promise<CatalogActionResult> {
   const parsed = inverterSchema.safeParse({
     ...input,
@@ -154,15 +155,20 @@ export async function upsertInverterAction(
   });
   if (!parsed.success) return { error: describe(parsed.error) };
   const item = parsed.data as InverterProduct;
+  const renamed = originalId && originalId !== item.id;
 
   return mutateActiveCatalog(
     {
       action: "upsert",
       entity: "inverter",
       entityId: item.id,
-      summary: `${item.brand} ${item.model}, ${item.ratedAcKw} kW, price ${item.price}`,
+      summary: `${renamed ? `Renamed from ${originalId}. ` : ""}${item.brand} ${item.model}, ${item.ratedAcKw} kW, price ${item.price}`,
     },
-    (catalog) => ({ ...catalog, inverters: upsertById(catalog.inverters, item) }),
+    (catalog) => {
+      const inverters = upsertById(catalog.inverters, item, originalId);
+      if ("error" in inverters) return inverters;
+      return { ...catalog, inverters };
+    },
   );
 }
 
@@ -187,6 +193,7 @@ export async function deleteInverterAction(
 
 export async function upsertPanelAction(
   input: PanelProduct,
+  originalId?: string,
 ): Promise<CatalogActionResult> {
   const parsed = panelSchema.safeParse({
     ...input,
@@ -194,15 +201,20 @@ export async function upsertPanelAction(
   });
   if (!parsed.success) return { error: describe(parsed.error) };
   const item = parsed.data as PanelProduct;
+  const renamed = originalId && originalId !== item.id;
 
   return mutateActiveCatalog(
     {
       action: "upsert",
       entity: "panel",
       entityId: item.id,
-      summary: `${item.brand} ${item.model}, ${item.watts} W, price ${item.price}`,
+      summary: `${renamed ? `Renamed from ${originalId}. ` : ""}${item.brand} ${item.model}, ${item.watts} W, price ${item.price}`,
     },
-    (catalog) => ({ ...catalog, panels: upsertById(catalog.panels, item) }),
+    (catalog) => {
+      const panels = upsertById(catalog.panels, item, originalId);
+      if ("error" in panels) return panels;
+      return { ...catalog, panels };
+    },
   );
 }
 
@@ -227,6 +239,7 @@ export async function deletePanelAction(
 
 export async function upsertBatteryAction(
   input: BatteryProduct,
+  originalId?: string,
 ): Promise<CatalogActionResult> {
   const parsed = batterySchema.safeParse({
     ...input,
@@ -234,6 +247,7 @@ export async function upsertBatteryAction(
   });
   if (!parsed.success) return { error: describe(parsed.error) };
   const item = parsed.data as BatteryProduct;
+  const renamed = originalId && originalId !== item.id;
 
   if (item.minModulesPerBank > item.maxModulesPerBank) {
     return { error: "minModulesPerBank cannot exceed maxModulesPerBank." };
@@ -244,9 +258,13 @@ export async function upsertBatteryAction(
       action: "upsert",
       entity: "battery",
       entityId: item.id,
-      summary: `${item.brand} ${item.model}, ${item.moduleKwh} kWh/module, price ${item.price}`,
+      summary: `${renamed ? `Renamed from ${originalId}. ` : ""}${item.brand} ${item.model}, ${item.moduleKwh} kWh/module, price ${item.price}`,
     },
-    (catalog) => ({ ...catalog, batteries: upsertById(catalog.batteries, item) }),
+    (catalog) => {
+      const batteries = upsertById(catalog.batteries, item, originalId);
+      if ("error" in batteries) return batteries;
+      return { ...catalog, batteries };
+    },
   );
 }
 
@@ -264,6 +282,39 @@ export async function deleteBatteryAction(
       ...catalog,
       batteries: catalog.batteries.filter((item) => item.id !== batteryId),
     }),
+  );
+}
+
+// -- Cost book ---------------------------------------------------------------
+
+/**
+ * Updates the balance-of-system rates and taxes.
+ *
+ * `currency`, `region`, and `source` are identity and provenance rather
+ * than pricing levers, and `region` in particular must keep matching the
+ * row that serves this catalog, so they are carried over from the stored
+ * cost book and never taken from the caller.
+ */
+export async function upsertCostBookAction(
+  input: Omit<CostBook, "currency" | "region" | "source">,
+): Promise<CatalogActionResult> {
+  return mutateActiveCatalog(
+    {
+      action: "upsert",
+      entity: "cost-book",
+      entityId: "cost-book",
+      summary: `Installation ${input.installationFrac}, VAT ${input.vatFrac}, mounting ${input.mountingPerKwp}/kWp`,
+    },
+    (catalog) => {
+      const parsed = costBookSchema.safeParse({
+        currency: catalog.costBook.currency,
+        region: catalog.costBook.region,
+        source: catalog.costBook.source,
+        ...input,
+      });
+      if (!parsed.success) return { error: describe(parsed.error) };
+      return { ...catalog, costBook: parsed.data as CostBook };
+    },
   );
 }
 
