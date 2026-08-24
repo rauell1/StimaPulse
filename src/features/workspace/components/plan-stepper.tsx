@@ -635,7 +635,8 @@ export function PlanStepper({
         <div className="calc-actions">
             <button
               type="button"
-              className="calc-sim-button"
+              className="primary-button"
+              style={{ width: "100%" }}
               onClick={() => {
                 try {
                   const now = Date.now();
