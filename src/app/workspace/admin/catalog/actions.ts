@@ -566,3 +566,40 @@ export async function exportCatalogAction(): Promise<
     return { error: "The stored catalog could not be read." };
   }
 }
+
+// -- Reset -------------------------------------------------------------------
+
+/**
+ * Deactivates the current organization's custom catalog rows, falling back
+ * to the global default catalog.
+ */
+export async function resetCatalogAction(): Promise<CatalogActionResult> {
+  const { data: session } = await auth.getSession();
+  const email = session?.user?.email;
+  const context = await getWorkspaceContext();
+  const organizationId = context?.organization?.id;
+
+  if (!organizationId) {
+    if (isCatalogAdmin(email)) {
+      return { error: "Global admins cannot reset the base catalog. Edit the values directly." };
+    }
+    return { error: "You must be in an organization to reset its catalog." };
+  }
+
+  try {
+    await db()
+      .update(sizingCatalogs)
+      .set({ isActive: false })
+      .where(
+        and(
+          eq(sizingCatalogs.organizationId, organizationId),
+          eq(sizingCatalogs.region, REGION),
+          eq(sizingCatalogs.isActive, true)
+        )
+      );
+    return {};
+  } catch (error) {
+    logger.error("Failed to reset catalog", { error });
+    return { error: "Failed to reset catalog to system defaults." };
+  }
+}
