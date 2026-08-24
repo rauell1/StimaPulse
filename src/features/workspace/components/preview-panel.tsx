@@ -172,7 +172,7 @@ export function PreviewPanel({ draft }: { draft: PlanDraft }) {
           </>
         )}
         {lcoeMinor !== null && (
-          <div style={{ gridColumn: "1 / -1", borderTop: "1px solid var(--line)", paddingTop: 10, marginTop: 4 }}>
+          <div style={{ flexBasis: "100%", borderTop: "1px solid var(--line)", paddingTop: 10, marginTop: 4 }}>
             <dt>LCOE</dt>
             <dd>
               {money(lcoeMinor)}/kWh
@@ -187,7 +187,7 @@ export function PreviewPanel({ draft }: { draft: PlanDraft }) {
           </div>
         )}
         {payback !== null && (
-          <div style={{ gridColumn: "1 / -1", fontSize: "0.82em", color: "var(--muted)", paddingTop: 6, display: "flex", gap: 20 }}>
+          <div style={{ flexBasis: "100%", fontSize: "0.82em", color: "var(--muted)", paddingTop: 6, display: "flex", gap: 20 }}>
             <span>±10% solar yield sensitivity:</span>
             <span>Cautious (-10%): <strong style={{ color: "var(--ink)" }}>{paybackCautious !== null ? `${paybackCautious.toFixed(1)} yr` : "n/a"}</strong></span>
             <span>Favourable (+10%): <strong style={{ color: "var(--ink)" }}>{paybackFavourable !== null ? `${paybackFavourable.toFixed(1)} yr` : "n/a"}</strong></span>
