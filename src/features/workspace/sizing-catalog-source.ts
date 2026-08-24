@@ -8,6 +8,8 @@ import {
   type SizingCatalog,
 } from "@/domain/sizing/catalog";
 import { normalizeStoredSizingCatalog } from "@/domain/sizing/catalog-governance";
+import { SUPPORTED_MARKETS } from "@/features/workspace/schemas";
+import { translateCatalog } from "@/domain/currency";
 import { logger } from "@/lib/observability/logger";
 
 /**
@@ -62,10 +64,50 @@ export const loadSizingCatalog = cache(
         .limit(1);
 
       const row = rows[0];
-      if (!row) return DEFAULT_SIZING_CATALOG;
+      if (!row) {
+        // Fallback: If no catalog exists for this region, load the global KE master and clone/translate it.
+        if (region !== "KE") {
+          const targetMarket = SUPPORTED_MARKETS.find(m => m.countryCode === region);
+          if (targetMarket) {
+            // First, try to get the active global KE catalog to base our translation on.
+            const keRows = await db()
+              .select({
+                version: sizingCatalogs.version,
+                source: sizingCatalogs.source,
+                governance: sizingCatalogs.governance,
+                panels: sizingCatalogs.panels,
+                inverters: sizingCatalogs.inverters,
+                batteries: sizingCatalogs.batteries,
+                cables: sizingCatalogs.cables,
+                costBook: sizingCatalogs.costBook,
+              })
+              .from(sizingCatalogs)
+              .where(
+                and(
+                  eq(sizingCatalogs.region, "KE"),
+                  eq(sizingCatalogs.isActive, true),
+                  sql`${sizingCatalogs.organizationId} IS NULL`
+                )
+              )
+              .orderBy(desc(sizingCatalogs.createdAt))
+              .limit(1);
+
+            let baseCatalog = DEFAULT_SIZING_CATALOG;
+            if (keRows[0]) {
+              try {
+                baseCatalog = normalizeStoredSizingCatalog(keRows[0] as any);
+              } catch (e) {
+                // Ignore parsing errors of the base catalog, just use default
+              }
+            }
+            return translateCatalog(baseCatalog, targetMarket.currency);
+          }
+        }
+        return DEFAULT_SIZING_CATALOG;
+      }
 
       try {
-        return normalizeStoredSizingCatalog(row);
+        return normalizeStoredSizingCatalog(row as any);
       } catch (error) {
         // A stored row that fails validation is a data incident, not a
         // routine miss: every price silently reverts to the in-code

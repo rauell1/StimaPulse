@@ -11,6 +11,8 @@ import { getWorkspaceContext } from "@/features/workspace/queries";
 import { upsertById } from "./upsert-by-id";
 import { adjustPrices } from "./adjust-prices";
 import { logger } from "@/lib/observability/logger";
+import { translateCatalog } from "@/domain/currency";
+import { SUPPORTED_MARKETS } from "@/features/workspace/schemas";
 import {
   CATALOG_AUDIT_LIMIT,
   batterySchema,
@@ -98,7 +100,7 @@ async function mutateActiveCatalog(
   let row = rows[0];
   let isNewFork = false;
 
-  if (!row && targetOrgId) {
+  if (!row) {
     const globalRows = await db()
       .select()
       .from(sizingCatalogs)
@@ -111,7 +113,26 @@ async function mutateActiveCatalog(
       )
       .orderBy(desc(sizingCatalogs.createdAt))
       .limit(1);
-    row = globalRows[0];
+    
+    // If the region itself has no global master, fallback to the KE master
+    if (!globalRows[0] && REGION !== "KE") {
+      const keRows = await db()
+        .select()
+        .from(sizingCatalogs)
+        .where(
+          and(
+            eq(sizingCatalogs.region, "KE"),
+            eq(sizingCatalogs.isActive, true),
+            sql`${sizingCatalogs.organizationId} IS NULL`
+          )
+        )
+        .orderBy(desc(sizingCatalogs.createdAt))
+        .limit(1);
+      
+      row = keRows[0];
+    } else {
+      row = globalRows[0];
+    }
     isNewFork = true;
   }
 
@@ -120,6 +141,14 @@ async function mutateActiveCatalog(
   let current: SizingCatalog;
   try {
     current = normalizeStoredSizingCatalog(row as any);
+    if (isNewFork && current.costBook.region !== REGION) {
+      const targetMarket = SUPPORTED_MARKETS.find(m => m.countryCode === REGION);
+      if (targetMarket) {
+        current = translateCatalog(current, targetMarket.currency);
+        // Also update the region so the mutation uses the correct one
+        current.costBook.region = REGION;
+      }
+    }
   } catch {
     return {
       error:
@@ -150,10 +179,10 @@ async function mutateActiveCatalog(
   if (isNewFork) {
     await db().insert(sizingCatalogs).values({
       organizationId: targetOrgId,
-      slug: row.slug,
+      slug: REGION.toLowerCase(), // e.g. "ug"
       version: next.version,
-      region: row.region,
-      currency: row.currency,
+      region: next.costBook.region,
+      currency: next.costBook.currency,
       source: row.source,
       governance: next.governance,
       panels: next.panels,
