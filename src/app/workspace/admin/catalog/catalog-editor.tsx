@@ -514,7 +514,7 @@ function CostBookEditor({ costBook }: { costBook: CostBook }) {
           disabled={pending}
         >
           Undo Changes</button>
-        <button className="admin-btn" style={{ marginLeft: "auto", color: "#a52d2d", borderColor: "#eec8c8", background: "#fef8f8" }} onClick={async () => { if (confirm("Reset your catalog back to system defaults?\n\nThis will permanently delete all custom product pricing and cost rates for your organization. You cannot undo this action.")) { setError(null); start(async () => { const res = await resetCatalogAction(); if (res.error) { setError(res.error); return; } window.location.reload(); }); } }} disabled={pending}>Reset to System Defaults</button>
+        
       </div>
     </div>
   );
@@ -808,7 +808,11 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
         <button className={`admin-tab${tab === "history" ? " active" : ""}`} onClick={() => setTab("history")}>
           History ({auditLog.length})
         </button>
-        <span style={{ marginLeft: "auto", alignSelf: "center", paddingBottom: 6, display: "flex", gap: 6 }}>
+        <span style={{ marginLeft: "auto", alignSelf: "center", paddingBottom: 6, display: "flex", gap: 6, alignItems: "center" }}>
+          <button className="admin-btn" style={{ color: "#a52d2d", borderColor: "#eec8c8", background: "#fef8f8" }} onClick={async () => { if (confirm("Reset your catalog back to system defaults?\n\nThis will permanently delete all custom product pricing and cost rates for your organization. You cannot undo this action.")) { setExportError(null); start(async () => { const res = await resetCatalogAction(); if (res.error) { setExportError(res.error); return; } window.location.reload(); }); } }} disabled={pending}>
+            Reset to System Defaults
+          </button>
+          <span style={{ color: "var(--line)", margin: "0 4px" }}>|</span>
           <button className="admin-btn" onClick={exportCatalog} disabled={exporting || importing}>
             {exporting ? "Exporting..." : "Export JSON"}
           </button>
