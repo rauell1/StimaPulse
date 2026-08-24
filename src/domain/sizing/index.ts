@@ -655,7 +655,9 @@ export function sizeSystem(
       effectiveFrom: catalog.governance.effectiveFrom,
       sourceUrl: catalog.governance.sourceUrl,
       currency: bos.currency,
-      lineItems: bomLineItems.map((item) => ({ ...item, quantity: round(item.quantity, 2), unitPrice: round(item.unitPrice, 2), total: round(item.total, 2) })),
+      lineItems: bomLineItems
+        .filter((item) => item.total > 0)
+        .map((item) => ({ ...item, quantity: round(item.quantity, 2), unitPrice: round(item.unitPrice, 2), total: round(item.total, 2) })),
       subtotal: round(bomLineItems.reduce((sum, item) => sum + item.total, 0), 0),
     },
     constraints,
