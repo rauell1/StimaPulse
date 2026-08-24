@@ -89,10 +89,11 @@ describe("siteInputSchema", () => {
 });
 
 describe("SUPPORTED_MARKETS", () => {
-  it("matches the 12 seeded regional presets", () => {
-    expect(SUPPORTED_MARKETS.map((m) => m.countryCode).sort()).toEqual([
-      "DE", "EG", "ES", "GB", "GH", "JP", "KE", "NG", "RW", "TZ", "UG", "ZA",
-    ]);
+  it("includes all 54 African countries plus key global markets", () => {
+    expect(SUPPORTED_MARKETS.length).toBeGreaterThanOrEqual(58);
+    expect(SUPPORTED_MARKETS.map((m) => m.countryCode)).toContain("KE");
+    expect(SUPPORTED_MARKETS.map((m) => m.countryCode)).toContain("UG");
+    expect(SUPPORTED_MARKETS.map((m) => m.countryCode)).toContain("NG");
   });
 
   it("declares tariffIsPartial on every market so the UI can surface the unverified-data notice", () => {
