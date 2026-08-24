@@ -17,6 +17,7 @@ export function AssistantWidget() {
       {/* Floating Trigger Button */}
       <button
         type="button"
+        className="no-print"
         onClick={() => setUserToggled(!isOpen)}
         aria-expanded={isOpen}
         aria-label="Toggle SafariCharge AI Assistant"
@@ -61,6 +62,7 @@ export function AssistantWidget() {
       {isOpen && (
         <div
           role="dialog"
+          className="no-print"
           aria-label="SafariCharge AI Assistant"
           style={{
             position: "fixed",
