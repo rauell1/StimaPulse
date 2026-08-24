@@ -85,6 +85,13 @@
       "when": 1786706455419,
       "tag": "0011_aspiring_alice",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1787576544716,
+      "tag": "0012_small_anthem",
+      "breakpoints": true
     }
   ]
 }

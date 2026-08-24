@@ -32,7 +32,7 @@ export default async function SimulatePage({ searchParams }: { searchParams: Pro
   // Use the country from the calculator session (passed via ?country=) so the
   // catalog matches the user's selected market, not just the default draft market.
   const catalogCountry = (!scenarioId && country) ? country : initialDraft.countryCode;
-  const catalog = await loadSizingCatalog(catalogCountry);
+  const catalog = await loadSizingCatalog(organization.id, catalogCountry);
   return (
     <main>
       <header className="ws-header">

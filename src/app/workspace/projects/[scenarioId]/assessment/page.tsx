@@ -26,11 +26,11 @@ export default async function ProjectAssessmentPage({
   if (!context?.organization) redirect("/auth/sign-in");
   const { scenarioId } = await params;
   const result = await safeQuery("project assessment", async () => {
-    const [scenario, sites, catalog] = await Promise.all([
+    const [scenario, sites] = await Promise.all([
       getScenario(context.organization!.id, scenarioId),
       listSites(context.organization!.id),
-      loadSizingCatalog(),
     ]);
+    const catalog = await loadSizingCatalog(context.organization!.id, scenario?.draft?.countryCode);
     return { scenario, sites, catalog };
   });
   if (!result.ok) return <DegradedNotice />;

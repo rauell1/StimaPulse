@@ -32,7 +32,7 @@ export default async function PlanPage({
   }
 
   const planData = await safeQuery("assessment plan", () =>
-    Promise.all([listSites(organization.id), listApprovedTariffs(organization.id), loadSizingCatalog()]),
+    Promise.all([listSites(organization.id), listApprovedTariffs(organization.id), loadSizingCatalog(organization.id)]),
   );
   if (!planData.ok) return <DegradedNotice />;
   const [allSites, approvedTariffs, catalog] = planData.data;

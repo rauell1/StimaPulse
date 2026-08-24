@@ -1,12 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { db } from "@/db";
 import { sizingCatalogs } from "@/db/schema";
 import { isCatalogAdmin } from "@/lib/catalog-admin";
+import { getWorkspaceContext } from "@/features/workspace/queries";
 import { upsertById } from "./upsert-by-id";
 import { adjustPrices } from "./adjust-prices";
 import { logger } from "@/lib/observability/logger";
@@ -70,26 +71,55 @@ async function mutateActiveCatalog(
 ): Promise<CatalogActionResult> {
   const { data: session } = await auth.getSession();
   const email = session?.user?.email;
-  if (!isCatalogAdmin(email)) {
+  const context = await getWorkspaceContext();
+  const organizationId = context?.organization?.id;
+  const isGlobalAdmin = isCatalogAdmin(email);
+
+  if (!organizationId && !isGlobalAdmin) {
     return { error: "You are not authorized to edit the catalog." };
   }
+  const targetOrgId = isGlobalAdmin ? null : organizationId;
   const actor = email!.trim().toLowerCase();
+
+  const conditions = [eq(sizingCatalogs.region, REGION), eq(sizingCatalogs.isActive, true)];
+  if (targetOrgId) {
+    conditions.push(eq(sizingCatalogs.organizationId, targetOrgId));
+  } else {
+    conditions.push(sql`${sizingCatalogs.organizationId} IS NULL` as any);
+  }
 
   const rows = await db()
     .select()
     .from(sizingCatalogs)
-    .where(
-      and(eq(sizingCatalogs.region, REGION), eq(sizingCatalogs.isActive, true)),
-    )
+    .where(and(...conditions))
     .orderBy(desc(sizingCatalogs.createdAt))
     .limit(1);
 
-  const row = rows[0];
+  let row = rows[0];
+  let isNewFork = false;
+
+  if (!row && targetOrgId) {
+    const globalRows = await db()
+      .select()
+      .from(sizingCatalogs)
+      .where(
+        and(
+          eq(sizingCatalogs.region, REGION),
+          eq(sizingCatalogs.isActive, true),
+          sql`${sizingCatalogs.organizationId} IS NULL`
+        )
+      )
+      .orderBy(desc(sizingCatalogs.createdAt))
+      .limit(1);
+    row = globalRows[0];
+    isNewFork = true;
+  }
+
   if (!row) return { error: "No active catalog was found for this region." };
 
   let current: SizingCatalog;
   try {
-    current = normalizeStoredSizingCatalog(row);
+    current = normalizeStoredSizingCatalog(row as any);
   } catch {
     return {
       error:
@@ -117,17 +147,34 @@ async function mutateActiveCatalog(
   if (!parsed.success) return { error: describe(parsed.error) };
   const next = parsed.data as SizingCatalog;
 
-  await db()
-    .update(sizingCatalogs)
-    .set({
+  if (isNewFork) {
+    await db().insert(sizingCatalogs).values({
+      organizationId: targetOrgId,
+      slug: row.slug,
+      version: next.version,
+      region: row.region,
+      currency: row.currency,
+      source: row.source,
+      governance: next.governance,
       panels: next.panels,
       inverters: next.inverters,
       batteries: next.batteries,
       cables: next.cables,
       costBook: next.costBook,
-      governance: next.governance,
-    })
-    .where(eq(sizingCatalogs.id, row.id));
+    });
+  } else {
+    await db()
+      .update(sizingCatalogs)
+      .set({
+        panels: next.panels,
+        inverters: next.inverters,
+        batteries: next.batteries,
+        cables: next.cables,
+        costBook: next.costBook,
+        governance: next.governance,
+      })
+      .where(eq(sizingCatalogs.id, row.id));
+  }
 
   logger.info("catalog-admin-mutation", {
     actor,

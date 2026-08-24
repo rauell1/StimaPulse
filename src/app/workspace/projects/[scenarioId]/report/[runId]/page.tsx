@@ -71,7 +71,7 @@ export default async function ReportPage({
   const sizing = inputs.engineeringSizing ?? null;
   // Catalog prices can be edited after a run is computed, which leaves the
   // costs below reflecting the catalog as it stood at computation time.
-  const liveCatalog = await loadSizingCatalog();
+  const liveCatalog = await loadSizingCatalog(organization.id);
   const catalogEditedAt = liveCatalog.governance.operatorEditedAt ?? null;
   const pricesChangedSinceRun = Boolean(
     catalogEditedAt && new Date(catalogEditedAt) > run.createdAt,

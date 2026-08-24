@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, or, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { sizingCatalogs } from "@/db/schema";
 import {
@@ -27,8 +27,21 @@ import { logger } from "@/lib/observability/logger";
  * everywhere.
  */
 export const loadSizingCatalog = cache(
-  async (region = "KE"): Promise<SizingCatalog> => {
+  async (organizationId: string | null = null, region = "KE"): Promise<SizingCatalog> => {
     try {
+      let conditions = eq(sizingCatalogs.region, region);
+      if (organizationId) {
+        conditions = and(
+          conditions,
+          or(
+            eq(sizingCatalogs.organizationId, organizationId),
+            sql`${sizingCatalogs.organizationId} IS NULL`
+          )
+        )!;
+      } else {
+        conditions = and(conditions, sql`${sizingCatalogs.organizationId} IS NULL`)!;
+      }
+
       const rows = await db()
         .select({
           version: sizingCatalogs.version,
@@ -39,15 +52,13 @@ export const loadSizingCatalog = cache(
           batteries: sizingCatalogs.batteries,
           cables: sizingCatalogs.cables,
           costBook: sizingCatalogs.costBook,
+          organizationId: sizingCatalogs.organizationId,
         })
         .from(sizingCatalogs)
-        .where(
-          and(
-            eq(sizingCatalogs.region, region),
-            eq(sizingCatalogs.isActive, true),
-          ),
-        )
-        .orderBy(desc(sizingCatalogs.createdAt))
+        .where(and(conditions, eq(sizingCatalogs.isActive, true)))
+        // Order by organizationId first (non-null custom catalogs win), then by date.
+        // In PostgreSQL, ORDER BY organizationId NULLS LAST will put the organization catalog first.
+        .orderBy(desc(sizingCatalogs.organizationId), desc(sizingCatalogs.createdAt))
         .limit(1);
 
       const row = rows[0];

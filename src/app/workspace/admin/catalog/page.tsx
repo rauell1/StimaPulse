@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { isCatalogAdmin } from "@/lib/catalog-admin";
+import { getWorkspaceContext } from "@/features/workspace/queries";
 import { loadSizingCatalog } from "@/features/workspace/sizing-catalog-source";
 import { CATALOG_VERSION } from "@/domain/sizing/catalog";
 import { CatalogEditor } from "./catalog-editor";
@@ -9,10 +10,15 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminCatalogPage() {
   const { data: session } = await auth.getSession();
+  const context = await getWorkspaceContext();
   if (!session?.user) redirect("/auth/sign-in");
-  if (!isCatalogAdmin(session.user.email)) redirect("/workspace");
+  
+  const isGlobalAdmin = isCatalogAdmin(session.user.email);
+  if (!isGlobalAdmin && !context?.organization) {
+    redirect("/workspace");
+  }
 
-  const catalog = await loadSizingCatalog("KE");
+  const catalog = await loadSizingCatalog(isGlobalAdmin ? null : context?.organization?.id ?? null, "KE");
   const { governance } = catalog;
   // A live row older than the code's catalog version means the next deploy
   // will seed a newer row and this one stops being served, taking any

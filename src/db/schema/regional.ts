@@ -101,6 +101,10 @@ export const sizingCatalogs = pgTable(
   "sizing_catalogs",
   {
     id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: uuid("organization_id").references(
+      () => organizations.id,
+      { onDelete: "cascade" },
+    ),
     slug: text("slug").notNull(), // e.g. "kenya"
     version: text("version").notNull(),
     region: text("region").notNull(), // ISO country / region code
@@ -118,7 +122,12 @@ export const sizingCatalogs = pgTable(
       .defaultNow(),
   },
   (t) => [
-    uniqueIndex("sizing_catalogs_slug_version_unique").on(t.slug, t.version),
+    uniqueIndex("sizing_catalogs_slug_version_unique")
+      .on(t.slug, t.version)
+      .where(sql`${t.organizationId} IS NULL`),
+    uniqueIndex("sizing_catalogs_slug_version_org_unique")
+      .on(t.slug, t.version, t.organizationId)
+      .where(sql`${t.organizationId} IS NOT NULL`),
     index("sizing_catalogs_region_active_idx")
       .on(t.region)
       .where(sql`${t.isActive}`),
