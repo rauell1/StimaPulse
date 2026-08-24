@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-export function WorkspaceNavLinks({ isAdmin = false }: { isAdmin?: boolean }) {
+export function WorkspaceNavLinks() {
   const pathname = usePathname();
   const isActive = (href: string) =>
     href === "/workspace" ? pathname === "/workspace" : pathname.startsWith(href);
@@ -10,7 +10,7 @@ export function WorkspaceNavLinks({ isAdmin = false }: { isAdmin?: boolean }) {
   const destinations = [
     { href: "/workspace", label: "Home" },
     { href: "/workspace/projects", label: "Projects" },
-    ...(isAdmin ? [{ href: "/workspace/admin/catalog", label: "Admin" }] : []),
+    { href: "/workspace/admin/catalog", label: "Catalog" },
   ];
 
   return (
