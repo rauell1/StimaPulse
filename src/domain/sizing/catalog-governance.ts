@@ -106,7 +106,7 @@ export const batterySchema = z.object({
   governance: itemGovernanceSchema,
 }).strict();
 
-const cableSchema = z.object({
+export const cableSchema = z.object({
   sizeMm2: finitePositive,
   ampacityA: finitePositive,
   millivoltsPerAmpMeter: finitePositive,
@@ -225,3 +225,21 @@ export function normalizeStoredSizingCatalog(input: {
 export function fallbackSizingCatalog(): SizingCatalog {
   return DEFAULT_SIZING_CATALOG;
 }
+
+/**
+ * Shape an exported catalog snapshot must have before it can be applied
+ * over the live row.
+ *
+ * Deliberately narrower than `governedSizingCatalogSchema`: a snapshot
+ * supplies component and cost data only. The row's version, source, and
+ * governance describe the catalog the application is serving, not the
+ * file being restored, so they are not read from the file.
+ */
+export const importedSizingCatalogSchema = z.object({
+  version: z.string().trim().min(1).optional(),
+  panels: z.array(panelSchema).min(1),
+  inverters: z.array(inverterSchema).min(1),
+  batteries: z.array(batterySchema).min(1),
+  cables: z.array(cableSchema).min(1),
+  costBook: costBookSchema,
+});
