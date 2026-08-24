@@ -640,7 +640,7 @@ a { color:inherit; text-decoration:none; transition: color 0.2s ease, opacity 0.
   font-size: 10px;
   color: var(--muted);
 }
-.calc-col-num {
+.calc-col-header .calc-col-num {
   display: inline-flex;
   align-items: center;
   justify-content: center;
