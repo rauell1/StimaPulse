@@ -11,8 +11,10 @@ import {
   exportCatalogAction,
   importCatalogAction,
   upsertCostBookAction,
+  adjustPricesAction,
 } from "./actions";
 import { matchesQuery } from "./matches-query";
+import { suggestDuplicateId } from "./duplicate-id";
 import type {
   InverterProduct,
   PanelProduct,
@@ -134,10 +136,12 @@ function InverterRow({
   inv,
   onSaved,
   onDeleted,
+  onDuplicate,
 }: {
   inv: InverterProduct;
   onSaved: (updated: InverterProduct) => void;
   onDeleted: () => void;
+  onDuplicate: () => void;
 }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<InverterProduct>({ ...inv });
@@ -177,6 +181,7 @@ function InverterRow({
         </td>
         <td className="admin-cell">
           <button className="admin-btn" onClick={() => setEditing(true)}>Edit</button>
+          <button className="admin-btn" onClick={onDuplicate}>Dup</button>
           <button className="admin-btn admin-btn-danger" onClick={remove} disabled={pending}>Del</button>
         </td>
       </tr>
@@ -243,10 +248,12 @@ function PanelRow({
   panel,
   onSaved,
   onDeleted,
+  onDuplicate,
 }: {
   panel: PanelProduct;
   onSaved: (updated: PanelProduct) => void;
   onDeleted: () => void;
+  onDuplicate: () => void;
 }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<PanelProduct>({ ...panel });
@@ -287,6 +294,7 @@ function PanelRow({
         </td>
         <td className="admin-cell">
           <button className="admin-btn" onClick={() => setEditing(true)}>Edit</button>
+          <button className="admin-btn" onClick={onDuplicate}>Dup</button>
           <button className="admin-btn admin-btn-danger" onClick={remove} disabled={pending}>Del</button>
         </td>
       </tr>
@@ -328,10 +336,12 @@ function BatteryRow({
   battery,
   onSaved,
   onDeleted,
+  onDuplicate,
 }: {
   battery: BatteryProduct;
   onSaved: (updated: BatteryProduct) => void;
   onDeleted: () => void;
+  onDuplicate: () => void;
 }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<BatteryProduct>({ ...battery });
@@ -373,6 +383,7 @@ function BatteryRow({
         </td>
         <td className="admin-cell">
           <button className="admin-btn" onClick={() => setEditing(true)}>Edit</button>
+          <button className="admin-btn" onClick={onDuplicate}>Dup</button>
           <button className="admin-btn admin-btn-danger" onClick={remove} disabled={pending}>Del</button>
         </td>
       </tr>
@@ -532,6 +543,48 @@ function blankBattery(): BatteryProduct {
   };
 }
 
+function BulkPriceBar({
+  value,
+  onChange,
+  onApply,
+  pending,
+  count,
+  filtered,
+  noun,
+}: {
+  value: string;
+  onChange: (next: string) => void;
+  onApply: () => void;
+  pending: boolean;
+  count: number;
+  filtered: boolean;
+  noun: string;
+}) {
+  return (
+    <div className="admin-bulk">
+      <label>
+        Adjust price of {filtered ? `the ${count} filtered` : `all ${count}`} {noun}
+        {count === 1 ? "" : "s"} by
+        <input
+          type="number"
+          step="0.1"
+          value={value}
+          placeholder="e.g. 8"
+          onChange={(e) => onChange(e.target.value)}
+        />
+        %
+      </label>
+      <button
+        className="admin-btn"
+        onClick={onApply}
+        disabled={pending || count === 0 || value.trim() === ""}
+      >
+        {pending ? "Applying..." : "Apply"}
+      </button>
+    </div>
+  );
+}
+
 // ── Main editor ──────────────────────────────────────────────────────────────
 
 export function CatalogEditor({ inverters: initInverters, panels: initPanels, batteries: initBatteries, costBook, auditLog }: Props) {
@@ -541,6 +594,10 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
   const [importing, setImporting] = useState(false);
   const [importNotice, setImportNotice] = useState<string | null>(null);
   const [query, setQuery] = useState("");
+  const [bulkPct, setBulkPct] = useState("");
+  const [bulkPending, startBulk] = useTransition();
+  const [bulkNotice, setBulkNotice] = useState<string | null>(null);
+  const [bulkError, setBulkError] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const [inverters, setInverters] = useState(initInverters);
   const [panels, setPanels] = useState(initPanels);
@@ -602,6 +659,45 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
   const shownBatteries = batteries.filter((item) =>
     matchesQuery(query, item.id, item.brand, item.model, item.batteryClass, item.moduleKwh),
   );
+
+  function duplicateInverter(source: InverterProduct) {
+    setNewInv({ ...source, id: suggestDuplicateId(source.id, inverters.map((i) => i.id)) });
+    setAddingInverter(true);
+    setAddError(null);
+  }
+  function duplicatePanel(source: PanelProduct) {
+    setNewPanel({ ...source, id: suggestDuplicateId(source.id, panels.map((i) => i.id)) });
+    setAddingPanel(true);
+    setAddError(null);
+  }
+  function duplicateBattery(source: BatteryProduct) {
+    setNewBattery({ ...source, id: suggestDuplicateId(source.id, batteries.map((i) => i.id)) });
+    setAddingBattery(true);
+    setAddError(null);
+  }
+
+  function applyBulkAdjustment(
+    entity: "inverter" | "panel" | "battery",
+    shown: { id: string }[],
+  ) {
+    const pct = Number(bulkPct);
+    setBulkError(null);
+    setBulkNotice(null);
+    if (!Number.isFinite(pct) || pct === 0) {
+      setBulkError("Enter a percentage change, for example 8 or -5.");
+      return;
+    }
+    const scope = query.trim() ? `the ${shown.length} filtered` : `all ${shown.length}`;
+    if (!confirm(`Change ${scope} ${entity} price${shown.length === 1 ? "" : "s"} by ${pct > 0 ? "+" : ""}${pct}%?\n\nThis affects all new assessments immediately.`)) {
+      return;
+    }
+    startBulk(async () => {
+      const res = await adjustPricesAction(entity, shown.map((item) => item.id), pct);
+      if (res.error) { setBulkError(res.error); return; }
+      setBulkPct("");
+      setBulkNotice(`Adjusted ${res.adjusted} ${entity} price${res.adjusted === 1 ? "" : "s"} by ${pct > 0 ? "+" : ""}${pct}%. Reload to see the new figures.`);
+    });
+  }
 
   async function importCatalog(file: File) {
     setImporting(true);
@@ -683,6 +779,9 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
         .admin-add-bar { margin-bottom: 12px; }
         .admin-search { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
         .admin-search input { flex: 1 1 280px; max-width: 420px; padding: 6px 10px; border: 1px solid var(--line, #ccc); border-radius: 6px; font-size: 13px; background: var(--surface, #fff); color: var(--text, #111); }
+        .admin-bulk { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; padding: 8px 10px; border: 1px dashed var(--line, #ddd); border-radius: 6px; }
+        .admin-bulk label { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
+        .admin-bulk input { width: 90px; padding: 5px 8px; border: 1px solid var(--line, #ccc); border-radius: 6px; font-size: 13px; background: var(--surface, #fff); color: var(--text, #111); }
         .admin-search-count { font-size: 12px; color: var(--text-muted, #666); font-variant-numeric: tabular-nums; }
         .admin-section-title { font-size: 13px; font-weight: 700; color: var(--text-muted, #666); margin: 0 0 4px; }
       `}</style>
@@ -734,6 +833,12 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
       </div>
 
       {exportError && <p className="admin-error">{exportError}</p>}
+      {bulkError && <p className="admin-error">{bulkError}</p>}
+      {bulkNotice && (
+        <p style={{ color: "#2f6d55", fontSize: 13, fontWeight: 600, margin: "0 0 10px" }}>
+          {bulkNotice}
+        </p>
+      )}
       {importNotice && (
         <p style={{ color: "#2f6d55", fontSize: 13, fontWeight: 600, margin: "0 0 10px" }}>
           {importNotice}
@@ -751,6 +856,15 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
             shown={shownInverters.length}
             total={inverters.length}
             placeholder="Filter by id, brand, model, kW, phase"
+          />
+          <BulkPriceBar
+            value={bulkPct}
+            onChange={setBulkPct}
+            onApply={() => applyBulkAdjustment("inverter", shownInverters)}
+            pending={bulkPending}
+            count={shownInverters.length}
+            filtered={query.trim().length > 0}
+            noun="inverter"
           />
           {addingInverter && (
             <div style={{ background: "var(--surface-2, #f9f9f9)", padding: 16, borderRadius: 8, marginBottom: 16, border: "1px solid var(--line, #ddd)" }}>
@@ -796,6 +910,7 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
                     inv={inv}
                     onSaved={(updated) => setInverters((p) => p.map((i) => i.id === inv.id ? updated : i).sort((a, b) => a.id.localeCompare(b.id)))}
                     onDeleted={() => setInverters((p) => p.filter((i) => i.id !== inv.id))}
+                    onDuplicate={() => duplicateInverter(inv)}
                   />
                 ))}
               </tbody>
@@ -815,6 +930,15 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
             shown={shownPanels.length}
             total={panels.length}
             placeholder="Filter by id, brand, model, watts"
+          />
+          <BulkPriceBar
+            value={bulkPct}
+            onChange={setBulkPct}
+            onApply={() => applyBulkAdjustment("panel", shownPanels)}
+            pending={bulkPending}
+            count={shownPanels.length}
+            filtered={query.trim().length > 0}
+            noun="panel"
           />
           {addingPanel && (
             <div style={{ background: "var(--surface-2, #f9f9f9)", padding: 16, borderRadius: 8, marginBottom: 16, border: "1px solid var(--line, #ddd)" }}>
@@ -854,6 +978,7 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
                     panel={p}
                     onSaved={(updated) => setPanels((prev) => prev.map((x) => x.id === p.id ? updated : x).sort((a, b) => a.id.localeCompare(b.id)))}
                     onDeleted={() => setPanels((prev) => prev.filter((x) => x.id !== p.id))}
+                    onDuplicate={() => duplicatePanel(p)}
                   />
                 ))}
               </tbody>
@@ -873,6 +998,15 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
             shown={shownBatteries.length}
             total={batteries.length}
             placeholder="Filter by id, brand, model, class, kWh"
+          />
+          <BulkPriceBar
+            value={bulkPct}
+            onChange={setBulkPct}
+            onApply={() => applyBulkAdjustment("battery", shownBatteries)}
+            pending={bulkPending}
+            count={shownBatteries.length}
+            filtered={query.trim().length > 0}
+            noun="battery"
           />
           {addingBattery && (
             <div style={{ background: "var(--surface-2, #f9f9f9)", padding: 16, borderRadius: 8, marginBottom: 16, border: "1px solid var(--line, #ddd)" }}>
@@ -915,6 +1049,7 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
                     battery={b}
                     onSaved={(updated) => setBatteries((prev) => prev.map((x) => x.id === b.id ? updated : x).sort((a, b) => a.id.localeCompare(b.id)))}
                     onDeleted={() => setBatteries((prev) => prev.filter((x) => x.id !== b.id))}
+                    onDuplicate={() => duplicateBattery(b)}
                   />
                 ))}
               </tbody>
