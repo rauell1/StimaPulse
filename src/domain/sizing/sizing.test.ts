@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SIZING_REQUEST, sizeSystem } from ".";
+import { analyzeSizingSensitivity, analyzeSizingSensitivityReport, DEFAULT_SIZING_REQUEST, sizeSystem } from ".";
 import { DEFAULT_SIZING_CATALOG } from "./catalog";
 
 describe("sizeSystem", () => {
@@ -145,5 +145,85 @@ describe("sizeSystem", () => {
     });
     expect(result.phase).toBe("3P");
     expect(result.warnings.some((warning) => warning.includes("electrical compatibility review"))).toBe(true);
+  });
+});
+
+describe("commercial-scale battery selection", () => {
+  const commercial = {
+    ...DEFAULT_SIZING_REQUEST,
+    gridAvailable: false,
+    dailyLoadKwh: 5000,
+    peakLoadKw: 500,
+    essentialLoadKw: 400,
+    backupHours: 6,
+  };
+
+  it("falls through to a larger product when the first HV battery is too small", () => {
+    const result = sizeSystem(commercial);
+    // The first HV product in catalog order cannot carry this much energy;
+    // selection must keep looking rather than failing the whole run.
+    const firstHv = DEFAULT_SIZING_CATALOG.batteries.find(
+      (item) => item.batteryClass === "HV",
+    );
+    expect(result.battery.product).not.toBeNull();
+    expect(result.battery.product?.id).not.toBe(firstHv?.id);
+    expect(result.battery.usableKwh).toBeGreaterThanOrEqual(
+      commercial.essentialLoadKw * commercial.backupHours,
+    );
+  });
+
+  it("keeps the established product for a system the first battery can serve", () => {
+    const small = {
+      ...DEFAULT_SIZING_REQUEST,
+      gridAvailable: false,
+      essentialLoadKw: 3,
+      backupHours: 4,
+    };
+    const result = sizeSystem(small);
+    const compatible = DEFAULT_SIZING_CATALOG.batteries.filter(
+      (item) => item.batteryClass === result.inverter.product.batteryClass,
+    );
+    expect(result.battery.product?.id).toBe(compatible[0]?.id);
+  });
+
+  it("respects the inverter battery voltage window", () => {
+    const result = sizeSystem(commercial);
+    const inverter = result.inverter.product;
+    const min = inverter.batteryVoltageMinV ?? 0;
+    const max = inverter.batteryVoltageMaxV ?? Number.POSITIVE_INFINITY;
+    expect(result.battery.bankVoltageV).toBeGreaterThanOrEqual(min);
+    expect(result.battery.bankVoltageV).toBeLessThanOrEqual(max);
+  });
+});
+
+describe("analyzeSizingSensitivityReport", () => {
+  it("reports every variant as a case when all of them are buildable", () => {
+    const report = analyzeSizingSensitivityReport(DEFAULT_SIZING_REQUEST);
+    expect(report.cases.length).toBeGreaterThan(0);
+    expect(report.excluded).toHaveLength(0);
+    expect(report.cases[0]?.id).toBe("base");
+  });
+
+  it("explains a variant the catalog cannot build instead of dropping it", () => {
+    const nearCeiling = {
+      ...DEFAULT_SIZING_REQUEST,
+      peakLoadKw: 700,
+      essentialLoadKw: 420,
+      dailyLoadKwh: 7000,
+      backupHours: 4,
+    };
+    const report = analyzeSizingSensitivityReport(nearCeiling);
+    const growth = report.excluded.find((item) => item.id === "load-growth");
+    expect(growth).toBeDefined();
+    expect(growth?.reason).toMatch(/inverter/i);
+    // The buildable variants still come back.
+    expect(report.cases.some((item) => item.id === "base")).toBe(true);
+  });
+
+  it("keeps the legacy array view in step with the report cases", () => {
+    const request = { ...DEFAULT_SIZING_REQUEST, peakLoadKw: 700, essentialLoadKw: 420, dailyLoadKwh: 7000, backupHours: 4 };
+    expect(analyzeSizingSensitivity(request)).toEqual(
+      analyzeSizingSensitivityReport(request).cases,
+    );
   });
 });

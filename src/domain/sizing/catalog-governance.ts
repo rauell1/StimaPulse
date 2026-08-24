@@ -15,6 +15,25 @@ const itemGovernanceSchema = z.object({
   replacedById: z.string().min(1).nullable(),
 }).strict();
 
+/**
+ * One recorded catalog mutation. Audit entries live inside the existing
+ * governance JSONB document so the trail needs no extra table, and they are
+ * optional so catalog rows written before auditing still parse.
+ */
+export const catalogAuditEntrySchema = z.object({
+  at: z.iso.datetime(),
+  actor: z.string().trim().min(1).max(320),
+  action: z.enum(["upsert", "delete"]),
+  entity: z.enum(["inverter", "panel", "battery"]),
+  entityId: z.string().trim().min(1).max(120),
+  summary: z.string().trim().max(500),
+}).strict();
+
+export type CatalogAuditEntry = z.infer<typeof catalogAuditEntrySchema>;
+
+/** Newest-first audit entries retained on a catalog row. */
+export const CATALOG_AUDIT_LIMIT = 200;
+
 export const catalogGovernanceSchema = z.object({
   reviewStatus: z.enum(["draft", "reviewed", "superseded"]),
   effectiveFrom: z.iso.date(),
@@ -23,6 +42,9 @@ export const catalogGovernanceSchema = z.object({
   sourceUrl: nullableUrl,
   sourceRevision: z.string().trim().min(1).max(120),
   notes: z.string().trim().max(2_000).nullable(),
+  /** Set when an operator edited this row through the admin dashboard. */
+  operatorEditedAt: z.iso.datetime().nullable().optional(),
+  auditLog: z.array(catalogAuditEntrySchema).max(CATALOG_AUDIT_LIMIT).optional(),
 }).strict().superRefine((value, context) => {
   if (value.reviewStatus === "reviewed" && !value.reviewedAt) {
     context.addIssue({
@@ -33,7 +55,7 @@ export const catalogGovernanceSchema = z.object({
   }
 });
 
-const panelSchema = z.object({
+export const panelSchema = z.object({
   id: z.string().trim().min(1),
   brand: z.string().trim().min(1),
   model: z.string().trim().min(1),
@@ -47,7 +69,7 @@ const panelSchema = z.object({
   governance: itemGovernanceSchema,
 }).strict();
 
-const inverterSchema = z.object({
+export const inverterSchema = z.object({
   id: z.string().trim().min(1),
   brand: z.enum(["Deye", "Solis", "Jinko", "GoodWe", "Huawei"]),
   model: z.string().trim().min(1),
@@ -67,7 +89,7 @@ const inverterSchema = z.object({
   governance: itemGovernanceSchema,
 }).strict();
 
-const batterySchema = z.object({
+export const batterySchema = z.object({
   id: z.string().trim().min(1),
   brand: z.string().trim().min(1),
   model: z.string().trim().min(1),

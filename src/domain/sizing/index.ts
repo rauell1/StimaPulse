@@ -144,6 +144,18 @@ export interface SizingSensitivityCase {
   warningCount: number;
 }
 
+/** A variant the catalog cannot build, and the reason it was dropped. */
+export interface SizingSensitivityExclusion {
+  id: string;
+  label: string;
+  reason: string;
+}
+
+export interface SizingSensitivityReport {
+  cases: SizingSensitivityCase[];
+  excluded: SizingSensitivityExclusion[];
+}
+
 // Battery round-trip efficiency assumed by the sizing derating, matched to
 // the dispatch engine's default so sized capacity and simulated capacity agree.
 const SIZING_ROUND_TRIP_EFF = 0.92;
@@ -253,47 +265,81 @@ function configureBattery(
     request.essentialLoadKw > 0 && request.backupHours > 0
       ? (request.essentialLoadKw * request.backupHours) / denominator
       : 0;
-  const product = batteries.find(
+  const compatible = batteries.filter(
     (battery) => battery.batteryClass === inverter.batteryClass,
   );
-  if (!product) throw new Error("No compatible battery product is available.");
-  const requiredModules = Math.ceil(requestedNameplateKwh / product.moduleKwh);
-  if (requiredModules === 0) {
-    return { ...empty, product };
+  if (compatible.length === 0) {
+    throw new Error("No compatible battery product is available.");
   }
 
-  let banks = 1;
-  let modulesPerBank = requiredModules;
-  if (product.batteryClass === "HV") {
-    const inverterMin = inverter.batteryVoltageMinV ?? 0;
-    const inverterMax = inverter.batteryVoltageMaxV ?? Number.POSITIVE_INFINITY;
-    let best: { banks: number; modulesPerBank: number; total: number } | null = null;
-    for (let candidateBanks = 1; candidateBanks <= product.maxBanks; candidateBanks += 1) {
-      const minForEnergy = Math.ceil(requiredModules / candidateBanks);
-      const minForVoltage = Math.ceil(inverterMin / product.moduleVoltageV);
-      const maxForVoltage = Math.floor(inverterMax / product.moduleVoltageV);
-      const candidateModules = Math.max(
-        product.minModulesPerBank,
-        minForEnergy,
-        minForVoltage,
-      );
-      const allowedMax = Math.min(product.maxModulesPerBank, maxForVoltage);
-      if (candidateModules > allowedMax) continue;
-      const total = candidateModules * candidateBanks;
-      if (!best || total < best.total || (total === best.total && candidateBanks < best.banks)) {
-        best = { banks: candidateBanks, modulesPerBank: candidateModules, total };
-      }
-    }
-    if (!best) throw new Error("The requested battery cannot fit the inverter voltage window.");
-    banks = best.banks;
-    modulesPerBank = best.modulesPerBank;
-  } else {
-    if (requiredModules > product.maxModulesPerBank * product.maxBanks) {
-      throw new Error("The requested battery exceeds the supported low-voltage bank limit.");
-    }
-    modulesPerBank = Math.min(requiredModules, product.maxModulesPerBank);
-    banks = Math.ceil(requiredModules / product.maxModulesPerBank);
+  if (Math.ceil(requestedNameplateKwh / compatible[0]!.moduleKwh) === 0) {
+    return { ...empty, product: compatible[0]! };
   }
+
+  /**
+   * Finds a bank layout for one product, or null when the energy target
+   * cannot be met inside the product's bank limits and the inverter's
+   * battery voltage window.
+   */
+  const layoutFor = (
+    candidate: BatteryProduct,
+  ): { banks: number; modulesPerBank: number } | null => {
+    const requiredModules = Math.ceil(requestedNameplateKwh / candidate.moduleKwh);
+    if (candidate.batteryClass === "HV") {
+      const inverterMin = inverter.batteryVoltageMinV ?? 0;
+      const inverterMax = inverter.batteryVoltageMaxV ?? Number.POSITIVE_INFINITY;
+      let best: { banks: number; modulesPerBank: number; total: number } | null = null;
+      for (let candidateBanks = 1; candidateBanks <= candidate.maxBanks; candidateBanks += 1) {
+        const minForEnergy = Math.ceil(requiredModules / candidateBanks);
+        const minForVoltage = Math.ceil(inverterMin / candidate.moduleVoltageV);
+        const maxForVoltage = Math.floor(inverterMax / candidate.moduleVoltageV);
+        const candidateModules = Math.max(
+          candidate.minModulesPerBank,
+          minForEnergy,
+          minForVoltage,
+        );
+        const allowedMax = Math.min(candidate.maxModulesPerBank, maxForVoltage);
+        if (candidateModules > allowedMax) continue;
+        const total = candidateModules * candidateBanks;
+        if (!best || total < best.total || (total === best.total && candidateBanks < best.banks)) {
+          best = { banks: candidateBanks, modulesPerBank: candidateModules, total };
+        }
+      }
+      return best ? { banks: best.banks, modulesPerBank: best.modulesPerBank } : null;
+    }
+    if (requiredModules > candidate.maxModulesPerBank * candidate.maxBanks) {
+      return null;
+    }
+    return {
+      modulesPerBank: Math.min(requiredModules, candidate.maxModulesPerBank),
+      banks: Math.ceil(requiredModules / candidate.maxModulesPerBank),
+    };
+  };
+
+  // Catalog order is the preference order, so a small system keeps picking
+  // the same product it always has. Falling through to later products only
+  // happens where the earlier ones physically cannot carry the energy
+  // target, which previously failed the whole sizing run.
+  let product: BatteryProduct | undefined;
+  let layout: { banks: number; modulesPerBank: number } | undefined;
+  for (const candidate of compatible) {
+    const candidateLayout = layoutFor(candidate);
+    if (candidateLayout) {
+      product = candidate;
+      layout = candidateLayout;
+      break;
+    }
+  }
+
+  if (!product || !layout) {
+    throw new Error(
+      inverter.batteryClass === "HV"
+        ? "The requested battery cannot fit the inverter voltage window."
+        : "The requested battery exceeds the supported low-voltage bank limit.",
+    );
+  }
+
+  const { banks, modulesPerBank } = layout;
 
   const modules = banks * modulesPerBank;
   const nameplateKwh = modules * product.moduleKwh;
@@ -635,10 +681,10 @@ function gridAvailableNarrative(request: SizingRequest, architecture: Architectu
   return "The site has grid supply and no storage autonomy requirement, so grid-tied equipment avoids unnecessary battery cost.";
 }
 
-export function analyzeSizingSensitivity(
+export function analyzeSizingSensitivityReport(
   request: SizingRequest,
   catalog: SizingCatalog = DEFAULT_SIZING_CATALOG,
-): SizingSensitivityCase[] {
+): SizingSensitivityReport {
   const base = sizeSystem(request, catalog);
   const variants: Array<{ id: string; label: string; request: SizingRequest }> = [
     { id: "base", label: "Baseline", request },
@@ -647,10 +693,13 @@ export function analyzeSizingSensitivity(
     { id: "lower-pv", label: "−10% PV", request: { ...request, targetPvKwp: base.pv.actualKwp * 0.9 } },
     { id: "higher-pv", label: "+10% PV", request: { ...request, targetPvKwp: base.pv.actualKwp * 1.1 } },
   ];
-  return variants.flatMap((variant) => {
+  const cases: SizingSensitivityCase[] = [];
+  const excluded: SizingSensitivityExclusion[] = [];
+
+  for (const variant of variants) {
     try {
       const result = sizeSystem(variant.request, catalog);
-      return [{
+      cases.push({
         id: variant.id,
         label: variant.label,
         pvKwp: result.pv.actualKwp,
@@ -659,11 +708,34 @@ export function analyzeSizingSensitivity(
         capex: result.cost.total,
         currency: result.cost.currency,
         warningCount: result.warnings.length,
-      }];
-    } catch {
-      return [];
+      });
+    } catch (error) {
+      // A variant that no catalog equipment can build is a real finding
+      // about the design headroom, so report it instead of quietly
+      // shortening the table.
+      excluded.push({
+        id: variant.id,
+        label: variant.label,
+        reason:
+          error instanceof Error
+            ? error.message
+            : "This variant could not be sized.",
+      });
     }
-  });
+  }
+
+  return { cases, excluded };
+}
+
+/**
+ * Backward-compatible view returning only the buildable variants. Prefer
+ * `analyzeSizingSensitivityReport` so excluded variants stay visible.
+ */
+export function analyzeSizingSensitivity(
+  request: SizingRequest,
+  catalog: SizingCatalog = DEFAULT_SIZING_CATALOG,
+): SizingSensitivityCase[] {
+  return analyzeSizingSensitivityReport(request, catalog).cases;
 }
 
 export const DEFAULT_SIZING_REQUEST: SizingRequest = {

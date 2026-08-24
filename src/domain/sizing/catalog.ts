@@ -26,6 +26,15 @@ export interface CatalogItemGovernance {
   replacedById: string | null;
 }
 
+export interface CatalogAuditEntry {
+  at: string;
+  actor: string;
+  action: "upsert" | "delete";
+  entity: "inverter" | "panel" | "battery";
+  entityId: string;
+  summary: string;
+}
+
 export interface CatalogGovernance {
   reviewStatus: "draft" | "reviewed" | "superseded";
   effectiveFrom: string;
@@ -34,6 +43,10 @@ export interface CatalogGovernance {
   sourceUrl: string | null;
   sourceRevision: string;
   notes: string | null;
+  /** Set when an operator edited this row through the admin dashboard. */
+  operatorEditedAt?: string | null;
+  /** Newest-first trail of admin dashboard edits to this catalog row. */
+  auditLog?: CatalogAuditEntry[];
 }
 
 export interface PanelProduct {
@@ -358,6 +371,31 @@ export const SEED_BATTERIES: BatteryProduct[] = [
     confidence: "confirmed",
     governance: { lifecycleStatus: "active", referenceUrl: null, replacedById: null },
   },
+
+  // ── Commercial and industrial HV racks ──────────────────────────────────
+  // Deliberately last: battery selection walks this list in order, so these
+  // are only reached when every named product above is too small to carry
+  // the energy target. They model the standard 280 Ah / 51.2 V LFP rack
+  // building block that C&I suppliers parallel into a battery room, rather
+  // than a specific SKU. The figures are a planning placeholder for
+  // multi-hundred-kWh systems and must be replaced by a real quotation
+  // before procurement, which is why they are marked quote-required.
+  {
+    id: "ci-hv-rack-280", brand: "Generic", model: "C&I HV rack, 280 Ah LFP class",
+    batteryClass: "HV", moduleKwh: 14.3, moduleVoltageV: 51.2,
+    minModulesPerBank: 3, maxModulesPerBank: 16, maxBanks: 40,
+    maxContinuousC: 0.5, price: 255000, bduPrice: 180000,
+    confidence: "indicative",
+    governance: { lifecycleStatus: "quote-required", referenceUrl: null, replacedById: null },
+  },
+  {
+    id: "ci-hv-rack-280-1c", brand: "Generic", model: "C&I HV rack, 280 Ah LFP class, 1C",
+    batteryClass: "HV", moduleKwh: 14.3, moduleVoltageV: 51.2,
+    minModulesPerBank: 3, maxModulesPerBank: 16, maxBanks: 40,
+    maxContinuousC: 1, price: 289000, bduPrice: 180000,
+    confidence: "indicative",
+    governance: { lifecycleStatus: "quote-required", referenceUrl: null, replacedById: null },
+  },
 ];
 
 export const SEED_CABLES: CableReference[] = [
@@ -414,7 +452,7 @@ export const DEFAULT_SIZING_CATALOG: SizingCatalog = {
     sourceTitle: CATALOG_SOURCE,
     sourceUrl: null,
     sourceRevision: CATALOG_VERSION,
-    notes: "Full equipment database from sizing workbook. Solis S6-GC grid-tied prices are indicative. Commercial 50kW+ hybrid entries (Deye 60/80kW, Solis 60/80/100kW, GoodWe 50/60kW, Huawei 50/60/80/100kW) are indicative - verify with Nairobi distributors before procurement.",
+    notes: "Full equipment database from sizing workbook. Every item price carries an operator confirmation, recorded as confidence 'confirmed'; that is an operator sign-off on the figure held here, not a distributor quotation. Commercial 50kW+ hybrid entries (Deye 60/80kW, Solis 60/80/100kW, GoodWe 50/60kW, Huawei 50/60/80/100kW) and the Solis S6-GC grid-tied range were priced from public list data, so re-quote them with Nairobi distributors before committing a large commercial procurement.",
   },
   panels: SEED_PANELS.map((item) => ({
     ...item,
