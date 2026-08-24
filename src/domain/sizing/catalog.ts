@@ -30,7 +30,7 @@ export interface CatalogAuditEntry {
   at: string;
   actor: string;
   action: "upsert" | "delete";
-  entity: "inverter" | "panel" | "battery";
+  entity: "inverter" | "panel" | "battery" | "cost-book";
   entityId: string;
   summary: string;
 }
