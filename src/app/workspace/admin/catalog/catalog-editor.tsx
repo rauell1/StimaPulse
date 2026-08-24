@@ -514,9 +514,7 @@ function CostBookEditor({ costBook }: { costBook: CostBook }) {
           disabled={pending}
         >
           Undo Changes</button>
-        <button className="admin-btn" style={{ marginLeft: "auto", color: "#a52d2d", borderColor: "#eec8c8", background: "#fef8f8" }} onClick={async () => { if (confirm("Reset your catalog back to system defaults?
-
-This will permanently delete all custom product pricing and cost rates for your organization. You cannot undo this action.")) { setError(null); start(async () => { const res = await resetCatalogAction(); if (res.error) { setError(res.error); return; } window.location.reload(); }); } }} disabled={pending}>Reset to System Defaults</button>
+        <button className="admin-btn" style={{ marginLeft: "auto", color: "#a52d2d", borderColor: "#eec8c8", background: "#fef8f8" }} onClick={async () => { if (confirm("Reset your catalog back to system defaults?\n\nThis will permanently delete all custom product pricing and cost rates for your organization. You cannot undo this action.")) { setError(null); start(async () => { const res = await resetCatalogAction(); if (res.error) { setError(res.error); return; } window.location.reload(); }); } }} disabled={pending}>Reset to System Defaults</button>
       </div>
     </div>
   );
