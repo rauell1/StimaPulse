@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_SIZING_CATALOG } from "./catalog";
 import {
+  importedSizingCatalogSchema,
   normalizeStoredSizingCatalog,
   parseGovernedSizingCatalog,
 } from "./catalog-governance";
@@ -162,5 +163,52 @@ describe("cost book guards", () => {
       },
     };
     expect(() => parseGovernedSizingCatalog(edited)).not.toThrow();
+  });
+});
+
+describe("catalog snapshot import", () => {
+  const base = DEFAULT_SIZING_CATALOG;
+
+  it("accepts a snapshot produced by the export action", () => {
+    // Export serialises the live catalog verbatim, so a round trip through
+    // JSON is exactly what import receives.
+    const roundTripped = JSON.parse(JSON.stringify(base));
+    expect(() => importedSizingCatalogSchema.parse(roundTripped)).not.toThrow();
+  });
+
+  it("does not require version, source, or governance from the file", () => {
+    const productsOnly = {
+      panels: base.panels,
+      inverters: base.inverters,
+      batteries: base.batteries,
+      cables: base.cables,
+      costBook: base.costBook,
+    };
+    expect(() => importedSizingCatalogSchema.parse(productsOnly)).not.toThrow();
+  });
+
+  it("rejects a snapshot with an empty product list", () => {
+    const empty = { ...base, inverters: [] };
+    expect(() => importedSizingCatalogSchema.parse(empty)).toThrow();
+  });
+
+  it("rejects a snapshot carrying an invalid price", () => {
+    const broken = {
+      ...base,
+      panels: base.panels.map((item, index) =>
+        index === 0 ? { ...item, price: -5 } : item,
+      ),
+    };
+    expect(() => importedSizingCatalogSchema.parse(broken)).toThrow();
+  });
+
+  it("rejects a snapshot missing the cost book", () => {
+    const withoutCostBook = {
+      panels: base.panels,
+      inverters: base.inverters,
+      batteries: base.batteries,
+      cables: base.cables,
+    };
+    expect(() => importedSizingCatalogSchema.parse(withoutCostBook)).toThrow();
   });
 });

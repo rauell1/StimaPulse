@@ -14,6 +14,7 @@ import {
   batterySchema,
   costBookSchema,
   governedSizingCatalogSchema,
+  importedSizingCatalogSchema,
   inverterSchema,
   normalizeStoredSizingCatalog,
   panelSchema,
@@ -316,6 +317,87 @@ export async function upsertCostBookAction(
       return { ...catalog, costBook: parsed.data as CostBook };
     },
   );
+}
+
+// -- Import ------------------------------------------------------------------
+
+export interface CatalogImportResult extends CatalogActionResult {
+  applied?: {
+    inverters: number;
+    panels: number;
+    batteries: number;
+    fromVersion: string | null;
+    intoVersion: string;
+  };
+}
+
+/**
+ * Replaces the live catalog's products, cables, and cost book with the
+ * contents of a previously exported snapshot.
+ *
+ * This is the counterpart to export, and the way operator price edits
+ * survive a code-side catalog version bump: export before the deploy,
+ * import after it. The snapshot supplies data only. The row's version,
+ * source, and governance identity are kept, because those describe the
+ * catalog the application is serving, not the file being restored.
+ */
+export async function importCatalogAction(
+  json: string,
+): Promise<CatalogImportResult> {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(json);
+  } catch {
+    return { error: "That file is not valid JSON." };
+  }
+
+  const parsed = importedSizingCatalogSchema.safeParse(raw);
+  if (!parsed.success) {
+    return { error: `The snapshot is not a valid catalog. ${describe(parsed.error)}` };
+  }
+  const snapshot = parsed.data;
+  let applied: CatalogImportResult["applied"];
+
+  const result = await mutateActiveCatalog(
+    {
+      action: "upsert",
+      entity: "cost-book",
+      entityId: "catalog-import",
+      summary: `Imported ${snapshot.inverters.length} inverters, ${snapshot.panels.length} panels, ${snapshot.batteries.length} batteries${snapshot.version ? ` from ${snapshot.version}` : ""}`,
+    },
+    (catalog) => {
+      // A snapshot from another market would silently redenominate every
+      // price in this row, so refuse rather than guess.
+      if (snapshot.costBook.currency !== catalog.costBook.currency) {
+        return {
+          error: `The snapshot is priced in ${snapshot.costBook.currency} but this catalog uses ${catalog.costBook.currency}.`,
+        };
+      }
+      if (snapshot.costBook.region !== catalog.costBook.region) {
+        return {
+          error: `The snapshot is for region ${snapshot.costBook.region} but this catalog serves ${catalog.costBook.region}.`,
+        };
+      }
+      applied = {
+        inverters: snapshot.inverters.length,
+        panels: snapshot.panels.length,
+        batteries: snapshot.batteries.length,
+        fromVersion: snapshot.version ?? null,
+        intoVersion: catalog.version,
+      };
+      return {
+        ...catalog,
+        panels: snapshot.panels as PanelProduct[],
+        inverters: snapshot.inverters as InverterProduct[],
+        batteries: snapshot.batteries as BatteryProduct[],
+        cables: snapshot.cables,
+        costBook: snapshot.costBook as CostBook,
+      };
+    },
+  );
+
+  if (result.error) return result;
+  return { applied };
 }
 
 // -- Export ------------------------------------------------------------------

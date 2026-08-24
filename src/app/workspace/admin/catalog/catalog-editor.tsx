@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import {
   upsertInverterAction,
   deleteInverterAction,
@@ -9,8 +9,10 @@ import {
   upsertBatteryAction,
   deleteBatteryAction,
   exportCatalogAction,
+  importCatalogAction,
   upsertCostBookAction,
 } from "./actions";
+import { matchesQuery } from "./matches-query";
 import type {
   InverterProduct,
   PanelProduct,
@@ -82,6 +84,38 @@ const NEW_ITEM_GOVERNANCE: CatalogItemGovernance = {
 function num(value: string): number {
   if (value.trim() === "") return Number.NaN;
   return Number(value);
+}
+
+function SearchBox({
+  value,
+  onChange,
+  shown,
+  total,
+  placeholder,
+}: {
+  value: string;
+  onChange: (next: string) => void;
+  shown: number;
+  total: number;
+  placeholder: string;
+}) {
+  return (
+    <div className="admin-search">
+      <input
+        type="search"
+        value={value}
+        placeholder={placeholder}
+        aria-label={placeholder}
+        onChange={(e) => onChange(e.target.value)}
+      />
+      <span className="admin-search-count">
+        {shown === total ? `${total} items` : `${shown} of ${total}`}
+      </span>
+      {value && (
+        <button className="admin-btn" onClick={() => onChange("")}>Clear</button>
+      )}
+    </div>
+  );
 }
 
 const CONFIDENCE_OPTIONS: DataConfidence[] = ["confirmed", "indicative", "estimated"];
@@ -504,6 +538,10 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
   const [tab, setTab] = useState<Tab>("inverters");
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
+  const [importing, setImporting] = useState(false);
+  const [importNotice, setImportNotice] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const fileInput = useRef<HTMLInputElement>(null);
   const [inverters, setInverters] = useState(initInverters);
   const [panels, setPanels] = useState(initPanels);
   const [batteries, setBatteries] = useState(initBatteries);
@@ -553,6 +591,39 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
       setNewBattery(blankBattery());
       setAddError(null);
     });
+  }
+
+  const shownInverters = inverters.filter((item) =>
+    matchesQuery(query, item.id, item.brand, item.model, item.architecture, item.phase, item.ratedAcKw),
+  );
+  const shownPanels = panels.filter((item) =>
+    matchesQuery(query, item.id, item.brand, item.model, item.watts),
+  );
+  const shownBatteries = batteries.filter((item) =>
+    matchesQuery(query, item.id, item.brand, item.model, item.batteryClass, item.moduleKwh),
+  );
+
+  async function importCatalog(file: File) {
+    setImporting(true);
+    setImportNotice(null);
+    setExportError(null);
+    try {
+      const text = await file.text();
+      const res = await importCatalogAction(text);
+      if (res.error || !res.applied) {
+        setExportError(res.error ?? "Import failed.");
+        return;
+      }
+      const a = res.applied;
+      setImportNotice(
+        `Imported ${a.inverters} inverters, ${a.panels} panels, ${a.batteries} batteries` +
+          (a.fromVersion ? ` from ${a.fromVersion}` : "") +
+          `. Reload to see the restored catalog.`,
+      );
+    } finally {
+      setImporting(false);
+      if (fileInput.current) fileInput.current.value = "";
+    }
   }
 
   async function exportCatalog() {
@@ -610,6 +681,9 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
         .conf-estimated { background: #f8d7da; color: #721c24; }
         .admin-error { color: #c0392b; font-size: 13px; margin: 6px 0 0; }
         .admin-add-bar { margin-bottom: 12px; }
+        .admin-search { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+        .admin-search input { flex: 1 1 280px; max-width: 420px; padding: 6px 10px; border: 1px solid var(--line, #ccc); border-radius: 6px; font-size: 13px; background: var(--surface, #fff); color: var(--text, #111); }
+        .admin-search-count { font-size: 12px; color: var(--text-muted, #666); font-variant-numeric: tabular-nums; }
         .admin-section-title { font-size: 13px; font-weight: 700; color: var(--text-muted, #666); margin: 0 0 4px; }
       `}</style>
 
@@ -629,20 +703,55 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
         <button className={`admin-tab${tab === "history" ? " active" : ""}`} onClick={() => setTab("history")}>
           History ({auditLog.length})
         </button>
-        <span style={{ marginLeft: "auto", alignSelf: "center", paddingBottom: 6 }}>
-          <button className="admin-btn" onClick={exportCatalog} disabled={exporting}>
+        <span style={{ marginLeft: "auto", alignSelf: "center", paddingBottom: 6, display: "flex", gap: 6 }}>
+          <button className="admin-btn" onClick={exportCatalog} disabled={exporting || importing}>
             {exporting ? "Exporting..." : "Export JSON"}
           </button>
+          <button
+            className="admin-btn"
+            disabled={exporting || importing}
+            onClick={() => fileInput.current?.click()}
+          >
+            {importing ? "Importing..." : "Import JSON"}
+          </button>
+          <input
+            ref={fileInput}
+            type="file"
+            accept="application/json,.json"
+            style={{ display: "none" }}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (!file) return;
+              const ok = confirm(
+                `Replace every product, cable, and cost rate in the live catalog with the contents of "${file.name}"?\n\n` +
+                  "This affects all new assessments immediately. Export a snapshot first if you have not already.",
+              );
+              if (ok) void importCatalog(file);
+              else e.target.value = "";
+            }}
+          />
         </span>
       </div>
 
       {exportError && <p className="admin-error">{exportError}</p>}
+      {importNotice && (
+        <p style={{ color: "#2f6d55", fontSize: 13, fontWeight: 600, margin: "0 0 10px" }}>
+          {importNotice}
+        </p>
+      )}
 
       {tab === "inverters" && (
         <>
           <div className="admin-add-bar">
             <button className="admin-btn admin-btn-primary" onClick={() => { setAddingInverter(true); setAddError(null); }}>+ Add Inverter</button>
           </div>
+          <SearchBox
+            value={query}
+            onChange={setQuery}
+            shown={shownInverters.length}
+            total={inverters.length}
+            placeholder="Filter by id, brand, model, kW, phase"
+          />
           {addingInverter && (
             <div style={{ background: "var(--surface-2, #f9f9f9)", padding: 16, borderRadius: 8, marginBottom: 16, border: "1px solid var(--line, #ddd)" }}>
               <p className="admin-section-title">New Inverter</p>
@@ -681,7 +790,7 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
                 </tr>
               </thead>
               <tbody>
-                {inverters.map((inv) => (
+                {shownInverters.map((inv) => (
                   <InverterRow
                     key={inv.id}
                     inv={inv}
@@ -700,6 +809,13 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
           <div className="admin-add-bar">
             <button className="admin-btn admin-btn-primary" onClick={() => { setAddingPanel(true); setAddError(null); }}>+ Add Panel</button>
           </div>
+          <SearchBox
+            value={query}
+            onChange={setQuery}
+            shown={shownPanels.length}
+            total={panels.length}
+            placeholder="Filter by id, brand, model, watts"
+          />
           {addingPanel && (
             <div style={{ background: "var(--surface-2, #f9f9f9)", padding: 16, borderRadius: 8, marginBottom: 16, border: "1px solid var(--line, #ddd)" }}>
               <p className="admin-section-title">New Panel</p>
@@ -732,7 +848,7 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
                 </tr>
               </thead>
               <tbody>
-                {panels.map((p) => (
+                {shownPanels.map((p) => (
                   <PanelRow
                     key={p.id}
                     panel={p}
@@ -751,6 +867,13 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
           <div className="admin-add-bar">
             <button className="admin-btn admin-btn-primary" onClick={() => { setAddingBattery(true); setAddError(null); }}>+ Add Battery</button>
           </div>
+          <SearchBox
+            value={query}
+            onChange={setQuery}
+            shown={shownBatteries.length}
+            total={batteries.length}
+            placeholder="Filter by id, brand, model, class, kWh"
+          />
           {addingBattery && (
             <div style={{ background: "var(--surface-2, #f9f9f9)", padding: 16, borderRadius: 8, marginBottom: 16, border: "1px solid var(--line, #ddd)" }}>
               <p className="admin-section-title">New Battery</p>
@@ -786,7 +909,7 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
                 </tr>
               </thead>
               <tbody>
-                {batteries.map((b) => (
+                {shownBatteries.map((b) => (
                   <BatteryRow
                     key={b.id}
                     battery={b}
