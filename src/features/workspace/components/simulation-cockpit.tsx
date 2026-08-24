@@ -279,7 +279,16 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
   useEffect(() => {
     if (!running) return;
     const timer = window.setInterval(
-      () => setTick((value) => (value + speed) % TICKS_PER_DAY),
+      () => {
+        setTick((value) => {
+          const next = value + speed;
+          if (next >= TICKS_PER_DAY) {
+            setDayNumber((d) => d + 1);
+            return next % TICKS_PER_DAY;
+          }
+          return next;
+        });
+      },
       FRAME_MS,
     );
     return () => window.clearInterval(timer);
