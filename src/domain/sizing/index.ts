@@ -531,6 +531,11 @@ export function sizeSystem(
     battery.banks * bos.batteryConnectorPerBank +
     units * bos.monitoringDonglePerInverter +
     bos.transport +
+    bos.permittingPerSystem +
+    bos.fireAndSafetyPerSystem +
+    bos.civilWorksPerSystem +
+    bos.generatorIntegrationPerSystem +
+    bos.commissioningPerSystem +
     cableCost;
   const installation = (equipment + bosCost) * bos.installationFrac;
   const preVat = equipment + bosCost + installation;
@@ -564,6 +569,11 @@ export function sizeSystem(
       { category: "balance-of-system" as const, itemId: "battery-connector", description: "Battery main connector", specification: "Per-bank interconnection pair", quantity: battery.banks, unit: "pair", unitPrice: bos.batteryConnectorPerBank, total: battery.banks * bos.batteryConnectorPerBank, source: bos.source, confidence: "confirmed" as const },
     ] : []),
     { category: "balance-of-system", itemId: "transport", description: "Transport and delivery", specification: "Project allowance", quantity: 1, unit: "lot", unitPrice: bos.transport, total: bos.transport, source: bos.source, confidence: "indicative" },
+    { category: "service", itemId: "permitting", description: "Permitting & licensing", specification: "EPRA and utility approvals", quantity: 1, unit: "lot", unitPrice: bos.permittingPerSystem, total: bos.permittingPerSystem, source: bos.source, confidence: "indicative" },
+    { category: "balance-of-system", itemId: "fire-safety", description: "Fire & safety equipment", specification: "Extinguishers and signage", quantity: 1, unit: "lot", unitPrice: bos.fireAndSafetyPerSystem, total: bos.fireAndSafetyPerSystem, source: bos.source, confidence: "indicative" },
+    { category: "service", itemId: "civil-works", description: "Civil & structural works", specification: "Plinths and trenching", quantity: 1, unit: "lot", unitPrice: bos.civilWorksPerSystem, total: bos.civilWorksPerSystem, source: bos.source, confidence: "indicative" },
+    { category: "balance-of-system", itemId: "generator-integration", description: "Generator integration", specification: "ATS and control logic", quantity: 1, unit: "lot", unitPrice: bos.generatorIntegrationPerSystem, total: bos.generatorIntegrationPerSystem, source: bos.source, confidence: "indicative" },
+    { category: "service", itemId: "commissioning", description: "Commissioning & handover", specification: "Engineering sign-off", quantity: 1, unit: "lot", unitPrice: bos.commissioningPerSystem, total: bos.commissioningPerSystem, source: bos.source, confidence: "indicative" },
     { category: "service", itemId: "installation", description: "Installation and labour", specification: `${round(bos.installationFrac * 100, 0)}% of equipment and BOS`, quantity: 1, unit: "lot", unitPrice: installation, total: installation, source: bos.source, confidence: "indicative" },
   ];
 

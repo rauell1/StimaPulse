@@ -133,6 +133,11 @@ export const costBookSchema = z.object({
   dcIsolatorPerInverter: finiteNonNegative,
   monitoringDonglePerInverter: finiteNonNegative,
   transport: finiteNonNegative,
+  permittingPerSystem: finiteNonNegative,
+  fireAndSafetyPerSystem: finiteNonNegative,
+  civilWorksPerSystem: finiteNonNegative,
+  generatorIntegrationPerSystem: finiteNonNegative,
+  commissioningPerSystem: finiteNonNegative,
   installationFrac: z.number().finite().min(0).max(1),
   vatFrac: z.number().finite().min(0).max(1),
 }).strict();

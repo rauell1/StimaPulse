@@ -134,6 +134,11 @@ export interface CostBook {
   dcIsolatorPerInverter: number;
   monitoringDonglePerInverter: number;
   transport: number;
+  permittingPerSystem: number;
+  fireAndSafetyPerSystem: number;
+  civilWorksPerSystem: number;
+  generatorIntegrationPerSystem: number;
+  commissioningPerSystem: number;
   installationFrac: number;
   vatFrac: number;
 }
@@ -437,6 +442,11 @@ export const KENYA_COST_BOOK: CostBook = {
   dcIsolatorPerInverter: 4080,
   monitoringDonglePerInverter: 18000,
   transport: 45000,
+  permittingPerSystem: 0,
+  fireAndSafetyPerSystem: 0,
+  civilWorksPerSystem: 0,
+  generatorIntegrationPerSystem: 0,
+  commissioningPerSystem: 0,
   installationFrac: 0.1,
   vatFrac: 0.16,
 };
