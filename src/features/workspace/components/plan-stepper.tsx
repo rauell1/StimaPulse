@@ -322,9 +322,11 @@ export function PlanStepper({
       {/* Column A: Inputs */}
       <div className="calc-col calc-col-inputs">
         <div className="calc-col-header">
-          <span className="calc-col-num">1</span>
-          <h2>Inputs</h2>
-          <span>Site &middot; Load &middot; Grid &middot; Finance</span>
+          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+            <span className="calc-col-num">1</span>
+            <h2>Inputs</h2>
+          </div>
+          <span style={{ textAlign: "right" }}>Site &middot; Load &middot; Grid &middot; Finance</span>
         </div>
 
         {/* Section: Site & Solar */}
@@ -556,9 +558,11 @@ export function PlanStepper({
       {/* Column B: Equipment */}
       <div className="calc-col calc-col-equipment">
         <div className="calc-col-header">
-          <span className="calc-col-num">2</span>
-          <h2>Equipment</h2>
-          <span>Auto-sized recommendation</span>
+          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+            <span className="calc-col-num">2</span>
+            <h2>Equipment</h2>
+          </div>
+          <span style={{ textAlign: "right" }}>Auto-sized recommendation</span>
         </div>
         <div className="calc-section-body">
           <Toggle label="Auto-size a compatible system" checked={draft.autoSize} onChange={(v) => update("autoSize", v)} />
@@ -621,9 +625,11 @@ export function PlanStepper({
       {/* Column C: Results */}
       <div className="calc-col calc-col-results">
         <div className="calc-col-header">
-          <span className="calc-col-num">3</span>
-          <h2>Results</h2>
-          <span>Real-time preview</span>
+          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+            <span className="calc-col-num">3</span>
+            <h2>Results</h2>
+          </div>
+          <span style={{ textAlign: "right" }}>Real-time preview</span>
         </div>
         <PreviewPanel draft={draft} />
         <div className="calc-actions">
