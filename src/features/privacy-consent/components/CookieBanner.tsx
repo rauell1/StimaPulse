@@ -32,18 +32,18 @@ export function CookieBanner() {
 
   return (
     <aside
-      className={`fixed bottom-4 left-4 right-4 md:left-auto md:right-6 md:max-w-xl z-50 p-6 rounded-2xl border ${themeClasses} transition-all duration-300 animate-in fade-in slide-in-from-bottom-6`}
+      className={`fixed bottom-24 left-4 right-4 md:bottom-6 md:left-auto md:right-6 md:max-w-xl z-50 p-6 rounded-2xl border ${themeClasses} transition-all duration-300 animate-in fade-in slide-in-from-bottom-6`}
       role="dialog"
       aria-labelledby="cookie-banner-title"
       aria-describedby="cookie-banner-desc"
     >
-      <div className="flex items-center justify-between gap-3 mb-3">
-        <div className="flex items-center gap-2">
-          <span className="flex h-2.5 w-2.5 rounded-full bg-amber-400 animate-pulse" />
-          <h2 id="cookie-banner-title" className="text-base font-semibold tracking-tight">
+      <div className="flex flex-wrap items-start sm:items-center justify-between gap-3 mb-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="flex h-2.5 w-2.5 rounded-full bg-amber-400 animate-pulse shrink-0" />
+          <h2 id="cookie-banner-title" className="text-base font-semibold tracking-tight whitespace-nowrap">
             {t.bannerTitle}
           </h2>
-          <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
+          <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 whitespace-nowrap">
             {region === "EU" ? "EU GDPR Opt-In" : region === "US-CA" ? "CCPA / CPRA" : "Global Privacy"}
           </span>
         </div>
@@ -52,7 +52,7 @@ export function CookieBanner() {
         <select
           value={language}
           onChange={(e) => setLanguage(e.target.value as SupportedLanguage)}
-          className="text-xs bg-slate-800/80 border border-slate-700 text-slate-200 rounded-lg px-2 py-1 outline-none focus:ring-1 focus:ring-amber-500 cursor-pointer"
+          className="text-xs bg-slate-800/80 border border-slate-700 text-slate-200 rounded-lg px-2 py-1 outline-none focus:ring-1 focus:ring-amber-500 cursor-pointer max-w-full sm:max-w-[150px]"
           aria-label="Select Language"
         >
           {SUPPORTED_LANGUAGES.map((lang) => (
