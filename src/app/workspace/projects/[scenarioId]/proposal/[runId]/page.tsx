@@ -66,7 +66,7 @@ function QuotationTable({ sizing, currency }: { sizing: BuildableSystem; currenc
               </tr>
             ))}
           </tbody>
-          <tfoot>
+          <tbody className="proposal-bom-footer-body">
             <tr>
               <th colSpan={3}>Equipment &amp; balance of system</th>
               <td style={{ textAlign: "right", fontWeight: 700, paddingTop: "12px", whiteSpace: "nowrap" }}>{moneyMajor(cost.equipment + cost.bos, currency)}</td>
@@ -87,7 +87,7 @@ function QuotationTable({ sizing, currency }: { sizing: BuildableSystem; currenc
               <th colSpan={3} style={{ fontWeight: 800, fontSize: "15px" }}>Total turnkey cost</th>
               <td style={{ textAlign: "right", fontWeight: 800, fontSize: "15px", whiteSpace: "nowrap" }}>{moneyMajor(cost.total, currency)}</td>
             </tr>
-          </tfoot>
+          </tbody>
         </table>
       </div>
       <p className="report-note">
