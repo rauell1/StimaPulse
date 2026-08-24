@@ -58,7 +58,7 @@ export function BomDetails({ sizing }: { sizing: BuildableSystem }) {
             </tbody>
             <tbody>
               <tr style={{ background: "#fafbf8", fontWeight: 700 }}>
-                <td style={{ padding: "10px 12px" }} colSpan={4}>BOM Subtotal before VAT</td>
+                <td style={{ padding: "10px 12px" }} colSpan={3}>BOM Subtotal before VAT</td>
                 <td style={{ padding: "10px 12px", textAlign: "right" }}>{formatCurrency(bom.subtotal, cost.currency)}</td>
               </tr>
             </tbody>
