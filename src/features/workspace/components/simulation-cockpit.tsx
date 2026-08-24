@@ -96,7 +96,7 @@ function flowExplanation(hour: HourFlow, draft: PlanDraft): string {
   return "Demand is balanced with no material grid, battery, or generator flow in this interval.";
 }
 
-function OperationsChart({ result, cursor, onPick }: { result: PreviewResult; cursor: number; onPick: (hour: number) => void }) {
+function OperationsChart({ result, cursor, dayNumber, onPick }: { result: PreviewResult; cursor: number; dayNumber: number; onPick: (hour: number) => void }) {
   const width = 920;
   const height = 260;
   const pad = { left: 38, right: 12, top: 18, bottom: 34 };
@@ -119,7 +119,10 @@ function OperationsChart({ result, cursor, onPick }: { result: PreviewResult; cu
 
   return (
     <figure className="sim-chart">
-      <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Calculated 24-hour solar, demand, grid import, and battery state">
+      <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`Calculated 24-hour state for day ${dayNumber}`}>
+        <text x={pad.left + 16} y={pad.top + 20} className="sim-axis-label" style={{ fontSize: "16px", fontWeight: 700, fill: "var(--ink)", opacity: 0.3 }}>
+          DAY {dayNumber}
+        </text>
         {[0, 0.25, 0.5, 0.75, 1].map((ratio) => <line key={ratio} x1={pad.left} x2={width - pad.right} y1={pad.top + innerHeight * ratio} y2={pad.top + innerHeight * ratio} className="sim-gridline" />)}
         <polyline className="sim-line sim-line-solar" points={points((point) => point.solarAcKw, yPower)} />
         <polyline className="sim-line sim-line-load" points={points((point) => point.loadKw + point.evKw, yPower)} />
@@ -471,7 +474,7 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
 
       <section className="sim-surface sim-timeline-card">
         <div className="sim-section-head"><div><p>Simulation day {dayNumber}</p><h2>Solar, demand, storage, and grid</h2></div><div className="sim-playback"><button type="button" className="primary-button" onClick={nextDay}>Generate next day &rarr;</button><button type="button" onClick={() => setRunning((value) => !value)}>{running ? "Pause" : "Play"}</button>{SPEEDS.map((value) => <button key={value} type="button" className={speed === value ? "active" : ""} onClick={() => setSpeed(value)}>{value}x</button>)}</div></div>
-        <OperationsChart result={result} cursor={clock} onPick={(value) => { setTickFromHour(value); setRunning(false); }} />
+        <OperationsChart result={result} cursor={clock} dayNumber={dayNumber} onPick={(value) => { setTickFromHour(value); setRunning(false); }} />
         <div className="sim-scrubber"><input type="range" min="0" max={TICKS_PER_DAY - 1} value={tick} aria-label="Simulation time" aria-valuetext={formatClock(clock)} onChange={(event) => { setTick(Number(event.target.value)); setRunning(false); }} /><div><span>00:00</span><strong>{formatClock(clock)}</strong><span>23:59</span></div></div>
       </section>
 
