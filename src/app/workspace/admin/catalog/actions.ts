@@ -144,9 +144,7 @@ async function mutateActiveCatalog(
     if (isNewFork && current.costBook.region !== REGION) {
       const targetMarket = SUPPORTED_MARKETS.find(m => m.countryCode === REGION);
       if (targetMarket) {
-        current = translateCatalog(current, targetMarket.currency);
-        // Also update the region so the mutation uses the correct one
-        current.costBook.region = REGION;
+        current = translateCatalog(current, targetMarket.currency, REGION);
       }
     }
   } catch {

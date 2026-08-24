@@ -100,7 +100,7 @@ export const loadSizingCatalog = cache(
                 // Ignore parsing errors of the base catalog, just use default
               }
             }
-            return translateCatalog(baseCatalog, targetMarket.currency);
+            return translateCatalog(baseCatalog, targetMarket.currency, region);
           }
         }
         return DEFAULT_SIZING_CATALOG;

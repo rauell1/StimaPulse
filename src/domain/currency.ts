@@ -89,15 +89,17 @@ export function convertMoney(
  */
 export function translateCatalog(
   catalog: SizingCatalog,
-  targetCurrency: string
+  targetCurrency: string,
+  targetRegion: string
 ): SizingCatalog {
-  if (catalog.costBook.currency === targetCurrency) return catalog;
+  if (catalog.costBook.currency === targetCurrency && catalog.costBook.region === targetRegion) return catalog;
 
   const translate = (amount: number) =>
     convertMoney(amount, catalog.costBook.currency, targetCurrency);
 
   const cloned = JSON.parse(JSON.stringify(catalog)) as SizingCatalog;
   cloned.costBook.currency = targetCurrency;
+  cloned.costBook.region = targetRegion;
   
   // Translate panels
   for (const item of cloned.panels) {
