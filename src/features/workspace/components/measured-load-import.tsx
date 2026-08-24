@@ -6,12 +6,13 @@ import { parseMeasuredLoadCsv } from "@/domain/measured-load";
 export function MeasuredLoadImport({ onImport }: { onImport: (profile: { hourlyKw: number[]; dailyKwh: number; peakKw: number; source: string }) => void }) {
   const [message, setMessage] = useState<string | null>(null);
   return (
-    <div className="measured-load-import">
-      <label>
+    <div className="measured-load-import" style={{ border: "2px dashed var(--line)", padding: "16px", borderRadius: "8px", background: "#fdfdfd", marginTop: "12px", marginBottom: "12px" }}>
+      <label style={{ display: "block", fontWeight: 600 }}>
         Measured demand CSV
         <input
           type="file"
           accept=".csv,text/csv"
+          style={{ display: "block", marginTop: "12px", width: "100%", cursor: "pointer" }}
           onChange={async (event) => {
             const file = event.target.files?.[0];
             if (!file) return;
