@@ -8,6 +8,7 @@ import { db } from "@/db";
 import { sizingCatalogs } from "@/db/schema";
 import { isCatalogAdmin } from "@/lib/catalog-admin";
 import { upsertById } from "./upsert-by-id";
+import { adjustPrices } from "./adjust-prices";
 import { logger } from "@/lib/observability/logger";
 import {
   CATALOG_AUDIT_LIMIT,
@@ -284,6 +285,61 @@ export async function deleteBatteryAction(
       batteries: catalog.batteries.filter((item) => item.id !== batteryId),
     }),
   );
+}
+
+// -- Bulk price adjustment ---------------------------------------------------
+
+export interface PriceAdjustmentResult extends CatalogActionResult {
+  adjusted?: number;
+}
+
+/**
+ * Scales the price of the named products by a percentage.
+ *
+ * The caller passes explicit ids rather than a filter expression, so what
+ * is adjusted is exactly what the operator had in front of them when they
+ * confirmed. Battery bank-disconnect units move with their battery, since
+ * a supplier increase applies to both.
+ */
+export async function adjustPricesAction(
+  entity: "inverter" | "panel" | "battery",
+  ids: string[],
+  percentChange: number,
+): Promise<PriceAdjustmentResult> {
+  let adjusted = 0;
+
+  const result = await mutateActiveCatalog(
+    {
+      action: "upsert",
+      entity,
+      entityId: `bulk-${entity}-price`,
+      summary: `${percentChange > 0 ? "+" : ""}${percentChange}% on ${ids.length} ${entity} price${ids.length === 1 ? "" : "s"}`,
+    },
+    (catalog) => {
+      if (entity === "inverter") {
+        const outcome = adjustPrices(catalog.inverters, ids, percentChange, ["price"]);
+        if ("error" in outcome) return outcome;
+        adjusted = outcome.adjusted;
+        return { ...catalog, inverters: outcome.items };
+      }
+      if (entity === "panel") {
+        const outcome = adjustPrices(catalog.panels, ids, percentChange, ["price"]);
+        if ("error" in outcome) return outcome;
+        adjusted = outcome.adjusted;
+        return { ...catalog, panels: outcome.items };
+      }
+      const outcome = adjustPrices(catalog.batteries, ids, percentChange, [
+        "price",
+        "bduPrice",
+      ]);
+      if ("error" in outcome) return outcome;
+      adjusted = outcome.adjusted;
+      return { ...catalog, batteries: outcome.items };
+    },
+  );
+
+  if (result.error) return result;
+  return { adjusted };
 }
 
 // -- Cost book ---------------------------------------------------------------
