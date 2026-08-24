@@ -1,6 +1,6 @@
 import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, sql } from "drizzle-orm";
 import { regionalPresets, sizingCatalogs } from "../src/db/schema";
 import { regionalPresetSeeds } from "../src/db/seed/regional-presets";
 import { sizingCatalogSeeds } from "../src/db/seed/sizing-catalog";
@@ -111,6 +111,7 @@ async function main() {
       })
       .onConflictDoNothing({
         target: [sizingCatalogs.slug, sizingCatalogs.version],
+        where: sql`${sizingCatalogs.organizationId} IS NULL`,
       })
       .returning({ id: sizingCatalogs.id });
     if (result.length > 0) catalogInserted++;
