@@ -143,3 +143,23 @@ export const mpesaB2cRequests = pgTable(
     check("mpesa_b2c_requests_status_valid", sql`${t.status} IN ('pending', 'completed', 'failed')`)
   ]
 );
+
+export const stripeTransactions = pgTable(
+  "stripe_transactions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: uuid("organization_id").notNull().references(() => organizations.id, { onDelete: "cascade" }),
+    checkoutSessionId: text("checkout_session_id").notNull().unique(),
+    amount: text("amount").notNull(),
+    currency: text("currency").notNull().default("usd"),
+    status: text("status").notNull().default("pending"),
+    stripePaymentIntentId: text("stripe_payment_intent_id"),
+    ...timestamps,
+  },
+  (t) => [
+    index("stripe_transactions_org_idx").on(t.organizationId),
+    index("stripe_transactions_session_idx").on(t.checkoutSessionId),
+    check("stripe_transactions_status_valid", sql`${t.status} IN ('pending', 'completed', 'failed')`),
+    pgPolicy("stripe_transactions_read_access", { as: "permissive", for: "select", to: authenticatedRole, using: sql`(select auth_user_id from ${organizationMembers} where organization_id = ${t.organizationId} and auth_user_id = auth.user_id()) is not null` })
+  ]
+);
