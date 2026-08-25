@@ -1,4 +1,3 @@
-CREATE ROLE "authenticated";--> statement-breakpoint
 CREATE TABLE "mpesa_transactions" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"organization_id" uuid NOT NULL,
