@@ -7,8 +7,12 @@ import {
   primaryKey,
   index,
   check,
+  pgRole,
+  pgPolicy,
 } from "drizzle-orm/pg-core";
 import { timestamps } from "./_shared";
+
+export const authenticatedRole = pgRole("authenticated");
 
 export const organizations = pgTable(
   "organizations",
@@ -23,6 +27,12 @@ export const organizations = pgTable(
       "organizations_name_length",
       sql`length(${t.name}) BETWEEN 1 AND 200`,
     ),
+    pgPolicy("organization_read_access", {
+      as: "permissive",
+      for: "select",
+      to: authenticatedRole,
+      using: sql`(select auth_user_id from organization_members where organization_id = ${t.id} and auth_user_id = auth.user_id()) is not null`,
+    }),
   ],
 );
 
@@ -53,5 +63,11 @@ export const organizationMembers = pgTable(
       "organization_members_role_valid",
       sql`${t.role} IN ('owner','admin','member','viewer')`,
     ),
+    pgPolicy("organization_members_read_access", {
+      as: "permissive",
+      for: "select",
+      to: authenticatedRole,
+      using: sql`${t.authUserId} = auth.user_id() OR (select auth_user_id from organization_members m2 where m2.organization_id = ${t.organizationId} and m2.auth_user_id = auth.user_id()) is not null`,
+    }),
   ],
 );
