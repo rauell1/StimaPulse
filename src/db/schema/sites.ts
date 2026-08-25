@@ -13,7 +13,9 @@ import {
   doublePrecision,
 } from "drizzle-orm/pg-core";
 import { timestamps } from "./_shared";
-import { organizations } from "./tenancy";
+import { organizations, authenticatedRole } from "./tenancy";
+import { organizationMembers } from "./tenancy";
+import { pgPolicy } from "drizzle-orm/pg-core";
 
 export const sites = pgTable(
   "sites",
@@ -41,6 +43,16 @@ export const sites = pgTable(
       .on(t.organizationId)
       .where(sql`${t.deletedAt} IS NULL`),
     check("sites_country_code_format", sql`${t.countryCode} ~ '^[A-Z]{2}$'`),
+    check(
+      "sites_timezone_length",
+      sql`length(${t.timezone}) BETWEEN 1 AND 50`,
+    ),
+    pgPolicy("sites_isolation", {
+      as: "permissive",
+      for: "all",
+      to: authenticatedRole,
+      using: sql`(select auth_user_id from ${organizationMembers} where organization_id = ${t.organizationId} and auth_user_id = auth.user_id()) is not null`,
+    }),
   ],
 );
 
