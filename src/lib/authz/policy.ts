@@ -61,6 +61,8 @@ export interface Actor {
   authUserId: string;
   organizationId: string;
   role: OrganizationRole;
+  planTier: string;
+  planExpiresAt: Date | null;
 }
 
 const VIEWER_ACTIONS: ReadonlySet<Action> = new Set<Action>([
@@ -129,7 +131,23 @@ export function can(
   resource: { organizationId: string },
 ): boolean {
   if (actor.organizationId !== resource.organizationId) return false;
-  return ROLE_ACTIONS[actor.role]?.has(action) ?? false;
+  if (!(ROLE_ACTIONS[actor.role]?.has(action) ?? false)) return false;
+
+  const PREMIUM_ACTIONS = new Set<Action>([
+    "optimization.request",
+    "fleet.manage",
+    "finance.manage",
+    "procurement.manage",
+    "telemetry.manage",
+    "tariff.custom.write"
+  ]);
+
+  if (PREMIUM_ACTIONS.has(action)) {
+    if (actor.planTier !== "premium") return false;
+    if (actor.planExpiresAt && actor.planExpiresAt < new Date()) return false;
+  }
+
+  return true;
 }
 
 /** Actions that must write an audit event when performed. */

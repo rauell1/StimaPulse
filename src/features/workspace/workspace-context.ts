@@ -4,6 +4,8 @@ export interface WorkspaceOrganization {
   id: string;
   name: string;
   role: OrganizationRole;
+  planTier: string;
+  planExpiresAt: Date | null;
 }
 
 export function selectWorkspaceOrganization(

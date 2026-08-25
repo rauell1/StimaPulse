@@ -36,6 +36,8 @@ async function authorize(action: Action) {
     organizationId: organization.id,
     role: organization.role,
     displayName: context.displayName,
+    planTier: organization.planTier,
+    planExpiresAt: organization.planExpiresAt,
   };
   if (!can(actor, action, { organizationId: organization.id })) {
     throw new Error("You don't have permission for this action.");

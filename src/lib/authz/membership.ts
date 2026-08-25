@@ -1,6 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { organizationMembers } from "@/db/schema";
+import { organizationMembers, organizations } from "@/db/schema";
 import type { Actor } from "./policy";
 
 /**
@@ -17,8 +17,9 @@ export async function resolveActor(
   organizationId: string,
 ): Promise<Actor | null> {
   const rows = await db()
-    .select({ role: organizationMembers.role })
+    .select({ role: organizationMembers.role, planTier: organizations.planTier, planExpiresAt: organizations.planExpiresAt })
     .from(organizationMembers)
+    .innerJoin(organizations, eq(organizations.id, organizationMembers.organizationId))
     .where(
       and(
         eq(organizationMembers.authUserId, authUserId),
@@ -29,5 +30,5 @@ export async function resolveActor(
 
   const membership = rows[0];
   if (!membership) return null;
-  return { authUserId, organizationId, role: membership.role };
+  return { authUserId, organizationId, role: membership.role, planTier: membership.planTier, planExpiresAt: membership.planExpiresAt };
 }

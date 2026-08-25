@@ -25,8 +25,8 @@ import { selectWorkspaceOrganization } from "./workspace-context";
 export interface WorkspaceContext {
   authUserId: string;
   displayName: string;
-  organization: { id: string; name: string; role: OrganizationRole } | null;
-  organizations: { id: string; name: string; role: OrganizationRole }[];
+  organization: { id: string; name: string; role: OrganizationRole; planTier: string; planExpiresAt: Date | null } | null;
+  organizations: { id: string; name: string; role: OrganizationRole; planTier: string; planExpiresAt: Date | null }[];
   /** True when the database was unreachable - UI must show a degraded state. */
   degraded: boolean;
 }
@@ -72,6 +72,8 @@ export const getWorkspaceContext = cache(
           id: organizations.id,
           name: organizations.name,
           role: organizationMembers.role,
+          planTier: organizations.planTier,
+          planExpiresAt: organizations.planExpiresAt,
         })
         .from(organizationMembers)
         .innerJoin(

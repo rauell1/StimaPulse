@@ -19,6 +19,8 @@ export const organizations = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     name: text("name").notNull(),
+    planTier: text("plan_tier").notNull().default("free"),
+    planExpiresAt: timestamp("plan_expires_at", { withTimezone: true }),
     ...timestamps,
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
   },
@@ -70,4 +72,24 @@ export const organizationMembers = pgTable(
       using: sql`${t.authUserId} = auth.user_id() OR (select auth_user_id from organization_members m2 where m2.organization_id = ${t.organizationId} and m2.auth_user_id = auth.user_id()) is not null`,
     }),
   ],
+);
+
+export const mpesaTransactions = pgTable(
+  "mpesa_transactions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: uuid("organization_id").notNull().references(() => organizations.id, { onDelete: "cascade" }),
+    checkoutRequestId: text("checkout_request_id").notNull().unique(),
+    amount: text("amount").notNull(),
+    phoneNumber: text("phone_number").notNull(),
+    status: text("status").notNull().default("pending"),
+    receiptNumber: text("receipt_number"),
+    ...timestamps,
+  },
+  (t) => [
+    index("mpesa_transactions_org_idx").on(t.organizationId),
+    index("mpesa_transactions_status_idx").on(t.status),
+    check("mpesa_transactions_status_valid", sql`${t.status} IN ('pending', 'completed', 'failed')`),
+    pgPolicy("mpesa_transactions_read_access", { as: "permissive", for: "select", to: authenticatedRole, using: sql`(select auth_user_id from ${organizationMembers} where organization_id = ${t.organizationId} and auth_user_id = auth.user_id()) is not null` })
+  ]
 );

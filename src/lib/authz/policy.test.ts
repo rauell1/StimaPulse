@@ -12,7 +12,13 @@ const ORG = "11111111-1111-1111-1111-111111111111";
 const OTHER_ORG = "22222222-2222-2222-2222-222222222222";
 
 function actor(role: OrganizationRole): Actor {
-  return { authUserId: "user-1", organizationId: ORG, role };
+  return { 
+    authUserId: "user-1", 
+    organizationId: ORG, 
+    role,
+    planTier: "premium",
+    planExpiresAt: new Date(Date.now() + 86400000)
+  };
 }
 
 // The full expected grant table. A policy change must be made twice - here
