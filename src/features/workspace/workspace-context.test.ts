@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import type { OrganizationRole } from "@/db/schema";
 import { selectWorkspaceOrganization } from "./workspace-context";
 
-const organizations: Array<{ id: string; name: string; role: OrganizationRole }> = [
+import type { WorkspaceOrganization } from "./workspace-context";
+
+const organizations: WorkspaceOrganization[] = [
   { id: "first", name: "First", role: "owner", planTier: "free", planExpiresAt: null },
   { id: "second", name: "Second", role: "member", planTier: "free", planExpiresAt: null },
 ];

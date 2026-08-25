@@ -93,3 +93,53 @@ export const mpesaTransactions = pgTable(
     pgPolicy("mpesa_transactions_read_access", { as: "permissive", for: "select", to: authenticatedRole, using: sql`(select auth_user_id from ${organizationMembers} where organization_id = ${t.organizationId} and auth_user_id = auth.user_id()) is not null` })
   ]
 );
+
+export const mpesaAuthTokens = pgTable(
+  "mpesa_auth_tokens",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    accessToken: text("access_token").notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    environment: text("environment").notNull().default("sandbox"),
+    ...timestamps,
+  }
+);
+
+export const mpesaC2bTransactions = pgTable(
+  "mpesa_c2b_transactions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: uuid("organization_id").notNull().references(() => organizations.id, { onDelete: "cascade" }),
+    transId: text("trans_id").notNull().unique(),
+    transAmount: text("trans_amount").notNull(),
+    billRefNumber: text("bill_ref_number").notNull(),
+    msisdn: text("msisdn").notNull(),
+    firstName: text("first_name"),
+    status: text("status").notNull().default("completed"),
+    ...timestamps,
+  },
+  (t) => [
+    index("mpesa_c2b_transactions_org_idx").on(t.organizationId),
+    index("mpesa_c2b_transactions_trans_idx").on(t.transId),
+    pgPolicy("mpesa_c2b_transactions_read_access", { as: "permissive", for: "select", to: authenticatedRole, using: sql`(select auth_user_id from ${organizationMembers} where organization_id = ${t.organizationId} and auth_user_id = auth.user_id()) is not null` })
+  ]
+);
+
+export const mpesaB2cRequests = pgTable(
+  "mpesa_b2c_requests",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    conversationId: text("conversation_id").unique(),
+    originatorConversationId: text("originator_conversation_id").unique(),
+    amount: text("amount").notNull(),
+    phoneNumber: text("phone_number").notNull(),
+    status: text("status").notNull().default("pending"),
+    errorCode: text("error_code"),
+    errorMessage: text("error_message"),
+    ...timestamps,
+  },
+  (t) => [
+    index("mpesa_b2c_requests_status_idx").on(t.status),
+    check("mpesa_b2c_requests_status_valid", sql`${t.status} IN ('pending', 'completed', 'failed')`)
+  ]
+);
