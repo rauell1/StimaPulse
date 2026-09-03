@@ -273,8 +273,9 @@ async function main() {
         .split(",")
         .map((c) => c.trim().replace(/"/g, ""))
         .filter((c) => c.length > 0);
-      const key = canonicalizeCheck(`(${cols.join(",")})`);
-      cons.set(key, { kind: "unique", normalized: key });
+      // Keyed by name, like check constraints - the snapshot's
+      // uniqueConstraints are keyed by name too (see loadSnapshot).
+      cons.set(name, { kind: "unique", normalized: canonicalizeCheck(`(${cols.join(",")})`) });
     } else if (kind === "p") {
       const m = def.match(/PRIMARY KEY \(([^)]+)\)/i);
       const cols = (m?.[1] ?? "")
