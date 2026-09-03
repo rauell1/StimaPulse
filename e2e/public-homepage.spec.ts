@@ -10,6 +10,7 @@ test.describe("public launch experience", () => {
   });
 
   test("primary navigation reaches the institutional solution page", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/");
     const navigation = page.getByRole("navigation", { name: "Primary navigation" });
     await Promise.all([
@@ -17,6 +18,37 @@ test.describe("public launch experience", () => {
       navigation.getByRole("link", { name: "Solutions" }).click(),
     ]);
     await expect(page.getByRole("heading", { level: 1 })).toContainText(/institutions/i);
+  });
+
+  // Regression: below 1000px the desktop link row is hidden. Before the
+  // compact disclosure menu existed there was no replacement, so Solutions,
+  // Deliverables, Methodology, Trust, Company and Sign in were unreachable on
+  // tablet and phone.
+  test("every primary destination stays reachable at 390px", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    const navigation = page.getByRole("navigation", { name: "Primary navigation" });
+    // The desktop link row is display:none at this width, so nothing in the
+    // primary nav is reachable until the disclosure is opened.
+    await expect(navigation.getByRole("link", { name: "Methodology", exact: true })).toBeHidden();
+    await navigation.getByLabel(/navigation menu/i).click();
+    for (const label of ["Solutions", "Deliverables", "Methodology", "Trust centre", "Company", "Sign in"]) {
+      await expect(navigation.getByRole("link", { name: label, exact: true })).toBeVisible();
+    }
+    await Promise.all([
+      page.waitForURL(/\/solutions$/),
+      navigation.getByRole("link", { name: "Solutions", exact: true }).click(),
+    ]);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/institutions/i);
+  });
+
+  test("the site footer carries legal links and a copyright line", async ({ page }) => {
+    await page.goto("/");
+    const footer = page.getByRole("contentinfo");
+    await expect(footer.getByRole("link", { name: "Cookie policy" })).toBeVisible();
+    await expect(footer.getByRole("link", { name: "Privacy notice" })).toBeVisible();
+    await expect(footer.getByRole("link", { name: "Terms of service" })).toBeVisible();
+    await expect(footer.getByText(/©\s*\d{4}\s*SafariCharge/)).toBeVisible();
   });
 
   test("assessment request has a labeled email field and specific action", async ({ page }) => {

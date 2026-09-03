@@ -79,9 +79,10 @@ export function PublicShell({ children }: { children: ReactNode }) {
           <div className="site-footer-base">
             <p>&copy; {year} SafariCharge. All rights reserved.</p>
             <p>
-              SafariCharge provides planning and decision-support software. It is
-              not a substitute for a licensed site survey, an electrical
-              protection study, or a final engineering design.
+              SafariCharge provides planning and decision-support software.
+              Site surveys, electrical protection studies, stamped designs,
+              installation, and commissioning remain the responsibility of
+              appropriately licensed professionals.
             </p>
           </div>
         </div>

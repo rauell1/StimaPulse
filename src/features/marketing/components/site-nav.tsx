@@ -20,7 +20,7 @@ const destinations = [
 
 export function SiteNav() {
   return (
-    <nav className="site-nav shell" aria-label="Primary">
+    <nav className="site-nav shell" aria-label="Primary navigation">
       <Link className="brand" href="/" aria-label="SafariCharge home">
         <LogoMark size={28} />
         <span>SafariCharge</span>
