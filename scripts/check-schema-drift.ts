@@ -207,6 +207,10 @@ async function main() {
       join pg_namespace n on n.oid = t.relnamespace
      where n.nspname = 'public' and ix.indisprimary = false
        and t.relname <> '__drizzle_migrations'
+       -- Exclude indexes that merely back a named UNIQUE/PK table
+       -- constraint (pg_constraint.conindid) - those are compared as
+       -- constraints below, not as standalone indexes in the snapshot.
+       and not exists (select 1 from pg_constraint c2 where c2.conindid = ix.indexrelid)
      order by t.relname, i.relname`;
   const constraintRows = await sql`
     select t.relname as table_name, con.conname, con.contype,
