@@ -23,7 +23,7 @@ type SearchParams = Promise<{ tab?: string }>;
 
 export async function generateMetadata({ params }: { params: Params }) {
   await params;
-  return { title: "Borehole | SafariCharge V2.1" };
+  return { title: "Borehole" };
 }
 
 const TABS = [

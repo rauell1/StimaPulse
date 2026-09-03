@@ -61,7 +61,6 @@ export function AuthForm() {
         <Link className="brand" href="/" aria-label="SafariCharge home">
           <LogoMark size={28} />
           <span>SafariCharge</span>
-          <small>V2</small>
         </Link>
 
         <p className="eyebrow"><span /> Secure project access</p>

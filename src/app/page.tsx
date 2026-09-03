@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PublicShell } from "@/features/marketing/components/public-shell";
+import { pageMetadata } from "@/features/marketing/metadata";
 import styles from "@/features/marketing/public.module.css";
 
-export const metadata: Metadata = { title: "Institutional energy and EV infrastructure decisions", description: "Plan, justify, procure, and monitor solar, battery, and EV charging infrastructure with transparent assumptions and decision-ready evidence." };
+export const metadata: Metadata = pageMetadata({
+  title: "SafariCharge | Institutional energy and EV infrastructure decisions",
+  description: "Plan, justify, procure, and monitor solar, battery, and EV charging infrastructure with transparent assumptions and decision-ready evidence.",
+  path: "/",
+});
 
 const outcomes = [
   ["Assess", "Turn site, fleet, tariff, and operating data into a clear baseline."],

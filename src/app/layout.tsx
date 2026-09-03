@@ -46,7 +46,9 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-  alternates: { canonical: "/" },
+  // No `alternates` here on purpose: root metadata is inherited by every
+  // route, so a canonical of "/" would have every public page declare the
+  // homepage as its canonical URL. Each page sets its own via `pageMetadata`.
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "32x32" },
@@ -68,7 +70,7 @@ export const metadata: Metadata = {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "SafariCharge V2.1 - Energy decisions, made clear.",
+        alt: "SafariCharge - institutional energy and EV infrastructure decisions",
       },
     ],
     locale: "en_US",

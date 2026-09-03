@@ -9,7 +9,7 @@ import { LogoMark } from "@/features/brand/logo";
 
 function AuthShell({ children }: { children: React.ReactNode }) {
   return <main className="auth-page auth-page-single"><section className="auth-panel">
-    <Link className="brand" href="/" aria-label="SafariCharge home"><LogoMark size={28} /><span>SafariCharge</span><small>V2</small></Link>
+    <Link className="brand" href="/" aria-label="SafariCharge home"><LogoMark size={28} /><span>SafariCharge</span></Link>
     {children}
   </section></main>;
 }

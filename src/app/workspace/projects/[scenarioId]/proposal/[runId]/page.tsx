@@ -14,7 +14,7 @@ import { formatMoneyMinor, formatCurrencyAmount } from "@/lib/format";
 import type { BuildableSystem } from "@/domain/sizing";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Client proposal | SafariCharge V2.1" };
+export const metadata = { title: "Client proposal" };
 
 function moneyMajor(amount: number, currency: string): string {
   const market = SUPPORTED_MARKETS.find((item) => item.currency === currency);

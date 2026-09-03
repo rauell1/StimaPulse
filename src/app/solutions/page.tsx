@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/features/marketing/metadata";
 import { InformationPage } from "@/features/marketing/components/information-page";
-export const metadata: Metadata = { title: "Solutions", description: "Energy and EV infrastructure decision support for schools, fleets, commercial facilities, and delivery teams." };
+export const metadata: Metadata = pageMetadata({ title: "Solutions", description: "Energy and EV infrastructure decision support for schools, fleets, commercial facilities, and delivery teams.", path: "/solutions" });
 export default function SolutionsPage(){return <InformationPage eyebrow="Solutions" title="Built for institutions that have to get the decision right." intro="SafariCharge connects technical feasibility, commercial value, procurement, and operating evidence so each stakeholder can review the same decision." sections={[
   {kicker:"Education",title:"Schools and campuses",text:"Plan infrastructure around student safety, bus schedules, teaching operations, budgets, and long asset lives.",bullets:["Campus and fleet demand baseline","PV, storage, grid, and backup integration","Board-ready investment case","Supplier requirements and handover evidence"]},
   {kicker:"Mobility",title:"Electric fleets",text:"Translate routes, battery capacity, dwell windows, and growth plans into charging demand and an implementation pathway.",bullets:["Charging-window and coincidence analysis","Charger and connection scenarios","Smart load-management requirements","Phased fleet and infrastructure expansion"]},

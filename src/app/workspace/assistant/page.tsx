@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-export const metadata = { title: "Energy assistant | SafariCharge V2.1" };
+export const metadata = { title: "Energy assistant" };
 
 export default async function AssistantPage({
   searchParams,

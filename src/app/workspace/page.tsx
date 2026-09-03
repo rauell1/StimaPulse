@@ -9,7 +9,7 @@ import { ContinueHero } from "@/features/workspace/components/continue-hero";
 import { OverviewMetrics } from "@/features/workspace/components/overview-metrics";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Overview | SafariCharge V2.1" };
+export const metadata = { title: "Overview" };
 
 function HomeSkeleton() {
   return <section className="ws-card"><p className="ws-muted">Loading your portfolio...</p></section>;

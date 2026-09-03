@@ -18,7 +18,7 @@ import { loadSizingCatalog } from "@/features/workspace/sizing-catalog-source";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Engineering Report | SafariCharge V2.1" };
+export const metadata = { title: "Engineering Report" };
 
 function money(minor: number, currency: string): string {
   const market = SUPPORTED_MARKETS.find((item) => item.currency === currency);

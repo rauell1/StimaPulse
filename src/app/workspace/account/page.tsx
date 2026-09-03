@@ -4,7 +4,7 @@ import { SessionManager, VerificationControl } from "@/features/authentication/c
 import { SubscriptionPreferences } from "@/features/newsletter/components/subscription-preferences";
 import { getAccountSubscription } from "@/features/newsletter/service";
 import { requestAccountDeletion } from "@/features/account-deletion/actions";
-export const metadata = { title: "Account security | SafariCharge V2.1", robots: { index: false } };
+export const metadata = { title: "Account security", robots: { index: false } };
 export default async function AccountPage({ searchParams }: { searchParams: Promise<{ deletion?: string }> }) {
   const { data: session } = await auth.getSession();
   if (!session?.user) redirect("/auth/sign-in");

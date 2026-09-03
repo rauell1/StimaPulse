@@ -56,7 +56,6 @@ export default async function WorkspaceLayout({
         <Link className="brand" href="/">
           <LogoMark size={28} />
           <span>SafariCharge</span>
-          <small>V2.1</small>
         </Link>
         {context.organization && (
           <WorkspaceNavLinks />

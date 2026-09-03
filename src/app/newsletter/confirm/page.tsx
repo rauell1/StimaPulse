@@ -34,7 +34,6 @@ export default async function ConfirmPage({
         <Link className="brand" href="/" aria-label="SafariCharge home">
           <LogoMark size={28} />
           <span>SafariCharge</span>
-          <small>V2.1</small>
         </Link>
         {confirmed ? (
           <>
