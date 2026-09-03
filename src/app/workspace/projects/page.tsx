@@ -27,7 +27,7 @@ import {
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Projects | SafariCharge V2.1" };
+export const metadata = { title: "Projects" };
 
 function ProjectsSkeleton() {
   return (

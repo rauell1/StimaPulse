@@ -1,0 +1,48 @@
+import type { Metadata } from "next";
+
+/**
+ * Builds page metadata for a public route.
+ *
+ * Next.js inherits every unset metadata field from the root layout, so a
+ * page that only sets `title`/`description` silently keeps the homepage's
+ * `openGraph` (title, description, url) and would keep a root-level
+ * canonical too. This helper makes each public page declare its own
+ * canonical URL and Open Graph identity so search engines and link
+ * previews describe the page a visitor actually opened.
+ */
+export function pageMetadata({
+  title,
+  description,
+  path,
+}: {
+  title: string;
+  description: string;
+  path: `/${string}`;
+}): Metadata {
+  // Titles that already carry the brand (the homepage, which sits in the same
+  // segment as the root layout and so never picks up its `%s | SafariCharge`
+  // template) must not have it appended twice.
+  const fullTitle = title.includes("SafariCharge") ? title : `${title} | SafariCharge`;
+  return {
+    title,
+    description,
+    alternates: { canonical: path },
+    openGraph: {
+      title: fullTitle,
+      description,
+      url: path,
+      siteName: "SafariCharge",
+      type: "website",
+      locale: "en_US",
+      images: [
+        {
+          url: "/og-image.png",
+          width: 1200,
+          height: 630,
+          alt: "SafariCharge - institutional energy and EV infrastructure decisions",
+        },
+      ],
+    },
+    twitter: { card: "summary_large_image", title: fullTitle, description, images: ["/og-image.png"] },
+  };
+}

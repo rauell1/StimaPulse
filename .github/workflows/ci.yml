@@ -42,7 +42,13 @@ jobs:
         run: npm audit --omit=dev --audit-level=high
 
       - name: Production build
-        run: npm run build
+        # `npm run build` also runs db:migrate/db:seed, which need a real,
+        # reachable database — CI only has the inert placeholder above, so
+        # verifying the app builds is done with `next build` alone. Whether
+        # migrations apply cleanly is checked separately by the "Migration
+        # files are in sync with schema" step below, and against the real
+        # deploy target by db:check/db:schema-check.
+        run: npm run build:ci
 
       - name: Migration files are in sync with schema
         run: |

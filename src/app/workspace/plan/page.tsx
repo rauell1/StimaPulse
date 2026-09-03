@@ -15,7 +15,7 @@ import { solarProviderCapabilities } from "@/lib/solar/google-solar";
 import { loadSizingCatalog } from "@/features/workspace/sizing-catalog-source";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "New assessment | SafariCharge V2.1" };
+export const metadata = { title: "New assessment" };
 
 export default async function PlanPage({
   searchParams,

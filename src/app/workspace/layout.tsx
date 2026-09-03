@@ -56,7 +56,6 @@ export default async function WorkspaceLayout({
         <Link className="brand" href="/">
           <LogoMark size={28} />
           <span>SafariCharge</span>
-          <small>V2.1</small>
         </Link>
         {context.organization && (
           <WorkspaceNavLinks />
@@ -91,9 +90,9 @@ export default async function WorkspaceLayout({
       )}
 
       {context.organization || context.degraded ? (
-        <div id="ws-main">{children}</div>
+        <div id="ws-main" tabIndex={-1}>{children}</div>
       ) : (
-        <div id="ws-main">
+        <div id="ws-main" tabIndex={-1}>
           {claimAvailable && <V1ClaimCard />}
           <OnboardingForm />
         </div>

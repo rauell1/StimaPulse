@@ -1,11 +1,9 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { pageMetadata } from "@/features/marketing/metadata";
 import { LegalPageShell } from "@/features/legal/legal-page-shell";
 
-export const metadata = {
-  title: "Terms of Service | SafariCharge V2.1",
-  description: "The terms that apply when you access or use SafariCharge.",
-  alternates: { canonical: "/terms" },
-};
+export const metadata: Metadata = pageMetadata({ title: "Terms of service", description: "The terms that apply when you access or use SafariCharge.", path: "/terms" });
 
 export default function TermsPage() {
   return (

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
+import { PublicShell } from "@/features/marketing/components/public-shell";
 
 /**
  * Route-level error boundary.
@@ -44,23 +45,26 @@ export default function RouteError({
       : "";
 
   return (
-    <main className="shell fault-page">
-      <p className="eyebrow">
-        <span /> Something went wrong
-      </p>
-      <h1>We hit an unexpected problem.</h1>
-      <p className="fault-detail">
-        Your work is not lost. Try again, or return to the home page.
-      </p>
-      {detail && <p className="fault-detail fault-ref">{detail}</p>}
-      <div className="fault-actions">
-        <button className="primary-button" onClick={reset}>
-          Try again
-        </button>
-        <Link className="text-link" href="/">
-          Back to home
-        </Link>
+    <PublicShell>
+      <div className="shell fault-page">
+        <p className="eyebrow">
+          <span /> Something went wrong
+        </p>
+        <h1>We hit an unexpected problem.</h1>
+        <p className="fault-detail">
+          Your work is not lost. Try again, or return to the home page. If the
+          problem repeats, quote the reference below when you contact us.
+        </p>
+        {detail && <p className="fault-detail fault-ref">{detail}</p>}
+        <div className="fault-actions">
+          <button className="primary-button" type="button" onClick={reset}>
+            Try again
+          </button>
+          <Link className="text-link" href="/">
+            Back to home
+          </Link>
+        </div>
       </div>
-    </main>
+    </PublicShell>
   );
 }

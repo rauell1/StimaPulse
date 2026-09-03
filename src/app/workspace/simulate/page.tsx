@@ -9,7 +9,7 @@ import { SimulationCockpit } from "@/features/workspace/components/simulation-co
 import Link from "next/link";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Simulation lab | SafariCharge V2.1" };
+export const metadata = { title: "Simulation lab" };
 
 export default async function SimulatePage({ searchParams }: { searchParams: Promise<{ scenario?: string; country?: string }> }) {
   const context = await getWorkspaceContext();

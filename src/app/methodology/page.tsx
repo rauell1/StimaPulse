@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/features/marketing/metadata";
 import { InformationPage } from "@/features/marketing/components/information-page";
-export const metadata: Metadata = { title: "Methodology", description: "How SafariCharge handles assumptions, versioned calculations, scenarios, uncertainty, validation, and professional review." };
+export const metadata: Metadata = pageMetadata({ title: "Methodology", description: "How SafariCharge handles assumptions, versioned calculations, scenarios, uncertainty, validation, and professional review.", path: "/methodology" });
 export default function MethodologyPage(){return <InformationPage eyebrow="Methodology" title="Clear enough to explain. Structured enough to audit." intro="SafariCharge separates user inputs, governed reference data, deterministic calculations, external evidence, and professional judgment so a result never appears more certain than its basis." sections={[
   {kicker:"Inputs",title:"Start with traceable information",text:"Site demand, fleet schedules, tariffs, solar resource, existing assets, equipment assumptions, and constraints are recorded rather than buried in a spreadsheet."},
   {kicker:"Models",title:"Version every calculation",text:"Persisted runs record their engine version, inputs, outputs, warnings, and provenance so later reports can be reproduced and reviewed."},

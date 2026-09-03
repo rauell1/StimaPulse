@@ -3,12 +3,90 @@ import type { ReactNode } from "react";
 import { LogoMark } from "@/features/brand/logo";
 import { SiteNav } from "@/features/marketing/components/site-nav";
 
+/**
+ * Public site chrome.
+ *
+ * Landmarks are deliberate: the navigation sits in a `banner` header, page
+ * content is the single `main`, and the footer is a top-level `contentinfo`.
+ * Nesting the nav and footer inside `<main>` (the previous structure) meant
+ * assistive technology exposed neither as a landmark.
+ */
+const siteLinks = [
+  { href: "/solutions", label: "Solutions" },
+  { href: "/deliverables", label: "Deliverables" },
+  { href: "/methodology", label: "Methodology" },
+  { href: "/trust", label: "Trust centre" },
+] as const;
+
+const companyLinks = [
+  { href: "/company", label: "Company" },
+  { href: "/contact", label: "Request an assessment" },
+  { href: "/auth/sign-in", label: "Sign in" },
+] as const;
+
+const legalLinks = [
+  { href: "/privacy", label: "Privacy notice" },
+  { href: "/terms", label: "Terms of service" },
+  { href: "/cookie-policy", label: "Cookie policy" },
+] as const;
+
 export function PublicShell({ children }: { children: ReactNode }) {
+  const year = new Date().getFullYear();
   return (
-    <main id="main-content"><SiteNav />{children}<footer className="site-footer shell">
-      <Link className="brand" href="/" aria-label="SafariCharge home"><LogoMark size={25} /><span>SafariCharge</span></Link>
-      <nav aria-label="Footer navigation"><Link href="/solutions">Solutions</Link><Link href="/deliverables">Deliverables</Link><Link href="/methodology">Methodology</Link><Link href="/trust">Trust centre</Link><Link href="/company">Company</Link><Link href="/contact">Contact</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></nav>
-      <p>Decision support for solar, storage, EV charging, and resilient infrastructure across Africa.</p>
-    </footer></main>
+    <>
+      <header className="site-header">
+        <SiteNav />
+      </header>
+      <main id="main-content" tabIndex={-1}>{children}</main>
+      <footer className="site-footer">
+        <div className="site-footer-inner shell">
+          <div className="site-footer-brand">
+            <Link className="brand" href="/" aria-label="SafariCharge home">
+              <LogoMark size={25} />
+              <span>SafariCharge</span>
+            </Link>
+            <p>
+              Decision support for solar, storage, EV charging, and resilient
+              infrastructure across Africa.
+            </p>
+          </div>
+          <nav className="site-footer-nav" aria-label="Footer">
+            <div>
+              <h2>Platform</h2>
+              <ul>
+                {siteLinks.map((link) => (
+                  <li key={link.href}><Link href={link.href}>{link.label}</Link></li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h2>Company</h2>
+              <ul>
+                {companyLinks.map((link) => (
+                  <li key={link.href}><Link href={link.href}>{link.label}</Link></li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h2>Legal</h2>
+              <ul>
+                {legalLinks.map((link) => (
+                  <li key={link.href}><Link href={link.href}>{link.label}</Link></li>
+                ))}
+              </ul>
+            </div>
+          </nav>
+          <div className="site-footer-base">
+            <p>&copy; {year} SafariCharge. All rights reserved.</p>
+            <p>
+              SafariCharge provides planning and decision-support software.
+              Site surveys, electrical protection studies, stamped designs,
+              installation, and commissioning remain the responsibility of
+              appropriately licensed professionals.
+            </p>
+          </div>
+        </div>
+      </footer>
+    </>
   );
 }

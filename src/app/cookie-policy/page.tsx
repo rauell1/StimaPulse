@@ -1,11 +1,9 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { pageMetadata } from "@/features/marketing/metadata";
 import { LegalPageShell } from "@/features/legal/legal-page-shell";
 
-export const metadata = {
-  title: "Cookie Policy | SafariCharge V2.1",
-  description: "How SafariCharge uses cookies, browser storage, and optional analytics.",
-  alternates: { canonical: "/cookie-policy" },
-};
+export const metadata: Metadata = pageMetadata({ title: "Cookie policy", description: "How SafariCharge uses cookies, browser storage, and optional analytics.", path: "/cookie-policy" });
 
 export default function CookiePolicyPage() {
   return (

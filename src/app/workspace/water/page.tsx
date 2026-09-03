@@ -8,7 +8,7 @@ import { BoreholeForm, EnableWaterForm, TestPumpingForm } from "@/features/water
 import { PumpingPlanner } from "@/features/water/components/pumping-planner";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Water & Pumping | SafariCharge V2.1" };
+export const metadata = { title: "Water & Pumping" };
 
 export default async function WaterPage() {
   const context = await getWorkspaceContext();

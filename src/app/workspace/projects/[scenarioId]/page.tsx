@@ -13,7 +13,7 @@ import { DegradedNotice } from "@/features/workspace/components/degraded-notice"
 import { formatMoneyMinor } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Project | SafariCharge V2.1" };
+export const metadata = { title: "Project" };
 
 export default async function ProjectPage({ params }: { params: Promise<{ scenarioId: string }> }) {
   const context = await getWorkspaceContext();

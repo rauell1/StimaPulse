@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/features/marketing/metadata";
 import { InformationPage } from "@/features/marketing/components/information-page";
-export const metadata: Metadata = { title: "Deliverables", description: "See the assessments, reports, proposals, procurement records, and operational evidence SafariCharge helps teams prepare." };
+export const metadata: Metadata = pageMetadata({ title: "Deliverables", description: "See the assessments, reports, proposals, procurement records, and operational evidence SafariCharge helps teams prepare.", path: "/deliverables" });
 export default function DeliverablesPage(){return <InformationPage eyebrow="Deliverables" title="Outputs people can review, challenge, and act on." intro="A recommendation is only useful when its basis is visible. SafariCharge keeps decisions connected to their inputs, versions, warnings, and next actions." sections={[
   {kicker:"01",title:"Site and fleet assessment",text:"A structured baseline covering location, demand, operating patterns, existing assets, tariffs, constraints, and missing information."},
   {kicker:"02",title:"Scenario comparison",text:"Side-by-side technical and financial outcomes for credible solar, storage, grid, backup, and EV charging configurations."},

@@ -9,7 +9,7 @@ import { formatMoneyMinor } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Compare scenarios | SafariCharge V2.1" };
+export const metadata = { title: "Compare scenarios" };
 
 /**
  * Side-by-side comparison rendered from PERSISTED runs - never recomputed
@@ -54,52 +54,63 @@ export default async function ComparePage({
       : String(minor);
   };
 
-  const rows: { label: string; get: (s: ScenarioDetail) => string }[] = [
+  const rows: { label: string; hint?: string; numeric?: boolean; get: (s: ScenarioDetail) => string }[] = [
     { label: "Site", get: (s) => s.siteName },
-    { label: "Assumption version", get: (s) => String(s.assumptionVersion ?? "-") },
+    { label: "Assumption version", hint: "the input set this result was produced from", get: (s) => String(s.assumptionVersion ?? "-") },
     {
       label: "Engine",
       get: (s) =>
         s.latestRun ? `${s.latestRun.engineName} v${s.latestRun.engineVersion} (${s.latestRun.authority})` : "-",
     },
-    { label: "Solar kWh/day", get: (s) => value(s, (o) => o!.dispatch.solarKwhDay.toFixed(1)) },
+    { label: "Solar generation", hint: "kWh per day", numeric: true, get: (s) => value(s, (o) => o!.dispatch.solarKwhDay.toFixed(1)) },
     {
-      label: "Demand kWh/day",
+      label: "Total demand",
+      hint: "kWh per day",
+      numeric: true,
       get: (s) => value(s, (o) => (o!.dispatch.loadKwhDay + o!.dispatch.evKwhDay).toFixed(1)),
     },
-    { label: "Grid import kWh/day", get: (s) => value(s, (o) => o!.dispatch.gridImportKwhDay.toFixed(1)) },
+    { label: "Grid import", hint: "kWh per day", numeric: true, get: (s) => value(s, (o) => o!.dispatch.gridImportKwhDay.toFixed(1)) },
     {
       label: "Renewable share",
+      hint: "% of demand met on site",
+      numeric: true,
       get: (s) =>
         value(s, (o) =>
           o!.dispatch.renewableFrac === null ? "-" : `${(o!.dispatch.renewableFrac * 100).toFixed(0)}%`,
         ),
     },
     {
-      label: "Battery SOC range",
+      label: "Battery state of charge",
+      hint: "minimum to maximum, %",
+      numeric: true,
       get: (s) =>
         value(s, (o) => `${(o!.dispatch.minSocFrac * 100).toFixed(0)}-${(o!.dispatch.maxSocFrac * 100).toFixed(0)}%`),
     },
     {
       label: "Daily saving",
+      hint: "against the no-investment baseline",
+      numeric: true,
       get: (s) =>
         value(s, (o) =>
           o!.financial.baselineCostDayMinor > 0 ? money(s, o!.financial.savingsDayMinor) : "no tariff set",
         ),
     },
     {
-      label: "NPV",
+      label: "Net present value (NPV)",
+      numeric: true,
       get: (s) =>
         value(s, (o) => (o!.financial.baselineCostDayMinor > 0 ? money(s, o!.financial.npvMinor) : "-")),
     },
     {
-      label: "Payback",
+      label: "Simple payback",
+      hint: "years to recover the investment",
+      numeric: true,
       get: (s) =>
         value(s, (o) =>
           o!.financial.simplePaybackYears === null ? "no payback" : `${o!.financial.simplePaybackYears.toFixed(1)} yr`,
         ),
     },
-    { label: "Warnings", get: (s) => String(s.latestRun?.outputs?.warnings.length ?? "-") },
+    { label: "Warnings raised", numeric: true, get: (s) => String(s.latestRun?.outputs?.warnings.length ?? "-") },
   ];
 
   return (
@@ -117,11 +128,14 @@ export default async function ComparePage({
 
       <div className="compare-table-wrap">
         <table className="compare-table">
+          <caption className="visually-hidden">
+            {`Stored results for ${left.name} and ${right.name}, one metric per row.`}
+          </caption>
           <thead>
             <tr>
-              <th scope="col" aria-label="Metric" />
+              <th scope="col">Metric</th>
               {scenarios.map((s) => (
-                <th key={s.id} scope="col">
+                <th key={s.id} scope="col" className="num">
                   <Link href={`/workspace/projects/${s.id}`}>{s.name}</Link>
                 </th>
               ))}
@@ -130,9 +144,12 @@ export default async function ComparePage({
           <tbody>
             {rows.map((row) => (
               <tr key={row.label}>
-                <th scope="row">{row.label}</th>
+                <th scope="row">
+                  {row.label}
+                  {row.hint ? <small className="compare-row-hint">{row.hint}</small> : null}
+                </th>
                 {scenarios.map((s) => (
-                  <td key={s.id}>{row.get(s)}</td>
+                  <td key={s.id} className={row.numeric ? "num" : undefined}>{row.get(s)}</td>
                 ))}
               </tr>
             ))}
