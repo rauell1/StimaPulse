@@ -1,23 +1,57 @@
 import Link from "next/link";
 import { LogoMark } from "@/features/brand/logo";
 
+/**
+ * Primary public navigation.
+ *
+ * The same destination list drives both the desktop row and the compact
+ * disclosure menu used below 1000px. The compact menu is a native
+ * `<details>` element so navigation stays reachable without client
+ * JavaScript - before this existed the links were simply hidden on tablet
+ * and phone, leaving no route to Solutions, Trust, Company, or sign-in.
+ */
+const destinations = [
+  { href: "/solutions", label: "Solutions" },
+  { href: "/deliverables", label: "Deliverables" },
+  { href: "/methodology", label: "Methodology" },
+  { href: "/trust", label: "Trust centre" },
+  { href: "/company", label: "Company" },
+] as const;
+
 export function SiteNav() {
   return (
-    <nav className="site-nav shell" aria-label="Primary navigation">
+    <nav className="site-nav shell" aria-label="Primary">
       <Link className="brand" href="/" aria-label="SafariCharge home">
         <LogoMark size={28} />
         <span>SafariCharge</span>
       </Link>
       <div className="nav-links">
-        <Link href="/solutions">Solutions</Link>
-        <Link href="/deliverables">Deliverables</Link>
-        <Link href="/methodology">Methodology</Link>
-        <Link href="/trust">Trust</Link>
-        <Link href="/company">Company</Link>
+        {destinations.map((destination) => (
+          <Link key={destination.href} href={destination.href}>
+            {destination.label}
+          </Link>
+        ))}
       </div>
       <div className="nav-actions">
         <Link className="nav-sign-in" href="/auth/sign-in">Sign in</Link>
-        <Link className="nav-cta" href="/contact">Request an assessment <span>→</span></Link>
+        <Link className="nav-cta" href="/contact">
+          Request an assessment <span aria-hidden="true">→</span>
+        </Link>
+        <details className="nav-menu">
+          <summary aria-label="Open navigation menu">
+            <span className="nav-menu-bars" aria-hidden="true" />
+            <span className="nav-menu-text">Menu</span>
+          </summary>
+          <div className="nav-menu-panel">
+            {destinations.map((destination) => (
+              <Link key={destination.href} href={destination.href}>
+                {destination.label}
+              </Link>
+            ))}
+            <Link className="nav-menu-contact" href="/contact">Request an assessment</Link>
+            <Link className="nav-menu-signin" href="/auth/sign-in">Sign in</Link>
+          </div>
+        </details>
       </div>
     </nav>
   );
