@@ -37,7 +37,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
       <header className="site-header">
         <SiteNav />
       </header>
-      <main id="main-content">{children}</main>
+      <main id="main-content" tabIndex={-1}>{children}</main>
       <footer className="site-footer">
         <div className="site-footer-inner shell">
           <div className="site-footer-brand">

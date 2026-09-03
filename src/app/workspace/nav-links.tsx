@@ -14,7 +14,7 @@ export function WorkspaceNavLinks() {
   ];
 
   return (
-    <div className="workspace-tabs" role="navigation" aria-label="Destinations">
+    <div className="workspace-tabs">
       {destinations.map((destination) => (
         <Link
           key={destination.href}

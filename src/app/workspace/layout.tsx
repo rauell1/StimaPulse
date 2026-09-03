@@ -90,9 +90,9 @@ export default async function WorkspaceLayout({
       )}
 
       {context.organization || context.degraded ? (
-        <div id="ws-main">{children}</div>
+        <div id="ws-main" tabIndex={-1}>{children}</div>
       ) : (
-        <div id="ws-main">
+        <div id="ws-main" tabIndex={-1}>
           {claimAvailable && <V1ClaimCard />}
           <OnboardingForm />
         </div>

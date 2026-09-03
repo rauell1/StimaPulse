@@ -52,7 +52,7 @@ body > main { flex:1 0 auto; }
 .primary-button:hover { transform: translateY(-1px); box-shadow: 0 12px 32px #4e631633; filter: brightness(1.03); }
 .primary-button:focus-visible,.nav-cta:focus-visible{outline-color:var(--acid)}
 .primary-button span,.text-link span { margin-left:14px; }
-.text-link { color:var(--muted); font-size:13px; font-weight:700; }
+.text-link { display:inline-flex; align-items:center; min-height:24px; color:var(--muted); font-size:13px; font-weight:700; }
 .decision-card { position:relative; background:var(--ink); color:white; border-radius:18px; padding:24px; box-shadow:0 30px 70px #13241f30; overflow:hidden; }
 .decision-card:before { content:""; position:absolute; width:240px; height:240px; border-radius:50%; background:#d9f95f0f; right:-100px; top:-100px; }
 .card-topline { display:flex; justify-content:space-between; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:#aab8b3; }
@@ -161,11 +161,11 @@ body > main { flex:1 0 auto; }
 .auth-submit { border:0; cursor:pointer; margin-top:5px; }
 .auth-panel button:disabled { opacity:.55; cursor:wait; }
 .auth-error { margin:0; color:#a52d2d; font-size:12px; }
-.auth-switch { display:block; margin:24px auto 0; border:0; background:transparent; color:var(--moss); font:700 12px var(--font-body); cursor:pointer; }
+.auth-switch { display:block; min-height:24px; margin:24px auto 0; border:0; background:transparent; color:var(--moss); font:700 12px var(--font-body); cursor:pointer; }
 .auth-registration-pause { margin:0 0 24px; padding:16px 18px; border:1px solid #d9cfaa; border-radius:9px; background:#faf8ef; }
 .auth-registration-pause strong { font-size:13px; }
 .auth-registration-pause p { margin:6px 0 10px; color:var(--muted); font-size:12px; line-height:1.55; }
-.auth-registration-pause a { color:var(--moss); font-size:12px; font-weight:800; }
+.auth-registration-pause a { display:inline-flex; align-items:center; min-height:24px; color:var(--moss); font-size:12px; font-weight:800; }
 .auth-aside { padding:70px; background:var(--ink); color:white; display:flex; flex-direction:column; justify-content:center; }
 .auth-aside>p { color:var(--acid); text-transform:uppercase; letter-spacing:.13em; font-size:10px; font-weight:800; }
 .auth-aside blockquote { max-width:700px; margin:22px 0 64px; font:500 clamp(38px,5vw,70px)/1.02 var(--font-display); letter-spacing:-.05em; }
@@ -988,6 +988,7 @@ details.engineering-details {
 .legal-page{min-height:100vh;padding:0 0 72px}
 .legal-nav{min-height:92px;display:flex;align-items:center;justify-content:space-between;gap:30px;border-bottom:1px solid var(--line)}
 .legal-nav>div{display:flex;align-items:center;gap:24px;color:var(--muted);font-size:12px;font-weight:700}
+.legal-nav>div a{display:inline-flex;align-items:center;min-height:32px}
 .legal-nav a:hover,.legal-nav a:focus-visible,.legal-footer a:hover,.legal-footer a:focus-visible{color:var(--moss)}
 .legal-document{width:min(100%,860px);margin:64px auto 0;padding:clamp(28px,5vw,64px);border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:0 24px 70px #13241f0b}
 .legal-document>header{padding-bottom:38px;border-bottom:1px solid var(--line)}
@@ -1011,7 +1012,7 @@ details.engineering-details {
 .legal-content th{background:#f0f3ee;color:var(--ink);font-size:10px;text-transform:uppercase;letter-spacing:.07em}
 .legal-content td{color:#52615b}.legal-content tbody tr:last-child td{border-bottom:0}
 .legal-footer{width:min(100%,860px);margin:28px auto 0;display:flex;align-items:center;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:11px}
-.legal-footer p{margin:0}.legal-footer a{font-weight:700}.legal-footer a:last-child{margin-left:auto}
+.legal-footer p{margin:0}.legal-footer a{display:inline-flex;align-items:center;min-height:24px;font-weight:700}.legal-footer a:last-child{margin-left:auto}
 @media(max-width:640px){.legal-nav{min-height:78px;align-items:flex-start;flex-direction:column;padding-block:18px}.legal-nav>div{width:100%;justify-content:space-between}.legal-document{margin-top:28px;border-radius:12px}.legal-content section{padding:28px 0}.legal-footer{align-items:flex-start;flex-direction:column}.legal-footer a:last-child{margin-left:0}}
 
 /* Portfolio Overview Dashboard */
