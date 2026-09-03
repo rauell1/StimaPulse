@@ -49,3 +49,13 @@ test.describe("legal pages", () => {
     });
   }
 });
+
+test.describe("institutional public pages", () => {
+  for (const route of ["/solutions", "/deliverables", "/methodology", "/trust", "/company", "/contact"]) {
+    test(`${route} loads with one clear page heading`, async ({ page }) => {
+      const response = await page.goto(route);
+      expect(response?.status()).toBe(200);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+    });
+  }
+});

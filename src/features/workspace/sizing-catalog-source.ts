@@ -95,8 +95,8 @@ export const loadSizingCatalog = cache(
             let baseCatalog = DEFAULT_SIZING_CATALOG;
             if (keRows[0]) {
               try {
-                baseCatalog = normalizeStoredSizingCatalog(keRows[0] as any);
-              } catch (e) {
+                baseCatalog = normalizeStoredSizingCatalog(keRows[0]);
+              } catch {
                 // Ignore parsing errors of the base catalog, just use default
               }
             }
@@ -107,7 +107,7 @@ export const loadSizingCatalog = cache(
       }
 
       try {
-        return normalizeStoredSizingCatalog(row as any);
+        return normalizeStoredSizingCatalog(row);
       } catch (error) {
         // A stored row that fails validation is a data incident, not a
         // routine miss: every price silently reverts to the in-code

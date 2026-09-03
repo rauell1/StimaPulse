@@ -9,7 +9,7 @@ type Status = "idle" | "sending" | "done" | "error";
  * "check your inbox" on success, since joining is double opt-in. Email-only, to
  * keep conversion high.
  */
-export function WaitlistForm() {
+export function WaitlistForm({ buttonLabel = "Join the waitlist", successMessage = "Check your inbox to confirm your spot on the waitlist." }: { buttonLabel?: string; successMessage?: string } = {}) {
   const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState("");
   const inFlight = useRef(false);
@@ -46,7 +46,7 @@ export function WaitlistForm() {
         return;
       }
       setStatus("done");
-      setMessage("Check your inbox to confirm your spot on the waitlist.");
+      setMessage(successMessage);
     } catch {
       setStatus("error");
       setMessage("We couldn't reach the server. Please try again.");
@@ -83,7 +83,7 @@ export function WaitlistForm() {
         disabled={status === "sending"}
         aria-busy={status === "sending"}
       >
-        {status === "sending" ? "Joining…" : "Join the waitlist"}
+        {status === "sending" ? "Sending…" : buttonLabel}
       </button>
       <p
         className="newsletter-error"

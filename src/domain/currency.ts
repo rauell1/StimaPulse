@@ -122,12 +122,15 @@ export function translateCatalog(
     if (item.acPricePerMeter !== null) item.acPricePerMeter = translate(item.acPricePerMeter);
   }
   
-  // Translate costBook
-  for (const [key, value] of Object.entries(cloned.costBook)) {
-    if (typeof value === "number") {
-      (cloned.costBook as any)[key] = translate(value);
-    }
-  }
+  const monetaryKeys = [
+    "mountingPerKwp", "mc4PerKwp", "dcCombinerPerInverter", "dcSpdPerInverter",
+    "acDistributionBoard", "mccbPerInverter", "acSpd", "earthing", "containment",
+    "batteryRackPerBank", "batteryFusePerBank", "batteryConnectorPerBank",
+    "dcIsolatorPerInverter", "monitoringDonglePerInverter", "transport",
+    "permittingPerSystem", "fireAndSafetyPerSystem", "civilWorksPerSystem",
+    "generatorIntegrationPerSystem", "commissioningPerSystem",
+  ] as const;
+  for (const key of monetaryKeys) cloned.costBook[key] = translate(cloned.costBook[key]);
 
   return cloned;
 }

@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, Fraunces } from "next/font/google";
 import { ConsentAnalytics } from "@/features/authentication/components/recovery-form";
-import { auth } from "@/lib/auth";
-import { isPrivacyAdminEmail } from "@/features/privacy-consent/admin";
-import { AdvancedPrivacyConsent } from "@/features/privacy-consent/components/AdvancedPrivacyConsent";
 import "./globals.css";
 
 const bodyFont = Plus_Jakarta_Sans({
@@ -21,12 +18,12 @@ const displayFont = Fraunces({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://energymonitoringdashboard.vercel.app"),
+  metadataBase: new URL(process.env.APP_BASE_URL ?? "https://safaricharge.app"),
   title: {
-    default: "SafariCharge V2.1 | Energy decisions, made clear",
-    template: "%s | SafariCharge V2.1",
+    default: "SafariCharge | Institutional energy decisions",
+    template: "%s | SafariCharge",
   },
-  description: "A focused workspace for planning solar, storage, and EV infrastructure across Africa.",
+  description: "Plan, justify, procure, and monitor solar, storage, and EV charging infrastructure across Africa.",
   keywords: [
     "solar planning",
     "energy storage",
@@ -53,22 +50,22 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "32x32" },
-      { url: "/icon.png", type: "image/png", sizes: "192x192" },
+      { url: "/logo.png", type: "image/png", sizes: "192x192" },
     ],
     shortcut: "/favicon.ico",
     apple: [
-      { url: "/apple-icon.png", sizes: "180x180", type: "image/png" },
+      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
     ],
   },
   manifest: "/site.webmanifest",
   openGraph: {
-    title: "SafariCharge V2.1 | Energy decisions, made clear",
-    description: "A focused workspace for planning solar, storage, and EV infrastructure across Africa.",
-    url: "https://energymonitoringdashboard.vercel.app",
-    siteName: "SafariCharge V2.1",
+    title: "SafariCharge | Institutional energy decisions",
+    description: "Plan, justify, procure, and monitor solar, storage, and EV charging infrastructure across Africa.",
+    url: "/",
+    siteName: "SafariCharge",
     images: [
       {
-        url: "/opengraph-image.png",
+        url: "/og-image.png",
         width: 1200,
         height: 630,
         alt: "SafariCharge V2.1 - Energy decisions, made clear.",
@@ -79,43 +76,27 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "SafariCharge V2.1 | Energy decisions, made clear",
-    description: "A focused workspace for planning solar, storage, and EV infrastructure across Africa.",
-    images: ["/opengraph-image.png"],
+    title: "SafariCharge | Institutional energy decisions",
+    description: "Plan, justify, procure, and monitor solar, storage, and EV charging infrastructure across Africa.",
+    images: ["/og-image.png"],
   },
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  let adminEmail: string | undefined;
-  try {
-    const { data: session } = await auth.getSession();
-    adminEmail = session?.user?.email;
-  } catch {
-    // Consent must remain available even if authentication is temporarily down.
-  }
-  const isPrivacyAdmin = isPrivacyAdminEmail(adminEmail);
-
-  const content = isPrivacyAdmin ? (
-    <AdvancedPrivacyConsent>{children}</AdvancedPrivacyConsent>
-  ) : (
-    <>
-      {children}
-      <ConsentAnalytics />
-    </>
-  );
-
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       className={`${bodyFont.variable} ${displayFont.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <a href="#main-content" className="skip-link">Skip to main content</a>
-        {content}
+        {children}
+        <ConsentAnalytics />
       </body>
     </html>
   );

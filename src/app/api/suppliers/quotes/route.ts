@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 export async function POST(req: Request) {
   try {
-    const payload = await req.json();
+    await req.json();
     const apiKey = req.headers.get("Authorization");
 
     if (!apiKey) {
@@ -13,7 +13,7 @@ export async function POST(req: Request) {
     // Placeholder: Insert into procurementRfqs and supplierQuotes
 
     return NextResponse.json({ status: "success", quote_received: true }, { status: 201 });
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: "Invalid payload" }, { status: 400 });
   }
 }

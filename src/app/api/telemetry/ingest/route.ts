@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 export async function POST(req: Request) {
   try {
-    const payload = await req.json();
+    await req.json();
     const apiKey = req.headers.get("Authorization");
 
     if (!apiKey) {
@@ -13,7 +13,7 @@ export async function POST(req: Request) {
     // Placeholder: Parse inbound generic format and map to telemetry schema
 
     return NextResponse.json({ status: "success", ingested: true }, { status: 200 });
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: "Invalid payload" }, { status: 400 });
   }
 }

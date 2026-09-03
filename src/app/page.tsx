@@ -1,210 +1,37 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { demoDecision, faqs, journey, sampleReport, trustPoints, useCases } from "@/features/marketing/content";
-import { WaitlistForm } from "@/features/waitlist/components/waitlist-form";
-import { SiteNav } from "@/features/marketing/components/site-nav";
-import { EstimatorWidget } from "@/features/marketing/components/estimator-widget";
-import { LogoMark } from "@/features/brand/logo";
+import { PublicShell } from "@/features/marketing/components/public-shell";
+import styles from "@/features/marketing/public.module.css";
+
+export const metadata: Metadata = { title: "Institutional energy and EV infrastructure decisions", description: "Plan, justify, procure, and monitor solar, battery, and EV charging infrastructure with transparent assumptions and decision-ready evidence." };
+
+const outcomes = [
+  ["Assess", "Turn site, fleet, tariff, and operating data into a clear baseline."],
+  ["Compare", "Test credible solar, storage, grid, and charging configurations."],
+  ["Approve", "Give technical, finance, and leadership teams one decision record."],
+  ["Procure", "Prepare structured requirements and compare supplier responses."],
+  ["Monitor", "Reconcile the approved plan with measured operational evidence."],
+] as const;
+const sectors = [
+  ["Schools and campuses", "Plan safe, reliable infrastructure around bus schedules, safeguarding, budgets, and long-term operations."],
+  ["Fleet operators", "Model charging demand, dwell windows, electricity costs, and phased fleet growth before equipment is selected."],
+  ["Commercial facilities", "Compare energy cost, resilience, demand, and investment outcomes across realistic scenarios."],
+  ["Advisers and delivery teams", "Keep assumptions, calculations, proposals, procurement records, and approvals connected."],
+] as const;
 
 export default function Home() {
   const appUrl = process.env.APP_BASE_URL ?? "https://safaricharge.app";
-  return (
-    <main id="main-content">
-      <SiteNav />
-
-      <section className="hero shell">
-        <div className="hero-copy">
-          <p className="eyebrow"><span /> Clear energy decisions for your business</p>
-          <h1>
-            Know what solar<br />
-            <em>will actually save you.</em>
-          </h1>
-          <p className="lede">
-            Tell us where you are and what you spend on energy. SafariCharge
-            turns that into a simple estimate of your costs, savings, and next
-            steps. You do not need any engineering knowledge.
-          </p>
-          <EstimatorWidget />
-          <p className="hero-note">Free to use. New accounts are currently paused, so join the waitlist for access.</p>
-        </div>
-
-        <div className="decision-card" aria-label="Illustrative system decision summary with example figures">
-          <div className="card-topline">
-            <span><i /> Example result</span>
-            <small>{demoDecision.label}</small>
-          </div>
-          <div className="system-size">
-            <span>A solar and battery plan for one business</span>
-            <strong>Clear savings</strong>
-          </div>
-          <div className="energy-curve" aria-hidden="true">
-            <svg viewBox="0 0 520 180" preserveAspectRatio="none">
-              <defs>
-                <linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stopColor="#d9f95f" stopOpacity=".4" />
-                  <stop offset="1" stopColor="#d9f95f" stopOpacity="0" />
-                </linearGradient>
-              </defs>
-              <path className="area" d="M0 160 C55 160 65 145 105 138 C145 128 165 72 215 48 C270 20 315 50 350 89 C390 132 430 145 520 150 L520 180 L0 180Z" />
-              <path className="solar-line" d="M0 160 C55 160 65 145 105 138 C145 128 165 72 215 48 C270 20 315 50 350 89 C390 132 430 145 520 150" />
-              <path className="load-line" d="M0 130 C70 125 92 118 142 122 C208 128 240 115 292 119 C355 124 395 83 438 93 C473 100 492 112 520 106" />
-            </svg>
-            <span className="curve-label solar-label">Solar</span>
-            <span className="curve-label load-label">Energy used</span>
-          </div>
-          <div className="decision-stats">
-            {demoDecision.stats.map((stat) => (
-              <div key={stat.name}><span>{stat.name}</span><strong>{stat.value}</strong></div>
-            ))}
-          </div>
-          <div className="recommendation"><span>What this means for you</span><p>{demoDecision.nextBestAction}</p></div>
-        </div>
-      </section>
-
-      <section id="use-cases" className="use-cases shell landing-section">
-        <div className="landing-heading compact">
-          <p className="eyebrow"><span /> Who SafariCharge helps</p>
-          <h2>Make a confident energy decision.</h2>
-          <p>Use SafariCharge before asking for quotes, approving a budget, or choosing a solar and battery system.</p>
-        </div>
-        <div className="use-case-grid">
-          {useCases.map((item) => (
-            <article key={item.title}><h3>{item.title}</h3><p>{item.text}</p></article>
-          ))}
-        </div>
-      </section>
-
-      <section id="how-it-works" className="approach shell landing-section">
-        <div className="section-intro">
-          <p className="eyebrow"><span /> How it works</p>
-          <h2>Three simple steps.</h2>
-          <p>Answer everyday questions. We handle the calculations and explain the result in plain language.</p>
-        </div>
-        <ol className="flow-list">
-          {journey.map((item) => (
-            <li key={item.index}>
-              <span>{item.index}</span>
-              <div><h3>{item.title}</h3><p>{item.text}</p></div>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section id="result" className="sample-report shell landing-section">
-        <div className="landing-heading compact">
-          <p className="eyebrow"><span /> What you get</p>
-          <h2>One clear result you can act on.</h2>
-          <p>This example shows the answer first: likely savings, a suitable plan, and the next practical step. Your result will use your own location and energy use.</p>
-        </div>
-        <div className="landing-report" aria-label="Illustrative sample report for Halisi Hotel, Naivasha, Kenya">
-          <div className="landing-report-top">
-            <div className="landing-report-identity">
-              <span className="landing-report-label">{sampleReport.label}</span>
-              <h3>{sampleReport.business}</h3>
-              <p>{sampleReport.location}</p>
-            </div>
-            <div className="landing-report-system">
-              <span>Suggested option</span>
-              <strong>Solar + battery</strong>
-              <small>{sampleReport.system.solarKwp} kW solar, {sampleReport.system.storageKwh} kWh battery for your installer</small>
-            </div>
-          </div>
-          <div className="landing-report-metrics">
-            {sampleReport.metrics.map((m) => (
-              <div key={m.name}>
-                <span>{m.name}</span>
-                <strong>{m.value}</strong>
-              </div>
-            ))}
-          </div>
-          <div className="landing-report-body">
-            <div className="landing-report-assumptions">
-              <p>Information used for this estimate</p>
-              <ul>
-                {sampleReport.assumptions.map((a) => <li key={a}>{a}</li>)}
-              </ul>
-            </div>
-            <div className="landing-report-reco">
-              <span>Your next step</span>
-              <p>{sampleReport.recommendation}</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="trust shell landing-section">
-        <div className="trust-copy">
-          <p className="eyebrow"><span /> Why you can trust the result</p>
-          <h2>See where every number comes from.</h2>
-          <p>SafariCharge shows the information behind each estimate. You can correct it, share it, and ask better questions before spending money.</p>
-        </div>
-        <ul>
-          {trustPoints.map((point) => <li key={point}>{point}</li>)}
-        </ul>
-      </section>
-
-      <section id="faq" className="faq shell landing-section">
-        <div className="landing-heading compact">
-          <p className="eyebrow"><span /> Common questions</p>
-          <h2>What you need to know.</h2>
-        </div>
-        <div className="faq-list">
-          {faqs.map((faq) => (
-            <details key={faq.question}>
-              <summary>{faq.question}</summary>
-              <p>{faq.answer}</p>
-            </details>
-          ))}
-        </div>
-      </section>
-
-      <section id="waitlist" className="newsletter waitlist-section shell" aria-label="Early-access waitlist">
-        <div>
-          <p className="eyebrow"><span /> Early access</p>
-          <h2>Get access when<br />new accounts reopen.</h2>
-          <p>Leave your email and we will let you know when you can create an account. One email, no spam.</p>
-        </div>
-        <WaitlistForm />
-      </section>
-
-      <footer className="site-footer shell">
-        <Link className="brand" href="#main-content" aria-label="SafariCharge home">
-          <LogoMark size={25} />
-          <span>SafariCharge</span>
-        </Link>
-        <nav aria-label="Footer navigation">
-          <Link href="/auth/sign-in">Sign in</Link>
-          <Link href="/privacy">Privacy</Link>
-          <Link href="/terms">Terms</Link>
-          <Link href="/cookie-policy">Cookie policy</Link>
-        </nav>
-        <p>Helping businesses across Africa understand their solar, storage, and EV charging options.</p>
-      </footer>
-
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@graph": [
-              {
-                "@type": "SoftwareApplication",
-                name: "SafariCharge",
-                applicationCategory: "BusinessApplication",
-                operatingSystem: "Web Browser",
-                description: "Plan solar, battery storage, and EV charging across Africa, compare performance, and create clear reports and proposals.",
-                url: appUrl,
-                offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-              },
-              {
-                "@type": "Organization",
-                name: "SafariCharge",
-                url: appUrl,
-                logo: `${appUrl}/icon.png`,
-              },
-            ],
-          }),
-        }}
-      />
-    </main>
-  );
+  return <PublicShell>
+    <section className={`${styles.hero} shell`}>
+      <div><p className="eyebrow"><span /> Energy infrastructure, made decision-ready</p><h1>Plan the system.<br /><em>Prove the decision.</em></h1><p className={styles.lede}>SafariCharge helps African institutions plan, justify, procure, and monitor solar, battery, and EV charging infrastructure. Every recommendation keeps its assumptions, evidence, and limits visible.</p><div className={styles.actions}><Link className="primary-button" href="/contact">Request an institutional assessment <span>→</span></Link><Link className="text-link" href="/auth/sign-in">Open your workspace <span>→</span></Link></div><p className={styles.note}>Planning support, not a substitute for a licensed site survey or final engineering design.</p></div>
+      <aside className={styles.decision} aria-label="Example institutional decision record"><div className={styles.decisionTop}><span>Institutional decision record</span><strong>Evidence visible</strong></div><h2>Campus fleet electrification</h2><p>One controlled view of the site, fleet, energy system, commercial case, procurement requirements, and delivery risks.</p><dl><div><dt>Demand</dt><dd>Fleet schedule + site load</dd></div><div><dt>Integration</dt><dd>PV + storage + grid + backup</dd></div><div><dt>Delivery</dt><dd>Requirements + evaluation record</dd></div><div><dt>Operations</dt><dd>Monitoring + variance evidence</dd></div></dl><small>Illustrative workflow. Final designs require verified site data and qualified professionals.</small></aside>
+    </section>
+    <section className={`${styles.proofStrip} shell`} aria-label="Platform principles"><span>Transparent assumptions</span><span>Versioned calculations</span><span>Standards-aware workflows</span><span>Auditable decisions</span></section>
+    <section className={`${styles.section} shell`}><div className={styles.sectionHead}><p className="eyebrow"><span /> One continuous workflow</p><h2>From first question to operating evidence.</h2><p>Complex projects fail when engineering, finance, procurement, and operations work from different versions of the truth. SafariCharge connects the decision.</p></div><ol className={styles.outcomeGrid}>{outcomes.map(([title, text], index) => <li key={title}><span>0{index + 1}</span><h3>{title}</h3><p>{text}</p></li>)}</ol></section>
+    <section className={`${styles.darkSection} shell`}><div className={styles.sectionHead}><p className="eyebrow"><span /> Built for accountable decisions</p><h2>Useful to the boardroom. Defensible in the technical review.</h2></div><div className={styles.capabilityGrid}><article><h3>Engineering basis</h3><p>Site demand, solar resource, tariffs, storage, charging load, constraints, and catalog provenance remain attached to the result.</p></article><article><h3>Commercial case</h3><p>Compare cost, savings, resilience, payback, and uncertainty without hiding the assumptions that drive them.</p></article><article><h3>Procurement readiness</h3><p>Move from an approved scenario into structured requirements, supplier records, quotation comparison, and decision history.</p></article><article><h3>Operational accountability</h3><p>Connect measured data and telemetry evidence when approved providers and site integrations are available.</p></article></div></section>
+    <section className={`${styles.section} shell`}><div className={styles.sectionHead}><p className="eyebrow"><span /> Who it serves</p><h2>Infrastructure decisions with real consequences.</h2></div><div className={styles.sectorGrid}>{sectors.map(([title, text]) => <article key={title}><h3>{title}</h3><p>{text}</p></article>)}</div><Link className={styles.inlineLink} href="/solutions">Explore solutions and institutional use cases →</Link></section>
+    <section className={`${styles.rfq} shell`}><div><p className="eyebrow"><span /> EV infrastructure readiness</p><h2>Answer the questions serious buyers ask.</h2></div><ul><li>What charging power and schedule does the fleet actually require?</li><li>Can the transformer, protection system, PV, battery, grid, and backup supply support it?</li><li>How will OCPP, load management, metering, alarms, and reporting work?</li><li>What must suppliers prove on safety, warranties, support, training, and expansion?</li></ul></section>
+    <section className={`${styles.cta} shell`}><div><p className="eyebrow"><span /> Start with the decision</p><h2>Bring us the site, the fleet, or the RFQ.</h2><p>We will help structure the information, expose the missing evidence, and define the next credible step.</p></div><Link className="primary-button" href="/contact">Request an assessment <span>→</span></Link></section>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@graph": [{ "@type": "Organization", name: "SafariCharge", url: appUrl, logo: `${appUrl}/logo.png` }, { "@type": "SoftwareApplication", name: "SafariCharge", applicationCategory: "BusinessApplication", operatingSystem: "Web Browser", url: appUrl, description: "Institutional decision support for solar, storage, and EV charging infrastructure." }] }) }} />
+  </PublicShell>;
 }

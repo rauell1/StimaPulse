@@ -87,7 +87,7 @@ async function mutateActiveCatalog(
   if (targetOrgId) {
     conditions.push(eq(sizingCatalogs.organizationId, targetOrgId));
   } else {
-    conditions.push(sql`${sizingCatalogs.organizationId} IS NULL` as any);
+    conditions.push(sql`${sizingCatalogs.organizationId} IS NULL`);
   }
 
   const rows = await db()
@@ -140,7 +140,7 @@ async function mutateActiveCatalog(
 
   let current: SizingCatalog;
   try {
-    current = normalizeStoredSizingCatalog(row as any);
+    current = normalizeStoredSizingCatalog(row);
     if (isNewFork && current.costBook.region !== REGION) {
       const targetMarket = SUPPORTED_MARKETS.find(m => m.countryCode === REGION);
       if (targetMarket) {

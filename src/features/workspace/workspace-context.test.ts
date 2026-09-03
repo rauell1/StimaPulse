@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import type { OrganizationRole } from "@/db/schema";
 import { selectWorkspaceOrganization } from "./workspace-context";
 
 import type { WorkspaceOrganization } from "./workspace-context";

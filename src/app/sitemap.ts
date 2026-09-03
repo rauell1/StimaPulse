@@ -2,33 +2,14 @@ import type { MetadataRoute } from "next";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base =
-    process.env.APP_BASE_URL || "https://energymonitoringdashboard.vercel.app";
+    process.env.APP_BASE_URL || "https://safaricharge.app";
   const now = new Date();
 
-  return [
-    {
-      url: base,
+  const routes = ["", "/solutions", "/deliverables", "/methodology", "/trust", "/company", "/contact", "/privacy", "/terms", "/cookie-policy"];
+  return routes.map((route, index) => ({
+      url: `${base}${route}`,
       lastModified: now,
-      changeFrequency: "weekly",
-      priority: 1.0,
-    },
-    {
-      url: `${base}/privacy`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.4,
-    },
-    {
-      url: `${base}/newsletter/confirm`,
-      lastModified: now,
-      changeFrequency: "yearly",
-      priority: 0.3,
-    },
-    {
-      url: `${base}/newsletter/unsubscribe`,
-      lastModified: now,
-      changeFrequency: "yearly",
-      priority: 0.2,
-    },
-  ];
+      changeFrequency: index === 0 ? "weekly" as const : "monthly" as const,
+      priority: index === 0 ? 1 : index < 7 ? 0.8 : 0.4,
+    }));
 }
