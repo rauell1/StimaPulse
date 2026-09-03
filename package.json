@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "npm run db:migrate && next build && npm run db:seed",
+    "build:ci": "next build",
     "start": "next start",
     "lint": "eslint && npm run check:dashes",
     "check:dashes": "node scripts/check-prohibited-dashes.mjs",
