@@ -52,10 +52,9 @@ export async function createOrganizationAction(
   });
   if (!parsed.success) return { error: firstIssueMessage(parsed.error) };
 
-  // One organization per user for now: creating a second via a stale form
-  // must not silently multiply orgs.
+  // Strictly one organization per user.
   const existing = await getWorkspaceContext();
-  if (existing?.organization) {
+  if (existing && existing.organizations.length > 0) {
     redirect("/workspace");
   }
 
