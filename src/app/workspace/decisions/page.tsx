@@ -8,6 +8,7 @@ import { marketFor } from "@/features/workspace/plan-draft";
 import { formatMoneyMinor } from "@/lib/format";
 import { ProjectJourney } from "@/features/workspace/components/project-journey";
 import { RecordDeleteButton } from "@/features/workspace/components/record-delete-button";
+import { SupplierInviteControls } from "@/features/workspace/components/supplier-invite-controls";
 import { MarketDataReviewControls } from "@/features/workspace/components/market-data-review-controls";
 import { MarketDataResubmitForm } from "@/features/workspace/components/market-data-resubmit-form";
 import { 
@@ -387,6 +388,32 @@ export default async function DecisionsPage({
                     </span>
                   </div>
                   <RecordDetails history={rfqHistory[rfq.id] ?? []} payload={{ status: rfq.status, lines: rfq.lines }} />
+                  
+                  {summary.recentSupplierQuotes.filter(q => q.rfqId === rfq.id).length > 0 && (
+                    <div style={{ padding: "12px", background: "var(--bg-body)", marginTop: "12px", borderRadius: "6px" }}>
+                      <h5 style={{ margin: "0 0 12px 0" }}>Submitted Quotations</h5>
+                      <table className="report-table">
+                        <thead>
+                          <tr>
+                            <th>Received At</th>
+                            <th>Currency</th>
+                            <th>Total Amount</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {summary.recentSupplierQuotes.filter(q => q.rfqId === rfq.id).map(quote => (
+                            <tr key={quote.id}>
+                              <td>{new Date(quote.submittedAt).toLocaleDateString()}</td>
+                              <td>{quote.currency}</td>
+                              <td>{/* Assumes quote has a totalPrice field */ (quote.quote as any)?.totalPrice?.toLocaleString() ?? "View details"}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+
+                  {rfq.status !== 'closed' && rfq.status !== 'awarded' && <SupplierInviteControls rfqId={rfq.id} />}
                 </li>
               ))}
             </ul>

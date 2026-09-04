@@ -138,6 +138,35 @@ export const procurementRfqs = pgTable(
   ],
 );
 
+export const supplierInvitations = pgTable(
+  "supplier_invitations",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: uuid("organization_id").notNull().references(() => organizations.id, { onDelete: "cascade" }),
+    rfqId: uuid("rfq_id").notNull().references(() => procurementRfqs.id, { onDelete: "cascade" }),
+    supplierEmail: text("supplier_email").notNull(),
+    token: text("token").notNull().unique(),
+    status: text("status").notNull().default("pending"), // pending, viewed, submitted, revoked
+    viewedAt: timestamp("viewed_at", { withTimezone: true }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    invitedBy: text("invited_by").notNull(), // authUserId of the client
+    ...timestamps,
+  },
+  (t) => [
+    index("supplier_invitations_rfq_idx").on(t.rfqId),
+    index("supplier_invitations_token_idx").on(t.token),
+    uniqueIndex("supplier_invitations_rfq_email_unique").on(t.rfqId, t.supplierEmail),
+    check("supplier_invitations_status_valid", sql`${t.status} IN ('pending','viewed','submitted','revoked')`),
+    pgPolicy("supplierInvitations_isolation", {
+      as: "permissive",
+      for: "all",
+      to: authenticatedRole,
+      // Clients can see all invites for their org. Suppliers can't query this directly, they use the token.
+      using: sql`(select auth_user_id from ${organizationMembers} where organization_id = ${t.organizationId} and auth_user_id = auth.user_id()) is not null`,
+    }),
+  ]
+);
+
 export const supplierQuotes = pgTable(
   "supplier_quotes",
   {
@@ -153,8 +182,14 @@ export const supplierQuotes = pgTable(
   normalized: jsonb("normalized").notNull(),
   submittedAt: timestamp("submitted_at", { withTimezone: true }).notNull().defaultNow(),
 },
-  (t) => [index("supplier_quotes_org_rfq_idx").on(t.organizationId, t.rfqId),
-    pgPolicy("supplierQuotes_isolation", { as: "permissive", for: "all", to: authenticatedRole, using: sql`(select auth_user_id from ${organizationMembers} where organization_id = ${t.organizationId} and auth_user_id = auth.user_id()) is not null` }),
+  (t) => [
+    index("supplier_quotes_org_rfq_idx").on(t.organizationId, t.rfqId),
+    pgPolicy("supplierQuotes_isolation", { 
+      as: "permissive", 
+      for: "all", 
+      to: authenticatedRole, 
+      using: sql`(select auth_user_id from ${organizationMembers} where organization_id = ${t.organizationId} and auth_user_id = auth.user_id()) is not null OR supplier_id = auth.user_id()` 
+    }),
   ],
 );
 

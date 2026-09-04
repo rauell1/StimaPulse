@@ -24,7 +24,7 @@ import {
 
 export async function getDecisionPlatformSummary(organizationId: string) {
   const database = db();
-  const [market, studies, fleet, finance, rfqs, quotes, telemetry, recentStudies, recentMarketData, recentFleetAssets, recentFinanceCases, recentRfqs, recentTelemetryConnections, siteOptions, scenarioOptions] = await Promise.all([
+  const [market, studies, fleet, finance, rfqs, quotes, telemetry, recentStudies, recentMarketData, recentFleetAssets, recentFinanceCases, recentRfqs, recentTelemetryConnections, recentSupplierQuotes, siteOptions, scenarioOptions] = await Promise.all([
     database.select({ value: count() }).from(marketDataRecords).where(eq(marketDataRecords.organizationId, organizationId)),
     database.select({ value: count() }).from(optimizationStudies).where(eq(optimizationStudies.organizationId, organizationId)),
     database.select({ value: count() }).from(fleetAssets).where(eq(fleetAssets.organizationId, organizationId)),
@@ -110,6 +110,17 @@ export async function getDecisionPlatformSummary(organizationId: string) {
       .where(eq(telemetryConnections.organizationId, organizationId))
       .orderBy(desc(telemetryConnections.createdAt))
       .limit(5),
+    database.select({
+      id: supplierQuotes.id,
+      rfqId: supplierQuotes.rfqId,
+      currency: supplierQuotes.currency,
+      quote: supplierQuotes.quote,
+      submittedAt: supplierQuotes.submittedAt,
+    })
+      .from(supplierQuotes)
+      .where(eq(supplierQuotes.organizationId, organizationId))
+      .orderBy(desc(supplierQuotes.submittedAt))
+      .limit(20),
     database.select({ id: sites.id, name: sites.name }).from(sites).where(eq(sites.organizationId, organizationId)).orderBy(sites.name),
     database.select({ id: scenarios.id, name: scenarios.name, siteName: sites.name }).from(scenarios)
       .innerJoin(sites, eq(scenarios.siteId, sites.id))
@@ -129,6 +140,7 @@ export async function getDecisionPlatformSummary(organizationId: string) {
     recentFleetAssets,
     recentFinanceCases,
     recentRfqs,
+    recentSupplierQuotes,
     recentTelemetryConnections,
     siteOptions,
     scenarioOptions,
