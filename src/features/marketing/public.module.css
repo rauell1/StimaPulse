@@ -76,7 +76,7 @@
 .formGroup label {
   font-size: 14px;
   font-weight: 600;
-  color: var(--ink);
+  color: #fff;
 }
 .formGroup input, .formGroup select, .formGroup textarea {
   width: 100%;
@@ -85,6 +85,7 @@
   border-radius: 8px;
   font-size: 15px;
   background: #fff;
+  color: var(--ink);
 }
 .formGroup input:focus, .formGroup select:focus, .formGroup textarea:focus {
   outline: 2px solid var(--moss);
