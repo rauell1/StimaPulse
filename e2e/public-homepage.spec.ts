@@ -45,10 +45,22 @@ test.describe("public launch experience", () => {
   test("solutions navigation identifies the current section and reaches the school workflow", async ({ page }) => {
     await page.goto("/solutions");
     const navigation = page.getByRole("navigation", { name: "Primary navigation" });
+    if ((page.viewportSize()?.width ?? 0) < 1000) {
+      await navigation.getByLabel(/navigation menu/i).click();
+    }
     await expect(navigation.getByRole("link", { name: "Solutions", exact: true }).first()).toHaveAttribute("aria-current", "page");
     await page.getByRole("link", { name: "Explore the school workflow" }).click();
     await expect(page).toHaveURL(/\/solutions\/schools$/);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(/school infrastructure brief/i);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/infrastructure decision clear/i);
+  });
+
+  test("school workflow makes the buyer evidence and professional boundary explicit", async ({ page }) => {
+    await page.goto("/solutions/schools");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/infrastructure decision clear/i);
+    await expect(page.getByRole("heading", { name: /decision pack built for review/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /questions that matter after installation/i })).toBeVisible();
+    await expect(page.getByText(/site-specific engineering and delivery/i)).toBeVisible();
+    await expect(page.getByRole("link", { name: /request a school assessment/i }).first()).toBeVisible();
   });
 
   test("the site footer carries legal links and a copyright line", async ({ page }) => {

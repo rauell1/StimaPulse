@@ -9,6 +9,7 @@ const BODY = `# SafariCharge
 ## Public pages
 - /: Product overview
 - /solutions: Institutional use cases (education, fleets, facilities, delivery teams)
+- /solutions/schools: School decision pack, engagement path, supplier requirements, and engineering review boundary
 - /deliverables: Assessments, reports, proposals, procurement records, performance evidence
 - /methodology: Inputs, versioned calculations, scenarios, uncertainty, validation gates
 - /trust: Security, privacy, evidence, availability, operations, disclosed gaps
