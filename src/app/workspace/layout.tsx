@@ -3,10 +3,11 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 
 import { logger } from "@/lib/observability/logger";
-import { getWorkspaceContext } from "@/features/workspace/queries";
+import { getWorkspaceContext, findOrganizationByDomain } from "@/features/workspace/queries";
 import { findClaimableImport } from "@/features/workspace/v1-claim";
 import { normalizeEmailForClaim } from "@/features/workspace/claim-email";
 import { OnboardingForm } from "@/features/workspace/components/onboarding-form";
+import { DomainJoinForm } from "@/features/workspace/components/domain-join-form";
 import { V1ClaimCard } from "@/features/workspace/components/v1-claim-card";
 import { LogoMark } from "@/features/brand/logo";
 import { SignOutButton } from "./sign-out-button";
@@ -36,16 +37,30 @@ export default async function WorkspaceLayout({
 
   // First-run only: offer V1 data claiming before fresh-org creation.
   let claimAvailable = false;
+  let userEmail: string | null = null;
   if (!context.organization && !context.degraded) {
     try {
       const { data: session } = await auth.getSession();
       const email = session?.user?.email;
       if (email && session.user.emailVerified === true) {
+        userEmail = email;
         claimAvailable =
           (await findClaimableImport(normalizeEmailForClaim(email))) !== null;
       }
     } catch {
-      claimAvailable = false; // claiming is an enhancement, never a blocker
+      claimAvailable = false;
+    }
+  }
+
+  let domainMatch = null;
+  if (!context.organization && !context.degraded && userEmail) {
+    const PUBLIC_DOMAINS = new Set([
+      "gmail.com", "yahoo.com", "hotmail.com", "outlook.com", "icloud.com",
+      "aol.com", "zoho.com", "protonmail.com", "yandex.com", "mail.com"
+    ]);
+    const domain = userEmail.split("@")[1]?.toLowerCase();
+    if (domain && !PUBLIC_DOMAINS.has(domain)) {
+      domainMatch = await findOrganizationByDomain(domain);
     }
   }
 
@@ -101,7 +116,11 @@ export default async function WorkspaceLayout({
       ) : (
         <div className="workspace-standalone shell" id="ws-main" tabIndex={-1}>
           {claimAvailable && <V1ClaimCard />}
-          <OnboardingForm />
+          {domainMatch ? (
+            <DomainJoinForm organizationId={domainMatch.id} organizationName={domainMatch.name} />
+          ) : (
+            <OnboardingForm />
+          )}
         </div>
       )}
 

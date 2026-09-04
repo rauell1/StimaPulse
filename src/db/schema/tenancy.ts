@@ -6,6 +6,7 @@ import {
   timestamp,
   primaryKey,
   index,
+  uniqueIndex,
   check,
   pgRole,
   pgPolicy,
@@ -19,12 +20,14 @@ export const organizations = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     name: text("name").notNull(),
+    emailDomain: text("email_domain"), // e.g. "rauellsystems.com"
     planTier: text("plan_tier").notNull().default("free"),
     planExpiresAt: timestamp("plan_expires_at", { withTimezone: true }),
     ...timestamps,
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
   },
   (t) => [
+    uniqueIndex("organizations_email_domain_unique").on(t.emailDomain),
     check(
       "organizations_name_length",
       sql`length(${t.name}) BETWEEN 1 AND 200`,

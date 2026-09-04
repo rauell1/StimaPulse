@@ -104,6 +104,24 @@ export const getWorkspaceContext = cache(
   },
 );
 
+export async function findOrganizationByDomain(domain: string) {
+  if (!domain) return null;
+  const rows = await db()
+    .select({
+      id: organizations.id,
+      name: organizations.name,
+    })
+    .from(organizations)
+    .where(
+      and(
+        eq(organizations.emailDomain, domain),
+        isNull(organizations.deletedAt)
+      )
+    )
+    .limit(1);
+  return rows[0] ?? null;
+}
+
 export interface SiteListItem {
   id: string;
   name: string;
