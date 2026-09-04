@@ -24,11 +24,13 @@ export default async function WaterPage() {
     <main>
       <header className="ws-header water-header">
         <div>
-          <p className="eyebrow"><span /> Water & Pumping</p>
+          <p className="eyebrow">
+            <span /> Water & Pumping 
+            <span className="water-release-badge" style={{ marginLeft: "12px", border: "none", padding: "4px 8px" }}>V2.1 · Planning</span>
+          </p>
           <h1>Water-energy intelligence.</h1>
           <p className="ws-muted">Plan borehole production, pumping energy and storage without mixing predictions with field measurements.</p>
         </div>
-        <span className="water-release-badge">V2.1 · Planning</span>
       </header>
 
       {sites.length === 0 ? (
@@ -50,7 +52,7 @@ export default async function WaterPage() {
                 <p className="eyebrow"><span /> Asset foundation</p>
                 <h2>Borehole passports</h2>
               </div>
-              {canWrite && (
+              {canWrite && boreholes.length > 0 && (
                 <details>
                   <summary>Add borehole</summary>
                   <BoreholeForm sites={enabledSites} />
@@ -58,7 +60,18 @@ export default async function WaterPage() {
               )}
             </div>
             {boreholes.length === 0 ? (
-              <p className="ws-muted">No boreholes registered. Create the first passport; expected yield and tested yield remain separate.</p>
+              <div style={{ textAlign: "center", padding: "56px 24px", background: "var(--surface-muted)", borderRadius: "12px", marginTop: "16px" }}>
+                <h3 style={{ margin: "0 0 12px", fontSize: "18px", fontFamily: "var(--font-display)" }}>No boreholes registered</h3>
+                <p className="ws-muted" style={{ marginBottom: "24px", maxWidth: "400px", marginInline: "auto" }}>Create the first passport to begin tracking expected yield and field tests.</p>
+                {canWrite && (
+                  <details style={{ display: "inline-block" }}>
+                    <summary className="primary-button" style={{ display: "inline-flex", cursor: "pointer", listStyle: "none" }}>+ Add borehole</summary>
+                    <div style={{ textAlign: "left", marginTop: "16px" }}>
+                      <BoreholeForm sites={enabledSites} />
+                    </div>
+                  </details>
+                )}
+              </div>
             ) : (
               <div className="water-asset-grid">
                 {boreholes.map((item) => (
