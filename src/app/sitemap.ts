@@ -5,7 +5,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     process.env.APP_BASE_URL || "https://safaricharge.app";
   const now = new Date();
 
-  const routes = ["", "/solutions", "/deliverables", "/methodology", "/trust", "/company", "/contact", "/privacy", "/terms", "/cookie-policy"];
+  const routes = ["", "/solutions", "/solutions/schools", "/deliverables", "/methodology", "/trust", "/company", "/contact", "/privacy", "/terms", "/cookie-policy"];
   return routes.map((route, index) => ({
       url: `${base}${route}`,
       lastModified: now,

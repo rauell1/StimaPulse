@@ -20,15 +20,19 @@ test("authenticated planning and report surfaces remain navigable", async ({ pag
   await expect(page.getByRole("heading", { name: /projects/i }).first()).toBeVisible();
 });
 
-test("workspace nav shows org name and skip link targets ws-main", async ({ page }) => {
+test("workspace shell exposes task navigation and skip link targets ws-main", async ({ page }) => {
   await page.goto("/workspace");
-  // org name or onboarding form — either way the nav is present
-  const nav = page.locator("nav.workspace-nav");
-  await expect(nav).toBeVisible();
+  await expect(page.locator(".workspace-topbar")).toBeVisible();
   const skipLink = page.locator('.skip-link[href="#ws-main"]');
   await expect(skipLink).toHaveAttribute("href", "#ws-main");
   const main = page.locator("#ws-main");
   await expect(main).toBeVisible();
+  const navigation = page.getByRole("navigation", { name: "Workspace navigation" });
+  if (await navigation.count()) {
+    await expect(navigation.getByRole("link", { name: /new assessment/i })).toBeVisible();
+    await expect(navigation.getByRole("link", { name: /delivery/i })).toBeVisible();
+    await expect(navigation.getByRole("link", { name: /energy simulator/i })).toBeVisible();
+  }
 });
 
 test("plan page loads scenario form with labeled controls", async ({ page }) => {

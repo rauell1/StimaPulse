@@ -22,7 +22,7 @@ test.describe("public launch experience", () => {
 
   // Regression: below 1000px the desktop link row is hidden. Before the
   // compact disclosure menu existed there was no replacement, so Solutions,
-  // Deliverables, Methodology, Trust, Company and Sign in were unreachable on
+  // the explanatory pages, About and Sign in were unreachable on
   // tablet and phone.
   test("every primary destination stays reachable at 390px", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
@@ -30,9 +30,9 @@ test.describe("public launch experience", () => {
     const navigation = page.getByRole("navigation", { name: "Primary navigation" });
     // The desktop link row is display:none at this width, so nothing in the
     // primary nav is reachable until the disclosure is opened.
-    await expect(navigation.getByRole("link", { name: "Methodology", exact: true })).toBeHidden();
+    await expect(navigation.getByRole("link", { name: "How it works", exact: true })).toBeHidden();
     await navigation.getByLabel(/navigation menu/i).click();
-    for (const label of ["Solutions", "Deliverables", "Methodology", "Trust centre", "Company", "Sign in"]) {
+    for (const label of ["Solutions", "What you receive", "How it works", "Trust and security", "About", "Sign in"]) {
       await expect(navigation.getByRole("link", { name: label, exact: true })).toBeVisible();
     }
     await Promise.all([
@@ -40,6 +40,15 @@ test.describe("public launch experience", () => {
       navigation.getByRole("link", { name: "Solutions", exact: true }).click(),
     ]);
     await expect(page.getByRole("heading", { level: 1 })).toContainText(/institutions/i);
+  });
+
+  test("solutions navigation identifies the current section and reaches the school workflow", async ({ page }) => {
+    await page.goto("/solutions");
+    const navigation = page.getByRole("navigation", { name: "Primary navigation" });
+    await expect(navigation.getByRole("link", { name: "Solutions", exact: true }).first()).toHaveAttribute("aria-current", "page");
+    await page.getByRole("link", { name: "Explore the school workflow" }).click();
+    await expect(page).toHaveURL(/\/solutions\/schools$/);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/school infrastructure brief/i);
   });
 
   test("the site footer carries legal links and a copyright line", async ({ page }) => {

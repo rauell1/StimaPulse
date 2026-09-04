@@ -76,7 +76,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ scenar
         <p className="ws-muted">{nextStepCopy.subtitle}</p>
       </header>
 
-      <ProjectJourney scenarioId={scenario.id} stage="overview" proposalRunId={run?.id} />
+      <ProjectJourney scenarioId={scenario.id} projectName={scenario.name} stage="overview" proposalRunId={run?.id} />
 
       <section className="ws-card" aria-label="Project next action">
         <p className="eyebrow">Next step</p>

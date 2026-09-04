@@ -15,7 +15,9 @@ export default async function AdminCatalogPage() {
   if (!session?.user) redirect("/auth/sign-in");
   
   const isGlobalAdmin = isCatalogAdmin(session.user.email);
-  if (!isGlobalAdmin && !context?.organization) {
+  const canManageOrganizationCatalog =
+    context?.organization?.role === "owner" || context?.organization?.role === "admin";
+  if (!isGlobalAdmin && !canManageOrganizationCatalog) {
     redirect("/workspace");
   }
 

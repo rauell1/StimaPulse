@@ -213,9 +213,8 @@ export default async function DecisionsPage({
   const hasSites = summary.siteOptions.length > 0;
   const hasScenarios = summary.scenarioOptions.length > 0;
   const requestedScenarioId = (await searchParams).scenario;
-  const selectedScenarioId = summary.scenarioOptions.some((item) => item.id === requestedScenarioId)
-    ? requestedScenarioId
-    : undefined;
+  const selectedScenario = summary.scenarioOptions.find((item) => item.id === requestedScenarioId);
+  const selectedScenarioId = selectedScenario?.id;
 
   return (
     <main>
@@ -225,7 +224,7 @@ export default async function DecisionsPage({
         <p className="ws-muted">Bring finance, suppliers, mobility assets and performance evidence together when the client is ready.</p>
       </header>
 
-      {selectedScenarioId && <ProjectJourney scenarioId={selectedScenarioId} stage="delivery" />}
+      {selectedScenario && <ProjectJourney scenarioId={selectedScenario.id} projectName={selectedScenario.name} stage="delivery" />}
 
       <section className="journey-grid" aria-label="Delivery workflow">
         <article className="journey-card"><strong>Finance</strong><p>Test how the project could be funded and paid back.</p></article>

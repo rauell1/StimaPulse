@@ -13,10 +13,12 @@ export type ProjectStage =
 
 export function ProjectJourney({
   scenarioId,
+  projectName,
   stage: initialStage,
   proposalRunId,
 }: {
   scenarioId: string;
+  projectName: string;
   stage: ProjectStage;
   proposalRunId?: string | null;
 }) {
@@ -31,7 +33,7 @@ export function ProjectJourney({
     const handleHashChange = () => {
       const hash = window.location.hash;
       if (hash === "#recommendation") setScrolledStage("recommendation");
-      else if (hash === "#proposal" && !proposalRunId) setScrolledStage("proposal");
+      else if (hash === "#proposal") setScrolledStage("proposal");
       else setScrolledStage("overview");
     };
 
@@ -43,7 +45,7 @@ export function ProjectJourney({
       const rec = document.getElementById("recommendation");
       const prop = document.getElementById("proposal");
 
-      if (prop && !proposalRunId && prop.getBoundingClientRect().top < 300) {
+      if (prop && prop.getBoundingClientRect().top < 300) {
         setScrolledStage("proposal");
       } else if (rec && rec.getBoundingClientRect().top < 300) {
         setScrolledStage("recommendation");
@@ -63,37 +65,48 @@ export function ProjectJourney({
 
   const stages = [
     { id: "overview", label: "1. Overview", href: `/workspace/projects/${scenarioId}` },
-    { id: "assessment", label: "2. Assessment", href: `/workspace/projects/${scenarioId}/assessment` },
+    { id: "assessment", label: "2. Site inputs", href: `/workspace/projects/${scenarioId}/assessment` },
+    { id: "recommendation", label: "3. Recommendation", href: `/workspace/projects/${scenarioId}#recommendation` },
     {
       id: "proposal",
-      label: "3. Proposal",
+      label: "4. Proposal",
       href: proposalRunId
         ? `/workspace/projects/${scenarioId}/proposal/${proposalRunId}`
         : `/workspace/projects/${scenarioId}#proposal`,
     },
-    { id: "delivery", label: "4. Delivery", href: `/workspace/decisions?scenario=${scenarioId}` },
+    { id: "delivery", label: "5. Delivery", href: `/workspace/decisions?scenario=${scenarioId}` },
   ] as const;
+  const currentStage = stages.find((item) => item.id === activeStage)?.label.replace(/^\d+\.\s*/, "") ?? "Project";
 
   return (
-    <nav className="project-journey" aria-label="Project journey">
-      {stages.map((item) => (
-        <Link
-          key={item.id}
-          className={activeStage === item.id ? "active" : undefined}
-          aria-current={activeStage === item.id ? "step" : undefined}
-          href={item.href}
-          onClick={(e) => {
-            if (item.id === "overview" && isOverviewPage) {
-              e.preventDefault();
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-              window.history.pushState(null, '', pathname);
-              setScrolledStage("overview");
-            }
-          }}
-        >
-          {item.label}
-        </Link>
-      ))}
-    </nav>
+    <div className="project-navigation">
+      <nav className="workspace-breadcrumbs" aria-label="Breadcrumb">
+        <ol>
+          <li><Link href="/workspace/projects">Projects</Link></li>
+          <li><Link href={`/workspace/projects/${scenarioId}`}>{projectName}</Link></li>
+          <li aria-current="page">{currentStage}</li>
+        </ol>
+      </nav>
+      <nav className="project-journey" aria-label="Project journey">
+        {stages.map((item) => (
+          <Link
+            key={item.id}
+            className={activeStage === item.id ? "active" : undefined}
+            aria-current={activeStage === item.id ? "step" : undefined}
+            href={item.href}
+            onClick={(e) => {
+              if (item.id === "overview" && isOverviewPage) {
+                e.preventDefault();
+                window.scrollTo({ top: 0, behavior: "smooth" });
+                window.history.pushState(null, "", pathname);
+                setScrolledStage("overview");
+              }
+            }}
+          >
+            {item.label}
+          </Link>
+        ))}
+      </nav>
+    </div>
   );
 }

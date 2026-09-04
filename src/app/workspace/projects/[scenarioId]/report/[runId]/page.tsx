@@ -9,6 +9,7 @@ import { EnergyDonut } from "@/features/workspace/components/energy-donut";
 import { PrintReportButton } from "@/features/workspace/components/print-report-button";
 import { BomDetails } from "@/features/workspace/components/bom-details";
 import { ReportMultiDayOutlook } from "@/features/workspace/components/report-multi-day-outlook";
+import { ProjectJourney } from "@/features/workspace/components/project-journey";
 import { energyInsights } from "@/domain/energy-insights";
 import { MONTH_NAMES } from "@/domain/solar-resource";
 import { shadingLossFrac } from "@/domain/shading";
@@ -98,6 +99,15 @@ export default async function ReportPage({
         </a>
         <Link className="oauth-button" href={`/workspace/projects/${scenarioId}/proposal/${run.id}`}>Open Client Proposal →</Link>
         <Link className="oauth-button" href={`/workspace/assistant?run=${run.id}`}>Ask AI Assistant</Link>
+      </div>
+
+      <div className="no-print">
+        <ProjectJourney
+          scenarioId={scenarioId}
+          projectName={run.scenarioName}
+          stage="recommendation"
+          proposalRunId={run.id}
+        />
       </div>
 
       {!authoritative && (

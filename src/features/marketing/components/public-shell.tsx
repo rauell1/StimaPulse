@@ -13,13 +13,14 @@ import { SiteNav } from "@/features/marketing/components/site-nav";
  */
 const siteLinks = [
   { href: "/solutions", label: "Solutions" },
-  { href: "/deliverables", label: "Deliverables" },
-  { href: "/methodology", label: "Methodology" },
-  { href: "/trust", label: "Trust centre" },
+  { href: "/solutions/schools", label: "Schools and campuses" },
+  { href: "/deliverables", label: "What you receive" },
+  { href: "/methodology", label: "How it works" },
+  { href: "/trust", label: "Trust and security" },
 ] as const;
 
 const companyLinks = [
-  { href: "/company", label: "Company" },
+  { href: "/company", label: "About" },
   { href: "/contact", label: "Request an assessment" },
   { href: "/auth/sign-in", label: "Sign in" },
 ] as const;

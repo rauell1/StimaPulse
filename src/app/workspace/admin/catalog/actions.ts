@@ -76,8 +76,10 @@ async function mutateActiveCatalog(
   const context = await getWorkspaceContext();
   const organizationId = context?.organization?.id;
   const isGlobalAdmin = isCatalogAdmin(email);
+  const canManageOrganizationCatalog =
+    context?.organization?.role === "owner" || context?.organization?.role === "admin";
 
-  if (!organizationId && !isGlobalAdmin) {
+  if (!isGlobalAdmin && (!organizationId || !canManageOrganizationCatalog)) {
     return { error: "You are not authorized to edit the catalog." };
   }
   const targetOrgId = isGlobalAdmin ? null : organizationId;
@@ -578,12 +580,17 @@ export async function resetCatalogAction(): Promise<CatalogActionResult> {
   const email = session?.user?.email;
   const context = await getWorkspaceContext();
   const organizationId = context?.organization?.id;
+  const canManageOrganizationCatalog =
+    context?.organization?.role === "owner" || context?.organization?.role === "admin";
 
   if (!organizationId) {
     if (isCatalogAdmin(email)) {
       return { error: "Global admins cannot reset the base catalog. Edit the values directly." };
     }
     return { error: "You must be in an organization to reset its catalog." };
+  }
+  if (!isCatalogAdmin(email) && !canManageOrganizationCatalog) {
+    return { error: "You are not authorized to reset the catalog." };
   }
 
   try {

@@ -50,49 +50,56 @@ export default async function WorkspaceLayout({
   }
 
   return (
-    <div className="workspace-page shell">
+    <div className="workspace-page">
       <a href="#ws-main" className="skip-link">Skip to main content</a>
-      <nav className="workspace-nav" aria-label="Workspace">
-        <Link className="brand" href="/">
-          <LogoMark size={28} />
-          <span>SafariCharge</span>
-        </Link>
-        {context.organization && (
-          <WorkspaceNavLinks />
-        )}
-        <div className="workspace-nav-right">
-          {context.organization && (
-            <>
-              <span className="workspace-org" title="Organization">
-                {context.organization.name}
-              </span>
-              <OrganizationSwitcher
-                activeId={context.organization.id}
-                organizations={context.organizations}
-              />
-            </>
-          )}
-          <details className="account-menu">
-            <summary>Profile</summary>
-            <div className="account-menu-panel">
-              <Link href="/workspace/account">Account settings</Link>
-              <SignOutButton />
-            </div>
-          </details>
+      <header className="workspace-topbar">
+        <div className="workspace-nav shell">
+          <Link className="brand" href="/workspace" aria-label="SafariCharge workspace overview">
+            <LogoMark size={28} />
+            <span>SafariCharge</span>
+          </Link>
+          <div className="workspace-nav-right">
+            {context.organization && (
+              <>
+                <span className="workspace-org" title="Active organization">
+                  {context.organization.name}
+                </span>
+                <OrganizationSwitcher
+                  activeId={context.organization.id}
+                  organizations={context.organizations}
+                />
+              </>
+            )}
+            <details className="account-menu">
+              <summary>Profile</summary>
+              <div className="account-menu-panel">
+                <Link href="/workspace/account">Account settings</Link>
+                <Link href="/">Public website</Link>
+                <SignOutButton />
+              </div>
+            </details>
+          </div>
         </div>
-      </nav>
+      </header>
 
       {context.degraded && (
-        <p className="ws-degraded" role="alert">
+        <p className="ws-degraded shell" role="alert">
           The database is currently unreachable - your workspace is shown in a
           degraded state. Saved data is safe; try again shortly.
         </p>
       )}
 
-      {context.organization || context.degraded ? (
-        <div id="ws-main" tabIndex={-1}>{children}</div>
+      {context.organization ? (
+        <div className="workspace-frame shell">
+          <WorkspaceNavLinks role={context.organization.role} />
+          <div className="workspace-main-column">
+            <div id="ws-main" tabIndex={-1}>{children}</div>
+          </div>
+        </div>
+      ) : context.degraded ? (
+        <div className="workspace-standalone shell" id="ws-main" tabIndex={-1}>{children}</div>
       ) : (
-        <div id="ws-main" tabIndex={-1}>
+        <div className="workspace-standalone shell" id="ws-main" tabIndex={-1}>
           {claimAvailable && <V1ClaimCard />}
           <OnboardingForm />
         </div>

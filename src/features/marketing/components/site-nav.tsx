@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { LogoMark } from "@/features/brand/logo";
 
 /**
@@ -12,13 +15,16 @@ import { LogoMark } from "@/features/brand/logo";
  */
 const destinations = [
   { href: "/solutions", label: "Solutions" },
-  { href: "/deliverables", label: "Deliverables" },
-  { href: "/methodology", label: "Methodology" },
-  { href: "/trust", label: "Trust centre" },
-  { href: "/company", label: "Company" },
+  { href: "/deliverables", label: "What you receive" },
+  { href: "/methodology", label: "How it works" },
+  { href: "/trust", label: "Trust and security" },
+  { href: "/company", label: "About" },
 ] as const;
 
 export function SiteNav() {
+  const pathname = usePathname();
+  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+
   return (
     <nav className="site-nav shell" aria-label="Primary navigation">
       <Link className="brand" href="/" aria-label="SafariCharge home">
@@ -27,7 +33,12 @@ export function SiteNav() {
       </Link>
       <div className="nav-links">
         {destinations.map((destination) => (
-          <Link key={destination.href} href={destination.href}>
+          <Link
+            key={destination.href}
+            href={destination.href}
+            className={isActive(destination.href) ? "active" : undefined}
+            aria-current={isActive(destination.href) ? "page" : undefined}
+          >
             {destination.label}
           </Link>
         ))}
@@ -44,7 +55,12 @@ export function SiteNav() {
           </summary>
           <div className="nav-menu-panel">
             {destinations.map((destination) => (
-              <Link key={destination.href} href={destination.href}>
+              <Link
+                key={destination.href}
+                href={destination.href}
+                className={isActive(destination.href) ? "active" : undefined}
+                aria-current={isActive(destination.href) ? "page" : undefined}
+              >
                 {destination.label}
               </Link>
             ))}
