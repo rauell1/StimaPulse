@@ -45,7 +45,9 @@ async function HomeContent({ organizationId }: { organizationId: string }) {
         <article><strong>{stats.runCount}</strong><span>{stats.runCount === 1 ? "assessment" : "assessments"}</span></article>
       </section>
 
-      <p><Link className="text-link" href="/workspace/projects">View all projects</Link></p>
+      <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "16px" }}>
+        <Link className="secondary-button" href="/workspace/projects">View all projects &rarr;</Link>
+      </div>
     </>
   );
 }

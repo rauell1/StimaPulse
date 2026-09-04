@@ -34,7 +34,7 @@ export function ContinueHero({
         <div className="scenario-toolbar">
           <Link className="primary-button" href={step.href}>{step.label}</Link>
           {step.kind === "review-recommendation" && (
-            <Link className="text-link" href={step.proposal.href}>{step.proposal.label}</Link>
+            <Link className="secondary-button" href={step.proposal.href}>{step.proposal.label}</Link>
           )}
         </div>
       </section>

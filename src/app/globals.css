@@ -156,7 +156,7 @@ body > main { flex:1 0 auto; }
 .ws-header h1 { margin:0; font:600 clamp(38px,4.5vw,56px)/1 var(--font-display); letter-spacing:-.05em; }
 .ws-muted { color:var(--muted); line-height:1.65; }
 .ws-degraded { margin:20px 0 0; padding:14px 18px; border:1px solid #d9b23c66; background:#f7edd2; border-radius:8px; color:#6d5713; font-size:13px; }
-.ws-stats { display:grid; grid-template-columns:repeat(3,1fr); border-block:1px solid var(--line); margin-bottom:36px; }
+.ws-stats { display:grid; grid-template-columns:repeat(3,1fr); background:#fff; border:1px solid var(--line); border-radius:12px; margin-bottom:36px; overflow:hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.01); }
 .ws-stats article { display:flex; align-items:baseline; gap:14px; padding:26px 22px; border-right:1px solid var(--line); }
 .ws-stats article:last-child { border-right:0; }
 .ws-stats strong { font:600 40px var(--font-display); color:var(--moss); }
