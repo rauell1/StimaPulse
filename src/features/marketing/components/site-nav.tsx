@@ -16,7 +16,7 @@ import { LogoMark } from "@/features/brand/logo";
 const destinations = [
   { href: "/solutions", label: "Solutions" },
   { href: "/deliverables", label: "What you receive" },
-  { href: "/methodology", label: "How it works" },
+  { href: "/how-it-works", label: "How it works" },
   { href: "/trust", label: "Trust and security" },
   { href: "/company", label: "About" },
 ] as const;

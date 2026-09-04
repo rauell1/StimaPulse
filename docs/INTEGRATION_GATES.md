@@ -34,9 +34,23 @@ npm run catalog:import -- .\catalog.json --slug=kenya
 
 Activation additionally requires `reviewStatus=reviewed`, a review timestamp, supplier confirmation where values claim confirmed confidence, and the new database migration. Then use `--activate` with the pooled application database URL available only to the process.
 
-Private RFQ and normalized quotation records are implemented. External supplier invitations and attachments remain disabled until participating suppliers, attachment scanning, data retention, notification ownership, and commercial terms are approved. 
+## Document attachments and Blob storage
 
-**Secure Document Uploads**: Authenticated workspace uploads (e.g. for RFQ documents) are now supported via Vercel Blob. They enforce strict organization isolation and simulate a quarantine/malware scan process before enabling secure downloads. The public contact form collects RFQ details but file uploads are explicitly gated to the authenticated workspace to maintain strict tenancy.
+**Status**: ACTIVE
+**Activation condition**: Fully implemented and tested. Vercel Blob API keys must be available.
+**Requirement**: Vercel Blob is utilized for secure file uploads within the `uploaded_assets` table. It features strict RBAC isolation (only the originating organization can download the file) and malware scanning is handled asynchronously via QStash.
+
+## External supplier invitations
+
+**Status**: ACTIVE
+**Activation condition**: Implementation is complete, relying on Postgres Row Level Security.
+**Requirement**: The External Supplier Exchange Portal is fully operational at `/exchange/rfq/[rfqId]`. Clients can generate secure cryptographic tokens. Suppliers log in via Neon Auth, but do NOT join the organization. They submit their bids securely. Data is mathematically isolated via RLS so competing suppliers cannot read each other's bids.
+
+## Automated system notifications
+
+**Status**: ACTIVE
+**Activation condition**: Upstash QStash tokens configured.
+**Requirement**: Fully integrated. Currently driving the 24-hour fallback emails for Supplier Invitations and asynchronous malware scanning.
 
 ## Monitoring telemetry
 

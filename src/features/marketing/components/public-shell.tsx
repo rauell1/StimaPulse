@@ -15,7 +15,8 @@ const siteLinks = [
   { href: "/solutions", label: "Solutions" },
   { href: "/solutions/schools", label: "Schools and campuses" },
   { href: "/deliverables", label: "What you receive" },
-  { href: "/methodology", label: "How it works" },
+  { href: "/how-it-works", label: "How it works" },
+  { href: "/methodology", label: "Engineering Methodology" },
   { href: "/trust", label: "Trust and security" },
 ] as const;
 

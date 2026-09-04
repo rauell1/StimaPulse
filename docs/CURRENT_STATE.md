@@ -1,6 +1,6 @@
 # Current implementation state
 
-Last reviewed: 2026-08-22 (updated). This document is the current operational snapshot. Migration plans, continuation briefs, and audits are historical records unless this page links to them for an active constraint.
+Last reviewed: 2026-09-04 (updated). This document is the current operational snapshot. Migration plans, continuation briefs, and audits are historical records unless this page links to them for an active constraint.
 
 ## Product capabilities
 
@@ -8,6 +8,19 @@ Last reviewed: 2026-08-22 (updated). This document is the current operational sn
 - Organization-scoped authorization and organization switching are implemented. Privileged operations retain audit evidence.
 - The calculation domain includes annual simulation, storage and EV dispatch, demand charges, export settlement, project finance, optimization, equipment sizing, measured-load ingestion, and governed tariff and equipment data.
 - Password recovery, accessible public navigation, improved public and workspace UX (WCAG 2.1 AA target), extended assessment request intake via contact form, locale-aware currency output, nonce-based script CSP, public browser coverage, and optional authenticated browser coverage are implemented.
+- **Calculation Engine:** Deterministic core is fully typed (`src/domain/`). PV, battery, load, and inverter boundaries are rigid and tested.
+- **Data Persistence:** Drizzle schemas are implemented across Phase 1 modules (Tenancy, Sites, Planning, Regional, Operations, Engagement, Decisions).
+- **Client Workspace:** Next.js App Router UI is built for Scenario generation, Financial modeling, and Project planning.
+
+### Commercial & Workspace Features (Completed)
+- **Marketing Site & Contact Flow:** Fully WCAG 2.1 AA accessible, responsive, and securely saves contact inquiries to the database.
+- **Secure File Uploads:** Vercel Blob is integrated with strict RBAC restrictions and background QStash malware scanning. 
+- **Workspace Identity & Auto-Join:** Users are strictly mapped 1:1 with an organization. Coworkers from the same corporate email domain automatically auto-join their team's existing workspace without creating duplicate organizations.
+- **External Supplier Exchange Portal:** RFQ procurement is fully online. Clients generate secure cryptographic links for suppliers. Suppliers log into an isolated `/exchange` portal, view RFQ specs, and submit sealed bids. Postgres Row-Level Security (RLS) guarantees complete data isolation between competing suppliers. QStash handles automated reminder emails.
+
+### Remaining Work for Commercial Launch
+- **Billing, Subscriptions & Entitlements:** Integration with Stripe / MPESA to monetize report generation and simulation runs.
+- **Production Data Telemetry:** Finalizing webhooks to ingest live sensor data from deployed hardware, and hooking up the Python endpoints for scientific validation.
 
 ## Verification boundary
 

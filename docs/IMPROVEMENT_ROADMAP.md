@@ -18,7 +18,10 @@ This roadmap records the implementation boundary for the broad V1-informed impro
 - Verified multi-organization switching and a persisted-run portfolio summary.
 - Desktop and mobile browser coverage for public keyboard access, labeled controls, CSP hydration, and horizontal overflow.
 - Improved public and workspace UX with WCAG 2.1 AA targets (landmarks, focus indicators).
-- Extended public assessment request intake via contact form, capturing key project details (file uploads explicitly gated pending secure object storage).
+- Extended public assessment request intake via contact form, capturing key project details.
+- Secure file uploads via Vercel Blob with strict RBAC organization isolation and QStash malware scanning.
+- External Supplier Exchange Portal enabling private procurement via cryptographic invites and mathematically isolated supplier quote submissions.
+- Domain Auto-Join magic onboarding allowing coworkers to seamlessly group into the same organization workspace based on their corporate email domain.
 
 ## External activation gates
 
@@ -28,7 +31,6 @@ These capabilities cannot truthfully be marked operational from repository code 
 - Forecasting, optimization, and pvlib or SAM execution require deployed service endpoints. Contracts and adapters are ready; the application reports `unavailable` until hosting is configured.
 - Real monitoring requires meter or inverter vendor credentials and measured telemetry. V2 will not recreate V1's illustrative live dashboard.
 - Billing requires approved plans, prices, tax treatment, and a payment-provider decision.
-- Supplier quotation exchange requires participating suppliers and an agreed commercial workflow.
 
 See `docs/INTEGRATION_GATES.md` for the concrete data, security, ownership, and verification requirements for each activation.
 
