@@ -53,16 +53,16 @@ function StepIdentity({
             })}
           </select>
           {market && market.tier !== "verified" && (
-            <div style={{ marginTop: "8px", fontSize: "12px", color: "var(--muted)", display: "flex", gap: "6px" }}>
-              <span style={{ fontWeight: "700", color: market.tier === "beta" ? "#b1891f" : "#6d5713" }}>
+            <p className="market-tier-note" role="note">
+              <strong>
                 {market.tier === "beta" ? "Beta Market:" : "Unlocked Market:"}
-              </span>
+              </strong>
               <span>
-                {market.tier === "beta" 
-                  ? "We are crowd-sourcing tariff verification for this region. You may need to update defaults." 
-                  : "You must fully configure your own tariffs and constraints."}
+                {market.tier === "beta"
+                  ? "Tariff values are awaiting independent review. Confirm the defaults before relying on financial results."
+                  : "Enter and verify your organization’s tariffs and constraints before relying on financial results."}
               </span>
-            </div>
+            </p>
           )}
         </label>
         <input type="hidden" name="timezone" value={market?.timezone ?? ""} />
@@ -98,8 +98,8 @@ function SystemCard({
       aria-pressed={selected}
     >
       <div className="system-card-top">
-        <span className="system-card-icon">{system.icon}</span>
-        <span className={`system-card-check${selected ? " visible" : ""}`}>✓</span>
+        <span className="system-card-icon" aria-hidden="true">{system.icon}</span>
+        <span className={`system-card-check${selected ? " visible" : ""}`} aria-hidden="true">✓</span>
       </div>
       <div className="system-card-body">
         <strong>{system.label}</strong>

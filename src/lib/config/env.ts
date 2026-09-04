@@ -169,7 +169,17 @@ export type ServerEnv = z.infer<typeof serverEnvSchema>;
 export function parseServerEnv(
   source: Record<string, string | undefined>,
 ): ServerEnv {
-  const result = serverEnvSchema.safeParse(source);
+  // `.env.example` intentionally shows optional keys with blank values. Treat
+  // those blanks as absent so optional fields and schema defaults behave the
+  // same in local files, CI, and platform-managed environments. Required
+  // values still fail validation after normalization.
+  const normalized = Object.fromEntries(
+    Object.entries(source).map(([key, value]) => [
+      key,
+      typeof value === "string" && value.trim() === "" ? undefined : value,
+    ]),
+  );
+  const result = serverEnvSchema.safeParse(normalized);
   if (!result.success) {
     const problems = result.error.issues
       .map((issue) => `${issue.path.join(".")}: ${issue.message}`)

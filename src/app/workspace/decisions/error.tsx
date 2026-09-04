@@ -14,16 +14,17 @@ export default function DecisionsError({
   }, [error]);
 
   return (
-    <div className="settings-card">
-      <h2>Something went wrong in Delivery</h2>
-      <p>Error: {error.message}</p>
-      {error.digest && <p>Digest: {error.digest}</p>}
-      <pre style={{ whiteSpace: "pre-wrap", background: "#f5f5f5", padding: "1rem", marginTop: "1rem" }}>
-        {error.stack}
-      </pre>
-      <button onClick={() => reset()} className="primary-button" style={{ marginTop: "1rem" }}>
+    <section className="settings-card workspace-error" role="alert" aria-labelledby="delivery-error-title">
+      <p className="eyebrow"><span /> Delivery workspace</p>
+      <h2 id="delivery-error-title">This section could not be loaded.</h2>
+      <p>
+        Your saved work has not been changed. Try again, and contact support
+        with the reference below if the problem continues.
+      </p>
+      {error.digest && <p className="workspace-error-reference">Reference: {error.digest}</p>}
+      <button type="button" onClick={reset} className="primary-button">
         Try again
       </button>
-    </div>
+    </section>
   );
 }

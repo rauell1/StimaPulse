@@ -11,134 +11,105 @@ function formatCurrency(amount: number, currency: string): string {
 
 export function BomDetails({ sizing }: { sizing: BuildableSystem }) {
   const { cost, bom, cables, constraints, warnings } = sizing;
-
   const cableCircuits = [
-    { name: "PV String Run", result: cables.pvString },
-    { name: "DC Main Trunk", result: cables.dcMain },
-    { name: "AC Output Feeder", result: cables.acOutput },
+    { name: "PV string run", result: cables.pvString },
+    { name: "DC main trunk", result: cables.dcMain },
+    { name: "AC output feeder", result: cables.acOutput },
     ...(cables.battery
-      ? [{ name: "Battery Interconnect", result: cables.battery }]
+      ? [{ name: "Battery interconnect", result: cables.battery }]
       : []),
   ];
+  const costItems = [
+    ["Equipment", cost.equipment],
+    ["Balance of system", cost.bos],
+    ["Installation and labour", cost.installation],
+    ["VAT", cost.vat],
+    ["Total turnkey CAPEX", cost.total],
+  ] as const;
 
   return (
-    <div className="bom-details-container" style={{ marginTop: "16px" }}>
-      {/* 1. Itemized Equipment Table */}
-      <div className="bom-section" style={{ marginBottom: "24px" }}>
-        <h4 style={{ margin: "0 0 10px 0", fontSize: "14px", fontWeight: 700, color: "var(--ink)" }}>
-          1. Versioned Installer Bill of Materials
-        </h4>
-        <p style={{ margin: "0 0 10px", fontSize: "11px", color: "var(--muted)" }}>
-          Catalog {bom.version} &middot; Source: {bom.source} &middot; Review: {bom.reviewStatus ?? "legacy-unreviewed"}
+    <div className="bom-details-container">
+      <section className="bom-section" aria-labelledby="bom-items-title">
+        <h4 id="bom-items-title">1. Versioned installer bill of materials</h4>
+        <p className="bom-provenance">
+          Catalog {bom.version} · Source: {bom.source} · Review: {bom.reviewStatus ?? "legacy-unreviewed"}
           {bom.effectiveFrom ? ` · Effective ${bom.effectiveFrom}` : ""}
         </p>
-        <div style={{ overflowX: "auto", border: "1px solid var(--line)", borderRadius: "8px" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "12px", textAlign: "left" }}>
+        <div className="data-table-wrap" tabIndex={0} aria-label="Scrollable bill of materials">
+          <table className="data-table">
+            <caption className="visually-hidden">Itemized equipment and pricing in {cost.currency}</caption>
             <thead>
-              <tr style={{ background: "#f0f3ee", borderBottom: "1px solid var(--line)" }}>
-                <th style={{ padding: "8px 12px" }}>Component</th>
-                <th style={{ padding: "8px 12px", textAlign: "right" }}>Qty</th>
-                <th style={{ padding: "8px 12px", textAlign: "right" }}>Unit Price</th>
-                <th style={{ padding: "8px 12px", textAlign: "right" }}>Total ({cost.currency})</th>
+              <tr>
+                <th scope="col">Component</th>
+                <th scope="col" className="num">Quantity</th>
+                <th scope="col" className="num">Unit price</th>
+                <th scope="col" className="num">Total ({cost.currency})</th>
               </tr>
             </thead>
             <tbody>
               {bom.lineItems.map((item) => (
-                <tr key={`${item.category}-${item.itemId}`} style={{ borderBottom: "1px solid var(--line)" }}>
-                  <td style={{ padding: "8px 12px" }}>
-                    <small style={{ display: "block", color: "var(--muted)", textTransform: "uppercase", fontSize: "10px" }}>{item.category}</small>
-                    <span style={{ fontWeight: 600 }}>{item.description}</span>
-                    <small style={{ display: "block", color: "var(--muted)" }}>{item.specification}</small>
-                  </td>
-                  <td style={{ padding: "8px 12px", textAlign: "right", whiteSpace: "nowrap" }}>{formatNumber(item.quantity)} {item.unit}</td>
-                  <td style={{ padding: "8px 12px", textAlign: "right", whiteSpace: "nowrap" }}>{formatCurrency(item.unitPrice, "")}</td>
-                  <td style={{ padding: "8px 12px", textAlign: "right", fontWeight: 600, whiteSpace: "nowrap" }}>{formatCurrency(item.total, "")}</td>
+                <tr key={`${item.category}-${item.itemId}`}>
+                  <th scope="row">
+                    <span className="item-category">{item.category}</span>
+                    <span className="item-name">{item.description}</span>
+                    <span className="item-spec">{item.specification}</span>
+                  </th>
+                  <td className="num">{formatNumber(item.quantity)} {item.unit}</td>
+                  <td className="num">{formatCurrency(item.unitPrice, "")}</td>
+                  <td className="num"><strong>{formatCurrency(item.total, "")}</strong></td>
                 </tr>
               ))}
-            </tbody>
-            <tbody>
-              <tr style={{ background: "#fafbf8", fontWeight: 700 }}>
-                <td style={{ padding: "10px 12px" }} colSpan={3}>BOM Subtotal before VAT</td>
-                <td style={{ padding: "10px 12px", textAlign: "right" }}>{formatCurrency(bom.subtotal, cost.currency)}</td>
+              <tr className="table-total">
+                <th scope="row" colSpan={3}>BOM subtotal before VAT</th>
+                <td className="num">{formatCurrency(bom.subtotal, cost.currency)}</td>
               </tr>
             </tbody>
           </table>
         </div>
-      </div>
+      </section>
 
-      {/* 2. CapEx Summary Breakdown */}
-      <div className="bom-section" style={{ marginBottom: "24px" }}>
-        <h4 style={{ margin: "0 0 10px 0", fontSize: "14px", fontWeight: 700, color: "var(--ink)" }}>
-          2. Turnkey Cost Breakdown ({cost.currency})
-        </h4>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(100px, 1fr))", gap: "10px" }}>
-          <div style={{ padding: "10px", border: "1px solid var(--line)", borderRadius: "8px", background: "#fff" }}>
-            <span style={{ fontSize: "10px", fontWeight: 700, color: "var(--muted)", textTransform: "uppercase" }}>Equipment</span>
-            <div style={{ fontSize: "15px", fontWeight: 700, marginTop: "4px", color: "var(--ink)" }}>{formatCurrency(cost.equipment, "")}</div>
-          </div>
-          <div style={{ padding: "10px", border: "1px solid var(--line)", borderRadius: "8px", background: "#fff" }}>
-            <span style={{ fontSize: "10px", fontWeight: 700, color: "var(--muted)", textTransform: "uppercase" }}>Balance of System (BOS)</span>
-            <div style={{ fontSize: "15px", fontWeight: 700, marginTop: "4px", color: "var(--ink)" }}>{formatCurrency(cost.bos, "")}</div>
-          </div>
-          <div style={{ padding: "10px", border: "1px solid var(--line)", borderRadius: "8px", background: "#fff" }}>
-            <span style={{ fontSize: "10px", fontWeight: 700, color: "var(--muted)", textTransform: "uppercase" }}>Installation &amp; Labour</span>
-            <div style={{ fontSize: "15px", fontWeight: 700, marginTop: "4px", color: "var(--ink)" }}>{formatCurrency(cost.installation, "")}</div>
-          </div>
-          <div style={{ padding: "10px", border: "1px solid var(--line)", borderRadius: "8px", background: "#fff" }}>
-            <span style={{ fontSize: "10px", fontWeight: 700, color: "var(--muted)", textTransform: "uppercase" }}>VAT Tax (16%)</span>
-            <div style={{ fontSize: "15px", fontWeight: 700, marginTop: "4px", color: "var(--ink)" }}>{formatCurrency(cost.vat, "")}</div>
-          </div>
-          <div style={{ padding: "10px", border: "1px solid var(--moss)", borderRadius: "8px", background: "#eef5f1" }}>
-            <span style={{ fontSize: "10px", fontWeight: 700, color: "var(--moss)", textTransform: "uppercase" }}>Total CapEx (Turnkey)</span>
-            <div style={{ fontSize: "16px", fontWeight: 800, marginTop: "4px", color: "var(--moss)" }}>{formatCurrency(cost.total, cost.currency)}</div>
-          </div>
-        </div>
-      </div>
+      <section className="bom-section" aria-labelledby="cost-breakdown-title">
+        <h4 id="cost-breakdown-title">2. Turnkey cost breakdown ({cost.currency})</h4>
+        <dl className="cost-breakdown">
+          {costItems.map(([label, amount]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{formatCurrency(amount, label === "Total turnkey CAPEX" ? cost.currency : "")}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
 
-      {/* 3. IEC 60364-5-52 Cable Sizing Schedule */}
-      <div className="bom-section" style={{ marginBottom: "24px" }}>
-        <h4 style={{ margin: "0 0 10px 0", fontSize: "14px", fontWeight: 700, color: "var(--ink)" }}>
-          3. IEC 60364-5-52 Cable Engineering Schedule
-        </h4>
-        <div style={{ overflowX: "auto", border: "1px solid var(--line)", borderRadius: "8px" }}>
-          <table style={{ minWidth: "560px", width: "100%", borderCollapse: "collapse", fontSize: "12px", textAlign: "left", whiteSpace: "nowrap" }}>
+      <section className="bom-section" aria-labelledby="cable-schedule-title">
+        <h4 id="cable-schedule-title">3. IEC 60364-5-52 cable engineering schedule</h4>
+        <div className="data-table-wrap" tabIndex={0} aria-label="Scrollable cable engineering schedule">
+          <table className="data-table">
+            <caption className="visually-hidden">Cable sizing calculations and compliance status</caption>
             <thead>
-              <tr style={{ background: "#f0f3ee", borderBottom: "1px solid var(--line)" }}>
-                <th style={{ padding: "8px 12px" }}>Circuit Segment</th>
-                <th style={{ padding: "8px 12px", textAlign: "right" }}>Design Current</th>
-                <th style={{ padding: "8px 12px", textAlign: "right" }}>Selected Conductor</th>
-                <th style={{ padding: "8px 12px", textAlign: "right" }}>Parallel Runs</th>
-                <th style={{ padding: "8px 12px", textAlign: "right" }}>Per-run / Derated Ampacity</th>
-                <th style={{ padding: "8px 12px", textAlign: "right" }}>Voltage Drop</th>
-                <th style={{ padding: "8px 12px", textAlign: "center" }}>Status</th>
+              <tr>
+                <th scope="col">Circuit segment</th>
+                <th scope="col" className="num">Design current</th>
+                <th scope="col" className="num">Conductor</th>
+                <th scope="col" className="num">Runs</th>
+                <th scope="col" className="num">Per-run / derated ampacity</th>
+                <th scope="col" className="num">Voltage drop</th>
+                <th scope="col">Status</th>
               </tr>
             </thead>
             <tbody>
               {cableCircuits.map((item) => {
                 const failed = !item.result.compliant;
                 return (
-                  <tr key={item.name} style={{ borderBottom: "1px solid var(--line)" }}>
-                    <td style={{ padding: "8px 12px", fontWeight: 600 }}>{item.name}</td>
-                    <td style={{ padding: "8px 12px", textAlign: "right" }}>{item.result.designCurrentA} A</td>
-                    <td style={{ padding: "8px 12px", textAlign: "right" }}>{item.result.sizeMm2} mm² Cu</td>
-                    <td style={{ padding: "8px 12px", textAlign: "right" }}>{item.result.parallelRuns}</td>
-                    <td style={{ padding: "8px 12px", textAlign: "right" }}>{item.result.currentPerRunA} A / {item.result.deratedAmpacityA} A</td>
-                    <td style={{ padding: "8px 12px", textAlign: "right" }}>
-                      {item.result.actualDropPct.toFixed(2)}% (Target: ≤{item.result.maxDropPct}%)
-                    </td>
-                    <td style={{ padding: "8px 12px", textAlign: "center" }}>
-                      <span
-                        style={{
-                          display: "inline-block",
-                          padding: "2px 8px",
-                          borderRadius: "99px",
-                          fontSize: "10px",
-                          fontWeight: 700,
-                          background: failed ? "#fde8e8" : "#eef5f1",
-                          color: failed ? "#a52d2d" : "var(--moss)",
-                        }}
-                      >
-                        {failed ? "REVIEW NEEDED" : "PASSED CHECKS"}
+                  <tr key={item.name}>
+                    <th scope="row">{item.name}</th>
+                    <td className="num">{item.result.designCurrentA} A</td>
+                    <td className="num">{item.result.sizeMm2} mm² Cu</td>
+                    <td className="num">{item.result.parallelRuns}</td>
+                    <td className="num">{item.result.currentPerRunA} A / {item.result.deratedAmpacityA} A</td>
+                    <td className="num">{item.result.actualDropPct.toFixed(2)}% (limit {item.result.maxDropPct}%)</td>
+                    <td>
+                      <span className={`status-pill ${failed ? "warning" : "success"}`}>
+                        {failed ? "Review needed" : "Checks passed"}
                       </span>
                     </td>
                   </tr>
@@ -147,24 +118,15 @@ export function BomDetails({ sizing }: { sizing: BuildableSystem }) {
             </tbody>
           </table>
         </div>
-      </div>
+      </section>
 
-      {/* 4. Engineering Constraints & Warnings */}
-      <div className="bom-section" style={{ fontSize: "11px", lineHeight: "1.6" }}>
-        <h4 style={{ margin: "0 0 6px 0", fontSize: "13px", fontWeight: 700, color: "var(--ink)" }}>
-          Design Rationale &amp; Engineering Rules
-        </h4>
-        <ul style={{ margin: 0, paddingLeft: "18px", color: "var(--muted)" }}>
-          {constraints.map((c) => (
-            <li key={c}>{c}</li>
-          ))}
-          {warnings.map((w) => (
-            <li key={w} style={{ color: "#7a5a14", fontWeight: 600 }}>
-              {w}
-            </li>
-          ))}
+      <section className="bom-section engineering-rules" aria-labelledby="engineering-rules-title">
+        <h4 id="engineering-rules-title">Design rationale and engineering rules</h4>
+        <ul>
+          {constraints.map((constraint) => <li key={constraint}>{constraint}</li>)}
+          {warnings.map((warning) => <li className="warning" key={warning}>{warning}</li>)}
         </ul>
-      </div>
+      </section>
     </div>
   );
 }

@@ -74,7 +74,7 @@ async function ProjectsListContent({
   return (
     <>
       {portfolioRuns.length > 0 && (
-        <section className="ws-stats" aria-label="Portfolio totals" style={{ marginBottom: 32 }}>
+        <section className="ws-stats workspace-section-spaced" aria-label="Portfolio totals">
           <article><strong>{portfolioRuns.length}</strong><span>assessed options</span></article>
           <article><strong>{totals.solarKwhDay.toFixed(0)}</strong><span>solar kWh/day</span></article>
           <article><strong>{totals.co2AvoidedKgYear.toFixed(0)}</strong><span>kg CO2 avoided/year</span></article>

@@ -25,7 +25,7 @@ const sectors = [
 ] as const;
 
 export default function Home() {
-  const appUrl = process.env.APP_BASE_URL ?? "https://safaricharge.app";
+  const appUrl = process.env.APP_BASE_URL || "https://safaricharge.app";
   return <PublicShell>
     <section className={`${styles.hero} shell`}>
       <div><p className="eyebrow"><span /> Energy infrastructure, made decision-ready</p><h1>Plan the system.<br /><em>Prove the decision.</em></h1><p className={styles.lede}>SafariCharge helps African institutions plan, justify, procure, and monitor solar, battery, and EV charging infrastructure. Every recommendation keeps its assumptions, evidence, and limits visible.</p><div className={styles.actions}><Link className="primary-button" href="/contact">Request an institutional assessment <span>→</span></Link><Link className="text-link" href="/auth/sign-in">Open your workspace <span>→</span></Link></div><p className={styles.note}>Planning support, not a substitute for a licensed site survey or final engineering design.</p></div>

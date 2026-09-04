@@ -18,7 +18,7 @@ const initialState: WaterActionState = {};
 
 function Feedback({ state }: { state: WaterActionState }) {
   return (
-    <p className={state.error ? "auth-error" : "water-success"} role="status" aria-live="polite">
+    <p className={state.error ? "auth-error" : "water-success"} role={state.error ? "alert" : "status"} aria-live="polite">
       {state.error ?? state.success ?? ""}
     </p>
   );

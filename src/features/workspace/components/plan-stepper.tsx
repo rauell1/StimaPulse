@@ -248,11 +248,12 @@ function RecommendationCard({ draft, catalog }: { draft: PlanDraft; catalog: Siz
           ))}
         </div>
       )}
-      <details className="engineering-details" style={{ marginTop: 12 }}>
+      <details className="engineering-details engineering-details-spaced">
         <summary>Design sensitivities</summary>
         <div className="compare-table-wrap">
           <table className="report-table sens-table">
-            <thead><tr><th>Scenario</th><th>PV</th><th>Inv.</th><th>Batt.</th><th>Cost</th></tr></thead>
+            <caption className="visually-hidden">System sizing sensitivity comparison</caption>
+            <thead><tr><th scope="col">Scenario</th><th scope="col">PV</th><th scope="col">Inverter</th><th scope="col">Battery</th><th scope="col">Cost</th></tr></thead>
             <tbody>
               {sensitivity.map((item) => (
                 <tr key={item.id}>
@@ -267,7 +268,7 @@ function RecommendationCard({ draft, catalog }: { draft: PlanDraft; catalog: Siz
           </table>
         </div>
         {sensitivityExcluded.length > 0 && (
-          <ul style={{ margin: "10px 0 0", paddingLeft: 18, fontSize: 13 }}>
+          <ul className="sensitivity-exclusions">
             {sensitivityExcluded.map((item) => (
               <li key={item.id}>
                 <strong>{item.label}</strong> not shown: {item.reason}

@@ -9,6 +9,26 @@ const VALID = {
 };
 
 describe("parseServerEnv", () => {
+  it("treats blank optional values as unset and applies defaults", () => {
+    const env = parseServerEnv({
+      ...VALID,
+      APP_BASE_URL: "",
+      RESEND_API_KEY: "",
+      EMAIL_FROM: "",
+      PUBLIC_REGISTRATIONS_ENABLED: "",
+      BACKGROUND_JOBS_MODE: "",
+      REPORT_ARTIFACTS_MODE: "",
+      QSTASH_TOKEN: "",
+      BLOB_READ_WRITE_TOKEN: "",
+    });
+
+    expect(env.APP_BASE_URL).toBeUndefined();
+    expect(env.RESEND_API_KEY).toBeUndefined();
+    expect(env.PUBLIC_REGISTRATIONS_ENABLED).toBe(false);
+    expect(env.BACKGROUND_JOBS_MODE).toBe("inline");
+    expect(env.REPORT_ARTIFACTS_MODE).toBe("dynamic");
+  });
+
   it("accepts a valid environment", () => {
     const env = parseServerEnv(VALID);
     expect(env.NEON_AUTH_BASE_URL).toBe(VALID.NEON_AUTH_BASE_URL);

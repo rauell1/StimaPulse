@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState, useEffect } from "react";
+import { useActionState, useState, useEffect, useId, useRef } from "react";
 import { submitMarketFeedbackAction } from "@/features/workspace/actions";
 import { type SupportedMarket } from "@/features/workspace/schemas";
 
@@ -8,6 +8,8 @@ export function MarketFeedbackPrompt({ market }: { market: SupportedMarket }) {
   const [isOpen, setIsOpen] = useState(false);
   const [state, formAction, pending] = useActionState(submitMarketFeedbackAction, {});
   const [submitted, setSubmitted] = useState(false);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
 
   useEffect(() => {
     if (state && typeof state.error === "string" && !state.error && pending === false) {
@@ -17,73 +19,85 @@ export function MarketFeedbackPrompt({ market }: { market: SupportedMarket }) {
     }
   }, [state, pending]);
 
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (isOpen && !dialog.open) dialog.showModal();
+    if (!isOpen && dialog.open) dialog.close();
+  }, [isOpen]);
+
   if (market.tier === "verified") return null;
 
   return (
-    <div style={{ marginTop: "16px", padding: "16px", background: "#fcf9f2", border: "1px solid #e5d5a8", borderRadius: "8px", display: "flex", justifyContent: "space-between", alignItems: "center", gap: "16px", flexWrap: "wrap" }}>
-      <div>
-        <h4 style={{ margin: "0 0 4px", fontSize: "14px", color: "#6d5713" }}>
+    <aside className="market-feedback" aria-labelledby={`${titleId}-prompt`}>
+      <div className="market-feedback-copy">
+        <h3 id={`${titleId}-prompt`}>
           {market.tier === "beta" ? `Help us verify ${market.label} data` : `Customize ${market.label} data`}
-        </h4>
-        <p style={{ margin: 0, fontSize: "13px", color: "#7a5a14", maxWidth: "600px" }}>
-          {market.tier === "beta" 
-            ? "We are currently crowd-sourcing accurate tariff and policy data for this region. See something wrong with the defaults? Let us know!"
-            : "This is an unlocked region. You will need to fully configure your tariffs, but if you have local policy info, please share it!"}
+        </h3>
+        <p>
+          {market.tier === "beta"
+            ? "Regional tariff and policy values are awaiting independent review. Submit a correction if you have a current source."
+            : "This market requires organization-supplied tariffs and constraints. Share a sourced correction for future review."}
         </p>
       </div>
-      <button type="button" className="secondary-button" onClick={() => setIsOpen(true)}>
-        Suggest Update
+      <button type="button" className="secondary-button" onClick={() => { setSubmitted(false); setIsOpen(true); }}>
+        Suggest a correction
       </button>
 
-      {isOpen && (
-        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", zIndex: 100, display: "flex", alignItems: "center", justifyContent: "center", padding: "20px" }}>
-          <div style={{ background: "#fff", borderRadius: "12px", width: "100%", maxWidth: "500px", padding: "24px", boxShadow: "0 20px 40px rgba(0,0,0,0.2)" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
-              <h3 style={{ margin: 0, fontSize: "18px" }}>Update Data for {market.label}</h3>
-              <button type="button" onClick={() => setIsOpen(false)} style={{ background: "none", border: "none", fontSize: "20px", cursor: "pointer" }}>&times;</button>
-            </div>
-            
+      <dialog
+        ref={dialogRef}
+        className="workspace-dialog"
+        aria-labelledby={titleId}
+        onClose={() => setIsOpen(false)}
+      >
+        <div className="workspace-dialog-inner">
+          <div className="workspace-dialog-header">
+            <h2 id={titleId}>Suggest a {market.label} data correction</h2>
+            <button className="dialog-close" type="button" onClick={() => setIsOpen(false)} aria-label="Close correction form">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+
             {submitted ? (
-              <div style={{ padding: "30px 0", textAlign: "center", color: "#2f6d55", fontWeight: "600" }}>
-                Thank you! Your feedback has been recorded.
+              <div className="dialog-success" role="status">
+                Thank you. Your correction has been recorded for review.
               </div>
             ) : (
-              <form action={formAction} style={{ display: "grid", gap: "16px" }}>
+              <form action={formAction} className="dialog-form">
                 <input type="hidden" name="countryCode" value={market.countryCode} />
-                
-                <label style={{ display: "grid", gap: "6px", fontSize: "13px", fontWeight: "600" }}>
-                  Current Base Tariff ({market.currency} / kWh)
-                  <input type="text" name="baseTariff" placeholder={`e.g., 25.50 ${market.currency}`} style={{ padding: "8px", border: "1px solid var(--line)", borderRadius: "6px" }} />
+
+                <label>
+                  Current base tariff ({market.currency}/kWh)
+                  <input autoFocus inputMode="decimal" type="text" name="baseTariff" placeholder={`For example, 25.50 ${market.currency}`} />
                 </label>
 
-                <label style={{ display: "grid", gap: "6px", fontSize: "13px", fontWeight: "600" }}>
-                  Net Metering Policy
-                  <select name="netMetering" style={{ padding: "8px", border: "1px solid var(--line)", borderRadius: "6px" }}>
+                <label>
+                  Net-metering policy
+                  <select name="netMetering">
                     <option value="unknown">Unknown</option>
-                    <option value="allowed">Allowed (1:1 retail credit)</option>
-                    <option value="feed-in-tariff">Allowed (Wholesale/Feed-in credit)</option>
-                    <option value="not-allowed">Not Allowed (Zero export mandated)</option>
+                    <option value="allowed">Allowed, retail credit</option>
+                    <option value="feed-in-tariff">Allowed, feed-in credit</option>
+                    <option value="not-allowed">Not allowed or zero export required</option>
                   </select>
                 </label>
 
-                <label style={{ display: "grid", gap: "6px", fontSize: "13px", fontWeight: "600" }}>
-                  Additional Notes (Demand charges, BOS pricing reality checks)
-                  <textarea name="notes" rows={4} placeholder="Any other corrections we should know about?" style={{ padding: "8px", border: "1px solid var(--line)", borderRadius: "6px" }} />
+                <label>
+                  Source and additional notes
+                  <textarea name="notes" rows={4} placeholder="Include the utility, regulator, effective date, source URL, demand charges, or other evidence." />
                 </label>
 
-                {state.error && <div style={{ color: "#a52d2d", fontSize: "13px" }}>{state.error}</div>}
+                {state.error && <p className="form-error" role="alert">{state.error}</p>}
 
-                <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px", marginTop: "8px" }}>
+                <div className="dialog-actions">
                   <button type="button" className="secondary-button" onClick={() => setIsOpen(false)} disabled={pending}>Cancel</button>
-                  <button type="submit" className="primary-button" disabled={pending}>
-                    {pending ? "Submitting..." : "Submit Feedback"}
+                  <button type="submit" className="primary-button" disabled={pending} aria-busy={pending}>
+                    {pending ? "Submitting…" : "Submit correction"}
                   </button>
                 </div>
               </form>
             )}
-          </div>
         </div>
-      )}
-    </div>
+      </dialog>
+    </aside>
   );
 }

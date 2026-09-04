@@ -18,7 +18,7 @@ const displayFont = Fraunces({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.APP_BASE_URL ?? "https://safaricharge.app"),
+  metadataBase: new URL(process.env.APP_BASE_URL || "https://safaricharge.app"),
   title: {
     default: "SafariCharge | Institutional energy decisions",
     template: "%s | SafariCharge",
