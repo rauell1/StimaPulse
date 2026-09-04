@@ -34,7 +34,7 @@ npm run catalog:import -- .\catalog.json --slug=kenya
 
 Activation additionally requires `reviewStatus=reviewed`, a review timestamp, supplier confirmation where values claim confirmed confidence, and the new database migration. Then use `--activate` with the pooled application database URL available only to the process.
 
-Private RFQ and normalized quotation records are implemented. External supplier invitations and attachments remain disabled until participating suppliers, attachment scanning, data retention, notification ownership, and commercial terms are approved.
+Private RFQ and normalized quotation records are implemented. External supplier invitations and attachments remain disabled until participating suppliers, attachment scanning, data retention, notification ownership, and commercial terms are approved. The public contact form collects RFQ details but file uploads are explicitly gated until secure, scanned object storage is configured; documents must be provided via authorized channels after contact.
 
 ## Monitoring telemetry
 

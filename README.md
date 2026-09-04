@@ -9,9 +9,10 @@ For the maintained operational snapshot and current priorities, see [docs/CURREN
 ## Current implementation status
 
 **Implemented** (migration phases 0–7 complete; see [docs/MIGRATION_PLAN.md](./docs/MIGRATION_PLAN.md))
-- Marketing landing page (all figures on it are labeled illustrative demo data).
+- Marketing landing page with institutional buyer journeys (all figures on it are labeled illustrative demo data).
+- Extended RFQ/assessment request intake flow (file uploads gated).
 - Email/password and Google sign-in via Neon Auth, with schema-validated inputs and safe redirects.
-- Workspace with the three destinations: **Overview** (DB-backed status + next best action), **Plan** (9-step guided workflow with a live deterministic preview labeled non-authoritative, NASA POWER solar-resource lookup), **Projects** (sites, versioned scenarios, duplication, side-by-side comparison from persisted runs, cursor pagination).
+- Workspace with the four destinations: **Overview** (DB-backed status + next best action), **Projects** (sites, versioned scenarios, duplication, side-by-side comparison from persisted runs, cursor pagination), **New assessment**, **Delivery**.
 - Organizations with server-enforced RBAC (central `can()` policy, 4 roles), audit events on privileged actions, tenant isolation verified against a live database.
 - PostgreSQL (Neon) via Drizzle with committed migrations; 13 application tables including append-only assumption sets and immutable calculation runs.
 - Calculation engine v1.0.0 (browser preview + authoritative server runs): energy-conserving, deterministic, tariff-aware dispatch with threaded battery SOC, tested financial definitions (NPV/IRR/LCOE), 12-fixture verification suite, zero hardcoded regional values. Per-org daily run quotas; job records with event trails and idempotency.

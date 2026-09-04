@@ -17,6 +17,8 @@ This roadmap records the implementation boundary for the broad V1-informed impro
 - Fail-safe HTTPS adapters for forecast, optimization, and scientific-validation services with input hashes and response provenance checks.
 - Verified multi-organization switching and a persisted-run portfolio summary.
 - Desktop and mobile browser coverage for public keyboard access, labeled controls, CSP hydration, and horizontal overflow.
+- Improved public and workspace UX with WCAG 2.1 AA targets (landmarks, focus indicators).
+- Extended public assessment request intake via contact form, capturing key project details (file uploads explicitly gated pending secure object storage).
 
 ## External activation gates
 

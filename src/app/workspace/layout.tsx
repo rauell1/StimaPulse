@@ -18,7 +18,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * Workspace chrome: session check (defense in depth behind proxy.ts),
- * three-destination navigation, degraded banner, and first-run onboarding
+ * four-destination navigation, degraded banner, and first-run onboarding
  * when the user has no organization yet.
  */
 export default async function WorkspaceLayout({

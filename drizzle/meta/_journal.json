@@ -113,6 +113,13 @@
       "when": 1787688128225,
       "tag": "0015_lame_ghost_rider",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1788538636717,
+      "tag": "0016_parched_famine",
+      "breakpoints": true
     }
   ]
 }

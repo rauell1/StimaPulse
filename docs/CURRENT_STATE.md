@@ -7,7 +7,7 @@ Last reviewed: 2026-08-22 (updated). This document is the current operational sn
 - The authenticated workspace covers planning, versioned scenarios, deterministic previews, authoritative persisted runs, engineering reports, proposals, decisions, procurement, water assets, and telemetry reconciliation.
 - Organization-scoped authorization and organization switching are implemented. Privileged operations retain audit evidence.
 - The calculation domain includes annual simulation, storage and EV dispatch, demand charges, export settlement, project finance, optimization, equipment sizing, measured-load ingestion, and governed tariff and equipment data.
-- Password recovery, accessible public navigation, locale-aware currency output, nonce-based script CSP, public browser coverage, and optional authenticated browser coverage are implemented.
+- Password recovery, accessible public navigation, improved public and workspace UX (WCAG 2.1 AA target), extended assessment request intake via contact form, locale-aware currency output, nonce-based script CSP, public browser coverage, and optional authenticated browser coverage are implemented.
 
 ## Verification boundary
 

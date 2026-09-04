@@ -62,3 +62,37 @@
 @media(max-width:1050px){.decisionPackGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.engagementPath{grid-template-columns:repeat(2,minmax(0,1fr))}.engagementPath li{min-height:240px;border-bottom:1px solid var(--line)}.engagementPath li:nth-child(2n){border-right:0}.engagementPath li:last-child{grid-column:1/-1;border-bottom:0}.engagementPath li:nth-child(2):after,.engagementPath li:nth-child(4):after{display:none}}
 @media(max-width:900px){.schoolHero,.procurementSection{grid-template-columns:1fr}.schoolBrief{max-width:680px}.schoolSplitHeading{grid-template-columns:1fr;gap:20px}.procurementSection{gap:44px}.procurementSection ul{max-width:760px}}
 @media(max-width:620px){.schoolHero h1{font-size:clamp(42px,12vw,48px)}.schoolBrief{padding:28px 24px}.schoolBrief dl div{grid-template-columns:1fr;gap:6px}.schoolJumpNav{align-items:stretch}.schoolJumpNav>span{width:100%;padding:7px 4px 0}.schoolJumpNav a{flex:1 1 calc(50% - 8px);border:1px solid var(--line);border-radius:8px}.decisionPackGrid,.engagementPath,.boundaryGrid{grid-template-columns:1fr}.decisionPackGrid article{min-height:0}.engagementPath li,.engagementPath li:last-child{grid-column:auto;min-height:0;border-right:0;border-bottom:1px solid var(--line)}.engagementPath li:last-child{border-bottom:0}.engagementPath li:after{display:none}.engagementPath h3{margin-top:30px}.evidenceBoundary{padding:36px 24px}.boundaryGrid article{padding:26px 4px}.boundaryGrid article+article{border-top:1px solid #ffffff26}}
+
+/* Contact form styles */
+.contactForm {
+  display: grid;
+  gap: 20px;
+  max-width: 600px;
+}
+.formGroup {
+  display: grid;
+  gap: 8px;
+}
+.formGroup label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.formGroup input, .formGroup select, .formGroup textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 15px;
+  background: #fff;
+}
+.formGroup input:focus, .formGroup select:focus, .formGroup textarea:focus {
+  outline: 2px solid var(--moss);
+  outline-offset: -1px;
+}
+.formConsent {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+

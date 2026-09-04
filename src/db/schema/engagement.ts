@@ -104,3 +104,20 @@ export const waitlistEntries = pgTable(
     ),
   ],
 );
+
+export const contactRequests = pgTable(
+  "contact_requests",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    email: text("email").notNull(),
+    organizationName: text("organization_name"),
+    role: text("role"),
+    projectLocation: text("project_location"),
+    projectType: text("project_type"),
+    projectStage: text("project_stage"),
+    mainDecision: text("main_decision"),
+    hasRfq: text("has_rfq"),
+    preferredFollowUp: text("preferred_follow_up"),
+    ...timestamps,
+  }
+);
