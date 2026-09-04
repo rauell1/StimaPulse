@@ -9,9 +9,9 @@ export const dynamic = "force-dynamic";
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { assetId: string } }
+  { params }: { params: Promise<{ assetId: string }> }
 ): Promise<NextResponse> {
-  const assetId = params.assetId;
+  const { assetId } = await params;
 
   // Authenticate user
   let authUserId: string;
