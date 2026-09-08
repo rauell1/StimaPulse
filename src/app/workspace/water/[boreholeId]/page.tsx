@@ -15,6 +15,7 @@ import {
 } from "@/features/water/components/water-forms";
 import { PumpingPlanner } from "@/features/water/components/pumping-planner";
 import { StorageScenarios } from "@/features/water/components/storage-scenarios";
+import { WaterWorkflowPanel } from "@/features/water/components/workflow-panel";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +28,7 @@ export async function generateMetadata({ params }: { params: Params }) {
 }
 
 const TABS = [
+  { key: "records", label: "Engineering records" },
   { key: "overview", label: "Overview" },
   { key: "pump", label: "Pump system" },
   { key: "demand", label: "Water demand" },
@@ -164,6 +166,8 @@ export default async function BoreholePage({
           </Link>
         ))}
       </nav>
+
+      {tab === "records" && <WaterWorkflowPanel organizationId={organization.id} boreholeId={boreholeId} canWrite={canWrite} />}
 
       {/* ------------------------------------------------------------------ */}
       {/* OVERVIEW TAB                                                        */}

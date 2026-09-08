@@ -1,0 +1,27 @@
+.form { display: grid; gap: 1.5rem; margin-top: 1rem; }
+.grid, .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 1rem; }
+.field { display: grid; gap: .4rem; font-size: .9rem; font-weight: 600; }
+.field input, .field select, .field textarea { width: 100%; min-width: 0; padding: .7rem; border: 1px solid var(--line, #c8d2cc); border-radius: .4rem; background: var(--paper, #fff); color: var(--ink, #14261e); font: inherit; }
+.rows, .row { min-width: 0; padding: 1rem; border: 1px solid var(--line, #c8d2cc); border-radius: .5rem; }
+.row { margin-bottom: 1rem; }
+.smallButton { padding: .65rem 1rem; margin-top: .75rem; border: 1px solid currentColor; border-radius: .3rem; background: transparent; color: inherit; cursor: pointer; }
+.smallButton:disabled { opacity: .5; cursor: default; }
+.preview { background: var(--wash, #edf1ee); border: 1px solid var(--line, #c8d2cc); padding: 1.2rem; border-radius: .5rem; }
+.preview ul { padding-left: 1.2rem; }
+.preview li + li { margin-top: .5rem; }
+.metrics { margin-block: 1rem; }
+.metrics dt { font-size: .8rem; color: var(--muted, #52635a); }
+.metrics dd { margin: .3rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tableWrap { width: 100%; overflow-x: auto; margin-block: 1.5rem; }
+.tableWrap caption { text-align: left; font-weight: 600; padding-bottom: .5rem; }
+.record { max-width: 1100px; margin-inline: auto; }
+.record h1 { font: 650 clamp(1.8rem, 4vw, 2.5rem)/1.15 var(--font-display, Georgia, serif); margin-block: .5rem 1rem; }
+.record h3 { font-size: 1.1rem; font-weight: 650; margin-block: 1rem .5rem; }
+@media print {
+  :global(body):has(.record) { visibility: hidden; }
+  .record { visibility: visible; color: #000; position: absolute; inset: 0 auto auto 0; width: 100%; max-width: none; padding: 1cm; }
+  .tableWrap { overflow: visible; }
+  .record tr { break-inside: avoid; }
+  .record th, .record td { font-size: 9pt; padding: 6px 4px; overflow-wrap: anywhere; }
+  .record th { width: auto; white-space: normal; word-break: normal; overflow-wrap: normal; }
+}

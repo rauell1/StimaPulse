@@ -158,6 +158,23 @@ export const waterTanks = pgTable("water_tanks", {
   check("water_tanks_usable_fraction_valid", sql`${t.usableFraction} > 0 AND ${t.usableFraction} <= 1`),
 ]);
 
+export const waterWorkflowRecords = pgTable("water_workflow_records", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id, { onDelete: "cascade" }),
+  boreholeId: uuid("borehole_id").notNull().references(() => boreholeAssets.id, { onDelete: "cascade" }),
+  kind: text("kind").notNull(),
+  title: text("title").notNull(),
+  recordDate: date("record_date").notNull(),
+  data: jsonb("data").notNull(),
+  summary: jsonb("summary").notNull(),
+  schemaVersion: text("schema_version").notNull().default("1"),
+  createdBy: text("created_by").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  index("water_workflow_org_borehole_date_idx").on(t.organizationId, t.boreholeId, t.createdAt.desc()),
+  check("water_workflow_kind_valid", sql`${t.kind} IN ('survey-drilling','test-series','camera','flushing','water-quality','equipment','solarization','quotation','service')`),
+]);
+
 export const waterAssetDocuments = pgTable("water_asset_documents", {
   id: uuid("id").primaryKey().defaultRandom(),
   organizationId: uuid("organization_id").notNull().references(() => organizations.id, { onDelete: "cascade" }),
