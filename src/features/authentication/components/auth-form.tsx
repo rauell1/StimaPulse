@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useRef, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { LogoMark } from "@/features/brand/logo";
 import { parseSignIn, PASSWORD_MIN_LENGTH } from "@/features/authentication/schemas/credentials";
 import { authFailureMessage, readAuthFailure } from "@/features/authentication/lib/sign-in-response";
 import { resolveSafeInternalPath } from "@/lib/security/redirect";
+import { authClient } from "@/lib/auth-client";
 
 /** Minimal existing-member sign-in. Neon Auth remains the identity/session owner. */
 export function AuthForm() {
@@ -15,6 +16,11 @@ export function AuthForm() {
   const inFlight = useRef(false);
   const searchParams = useSearchParams();
   const destination = resolveSafeInternalPath(searchParams.get("next"));
+  const { data: session } = authClient.useSession();
+
+  useEffect(() => {
+    if (session?.user) window.location.replace(destination);
+  }, [session?.user, destination]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

@@ -1,15 +1,13 @@
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { auth } from "@/lib/auth";
 import { AuthForm } from "@/features/authentication/components/auth-form";
 
 export const metadata = { title: "Sign in" };
 
 // AuthForm reads the ?next= search param, which requires a Suspense boundary
 // so the rest of the page can still be statically rendered.
-export default async function SignInPage() {
-  const { data: session } = await auth.getSession();
-  if (session?.user) redirect("/workspace");
+export default function SignInPage() {
+  // Session refresh can write cookies, so it must run through the browser's
+  // auth Route Handler rather than during this Server Component render.
   return (
     <Suspense>
       <AuthForm />
