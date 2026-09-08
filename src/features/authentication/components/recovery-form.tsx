@@ -5,7 +5,6 @@ import { Analytics } from "@vercel/analytics/next";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { parseRecoveryEmail, parseResetPassword, PASSWORD_MIN_LENGTH } from "@/features/authentication/schemas/credentials";
-import { recoveryFailureMessage } from "@/features/authentication/lib/recovery-response";
 import { LogoMark } from "@/features/brand/logo";
 
 function AuthShell({ children }: { children: React.ReactNode }) {
@@ -26,12 +25,9 @@ export function ForgotPasswordForm() {
     if (inFlight.current) return;
     const parsed = parseRecoveryEmail(Object.fromEntries(new FormData(event.currentTarget)));
     if (!parsed.data) return setError(parsed.error ?? "Enter a valid email address.");
-    inFlight.current = true; setPending(true); setError(""); setMessage("");
+    inFlight.current = true; setPending(true); setError("");
     try {
-      const result = await authClient.requestPasswordReset({ email: parsed.data.email, redirectTo: "/auth/reset-password" });
-      if (result.error) {
-        return setError(recoveryFailureMessage(result.error, "Unable to send a reset link. Please try again."));
-      }
+      await authClient.requestPasswordReset({ email: parsed.data.email, redirectTo: "/auth/reset-password" });
       setMessage("If an account exists for that address, a reset link has been sent.");
     } catch { setError("The recovery service is unavailable. Please try again."); }
     finally { inFlight.current = false; setPending(false); }
@@ -50,9 +46,9 @@ export function ForgotPasswordForm() {
   </AuthShell>;
 }
 
-export function ResetPasswordForm({ token, initialError }: { token: string | null; initialError?: string }) {
+export function ResetPasswordForm({ token }: { token: string | null }) {
   const [message, setMessage] = useState("");
-  const [error, setError] = useState(initialError ?? (token ? "" : "This reset link is missing its token."));
+  const [error, setError] = useState(token ? "" : "This reset link is missing its token.");
   const [pending, setPending] = useState(false);
   const inFlight = useRef(false);
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -60,10 +56,10 @@ export function ResetPasswordForm({ token, initialError }: { token: string | nul
     if (!token || inFlight.current) return;
     const parsed = parseResetPassword(Object.fromEntries(new FormData(event.currentTarget)));
     if (!parsed.data) return setError(parsed.error ?? "Check the form and try again.");
-    inFlight.current = true; setPending(true); setError(""); setMessage("");
+    inFlight.current = true; setPending(true); setError("");
     try {
       const result = await authClient.resetPassword({ newPassword: parsed.data.password, token });
-      if (result.error) return setError(recoveryFailureMessage(result.error, "Unable to reset your password. Please try again."));
+      if (result.error) return setError(result.error.message || "This reset link is invalid or expired.");
       setMessage("Your password has been reset. You can now sign in.");
     } catch { setError("The recovery service is unavailable. Please try again."); }
     finally { inFlight.current = false; setPending(false); }
