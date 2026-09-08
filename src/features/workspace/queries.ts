@@ -98,7 +98,7 @@ export const getWorkspaceContext = cache(
     } catch (error) {
       logger.error("workspace: context query failed", {
         reason: error instanceof Error ? error.stack || error.message : String(error),
-        details: error as any,
+        details: error,
       });
       return { ...base, organization: null, organizations: [], degraded: true };
     }
