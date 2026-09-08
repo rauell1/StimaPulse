@@ -1,5 +1,12 @@
 name: CI
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches: [main]
@@ -9,6 +16,7 @@ on:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     env:
       # Build-time env validation needs syntactically valid values; these are
       # inert placeholders — CI never talks to real services. The DB
@@ -80,6 +88,7 @@ jobs:
 
   python-optimization:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: services/optimization
@@ -98,6 +107,7 @@ jobs:
 
   browser-smoke:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     env:
       # Real Neon Auth credentials so the local dev server can authenticate.
       # NEON_AUTH_BASE_URL and NEON_AUTH_COOKIE_SECRET are project-level (not

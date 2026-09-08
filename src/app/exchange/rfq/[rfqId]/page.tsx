@@ -3,6 +3,7 @@ import { db } from "@/db";
 import { procurementRfqs, supplierInvitations, supplierQuotes } from "@/db/schema";
 import { eq, and } from "drizzle-orm";
 import { auth } from "@/lib/auth";
+import { hashInvitationToken, normalizeSupplierEmail } from "@/features/suppliers/security";
 
 export const dynamic = "force-dynamic";
 
@@ -11,10 +12,19 @@ export default async function SupplierExchangePage({
   searchParams,
 }: {
   params: Promise<{ rfqId: string }>;
-  searchParams: Promise<{ token?: string }>;
+  searchParams: Promise<{ token?: string; submitted?: string }>;
 }) {
   const { rfqId } = await params;
-  const { token } = await searchParams;
+  const { token, submitted } = await searchParams;
+
+  if (submitted === "true") {
+    return (
+      <div className="card" role="status">
+        <h2>Quotation submitted</h2>
+        <p>Your sealed bid was recorded successfully. You may close this page.</p>
+      </div>
+    );
+  }
 
   if (!token) {
     return (
@@ -29,7 +39,7 @@ export default async function SupplierExchangePage({
   const invite = await db().query.supplierInvitations.findFirst({
     where: and(
       eq(supplierInvitations.rfqId, rfqId),
-      eq(supplierInvitations.token, token)
+      eq(supplierInvitations.token, hashInvitationToken(token))
     )
   });
 
@@ -42,28 +52,44 @@ export default async function SupplierExchangePage({
     );
   }
 
-  // 2. Mark as viewed if pending
-  if (invite.status === "pending") {
-    await db().update(supplierInvitations)
-      .set({ status: "viewed", viewedAt: new Date() })
-      .where(eq(supplierInvitations.id, invite.id));
-  }
-
-  // 3. Enforce Authentication
+  // 2. Enforce authentication and bind the account to the invited address.
   const { data: session } = await auth.getSession();
   if (!session?.user) {
     // Supplier must log in or create an account to submit the quote securely
     redirect(`/auth/sign-in?callbackUrl=/exchange/rfq/${rfqId}?token=${token}`);
   }
 
-  // 4. Load the RFQ
+  if (
+    session.user.emailVerified !== true ||
+    !session.user.email ||
+    normalizeSupplierEmail(session.user.email) !== invite.supplierEmail
+  ) {
+    return (
+      <div className="card">
+        <h2>Invitation identity mismatch</h2>
+        <p>Sign in with the verified email address that received this invitation.</p>
+      </div>
+    );
+  }
+
+  // Only the intended, verified supplier can mark an invitation as viewed.
+  if (invite.status === "pending") {
+    await db().update(supplierInvitations)
+      .set({ status: "viewed", viewedAt: new Date() })
+      .where(and(
+        eq(supplierInvitations.id, invite.id),
+        eq(supplierInvitations.status, "pending"),
+      ));
+  }
+
+  // 3. Load the RFQ
   const rfq = await db().query.procurementRfqs.findFirst({
     where: eq(procurementRfqs.id, rfqId)
   });
 
   if (!rfq) notFound();
 
-  // 5. Check if they already submitted a quote
+  // 4. Check if they already submitted a quote
   const existingQuote = await db().query.supplierQuotes.findFirst({
     where: and(
       eq(supplierQuotes.rfqId, rfqId),

@@ -4,23 +4,25 @@ import { db } from "@/db";
 import { supplierInvitations } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { serverEnv } from "@/lib/config/env";
+import { z } from "zod";
+import { sendEmail } from "@/lib/email/client";
+import { logger } from "@/lib/observability/logger";
 
 export const dynamic = "force-dynamic";
 
 async function handler(request: NextRequest) {
-  let body;
+  let raw: unknown;
   try {
-    body = await request.json();
+    raw = await request.json();
   } catch {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
-  if (!body.inviteId) {
-    return NextResponse.json({ error: "Missing inviteId" }, { status: 400 });
-  }
+  const parsed = z.object({ inviteId: z.string().uuid() }).strict().safeParse(raw);
+  if (!parsed.success) return NextResponse.json({ error: "Invalid inviteId" }, { status: 400 });
 
   const invite = await db().query.supplierInvitations.findFirst({
-    where: eq(supplierInvitations.id, body.inviteId)
+    where: eq(supplierInvitations.id, parsed.data.inviteId)
   });
 
   if (!invite) {
@@ -28,9 +30,15 @@ async function handler(request: NextRequest) {
   }
 
   if (!invite.viewedAt && invite.status === "pending") {
-    console.log(`[QSTASH JOB] Supplier ${invite.supplierEmail} has not viewed the RFQ. Sending fallback invitation email...`);
+    await sendEmail({
+      to: invite.supplierEmail,
+      subject: "Reminder: SafariCharge quotation invitation",
+      html: "<p>You have an unopened SafariCharge request for quotation.</p><p>Use the secure invitation link from the original email, or contact the buyer for a replacement.</p>",
+      text: "You have an unopened SafariCharge request for quotation. Use the secure invitation link from the original email, or contact the buyer for a replacement.",
+    });
+    logger.info("supplier invitation reminder processed", { invitationId: invite.id });
   } else {
-    console.log(`[QSTASH JOB] Supplier ${invite.supplierEmail} already viewed the RFQ. Skipping fallback email.`);
+    logger.info("supplier invitation reminder skipped", { invitationId: invite.id, status: invite.status });
   }
 
   return NextResponse.json({ success: true });

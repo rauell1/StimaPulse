@@ -7,7 +7,7 @@
     "build": "npm run db:migrate && next build && npm run db:seed",
     "build:ci": "next build",
     "start": "next start",
-    "lint": "eslint && npm run check:dashes",
+    "lint": "eslint --max-warnings=0 . && npm run check:dashes",
     "check:dashes": "node scripts/check-prohibited-dashes.mjs",
     "check:security": "npm audit --omit=dev --audit-level=high && npm run check:dashes && npm run typecheck",
     "test": "vitest run",

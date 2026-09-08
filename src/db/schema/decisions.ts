@@ -184,6 +184,7 @@ export const supplierQuotes = pgTable(
 },
   (t) => [
     index("supplier_quotes_org_rfq_idx").on(t.organizationId, t.rfqId),
+    uniqueIndex("supplier_quotes_rfq_supplier_unique").on(t.rfqId, t.supplierId),
     pgPolicy("supplierQuotes_isolation", { 
       as: "permissive", 
       for: "all", 

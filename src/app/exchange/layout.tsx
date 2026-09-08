@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { LogoMark } from "@/features/brand/logo";
 import "@/app/globals.css"; // Reuse global styles
 

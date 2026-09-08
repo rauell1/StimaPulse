@@ -22,6 +22,8 @@ This roadmap records the implementation boundary for the broad V1-informed impro
 - Secure file uploads via Vercel Blob with strict RBAC organization isolation and QStash malware scanning.
 - External Supplier Exchange Portal enabling private procurement via cryptographic invites and mathematically isolated supplier quote submissions.
 - Domain Auto-Join magic onboarding allowing coworkers to seamlessly group into the same organization workspace based on their corporate email domain.
+- Supplier invitations use validated email input, hashed bearer tokens, verified-email binding, rate limits, transactional quote submission, and one-quote-per-supplier database enforcement.
+- Billing routes fail closed, including all nested M-Pesa callbacks, until provider authentication and reconciliation are approved.
 
 ## External activation gates
 
@@ -31,6 +33,7 @@ These capabilities cannot truthfully be marked operational from repository code 
 - Forecasting, optimization, and pvlib or SAM execution require deployed service endpoints. Contracts and adapters are ready; the application reports `unavailable` until hosting is configured.
 - Real monitoring requires meter or inverter vendor credentials and measured telemetry. V2 will not recreate V1's illustrative live dashboard.
 - Billing requires approved plans, prices, tax treatment, and a payment-provider decision.
+- Coverage thresholds require the `@vitest/coverage-v8` package; add them when registry access is available and establish a measured baseline before making them blocking.
 
 See `docs/INTEGRATION_GATES.md` for the concrete data, security, ownership, and verification requirements for each activation.
 

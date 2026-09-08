@@ -16,7 +16,7 @@ Last reviewed: 2026-09-04 (updated). This document is the current operational sn
 - **Marketing Site & Contact Flow:** Fully WCAG 2.1 AA accessible, responsive, and securely saves contact inquiries to the database.
 - **Secure File Uploads:** Vercel Blob is integrated with strict RBAC restrictions and background QStash malware scanning. 
 - **Workspace Identity & Auto-Join:** Users are strictly mapped 1:1 with an organization. Coworkers from the same corporate email domain automatically auto-join their team's existing workspace without creating duplicate organizations.
-- **External Supplier Exchange Portal:** RFQ procurement is fully online. Clients generate secure cryptographic links for suppliers. Suppliers log into an isolated `/exchange` portal, view RFQ specs, and submit sealed bids. Postgres Row-Level Security (RLS) guarantees complete data isolation between competing suppliers. QStash handles automated reminder emails.
+- **External Supplier Exchange Portal:** RFQ procurement is online. Clients generate one-time-disclosed links backed by hashed invitation tokens. Suppliers must sign in with the verified invited address before submitting a validated, idempotent bid. Postgres Row-Level Security (RLS) isolates supplier quotes, and signed QStash jobs handle reminder emails in production.
 
 ### Remaining Work for Commercial Launch
 - **Billing, Subscriptions & Entitlements:** Integration with Stripe / MPESA to monetize report generation and simulation runs.
@@ -40,6 +40,11 @@ Repository code cannot complete the following work without product owners, appro
 3. Select and authorize a real telemetry provider.
 4. Agree supplier participation, attachment handling, retention, and commercial terms.
 5. Define plan entitlements, pricing, taxation, refunds, and a payment provider.
+
+All Stripe and M-Pesa initiation and callback routes return HTTP 503 until the
+fifth gate includes provider callback authentication, payment idempotency,
+reconciliation, and transactional entitlement rules. No disabled billing route
+is permitted to mutate payment or organization state.
 
 The exact acceptance requirements are maintained in [INTEGRATION_GATES.md](./INTEGRATION_GATES.md).
 

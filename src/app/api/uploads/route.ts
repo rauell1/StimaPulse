@@ -7,13 +7,24 @@ import { uploadedAssets } from "@/db/schema/operations";
 import { uploadAssetSchema, MAX_UPLOAD_SIZE } from "@/features/uploads/schemas";
 import { logger } from "@/lib/observability/logger";
 import { dispatchMalwareScan } from "@/lib/jobs/malware-scan";
-import { serverEnv } from "@/lib/config/env";
+import { z } from "zod";
 
 export const dynamic = "force-dynamic";
 
+const uploadTokenPayloadSchema = uploadAssetSchema.extend({
+  organizationId: z.string().uuid(),
+  authUserId: z.string().min(1).max(255),
+});
+
 export async function POST(request: NextRequest): Promise<NextResponse> {
-  const env = serverEnv();
-  const body = (await request.json()) as HandleUploadBody;
+  let body: HandleUploadBody;
+  try {
+    const raw: unknown = await request.json();
+    if (!raw || typeof raw !== "object") throw new Error("invalid body");
+    body = raw as HandleUploadBody;
+  } catch {
+    return NextResponse.json({ error: "Invalid upload request" }, { status: 400 });
+  }
 
   // We rely on Neon Auth and organization context for upload authorization
   let authUserId: string;
@@ -68,7 +79,10 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
           throw new Error("Missing token payload");
         }
         
-        const payload = JSON.parse(tokenPayload);
+        const payload = uploadTokenPayloadSchema.parse(JSON.parse(tokenPayload));
+        if (payload.organizationId !== organizationId || payload.authUserId !== authUserId) {
+          throw new Error("Upload identity mismatch");
+        }
         
         // Insert record into our database
         const inserted = await db().insert(uploadedAssets).values({
@@ -93,7 +107,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   } catch (error) {
     logger.error("upload failed", { error: error instanceof Error ? error.message : "unknown" });
     return NextResponse.json(
-      { error: (error as Error).message },
+      { error: "Upload request could not be completed" },
       { status: 400 }
     );
   }

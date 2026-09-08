@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { billingDisabledResponse } from "@/lib/billing/disabled";
 
 /**
  * Stripe billing is not operational until commercial terms, credentials, and
@@ -6,8 +6,5 @@ import { NextResponse } from "next/server";
  * never change an organization's plan.
  */
 export async function POST() {
-  return NextResponse.json(
-    { error: "Stripe billing is not configured." },
-    { status: 503 },
-  );
+  return billingDisabledResponse("Stripe");
 }

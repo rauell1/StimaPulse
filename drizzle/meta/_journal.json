@@ -134,6 +134,13 @@
       "when": 1788544223539,
       "tag": "0018_red_mojo",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1788872775619,
+      "tag": "0019_supplier_quote_idempotency",
+      "breakpoints": true
     }
   ]
 }
