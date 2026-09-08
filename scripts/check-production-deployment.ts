@@ -22,10 +22,10 @@
  * 1 = not found in time, errored, or configuration missing (fail closed).
  */
 
-const token = process.env.VERCEL_TOKEN;
+const token = process.env.VERCEL_TOKEN?.trim().replace(/^Bearer\s+/i, "");
 if (!token) {
   throw new Error(
-    "VERCEL_TOKEN is required. Create one at https://vercel.com/account/settings/tokens (or reuse a CLI token) and store it as the VERCEL_TOKEN GitHub secret.",
+    "VERCEL_TOKEN is required and must contain a valid Vercel access token. Create one at https://vercel.com/account/settings/tokens (or reuse a CLI token) and store it as the VERCEL_TOKEN GitHub secret.",
   );
 }
 const expectedSha = (process.env.EXPECTED_SHA ?? process.env.GITHUB_SHA ?? "").trim().toLowerCase();
