@@ -113,7 +113,7 @@ export default function HowItWorks() {
             <h3>Receive an Invitation</h3>
             <p>
               A client sends you a secure cryptographic link. You do not need to be a part of their 
-              internal workspace—your identity remains strictly external.
+              internal workspace - your identity remains strictly external.
             </p>
           </li>
           <li>
