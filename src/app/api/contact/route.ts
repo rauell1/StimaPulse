@@ -22,7 +22,7 @@ export async function POST(request: NextRequest) {
     return apiError(400, "invalid_input", "Enter a valid email address.");
   }
   
-  const data = raw as any;
+  const data = raw as Record<string, unknown>;
 
   try {
     await db().insert(contactRequests).values({
