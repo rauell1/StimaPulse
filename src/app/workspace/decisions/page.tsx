@@ -405,7 +405,7 @@ export default async function DecisionsPage({
                             <tr key={quote.id}>
                               <td>{new Date(quote.submittedAt).toLocaleDateString()}</td>
                               <td>{quote.currency}</td>
-                              <td>{/* Assumes quote has a totalPrice field */ (quote.quote as any)?.totalPrice?.toLocaleString() ?? "View details"}</td>
+                              <td>{/* Assumes quote has a totalPrice field */ ((quote.quote as Record<string, unknown>)?.totalPrice as number)?.toLocaleString() ?? "View details"}</td>
                             </tr>
                           ))}
                         </tbody>

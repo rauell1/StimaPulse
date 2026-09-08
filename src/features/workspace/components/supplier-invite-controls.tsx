@@ -29,7 +29,7 @@ export function SupplierInviteControls({ rfqId }: { rfqId: string }) {
         setInviteLink(url);
         setEmail("");
       }
-    } catch (err) {
+    } catch {
       setError("Network error");
     } finally {
       setLoading(false);
@@ -59,7 +59,7 @@ export function SupplierInviteControls({ rfqId }: { rfqId: string }) {
         <div style={{ marginTop: "12px", background: "var(--bg-card)", padding: "12px", border: "1px solid var(--border-subtle)", borderRadius: "4px" }}>
           <p style={{ margin: "0 0 8px 0", fontSize: "0.875rem", fontWeight: 500 }}>Invitation generated successfully!</p>
           <p style={{ margin: "0 0 8px 0", fontSize: "0.75rem" }} className="ws-muted">
-            Send this secure link to the supplier. If they haven't opened it within 24 hours, our system will automatically email them a reminder.
+            Send this secure link to the supplier. If they haven&apos;t opened it within 24 hours, our system will automatically email them a reminder.
           </p>
           <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
             <input 

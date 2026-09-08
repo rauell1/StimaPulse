@@ -29,7 +29,7 @@ async function getProviderErrorCode(response: Response): Promise<string | undefi
   }
 }
 
-export async function GET(request: Request, context: unknown): Promise<Response> {
+export async function GET(request: Request, context: { params: Promise<{ path: string[] }> }): Promise<Response> {
   const ip = getClientIp(request.headers);
   const url = new URL(request.url);
   const decision = await authRateLimiter.check(rateLimitKey("auth-get", ip));
@@ -37,7 +37,8 @@ export async function GET(request: Request, context: unknown): Promise<Response>
   if (!decision.allowed) {
     return tooManyRequestsResponse(decision);
   }
-  const response = await handler.GET(request, context as never);
+  const params = await context.params;
+  const response = await handler.GET(request, { params } as never);
   const setCookies = response.headers.getSetCookie();
   const cookieNames = setCookies.map((c) => c.split("=")[0].trim());
   logger.info("auth-route-get", {
@@ -49,7 +50,7 @@ export async function GET(request: Request, context: unknown): Promise<Response>
   return response;
 }
 
-export async function POST(request: Request, context: unknown): Promise<Response> {
+export async function POST(request: Request, context: { params: Promise<{ path: string[] }> }): Promise<Response> {
   const ip = getClientIp(request.headers);
   const url = new URL(request.url);
   const path = url.pathname.toLowerCase();
@@ -88,7 +89,8 @@ export async function POST(request: Request, context: unknown): Promise<Response
     }
   }
 
-  const response = await handler.POST(request, context as never);
+  const params = await context.params;
+  const response = await handler.POST(request, { params } as never);
   const providerErrorCode = await getProviderErrorCode(response);
   const setCookies = response.headers.getSetCookie();
   const cookieNames = setCookies.map((c) => c.split("=")[0].trim());

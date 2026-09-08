@@ -112,7 +112,12 @@ export default async function WorkspaceLayout({
           </div>
         </div>
       ) : context.degraded ? (
-        <div className="workspace-standalone shell" id="ws-main" tabIndex={-1}>{children}</div>
+        <div className="workspace-standalone shell" id="ws-main" tabIndex={-1}>
+          <div className="ws-empty">
+            <h2>Service degraded</h2>
+            <p className="ws-muted">We cannot load your workspace right now. Please try again shortly.</p>
+          </div>
+        </div>
       ) : (
         <div className="workspace-standalone shell" id="ws-main" tabIndex={-1}>
           {claimAvailable && <V1ClaimCard />}

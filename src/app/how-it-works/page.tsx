@@ -38,7 +38,7 @@ export default function HowItWorks() {
             <span>01</span>
             <h3>Profile Your Demand</h3>
             <p>
-              Upload your utility bills or input your facility's energy usage. Add 
+              Upload your utility bills or input your facility&apos;s energy usage. Add 
               any planned EV fleet schedules. SafariCharge builds a comprehensive 24-hour load profile.
             </p>
           </li>
@@ -54,7 +54,7 @@ export default function HowItWorks() {
             <span>03</span>
             <h3>Review the Business Case</h3>
             <p>
-              Review the generated "Client Proposal". You get transparent ROI, Levelized Cost of Energy (LCOE), 
+              Review the generated &quot;Client Proposal&quot;. You get transparent ROI, Levelized Cost of Energy (LCOE), 
               and payback period metrics, giving the boardroom the confidence to approve the capital expense.
             </p>
           </li>
@@ -113,7 +113,7 @@ export default function HowItWorks() {
             <h3>Receive an Invitation</h3>
             <p>
               A client sends you a secure cryptographic link. You do not need to be a part of their 
-              internal workspace—your identity remains strictly external.
+              internal workspace - your identity remains strictly external.
             </p>
           </li>
           <li>

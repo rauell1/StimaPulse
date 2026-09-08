@@ -31,7 +31,7 @@ export function SecureUploadZone({ onUploadSuccess, onUploadError }: SecureUploa
 
   const processFile = async (file: File) => {
     // Client-side pre-validation
-    if (!ALLOWED_MIME_TYPES.includes(file.type as any)) {
+    if (!(ALLOWED_MIME_TYPES as readonly string[]).includes(file.type)) {
       onUploadError?.("Invalid file type. Please upload a PDF, Word, Excel, or Image file.");
       return;
     }
