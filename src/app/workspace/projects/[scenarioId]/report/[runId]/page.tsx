@@ -271,6 +271,14 @@ export default async function ReportPage({
             </tbody>
           </table>
           {outputs.annual.months && (
+            <div style={{ overflowX: "auto" }}>
+            <table className="report-table">
+              <caption>Monthly energy balance (kWh). Solar is AC output before storage losses; load excludes EV demand.</caption>
+              <thead><tr><th>Month</th><th>Solar AC</th><th>Load + EV</th><th>Grid import</th><th>Grid export</th><th>Generator</th><th>Curtailment</th><th>Unserved</th></tr></thead>
+              <tbody>{outputs.annual.months.map(month => <tr key={month.month}>
+                <th>{MONTH_NAMES[month.month - 1]}</th><td>{month.solarKwh.toFixed(1)}</td><td>{(month.loadKwh + month.evKwh).toFixed(1)}</td><td>{month.gridImportKwh.toFixed(1)}</td><td>{month.gridExportKwh.toFixed(1)}</td><td>{month.generatorKwh.toFixed(1)}</td><td>{month.curtailedKwh.toFixed(1)}</td><td>{month.unservedKwh.toFixed(1)}</td>
+              </tr>)}</tbody>
+            </table>
             <table className="report-table" style={{ marginTop: "12px" }}>
               <caption>Monthly peak import &amp; demand charges</caption>
               <thead>
@@ -286,6 +294,7 @@ export default async function ReportPage({
                 ))}
               </tbody>
             </table>
+            </div>
           )}
         </section>
       )}
