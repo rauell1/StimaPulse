@@ -1,3 +1,4 @@
+import { ProposalSummary } from "@/features/workspace/components/proposal-summary";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { energyInsights } from "@/domain/energy-insights";
@@ -67,7 +68,7 @@ export default async function ProposalPage({ params }: { params: Promise<{ scena
       )}
       <header className="proposal-cover">
         <p className="eyebrow"><span /> SafariCharge proposal</p>
-        <h1>A clearer energy future for {run.siteName}</h1>
+        <h1>Solar and storage proposal for {run.siteName}</h1>
         <p>Prepared for {run.organizationName} using the {run.scenarioName} project option.</p>
         <div className="proposal-hero-kpis">
           <strong>{inputs.pv.dcKwp.toFixed(1)} kWp solar</strong>
@@ -75,18 +76,21 @@ export default async function ProposalPage({ params }: { params: Promise<{ scena
           <strong>{renewable === null ? "Renewable share not calculated" : `${renewable.toFixed(0)}% renewable share`}</strong>
           {sizing && <strong>{moneyMajor(sizing.cost.total, currency)} turnkey est.</strong>}
         </div>
-      </header>
+      <p className="report-note">Assessment date: {run.completedAt?.toISOString().slice(0,10) ?? run.createdAt.toISOString().slice(0,10)}. Assumption version: {run.assumptionVersion}.</p></header>
+
 
       <section>
         <h2>Our recommendation</h2>
         <p>
           Proceed to detailed site survey and equipment validation for a {inputs.pv.dcKwp.toFixed(1)} kWp solar array,{" "}
           {inputs.inverter.acKw.toFixed(1)} kW inverter and {inputs.battery.usableKwh.toFixed(1)} kWh usable battery.
-          The design serves {(dispatch.loadKwhDay + dispatch.evKwhDay).toFixed(1)} kWh on the assessed day while importing{" "}
+          The design supplies {Math.max(0, dispatch.loadKwhDay + dispatch.evKwhDay - dispatch.unservedKwhDay).toFixed(1)} kWh on the assessed day while importing{" "}
           {dispatch.gridImportKwhDay.toFixed(1)} kWh from the grid.
           {sizing && ` The indicative turnkey cost including VAT is ${moneyMajor(sizing.cost.total, currency)}.`}
         </p>
       </section>
+
+      <ProposalSummary inputs={inputs} outputs={outputs} currency={currency} exponent={exponent} />
 
       <section>
         <h2>How your system performs day to day</h2>
@@ -128,12 +132,12 @@ export default async function ProposalPage({ params }: { params: Promise<{ scena
         {financial.baselineCostDayMinor > 0 ? (
           <table className="report-table">
             <tbody>
-              <tr><th>Estimated first-year saving</th><td>{moneyMinor(financial.savingsYear1Minor, currency)}</td></tr>
+              <tr><th>First-year gross operating saving</th><td>{moneyMinor(financial.savingsYear1Minor, currency)}</td></tr>
               <tr><th>Simple payback</th><td>{financial.simplePaybackYears === null ? "Not reached within the entered assumptions" : `${financial.simplePaybackYears.toFixed(1)} years`}</td></tr>
               <tr><th>Net present value</th><td>{moneyMinor(financial.npvMinor, currency)}</td></tr>
               <tr><th>Internal rate of return</th><td>{financial.irrFrac === null ? "Not available" : `${(financial.irrFrac * 100).toFixed(1)}%`}</td></tr>
               <tr><th>Levelized cost of energy</th><td>{financial.lcoeMinorPerKwh === null ? "Not available" : `${moneyMinor(Math.round(financial.lcoeMinorPerKwh), currency)}/kWh`}</td></tr>
-              <tr><th>Lifetime saving</th><td>{moneyMinor(financial.lifetimeSavingsMinor, currency)}</td></tr>
+              <tr><th>Lifetime operating surplus before initial investment</th><td>{moneyMinor(financial.lifetimeSavingsMinor, currency)}</td></tr>
             </tbody>
           </table>
         ) : (

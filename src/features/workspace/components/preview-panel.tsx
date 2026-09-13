@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { yieldSensitivity } from "@/domain/yield-sensitivity";
 import { runPreview } from "@/domain/engine";
 import type { PreviewResult } from "@/domain/schema";
 import { solarDisposition } from "@/domain/energy-insights";
@@ -95,24 +96,16 @@ export function PreviewPanel({ draft }: { draft: PlanDraft }) {
   const money = (minor: number) => formatMoneyMinor(minor, market.currency, market.minorUnitExponent, market.countryCode);
   const noTariff = financial.baselineCostDayMinor === 0;
 
-  // LCOE: simple (undiscounted) total lifecycle cost / total lifetime solar kWh
-  const capexMajor = activeDraft.autoCost && sizing.cost.total > 0
-    ? sizing.cost.total
-    : activeDraft.capexMajor;
-  const years = activeDraft.analysisYears;
-  const totalCostMajor = capexMajor + (activeDraft.omPerYearMajor * years) + activeDraft.batteryReplacementCostMajor;
-  let totalSolarKwh = 0;
-  for (let t = 1; t <= years; t++) totalSolarKwh += dispatch.solarKwhDay * 365 * Math.pow(1 - 0.005, t - 1);
-  const lcoeMajor = capexMajor > 0 && totalSolarKwh > 0 ? totalCostMajor / totalSolarKwh : null;
-  const lcoeMinor = lcoeMajor !== null ? Math.round(lcoeMajor * Math.pow(10, market.minorUnitExponent)) : null;
+  const lcoeMinor = financial.lcoeMinorPerKwh;
   const gridPriceMinor = activeDraft.offPeakPriceMajor > 0
     ? Math.round(activeDraft.offPeakPriceMajor * Math.pow(10, market.minorUnitExponent))
     : null;
 
-  // ±10% solar yield sensitivity on simple payback
+  // ±10% solar-resource sensitivity on simple payback
   const payback = financial.simplePaybackYears;
-  const paybackCautious = payback !== null ? payback / 0.9 : null;
-  const paybackFavourable = payback !== null ? payback / 1.1 : null;
+  const sensitivity = yieldSensitivity(previewInputs);
+  const paybackCautious = sensitivity[0].financial?.simplePaybackYears ?? null;
+  const paybackFavourable = sensitivity[2].financial?.simplePaybackYears ?? null;
 
   return (
     <div className="preview-panel">
@@ -188,7 +181,7 @@ export function PreviewPanel({ draft }: { draft: PlanDraft }) {
         )}
         {payback !== null && (
           <div style={{ flexBasis: "100%", fontSize: "0.82em", color: "var(--muted)", paddingTop: 6, display: "flex", gap: 20 }}>
-            <span>±10% solar yield sensitivity:</span>
+            <span>±10% solar-resource sensitivity:</span>
             <span>Cautious (-10%): <strong style={{ color: "var(--ink)" }}>{paybackCautious !== null ? `${paybackCautious.toFixed(1)} yr` : "n/a"}</strong></span>
             <span>Favourable (+10%): <strong style={{ color: "var(--ink)" }}>{paybackFavourable !== null ? `${paybackFavourable.toFixed(1)} yr` : "n/a"}</strong></span>
           </div>
