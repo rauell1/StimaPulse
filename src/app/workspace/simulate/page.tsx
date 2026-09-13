@@ -7,6 +7,7 @@ import { loadSizingCatalog } from "@/features/workspace/sizing-catalog-source";
 import { DegradedNotice } from "@/features/workspace/components/degraded-notice";
 import { SimulationCockpit } from "@/features/workspace/components/simulation-cockpit";
 import Link from "next/link";
+import { EngineeringEvidence } from "@/features/workspace/components/engineering-evidence";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Simulation lab" };
@@ -49,6 +50,7 @@ export default async function SimulatePage({ searchParams }: { searchParams: Pro
         scenarios={scenarios.map((item) => ({ id: item.id, name: item.name, siteName: item.siteName }))}
         catalog={catalog}
       />
+      <EngineeringEvidence />
     </main>
   );
 }
