@@ -16,6 +16,7 @@ import { shadingLossFrac } from "@/domain/shading";
 import { SolarProvenanceBadge } from "@/features/workspace/components/solar-provenance-badge";
 import { formatMoneyMinor } from "@/lib/format";
 import { loadSizingCatalog } from "@/features/workspace/sizing-catalog-source";
+import { ResultsDashboard } from "@/features/workspace/components/results-dashboard";
 
 export const dynamic = "force-dynamic";
 
@@ -138,14 +139,17 @@ export default async function ReportPage({
         </table>
       </header>
 
+      <ResultsDashboard inputs={inputs} outputs={outputs} />
+
       <section>
         <h2>Executive Summary</h2>
         <p>
           The proposed system configuration featuring {inputs.pv.dcKwp.toFixed(1)} kWp solar capacity and{" "}
           {inputs.battery.usableKwh.toFixed(1)} kWh usable battery storage
-          {inputs.generator ? ` backed by a ${inputs.generator.ratedKw.toFixed(1)} kW generator` : ""} successfully
-          serves {totalDemand.toFixed(1)} kWh/day of site energy demand with{" "}
+          {inputs.generator ? ` backed by a ${inputs.generator.ratedKw.toFixed(1)} kW generator` : ""}
+          {" "}is assessed against {totalDemand.toFixed(1)} kWh/day of site energy demand with{" "}
           {d.solarKwhDay.toFixed(1)} kWh/day of clean solar generation.
+          {` Unserved modelled demand is ${(d.unservedKwhDay + d.evUnservedKwhDay).toFixed(1)} kWh/day, including EV scheduling shortfalls.`}
           {d.renewableFrac !== null &&
             ` Approximately ${(d.renewableFrac * 100).toFixed(0)}% of total energy consumption is supplied by on-site renewable power.`}
           {f.baselineCostDayMinor > 0 &&
