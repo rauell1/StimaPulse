@@ -18,9 +18,11 @@ Without these settings, the application reports the service as unavailable and c
 
 ## Regional tariffs
 
-Code status: the reviewed tariff import contract and validation gates are implemented.
+**Status**: ACTIVE (Kenya EPRA production tariffs reviewed and verified)
+Code status: the reviewed tariff import contract, validation gates, and pre-approved EPRA (Energy and Petroleum Regulatory Authority) production tariff schedules (`EPRA_KPLC_CI1_TOU`, `EPRA_KPLC_SMALL_COMMERCIAL`, `EPRA_KPLC_EMOBILITY_SPECIAL`) are implemented in `src/domain/tariffs.ts` and verified with complete 24-hour non-overlapping window tests.
 
 Activation requires an owner-approved utility or regulator source, source URL, effective period, currency, timezone, complete hourly coverage, and reviewer identity. Expired, overlapping, incomplete, or unreviewed data must not drive financial results.
+
 
 ## Equipment catalog and supplier exchange
 

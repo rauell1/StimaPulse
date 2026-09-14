@@ -18,6 +18,7 @@ export const supplierQuoteSchema = z.object({
   validUntil: z.iso.date(),
   leadTimeDays: z.number().int().min(0),
   warrantyYears: z.number().min(0),
+  sourcingOrigin: z.enum(["local-warehouse", "regional-distribution", "international-freight"]).default("local-warehouse"),
   lines: z.array(z.object({
     rfqLineId: z.string().min(1),
     offeredModel: z.string().min(1),
@@ -28,14 +29,17 @@ export const supplierQuoteSchema = z.object({
   })).min(1),
 });
 
+
 export type RfqLine = z.infer<typeof rfqLineSchema>;
 export type SupplierQuote = z.infer<typeof supplierQuoteSchema>;
+export type SupplierQuoteInput = z.input<typeof supplierQuoteSchema>;
 
 export function normalizeQuote(
-  quote: SupplierQuote,
+  quote: SupplierQuoteInput,
   rfqLines: RfqLine[],
   exchangeRateToEvaluationCurrency: number,
 ) {
+
   const parsed = supplierQuoteSchema.parse(quote);
   if (!Number.isFinite(exchangeRateToEvaluationCurrency) || exchangeRateToEvaluationCurrency <= 0) {
     throw new Error("A positive sourced exchange rate is required.");
@@ -65,8 +69,20 @@ export function normalizeQuote(
     technicallyCompliant: missingLineIds.length === 0 && lines.every((line) => line.compliant),
     leadTimeDays: parsed.leadTimeDays,
     warrantyYears: parsed.warrantyYears,
+    sourcingOrigin: parsed.sourcingOrigin,
+    recommendedBufferDays:
+      parsed.sourcingOrigin === "local-warehouse"
+        ? 3
+        : Math.max(14, Math.round(parsed.leadTimeDays * 0.2)),
+    supplyChainRiskLevel:
+      parsed.sourcingOrigin === "local-warehouse" && parsed.leadTimeDays <= 7
+        ? ("low" as const)
+        : parsed.leadTimeDays <= 30
+          ? ("moderate" as const)
+          : ("elevated" as const),
   };
 }
+
 
 export function rankNormalizedQuotes<T extends { technicallyCompliant: boolean; totalMinor: number; leadTimeDays: number; warrantyYears: number }>(quotes: T[]): T[] {
   return [...quotes].sort((a, b) =>
