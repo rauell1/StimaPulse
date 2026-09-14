@@ -57,5 +57,5 @@ skills-lock.json
 
 # graphify knowledge-graph output (generated)
 graphify-out/
-
+# Local verification artifacts and private source-provenance notes
 /work/
