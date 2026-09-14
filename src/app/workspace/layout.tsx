@@ -84,6 +84,7 @@ export default async function WorkspaceLayout({
                   activeId={context.organization.id}
                   organizations={context.organizations}
                 />
+                <WorkspaceHelpGuide />
               </>
             )}
             <details className="account-menu">
@@ -130,12 +131,7 @@ export default async function WorkspaceLayout({
         </div>
       )}
 
-      {context.organization && (
-        <div className="floating-workspace-actions no-print">
-          <WorkspaceHelpGuide />
-          <AssistantWidget />
-        </div>
-      )}
+      {context.organization && <AssistantWidget />}
     </div>
   );
 }

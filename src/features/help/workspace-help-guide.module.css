@@ -2,24 +2,36 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 48px;
-  padding: 12px 18px;
-  border: 1px solid #dde3df;
+  min-height: 44px;
+  padding: 9px 14px;
+  border: 1px solid var(--line, #dde3df);
   border-radius: 999px;
   background: #ffffff;
   color: var(--ink, #14251f);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
   font: 700 13px var(--font-body);
   cursor: pointer;
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, background 0.15s ease;
+  transition: background 0.15s ease, border-color 0.15s ease;
   user-select: none;
+  flex: none;
 }
 
 .helpTrigger:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.16);
-  background: #f8faf7;
+  background: var(--soft, #f8faf7);
   border-color: #b9c7bf;
+}
+
+.helpTrigger:focus-visible {
+  outline: 2px solid var(--moss, #275d4a);
+  outline-offset: 2px;
+}
+
+@media (max-width: 850px) {
+  .helpTrigger span:last-child {
+    display: none;
+  }
+  .helpTrigger {
+    padding: 9px;
+  }
 }
 
 .helpIconCircle {
@@ -382,13 +394,6 @@
 }
 
 @media (max-width: 640px) {
-  .helpTrigger span {
-    display: none;
-  }
-  .helpTrigger {
-    padding: 12px;
-    min-height: 48px;
-  }
   .drawer {
     width: 100vw;
   }
