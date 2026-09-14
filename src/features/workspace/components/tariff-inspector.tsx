@@ -251,11 +251,12 @@ export function TariffInspector({
 
       {isTou && (
         <div className={styles.timelineWrap}>
-          <div className={styles.timelineTitle}>
-            <span>24-Hour Time of Use (TOU) Schedule</span>
-            <span>
-              Night: {displayOffPeak.toFixed(2)} {currency} | Day: {displayPeak.toFixed(2)} {currency}
-            </span>
+          <div className={styles.timelineHeader}>
+            <div className={styles.timelineTitle}>24-Hour Time of Use (TOU) Schedule</div>
+            <div className={styles.timelineRateBadges}>
+              <span className={styles.rateBadgeNight}>Night: {displayOffPeak.toFixed(2)} {currency}</span>
+              <span className={styles.rateBadgeDay}>Day: {displayPeak.toFixed(2)} {currency}</span>
+            </div>
           </div>
           <div className={styles.timelineBar}>
             <div
@@ -263,21 +264,21 @@ export function TariffInspector({
               style={{ width: "25%" }}
               title="00:00 - 06:00 Off-Peak (Night)"
             >
-              Off-Peak (Night)
+              <span className={styles.windowLabel}>Off-Peak</span>
             </div>
             <div
               className={styles.windowPeak}
               style={{ width: "66.67%" }}
               title="06:00 - 22:00 Peak (Day)"
             >
-              Peak (Day)
+              <span className={styles.windowLabel}>Peak (Day: 06:00-22:00)</span>
             </div>
             <div
               className={styles.windowOffPeak}
               style={{ width: "8.33%" }}
               title="22:00 - 24:00 Off-Peak (Night)"
             >
-              Night
+              <span className={styles.windowLabel}>Night</span>
             </div>
           </div>
           <div className={styles.timelineTicks}>
@@ -285,8 +286,17 @@ export function TariffInspector({
             <span>06:00</span>
             <span>12:00</span>
             <span>18:00</span>
-            <span>22:00</span>
             <span>24:00</span>
+          </div>
+          <div className={styles.timelineLegend}>
+            <span className={styles.legendItem}>
+              <span className={styles.legendColorNight} />
+              Off-Peak / Night (22:00-06:00)
+            </span>
+            <span className={styles.legendItem}>
+              <span className={styles.legendColorDay} />
+              Peak / Day (06:00-22:00)
+            </span>
           </div>
         </div>
       )}
@@ -294,7 +304,7 @@ export function TariffInspector({
       <table className={styles.breakdownTable}>
         <thead>
           <tr>
-            <th>Billing Concept ({activeProfile.customerClass})</th>
+            <th>Billing Concept</th>
             <th>Rate / Amount</th>
           </tr>
         </thead>
@@ -320,7 +330,7 @@ export function TariffInspector({
             <td>3.51 {currency}/kWh</td>
           </tr>
           <tr>
-            <th>Forex &amp; Inflation Adjustments (FERFA + INFA)</th>
+            <th>Forex &amp; Inflation (FERFA + INFA)</th>
             <td>1.66 {currency}/kWh</td>
           </tr>
           <tr>
@@ -329,7 +339,7 @@ export function TariffInspector({
           </tr>
           <tr>
             <th>Value Added Tax (VAT)</th>
-            <td>16% on electrical energy &amp; fuel</td>
+            <td>16% on energy &amp; fuel</td>
           </tr>
           <tr>
             <th>Effective All-In Rate Applied</th>
