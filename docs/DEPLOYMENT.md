@@ -36,3 +36,5 @@ Dependabot opens weekly npm, GitHub Actions and Python uv update PRs. Review upd
 Billing callbacks and initiation remain disabled until the documented activation gates are met. Scientific validation, real telemetry, queue delivery, provider payments and backup/restore need their own integration acceptance. A passing page smoke test does not certify those external services. See `INTEGRATION_GATES.md` and `VALIDATION.md`.
 
 Pages render at request time because CSP nonces are unique per request. Static HTML cannot safely reuse those nonces. Browser CI uses the production build to catch hydration failures that development mode may hide.
+
+Browser CI runs disposable Redis 7.4 and a pinned serverless-redis-http 0.0.10 adapter. The app uses its normal Upstash SDK and Lua rate limiter; no production limiter bypass or Redis secret is needed. Adapter reference: https://github.com/hiett/serverless-redis-http. The service is confined to the job and discarded afterward.
