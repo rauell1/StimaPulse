@@ -71,7 +71,7 @@ body > main { flex:1 0 auto; }
    matched an element any more. */
 .eyebrow { display:flex; align-items:center; gap:9px; margin:0 0 20px; text-transform:uppercase; letter-spacing:.13em; font-size:10px; font-weight:800; color:var(--moss); }
 .eyebrow span { width:7px; height:7px; border-radius:50%; background:var(--acid); box-shadow:0 0 0 4px #84a61a21; }
-.primary-button { display:inline-flex; min-height:44px; align-items:center; justify-content:center; text-align:center; padding:12px 21px; border:0; border-radius:var(--radius-sm); background:var(--acid); font-size:13px; font-weight:800; box-shadow:0 8px 24px #4e631624; color:#000; text-decoration:none; cursor:pointer; transition:transform .2s cubic-bezier(.16,1,.3,1),box-shadow .2s cubic-bezier(.16,1,.3,1),filter .2s ease; }
+.primary-button { display:inline-flex; min-height:44px; align-items:center; justify-content:center; text-align:center; padding:12px 21px; border:0; border-radius:var(--radius-sm); background:var(--acid); font-size:13px; font-weight:800; box-shadow:0 8px 24px #4e631624; color:#000; text-decoration:none; cursor:pointer; transition:transform .2s cubic-bezier(.16,1,.3,1),box-shadow .2s cubic-bezier(.16,1,.3,1),filter .2s ease; box-sizing:border-box; max-width:100%; }
 .primary-button:hover { transform: translateY(-1px); box-shadow: 0 12px 32px #4e631633; filter: brightness(1.03); }
 .primary-button:disabled,.secondary-button:disabled{opacity:.58;cursor:not-allowed;transform:none;box-shadow:none}
 .primary-button:focus-visible,.nav-cta:focus-visible{outline-color:var(--acid)}
@@ -257,13 +257,13 @@ body > main { flex:1 0 auto; }
 .provenance-market-default { background:#6e5d2d10; border:1px solid #6e5d2d44; color:#6e5d2d; }
 .provenance-user-input { background:#7a5a1412; border:1px solid #b1891f55; color:#6d5713; }
 .provenance-legacy { background:#66717c10; border:1px solid #66717c44; color:#66717c; }
-.solar-seasonal { display:grid; gap:10px; }
-.solar-seasonal-strip { display:flex; gap:6px; align-items:flex-end; height:96px; padding:8px 6px 0; }
-.solar-seasonal-col { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:3px; height:100%; }
-.solar-seasonal-bar { width:100%; max-width:26px; border-radius:4px 4px 0 0; min-height:4px; transition:background .15s ease; }
+.solar-seasonal { display:grid; gap:10px; width:100%; box-sizing:border-box; }
+.solar-seasonal-strip { display:flex; gap:2px; align-items:flex-end; height:96px; padding:8px 2px 0; width:100%; box-sizing:border-box; overflow:hidden; }
+.solar-seasonal-col { flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:2px; height:100%; overflow:hidden; }
+.solar-seasonal-bar { width:100%; max-width:18px; border-radius:3px 3px 0 0; min-height:4px; transition:background .15s ease; }
 .solar-seasonal-col:hover .solar-seasonal-bar { filter:brightness(.94); }
-.solar-seasonal-value { font-size:9px; font-weight:800; color:var(--muted); }
-.solar-seasonal-month { font-size:9px; font-weight:600; color:var(--muted); text-transform:uppercase; }
+.solar-seasonal-value { font-size:8px; font-weight:800; color:var(--muted); line-height:1; letter-spacing:-0.03em; white-space:nowrap; text-align:center; }
+.solar-seasonal-month { font-size:8.5px; font-weight:700; color:var(--muted); text-transform:uppercase; line-height:1; letter-spacing:-0.02em; white-space:nowrap; text-align:center; }
 .solar-override { border:1px solid var(--line); border-radius:8px; padding:4px 12px; background:#fafbf8; }
 .solar-override summary { cursor:pointer; font-size:11px; font-weight:700; color:var(--muted); }
 .solar-override .ws-form { gap:12px; margin-top:10px; }
@@ -444,11 +444,11 @@ body > main { flex:1 0 auto; }
 .settings-card { border:1px solid var(--line); border-radius:12px; padding:22px 24px; background:#fff; }
 .settings-card h2 { margin:0 0 6px; font:600 20px var(--font-display); letter-spacing:-.02em; }
 .settings-card .ws-muted { margin:0 0 18px; font-size:12px; }
-.settings-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:14px; align-items:end; }
+.settings-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; align-items:end; }
 .settings-form label { display:grid; gap:6px; font-size:11px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
 .settings-form input, .settings-form select { width:100%; box-sizing:border-box; border:1px solid #cfd8d3; background:#fafbf8; border-radius:7px; padding:10px 12px; font:13px var(--font-body); color:var(--ink); outline:none; }
 .settings-form input:focus, .settings-form select:focus { border-color:var(--moss); box-shadow:0 0 0 3px #275d4a14; }
-.settings-form .primary-button { border:0; cursor:pointer; white-space:nowrap; }
+.settings-form .primary-button { border:0; cursor:pointer; white-space:nowrap; width:max-content; max-width:100%; justify-self:start; min-width:fit-content; padding:11px 20px; font-size:13px; }
 .settings-form .primary-button:disabled { opacity:.55; cursor:wait; }
 .settings-form-error { grid-column:1 / -1; padding:10px 12px; margin:0; border:1px solid #a52d2d33; border-radius:7px; background:#a52d2d0d; font-size:12px; }
 .optimization-reset { border:0; background:none; padding:0; color:var(--moss); font:800 11px var(--font-body); text-decoration:underline; cursor:pointer; justify-self:start; }
@@ -616,7 +616,7 @@ body > main { flex:1 0 auto; }
 /* ── Option A: Inputs full-height left, Equipment + Results stacked right ─── */
 .plan-calculator {
   display: grid;
-  grid-template-columns: minmax(160px, 1fr) minmax(480px, 3fr);
+  grid-template-columns: minmax(360px, 1.2fr) minmax(460px, 1.8fr);
   grid-template-rows: auto auto;
 
   align-items: start;
@@ -624,8 +624,16 @@ body > main { flex:1 0 auto; }
   border-radius: 0;
   overflow: visible;
   background: transparent;
-  gap: 10px;
+  gap: 12px;
   margin-bottom: 40px;
+}
+@media (max-width: 880px) {
+  .plan-calculator {
+    grid-template-columns: 1fr;
+  }
+  .calc-col-inputs { grid-column: 1; grid-row: 1; }
+  .calc-col-equipment { grid-column: 1; grid-row: 2; }
+  .calc-col-results { grid-column: 1; grid-row: 3; }
 }
 .calc-col {
   background: #fff;

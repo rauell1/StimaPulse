@@ -1,9 +1,11 @@
 .container {
-  margin: 1rem 0;
-  padding: 1.25rem;
+  margin: 0.5rem 0;
+  padding: 0.85rem;
   border: 1px solid var(--line, #dde3df);
   border-radius: 12px;
   background: var(--surface-muted, #fafbf8);
+  box-sizing: border-box;
+  width: 100%;
 }
 
 .header {
@@ -17,15 +19,16 @@
 
 .titleGroup h3 {
   margin: 0;
-  font-size: 1rem;
+  font-size: 0.95rem;
   font-weight: 700;
   color: var(--ink, #14251f);
 }
 
 .titleGroup p {
   margin: 0.25rem 0 0;
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   color: var(--muted, #5c6b64);
+  line-height: 1.45;
 }
 
 .modeSwitch {
@@ -39,13 +42,14 @@
 .modeButton {
   border: 0;
   background: transparent;
-  padding: 5px 12px;
-  font-size: 0.78rem;
+  padding: 5px 10px;
+  font-size: 0.75rem;
   font-weight: 600;
   border-radius: 6px;
   cursor: pointer;
   color: var(--muted, #5c6b64);
   transition: all 0.15s ease;
+  white-space: nowrap;
 }
 
 .modeButtonActive {
@@ -57,15 +61,15 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 0.75rem;
-  margin-bottom: 1.25rem;
+  margin-bottom: 1rem;
 }
 
 .card {
   border: 1.5px solid var(--line, #dde3df);
   border-radius: 10px;
-  padding: 0.85rem;
+  padding: 0.8rem;
   background: #fff;
   cursor: pointer;
   text-align: left;
@@ -74,6 +78,7 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  box-sizing: border-box;
 }
 
 .card:hover {
@@ -92,11 +97,12 @@
   justify-content: space-between;
   align-items: center;
   margin-bottom: 0.5rem;
+  gap: 6px;
 }
 
 .cardTitle {
   font-weight: 700;
-  font-size: 0.88rem;
+  font-size: 0.85rem;
   color: var(--ink, #14251f);
 }
 
@@ -109,6 +115,7 @@
   color: var(--moss, #275d4a);
   text-transform: uppercase;
   letter-spacing: 0.04em;
+  white-space: nowrap;
 }
 
 .badgeVerified {
@@ -118,7 +125,7 @@
 }
 
 .cardRates {
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   display: grid;
   gap: 0.2rem;
   color: var(--muted, #5c6b64);
@@ -129,20 +136,53 @@
 }
 
 .timelineWrap {
-  margin: 1rem 0;
-  padding: 0.85rem;
+  margin: 0.75rem 0;
+  padding: 0.75rem;
   background: #fff;
   border: 1px solid var(--line, #dde3df);
   border-radius: 8px;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.timelineHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 0.5rem;
 }
 
 .timelineTitle {
-  font-size: 0.8rem;
-  font-weight: 600;
-  margin-bottom: 0.5rem;
-  display: flex;
-  justify-content: space-between;
+  font-size: 0.78rem;
+  font-weight: 700;
   color: var(--ink, #14251f);
+}
+
+.timelineRateBadges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.rateBadgeNight {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #eef6f2;
+  color: #245b48;
+  border: 1px solid #245b4824;
+}
+
+.rateBadgeDay {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #fdf3e7;
+  color: #b35e12;
+  border: 1px solid #b35e1224;
 }
 
 .timelineBar {
@@ -150,45 +190,99 @@
   height: 24px;
   border-radius: 6px;
   overflow: hidden;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 700;
   text-align: center;
   line-height: 24px;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .windowOffPeak {
   background: #3c7d67;
   color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
 }
 
 .windowPeak {
   background: #d9822b;
   color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.windowLabel {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0 4px;
 }
 
 .timelineTicks {
   display: flex;
   justify-content: space-between;
   margin-top: 4px;
-  font-size: 0.7rem;
+  font-size: 0.68rem;
+  font-weight: 600;
   color: var(--muted, #5c6b64);
+  padding: 0 2px;
+}
+
+.timelineLegend {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--line, #dde3df);
+  font-size: 0.72rem;
+  color: var(--muted, #5c6b64);
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.legendColorNight {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: #3c7d67;
+}
+
+.legendColorDay {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: #d9822b;
 }
 
 .breakdownTable {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   margin-top: 0.85rem;
   background: #fff;
   border: 1px solid var(--line, #dde3df);
   border-radius: 8px;
   overflow: hidden;
+  box-sizing: border-box;
 }
 
 .breakdownTable th,
 .breakdownTable td {
-  padding: 0.5rem 0.75rem;
+  padding: 0.45rem 0.65rem;
   border-bottom: 1px solid var(--line, #dde3df);
+  word-break: break-word;
 }
 
 .breakdownTable th {
