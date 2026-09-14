@@ -1094,7 +1094,10 @@ details.engineering-details {
 .workspace-error .primary-button{margin-top:12px}
 .workspace-error-reference{font:700 11px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;word-break:break-all}
 
-/* Focus-managed assistant drawer */
+/* Focus-managed assistant drawer and workspace actions */
+.floating-workspace-actions{position:fixed;right:24px;bottom:24px;z-index:90;display:inline-flex;align-items:center;gap:10px}
+.floating-workspace-actions .assistant-trigger{position:static;right:auto;bottom:auto}
+@media(max-width:640px){.floating-workspace-actions{right:14px;bottom:14px;gap:8px}}
 .assistant-trigger{position:fixed;right:24px;bottom:24px;z-index:90;display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:12px 20px;border:1px solid #ffffff26;border-radius:999px;background:var(--ink);color:#fff;box-shadow:0 12px 36px #00000038;font:700 13px var(--font-body);cursor:pointer}
 .assistant-trigger:hover{transform:translateY(-1px);box-shadow:0 16px 42px #00000047}
 .assistant-drawer{position:fixed;inset:auto 24px 84px auto;width:min(420px,calc(100vw - 32px));height:min(620px,calc(100vh - 110px));max-width:none;max-height:none;margin:0;padding:0;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);box-shadow:0 24px 64px #00000038;overflow:hidden}

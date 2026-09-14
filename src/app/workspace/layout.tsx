@@ -13,6 +13,7 @@ import { LogoMark } from "@/features/brand/logo";
 import { SignOutButton } from "./sign-out-button";
 import { WorkspaceNavLinks } from "./nav-links";
 import { AssistantWidget } from "@/features/assistant/assistant-widget";
+import { WorkspaceHelpGuide } from "@/features/help/workspace-help-guide";
 import { OrganizationSwitcher } from "@/features/workspace/components/organization-switcher";
 
 export const dynamic = "force-dynamic";
@@ -129,7 +130,12 @@ export default async function WorkspaceLayout({
         </div>
       )}
 
-      {context.organization && <AssistantWidget />}
+      {context.organization && (
+        <div className="floating-workspace-actions no-print">
+          <WorkspaceHelpGuide />
+          <AssistantWidget />
+        </div>
+      )}
     </div>
   );
 }
