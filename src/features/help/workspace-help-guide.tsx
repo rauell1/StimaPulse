@@ -377,10 +377,13 @@ export function WorkspaceHelpGuide() {
             </div>
           ) : (
             filteredSections.map((sec) => (
-              <details key={sec.id} className={styles.sectionCard} open>
+              <details key={sec.id} className={styles.sectionCard}>
                 <summary className={styles.sectionSummary}>
-                  <span>{sec.title}</span>
-                  <span className={styles.sectionBadge}>{sec.badge}</span>
+                  <span className={styles.sectionSummaryText}>{sec.title}</span>
+                  <span className={styles.sectionSummaryMeta}>
+                    <span className={styles.sectionBadge}>{sec.badge}</span>
+                    <span className={styles.chevron} aria-hidden="true" />
+                  </span>
                 </summary>
                 <div className={styles.sectionContent}>
                   <p className={styles.sectionOverview}>{sec.summary}</p>
