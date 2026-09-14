@@ -64,7 +64,7 @@ export function validateReviewedTariffImport(value: unknown): ReviewedTariffProf
 
 /**
  * Verified Kenya Power monthly pass-through surcharges and statutory levies
- * from August 2026 Roam Electric Limited utility bill and StimaTracker:
+ * from August 2026 commercial e-mobility utility invoices and StimaTracker:
  * - Fuel Cost Charge (FCC): 3.51 KES/kWh (351 minor units)
  * - Forex Adjustment (FERFA): 1.1777 KES/kWh (118 minor units)
  * - Inflation Adjustment (INFA): 0.48 KES/kWh (48 minor units)
@@ -109,7 +109,7 @@ export function computeAllInRate(
 
 /**
  * Kenya Power E-Mobility Tariff (Base Energy TOU Schedule)
- * Verified from August 2026 Roam Electric Limited bill and StimaTracker:
+ * Verified from August 2026 commercial e-mobility utility invoice and StimaTracker:
  * - High Rate (Day/Peak, 06:00 - 22:00): 16.00 KES/kWh
  * - Low Rate (Night/Off-Peak, 22:00 - 06:00): 8.00 KES/kWh (50% TOU discount)
  * - Demand charge: 0 KES (No demand charges for dedicated E-Mobility connections)
@@ -123,7 +123,7 @@ export const EPRA_KPLC_EMOBILITY_TOU: ReviewedTariffProfile = {
   currency: "KES",
   effectiveFrom: "2026-01-01",
   effectiveTo: null,
-  sourceTitle: "Kenya Power E-Mobility Tariff (Roam Electric Bill Aug 2026 & StimaTracker)",
+  sourceTitle: "Kenya Power E-Mobility Tariff (Commercial EV Fleet Schedule & StimaTracker)",
   sourceUrl: "https://www.stimatracker.com/",
   lastReviewed: "2026-09-14",
   approvalStatus: "reviewed",
@@ -146,7 +146,7 @@ export const EPRA_KPLC_EMOBILITY_TOU: ReviewedTariffProfile = {
  * Includes Base Energy TOU + Fuel Cost Charge (3.51 KES) + Levies + 16% VAT:
  * - High Rate (Peak All-In): 25.19 KES/kWh
  * - Low Rate (Off-Peak All-In): 15.51 KES/kWh
- * - Effective Blended Rate across balanced fleet cycle: 20.43 KES/kWh (matching exact Roam bill)
+ * - Effective Blended Rate across balanced fleet cycle: 20.43 KES/kWh (matching commercial EV bill)
  */
 export const EPRA_KPLC_EMOBILITY_ALL_IN: ReviewedTariffProfile = {
   slug: "kplc-emobility-all-in",
@@ -157,7 +157,7 @@ export const EPRA_KPLC_EMOBILITY_ALL_IN: ReviewedTariffProfile = {
   currency: "KES",
   effectiveFrom: "2026-01-01",
   effectiveTo: null,
-  sourceTitle: "Kenya Power E-Mobility All-In Billed Rate (Roam Electric Bill Aug 2026)",
+  sourceTitle: "Kenya Power E-Mobility All-In Billed Rate (Commercial EV Fleet Schedule)",
   sourceUrl: "https://www.stimatracker.com/",
   lastReviewed: "2026-09-14",
   approvalStatus: "reviewed",

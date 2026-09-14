@@ -9,8 +9,8 @@ import {
   scheduleFleetCharging,
 } from "./mobility";
 
-describe("scheduleFleetCharging with Roam Point 6 kW micro-hub", () => {
-  it("validates the Roam Point 6 kW micro-hub schema", () => {
+describe("scheduleFleetCharging with Boda 6 kW micro-hub", () => {
+  it("validates the Boda 6 kW micro-hub schema", () => {
     const validated = fleetPlanSchema.parse(ROAM_POINT_6KW_MICRO_HUB);
     expect(validated.siteLimitKw).toBe(6.0);
     expect(validated.chargers[0]?.powerKw).toBe(6.0);

@@ -50,9 +50,9 @@ export function scheduleFleetCharging(rawPlan: unknown): {
 }
 
 /**
- * Standard Roam Point 6 kW Single-Phase Distributed Fast-Charging Preset
+ * Standard 6 kW Single-Phase Distributed Fast-Charging Preset
  * Deployed at roadside SMEs, kiosks, cafés, and boda boda stages.
- * Charges two Roam Air motorcycles (3.2 kWh, 72V, 45A battery) in under one hour.
+ * Charges two electric motorcycles (3.2 kWh, 72V, 45A battery) in under one hour.
  */
 export const ROAM_POINT_6KW_MICRO_HUB: FleetPlan = {
   resolutionMinutes: 60,
@@ -129,7 +129,7 @@ export interface EvFleetPresetMetadata {
 export const EV_FLEET_PRESETS: readonly EvFleetPresetMetadata[] = [
   {
     id: "roam-point-6kw-micro-hub",
-    name: "Roam Point 6 kW Boda Micro-Hub",
+    name: "Boda 6 kW Fast-Charging Micro-Hub",
     description: "Distributed 6 kW fast-charging for electric boda bodas at roadside stages/kiosks (3.2 kWh batteries).",
     chargerCount: 1,
     chargerPowerKw: 6.0,

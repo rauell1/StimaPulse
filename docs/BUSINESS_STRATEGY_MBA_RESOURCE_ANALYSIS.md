@@ -22,7 +22,7 @@ SafariCharge v2 has successfully engineered a deterministic, enterprise-grade so
 |  MBA Module / Resource            Academic Framework               SafariCharge Commercial Action |
 +---------------------------------------------------------------------------------------------------+
 |  UEL-SG-7001 Strategy & Ops      VRIO, Porter, Supply Chain       Distributed EV Charging Hubs,   |
-|  (BYD & Roam Case Studies)       Resilience (Waqas et al. 2022)   Supplier SLA/Lead Time Scoring  |
+|  (BYD & EV Fleet Case Studies)   Resilience (Waqas et al. 2022)   Supplier SLA/Lead Time Scoring  |
 |                                                                                                   |
 |  UEL-HR-7003 Finance & HR        Capital Budgeting (DCF/NPV),     M-Pesa/Stripe Paywall Gate 5,   |
 |  (Investment Appraisal Briefs)   Ratio Analysis, IFRS Compliance  Bankable Investor One-Pagers    |
@@ -48,7 +48,7 @@ The shared Google Drive repository contains five primary modules and operational
 | **Student Guide & Policies** | `13NgLy0dS_lKOwoe5XFiVSilHoykpnNxu` | `UEL_Student_Guide_v4.1 (1).pdf` | UEL quality assurance, rigorous referencing, Turnitin plagiarism standards, and assessment rubrics. |
 | **Research Resources** | `1uAlskff56r1owpD0D-OqAVMsLBMglpSg4voltEJu4sU` | Open Access Dissertations (OATD, ProQuest, EThOS, Harvard DASH, MIT) | Access to peer-reviewed renewable energy models, mini-grid economics, and emerging market tariff datasets. |
 | **Modules / Induction** | `133kMtfCHuHnfJxX1CTxxBmm6WAAju73Y` | `The Role of Motivation in Student Success.pdf`, Assignment Brief | Grounding personal motivation in clean energy transition; Self-Determination Theory (Ryan & Deci, 2017). |
-| **Modules / Strategy, Ops & Partnerships** | `1xC9jU9kTftsq8NLYzLzj8Qoz8hW3_slH` | Weeks 1–11 Lecture Decks, Summative Assessment 1 (BYD Analysis), Summative Assessment 2 (Roam Reflection) | Core strategic engine: VRIO, Porter's 5 Forces, Ansoff Matrix, Kolb's Learning Cycle, Supply Chain Resilience, Chinese sourcing dynamics. |
+| **Modules / Strategy, Ops & Partnerships** | `1xC9jU9kTftsq8NLYzLzj8Qoz8hW3_slH` | Weeks 1–11 Lecture Decks, Summative Assessment 1 (BYD Analysis), Summative Assessment 2 (Fleet Reflection) | Core strategic engine: VRIO, Porter's 5 Forces, Ansoff Matrix, Kolb's Learning Cycle, Supply Chain Resilience, Chinese sourcing dynamics. |
 | **Modules / Finance & HR Resources** | `120KBHXRD7gEUe1OwWGfmVtasCCRUW-V5` | Weeks 1–11 Lecture Decks, Summative Assessment 1 (Change Leadership), Summative Assessment 2 (Financial Appraisal) | Capital budgeting (DCF, NPV, IRR, Payback), financial ratio analysis, budgeting alignment, Kotter's 8-step change model. |
 | **Modules / Marketing & CSR** | `19zr_63yQ6ZYUjPrFeyys3GUemX2PNjMs` | Weeks 1–11 Lecture Decks, Summative Assessment 1 & 2 Briefs (MK-7040) | STP marketing strategy, digital acquisition, customer journeys, CSR frameworks, green marketing, ethical supply chain auditing. |
 | **Modules / Business Simulation** | `17LBgviDMlzTdHGtUZanfzY2BMK0uhivK` | Week 1 Introduction to Business Simulation & Foundations of Business Practice | Cross-functional integration of finance, operations, marketing, and execution under simulated market dynamics. |
@@ -59,8 +59,8 @@ The shared Google Drive repository contains five primary modules and operational
 
 ### 3.1. Strategic Management & Operations (UEL-SG-7001)
 
-#### Finding 1: The Distributed Infrastructure Paradigm (The Roam Electric Model)
-In Summative Assessment 2, Roy reflected on **Roam Electric's 2026 fast-charging deployment strategy**: transitioning from capital-intensive, centralized charging hubs to a distributed network of **Roam Point 6 kW single-phase chargers** hosted at local SMEs (kiosks, cafés, boda boda stages, roadside shops). This enables dual charging of Roam Air electric motorcycles ($3.2\text{ kWh}$, $72\text{V}$, $45\text{A}$) from 0 to 100% in under one hour.
+#### Finding 1: The Distributed Infrastructure Paradigm (The Commercial EV Fleet Model)
+In Summative Assessment 2, Roy reflected on **East Africa's 2026 fast-charging deployment strategy**: transitioning from capital-intensive, centralized charging hubs to a distributed network of **6 kW single-phase fast-chargers** hosted at local SMEs (kiosks, cafés, boda boda stages, roadside shops). This enables dual charging of electric motorcycles ($3.2\text{ kWh}$, $72\text{V}$, $45\text{A}$) from 0 to 100% in under one hour.
 
 * **Strategic Insight:** Distributed micro-infrastructure solves three major hurdles at once: (1) eliminates massive upfront real estate and grid-transformer capex, (2) places charging directly along existing driver routes to extinguish range anxiety, and (3) turns SME hosts into commercial partners who benefit from foot traffic and electricity resale.
 * **Application to SafariCharge:** SafariCharge's solar and battery calculation engine (`src/domain/engine/`) currently focuses on static C&I loads and solar water pumping. SafariCharge should introduce a dedicated **EV Micro-Hub Simulation Preset**:
@@ -121,7 +121,7 @@ Summative Assessment Point 1 Brief (MK-7040) emphasizes that successful marketin
   2. **Segment B: Agricultural Enterprises & Solar Water Pumping Cooperatives**
      - *Pain Point:* High diesel pump fuel costs and irrigation scheduling bottlenecks.
      - *Positioning:* Solar pumping engineering with daily volumetric water delivery and payback within 18–24 months.
-  3. **Segment C: Electric Mobility Fleet Operators & Charging Station Hosts (Roam, Ampersand, Spiro)**
+   3. **Segment C: Electric Mobility Fleet Operators & Charging Station Hosts (Commercial Boda & EV Fleets)**
      - *Pain Point:* High transformer connection fees, maximum demand penalties, and charger uptime.
      - *Positioning:* Solar-buffered micro-hubs with battery peak-shaving, keeping charging costs per km 60% cheaper than petrol.
 
@@ -166,7 +166,7 @@ graph TD
     end
 
     subgraph "Phase 2: Product Differentiation"
-        B1["Distributed EV Charging Hub Preset (Roam Model)"]
+        B1["Distributed EV Charging Hub Preset (Commercial Fleet Model)"]
         B2["Supplier Catalog Lead Time & Buffer Scoring"]
         B3["DSCR & Project Finance Module"]
     end
@@ -196,7 +196,7 @@ graph TD
    - Expose total metric tonnes of $CO_2$ avoided and diesel litres saved in proposal calculations (`src/domain/engine/financial.ts`).
 
 ### Phase 2: Product Differentiation & Operations (Weeks 4–6)
-1. **The Roam-Inspired EV Charging Hub Model:**
+1. **The Commercial EV Charging Hub Model:**
    - Create a dedicated scenario type for **Solar-Buffered EV Charging Hubs** ($6\text{ kW}$ to $50\text{ kW}$) in `src/domain/scenario.ts`.
 2. **Supplier Exchange Lead Time & Resilience Metadata:**
    - Enhance the Supplier Portal RFQ flow (`src/features/supplier-portal/`) to capture equipment availability, country of origin, and lead-time guarantees.

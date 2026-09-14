@@ -510,57 +510,44 @@ export function PlanStepper({
             <Toggle label="Grid connection available" checked={draft.gridAvailable} onChange={(v) => update("gridAvailable", v)} />
             {draft.gridAvailable && (
               <>
-                <Toggle label="Export to grid permitted" checked={draft.exportAllowed} onChange={(v) => update("exportAllowed", v)} />
-                {draft.exportAllowed && (
-                  <>
-                    <label>
-                      <span className="field-name">Export Limit</span>
-                      <select
-                        value={draft.exportCapMode}
-                        onChange={(e) => {
-                          const mode = e.target.value as PlanDraft["exportCapMode"];
-                          update("exportCapMode", mode);
-                          if (mode === "kw" && draft.exportCapKw === null) update("exportCapKw", 1);
-                          if (mode === "pct-of-pv" && draft.exportCapPctOfPv === null) update("exportCapPctOfPv", 20);
-                        }}
-                      >
-                        <option value="none">No export limit</option>
-                        <option value="kw">Fixed kW cap</option>
-                        <option value="pct-of-pv">% of PV capacity</option>
-                      </select>
-                    </label>
-                    {draft.exportCapMode === "kw" && (
-                      <NumberField label="Export Limit" suffix="kW" value={draft.exportCapKw ?? 0} step={0.5} onChange={(v) => update("exportCapKw", v)} hint="Solar surplus above this threshold is curtailed." />
-                    )}
-                    {draft.exportCapMode === "pct-of-pv" && (
-                      <NumberField label="Export Limit" suffix="% of PV capacity" value={draft.exportCapPctOfPv ?? 20} step={5} max={100} onChange={(v) => update("exportCapPctOfPv", v)} hint="e.g. 20% reflects Vietnam's rooftop solar policy." />
-                    )}
-                    <NumberField label="Feed-in / Export Rate" suffix={`${market.currency}/kWh`} value={draft.exportPricePerKwhMajor ?? 0} step={0.5} onChange={(v) => update("exportPricePerKwhMajor", v === 0 ? null : v)} hint="Leave at 0 if no compensation is paid for grid exports." />
-                    <label>
-                      <span className="field-name">Export Settlement</span>
-                      <select value={draft.netting} onChange={(e) => update("netting", e.target.value as PlanDraft["netting"])}>
-                        <option value="feed-in">Feed-in credit (each kWh compensated)</option>
-                        <option value="net-metering">Net metering (exports offset imports)</option>
-                      </select>
-                    </label>
-                  </>
-                )}
-                <TariffInspector
-                  countryCode={market.countryCode}
-                  currency={market.currency}
-                  offPeakPriceMajor={draft.offPeakPriceMajor}
-                  peakPriceMajor={draft.peakPriceMajor}
-                  demandChargePerKwMajor={draft.demandChargePerKwMajor}
-                  peakStartHour={draft.peakStartHour}
-                  peakEndHour={draft.peakEndHour}
-                  onApplyTariff={(tariff) => {
-                    update("offPeakPriceMajor", tariff.offPeakPriceMajor);
-                    update("peakPriceMajor", tariff.peakPriceMajor);
-                    update("demandChargePerKwMajor", tariff.demandChargePerKwMajor);
-                    update("peakStartHour", tariff.peakStartHour);
-                    update("peakEndHour", tariff.peakEndHour);
-                  }}
-                />
+                <div className="calc-grid-2col">
+                  <NumberField label="Grid Energy Rate" suffix={`${market.currency}/kWh`} value={draft.offPeakPriceMajor} step={0.5} onChange={(v) => update("offPeakPriceMajor", v)} hint="From your utility bill." />
+                  <NumberField label="Peak Rate" suffix={`${market.currency}/kWh, ${draft.peakStartHour}:00-${draft.peakEndHour}:00`} value={draft.peakPriceMajor} step={0.5} onChange={(v) => update("peakPriceMajor", v)} hint="Set 0 for flat tariff." />
+                </div>
+                <div className="calc-grid-2col">
+                  <NumberField label="Demand Charge" suffix={`${market.currency}/kW/mo`} value={draft.demandChargePerKwMajor ?? 0} step={10} onChange={(v) => update("demandChargePerKwMajor", v === 0 ? null : v)} hint="Monthly peak kW charge." />
+                  <NumberField label="Outage Duration" suffix="hours" value={draft.outageDurationHours} max={24} onChange={(v) => update("outageDurationHours", Math.round(v))} hint="Set 0 for uninterrupted grid." />
+                </div>
+                {draft.outageDurationHours > 0 ? (
+                  <NumberField label="Outage Start" suffix="hour of day" value={draft.outageStartHour} max={23} onChange={(v) => update("outageStartHour", Math.round(v))} />
+                ) : null}
+
+                {/* Collapsible Regional Tariff Inspector */}
+                <details className="calc-tariff-inspector-drawer">
+                  <summary className="calc-tariff-inspector-summary">
+                    <span>⚡ Regional Tariff Schedules &amp; Bill Verifier</span>
+                    <small>Official Time-of-Use, E-Mobility, Commercial schedules and utility bill calculations</small>
+                  </summary>
+                  <div className="calc-tariff-inspector-body">
+                    <TariffInspector
+                      countryCode={market.countryCode}
+                      currency={market.currency}
+                      offPeakPriceMajor={draft.offPeakPriceMajor}
+                      peakPriceMajor={draft.peakPriceMajor}
+                      demandChargePerKwMajor={draft.demandChargePerKwMajor}
+                      peakStartHour={draft.peakStartHour}
+                      peakEndHour={draft.peakEndHour}
+                      onApplyTariff={(tariff) => {
+                        update("offPeakPriceMajor", tariff.offPeakPriceMajor);
+                        update("peakPriceMajor", tariff.peakPriceMajor);
+                        update("demandChargePerKwMajor", tariff.demandChargePerKwMajor);
+                        update("peakStartHour", tariff.peakStartHour);
+                        update("peakEndHour", tariff.peakEndHour);
+                      }}
+                    />
+                  </div>
+                </details>
+
                 {(() => {
                   const approved = approvedTariffs?.[market.countryCode];
                   if (!approved) return null;
@@ -575,11 +562,44 @@ export function PlanStepper({
                     </div>
                   );
                 })()}
-                <NumberField label="Grid Energy Rate" suffix={`${market.currency}/kWh`} value={draft.offPeakPriceMajor} step={0.5} onChange={(v) => update("offPeakPriceMajor", v)} hint="From your most recent utility bill." />
-                <NumberField label="Peak Rate" suffix={`${market.currency}/kWh, ${draft.peakStartHour}:00-${draft.peakEndHour}:00`} value={draft.peakPriceMajor} step={0.5} onChange={(v) => update("peakPriceMajor", v)} hint="Set to 0 for a flat single-rate tariff." />
-                <NumberField label="Demand Charge" suffix={`${market.currency}/kW per month`} value={draft.demandChargePerKwMajor ?? 0} step={10} onChange={(v) => update("demandChargePerKwMajor", v === 0 ? null : v)} hint="Applied to the peak import kW recorded in the billing month." />
-                <NumberField label="Outage Duration" suffix="hours" value={draft.outageDurationHours} max={24} onChange={(v) => update("outageDurationHours", Math.round(v))} hint="Set to 0 to exclude outages from the simulation." />
-                {draft.outageDurationHours > 0 ? <NumberField label="Outage Start" suffix="hour of day" value={draft.outageStartHour} max={23} onChange={(v) => update("outageStartHour", Math.round(v))} /> : null}
+
+                <Toggle label="Export to grid permitted" checked={draft.exportAllowed} onChange={(v) => update("exportAllowed", v)} />
+                {draft.exportAllowed && (
+                  <div className="calc-export-fields" style={{ padding: "10px 12px", background: "#f8faf6", borderRadius: "8px", border: "1px solid #dbe3d6", marginTop: "4px" }}>
+                    <div className="calc-grid-2col">
+                      <label>
+                        <span className="field-name">Export Limit</span>
+                        <select
+                          value={draft.exportCapMode}
+                          onChange={(e) => {
+                            const mode = e.target.value as PlanDraft["exportCapMode"];
+                            update("exportCapMode", mode);
+                            if (mode === "kw" && draft.exportCapKw === null) update("exportCapKw", 1);
+                            if (mode === "pct-of-pv" && draft.exportCapPctOfPv === null) update("exportCapPctOfPv", 20);
+                          }}
+                        >
+                          <option value="none">No export limit</option>
+                          <option value="kw">Fixed kW cap</option>
+                          <option value="pct-of-pv">% of PV capacity</option>
+                        </select>
+                      </label>
+                      <NumberField label="Feed-in Rate" suffix={`${market.currency}/kWh`} value={draft.exportPricePerKwhMajor ?? 0} step={0.5} onChange={(v) => update("exportPricePerKwhMajor", v === 0 ? null : v)} hint="Compensation per kWh exported." />
+                    </div>
+                    {draft.exportCapMode === "kw" && (
+                      <NumberField label="Export Limit" suffix="kW" value={draft.exportCapKw ?? 0} step={0.5} onChange={(v) => update("exportCapKw", v)} hint="Solar surplus above this threshold is curtailed." />
+                    )}
+                    {draft.exportCapMode === "pct-of-pv" && (
+                      <NumberField label="Export Limit" suffix="% of PV capacity" value={draft.exportCapPctOfPv ?? 20} step={5} max={100} onChange={(v) => update("exportCapPctOfPv", v)} hint="e.g. 20% reflects rooftop solar policy." />
+                    )}
+                    <label style={{ marginTop: "6px" }}>
+                      <span className="field-name">Export Settlement</span>
+                      <select value={draft.netting} onChange={(e) => update("netting", e.target.value as PlanDraft["netting"])}>
+                        <option value="feed-in">Feed-in credit (each kWh compensated)</option>
+                        <option value="net-metering">Net metering (exports offset imports)</option>
+                      </select>
+                    </label>
+                  </div>
+                )}
               </>
             )}
           </div>

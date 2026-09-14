@@ -141,7 +141,7 @@ export function TariffInspector({
         <div className={styles.titleGroup}>
           <h3>Electricity Tariffs &amp; Pass-Through Surcharges ({countryCode})</h3>
           <p>
-            Official Kenya Power (KPLC) and EPRA schedules. Rates verified against Roam Electric utility bills and StimaTracker.
+            Official Kenya Power (KPLC) and EPRA schedules. Rates verified against commercial e-mobility utility invoices and StimaTracker.
           </p>
         </div>
         <div className={styles.modeSwitch} role="group" aria-label="Rate calculation mode">
@@ -344,7 +344,7 @@ export function TariffInspector({
 
       <div className={styles.sourceFooter}>
         <span>
-          Data sources: <a href="https://www.stimatracker.com/" target="_blank" rel="noopener noreferrer">StimaTracker (EPRA Gazetted Schedule)</a> and Kenya Power Roam Electric Limited Utility Bill (Aug 2026).
+          Data sources: <a href="https://www.stimatracker.com/" target="_blank" rel="noopener noreferrer">StimaTracker (EPRA Gazetted Schedule)</a> and Kenya Power E-Mobility Utility Invoices (Aug 2026).
         </span>
         <span>
           Status: <strong style={{ color: "var(--moss, #275d4a)" }}>Official Tariff Applied</strong>
