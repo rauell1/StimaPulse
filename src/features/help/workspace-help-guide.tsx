@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState, useMemo } from "react";
+import { useEffect, useId, useRef, useState, useMemo } from "react";
 import styles from "./workspace-help-guide.module.css";
 
 interface HelpSection {
@@ -262,18 +262,36 @@ export function WorkspaceHelpGuide() {
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
-  const dialogRef = useRef<HTMLDialogElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const titleId = useId();
 
   const handleOpen = () => {
     setIsOpen(true);
-    dialogRef.current?.showModal();
   };
 
   const handleClose = () => {
     setIsOpen(false);
-    dialogRef.current?.close();
+    triggerRef.current?.focus();
   };
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        handleClose();
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isOpen]);
 
   const filteredSections = useMemo(() => {
     const q = search.toLowerCase().trim();
@@ -303,10 +321,12 @@ export function WorkspaceHelpGuide() {
   return (
     <>
       <button
+        ref={triggerRef}
         type="button"
         className={styles.helpTrigger}
         onClick={handleOpen}
         aria-expanded={isOpen}
+        aria-haspopup="dialog"
         aria-label="Open Workspace Help Guide and Section Explanations"
         title="Explore explanations of inputs, outputs, and system sections"
       >
@@ -314,109 +334,109 @@ export function WorkspaceHelpGuide() {
         <span>Field Guide</span>
       </button>
 
-      <dialog
-        ref={dialogRef}
-        className={styles.drawer}
-        aria-labelledby={titleId}
-        onClose={handleClose}
-        onClick={(e) => {
-          if (e.target === dialogRef.current) {
-            handleClose();
-          }
-        }}
-      >
-        <header className={styles.drawerHeader}>
-          <div className={styles.drawerHeaderTitle}>
-            <span className={styles.helpIconCircle}>?</span>
-            <div>
-              <h2 id={titleId}>SafariCharge Field Guide</h2>
-              <small>System Knowledge Base</small>
-            </div>
-          </div>
-          <button
-            type="button"
-            className={styles.closeButton}
-            onClick={handleClose}
-            aria-label="Close Field Guide"
+      {isOpen && (
+        <>
+          <div className={styles.backdrop} onClick={handleClose} aria-hidden="true" />
+          <div
+            className={styles.drawer}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={titleId}
           >
-            ×
-          </button>
-        </header>
-
-        <div className={styles.searchBar}>
-          <input
-            type="search"
-            className={styles.searchInput}
-            placeholder="Search inputs, tariffs, battery sizing, financial metrics..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </div>
-
-        <div className={styles.categoryChips} role="tablist" aria-label="Help categories">
-          {CATEGORIES.map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              className={`${styles.chip} ${activeCategory === cat ? styles.chipActive : ""}`}
-              onClick={() => setActiveCategory(cat)}
-              role="tab"
-              aria-selected={activeCategory === cat}
-            >
-              {cat}
-            </button>
-          ))}
-        </div>
-
-        <div className={styles.drawerBody}>
-          {filteredSections.length === 0 ? (
-            <div className={styles.emptySearch}>
-              <p>No help topics matching &quot;{search}&quot;.</p>
+            <header className={styles.drawerHeader}>
+              <div className={styles.drawerHeaderTitle}>
+                <span className={styles.helpIconCircle}>?</span>
+                <div>
+                  <h2 id={titleId}>SafariCharge Field Guide</h2>
+                  <small>System Knowledge Base</small>
+                </div>
+              </div>
               <button
                 type="button"
-                className={styles.askAiButton}
-                onClick={() => handleAskAi(`Can you explain: ${search}?`)}
+                className={styles.closeButton}
+                onClick={handleClose}
+                aria-label="Close Field Guide"
               >
-                Ask SafariCharge AI instead →
+                ×
               </button>
+            </header>
+
+            <div className={styles.searchBar}>
+              <input
+                type="search"
+                className={styles.searchInput}
+                placeholder="Search inputs, tariffs, battery sizing, financial metrics..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
             </div>
-          ) : (
-            filteredSections.map((sec) => (
-              <details key={sec.id} className={styles.sectionCard}>
-                <summary className={styles.sectionSummary}>
-                  <span className={styles.sectionSummaryText}>{sec.title}</span>
-                  <span className={styles.sectionSummaryMeta}>
-                    <span className={styles.sectionBadge}>{sec.badge}</span>
-                    <span className={styles.chevron} aria-hidden="true" />
-                  </span>
-                </summary>
-                <div className={styles.sectionContent}>
-                  <p className={styles.sectionOverview}>{sec.summary}</p>
-                  <div className={styles.itemDefinitions}>
-                    {sec.definitions.map((d) => (
-                      <div key={d.term} className={styles.definitionRow}>
-                        <span className={styles.term}>{d.term}</span>
-                        <span className={styles.meaning}>{d.meaning}</span>
-                      </div>
-                    ))}
-                  </div>
-                  <div className={styles.proTip}>
-                    <strong>Engineering Note:</strong> {sec.proTip}
-                  </div>
+
+            <div className={styles.categoryChips} role="tablist" aria-label="Help categories">
+              {CATEGORIES.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  className={`${styles.chip} ${activeCategory === cat ? styles.chipActive : ""}`}
+                  onClick={() => setActiveCategory(cat)}
+                  role="tab"
+                  aria-selected={activeCategory === cat}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+
+            <div className={styles.drawerBody}>
+              {filteredSections.length === 0 ? (
+                <div className={styles.emptySearch}>
+                  <p>No help topics matching &quot;{search}&quot;.</p>
                   <button
                     type="button"
                     className={styles.askAiButton}
-                    onClick={() => handleAskAi(sec.suggestedPrompt)}
-                    title="Ask the AI Assistant for detailed clarification"
+                    onClick={() => handleAskAi(`Can you explain: ${search}?`)}
                   >
-                    <span>⚡ Ask AI: &quot;{sec.suggestedPrompt.slice(0, 45)}...&quot;</span>
+                    Ask SafariCharge AI instead →
                   </button>
                 </div>
-              </details>
-            ))
-          )}
-        </div>
-      </dialog>
+              ) : (
+                filteredSections.map((sec) => (
+                  <details key={sec.id} className={styles.sectionCard}>
+                    <summary className={styles.sectionSummary}>
+                      <span className={styles.sectionSummaryText}>{sec.title}</span>
+                      <span className={styles.sectionSummaryMeta}>
+                        <span className={styles.sectionBadge}>{sec.badge}</span>
+                        <span className={styles.chevron} aria-hidden="true" />
+                      </span>
+                    </summary>
+                    <div className={styles.sectionContent}>
+                      <p className={styles.sectionOverview}>{sec.summary}</p>
+                      <div className={styles.itemDefinitions}>
+                        {sec.definitions.map((d) => (
+                          <div key={d.term} className={styles.definitionRow}>
+                            <span className={styles.term}>{d.term}</span>
+                            <span className={styles.meaning}>{d.meaning}</span>
+                          </div>
+                        ))}
+                      </div>
+                      <div className={styles.proTip}>
+                        <strong>Engineering Note:</strong> {sec.proTip}
+                      </div>
+                      <button
+                        type="button"
+                        className={styles.askAiButton}
+                        onClick={() => handleAskAi(sec.suggestedPrompt)}
+                        title="Ask the AI Assistant for detailed clarification"
+                      >
+                        <span>⚡ Ask AI: &quot;{sec.suggestedPrompt.slice(0, 45)}...&quot;</span>
+                      </button>
+                    </div>
+                  </details>
+                ))
+              )}
+            </div>
+          </div>
+        </>
+      )}
     </>
   );
 }
