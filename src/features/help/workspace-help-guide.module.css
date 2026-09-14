@@ -36,6 +36,14 @@
   line-height: 1;
 }
 
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(14, 26, 22, 0.45);
+  backdrop-filter: blur(2px);
+  z-index: 1000;
+}
+
 .drawer {
   position: fixed;
   inset: 0 0 0 auto;
@@ -52,15 +60,10 @@
   box-shadow: -16px 0 48px rgba(20, 37, 31, 0.18);
   display: flex;
   flex-direction: column;
-  z-index: 100;
+  z-index: 1001;
   color: var(--ink, #14251f);
   box-sizing: border-box;
   max-width: 100vw;
-}
-
-.drawer::backdrop {
-  background: rgba(14, 26, 22, 0.45);
-  backdrop-filter: blur(2px);
 }
 
 .drawerHeader {
