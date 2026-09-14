@@ -33,7 +33,6 @@ export function ProjectJourney({
     const handleHashChange = () => {
       const hash = window.location.hash;
       if (hash === "#recommendation") setScrolledStage("recommendation");
-      else if (hash === "#proposal") setScrolledStage("proposal");
       else setScrolledStage("overview");
     };
 
@@ -43,11 +42,7 @@ export function ProjectJourney({
 
     const handleScroll = () => {
       const rec = document.getElementById("recommendation");
-      const prop = document.getElementById("proposal");
-
-      if (prop && prop.getBoundingClientRect().top < 300) {
-        setScrolledStage("proposal");
-      } else if (rec && rec.getBoundingClientRect().top < 300) {
+      if (rec && rec.getBoundingClientRect().top < 300) {
         setScrolledStage("recommendation");
       } else {
         setScrolledStage("overview");
@@ -72,7 +67,7 @@ export function ProjectJourney({
       label: "4. Proposal",
       href: proposalRunId
         ? `/workspace/projects/${scenarioId}/proposal/${proposalRunId}`
-        : `/workspace/projects/${scenarioId}#proposal`,
+        : `/workspace/projects/${scenarioId}/assessment`,
     },
     { id: "delivery", label: "5. Delivery", href: `/workspace/decisions?scenario=${scenarioId}` },
   ] as const;
