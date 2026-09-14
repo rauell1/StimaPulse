@@ -142,10 +142,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ scenar
               </div>
             )}
 
-            {/* Operational & Financial Performance */}
-            <div>
+            {/* Operational Energy Dispatch */}
+            <div style={{ marginBottom: "20px" }}>
               <h3 style={{ fontSize: "14px", fontWeight: "600", textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--muted)", marginBottom: "8px" }}>
-                Energy Dispatch &amp; Financial Returns
+                Energy Dispatch &amp; Grid Interaction
               </h3>
               <dl className="client-summary">
                 <div>
@@ -164,24 +164,35 @@ export default async function ProjectPage({ params }: { params: Promise<{ scenar
                   <dt>Unserved demand</dt>
                   <dd>{outputs.dispatch.unservedKwhDay.toFixed(1)} kWh</dd>
                 </div>
-                {outputs.financial.baselineCostDayMinor > 0 && (
-                  <>
-                    <div>
-                      <dt>Estimated daily saving</dt>
-                      <dd>{money(outputs.financial.savingsDayMinor)}</dd>
-                    </div>
-                    <div>
-                      <dt>Estimated annual saving</dt>
-                      <dd>{money(outputs.financial.savingsDayMinor * 365)}</dd>
-                    </div>
-                    <div>
-                      <dt>Simple payback</dt>
-                      <dd>{outputs.financial.simplePaybackYears === null ? "Not reached" : `${outputs.financial.simplePaybackYears.toFixed(1)} years`}</dd>
-                    </div>
-                  </>
-                )}
               </dl>
             </div>
+
+            {/* Financial Returns & Commercial Value */}
+            {outputs.financial.baselineCostDayMinor > 0 && (
+              <div style={{ marginBottom: "20px" }}>
+                <h3 style={{ fontSize: "14px", fontWeight: "600", textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--muted)", marginBottom: "8px" }}>
+                  Financial Returns &amp; Commercial Value
+                </h3>
+                <dl className="client-summary">
+                  <div>
+                    <dt>Estimated daily saving</dt>
+                    <dd>{money(outputs.financial.savingsDayMinor)}</dd>
+                  </div>
+                  <div>
+                    <dt>Estimated annual saving</dt>
+                    <dd>{money(outputs.financial.savingsDayMinor * 365)}</dd>
+                  </div>
+                  <div>
+                    <dt>Simple payback</dt>
+                    <dd>{outputs.financial.simplePaybackYears === null ? "Not reached" : `${outputs.financial.simplePaybackYears.toFixed(1)} years`}</dd>
+                  </div>
+                  <div>
+                    <dt>Lifetime project saving</dt>
+                    <dd>{money(outputs.financial.lifetimeSavingsMinor || outputs.financial.savingsDayMinor * 365 * 25)}</dd>
+                  </div>
+                </dl>
+              </div>
+            )}
 
             {hasRecommendation && (
               <div className="scenario-toolbar" style={{ marginTop: "20px" }}>
