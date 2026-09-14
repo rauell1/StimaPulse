@@ -367,16 +367,23 @@ body > main { flex:1 0 auto; }
 .proposal-quotation-controls .proposal-quotation-note { max-width:620px; margin:0; line-height:1.55; }
 .proposal-itemized-toggle { display:inline-flex; align-items:center; gap:8px; min-height:44px; color:var(--ink); font-size:12px; font-weight:700; white-space:nowrap; cursor:pointer; }
 .proposal-itemized-toggle input { width:18px; height:18px; accent-color:var(--moss); }
-.proposal-bom-table thead th { background:#f0f3ee; font-size:12px; }
-.proposal-bom-table td,.proposal-bom-table th { font-size:13px; vertical-align:top; }
-.proposal-bom-table .num { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
-.proposal-bom-table .item-category,.proposal-bom-table .item-spec { display:block; color:var(--muted); }
-.proposal-bom-table .item-category { margin-bottom:2px; font-size:9px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; }
-.proposal-bom-table .item-name { display:block; color:var(--ink); font-weight:700; }
-.table-hint { color:var(--muted); font-size:11px; font-weight:500; }
-.proposal-subtotal>* { background:var(--surface-muted); font-weight:700; }
-.proposal-bom-total { background:#eef5f1; }
-.proposal-bom-total td { color:#1a4d35; }
+.proposal-bom-table { width: 100%; border-collapse: collapse; }
+.proposal-bom-table th, .proposal-bom-table td { padding: 14px 18px; font-size: 13px; vertical-align: middle; }
+.proposal-bom-table thead th { background: #f2f5ef; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); border-bottom: 2px solid #e1e6de; }
+.proposal-bom-table th:first-child, .proposal-bom-table td:first-child { padding-left: 24px; text-align: left; }
+.proposal-bom-table th:last-child, .proposal-bom-table td:last-child { padding-right: 24px; }
+.proposal-bom-table tbody tr { border-bottom: 1px solid #e8ede5; }
+.proposal-bom-table tbody tr:hover { background: #fbfcf9; }
+.proposal-bom-table .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.proposal-bom-table .item-category, .proposal-bom-table .item-spec { display: block; color: var(--muted); }
+.proposal-bom-table .item-category { margin-bottom: 3px; font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--moss); }
+.proposal-bom-table .item-name { display: block; color: var(--ink); font-weight: 700; font-size: 13px; margin-bottom: 2px; }
+.proposal-bom-table .item-spec { font-size: 11px; line-height: 1.4; }
+.table-hint { color: var(--muted); font-size: 11px; font-weight: 500; margin-left: 6px; }
+.proposal-subtotal > * { background: var(--surface-muted); font-weight: 700; }
+.proposal-bom-total { background: #eef5f1; font-weight: 700; }
+.proposal-bom-total th { color: #102b24; font-size: 14px; }
+.proposal-bom-total td { color: #1a4d35; font-size: 15px; font-weight: 800; }
 .assistant-page { max-width:920px; }
 .assistant-panel { margin-top:24px; border:1px solid var(--line); border-radius:16px; background:#fff; overflow:hidden; }
 .assistant-messages { min-height:360px; max-height:60vh; overflow:auto; padding:24px; display:grid; align-content:start; gap:14px; }
@@ -811,6 +818,111 @@ details.engineering-details {
 .calc-section-body .toggle-field input[type="checkbox"] { width: auto; padding: 0; border: none; background: none; box-shadow: none; accent-color: var(--moss); }
 /* field suffix / hint reset so they don't inherit the label uppercase */
 .calc-section-body label small { font-size: 11px; font-weight: 400; color: var(--muted); text-transform: none; letter-spacing: 0; }
+
+/* Measured Load Import Card */
+.measured-load-import-card {
+  margin: 10px 0;
+  border: 1px solid #dce2d8;
+  border-radius: 10px;
+  background: #f8faf6;
+  overflow: hidden;
+}
+.measured-load-summary {
+  padding: 10px 14px;
+  background: #f1f5ee;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.measured-load-summary small {
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 11px;
+}
+.measured-load-body {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: #fff;
+}
+.measured-checkbox-label {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 8px !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  color: var(--ink) !important;
+  text-transform: none !important;
+  cursor: pointer;
+  margin: 4px 0;
+}
+.measured-checkbox-label input[type="checkbox"] {
+  width: 16px !important;
+  height: 16px !important;
+  accent-color: var(--moss);
+  flex-shrink: 0;
+  margin: 0;
+}
+.measured-preview-box {
+  padding: 12px;
+  border: 1px solid #d4ded0;
+  border-radius: 8px;
+  background: #f9fbf8;
+  margin-top: 8px;
+}
+
+/* 2-column input grid for compact Grid & Tariff view */
+.calc-grid-2col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+@media (max-width: 600px) {
+  .calc-grid-2col {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Collapsible Tariff Inspector Drawer */
+.calc-tariff-inspector-drawer {
+  margin: 12px 0;
+  border: 1px solid #cad6c4;
+  border-radius: 10px;
+  background: #f8faf6;
+  overflow: hidden;
+}
+.calc-tariff-inspector-summary {
+  padding: 11px 14px;
+  background: #edf3e9;
+  font-size: 12px;
+  font-weight: 700;
+  color: #143527;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: background 0.15s ease;
+}
+.calc-tariff-inspector-summary:hover {
+  background: #e2ecdc;
+}
+.calc-tariff-inspector-summary small {
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 11px;
+}
+.calc-tariff-inspector-body {
+  padding: 12px;
+  background: #fff;
+  border-top: 1px solid #dce4d7;
+}
+
 /* Inputs + Equipment side by side, Results full-width below */
 .calc-col-inputs    { grid-column: 1; grid-row: 1; }
 .calc-col-equipment { grid-column: 2; grid-row: 1; }

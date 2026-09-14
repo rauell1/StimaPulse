@@ -43,7 +43,6 @@ export function ProposalSummary({
     : [];
   const subtotal = categories.reduce((sum, [, v]) => sum + v, 0);
   const colours = ["#235c48", "#586e95", "#b27631", "#866493"];
-  const warnings = sizing?.warnings ?? [];
   return (
     <section className={styles.summary}>
       <h2>Investment summary</h2>
@@ -176,29 +175,6 @@ export function ProposalSummary({
               ? `Installed cost: ${money((sizing.cost.total * 10 ** exponent) / inputs.pv.dcKwp)} per kWp.`
               : "Cost per kWp is unavailable without PV capacity."}
           </p>
-          <details className={styles.details}>
-            <summary>Quotation checks and source</summary>
-            <p>
-              {sizing.bom.source}. Catalog version {sizing.catalogVersion}.
-            </p>
-            {warnings.length ? (
-              <ul>
-                {warnings.map((w, i) => (
-                  <li key={i}>{w}</li>
-                ))}
-              </ul>
-            ) : (
-              <p>
-                No stored sizing warnings. Final supplier pricing and site
-                conditions still need confirmation.
-              </p>
-            )}
-            <p>
-              Allowances, estimated rates and optional items must be checked
-              against the itemized quotation. Equipment share is a review aid,
-              not a universal acceptance threshold.
-            </p>
-          </details>
         </>
       ) : null}
       <h3>If solar conditions change</h3>
