@@ -319,6 +319,11 @@ export function WorkspaceHelpGuide() {
         className={styles.drawer}
         aria-labelledby={titleId}
         onClose={handleClose}
+        onClick={(e) => {
+          if (e.target === dialogRef.current) {
+            handleClose();
+          }
+        }}
       >
         <header className={styles.drawerHeader}>
           <div className={styles.drawerHeaderTitle}>
