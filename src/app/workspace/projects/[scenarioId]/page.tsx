@@ -72,119 +72,181 @@ export default async function ProjectPage({ params }: { params: Promise<{ scenar
       <Link className="text-link" href="/workspace/projects">Back to projects</Link>
       <header className="ws-header">
         <p className="eyebrow"><span /> {scenario.siteName}</p>
-        <h1>{scenario.name}</h1>
-        <p className="ws-muted">{nextStepCopy.subtitle}</p>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "16px" }}>
+          <div>
+            <h1>{scenario.name}</h1>
+            <p className="ws-muted">{nextStepCopy.subtitle} · {nextStepCopy.body}</p>
+          </div>
+          <div className="scenario-toolbar" style={{ margin: 0 }}>
+            {nextStep.kind === "calculation-in-progress" ? (
+              <button type="button" className="primary-button" disabled aria-busy="true">
+                Calculating…
+              </button>
+            ) : nextStep.kind === "review-recommendation" ? (
+              <Link className="primary-button" href={nextStep.proposal.href}>
+                Open client proposal →
+              </Link>
+            ) : (
+              <Link className="primary-button" href={nextStep.href}>
+                {nextStep.label} →
+              </Link>
+            )}
+            <Link className="oauth-button" href={`/workspace/projects/${scenario.id}/assessment`}>
+              Edit assumptions
+            </Link>
+            <ScenarioActions scenarioId={scenario.id} canDelete={canDelete} />
+          </div>
+        </div>
       </header>
 
       <ProjectJourney scenarioId={scenario.id} projectName={scenario.name} stage="overview" proposalRunId={run?.id} />
 
-      <section className="ws-card" aria-label="Project next action">
-        <p className="eyebrow">Next step</p>
-        <h2>{nextStepCopy.heading}</h2>
-        <p className="ws-muted">{nextStepCopy.body}</p>
-        <div className="scenario-toolbar">
-          {nextStep.kind === "calculation-in-progress" ? (
-            <button type="button" className="primary-button" disabled aria-busy="true">
-              Calculating…
-            </button>
-          ) : nextStep.kind === "review-recommendation" ? (
-            <Link className="primary-button" href={nextStep.proposal.href}>
-              Open client proposal
-            </Link>
-          ) : (
-            <Link className="primary-button" href={nextStep.href}>
-              {nextStep.label}
-            </Link>
-          )}
-        </div>
-      </section>
-
       <section className="ws-card" id="recommendation" aria-label="Recommendation">
         <p className="eyebrow">Recommendation</p>
-        <h2>{outputs ? "What this option could deliver" : "Recommendation pending"}</h2>
+        <h2>{outputs ? "System Sizing & Performance Outcome" : "Recommendation pending"}</h2>
         {!outputs ? (
-          <p className="ws-muted">Complete and calculate the assessment to see the recommended outcome.</p>
+          <div>
+            <p className="ws-muted">Complete and calculate the assessment to see the recommended system sizing, dispatch simulation, and financial savings.</p>
+            <div className="scenario-toolbar" style={{ marginTop: "16px" }}>
+              <Link className="primary-button" href={`/workspace/projects/${scenario.id}/assessment`}>
+                Start technical assessment →
+              </Link>
+            </div>
+          </div>
         ) : (
           <>
-            <dl className="client-summary">
-              <div><dt>Daily demand served</dt><dd>{(outputs.dispatch.loadKwhDay + outputs.dispatch.evKwhDay).toFixed(1)} kWh</dd></div>
-              <div><dt>Renewable contribution</dt><dd>{outputs.dispatch.renewableFrac === null ? "Not available" : `${(outputs.dispatch.renewableFrac * 100).toFixed(0)}%`}</dd></div>
-              <div><dt>Grid energy required</dt><dd>{outputs.dispatch.gridImportKwhDay.toFixed(1)} kWh</dd></div>
-              <div><dt>Unserved demand</dt><dd>{outputs.dispatch.unservedKwhDay.toFixed(1)} kWh</dd></div>
-              {outputs.financial.baselineCostDayMinor > 0 && (
-                <>
-                  <div><dt>Estimated daily saving</dt><dd>{money(outputs.financial.savingsDayMinor)}</dd></div>
-                  <div><dt>Simple payback</dt><dd>{outputs.financial.simplePaybackYears === null ? "Not reached" : `${outputs.financial.simplePaybackYears.toFixed(1)} years`}</dd></div>
-                </>
-              )}
-            </dl>
+            {/* System Hardware Configuration */}
+            {scenario.draft && (
+              <div style={{ marginBottom: "20px" }}>
+                <h3 style={{ fontSize: "14px", fontWeight: "600", textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--muted)", marginBottom: "8px" }}>
+                  Hardware Sizing Specifications
+                </h3>
+                <dl className="client-summary">
+                  <div>
+                    <dt>Solar PV Capacity</dt>
+                    <dd>{scenario.draft.pvKwp > 0 ? `${scenario.draft.pvKwp} kWp` : "None"}</dd>
+                  </div>
+                  <div>
+                    <dt>Inverter Capacity</dt>
+                    <dd>{scenario.draft.inverterAcKw > 0 ? `${scenario.draft.inverterAcKw} kW AC` : "None"}</dd>
+                  </div>
+                  <div>
+                    <dt>Battery Storage (BESS)</dt>
+                    <dd>{scenario.draft.batteryKwh > 0 ? `${scenario.draft.batteryKwh} kWh` : "None"}</dd>
+                  </div>
+                  <div>
+                    <dt>Target Autonomy</dt>
+                    <dd>{scenario.draft.backupHours > 0 ? `${scenario.draft.backupHours} hours` : "Standard"}</dd>
+                  </div>
+                </dl>
+              </div>
+            )}
+
+            {/* Operational & Financial Performance */}
+            <div>
+              <h3 style={{ fontSize: "14px", fontWeight: "600", textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--muted)", marginBottom: "8px" }}>
+                Energy Dispatch &amp; Financial Returns
+              </h3>
+              <dl className="client-summary">
+                <div>
+                  <dt>Daily demand served</dt>
+                  <dd>{(outputs.dispatch.loadKwhDay + outputs.dispatch.evKwhDay).toFixed(1)} kWh</dd>
+                </div>
+                <div>
+                  <dt>Renewable contribution</dt>
+                  <dd>{outputs.dispatch.renewableFrac === null ? "Not available" : `${(outputs.dispatch.renewableFrac * 100).toFixed(0)}%`}</dd>
+                </div>
+                <div>
+                  <dt>Grid energy required</dt>
+                  <dd>{outputs.dispatch.gridImportKwhDay.toFixed(1)} kWh/day</dd>
+                </div>
+                <div>
+                  <dt>Unserved demand</dt>
+                  <dd>{outputs.dispatch.unservedKwhDay.toFixed(1)} kWh</dd>
+                </div>
+                {outputs.financial.baselineCostDayMinor > 0 && (
+                  <>
+                    <div>
+                      <dt>Estimated daily saving</dt>
+                      <dd>{money(outputs.financial.savingsDayMinor)}</dd>
+                    </div>
+                    <div>
+                      <dt>Estimated annual saving</dt>
+                      <dd>{money(outputs.financial.savingsDayMinor * 365)}</dd>
+                    </div>
+                    <div>
+                      <dt>Simple payback</dt>
+                      <dd>{outputs.financial.simplePaybackYears === null ? "Not reached" : `${outputs.financial.simplePaybackYears.toFixed(1)} years`}</dd>
+                    </div>
+                  </>
+                )}
+              </dl>
+            </div>
+
+            {hasRecommendation && (
+              <div className="scenario-toolbar" style={{ marginTop: "20px" }}>
+                <Link className="primary-button" href={nextStep.proposal.href}>
+                  Open client proposal document →
+                </Link>
+              </div>
+            )}
+
             {outputs.warnings.length > 0 && (
-              <details className="advanced-disclosure">
+              <details className="advanced-disclosure" style={{ marginTop: "16px" }}>
                 <summary>Assumptions and cautions ({outputs.warnings.length})</summary>
-                <div className="advanced-content"><ul>{outputs.warnings.map((warning) => <li key={warning.code}>{warning.message}</li>)}</ul></div>
+                <div className="advanced-content">
+                  <ul>{outputs.warnings.map((warning) => <li key={warning.code}>{warning.message}</li>)}</ul>
+                </div>
               </details>
             )}
           </>
         )}
       </section>
 
-      <section className="ws-card" id="proposal" aria-label="Proposal">
-        <p className="eyebrow">Proposal</p>
-        <h2>Turn the recommendation into a client conversation.</h2>
-        <p className="ws-muted">The proposal explains the recommended system, commercial value, assumptions and delivery steps in plain language.</p>
-        {hasRecommendation ? (
-          <Link className="primary-button" href={nextStep.proposal.href}>View proposal</Link>
-        ) : (
-          <p className="ws-muted">A proposal becomes available after the first completed assessment.</p>
-        )}
-      </section>
-
-      <section className="ws-card" aria-label="Delivery">
-        <p className="eyebrow">Delivery</p>
-        <h2>Move from recommendation to implementation.</h2>
-        <p className="ws-muted">Explore finance, suppliers, fleet assets and performance monitoring when the client is ready.</p>
-        <Link className="primary-button" href={`/workspace/decisions?scenario=${scenario.id}`}>Open delivery workspace</Link>
-      </section>
-
-      <section className="ws-card" aria-label="Simulation Lab">
-        <p className="eyebrow">Simulation Lab</p>
-        <h2>Test engineering assumptions and explore alternative designs.</h2>
-        <p className="ws-muted">Interactively tune solar, battery and load parameters to see how the system performs across a full representative year.</p>
-        <Link className="primary-button" href={`/workspace/simulate?scenario=${scenario.id}`}>Open simulation lab</Link>
-      </section>
-
-      <details className="advanced-disclosure">
-        <summary>Advanced: versions, engineering reports and data</summary>
-        <div className="advanced-content">
-          <div className="scenario-toolbar">
-            <Link className="oauth-button" href={`/workspace/projects/${scenario.id}/assessment`}>Edit technical assumptions</Link>
-            <ScenarioActions scenarioId={scenario.id} canDelete={canDelete} />
+      <section className="ws-card" aria-label="Calculation History and Engineering Reports">
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px", flexWrap: "wrap", gap: "12px" }}>
+          <div>
+            <p className="eyebrow" style={{ margin: 0 }}>Runs &amp; Reports</p>
+            <h2 style={{ margin: "4px 0 0" }}>Calculation History</h2>
           </div>
           <RequestRunButton scenarioId={scenario.id} />
-          {runs.length === 0 ? <p className="ws-muted">No assessment history yet.</p> : (
-            <ul className="run-history">
-              {runs.map((item) => (
-                <li key={item.id}>
-                  <div>
-                    <strong>{item.status}</strong>
-                    <p className="ws-muted">{item.createdAt.toISOString().slice(0, 16).replace("T", " ")} UTC · {item.engineName} v{item.engineVersion}</p>
-                  </div>
-                  {item.status === "queued" || item.status === "running" ? <CancelRunButton runId={item.id} /> : null}
-                  <span className="run-links">
-                    {item.status === "succeeded" && item.outputs ? (
-                      <>
-                        <Link className="ws-badge" href={`/workspace/projects/${scenario.id}/report/${item.id}`}>Engineering report</Link>
-                        <a className="ws-badge" href={item.artifactStatus === "succeeded" && item.artifactReportId ? `/api/reports/${item.artifactReportId}/download` : `/api/runs/${item.id}/export`} download>Data export</a>
-                      </>
-                    ) : null}
-                    <DeleteRunButton runId={item.id} />
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
         </div>
-      </details>
+
+        {runs.length === 0 ? (
+          <p className="ws-muted">No assessment history yet.</p>
+        ) : (
+          <ul className="run-history">
+            {runs.map((item) => (
+              <li key={item.id}>
+                <div>
+                  <strong>{item.status}</strong>
+                  <p className="ws-muted">
+                    {item.createdAt.toISOString().slice(0, 16).replace("T", " ")} UTC · {item.engineName} v{item.engineVersion}
+                  </p>
+                </div>
+                {item.status === "queued" || item.status === "running" ? <CancelRunButton runId={item.id} /> : null}
+                <span className="run-links">
+                  {item.status === "succeeded" && item.outputs ? (
+                    <>
+                      <Link className="ws-badge" href={`/workspace/projects/${scenario.id}/report/${item.id}`}>
+                        Engineering report
+                      </Link>
+                      <a
+                        className="ws-badge"
+                        href={item.artifactStatus === "succeeded" && item.artifactReportId ? `/api/reports/${item.artifactReportId}/download` : `/api/runs/${item.id}/export`}
+                        download
+                      >
+                        Data export
+                      </a>
+                    </>
+                  ) : null}
+                  <DeleteRunButton runId={item.id} />
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </main>
   );
 }
