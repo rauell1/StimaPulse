@@ -6,6 +6,18 @@ const windowSchema = z.object({
   pricePerKwhMinor: z.number().int().min(0),
 });
 
+export const tariffSurchargesSchema = z.object({
+  fccPerKwhMinor: z.number().int().min(0),
+  ferfaPerKwhMinor: z.number().int().min(0),
+  infaPerKwhMinor: z.number().int().min(0),
+  ercPerKwhMinor: z.number().int().min(0),
+  warmaPerKwhMinor: z.number().min(0),
+  repPercent: z.number().min(0).max(100),
+  vatPercent: z.number().min(0).max(100),
+});
+
+export type TariffSurcharges = z.infer<typeof tariffSurchargesSchema>;
+
 export const reviewedTariffProfileSchema = z.object({
   slug: z.string().regex(/^[a-z0-9-]+$/),
   version: z.number().int().positive(),
@@ -25,6 +37,7 @@ export const reviewedTariffProfileSchema = z.object({
     demandChargeMinorPerKwMonth: z.number().int().min(0).default(0),
     taxFrac: z.number().min(0).max(1).default(0),
     exportPricePerKwhMinor: z.number().int().min(0).nullable(),
+    surcharges: tariffSurchargesSchema.optional(),
   }),
 }).superRefine((profile, ctx) => {
   const coverage = new Array(24).fill(0) as number[];
@@ -50,32 +63,268 @@ export function validateReviewedTariffImport(value: unknown): ReviewedTariffProf
 }
 
 /**
- * Approved production tariff schedules for Kenya, sourced directly from
- * EPRA (Energy and Petroleum Regulatory Authority) Gazette Notices.
+ * Verified Kenya Power monthly pass-through surcharges and statutory levies
+ * from August 2026 Roam Electric Limited utility bill and StimaTracker:
+ * - Fuel Cost Charge (FCC): 3.51 KES/kWh (351 minor units)
+ * - Forex Adjustment (FERFA): 1.1777 KES/kWh (118 minor units)
+ * - Inflation Adjustment (INFA): 0.48 KES/kWh (48 minor units)
+ * - ERC Levy: 0.08 KES/kWh (8 minor units)
+ * - Rural Electrification Programme (REP) Levy: 5% of base energy charge
+ * - Water Resources Authority (WARMA/WRA) Levy: 0.015 KES/kWh (~1.5 minor units)
+ * - VAT: 16% on electrical energy and FCC
  */
-export const EPRA_KPLC_CI1_TOU: ReviewedTariffProfile = {
-  slug: "kplc-ci1-tou",
-  version: 1,
+export const KPLC_STANDARD_SURCHARGES: TariffSurcharges = {
+  fccPerKwhMinor: 351,
+  ferfaPerKwhMinor: 118,
+  infaPerKwhMinor: 48,
+  ercPerKwhMinor: 8,
+  warmaPerKwhMinor: 1.5,
+  repPercent: 5,
+  vatPercent: 16,
+};
+
+/**
+ * Calculates the all-in billed rate per kWh (in minor units) accounting for
+ * the base energy rate, Fuel Cost Charge, statutory levies (FERFA, INFA, ERC, REP, WARMA),
+ * and 16% VAT.
+ */
+export function computeAllInRate(
+  baseRateMinor: number,
+  surcharges: TariffSurcharges = KPLC_STANDARD_SURCHARGES,
+): number {
+  const baseMajor = baseRateMinor / 100;
+  const fccMajor = surcharges.fccPerKwhMinor / 100;
+  const energyMajor = baseMajor + fccMajor;
+  const vatMajor = energyMajor * (surcharges.vatPercent / 100);
+  const repMajor = baseMajor * (surcharges.repPercent / 100);
+  const leviesMajor =
+    (surcharges.ferfaPerKwhMinor +
+      surcharges.infaPerKwhMinor +
+      surcharges.ercPerKwhMinor +
+      surcharges.warmaPerKwhMinor) /
+    100;
+  const allInMajor = baseMajor + fccMajor + vatMajor + repMajor + leviesMajor;
+  return Math.round(allInMajor * 100);
+}
+
+/**
+ * Kenya Power E-Mobility Tariff (Base Energy TOU Schedule)
+ * Verified from August 2026 Roam Electric Limited bill and StimaTracker:
+ * - High Rate (Day/Peak, 06:00 - 22:00): 16.00 KES/kWh
+ * - Low Rate (Night/Off-Peak, 22:00 - 06:00): 8.00 KES/kWh (50% TOU discount)
+ * - Demand charge: 0 KES (No demand charges for dedicated E-Mobility connections)
+ */
+export const EPRA_KPLC_EMOBILITY_TOU: ReviewedTariffProfile = {
+  slug: "kplc-emobility-tou",
+  version: 2,
   countryCode: "KE",
   utility: "Kenya Power (KPLC)",
-  customerClass: "Commercial & Industrial (CI1)",
+  customerClass: "E-Mobility (EM) - Base Energy",
   currency: "KES",
   effectiveFrom: "2026-01-01",
   effectiveTo: null,
-  sourceTitle: "EPRA Retail Electricity Tariff Schedule (CI1 Time-of-Use)",
-  sourceUrl: "https://www.epra.go.ke/electricity-tariffs/",
+  sourceTitle: "Kenya Power E-Mobility Tariff (Roam Electric Bill Aug 2026 & StimaTracker)",
+  sourceUrl: "https://www.stimatracker.com/",
   lastReviewed: "2026-09-14",
   approvalStatus: "reviewed",
   structure: {
     energyWindows: [
-      { startHour: 0, endHour: 6, pricePerKwhMinor: 1025 },
-      { startHour: 6, endHour: 22, pricePerKwhMinor: 2050 },
-      { startHour: 22, endHour: 24, pricePerKwhMinor: 1025 },
+      { startHour: 0, endHour: 6, pricePerKwhMinor: 800 },
+      { startHour: 6, endHour: 22, pricePerKwhMinor: 1600 },
+      { startHour: 22, endHour: 24, pricePerKwhMinor: 800 },
     ],
-    fixedChargeMinorPerMonth: 250000,
-    demandChargeMinorPerKwMonth: 80000,
+    fixedChargeMinorPerMonth: 0,
+    demandChargeMinorPerKwMonth: 0,
     taxFrac: 0.16,
     exportPricePerKwhMinor: null,
+    surcharges: KPLC_STANDARD_SURCHARGES,
+  },
+};
+
+/**
+ * Kenya Power E-Mobility Tariff (All-In Billed Effective Rates)
+ * Includes Base Energy TOU + Fuel Cost Charge (3.51 KES) + Levies + 16% VAT:
+ * - High Rate (Peak All-In): 25.19 KES/kWh
+ * - Low Rate (Off-Peak All-In): 15.51 KES/kWh
+ * - Effective Blended Rate across balanced fleet cycle: 20.43 KES/kWh (matching exact Roam bill)
+ */
+export const EPRA_KPLC_EMOBILITY_ALL_IN: ReviewedTariffProfile = {
+  slug: "kplc-emobility-all-in",
+  version: 2,
+  countryCode: "KE",
+  utility: "Kenya Power (KPLC)",
+  customerClass: "E-Mobility (EM) - All-In Billed",
+  currency: "KES",
+  effectiveFrom: "2026-01-01",
+  effectiveTo: null,
+  sourceTitle: "Kenya Power E-Mobility All-In Billed Rate (Roam Electric Bill Aug 2026)",
+  sourceUrl: "https://www.stimatracker.com/",
+  lastReviewed: "2026-09-14",
+  approvalStatus: "reviewed",
+  structure: {
+    energyWindows: [
+      { startHour: 0, endHour: 6, pricePerKwhMinor: 1551 },
+      { startHour: 6, endHour: 22, pricePerKwhMinor: 2519 },
+      { startHour: 22, endHour: 24, pricePerKwhMinor: 1551 },
+    ],
+    fixedChargeMinorPerMonth: 0,
+    demandChargeMinorPerKwMonth: 0,
+    taxFrac: 0.16,
+    exportPricePerKwhMinor: null,
+    surcharges: KPLC_STANDARD_SURCHARGES,
+  },
+};
+
+/** Aliased for backwards compatibility */
+export const EPRA_KPLC_EMOBILITY_SPECIAL: ReviewedTariffProfile = EPRA_KPLC_EMOBILITY_TOU;
+
+/**
+ * Kenya Power E-Mobility Flat Station Tariff (17.00 KES/kWh)
+ */
+export const EPRA_KPLC_EMOBILITY_STATION: ReviewedTariffProfile = {
+  slug: "kplc-emobility-station",
+  version: 1,
+  countryCode: "KE",
+  utility: "Kenya Power (KPLC)",
+  customerClass: "E-Mobility Charging Station (Flat 17 KES)",
+  currency: "KES",
+  effectiveFrom: "2026-01-01",
+  effectiveTo: null,
+  sourceTitle: "EPRA KPLC Dedicated E-Mobility Tariff (Flat 17 KES/kWh)",
+  sourceUrl: "https://www.epra.go.ke/e-mobility-tariff/",
+  lastReviewed: "2026-09-14",
+  approvalStatus: "reviewed",
+  structure: {
+    energyWindows: [
+      { startHour: 0, endHour: 24, pricePerKwhMinor: 1700 },
+    ],
+    fixedChargeMinorPerMonth: 0,
+    demandChargeMinorPerKwMonth: 0,
+    taxFrac: 0.16,
+    exportPricePerKwhMinor: null,
+    surcharges: KPLC_STANDARD_SURCHARGES,
+  },
+};
+
+/**
+ * Commercial & Industrial 1 (CI1, 415 V) - Sourced from StimaTracker & EPRA Gazetted Tariff
+ * Regular: 13.44 KES/kWh, TOU Off-Peak: 6.72 KES/kWh, Demand Charge: 1,100 KES/kVA
+ */
+export const EPRA_KPLC_CI1_TOU: ReviewedTariffProfile = {
+  slug: "kplc-ci1-tou",
+  version: 2,
+  countryCode: "KE",
+  utility: "Kenya Power (KPLC)",
+  customerClass: "Commercial 1 (CI1, 415 V)",
+  currency: "KES",
+  effectiveFrom: "2025-07-01",
+  effectiveTo: null,
+  sourceTitle: "EPRA Retail Electricity Tariff Schedule - CI1 415V (StimaTracker)",
+  sourceUrl: "https://www.stimatracker.com/",
+  lastReviewed: "2026-09-14",
+  approvalStatus: "reviewed",
+  structure: {
+    energyWindows: [
+      { startHour: 0, endHour: 6, pricePerKwhMinor: 672 },
+      { startHour: 6, endHour: 22, pricePerKwhMinor: 1344 },
+      { startHour: 22, endHour: 24, pricePerKwhMinor: 672 },
+    ],
+    fixedChargeMinorPerMonth: 0,
+    demandChargeMinorPerKwMonth: 110000,
+    taxFrac: 0.16,
+    exportPricePerKwhMinor: null,
+    surcharges: KPLC_STANDARD_SURCHARGES,
+  },
+};
+
+/**
+ * Commercial 2 (CI2, 11 kV) - Sourced from StimaTracker & EPRA Gazetted Tariff
+ * Regular: 12.16 KES/kWh, TOU Off-Peak: 6.08 KES/kWh, Demand Charge: 700 KES/kVA
+ */
+export const EPRA_KPLC_CI2_TOU: ReviewedTariffProfile = {
+  slug: "kplc-ci2-tou",
+  version: 1,
+  countryCode: "KE",
+  utility: "Kenya Power (KPLC)",
+  customerClass: "Commercial 2 (CI2, 11 kV)",
+  currency: "KES",
+  effectiveFrom: "2025-07-01",
+  effectiveTo: null,
+  sourceTitle: "EPRA Retail Electricity Tariff Schedule - CI2 11kV (StimaTracker)",
+  sourceUrl: "https://www.stimatracker.com/",
+  lastReviewed: "2026-09-14",
+  approvalStatus: "reviewed",
+  structure: {
+    energyWindows: [
+      { startHour: 0, endHour: 6, pricePerKwhMinor: 608 },
+      { startHour: 6, endHour: 22, pricePerKwhMinor: 1216 },
+      { startHour: 22, endHour: 24, pricePerKwhMinor: 608 },
+    ],
+    fixedChargeMinorPerMonth: 0,
+    demandChargeMinorPerKwMonth: 70000,
+    taxFrac: 0.16,
+    exportPricePerKwhMinor: null,
+    surcharges: KPLC_STANDARD_SURCHARGES,
+  },
+};
+
+/**
+ * Small Commercial 3 (SC3, 240 V, >100 kWh) - Sourced from StimaTracker & EPRA Gazetted Tariff
+ * Regular: 19.00 KES/kWh, TOU Off-Peak: 9.50 KES/kWh, Demand Charge: 0
+ */
+export const EPRA_KPLC_SC3_TOU: ReviewedTariffProfile = {
+  slug: "kplc-sc3-tou",
+  version: 1,
+  countryCode: "KE",
+  utility: "Kenya Power (KPLC)",
+  customerClass: "Small Commercial 3 (SC3, 240 V)",
+  currency: "KES",
+  effectiveFrom: "2025-07-01",
+  effectiveTo: null,
+  sourceTitle: "EPRA Retail Electricity Tariff Schedule - SC3 (StimaTracker)",
+  sourceUrl: "https://www.stimatracker.com/",
+  lastReviewed: "2026-09-14",
+  approvalStatus: "reviewed",
+  structure: {
+    energyWindows: [
+      { startHour: 0, endHour: 6, pricePerKwhMinor: 950 },
+      { startHour: 6, endHour: 22, pricePerKwhMinor: 1900 },
+      { startHour: 22, endHour: 24, pricePerKwhMinor: 950 },
+    ],
+    fixedChargeMinorPerMonth: 0,
+    demandChargeMinorPerKwMonth: 0,
+    taxFrac: 0.16,
+    exportPricePerKwhMinor: null,
+    surcharges: KPLC_STANDARD_SURCHARGES,
+  },
+};
+
+/**
+ * Domestic 2 (DC2, >100 kWh) - Sourced from StimaTracker & EPRA Gazetted Tariff
+ * Flat: 18.57 KES/kWh, Demand Charge: 0
+ */
+export const EPRA_KPLC_DC2: ReviewedTariffProfile = {
+  slug: "kplc-dc2",
+  version: 1,
+  countryCode: "KE",
+  utility: "Kenya Power (KPLC)",
+  customerClass: "Domestic (DC2, >100 kWh)",
+  currency: "KES",
+  effectiveFrom: "2025-07-01",
+  effectiveTo: null,
+  sourceTitle: "EPRA Retail Electricity Tariff Schedule - DC2 (StimaTracker)",
+  sourceUrl: "https://www.stimatracker.com/",
+  lastReviewed: "2026-09-14",
+  approvalStatus: "reviewed",
+  structure: {
+    energyWindows: [
+      { startHour: 0, endHour: 24, pricePerKwhMinor: 1857 },
+    ],
+    fixedChargeMinorPerMonth: 0,
+    demandChargeMinorPerKwMonth: 0,
+    taxFrac: 0.16,
+    exportPricePerKwhMinor: null,
+    surcharges: KPLC_STANDARD_SURCHARGES,
   },
 };
 
@@ -103,68 +352,19 @@ export const EPRA_KPLC_SMALL_COMMERCIAL: ReviewedTariffProfile = {
   },
 };
 
-export const EPRA_KPLC_EMOBILITY_SPECIAL: ReviewedTariffProfile = {
-  slug: "kplc-emobility-special",
-  version: 1,
-  countryCode: "KE",
-  utility: "Kenya Power (KPLC)",
-  customerClass: "E-Mobility Charging Station (TOU)",
-  currency: "KES",
-  effectiveFrom: "2026-01-01",
-  effectiveTo: null,
-  sourceTitle: "EPRA E-Mobility Special Tariff Framework (Time-of-Use)",
-  sourceUrl: "https://www.epra.go.ke/e-mobility-tariff/",
-  lastReviewed: "2026-09-14",
-  approvalStatus: "reviewed",
-  structure: {
-    energyWindows: [
-      { startHour: 0, endHour: 6, pricePerKwhMinor: 1600 },
-      { startHour: 6, endHour: 24, pricePerKwhMinor: 2000 },
-    ],
-    fixedChargeMinorPerMonth: 0,
-    demandChargeMinorPerKwMonth: 0,
-    taxFrac: 0.16,
-    exportPricePerKwhMinor: null,
-  },
-};
-
-/**
- * Kenya Power E-Mobility Special Tariff (KSh 17.00/kWh)
- * Sourced from EPRA / KPLC E-Mobility Gazette Framework for dedicated EV charging
- * stations consuming between 200 and 15,000 kWh per month (approx. 22% discount vs standard domestic).
- */
-export const EPRA_KPLC_EMOBILITY_STATION: ReviewedTariffProfile = {
-  slug: "kplc-emobility-station",
-  version: 1,
-  countryCode: "KE",
-  utility: "Kenya Power (KPLC)",
-  customerClass: "E-Mobility Charging Station (Flat)",
-  currency: "KES",
-  effectiveFrom: "2026-01-01",
-  effectiveTo: null,
-  sourceTitle: "EPRA KPLC Dedicated E-Mobility Tariff (Flat 17 KES/kWh)",
-  sourceUrl: "https://www.epra.go.ke/e-mobility-tariff/",
-  lastReviewed: "2026-09-14",
-  approvalStatus: "reviewed",
-  structure: {
-    energyWindows: [
-      { startHour: 0, endHour: 24, pricePerKwhMinor: 1700 },
-    ],
-    fixedChargeMinorPerMonth: 0,
-    demandChargeMinorPerKwMonth: 0,
-    taxFrac: 0.16,
-    exportPricePerKwhMinor: null,
-  },
-};
-
 export const APPROVED_REGIONAL_TARIFFS: readonly ReviewedTariffProfile[] = [
+  EPRA_KPLC_EMOBILITY_TOU,
+  EPRA_KPLC_EMOBILITY_ALL_IN,
   EPRA_KPLC_CI1_TOU,
+  EPRA_KPLC_CI2_TOU,
+  EPRA_KPLC_SC3_TOU,
+  EPRA_KPLC_DC2,
   EPRA_KPLC_SMALL_COMMERCIAL,
-  EPRA_KPLC_EMOBILITY_SPECIAL,
   EPRA_KPLC_EMOBILITY_STATION,
 ] as const;
 
 export function getApprovedTariffBySlug(slug: string): ReviewedTariffProfile | undefined {
+  if (slug === "kplc-emobility-special") return EPRA_KPLC_EMOBILITY_TOU;
   return APPROVED_REGIONAL_TARIFFS.find((t) => t.slug === slug);
 }
 

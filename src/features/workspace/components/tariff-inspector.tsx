@@ -1,0 +1,355 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import {
+  APPROVED_REGIONAL_TARIFFS,
+  type ReviewedTariffProfile,
+  computeAllInRate,
+  KPLC_STANDARD_SURCHARGES,
+} from "@/domain/tariffs";
+import styles from "./tariff-inspector.module.css";
+
+export interface TariffInspectorProps {
+  countryCode: string;
+  currency: string;
+  offPeakPriceMajor: number;
+  peakPriceMajor: number;
+  demandChargePerKwMajor: number | null;
+  peakStartHour: number;
+  peakEndHour: number;
+  onApplyTariff: (tariff: {
+    offPeakPriceMajor: number;
+    peakPriceMajor: number;
+    demandChargePerKwMajor: number | null;
+    peakStartHour: number;
+    peakEndHour: number;
+    slug?: string;
+  }) => void;
+}
+
+export function TariffInspector({
+  countryCode,
+  currency,
+  offPeakPriceMajor,
+  peakPriceMajor,
+  demandChargePerKwMajor,
+  peakStartHour,
+  peakEndHour,
+  onApplyTariff,
+}: TariffInspectorProps) {
+  const [rateMode, setRateMode] = useState<"base" | "all-in">("base");
+  const [selectedSlug, setSelectedSlug] = useState<string>("kplc-emobility-tou");
+
+  const tariffs = useMemo(() => {
+    return APPROVED_REGIONAL_TARIFFS.filter((t) => t.countryCode === countryCode);
+  }, [countryCode]);
+
+  if (tariffs.length === 0) return null;
+
+  const activeProfile = tariffs.find((t) => t.slug === selectedSlug) ?? tariffs[0];
+
+  const checkMatchesDraft = (t: ReviewedTariffProfile, mode: "base" | "all-in") => {
+    const tWin0 = t.structure.energyWindows[0];
+    const tWin1 = t.structure.energyWindows.find(
+      (w) => w.startHour >= 6 && w.startHour < 22,
+    );
+    let offMinor = tWin0?.pricePerKwhMinor ?? 0;
+    let peakMinor = tWin1 ? tWin1.pricePerKwhMinor : 0;
+    if (mode === "all-in") {
+      offMinor = computeAllInRate(offMinor, t.structure.surcharges);
+      if (peakMinor > 0) {
+        peakMinor = computeAllInRate(peakMinor, t.structure.surcharges);
+      }
+    }
+    const targetDemand =
+      t.structure.demandChargeMinorPerKwMonth > 0
+        ? t.structure.demandChargeMinorPerKwMonth / 100
+        : null;
+    const matchOff = Math.abs(offPeakPriceMajor - offMinor / 100) < 0.05;
+    const matchPeak =
+      Math.abs(peakPriceMajor - (peakMinor > 0 ? peakMinor / 100 : 0)) < 0.05;
+    const matchDemand = (demandChargePerKwMajor ?? null) === targetDemand;
+    const matchHours =
+      !tWin1 ||
+      (peakStartHour === tWin1.startHour && peakEndHour === tWin1.endHour);
+    return matchOff && matchPeak && matchDemand && matchHours;
+  };
+
+  const handleSelectTariff = (profile: ReviewedTariffProfile, mode: "base" | "all-in" = rateMode) => {
+    setSelectedSlug(profile.slug);
+
+    const win0 = profile.structure.energyWindows[0];
+    const win1 = profile.structure.energyWindows.find(
+      (w) => w.startHour >= 6 && w.startHour < 22,
+    );
+
+    let offPeakMinor = win0 ? win0.pricePerKwhMinor : 800;
+    let peakMinor = win1 ? win1.pricePerKwhMinor : 0;
+
+    if (mode === "all-in") {
+      offPeakMinor = computeAllInRate(offPeakMinor, profile.structure.surcharges ?? KPLC_STANDARD_SURCHARGES);
+      if (peakMinor > 0) {
+        peakMinor = computeAllInRate(peakMinor, profile.structure.surcharges ?? KPLC_STANDARD_SURCHARGES);
+      }
+    }
+
+    const offPeakMajor = offPeakMinor / 100;
+    const peakMajor = peakMinor > 0 ? peakMinor / 100 : 0;
+    const demandMajor =
+      profile.structure.demandChargeMinorPerKwMonth > 0
+        ? profile.structure.demandChargeMinorPerKwMonth / 100
+        : null;
+
+    onApplyTariff({
+      offPeakPriceMajor: offPeakMajor,
+      peakPriceMajor: peakMajor,
+      demandChargePerKwMajor: demandMajor,
+      peakStartHour: win1 ? win1.startHour : 6,
+      peakEndHour: win1 ? win1.endHour : 22,
+      slug: profile.slug,
+    });
+  };
+
+  const handleToggleMode = (newMode: "base" | "all-in") => {
+    setRateMode(newMode);
+    if (activeProfile) {
+      handleSelectTariff(activeProfile, newMode);
+    }
+  };
+
+  const isTou = activeProfile.structure.energyWindows.length > 1;
+  const win0 = activeProfile.structure.energyWindows[0];
+  const win1 = activeProfile.structure.energyWindows.find(
+    (w) => w.startHour >= 6 && w.startHour < 22,
+  );
+
+  const baseOffPeak = (win0?.pricePerKwhMinor ?? 800) / 100;
+  const basePeak = (win1?.pricePerKwhMinor ?? (win0?.pricePerKwhMinor ?? 800)) / 100;
+
+  const allInOffPeak = computeAllInRate(win0?.pricePerKwhMinor ?? 800, activeProfile.structure.surcharges) / 100;
+  const allInPeak = win1
+    ? computeAllInRate(win1.pricePerKwhMinor, activeProfile.structure.surcharges) / 100
+    : allInOffPeak;
+
+  const displayOffPeak = rateMode === "all-in" ? allInOffPeak : baseOffPeak;
+  const displayPeak = rateMode === "all-in" ? allInPeak : basePeak;
+  const demandKva = activeProfile.structure.demandChargeMinorPerKwMonth / 100;
+
+  return (
+    <div className={styles.container} aria-label="Tariff Inspector and Schedule Selector">
+      <div className={styles.header}>
+        <div className={styles.titleGroup}>
+          <h3>Electricity Tariffs &amp; Pass-Through Surcharges ({countryCode})</h3>
+          <p>
+            Official Kenya Power (KPLC) and EPRA schedules. Rates verified against Roam Electric utility bills and StimaTracker.
+          </p>
+        </div>
+        <div className={styles.modeSwitch} role="group" aria-label="Rate calculation mode">
+          <button
+            type="button"
+            className={`${styles.modeButton} ${rateMode === "base" ? styles.modeButtonActive : ""}`}
+            onClick={() => handleToggleMode("base")}
+            title="Base energy consumption rate without fuel or forex adjustments"
+          >
+            Base Energy
+          </button>
+          <button
+            type="button"
+            className={`${styles.modeButton} ${rateMode === "all-in" ? styles.modeButtonActive : ""}`}
+            onClick={() => handleToggleMode("all-in")}
+            title="All-in effective rate including FCC (3.51), FERFA, INFA, REP, and 16% VAT"
+          >
+            All-In Billed (with Levies &amp; VAT)
+          </button>
+        </div>
+      </div>
+
+      <div className={styles.grid}>
+        {tariffs.map((t) => {
+          const isSelected = selectedSlug === t.slug;
+          const tWin0 = t.structure.energyWindows[0];
+          const tWin1 = t.structure.energyWindows.find(
+            (w) => w.startHour >= 6 && w.startHour < 22,
+          );
+          const tBaseOffPeak = (tWin0?.pricePerKwhMinor ?? 0) / 100;
+          const tBasePeak = tWin1 ? tWin1.pricePerKwhMinor / 100 : tBaseOffPeak;
+          const tAllInOffPeak = computeAllInRate(tWin0?.pricePerKwhMinor ?? 0, t.structure.surcharges) / 100;
+          const tAllInPeak = tWin1
+            ? computeAllInRate(tWin1.pricePerKwhMinor, t.structure.surcharges) / 100
+            : tAllInOffPeak;
+
+          const pOffPeak = rateMode === "all-in" ? tAllInOffPeak : tBaseOffPeak;
+          const pPeak = rateMode === "all-in" ? tAllInPeak : tBasePeak;
+          const hasTou = t.structure.energyWindows.length > 1;
+
+          const isEmobility = t.slug.includes("emobility");
+          const isCi1 = t.slug.includes("ci1");
+
+          return (
+            <div
+              key={t.slug}
+              className={`${styles.card} ${isSelected ? styles.cardActive : ""}`}
+              onClick={() => handleSelectTariff(t)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  handleSelectTariff(t);
+                }
+              }}
+            >
+              <div>
+                <div className={styles.cardHeader}>
+                  <span className={styles.cardTitle}>{t.customerClass}</span>
+                  {isEmobility ? (
+                    <span className={`${styles.badge} ${styles.badgeVerified}`}>Verified Bill</span>
+                  ) : isCi1 ? (
+                    <span className={styles.badge}>Large C&amp;I</span>
+                  ) : (
+                    <span className={styles.badge}>EPRA</span>
+                  )}
+                </div>
+                <div className={styles.cardRates}>
+                  {hasTou ? (
+                    <>
+                      <div>
+                        Day / Peak: <strong>{pPeak.toFixed(2)} {currency}/kWh</strong>
+                      </div>
+                      <div>
+                        Night / Off-Peak: <strong>{pOffPeak.toFixed(2)} {currency}/kWh</strong>
+                      </div>
+                    </>
+                  ) : (
+                    <div>
+                      Flat Rate: <strong>{pOffPeak.toFixed(2)} {currency}/kWh</strong>
+                    </div>
+                  )}
+                  {t.structure.demandChargeMinorPerKwMonth > 0 ? (
+                    <div>
+                      Demand: <strong>{(t.structure.demandChargeMinorPerKwMonth / 100).toLocaleString()} {currency}/kVA</strong>
+                    </div>
+                  ) : (
+                    <div style={{ color: "var(--moss, #275d4a)", fontWeight: 600 }}>
+                      No Demand Charge
+                    </div>
+                  )}
+                </div>
+              </div>
+              {(() => {
+                const isApplied = checkMatchesDraft(t, rateMode);
+                return (
+                  <div style={{ marginTop: "0.5rem", fontSize: "0.72rem", color: isApplied ? "var(--moss, #275d4a)" : "var(--muted, #5c6b64)", fontWeight: 700 }}>
+                    {isApplied ? "Applied to Simulation" : isSelected ? "Selected (Click to Reapply)" : "Click to Apply"}
+                  </div>
+                );
+              })()}
+            </div>
+          );
+        })}
+      </div>
+
+      {isTou && (
+        <div className={styles.timelineWrap}>
+          <div className={styles.timelineTitle}>
+            <span>24-Hour Time of Use (TOU) Schedule</span>
+            <span>
+              Night: {displayOffPeak.toFixed(2)} {currency} | Day: {displayPeak.toFixed(2)} {currency}
+            </span>
+          </div>
+          <div className={styles.timelineBar}>
+            <div
+              className={styles.windowOffPeak}
+              style={{ width: "25%" }}
+              title="00:00 - 06:00 Off-Peak (Night)"
+            >
+              Off-Peak (Night)
+            </div>
+            <div
+              className={styles.windowPeak}
+              style={{ width: "66.67%" }}
+              title="06:00 - 22:00 Peak (Day)"
+            >
+              Peak (Day)
+            </div>
+            <div
+              className={styles.windowOffPeak}
+              style={{ width: "8.33%" }}
+              title="22:00 - 24:00 Off-Peak (Night)"
+            >
+              Night
+            </div>
+          </div>
+          <div className={styles.timelineTicks}>
+            <span>00:00</span>
+            <span>06:00</span>
+            <span>12:00</span>
+            <span>18:00</span>
+            <span>22:00</span>
+            <span>24:00</span>
+          </div>
+        </div>
+      )}
+
+      <table className={styles.breakdownTable}>
+        <thead>
+          <tr>
+            <th>Billing Concept ({activeProfile.customerClass})</th>
+            <th>Rate / Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>Base Energy - High Rate (Peak)</th>
+            <td>{basePeak.toFixed(2)} {currency}/kWh</td>
+          </tr>
+          {isTou && (
+            <tr>
+              <th>Base Energy - Low Rate (Off-Peak TOU)</th>
+              <td>{baseOffPeak.toFixed(2)} {currency}/kWh</td>
+            </tr>
+          )}
+          <tr>
+            <th>Demand Charge</th>
+            <td>
+              {demandKva > 0 ? `${demandKva.toLocaleString()} ${currency}/kVA/mo` : "None (0.00 KES)"}
+            </td>
+          </tr>
+          <tr>
+            <th>Fuel Energy Cost (FCC)</th>
+            <td>3.51 {currency}/kWh</td>
+          </tr>
+          <tr>
+            <th>Forex &amp; Inflation Adjustments (FERFA + INFA)</th>
+            <td>1.66 {currency}/kWh</td>
+          </tr>
+          <tr>
+            <th>Regulatory &amp; Rural Levies (ERC + REP + WARMA)</th>
+            <td>0.08 KES + 5% REP + 0.015 KES</td>
+          </tr>
+          <tr>
+            <th>Value Added Tax (VAT)</th>
+            <td>16% on electrical energy &amp; fuel</td>
+          </tr>
+          <tr>
+            <th>Effective All-In Rate Applied</th>
+            <td>
+              {rateMode === "all-in"
+                ? `${displayPeak.toFixed(2)} (Peak) / ${displayOffPeak.toFixed(2)} (Off-Peak) ${currency}/kWh`
+                : `${basePeak.toFixed(2)} (Peak) / ${baseOffPeak.toFixed(2)} (Off-Peak) ${currency}/kWh (Base)`}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div className={styles.sourceFooter}>
+        <span>
+          Data sources: <a href="https://www.stimatracker.com/" target="_blank" rel="noopener noreferrer">StimaTracker (EPRA Gazetted Schedule)</a> and Kenya Power Roam Electric Limited Utility Bill (Aug 2026).
+        </span>
+        <span>
+          Status: <strong style={{ color: "var(--moss, #275d4a)" }}>Official Tariff Applied</strong>
+        </span>
+      </div>
+    </div>
+  );
+}

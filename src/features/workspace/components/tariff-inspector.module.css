@@ -1,0 +1,228 @@
+.container {
+  margin: 1rem 0;
+  padding: 1.25rem;
+  border: 1px solid var(--line, #dde3df);
+  border-radius: 12px;
+  background: var(--surface-muted, #fafbf8);
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.titleGroup h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink, #14251f);
+}
+
+.titleGroup p {
+  margin: 0.25rem 0 0;
+  font-size: 0.82rem;
+  color: var(--muted, #5c6b64);
+}
+
+.modeSwitch {
+  display: inline-flex;
+  background: #eef2ed;
+  border-radius: 8px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.modeButton {
+  border: 0;
+  background: transparent;
+  padding: 5px 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border-radius: 6px;
+  cursor: pointer;
+  color: var(--muted, #5c6b64);
+  transition: all 0.15s ease;
+}
+
+.modeButtonActive {
+  background: #fff;
+  color: var(--ink, #14251f);
+  font-weight: 700;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.card {
+  border: 1.5px solid var(--line, #dde3df);
+  border-radius: 10px;
+  padding: 0.85rem;
+  background: #fff;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.card:hover {
+  border-color: #9cb5a8;
+  transform: translateY(-1px);
+}
+
+.cardActive {
+  border-color: var(--moss, #275d4a);
+  background: #f4faf6;
+  box-shadow: 0 0 0 1px var(--moss, #275d4a);
+}
+
+.cardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.cardTitle {
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--ink, #14251f);
+}
+
+.badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #eef2ed;
+  color: var(--moss, #275d4a);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.badgeVerified {
+  background: #d9f95f33;
+  color: #214f3e;
+  border: 1px solid #214f3e33;
+}
+
+.cardRates {
+  font-size: 0.8rem;
+  display: grid;
+  gap: 0.2rem;
+  color: var(--muted, #5c6b64);
+}
+
+.cardRates strong {
+  color: var(--ink, #14251f);
+}
+
+.timelineWrap {
+  margin: 1rem 0;
+  padding: 0.85rem;
+  background: #fff;
+  border: 1px solid var(--line, #dde3df);
+  border-radius: 8px;
+}
+
+.timelineTitle {
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  display: flex;
+  justify-content: space-between;
+  color: var(--ink, #14251f);
+}
+
+.timelineBar {
+  display: flex;
+  height: 24px;
+  border-radius: 6px;
+  overflow: hidden;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-align: center;
+  line-height: 24px;
+}
+
+.windowOffPeak {
+  background: #3c7d67;
+  color: #fff;
+}
+
+.windowPeak {
+  background: #d9822b;
+  color: #fff;
+}
+
+.timelineTicks {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  font-size: 0.7rem;
+  color: var(--muted, #5c6b64);
+}
+
+.breakdownTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+  margin-top: 0.85rem;
+  background: #fff;
+  border: 1px solid var(--line, #dde3df);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.breakdownTable th,
+.breakdownTable td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--line, #dde3df);
+}
+
+.breakdownTable th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--muted, #5c6b64);
+  background: #fbfcfb;
+}
+
+.breakdownTable td {
+  text-align: right;
+  font-weight: 600;
+  color: var(--ink, #14251f);
+}
+
+.breakdownTable tr:last-child th,
+.breakdownTable tr:last-child td {
+  border-bottom: 0;
+  font-weight: 700;
+  background: #f4faf6;
+}
+
+.sourceFooter {
+  margin-top: 0.75rem;
+  font-size: 0.75rem;
+  color: var(--muted, #5c6b64);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.sourceFooter a {
+  color: var(--moss, #275d4a);
+  text-decoration: underline;
+}
