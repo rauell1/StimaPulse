@@ -11,6 +11,28 @@ if (requireAuth && !authenticatedStorageState) {
 test.skip(!authenticatedStorageState, "Set an authenticated state or the non-production E2E member credentials.");
 test.use({ storageState: authenticatedStorageState });
 
+for (const [route, heading] of [
+  ["/workspace/decisions", "Move the recommendation toward implementation."],
+  ["/workspace/simulate", "Explore technical behavior."],
+  ["/workspace/water", "Water-energy intelligence."],
+  ["/workspace/account", "Security and sessions"],
+] as const) {
+  test(`${route} renders its authenticated surface without page errors`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", error => errors.push(error.message));
+    const response = await page.goto(route);
+    expect(response?.status()).toBe(200);
+    await expect(page).not.toHaveURL(/\/auth\/sign-in/);
+    await expect(page.getByRole("heading", { level: 1, name: heading, exact: true })).toBeVisible();
+    expect(errors).toEqual([]);
+    const dimensions = await page.evaluate(() => ({
+      content: document.documentElement.scrollWidth,
+      viewport: document.documentElement.clientWidth,
+    }));
+    expect(dimensions.content).toBeLessThanOrEqual(dimensions.viewport + 1);
+  });
+}
+
 test("authenticated planning and report surfaces remain navigable", async ({ page }) => {
   await page.goto("/workspace");
   await expect(page).not.toHaveURL(/\/auth\/sign-in/);

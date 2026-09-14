@@ -15,7 +15,7 @@ Last reviewed: 2026-09-14. This document is the current operational snapshot. Mi
 ### Commercial & Workspace Features (Completed)
 - **Marketing Site & Contact Flow:** Responsive, with labeled controls and keyboard smoke coverage; WCAG 2.1 AA remains an audit target. Contact inquiries are validated and stored by the API.
 - **Secure File Uploads:** Vercel Blob is integrated with strict RBAC restrictions and background QStash malware scanning. 
-- **Workspace Identity & Auto-Join:** Users are strictly mapped 1:1 with an organization. Coworkers from the same corporate email domain automatically auto-join their team's existing workspace without creating duplicate organizations.
+- **Workspace Identity & Auto-Join:** Workspace access is resolved through organization memberships and an active organization. Coworkers from the same corporate email domain automatically auto-join their team's existing workspace without creating duplicate organizations.
 - **External Supplier Exchange Portal:** RFQ procurement is online. Clients generate one-time-disclosed links backed by hashed invitation tokens. Suppliers must sign in with the verified invited address before submitting a validated, idempotent bid. Postgres Row-Level Security (RLS) isolates supplier quotes, and signed QStash jobs handle reminder emails in production.
 
 ### Remaining Work for Commercial Launch
