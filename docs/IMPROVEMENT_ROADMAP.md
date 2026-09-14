@@ -36,7 +36,9 @@ These capabilities cannot truthfully be marked operational from repository code 
 - Coverage thresholds require the `@vitest/coverage-v8` package; add them when registry access is available and establish a measured baseline before making them blocking.
 
 See `docs/INTEGRATION_GATES.md` for the concrete data, security, ownership, and verification requirements for each activation.
+See `docs/BUSINESS_STRATEGY_MBA_RESOURCE_ANALYSIS.md` for the commercial translation of MBA strategy, supply chain resilience, tariff gate alignment, and GTM milestones.
 
 ## Verification
 
 Run `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, and `npm run test:e2e`. The authenticated Playwright journey is intentionally skipped unless a non-production storage-state file is provided.
+

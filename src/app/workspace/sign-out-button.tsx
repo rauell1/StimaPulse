@@ -14,8 +14,10 @@ export function SignOutButton() {
     } finally {
       // Navigate home even if the network call failed; the server will
       // treat a stale cookie as an invalid session on the next request.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.assign("/");
     }
+
   }
 
   return (

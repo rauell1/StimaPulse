@@ -1,0 +1,37 @@
+import { describe, expect, it } from "vitest";
+import {
+  COMMERCIAL_22KW_FLEET_HUB,
+  ROAM_POINT_6KW_MICRO_HUB,
+  fleetPlanSchema,
+  scheduleFleetCharging,
+} from "./mobility";
+
+describe("scheduleFleetCharging with Roam Point 6 kW micro-hub", () => {
+  it("validates the Roam Point 6 kW micro-hub schema", () => {
+    const validated = fleetPlanSchema.parse(ROAM_POINT_6KW_MICRO_HUB);
+    expect(validated.siteLimitKw).toBe(6.0);
+    expect(validated.chargers[0]?.powerKw).toBe(6.0);
+    expect(validated.vehicles.length).toBe(7);
+  });
+
+  it("schedules motorcycle fleet charging without exceeding the 6 kW site capacity", () => {
+    const result = scheduleFleetCharging(ROAM_POINT_6KW_MICRO_HUB);
+    expect(result.peakKw).toBeLessThanOrEqual(6.0);
+    expect(result.vehicles.length).toBe(7);
+
+    // Verify all boda boda batteries receive charge
+    for (const v of result.vehicles) {
+      expect(v.deliveredKwh).toBeGreaterThan(0);
+      expect(v.departureSocFrac).toBeGreaterThan(0.5);
+    }
+  });
+
+  it("correctly schedules commercial 22 kW hub within site limit", () => {
+    const result = scheduleFleetCharging(COMMERCIAL_22KW_FLEET_HUB);
+    expect(result.peakKw).toBeLessThanOrEqual(22.0);
+    expect(result.vehicles.length).toBe(3);
+    for (const v of result.vehicles) {
+      expect(v.deliveredKwh).toBeGreaterThan(0);
+    }
+  });
+});

@@ -199,14 +199,41 @@ export function computeFinancialSummary(
       disc;
   }
 
+  // Calculate generator baseline energy and diesel fuel displaced.
+  let baselineGeneratorKwhDay = 0;
+  if (inputs.generator) {
+    for (const h of hours) {
+      const demandKwh = h.loadKw + h.evKw;
+      const gridUp = inputs.grid.available && !inputs.grid.outageHours.includes(h.hour);
+      if (!gridUp) {
+        baselineGeneratorKwhDay += demandKwh;
+      }
+    }
+  }
+  const generatorKwhSavedDay = Math.max(0, baselineGeneratorKwhDay - dispatch.generatorKwhDay);
+  const dieselDisplacedLitersYear = inputs.generator && generatorKwhSavedDay > 0
+    ? round(generatorKwhSavedDay * inputs.generator.litersPerKwh * 365)
+    : null;
+
+  const generatorCo2Factor = inputs.generator?.co2KgPerL ?? 2.68;
+  const dieselCo2AvoidedKgYear = dieselDisplacedLitersYear
+    ? dieselDisplacedLitersYear * generatorCo2Factor
+    : 0;
+
+
   const displacedGridKwhDay = Math.max(
     0,
     dispatch.solarKwhDay - dispatch.gridExportKwhDay - dispatch.curtailedKwhDay,
   );
-  const co2AvoidedKgYear =
+  const gridCo2AvoidedKgYear =
     emissions.gridKgCo2PerKwh === null
       ? null
       : displacedGridKwhDay * 365 * emissions.gridKgCo2PerKwh;
+
+  const co2AvoidedKgYear =
+    gridCo2AvoidedKgYear === null && dieselCo2AvoidedKgYear === 0
+      ? null
+      : round((gridCo2AvoidedKgYear ?? 0) + dieselCo2AvoidedKgYear);
 
   return {
     currency: fin.currency,
@@ -228,5 +255,7 @@ export function computeFinancialSummary(
       fin.capexMinor > 0 ? paybackYears(cashflows, fin.discountRateFrac) : null,
     lifetimeSavingsMinor: round(cashflows.slice(1).reduce((sum, value) => sum + value, 0)),
     co2AvoidedKgYear,
+    dieselDisplacedLitersYear,
   };
 }
+

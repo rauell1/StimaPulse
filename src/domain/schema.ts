@@ -269,7 +269,9 @@ export interface FinancialSummary {
   discountedPaybackYears: number | null;
   lifetimeSavingsMinor: number;
   co2AvoidedKgYear: number | null;
+  dieselDisplacedLitersYear?: number | null;
 }
+
 
 export interface ValidationWarning {
   code: string;
