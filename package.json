@@ -58,8 +58,8 @@
   },
   "overrides": {
     "better-auth": "1.6.25",
-    "brace-expansion": "1.1.18",
     "sharp": "0.35.4",
-    "postcss": "8.5.28"
+    "postcss": "8.5.28",
+    "brace-expansion@^1.1.7": "1.1.18"
   }
 }

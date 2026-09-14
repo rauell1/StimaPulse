@@ -99,6 +99,43 @@ jobs:
 
   browser-smoke:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # This gate runs for every PR, including forks and Dependabot, without secrets.
+    env:
+      NEON_AUTH_BASE_URL: https://ci-placeholder.neonauth.example
+      NEON_AUTH_COOKIE_SECRET: ci-placeholder-secret-0123456789abcdef
+      DATABASE_URL: postgresql://ci:ci@ci-placeholder.example/ci
+      UPSTASH_REDIS_REST_URL: https://ci-placeholder.upstash.io
+      UPSTASH_REDIS_REST_TOKEN: ci-placeholder-redis-token-0123456789abcdef
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Public desktop and mobile browser checks
+        run: npx playwright test public- site-integrity
+      - name: Upload public browser failure evidence
+        if: failure()
+        uses: actions/upload-artifact@v7.0.1
+        with:
+          name: public-browser-failures
+          path: |
+            test-results/**/*.png
+            test-results/**/error-context.md
+          retention-days: 7
+
+  authenticated-browser:
+    # Dependabot/fork PRs never receive Actions secrets. After reviewing their
+    # exact revision, a maintainer must dispatch CI on that branch before merging.
+    if: >-
+      github.actor != 'dependabot[bot]' &&
+      (github.event_name != 'pull_request' ||
+       (github.event.pull_request.user.login != 'dependabot[bot]' &&
+        github.event.pull_request.head.repo.full_name == github.repository))
+    runs-on: ubuntu-latest
     timeout-minutes: 25
     services:
       redis:
@@ -120,6 +157,7 @@ jobs:
     concurrency:
       group: e2e-database
       cancel-in-progress: false
+      queue: max
     env:
       # Real Neon Auth credentials so the local dev server can authenticate.
       # NEON_AUTH_BASE_URL and NEON_AUTH_COOKIE_SECRET are project-level (not
