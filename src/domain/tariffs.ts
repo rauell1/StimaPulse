@@ -108,11 +108,11 @@ export const EPRA_KPLC_EMOBILITY_SPECIAL: ReviewedTariffProfile = {
   version: 1,
   countryCode: "KE",
   utility: "Kenya Power (KPLC)",
-  customerClass: "E-Mobility Charging Station",
+  customerClass: "E-Mobility Charging Station (TOU)",
   currency: "KES",
   effectiveFrom: "2026-01-01",
   effectiveTo: null,
-  sourceTitle: "EPRA E-Mobility Special Tariff Framework",
+  sourceTitle: "EPRA E-Mobility Special Tariff Framework (Time-of-Use)",
   sourceUrl: "https://www.epra.go.ke/e-mobility-tariff/",
   lastReviewed: "2026-09-14",
   approvalStatus: "reviewed",
@@ -128,13 +128,47 @@ export const EPRA_KPLC_EMOBILITY_SPECIAL: ReviewedTariffProfile = {
   },
 };
 
+/**
+ * Kenya Power E-Mobility Special Tariff (KSh 17.00/kWh)
+ * Sourced from EPRA / KPLC E-Mobility Gazette Framework for dedicated EV charging
+ * stations consuming between 200 and 15,000 kWh per month (approx. 22% discount vs standard domestic).
+ */
+export const EPRA_KPLC_EMOBILITY_STATION: ReviewedTariffProfile = {
+  slug: "kplc-emobility-station",
+  version: 1,
+  countryCode: "KE",
+  utility: "Kenya Power (KPLC)",
+  customerClass: "E-Mobility Charging Station (Flat)",
+  currency: "KES",
+  effectiveFrom: "2026-01-01",
+  effectiveTo: null,
+  sourceTitle: "EPRA KPLC Dedicated E-Mobility Tariff (Flat 17 KES/kWh)",
+  sourceUrl: "https://www.epra.go.ke/e-mobility-tariff/",
+  lastReviewed: "2026-09-14",
+  approvalStatus: "reviewed",
+  structure: {
+    energyWindows: [
+      { startHour: 0, endHour: 24, pricePerKwhMinor: 1700 },
+    ],
+    fixedChargeMinorPerMonth: 0,
+    demandChargeMinorPerKwMonth: 0,
+    taxFrac: 0.16,
+    exportPricePerKwhMinor: null,
+  },
+};
+
 export const APPROVED_REGIONAL_TARIFFS: readonly ReviewedTariffProfile[] = [
   EPRA_KPLC_CI1_TOU,
   EPRA_KPLC_SMALL_COMMERCIAL,
   EPRA_KPLC_EMOBILITY_SPECIAL,
+  EPRA_KPLC_EMOBILITY_STATION,
 ] as const;
 
 export function getApprovedTariffBySlug(slug: string): ReviewedTariffProfile | undefined {
   return APPROVED_REGIONAL_TARIFFS.find((t) => t.slug === slug);
+}
+
+export function getApprovedTariffsForCountry(countryCode: string): readonly ReviewedTariffProfile[] {
+  return APPROVED_REGIONAL_TARIFFS.filter((t) => t.countryCode === countryCode);
 }
 

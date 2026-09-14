@@ -91,3 +91,75 @@ export const COMMERCIAL_22KW_FLEET_HUB: FleetPlan = {
   ],
 };
 
+/**
+ * Commercial Light Electric Vehicle Delivery Fleet Preset (Tata Intra / 1-Ton Electric Van Class)
+ * Sourced from Session 4 Commercial Vehicle Activity Sheet:
+ * - 60 kW peak drive motor, 1,100 kg payload capacity, 40-50 kWh battery pack.
+ * - Simulates 4 urban delivery vehicles returning to depot for midday fast-top-up and overnight charging.
+ */
+export const COMMERCIAL_LOGISTICS_EV_FLEET: FleetPlan = {
+  resolutionMinutes: 60,
+  siteLimitKw: 44.0,
+  chargers: [
+    { id: "commercial-dual-22kw-charger-1", powerKw: 22.0, count: 1 },
+    { id: "commercial-dual-22kw-charger-2", powerKw: 22.0, count: 1 },
+  ],
+  vehicles: [
+    // Midday route top-up (12:00 - 14:00) during solar peak
+    { id: "delivery-van-1", batteryKwh: 45.0, arrivalIndex: 12, departureIndex: 14, arrivalSocFrac: 0.30, requiredDepartureSocFrac: 0.80, maximumChargeKw: 22.0, priority: 8 },
+    { id: "delivery-van-2", batteryKwh: 45.0, arrivalIndex: 12, departureIndex: 14, arrivalSocFrac: 0.25, requiredDepartureSocFrac: 0.80, maximumChargeKw: 22.0, priority: 8 },
+    // Afternoon route return (15:00 - 17:00)
+    { id: "delivery-van-3", batteryKwh: 45.0, arrivalIndex: 15, departureIndex: 17, arrivalSocFrac: 0.20, requiredDepartureSocFrac: 0.75, maximumChargeKw: 22.0, priority: 7 },
+    // Evening overnight depot charging (18:00 - 23:00)
+    { id: "delivery-van-4", batteryKwh: 45.0, arrivalIndex: 18, departureIndex: 23, arrivalSocFrac: 0.15, requiredDepartureSocFrac: 1.0, maximumChargeKw: 11.0, priority: 5 },
+  ],
+};
+
+export interface EvFleetPresetMetadata {
+  id: string;
+  name: string;
+  description: string;
+  chargerCount: number;
+  chargerPowerKw: number;
+  daytimeFlexibleKwh: number;
+  eveningKwh: number;
+  plan: FleetPlan;
+}
+
+export const EV_FLEET_PRESETS: readonly EvFleetPresetMetadata[] = [
+  {
+    id: "roam-point-6kw-micro-hub",
+    name: "Roam Point 6 kW Boda Micro-Hub",
+    description: "Distributed 6 kW fast-charging for electric boda bodas at roadside stages/kiosks (3.2 kWh batteries).",
+    chargerCount: 1,
+    chargerPowerKw: 6.0,
+    daytimeFlexibleKwh: 16.0,
+    eveningKwh: 6.4,
+    plan: ROAM_POINT_6KW_MICRO_HUB,
+  },
+  {
+    id: "commercial-22kw-fleet-hub",
+    name: "Commercial 22 kW EV Depot",
+    description: "Three-phase commercial fleet depot for delivery vans and corporate EV fleets.",
+    chargerCount: 1,
+    chargerPowerKw: 22.0,
+    daytimeFlexibleKwh: 55.0,
+    eveningKwh: 25.0,
+    plan: COMMERCIAL_22KW_FLEET_HUB,
+  },
+  {
+    id: "commercial-logistics-44kw",
+    name: "Logistics Fleet Hub (44 kW, 4 Vans)",
+    description: "Dual 22 kW chargers for 1-ton electric delivery vans (Tata Intra class, 45 kWh battery packs).",
+    chargerCount: 2,
+    chargerPowerKw: 22.0,
+    daytimeFlexibleKwh: 90.0,
+    eveningKwh: 38.0,
+    plan: COMMERCIAL_LOGISTICS_EV_FLEET,
+  },
+] as const;
+
+export function getEvPresetById(id: string): EvFleetPresetMetadata | undefined {
+  return EV_FLEET_PRESETS.find((p) => p.id === id);
+}
+

@@ -56,5 +56,21 @@ export function ResultsDashboard({ inputs, outputs }: { inputs: PreviewInputs; o
     <p className={styles.note}>{inputs.tariff.netting === "net-metering" ? "Net-metering benefit includes import offsets and any surplus credit; it is not all cash revenue." : "Feed-in credits use the configured export tariff."} Tariff evidence: {inputs.tariff.source}, version {inputs.tariff.version}. Daily settlement is an illustration, not an annual bill.</p>
     <dl className={styles.cards}><div><dt>Initial investment</dt><dd>{money(inputs.financial.capexMinor)}</dd></div><div><dt>Annual maintenance, year one</dt><dd>{money(inputs.financial.omPerYearMinor)}</dd></div><div><dt>Modelled first-year saving</dt><dd>{money(f.savingsYear1Minor)}</dd></div></dl>
     <p className={styles.note}>First-year saving is before maintenance and replacements. Lifetime investment metrics account for these costs. {inputs.financial.replacements.length ? inputs.financial.replacements.map(r => `Year ${r.year}: ${money(r.costMinor)}`).join("; ") : "No replacement costs are scheduled in this run."} Changing export permission requires a new dispatch assessment; removing revenue alone would not model curtailment or battery operation correctly. Settlement benefit includes minor-unit rounding adjustments.</p>
+    {((f.co2AvoidedKgYear !== null && f.co2AvoidedKgYear > 0) || (f.dieselDisplacedLitersYear !== null && f.dieselDisplacedLitersYear !== undefined && f.dieselDisplacedLitersYear > 0)) && (
+      <>
+        <h3>Environmental &amp; ESG impact</h3>
+        <dl className={styles.cards}>
+          {f.co2AvoidedKgYear !== null && f.co2AvoidedKgYear > 0 && (
+            <div><dt>Avoided CO₂ emissions</dt><dd>{(f.co2AvoidedKgYear / 1000).toFixed(1)} t/yr</dd></div>
+          )}
+          {f.dieselDisplacedLitersYear !== null && f.dieselDisplacedLitersYear !== undefined && f.dieselDisplacedLitersYear > 0 && (
+            <div><dt>Diesel fuel displaced</dt><dd>{Math.round(f.dieselDisplacedLitersYear).toLocaleString()} L/yr</dd></div>
+          )}
+          {d.renewableFrac !== null && (
+            <div><dt>Renewable share</dt><dd>{(d.renewableFrac * 100).toFixed(0)}%</dd></div>
+          )}
+        </dl>
+      </>
+    )}
   </section>;
 }

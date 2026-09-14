@@ -179,6 +179,20 @@ export function PreviewPanel({ draft }: { draft: PlanDraft }) {
             </dd>
           </div>
         )}
+        {financial.co2AvoidedKgYear !== null && financial.co2AvoidedKgYear > 0 && (
+          <div>
+            <dt>Avoided CO₂ emissions</dt>
+            <dd>{(financial.co2AvoidedKgYear / 1000).toFixed(1)} t/yr</dd>
+          </div>
+        )}
+        {financial.dieselDisplacedLitersYear !== null &&
+          financial.dieselDisplacedLitersYear !== undefined &&
+          financial.dieselDisplacedLitersYear > 0 && (
+            <div>
+              <dt>Diesel fuel displaced</dt>
+              <dd>{Math.round(financial.dieselDisplacedLitersYear).toLocaleString()} L/yr</dd>
+            </div>
+        )}
         {payback !== null && (
           <div style={{ flexBasis: "100%", fontSize: "0.82em", color: "var(--muted)", paddingTop: 6, display: "flex", gap: 20 }}>
             <span>±10% solar-resource sensitivity:</span>

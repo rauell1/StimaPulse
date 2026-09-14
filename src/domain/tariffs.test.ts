@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   APPROVED_REGIONAL_TARIFFS,
   getApprovedTariffBySlug,
+  getApprovedTariffsForCountry,
   validateReviewedTariffImport,
 } from "./tariffs";
 
@@ -41,7 +42,7 @@ describe("validateReviewedTariffImport", () => {
 
 describe("APPROVED_REGIONAL_TARIFFS", () => {
   it("validates all built-in EPRA Kenya tariffs without gaps", () => {
-    expect(APPROVED_REGIONAL_TARIFFS.length).toBeGreaterThanOrEqual(3);
+    expect(APPROVED_REGIONAL_TARIFFS.length).toBeGreaterThanOrEqual(4);
     for (const tariff of APPROVED_REGIONAL_TARIFFS) {
       const validated = validateReviewedTariffImport(tariff);
       expect(validated.countryCode).toBe("KE");
@@ -58,8 +59,18 @@ describe("APPROVED_REGIONAL_TARIFFS", () => {
     expect(emobility).toBeDefined();
     expect(emobility?.structure.energyWindows[0]?.pricePerKwhMinor).toBe(1600);
 
+    const station = getApprovedTariffBySlug("kplc-emobility-station");
+    expect(station).toBeDefined();
+    expect(station?.structure.energyWindows[0]?.pricePerKwhMinor).toBe(1700);
+
     const unknown = getApprovedTariffBySlug("non-existent");
     expect(unknown).toBeUndefined();
+  });
+
+  it("filters approved tariffs by country", () => {
+    const keTariffs = getApprovedTariffsForCountry("KE");
+    expect(keTariffs.length).toBeGreaterThanOrEqual(4);
+    expect(getApprovedTariffsForCountry("UG")).toHaveLength(0);
   });
 });
 
