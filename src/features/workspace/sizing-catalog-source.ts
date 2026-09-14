@@ -54,13 +54,11 @@ export const loadSizingCatalog = cache(
           batteries: sizingCatalogs.batteries,
           cables: sizingCatalogs.cables,
           costBook: sizingCatalogs.costBook,
-          organizationId: sizingCatalogs.organizationId,
         })
         .from(sizingCatalogs)
         .where(and(conditions, eq(sizingCatalogs.isActive, true)))
-        // Order by organizationId first (non-null custom catalogs win), then by date.
-        // In PostgreSQL, ORDER BY organizationId NULLS LAST will put the organization catalog first.
-        .orderBy(desc(sizingCatalogs.organizationId), desc(sizingCatalogs.createdAt))
+        // DESC defaults to NULLS FIRST in Postgres; explicitly prefer tenant rows.
+        .orderBy(sql`${sizingCatalogs.organizationId} DESC NULLS LAST`, desc(sizingCatalogs.createdAt))
         .limit(1);
 
       const row = rows[0];

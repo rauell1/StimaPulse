@@ -38,3 +38,5 @@ Billing callbacks and initiation remain disabled until the documented activation
 Pages render at request time because CSP nonces are unique per request. Static HTML cannot safely reuse those nonces. Browser CI uses the production build to catch hydration failures that development mode may hide.
 
 Browser CI runs disposable Redis 7.4 and a pinned serverless-redis-http 0.0.10 adapter. The app uses its normal Upstash SDK and Lua rate limiter; no production limiter bypass or Redis secret is needed. Adapter reference: https://github.com/hiett/serverless-redis-http. The service is confined to the job and discarded afterward.
+
+E2E preparation also seeds the current versioned reference data after schema checks. Existing catalog versions are preserved. Seed failures now fail CI instead of being reported as successful skips. Catalog reads exclude database-only tenancy fields and explicitly prefer organization-specific catalogs over global rows.

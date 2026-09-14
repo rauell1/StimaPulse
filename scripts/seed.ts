@@ -128,13 +128,8 @@ async function main() {
 
 main().catch((error) => {
   const msg = error instanceof Error ? error.message : String(error);
-  if (process.env.VERCEL) {
-    // Inside a Vercel build the seed must succeed — the catalog won't be
-    // available in production otherwise.
-    console.error(msg);
-    process.exit(1);
-  }
-  // Outside Vercel (CI, local) the database may not be reachable; warn and
-  // exit cleanly so `npm run build` does not break CI.
-  console.warn(`[seed] Skipped – database not reachable outside Vercel builds: ${msg}`);
+  // An explicitly requested seed must fail if reference data was not installed.
+  // Offline build checks use build:ci, which deliberately never invokes seeding.
+  console.error(msg);
+  process.exitCode = 1;
 });
