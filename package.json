@@ -23,7 +23,7 @@
     "catalog:import": "tsx scripts/import-sizing-catalog.ts"
   },
   "dependencies": {
-    "@ai-sdk/openai-compatible": "^3.0.12",
+    "@ai-sdk/openai-compatible": "^3.0.47",
     "@ai-sdk/react": "^4.0.100",
     "@neondatabase/auth": "^0.4.2-beta",
     "@neondatabase/serverless": "^1.1.0",
