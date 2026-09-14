@@ -1,3 +1,4 @@
+import { projectCashflows } from "../project-cashflows";
 import type {
   DispatchSummary,
   FinancialSummary,
@@ -19,7 +20,7 @@ import type {
  * - NPV: −capex + Σ_y (savings_y − O&M − replacements_y) / (1+r)^y.
  * - IRR: rate where NPV = 0, found by bisection; null when no sign change.
  * - LCOE: discounted lifecycle system costs ÷ discounted PV energy.
- * - Simple payback: capex ÷ year-1 net savings; null when not positive.
+ * - Simple payback: first interpolated cumulative cash-flow crossing; null if absent.
  * - CO₂ avoided: energy shifted off grid/generator × supplied emission
  *   factors; null when the regional factor is not provided (never invented).
  */
@@ -176,20 +177,9 @@ export function computeFinancialSummary(
   const systemDay = computeSystemCostDayMinor(inputs, hours);
   const savingsDay = baselineDay - systemDay;
 
-  const cashflows: number[] = [-fin.capexMinor];
-  let year1Savings = 0;
-  for (let y = 1; y <= fin.analysisYears; y++) {
-    const escalation = (1 + fin.tariffEscalationFracPerYear) ** (y - 1);
-    const degradation = (1 - inputs.pv.degradationFracPerYear) ** (y - 1);
-    const savingsYear = savingsDay * 365 * escalation * degradation;
-    if (y === 1) year1Savings = savingsYear;
-    const replacement = fin.replacements
-      .filter((r) => r.year === y)
-      .reduce((a, r) => a + r.costMinor, 0);
-    const om =
-      fin.omPerYearMinor * (1 + fin.omEscalationFracPerYear) ** (y - 1);
-    cashflows.push(savingsYear - om - replacement);
-  }
+  const ledger = projectCashflows(savingsDay, fin, inputs.pv.degradationFracPerYear);
+  const cashflows = ledger.map(row => row.netMinor);
+  const year1Savings = ledger[1]?.grossSavingMinor ?? 0;
 
   // LCOE over discounted PV production.
   let discountedCosts = fin.capexMinor;

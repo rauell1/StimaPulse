@@ -1,0 +1,89 @@
+.summary {
+  margin: 2rem 0;
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fafbf8;
+}
+.summary h3 {
+  margin-top: 1.8rem;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+}
+.cards div {
+  padding: 1rem;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.cards dt,
+.cards small {
+  font-size: 0.8rem;
+}
+.cards dd {
+  margin: 0.6rem 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+.bar {
+  display: flex;
+  height: 22px;
+  margin: 1rem 0;
+  border-radius: 5px;
+  overflow: hidden;
+  background: #e2e6df;
+}
+.key {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-right: 0.4rem;
+}
+.warning {
+  padding: 0.8rem;
+  border-left: 3px solid #a05e21;
+  background: #fff6e9;
+}
+.details {
+  margin: 1rem 0;
+}
+.details summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.scroll {
+  overflow: auto;
+  max-width: calc(100vw - 4rem);
+}
+@media print {
+  .summary {
+    padding: 0;
+    border: 0;
+    background: white;
+  }
+  .cards,
+  .bar {
+    break-inside: avoid;
+  }
+  .scroll {
+    overflow: visible;
+    max-width: none;
+  }
+  .details::details-content {
+    content-visibility: visible;
+    display: block;
+  }
+  .details > * {
+    display: block;
+  }
+  .details summary {
+    margin: 1rem 0;
+  }
+}
+
+.summary td {
+  white-space: nowrap;
+}
