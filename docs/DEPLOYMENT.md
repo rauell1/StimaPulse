@@ -9,7 +9,8 @@ Next.js 16.3.5 and Node 24 run the application. See `.env.example` for applicati
 - `verify`: locked npm install, lint, TypeScript, unit tests, production build and committed migration drift.
 - `dependency-audit`: independently fails on high or critical vulnerabilities, including development tooling. It does not suppress findings or prevent other jobs reporting their results.
 - `python-optimization`: installs from `uv.lock` with `uv sync --locked`, then runs solver tests.
-- `browser-smoke`: validates database isolation, applies committed migrations to the non-production E2E endpoint, checks its ledger and schema, signs in the test member, and checks desktop and mobile routes. Runs against the shared endpoint are serialized. Missing credentials fail; screenshots and error context are retained for seven days on failure. Authentication state files are never uploaded.
+- `browser-smoke`: runs all public desktop/mobile tests against a production build on every PR, including Dependabot and forks. It uses inert configuration and requires no secrets or shared database.
+- `authenticated-browser`: on trusted same-repository PRs, main pushes and maintainer dispatches, validates database isolation, applies migrations and seeds reference data, checks schema, signs in the test member, and runs the complete browser suite. The shared database queue uses `queue: max` so separate pending PRs do not cancel each other. Missing credentials fail. Both browser jobs retain failure screenshots/error context for seven days; authentication state is never uploaded.
 - `verify-production-deployment`: on a push to main, polls the public `/api/health` endpoint for the exact full Git commit. It then verifies production's migration ledger and schema. This runs after deployment identity is established, so schema checks do not race Vercel's migration step.
 
 Vercel's build command (`npm run build`) applies migrations, builds Next.js, then seeds. Rehearse migrations on an isolated branch before merging. CI's `build:ci` only builds code and does not mutate production. See `MIGRATIONS.md` for migration history and rollback constraints.
@@ -23,13 +24,17 @@ Vercel's build command (`npm run build`) applies migrations, builds Next.js, the
 | `NEON_AUTH_BASE_URL` / `NEON_AUTH_COOKIE_SECRET` | Authentication for the dedicated E2E member |
 | `E2E_AUTH_EMAIL` / `E2E_AUTH_PASSWORD` | Non-production member credentials |
 
-The E2E identity must have an organization membership in the E2E database. Forks and Dependabot runs cannot assume access to these secrets; a trusted maintainer must validate authenticated coverage before merging. Never run unreviewed fork code with production credentials.
+The E2E identity must have an organization membership in the E2E database. Dependabot and fork PR events run the public gate, while `authenticated-browser` is explicitly skipped because Actions secrets are unavailable. Before merging, review the exact revision and use **Actions > CI > Run workflow** on the reviewed same-repository branch to require authenticated coverage. For forks, first bring the reviewed revision onto a maintainer branch. A rerun of the original Dependabot event still lacks Actions secrets. Do not use `pull_request_target` to execute unreviewed PR code with credentials, or copy production credentials into Dependabot secrets.
 
 The deployment verifier no longer needs `VERCEL_TOKEN`. `APP_BUILD_SHA` is embedded from Vercel's `VERCEL_GIT_COMMIT_SHA` during the build (or `GITHUB_SHA` in CI). It is public build identity, not a secret. `/api/health` returns `status`, `commit`, and `requestId` with no-store caching. `/api/ready` separately checks configuration and database availability.
 
 ## Maintenance
 
 Dependabot opens weekly npm, GitHub Actions and Python uv update PRs. Review updates and require green checks; no workflow can guarantee that new vulnerabilities, service outages or expired credentials will never cause a failure. Do not merge a failing change merely to keep moving.
+
+Security overrides must preserve dependency API compatibility. The `brace-expansion@^1.1.7` override patches legacy consumers within major version 1; modern minimatch consumers must retain their own compatible major version. A global version-1 override breaks ESLint 10's named `expand` import.
+
+React, React DOM and their type packages are grouped so the runtime pair stays aligned. ESLint major updates are temporarily excluded: the current `eslint-plugin-react`, `eslint-plugin-import` and `eslint-plugin-jsx-a11y` peer ranges stop at ESLint 9. Keep ESLint 9 until those plugins support the next major; security and minor/patch updates remain enabled.
 
 ## Remaining operational boundaries
 
