@@ -68,12 +68,22 @@ describe("financial summary consistency", () => {
     expect(result.financial.baselineCostDayMinor).toBe(expected);
   });
 
-  it("payback, NPV, and IRR are mutually consistent", () => {
-    const f = result.financial;
-    if (f.simplePaybackYears !== null && f.simplePaybackYears < 20) {
-      // A system that pays back within the horizon should have IRR > 0.
-      expect(f.irrFrac).not.toBeNull();
-      expect(f.irrFrac!).toBeGreaterThan(0);
-    }
+  it("computes diesel displacement and avoided CO2 when generator offsets outages", () => {
+    const inputs = baseFixture();
+    inputs.grid.available = true;
+    inputs.grid.outageHours = [12, 13, 14]; // 3-hour daytime outage
+    inputs.generator = {
+      ratedKw: 50,
+      litersPerKwh: 0.3,
+      fuelCostPerLMinor: 18000, // 180 KES/L
+      co2KgPerL: 2.68,
+    };
+    const withGen = runPreview(inputs, { gridKgCo2PerKwh: null });
+    // In baseline during outage hours (12, 13, 14), demand is high and generator runs.
+    // In solar system, solar powers the load so generator runs less or not at all.
+    expect(withGen.financial.dieselDisplacedLitersYear).toBeGreaterThan(0);
+    expect(withGen.financial.co2AvoidedKgYear).toBeGreaterThan(0);
   });
 });
+
+

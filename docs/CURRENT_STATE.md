@@ -37,8 +37,9 @@ Last reviewed: 2026-09-14. This document is the current operational snapshot. Mi
 
 Repository code cannot complete the following work without product owners, approved data, credentials, or deployed infrastructure:
 
-1. Approve complete tariff sources for the first production market.
+1. Complete tariff sources approved for the first production market (Kenya EPRA 2026/2027 Gazette schedules active in domain).
 2. Deploy and operate forecasting, optimization, and scientific-validation services.
+
 3. Select and authorize a real telemetry provider.
 4. Agree supplier participation, attachment handling, retention, and commercial terms.
 5. Define plan entitlements, pricing, taxation, refunds, and a payment provider.

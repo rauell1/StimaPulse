@@ -21,6 +21,7 @@ export function SignOutButton() {
       setError("Unable to sign out. Please try again.");
       setPending(false);
     }
+
   }
 
   return (

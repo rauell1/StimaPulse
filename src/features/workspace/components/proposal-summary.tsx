@@ -62,7 +62,51 @@ export function ProposalSummary({
           <dd>{money(rows.at(-1)!.cumulativeMinor)}</dd>
           <small>Includes initial investment</small>
         </div>
+        <div>
+          <dt>IRR & Simple Payback</dt>
+          <dd>
+            {outputs.financial.irrFrac !== null
+              ? `${(outputs.financial.irrFrac * 100).toFixed(1)}%`
+              : "N/A"}{" "}
+            /{" "}
+            {outputs.financial.simplePaybackYears !== null
+              ? `${outputs.financial.simplePaybackYears.toFixed(1)} yrs`
+              : "N/A"}
+          </dd>
+          <small>
+            {outputs.financial.lcoeMinorPerKwh !== null
+              ? `LCOE: ${money(outputs.financial.lcoeMinorPerKwh)}/kWh`
+              : "Bankable return metrics"}
+          </small>
+        </div>
       </dl>
+      {(outputs.financial.co2AvoidedKgYear !== null && outputs.financial.co2AvoidedKgYear > 0) ||
+      (outputs.financial.dieselDisplacedLitersYear !== null &&
+        outputs.financial.dieselDisplacedLitersYear !== undefined &&
+        outputs.financial.dieselDisplacedLitersYear > 0) ? (
+        <div style={{ marginTop: "1.5rem" }}>
+          <h3>Environmental & ESG impact</h3>
+          <dl className={styles.cards}>
+            {outputs.financial.co2AvoidedKgYear !== null && outputs.financial.co2AvoidedKgYear > 0 ? (
+              <div>
+                <dt>Avoided CO₂ emissions</dt>
+                <dd>{(outputs.financial.co2AvoidedKgYear / 1000).toFixed(1)} t CO₂/yr</dd>
+                <small>Direct Scope 1 & 2 clean energy displacement</small>
+              </div>
+            ) : null}
+            {outputs.financial.dieselDisplacedLitersYear !== null &&
+            outputs.financial.dieselDisplacedLitersYear !== undefined &&
+            outputs.financial.dieselDisplacedLitersYear > 0 ? (
+              <div>
+                <dt>Displaced diesel fuel</dt>
+                <dd>{outputs.financial.dieselDisplacedLitersYear.toLocaleString()} L/yr</dd>
+                <small>Generator displacement during grid outages</small>
+              </div>
+            ) : null}
+          </dl>
+        </div>
+      ) : null}
+
       {sizing ? (
         <>
           <h3>What the installation costs</h3>

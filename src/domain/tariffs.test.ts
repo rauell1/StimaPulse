@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { validateReviewedTariffImport } from "./tariffs";
+import {
+  APPROVED_REGIONAL_TARIFFS,
+  getApprovedTariffBySlug,
+  validateReviewedTariffImport,
+} from "./tariffs";
+
 
 const valid = {
   slug: "example-reviewed",
@@ -33,3 +38,28 @@ describe("validateReviewedTariffImport", () => {
     expect(() => validateReviewedTariffImport({ ...valid, structure: { ...valid.structure, energyWindows: [{ startHour: 0, endHour: 12, pricePerKwhMinor: 1 }] } })).toThrow(/every hour/);
   });
 });
+
+describe("APPROVED_REGIONAL_TARIFFS", () => {
+  it("validates all built-in EPRA Kenya tariffs without gaps", () => {
+    expect(APPROVED_REGIONAL_TARIFFS.length).toBeGreaterThanOrEqual(3);
+    for (const tariff of APPROVED_REGIONAL_TARIFFS) {
+      const validated = validateReviewedTariffImport(tariff);
+      expect(validated.countryCode).toBe("KE");
+      expect(validated.approvalStatus).toBe("reviewed");
+    }
+  });
+
+  it("resolves specific tariffs by slug", () => {
+    const ci1 = getApprovedTariffBySlug("kplc-ci1-tou");
+    expect(ci1).toBeDefined();
+    expect(ci1?.structure.energyWindows.length).toBe(3);
+
+    const emobility = getApprovedTariffBySlug("kplc-emobility-special");
+    expect(emobility).toBeDefined();
+    expect(emobility?.structure.energyWindows[0]?.pricePerKwhMinor).toBe(1600);
+
+    const unknown = getApprovedTariffBySlug("non-existent");
+    expect(unknown).toBeUndefined();
+  });
+});
+
