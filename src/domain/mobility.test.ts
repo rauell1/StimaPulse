@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   COMMERCIAL_22KW_FLEET_HUB,
+  COMMERCIAL_LOGISTICS_EV_FLEET,
+  EV_FLEET_PRESETS,
+  getEvPresetById,
   ROAM_POINT_6KW_MICRO_HUB,
   fleetPlanSchema,
   scheduleFleetCharging,
@@ -33,5 +36,28 @@ describe("scheduleFleetCharging with Roam Point 6 kW micro-hub", () => {
     for (const v of result.vehicles) {
       expect(v.deliveredKwh).toBeGreaterThan(0);
     }
+  });
+
+  it("correctly schedules 44 kW commercial logistics fleet within site limit", () => {
+    const result = scheduleFleetCharging(COMMERCIAL_LOGISTICS_EV_FLEET);
+    expect(result.peakKw).toBeLessThanOrEqual(44.0);
+    expect(result.vehicles.length).toBe(4);
+    for (const v of result.vehicles) {
+      expect(v.deliveredKwh).toBeGreaterThan(0);
+      expect(v.departureSocFrac).toBeGreaterThanOrEqual(0.75);
+    }
+  });
+
+  it("validates EV_FLEET_PRESETS registry and lookup", () => {
+    expect(EV_FLEET_PRESETS.length).toBe(3);
+    const boda = getEvPresetById("roam-point-6kw-micro-hub");
+    expect(boda).toBeDefined();
+    expect(boda?.chargerPowerKw).toBe(6.0);
+
+    const logistics = getEvPresetById("commercial-logistics-44kw");
+    expect(logistics).toBeDefined();
+    expect(logistics?.chargerCount).toBe(2);
+
+    expect(getEvPresetById("non-existent")).toBeUndefined();
   });
 });
