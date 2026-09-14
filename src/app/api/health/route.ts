@@ -8,5 +8,7 @@ import { apiOk } from "@/lib/api/responses";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  return apiOk({ status: "ok" });
+  const response = apiOk({ status: "ok", commit: process.env.APP_BUILD_SHA || null });
+  response.headers.set("Cache-Control", "no-store");
+  return response;
 }

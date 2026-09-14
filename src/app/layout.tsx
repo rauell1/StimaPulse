@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { ConsentAnalytics } from "@/features/authentication/components/recovery-form";
 import "./globals.css";
 
@@ -37,7 +38,7 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "32x32" },
-      { url: "/logo.png", type: "image/png", sizes: "192x192" },
+      { url: "/icon.png", type: "image/png", sizes: "192x192" },
     ],
     shortcut: "/favicon.ico",
     apple: [
@@ -69,11 +70,14 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Nonce CSP is generated for each request. Static HTML cannot carry the
+  // matching nonce, so every page using this layout must render at request time.
+  await connection();
   return (
     <html
       lang="en"

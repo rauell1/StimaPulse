@@ -1,5 +1,7 @@
 # V2 improvement roadmap
 
+> Historical record. For the current deployed architecture, CI and release procedure, use [CURRENT_STATE.md](./CURRENT_STATE.md) and [DEPLOYMENT.md](./DEPLOYMENT.md). Version numbers and test counts below describe the original review.
+
 This roadmap records the implementation boundary for the broad V1-informed improvement program. Sign-up and account-recovery form work is excluded by owner request.
 
 ## Implemented in the current feature branch

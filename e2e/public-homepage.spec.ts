@@ -49,7 +49,10 @@ test.describe("public launch experience", () => {
       await navigation.getByLabel(/navigation menu/i).click();
     }
     await expect(navigation.getByRole("link", { name: "Solutions", exact: true }).first()).toHaveAttribute("aria-current", "page");
-    await page.getByRole("link", { name: "Explore the school workflow" }).click();
+    await Promise.all([
+      page.waitForURL(/\/solutions\/schools$/),
+      page.getByRole("link", { name: "Explore the school workflow" }).click(),
+    ]);
     await expect(page).toHaveURL(/\/solutions\/schools$/);
     await expect(page.getByRole("heading", { level: 1 })).toContainText(/infrastructure decision clear/i);
   });
@@ -74,7 +77,7 @@ test.describe("public launch experience", () => {
 
   test("assessment request has a labeled email field and specific action", async ({ page }) => {
     await page.goto("/contact");
-    await expect(page.getByLabel(/email address/i)).toBeVisible();
+    await expect(page.getByRole("textbox", { name: "Work email", exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: /request assessment/i })).toBeVisible();
   });
 
