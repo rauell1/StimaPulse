@@ -23,7 +23,7 @@ import {
   SHADE_PRESETS,
 } from "@/domain/shading";
 import { analyzeSizingSensitivityReport, DEFAULT_SIZING_CATALOG, type SizingCatalog } from "@/domain/sizing";
-import { APPROVED_REGIONAL_TARIFFS } from "@/domain/tariffs";
+import { TariffInspector } from "./tariff-inspector";
 import { EV_FLEET_PRESETS } from "@/domain/mobility";
 import { localeForCountry } from "@/lib/format";
 import { PreviewPanel } from "./preview-panel";
@@ -545,57 +545,32 @@ export function PlanStepper({
                     </label>
                   </>
                 )}
+                <TariffInspector
+                  countryCode={market.countryCode}
+                  currency={market.currency}
+                  offPeakPriceMajor={draft.offPeakPriceMajor}
+                  peakPriceMajor={draft.peakPriceMajor}
+                  demandChargePerKwMajor={draft.demandChargePerKwMajor}
+                  peakStartHour={draft.peakStartHour}
+                  peakEndHour={draft.peakEndHour}
+                  onApplyTariff={(tariff) => {
+                    update("offPeakPriceMajor", tariff.offPeakPriceMajor);
+                    update("peakPriceMajor", tariff.peakPriceMajor);
+                    update("demandChargePerKwMajor", tariff.demandChargePerKwMajor);
+                    update("peakStartHour", tariff.peakStartHour);
+                    update("peakEndHour", tariff.peakEndHour);
+                  }}
+                />
                 {(() => {
                   const approved = approvedTariffs?.[market.countryCode];
-                  const regionalTariffs = APPROVED_REGIONAL_TARIFFS.filter(
-                    (t) => t.countryCode === market.countryCode,
-                  );
-                  const applied = draft.offPeakPriceMajor === approved?.rateMajor;
+                  if (!approved) return null;
+                  const applied = draft.offPeakPriceMajor === approved.rateMajor;
                   return (
-                    <div className="approved-tariff-container" style={{ margin: "12px 0" }}>
-                      {regionalTariffs.length > 0 && (
-                        <div style={{ marginBottom: "10px", padding: "10px", background: "var(--surface, #f5f8f6)", borderRadius: "8px", border: "1px solid var(--line, #dde3df)" }}>
-                          <span className="field-name" style={{ fontWeight: 600, fontSize: "0.85rem", display: "block", marginBottom: "6px" }}>
-                            Approved EPRA Gazette Tariffs ({market.label})
-                          </span>
-                          <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
-                            {regionalTariffs.map((t) => (
-                              <button
-                                key={t.slug}
-                                type="button"
-                                className="secondary-button"
-                                style={{ fontSize: "0.78rem", padding: "4px 8px" }}
-                                onClick={() => {
-                                  const win0 = t.structure.energyWindows[0];
-                                  const win1 = t.structure.energyWindows.find((w) => w.startHour >= 6 && w.startHour < 22);
-                                  const offPeakMajor = (win0?.pricePerKwhMinor ?? 2000) / 100;
-                                  const peakMajor = win1 ? win1.pricePerKwhMinor / 100 : 0;
-                                  update("offPeakPriceMajor", offPeakMajor);
-                                  update("peakPriceMajor", peakMajor);
-                                  update("demandChargePerKwMajor", t.structure.demandChargeMinorPerKwMonth > 0 ? t.structure.demandChargeMinorPerKwMonth / 100 : null);
-                                  if (win1) {
-                                    update("peakStartHour", win1.startHour);
-                                    update("peakEndHour", win1.endHour);
-                                  }
-                                }}
-                              >
-                                {t.customerClass}
-                              </button>
-                            ))}
-                          </div>
-                          <small className="field-hint" style={{ marginTop: "4px", display: "block" }}>
-                            Click to apply official gazetted rate, peak window, and demand charges.
-                          </small>
-                        </div>
-                      )}
-                      {approved && (
-                        <div className={`approved-tariff-note${applied ? " applied" : ""}`}>
-                          <strong>{applied ? "Using approved rate" : "Approved tariff on record"}</strong>
-                          <p>{approved.rateMajor} {market.currency}/kWh &middot; {approved.sourceTitle} &middot; v{approved.version}</p>
-                          {!applied && (
-                            <button type="button" className="link-button" onClick={() => update("offPeakPriceMajor", approved.rateMajor)}>Apply this rate</button>
-                          )}
-                        </div>
+                    <div className={`approved-tariff-note${applied ? " applied" : ""}`} style={{ marginBottom: "12px" }}>
+                      <strong>{applied ? "Using approved rate" : "Approved tariff on record"}</strong>
+                      <p>{approved.rateMajor} {market.currency}/kWh &middot; {approved.sourceTitle} &middot; v{approved.version}</p>
+                      {!applied && (
+                        <button type="button" className="link-button" onClick={() => update("offPeakPriceMajor", approved.rateMajor)}>Apply this rate</button>
                       )}
                     </div>
                   );

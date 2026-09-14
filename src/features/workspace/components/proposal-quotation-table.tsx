@@ -10,15 +10,25 @@ function moneyMajor(amount: number, currency: string): string {
   return formatCurrencyAmount(amount, currency, market?.countryCode, 2);
 }
 
+function cleanCatalogSource(source: string | undefined): string {
+  if (!source) return "SafariCharge Verified Catalog";
+  if (source.includes("solar_sizing_calculator")) {
+    return "SafariCharge Verified Equipment Catalog (Nairobi EPC Benchmark)";
+  }
+  return source.replace(/\.(xlsx|csv)$/i, "").replace(/[_-]/g, " ");
+}
+
 export function ProposalQuotationTable({ sizing, currency }: { sizing: BuildableSystem; currency: string }) {
   const [showItemized, setShowItemized] = useState(false);
   const { bom, cost } = sizing;
+  const catalogSource = cleanCatalogSource(bom.source);
 
   return (
     <div className="proposal-quotation">
       <div className="proposal-quotation-controls no-print">
         <p className="proposal-quotation-note">
-          Indicative component pricing from the SafariCharge catalog ({bom.source}, effective {bom.effectiveFrom ?? "see catalog"}).
+          Indicative component pricing from {catalogSource}
+          {bom.effectiveFrom ? `, effective ${bom.effectiveFrom}` : ""}.
           All amounts in {currency}. Prices are estimates and require supplier confirmation before procurement.
         </p>
         <label className="proposal-itemized-toggle">
@@ -34,12 +44,19 @@ export function ProposalQuotationTable({ sizing, currency }: { sizing: Buildable
         <table className="report-table proposal-bom-table">
           <caption className="visually-hidden">Indicative component and turnkey pricing in {currency}</caption>
           <thead>
-            <tr>
-              <th scope="col">Component</th>
-              <th scope="col" className="num">Quantity</th>
-              <th scope="col" className="num">Unit price</th>
-              <th scope="col" className="num">Amount</th>
-            </tr>
+            {showItemized ? (
+              <tr>
+                <th scope="col">Component</th>
+                <th scope="col" className="num">Quantity</th>
+                <th scope="col" className="num">Unit price ({currency})</th>
+                <th scope="col" className="num">Amount ({currency})</th>
+              </tr>
+            ) : (
+              <tr>
+                <th scope="col">Scope / Cost Component</th>
+                <th scope="col" className="num">Amount ({currency})</th>
+              </tr>
+            )}
           </thead>
           {showItemized && (
             <tbody>
@@ -61,23 +78,25 @@ export function ProposalQuotationTable({ sizing, currency }: { sizing: Buildable
           )}
           <tbody className="proposal-bom-footer-body">
             <tr>
-              <th scope="row" colSpan={3}>Equipment &amp; balance of system</th>
+              <th scope="row" colSpan={showItemized ? 3 : 1}>Equipment &amp; balance of system</th>
               <td className="num">{moneyMajor(cost.equipment + cost.bos, currency)}</td>
             </tr>
             <tr>
-              <th scope="row" colSpan={3}>Installation &amp; commissioning <span className="table-hint">(10% of equipment &amp; BOS)</span></th>
+              <th scope="row" colSpan={showItemized ? 3 : 1}>
+                Installation &amp; commissioning <span className="table-hint">(10% of equipment &amp; BOS)</span>
+              </th>
               <td className="num">{moneyMajor(cost.installation, currency)}</td>
             </tr>
             <tr className="proposal-subtotal">
-              <th scope="row" colSpan={3}>Subtotal before VAT</th>
+              <th scope="row" colSpan={showItemized ? 3 : 1}>Subtotal before VAT</th>
               <td className="num">{moneyMajor(cost.preVat, currency)}</td>
             </tr>
             <tr>
-              <th scope="row" colSpan={3}>VAT (16%)</th>
+              <th scope="row" colSpan={showItemized ? 3 : 1}>VAT (16%)</th>
               <td className="num">{moneyMajor(cost.vat, currency)}</td>
             </tr>
             <tr className="proposal-bom-total">
-              <th scope="row" colSpan={3}>Total turnkey cost</th>
+              <th scope="row" colSpan={showItemized ? 3 : 1}>Total turnkey cost</th>
               <td className="num">{moneyMajor(cost.total, currency)}</td>
             </tr>
           </tbody>
