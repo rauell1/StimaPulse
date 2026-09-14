@@ -195,7 +195,6 @@ export default async function ProposalPage({ params }: { params: Promise<{ scena
         <h2>Recommended next step</h2>
         <p>Schedule a technical site survey to turn this assessed configuration into an installation-ready design and commercial quotation.</p>
         <p className="report-note">
-          Generated from immutable run {run.id} by {run.engineName} v{run.engineVersion}.
           Full engineering details, cable schedule, and BOM with data confidence levels are available in the engineering report.
         </p>
       </footer>

@@ -271,15 +271,14 @@ export function TariffInspector({
               style={{ width: "66.67%" }}
               title="06:00 - 22:00 Peak (Day)"
             >
-              <span className={styles.windowLabel}>Peak (Day: 06:00-22:00)</span>
+              <span className={styles.windowLabel}>Peak (Day)</span>
             </div>
             <div
               className={styles.windowOffPeak}
               style={{ width: "8.33%" }}
               title="22:00 - 24:00 Off-Peak (Night)"
-            >
-              <span className={styles.windowLabel}>Night</span>
-            </div>
+              aria-label="22:00 - 24:00 Off-Peak (Night)"
+            />
           </div>
           <div className={styles.timelineTicks}>
             <span>00:00</span>
