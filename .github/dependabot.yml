@@ -4,7 +4,14 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # Next's current React/import/a11y plugins support ESLint through v9.
+      # Revisit when all plugin peer ranges include v10.
+      - dependency-name: eslint
+        update-types: ["version-update:semver-major"]
     groups:
+      react:
+        patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
       nextjs:
         patterns: ["next", "eslint-config-next", "@next/*"]
   - package-ecosystem: github-actions

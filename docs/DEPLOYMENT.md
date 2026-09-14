@@ -34,6 +34,8 @@ Dependabot opens weekly npm, GitHub Actions and Python uv update PRs. Review upd
 
 Security overrides must preserve dependency API compatibility. The `brace-expansion@^1.1.7` override patches legacy consumers within major version 1; modern minimatch consumers must retain their own compatible major version. A global version-1 override breaks ESLint 10's named `expand` import.
 
+React, React DOM and their type packages are grouped so the runtime pair stays aligned. ESLint major updates are temporarily excluded: the current `eslint-plugin-react`, `eslint-plugin-import` and `eslint-plugin-jsx-a11y` peer ranges stop at ESLint 9. Keep ESLint 9 until those plugins support the next major; security and minor/patch updates remain enabled.
+
 ## Remaining operational boundaries
 
 Billing callbacks and initiation remain disabled until the documented activation gates are met. Scientific validation, real telemetry, queue delivery, provider payments and backup/restore need their own integration acceptance. A passing page smoke test does not certify those external services. See `INTEGRATION_GATES.md` and `VALIDATION.md`.
