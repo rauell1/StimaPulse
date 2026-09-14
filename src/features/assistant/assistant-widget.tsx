@@ -20,6 +20,14 @@ export function AssistantWidget() {
     if (!isOpen && dialog.open) dialog.close();
   }, [isOpen]);
 
+  useEffect(() => {
+    const handler = () => {
+      setUserToggled(true);
+    };
+    window.addEventListener("safari-ai-ask", handler);
+    return () => window.removeEventListener("safari-ai-ask", handler);
+  }, []);
+
   return (
     <>
       <button
