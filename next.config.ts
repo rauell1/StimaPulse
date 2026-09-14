@@ -34,6 +34,9 @@ const staticCacheHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  env: {
+    APP_BUILD_SHA: process.env.VERCEL_GIT_COMMIT_SHA ?? process.env.GITHUB_SHA ?? "",
+  },
   reactStrictMode: true,
   compress: true,
   poweredByHeader: false,

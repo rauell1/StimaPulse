@@ -45,16 +45,13 @@ it at the database the deploy will use.
 
 ### Enforced in CI
 
-The `verify` job in `.github/workflows/ci.yml` runs `npm run db:check` on
-every push to `main` and every pull request, against the database whose
-unpooled URL is stored in the repo's `DATABASE_URL_UNPOOLED` **secret** (the
-deploy target - production). A pull request fails whenever that database
-lacks any committed migration, so a schema change cannot merge before its
-migration is applied to the target. The check is read-only (it only reads
-`__drizzle_migrations`); applying migrations stays a deliberate human step
-(`npm run db:migrate`). If the secret is missing, CI fails closed with the
-script's own error rather than silently passing. Point the gate at a
-different database (e.g., a preview branch) by changing the secret value.
+The `verify` job checks committed schema/migration drift. Before browser tests,
+CI applies migrations to the isolated E2E endpoint and verifies its ledger and
+schema. The migration guard rejects the production endpoint, including its pooled
+alias. On main, the production verification job waits until the exact commit is
+served, then performs read-only ledger and schema checks. Vercel's build command
+applies migrations before building the app. See [DEPLOYMENT.md](./DEPLOYMENT.md)
+for required secrets and rehearsal rules. CI never applies E2E migrations to production.
 
 ## Schema baseline (production, 16 Aug 2026)
 

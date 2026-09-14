@@ -1,5 +1,7 @@
 # SafariCharge V2 — Continuation Brief (for the next engineer/agent)
 
+> Historical record. For the current deployed architecture, CI and release procedure, use [CURRENT_STATE.md](./CURRENT_STATE.md) and [DEPLOYMENT.md](./DEPLOYMENT.md). Version numbers and test counts below describe the original review.
+
 You are a senior engineer continuing work on SafariCharge V2 — a live, working
 solar/storage/EV planning workspace for African energy markets. Phases 0–7 of a
 V1→V2 migration are complete and deployed. Your job is to make targeted

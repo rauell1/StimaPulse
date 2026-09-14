@@ -1,19 +1,19 @@
 # Current implementation state
 
-Last reviewed: 2026-09-04 (updated). This document is the current operational snapshot. Migration plans, continuation briefs, and audits are historical records unless this page links to them for an active constraint.
+Last reviewed: 2026-09-14. This document is the current operational snapshot. Migration plans, continuation briefs, and audits are historical records unless this page links to them for an active constraint.
 
 ## Product capabilities
 
 - The authenticated workspace covers planning, versioned scenarios, deterministic previews, authoritative persisted runs, engineering reports, proposals, decisions, procurement, water assets, and telemetry reconciliation.
 - Organization-scoped authorization and organization switching are implemented. Privileged operations retain audit evidence.
 - The calculation domain includes annual simulation, storage and EV dispatch, demand charges, export settlement, project finance, optimization, equipment sizing, measured-load ingestion, and governed tariff and equipment data.
-- Password recovery, accessible public navigation, improved public and workspace UX (WCAG 2.1 AA target), extended assessment request intake via contact form, locale-aware currency output, nonce-based script CSP, public browser coverage, and optional authenticated browser coverage are implemented.
+- Password recovery, accessible public navigation, improved public and workspace UX (WCAG 2.1 AA target), extended assessment request intake via contact form, locale-aware currency output, nonce-based script CSP, public browser coverage, and required authenticated CI coverage are implemented.
 - **Calculation Engine:** Deterministic core is fully typed (`src/domain/`). PV, battery, load, and inverter boundaries are rigid and tested.
 - **Data Persistence:** Drizzle schemas are implemented across Phase 1 modules (Tenancy, Sites, Planning, Regional, Operations, Engagement, Decisions).
 - **Client Workspace:** Next.js App Router UI is built for Scenario generation, Financial modeling, and Project planning.
 
 ### Commercial & Workspace Features (Completed)
-- **Marketing Site & Contact Flow:** Fully WCAG 2.1 AA accessible, responsive, and securely saves contact inquiries to the database.
+- **Marketing Site & Contact Flow:** Responsive, with labeled controls and keyboard smoke coverage; WCAG 2.1 AA remains an audit target. Contact inquiries are validated and stored by the API.
 - **Secure File Uploads:** Vercel Blob is integrated with strict RBAC restrictions and background QStash malware scanning. 
 - **Workspace Identity & Auto-Join:** Users are strictly mapped 1:1 with an organization. Coworkers from the same corporate email domain automatically auto-join their team's existing workspace without creating duplicate organizations.
 - **External Supplier Exchange Portal:** RFQ procurement is online. Clients generate one-time-disclosed links backed by hashed invitation tokens. Suppliers must sign in with the verified invited address before submitting a validated, idempotent bid. Postgres Row-Level Security (RLS) isolates supplier quotes, and signed QStash jobs handle reminder emails in production.
@@ -21,6 +21,8 @@ Last reviewed: 2026-09-04 (updated). This document is the current operational sn
 ### Remaining Work for Commercial Launch
 - **Billing, Subscriptions & Entitlements:** Integration with Stripe / MPESA to monetize report generation and simulation runs.
 - **Production Data Telemetry:** Finalizing webhooks to ingest live sensor data from deployed hardware, and hooking up the Python endpoints for scientific validation.
+
+- Reports include engineering charts, quotation composition, solar-resource sensitivity, full-term cash flows and printable supporting tables. Formula review and limitations: [PROPOSAL_CALCULATION_REVIEW.md](./PROPOSAL_CALCULATION_REVIEW.md).
 
 ## Verification boundary
 
@@ -50,7 +52,7 @@ The exact acceptance requirements are maintained in [INTEGRATION_GATES.md](./INT
 
 ## Immediate engineering priorities
 
-1. Authenticated critical-journey CI: the wiring and `E2E_REQUIRE_AUTH` fail mode are in place. A disposable non-production identity and database are still needed to activate this gate in CI. See `.env.example` for the required variables.
+1. Keep the configured E2E identity and isolated database available. CI migrates and checks that database before authenticated tests; missing configuration fails explicitly. See [DEPLOYMENT.md](./DEPLOYMENT.md).
 2. Independent pvlib/SAM numerical comparison: the Python dispatch harness is complete for LP behavior. A pvlib comparison requires an owner decision on the Python service hosting milestone (see VALIDATION.md — deferred section).
 3. Reduce churn in the Plan, Simulation, Decisions, and global-style surfaces through bounded, behavior-preserving extraction.
 4. Keep this snapshot current whenever a capability crosses between planned, implemented, and operational.
@@ -63,7 +65,7 @@ Run `npm run doctor` first. It reports configuration names and status without pr
 npm run lint
 npm run typecheck
 npm test
-npm run build
+npm run build:ci
 npm run test:e2e
 ```
 

@@ -5,27 +5,32 @@ import { authClient } from "@/lib/auth-client";
 
 export function SignOutButton() {
   const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
 
   async function handleSignOut() {
     if (pending) return;
     setPending(true);
+    setError("");
     try {
-      await authClient.signOut();
-    } finally {
-      // Navigate home even if the network call failed; the server will
-      // treat a stale cookie as an invalid session on the next request.
+      const result = await authClient.signOut();
+      if (result.error) throw new Error("Sign-out failed");
+      // A full navigation discards authenticated router and client caches.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.assign("/");
+    } catch {
+      setError("Unable to sign out. Please try again.");
+      setPending(false);
     }
   }
 
   return (
-    <button
+    <><button
       className="workspace-signout"
       onClick={handleSignOut}
       disabled={pending}
       aria-busy={pending}
     >
       {pending ? "Signing out…" : "Sign out"}
-    </button>
+    </button>{error && <p role="alert">{error}</p>}</>
   );
 }

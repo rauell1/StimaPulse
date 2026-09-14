@@ -1,5 +1,7 @@
 # Production Readiness Audit — SafariCharge V2
 
+> Historical record. For the current deployed architecture, CI and release procedure, use [CURRENT_STATE.md](./CURRENT_STATE.md) and [DEPLOYMENT.md](./DEPLOYMENT.md). Version numbers and test counts below describe the original review.
+
 Audit date: 2026-07-17. All findings are grounded in the repository at commit `83e220c` and verified against the working tree after remediation.
 
 Status labels: **Implemented** · **Partially implemented** · **Proposed** · **Deferred** · **Blocked**.

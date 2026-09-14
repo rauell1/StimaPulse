@@ -9,7 +9,6 @@ if (requireAuth && !authenticatedStorageState) {
   );
 }
 test.skip(!authenticatedStorageState, "Set an authenticated state or the non-production E2E member credentials.");
-test.skip(process.env.DATABASE_URL === 'postgresql://ci:ci@ci-placeholder.example/ci', "Missing E2E_DATABASE_URL secret. Database is unreachable.");
 test.use({ storageState: authenticatedStorageState });
 
 test("authenticated planning and report surfaces remain navigable", async ({ page }) => {

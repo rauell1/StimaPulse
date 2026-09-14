@@ -46,9 +46,6 @@ jobs:
       - name: Unit tests
         run: npm test
 
-      - name: Dependency audit (fail on high/critical)
-        run: npm audit --omit=dev --audit-level=high
-
       - name: Production build
         # `npm run build` also runs db:migrate/db:seed, which need a real,
         # reachable database — CI only has the inert placeholder above, so
@@ -68,23 +65,18 @@ jobs:
         env:
           DATABASE_URL_UNPOOLED: postgresql://ci:ci@ci-placeholder.example/ci
 
-      - name: Target database has the latest migrations
-        run: npm run db:check
-        env:
-          # Deploy-target database (production Neon unpooled URL) from the
-          # DATABASE_URL_UNPOOLED repo secret. Overrides the job-level
-          # placeholder; DATABASE_URL is blanked so a missing secret fails
-          # closed with the script's own error. Read-only: it only reads
-          # __drizzle_migrations, it never applies migrations.
-          DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_UNPOOLED }}
-          DATABASE_URL: ""
-
-      - name: Live schema matches the latest migration snapshot
-        run: npm run db:schema-check
-        env:
-          # Same fail-closed secret handling as the db:check step above.
-          DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_UNPOOLED }}
-          DATABASE_URL: ""
+  dependency-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Fail on high or critical vulnerabilities
+        run: npm audit --audit-level=high
 
   python-optimization:
     runs-on: ubuntu-latest
@@ -100,7 +92,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install dependencies
-        run: uv sync
+        run: uv sync --locked
 
       - name: Run solver tests
         run: uv run pytest
@@ -108,16 +100,17 @@ jobs:
   browser-smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    # The configured E2E endpoint is shared. Serialize migration + test runs.
+    concurrency:
+      group: e2e-database
+      cancel-in-progress: false
     env:
       # Real Neon Auth credentials so the local dev server can authenticate.
       # NEON_AUTH_BASE_URL and NEON_AUTH_COOKIE_SECRET are project-level (not
       # branch-specific) and are required for the sign-in API to work.
       NEON_AUTH_BASE_URL: ${{ secrets.NEON_AUTH_BASE_URL || 'https://ci-placeholder.neonauth.example' }}
       NEON_AUTH_COOKIE_SECRET: ${{ secrets.NEON_AUTH_COOKIE_SECRET || 'ci-placeholder-secret-0123456789abcdef' }}
-      # Non-production E2E branch database. Falls back to a placeholder so the
-      # dev server can start even when the secret is absent; workspace tests
-      # will then fail with DegradedNotice, surfacing the missing secret.
-      DATABASE_URL: ${{ secrets.E2E_DATABASE_URL || 'postgresql://ci:ci@ci-placeholder.example/ci' }}
+      DATABASE_URL: ${{ secrets.E2E_DATABASE_URL }}
       UPSTASH_REDIS_REST_URL: https://ci-placeholder.upstash.io
       UPSTASH_REDIS_REST_TOKEN: ci-placeholder-redis-token-0123456789abcdef
       # Authenticated E2E credentials. E2E_REQUIRE_AUTH=true means absence of
@@ -132,8 +125,22 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Prepare isolated E2E database and verify its schema
+        run: npx tsx scripts/prepare-e2e-database.ts
+        env:
+          E2E_DATABASE_URL: ${{ secrets.E2E_DATABASE_URL }}
+          PRODUCTION_DATABASE_URL: ${{ secrets.DATABASE_URL_UNPOOLED }}
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+      - name: Upload browser failure evidence
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-failures
+          path: |
+            test-results/**/*.png
+            test-results/**/error-context.md
+          retention-days: 7
 
   verify-production-deployment:
     runs-on: ubuntu-latest
@@ -149,10 +156,12 @@ jobs:
       - name: Deployed production commit matches main
         run: npm run deploy:verify
         env:
-          # Vercel access token from the VERCEL_TOKEN repo secret. Fail-closed:
-          # a missing secret fails this job with a clear error, never skips it.
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           EXPECTED_SHA: ${{ github.sha }}
-          # Project/team ids for energymonitoringdashboard (see .vercel/project.json)
-          VERCEL_PROJECT_ID: prj_nEvHvlSqD73pU2UMO53oRvQH2eCY
-          VERCEL_TEAM_ID: team_dexcJME1NOvfDttJI51sZGYV
+          PRODUCTION_URL: https://energymonitoringdashboard.vercel.app
+      # Vercel applies migrations during deployment. Check after it is serving
+      # this commit, rather than racing its build or comparing PR schema to prod.
+      - name: Production migration ledger and schema
+        run: npm run db:check && npm run db:schema-check
+        env:
+          DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_UNPOOLED }}
+          DATABASE_URL: ""

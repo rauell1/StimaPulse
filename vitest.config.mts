@@ -4,7 +4,7 @@ import path from "node:path";
 export default defineConfig({
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "src"),
+      "@": path.resolve(import.meta.dirname, "src"),
     },
   },
   ssr: {
@@ -17,6 +17,7 @@ export default defineConfig({
     },
   },
   test: {
+    maxWorkers: 2,
     environment: "node",
     include: ["src/**/*.test.ts", "scripts/**/*.test.ts"],
     server: {

@@ -94,7 +94,11 @@ export function SessionManager() {
   useEffect(() => { void load(); }, []);
   async function revoke(token: string) { const result = await authClient.revokeSession({ token }); if (result.error) return setStatus(result.error.message || "Unable to revoke session."); await load(); }
   async function revokeOthers() { const result = await authClient.revokeOtherSessions(); if (result.error) return setStatus(result.error.message || "Unable to sign out other sessions."); setStatus("Other sessions have been signed out."); await load(); }
-  async function revokeAll() { const result = await authClient.revokeSessions(); if (result.error) return setStatus(result.error.message || "Unable to sign out all sessions."); window.location.assign("/auth/sign-in"); }
+  async function revokeAll() { const result = await authClient.revokeSessions(); if (result.error) return setStatus(result.error.message || "Unable to sign out all sessions.");
+    // Discard cached authenticated content after revoking every session.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.assign("/auth/sign-in");
+  }
   return <section className="ws-card account-sessions"><h2>Active sessions</h2><p>Review devices with access to your account and revoke anything you do not recognize.</p><p role="status" aria-live="polite">{status}</p><ul>{sessions.map((session) => <li key={session.id}><div><strong>{session.userAgent || "Unknown browser"}</strong><span>{session.ipAddress || "IP unavailable"} | expires {new Date(session.expiresAt).toLocaleDateString()}</span></div><button type="button" onClick={() => revoke(session.token)}>Revoke</button></li>)}</ul><div className="account-actions"><button type="button" onClick={revokeOthers}>Sign out other sessions</button><button type="button" onClick={revokeAll}>Sign out everywhere</button></div></section>;
 }
 
