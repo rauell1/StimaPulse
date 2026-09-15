@@ -1,8 +1,19 @@
 "use client";
 
-import { useId, useMemo, useState, type FormEvent } from "react";
+import { Fragment, useId, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
+
+/** Renders `**bold**` markers in assistant text as <strong>; everything else stays plain text. */
+function renderWithBold(text: string): ReactNode {
+  const segments = text.split(/(\*\*[^*]+\*\*)/g);
+  return segments.map((segment, index) => {
+    if (segment.startsWith("**") && segment.endsWith("**") && segment.length > 4) {
+      return <strong key={index}>{segment.slice(2, -2)}</strong>;
+    }
+    return <Fragment key={index}>{segment}</Fragment>;
+  });
+}
 
 export interface PreviewAssistantContext {
   authority: "preview";
@@ -41,7 +52,7 @@ export function AssistantChat({ runId, preview, compact = false, suggestions = [
     <section className={`assistant-panel${compact ? " compact" : ""}`} aria-label="SafariCharge assistant">
       <div className="assistant-messages" role="log" aria-live="polite" aria-busy={busy}>
         {messages.length === 0 && <div className="assistant-welcome"><p className="assistant-kicker">SafariCharge AI</p><h2>{compact ? "What would you like to understand?" : "How can I help?"}</h2><p>{preview ? "Ask about this planning preview. I will use the calculated values shown above and label them as non-authoritative." : "Ask about solar systems, battery behavior, EV charging or the selected calculation. Numerical answers come only from saved SafariCharge results."}</p>{suggestions.length > 0 && <div className="assistant-suggestions" aria-label="Suggested questions">{suggestions.map((suggestion) => <button key={suggestion} type="button" disabled={busy} onClick={() => void sendMessage({ text: suggestion })}>{suggestion}</button>)}</div>}</div>}
-        {messages.map((message) => <article key={message.id} className={`assistant-message ${message.role}`}><strong>{message.role === "user" ? "You" : "SafariCharge"}</strong>{message.parts.map((part, index) => part.type === "text" ? <p key={`${message.id}-${index}`}>{part.text}</p> : null)}</article>)}
+        {messages.map((message) => <article key={message.id} className={`assistant-message ${message.role}`}><strong>{message.role === "user" ? "You" : "SafariCharge"}</strong>{message.parts.map((part, index) => part.type === "text" ? <p key={`${message.id}-${index}`}>{renderWithBold(part.text)}</p> : null)}</article>)}
         {busy && <p className="ws-muted" role="status">Reviewing the available information...</p>}
         {error && <p className="auth-error" role="alert">The assistant could not respond. Confirm that Vercel AI Gateway is configured and try again.</p>}
       </div>
