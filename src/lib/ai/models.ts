@@ -33,6 +33,8 @@ export const AI_ROLES: Record<AiRole, RoleConfig> = {
       "nvidia/llama-3.3-nemotron-super-49b-v1.5",
       // Reliable fallback.
       "meta/llama-3.3-70b-instruct",
+      // Small, fast fallback so chat still answers under load.
+      "nvidia/nvidia-nemotron-nano-9b-v2",
     ],
   },
   reasoning: {

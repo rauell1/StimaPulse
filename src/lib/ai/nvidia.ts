@@ -56,13 +56,13 @@ export function clearKeyCooldowns(): void {
 /**
  * Decides what to do with an HTTP status:
  * - ok: success, stream it.
- * - next-model: model unavailable or parameter error (404, 400, 422); try next model.
+ * - next-model: model unavailable, retired, or parameter error (400, 404, 410, 422); try next model.
  * - retry-key: transient auth or rate-limit issue (401, 403, 429, 5xx); try next key.
  * - surface: unexpected error.
  */
 export function classifyStatus(status: number): AttemptDecision {
   if (status >= 200 && status < 300) return "ok";
-  if (status === 404 || status === 400 || status === 422) return "next-model";
+  if (status === 404 || status === 400 || status === 422 || status === 410) return "next-model";
   if (
     status === 401 ||
     status === 403 ||
@@ -147,7 +147,12 @@ function createResilientFetch(allKeys: string[], models: string[]): typeof fetch
             advanceModel = true;
           }
 
-          await response.arrayBuffer().catch(() => {});
+          // Drain a clone so the connection can be reused; the original
+          // response body stays intact in case it becomes the final
+          // lastResponse returned to the caller (the AI SDK reads the body
+          // itself to build its error, and a body already consumed here
+          // would crash with "ReadableStream is locked").
+          await response.clone().arrayBuffer().catch(() => {});
           lastResponse = response;
         } catch (error) {
           lastError = error;
