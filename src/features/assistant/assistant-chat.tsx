@@ -35,6 +35,33 @@ function CopyMessageButton({ text }: { text: string }) {
   );
 }
 
+function FeedbackButtons() {
+  const [vote, setVote] = useState<"up" | "down" | null>(null);
+
+  return (
+    <div className="assistant-feedback" role="group" aria-label="Rate this response">
+      <button
+        type="button"
+        className="assistant-feedback-button"
+        aria-pressed={vote === "up"}
+        aria-label="Good response"
+        onClick={() => setVote((current) => (current === "up" ? null : "up"))}
+      >
+        <span aria-hidden="true">{vote === "up" ? "👍" : "👍🏻"}</span>
+      </button>
+      <button
+        type="button"
+        className="assistant-feedback-button"
+        aria-pressed={vote === "down"}
+        aria-label="Poor response"
+        onClick={() => setVote((current) => (current === "down" ? null : "down"))}
+      >
+        <span aria-hidden="true">{vote === "down" ? "👎" : "👎🏻"}</span>
+      </button>
+    </div>
+  );
+}
+
 export interface PreviewAssistantContext {
   authority: "preview";
   solarKwh: number;
@@ -74,6 +101,7 @@ export function AssistantChat({ runId, preview, compact = false, suggestions = [
         {messages.length === 0 && <div className="assistant-welcome"><p className="assistant-kicker">SafariCharge AI</p><h2>{compact ? "What would you like to understand?" : "How can I help?"}</h2><p>{preview ? "Ask about this planning preview. I will use the calculated values shown above and label them as non-authoritative." : "Ask about solar systems, battery behavior, EV charging or the selected calculation. Numerical answers come only from saved SafariCharge results."}</p>{suggestions.length > 0 && <div className="assistant-suggestions" aria-label="Suggested questions">{suggestions.map((suggestion) => <button key={suggestion} type="button" disabled={busy} onClick={() => void sendMessage({ text: suggestion })}>{suggestion}</button>)}</div>}</div>}
         {messages.map((message) => {
           const text = message.parts.filter((part) => part.type === "text").map((part) => part.text).join("\n\n");
+          const isAssistant = message.role === "assistant";
           return (
             <article key={message.id} className={`assistant-message ${message.role}`}>
               <div className="assistant-message-head">
@@ -81,6 +109,12 @@ export function AssistantChat({ runId, preview, compact = false, suggestions = [
                 {text && <CopyMessageButton text={text} />}
               </div>
               {message.parts.map((part, index) => part.type === "text" ? <p key={`${message.id}-${index}`}>{renderWithBold(part.text)}</p> : null)}
+              {text && (
+                <div className="assistant-message-foot">
+                  <CopyMessageButton text={text} />
+                  {isAssistant && <FeedbackButtons />}
+                </div>
+              )}
             </article>
           );
         })}

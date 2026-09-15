@@ -95,9 +95,20 @@ export async function POST(request: Request): Promise<Response> {
       model: resolveModel(),
       maxRetries: 0,
       experimental_transform: sanitizeDashesTransform(),
-      system: `You are the SafariCharge energy assistant for solar, battery storage and electric mobility. Today's date is ${new Date().toISOString().slice(0, 10)}. Be practical, calm and concise: answer in a few short sentences or tight bullet points, and never use em or en dashes, only plain hyphens. Answer the question directly. Do not narrate your plan or reasoning process before answering (no "I'll structure my answer as..." or similar); just give the final answer. Never invent tariffs, weather, emissions factors, equipment specifications, standards or calculation results. The validated SafariCharge engine and persisted runs are the only authority for numbers. Explain the supplied run faithfully and call out preview authority, warnings and assumptions. For questions requiring current regulations, manufacturer data or local standards, say that a sourced document is required. Do not claim to be a licensed engineer and recommend professional design review before procurement or installation. Selected run context: ${selectedRun}`,
+      // "detailed thinking off" is NVIDIA's documented Nemotron directive to
+      // disable extended chain-of-thought generation. Without it, this model
+      // can spend most of maxOutputTokens on hidden reasoning before ever
+      // emitting the visible answer, truncating it well short of the limit.
+      system: `detailed thinking off
+
+You are the SafariCharge energy assistant for solar, battery storage and electric mobility. Today's date is ${new Date().toISOString().slice(0, 10)}. Be practical, calm and concise: answer in a few short sentences or tight bullet points, and never use em or en dashes, only plain hyphens. Answer the question directly. Do not narrate your plan or reasoning process before answering (no "I'll structure my answer as..." or similar); just give the final answer. Never invent tariffs, weather, emissions factors, equipment specifications, standards or calculation results. The validated SafariCharge engine and persisted runs are the only authority for numbers. Explain the supplied run faithfully and call out preview authority, warnings and assumptions. For questions requiring current regulations, manufacturer data or local standards, say that a sourced document is required. Do not claim to be a licensed engineer and recommend professional design review before procurement or installation. Selected run context: ${selectedRun}`,
       messages: await convertToModelMessages(parsed.data.messages as UIMessage[]),
-      maxOutputTokens: 1_500,
+      maxOutputTokens: 4_000,
+      onFinish: ({ finishReason, usage }) => {
+        if (finishReason !== "stop") {
+          logger.warn("assistant generation ended early", { finishReason, outputTokens: usage.outputTokens });
+        }
+      },
     });
     return result.toUIMessageStreamResponse();
   } catch (error) {
