@@ -15,6 +15,26 @@ function renderWithBold(text: string): ReactNode {
   });
 }
 
+function CopyMessageButton({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false);
+
+  async function handleCopy() {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1_500);
+    } catch {
+      // Clipboard access can be denied by the browser; nothing to recover.
+    }
+  }
+
+  return (
+    <button type="button" className="assistant-copy-button" onClick={() => void handleCopy()} aria-label="Copy message">
+      {copied ? "Copied" : "Copy"}
+    </button>
+  );
+}
+
 export interface PreviewAssistantContext {
   authority: "preview";
   solarKwh: number;
@@ -52,9 +72,20 @@ export function AssistantChat({ runId, preview, compact = false, suggestions = [
     <section className={`assistant-panel${compact ? " compact" : ""}`} aria-label="SafariCharge assistant">
       <div className="assistant-messages" role="log" aria-live="polite" aria-busy={busy}>
         {messages.length === 0 && <div className="assistant-welcome"><p className="assistant-kicker">SafariCharge AI</p><h2>{compact ? "What would you like to understand?" : "How can I help?"}</h2><p>{preview ? "Ask about this planning preview. I will use the calculated values shown above and label them as non-authoritative." : "Ask about solar systems, battery behavior, EV charging or the selected calculation. Numerical answers come only from saved SafariCharge results."}</p>{suggestions.length > 0 && <div className="assistant-suggestions" aria-label="Suggested questions">{suggestions.map((suggestion) => <button key={suggestion} type="button" disabled={busy} onClick={() => void sendMessage({ text: suggestion })}>{suggestion}</button>)}</div>}</div>}
-        {messages.map((message) => <article key={message.id} className={`assistant-message ${message.role}`}><strong>{message.role === "user" ? "You" : "SafariCharge"}</strong>{message.parts.map((part, index) => part.type === "text" ? <p key={`${message.id}-${index}`}>{renderWithBold(part.text)}</p> : null)}</article>)}
+        {messages.map((message) => {
+          const text = message.parts.filter((part) => part.type === "text").map((part) => part.text).join("\n\n");
+          return (
+            <article key={message.id} className={`assistant-message ${message.role}`}>
+              <div className="assistant-message-head">
+                <strong>{message.role === "user" ? "You" : "SafariCharge"}</strong>
+                {text && <CopyMessageButton text={text} />}
+              </div>
+              {message.parts.map((part, index) => part.type === "text" ? <p key={`${message.id}-${index}`}>{renderWithBold(part.text)}</p> : null)}
+            </article>
+          );
+        })}
         {busy && <p className="ws-muted" role="status">Reviewing the available information...</p>}
-        {error && <p className="auth-error" role="alert">The assistant could not respond. Confirm that Vercel AI Gateway is configured and try again.</p>}
+        {error && <p className="auth-error" role="alert">The assistant could not respond. Please try again in a moment.</p>}
       </div>
       <form className="assistant-form" onSubmit={submit}>
         <label htmlFor={questionId}>Your question</label>

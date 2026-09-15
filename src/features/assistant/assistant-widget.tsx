@@ -9,6 +9,7 @@ export function AssistantWidget() {
   const runId = searchParams.get("run") ?? undefined;
   const autoOpen = Boolean(runId || searchParams.get("ai") === "true");
   const [userToggled, setUserToggled] = useState<boolean | null>(null);
+  const [expanded, setExpanded] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const isOpen = userToggled ?? autoOpen;
@@ -46,7 +47,7 @@ export function AssistantWidget() {
       <dialog
         ref={dialogRef}
         id="assistant-dialog"
-        className="assistant-drawer no-print"
+        className={`assistant-drawer no-print${expanded ? " expanded" : ""}`}
         aria-labelledby={titleId}
         onClose={() => setUserToggled(false)}
       >
@@ -56,9 +57,19 @@ export function AssistantWidget() {
             <h2 id={titleId}>SafariCharge AI</h2>
             <small>Assistant</small>
           </div>
-          <button type="button" onClick={() => setUserToggled(false)} aria-label="Close assistant panel">
-            <span aria-hidden="true">×</span>
-          </button>
+          <div className="assistant-drawer-header-actions">
+            <button
+              type="button"
+              onClick={() => setExpanded((value) => !value)}
+              aria-label={expanded ? "Minimize assistant panel" : "Maximize assistant panel"}
+              aria-pressed={expanded}
+            >
+              <span aria-hidden="true">{expanded ? "⤡" : "⤢"}</span>
+            </button>
+            <button type="button" onClick={() => setUserToggled(false)} aria-label="Close assistant panel">
+              <span aria-hidden="true">×</span>
+            </button>
+          </div>
         </header>
         <div className="assistant-drawer-body">
           <AssistantChat
