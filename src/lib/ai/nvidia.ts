@@ -17,13 +17,16 @@ export function parseKeys(raw: string | undefined): string[] {
 /**
  * Resolves the language model used for all AI roles.
  *
- * Pinned strictly to nvidia/meta/llama-3.2-90b-vision-instruct via NVIDIA's
+ * Pinned strictly to nvidia/nemotron-3.5-lightning-30b-a3b via NVIDIA's
  * hosted API. Confirmed on the account's build.nvidia.com dashboard as a
- * "Free Endpoint" model, meaning it is actually invokable by this account's
- * key (unlike the previously tried NVIDIA models, which returned "Function
- * not found for account" -- they were catalog-listed but not entitled for
- * hosted invocation). meta/llama-3.3-70b-instruct does not exist in NVIDIA's
- * catalog at all, so it cannot be served this way.
+ * "Free Endpoint" model, so it's actually invokable by this account's key
+ * (unlike several other NVIDIA models tried, which returned "Function not
+ * found for account" -- catalog-listed but not entitled for hosted
+ * invocation). Chosen over the previously used meta/llama-3.2-90b-vision-
+ * instruct (a 90B dense model) for latency: this is a ~3B-active-parameter
+ * MoE ("Lightning"), NVIDIA's own fastest Free Endpoint chat model.
+ * meta/llama-3.3-70b-instruct still isn't an option: it does not exist in
+ * NVIDIA's catalog at all.
  */
 export function resolveModel(): LanguageModel {
   const keys = parseKeys(serverEnv().NVIDIA_API_KEY);
@@ -32,5 +35,5 @@ export function resolveModel(): LanguageModel {
     baseURL: NVIDIA_BASE_URL,
     apiKey: keys[0],
   });
-  return provider("meta/llama-3.2-90b-vision-instruct");
+  return provider("nvidia/nemotron-3.5-lightning-30b-a3b");
 }

@@ -17,9 +17,9 @@ describe("parseKeys", () => {
 });
 
 describe("resolveModel", () => {
-  it("resolves to the pinned meta/llama-3.2-90b-vision-instruct model via NVIDIA", () => {
+  it("resolves to the pinned nvidia/nemotron-3.5-lightning-30b-a3b model via NVIDIA", () => {
     const model = resolveModel();
     expect(typeof model).toBe("object");
-    expect((model as { modelId: string }).modelId).toBe("meta/llama-3.2-90b-vision-instruct");
+    expect((model as { modelId: string }).modelId).toBe("nvidia/nemotron-3.5-lightning-30b-a3b");
   });
 });
