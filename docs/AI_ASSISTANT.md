@@ -15,10 +15,13 @@ equipment values itself.
 
 ## Model and authentication
 
-The application uses Vercel AI Gateway through AI SDK. The default model is
-`openai/gpt-5.6-terra` and can be changed with `AI_MODEL`. Vercel deployments
-use OIDC. Local development may use `AI_GATEWAY_API_KEY`. Without Gateway, the
-assistant fails closed while simulations and reports remain available.
+The application calls NVIDIA's hosted API directly via `@ai-sdk/openai-compatible`
+(see `src/lib/ai/nvidia.ts`), authenticated with `NVIDIA_API_KEY`. The model is
+pinned to `nvidia/nemotron-3.5-lightning-30b-a3b`, chosen for low latency on
+NVIDIA's free endpoint tier. Output streams through a sanitizer that strips any
+em or en dashes the model emits, matching the project's no-dash rule. Without a
+configured key, the assistant fails closed while simulations and reports remain
+available.
 
 ## Report automation boundary
 
