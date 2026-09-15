@@ -113,6 +113,13 @@ export const calculationRuns = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
+    // Cached one-time deep-analysis pass over this run's inputs/outputs from
+    // the heavier AI model (see resolveHeavyModel), read by the fast chat
+    // model instead of re-running the heavy model on every assistant
+    // message. Null until first computed; computed at most once per run.
+    aiAnalysis: text("ai_analysis"),
+    aiAnalysisModel: text("ai_analysis_model"),
+    aiAnalyzedAt: timestamp("ai_analyzed_at", { withTimezone: true }),
   },
   (t) => [
     index("calculation_runs_scenario_created_idx").on(

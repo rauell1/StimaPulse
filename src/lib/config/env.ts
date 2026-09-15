@@ -83,6 +83,11 @@ const serverEnvSchema = z.object({
   // NVIDIA with key rotation and model fallback; when absent, it falls back to
   // the gateway AI_MODEL above. Optional so the app never fails to boot on it.
   NVIDIA_API_KEY: z.string().min(1).optional(),
+  // Optional separate NVIDIA API key dedicated to the heavier per-run analysis
+  // model (see src/lib/ai/nvidia.ts resolveHeavyModel), kept apart from
+  // NVIDIA_API_KEY so the light chat model's key/quota stays isolated. Falls
+  // back to NVIDIA_API_KEY when unset.
+  NVIDIA_HEAVY_API_KEY: z.string().min(1).optional(),
   // Google Maps Platform Solar API key. Optional and key-gated: when absent the
   // solar lookup uses NASA POWER only and the provider selector is hidden.
   GOOGLE_SOLAR_API_KEY: z.string().min(1).optional(),
