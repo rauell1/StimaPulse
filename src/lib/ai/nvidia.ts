@@ -1,16 +1,36 @@
-import { gateway, type LanguageModel } from "ai";
+import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
+import type { LanguageModel } from "ai";
+import { serverEnv } from "@/lib/config/env";
+
+const NVIDIA_BASE_URL = "https://integrate.api.nvidia.com/v1";
+
+/** Splits raw NVIDIA_API_KEY string (comma, newline, semicolon, or space separated) into clean unique keys. */
+export function parseKeys(raw: string | undefined): string[] {
+  if (!raw) return [];
+  const items = raw
+    .split(/[\n,;\s]+/)
+    .map((key) => key.trim().replace(/^["']|["']$/g, ""))
+    .filter((key) => key.length > 0);
+  return Array.from(new Set(items));
+}
 
 /**
  * Resolves the language model used for all AI roles.
  *
- * Pinned strictly to meta/llama-3.3-70b-instruct via Vercel AI Gateway.
- * NVIDIA previously served the assistant, but its live catalog does not
- * carry this model at all, and every NVIDIA model configured for these
- * roles was either retired or not authorized for this account's key
- * (confirmed against NVIDIA's own /v1/models listing and account-level
- * 404s from every configured fallback), so routing through NVIDIA cannot
- * serve this model.
+ * Pinned strictly to nvidia/meta/llama-3.2-90b-vision-instruct via NVIDIA's
+ * hosted API. Confirmed on the account's build.nvidia.com dashboard as a
+ * "Free Endpoint" model, meaning it is actually invokable by this account's
+ * key (unlike the previously tried NVIDIA models, which returned "Function
+ * not found for account" -- they were catalog-listed but not entitled for
+ * hosted invocation). meta/llama-3.3-70b-instruct does not exist in NVIDIA's
+ * catalog at all, so it cannot be served this way.
  */
 export function resolveModel(): LanguageModel {
-  return gateway("meta/llama-3.3-70b-instruct");
+  const keys = parseKeys(serverEnv().NVIDIA_API_KEY);
+  const provider = createOpenAICompatible({
+    name: "nvidia",
+    baseURL: NVIDIA_BASE_URL,
+    apiKey: keys[0],
+  });
+  return provider("meta/llama-3.2-90b-vision-instruct");
 }

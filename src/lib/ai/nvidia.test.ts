@@ -1,10 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { resolveModel } from "./nvidia";
+import { parseKeys, resolveModel } from "./nvidia";
+
+describe("parseKeys", () => {
+  it("returns an empty list when unset", () => {
+    expect(parseKeys(undefined)).toEqual([]);
+    expect(parseKeys("")).toEqual([]);
+  });
+
+  it("splits comma, newline, and space separated lists with quotes and trims", () => {
+    expect(parseKeys('k1, k2 , "k3"\nk4; k5')).toEqual(["k1", "k2", "k3", "k4", "k5"]);
+  });
+
+  it("drops empty entries and deduplicates stray keys", () => {
+    expect(parseKeys("k1,,k2, k1, ,")).toEqual(["k1", "k2"]);
+  });
+});
 
 describe("resolveModel", () => {
-  it("resolves to the pinned meta/llama-3.3-70b-instruct model via the gateway", () => {
+  it("resolves to the pinned meta/llama-3.2-90b-vision-instruct model via NVIDIA", () => {
     const model = resolveModel();
     expect(typeof model).toBe("object");
-    expect((model as { modelId: string }).modelId).toBe("meta/llama-3.3-70b-instruct");
+    expect((model as { modelId: string }).modelId).toBe("meta/llama-3.2-90b-vision-instruct");
   });
 });
