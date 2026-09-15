@@ -65,7 +65,7 @@ describe("AI_ROLES", () => {
 
   it("keeps a reliable fallback in the assistant chain", () => {
     const models = AI_ROLES.assistant.models;
-    expect(models[0]).toBe("meta/llama-3.3-70b-instruct");
+    expect(models[0]).toBe("nvidia/llama-3.1-nemotron-70b-instruct");
     expect(models.length).toBeGreaterThanOrEqual(2);
   });
 });

@@ -29,12 +29,12 @@ export const AI_ROLES: Record<AiRole, RoleConfig> = {
       "Explain persisted calculation runs and answer energy questions faithfully, never inventing numbers.",
     whenToUse: "Live: powers the in-app energy assistant chat (streaming).",
     models: [
-      // Primary: strong accuracy for reasoning, chat, instruction following.
-      "meta/llama-3.3-70b-instruct",
-      // Reliable fallback: an older, longer-lived Meta release.
-      "meta/llama-3.1-70b-instruct",
+      // Primary: strong general instruct model, NVIDIA-tuned Llama 3.1 70B.
+      "nvidia/llama-3.1-nemotron-70b-instruct",
+      // Reliable large fallback.
+      "mistralai/mistral-large-2-instruct",
       // Small, fast last resort so chat still answers under load.
-      "meta/llama-3.1-8b-instruct",
+      "mistralai/mistral-7b-instruct-v0.3",
     ],
   },
   reasoning: {
@@ -44,7 +44,7 @@ export const AI_ROLES: Record<AiRole, RoleConfig> = {
     models: [
       // Hybrid MoE, 1M context, agentic reasoning.
       "nvidia/nemotron-3-super-120b-a12b",
-      "meta/llama-3.3-70b-instruct",
+      "nvidia/llama-3.1-nemotron-70b-instruct",
     ],
   },
   fast: {
@@ -52,9 +52,9 @@ export const AI_ROLES: Record<AiRole, RoleConfig> = {
       "Provide quick, low-latency summary bullet points and site recommendations.",
     whenToUse: "Overview cards and rapid cockpit hints.",
     models: [
-      // Snappy for quick assistant replies.
-      "meta/llama-3.1-8b-instruct",
-      "meta/llama-3.3-70b-instruct",
+      // Snappy MoE for quick assistant replies.
+      "nvidia/nemotron-nano-3-30b-a3b",
+      "mistralai/mistral-7b-instruct-v0.3",
     ],
   },
   draft: {
@@ -64,7 +64,7 @@ export const AI_ROLES: Record<AiRole, RoleConfig> = {
       "Phase 3 broadcast automation. Output must pass the no-dash sanitizer and explicit human approval before it reaches subscribers.",
     models: [
       "nvidia/nemotron-3-super-120b-a12b",
-      "meta/llama-3.3-70b-instruct",
+      "nvidia/llama-3.1-nemotron-70b-instruct",
     ],
   },
   safety: {
@@ -74,7 +74,7 @@ export const AI_ROLES: Record<AiRole, RoleConfig> = {
       "Optional pre-check in the broadcast pipeline; advisory only, never the sole gate.",
     models: [
       "nvidia/llama-3.1-nemotron-safety-guard-8b-v3",
-      "meta/llama-3.1-8b-instruct",
+      "nvidia/llama-3.1-nemoguard-8b-content-safety",
     ],
   },
 };
