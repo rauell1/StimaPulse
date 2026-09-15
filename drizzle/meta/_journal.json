@@ -148,6 +148,13 @@
       "when": 1788892231218,
       "tag": "0020_water_workflow_records",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1789500087150,
+      "tag": "0021_calculation_runs_ai_analysis",
+      "breakpoints": true
     }
   ]
 }

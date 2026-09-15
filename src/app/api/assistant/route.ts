@@ -2,6 +2,7 @@ import { convertToModelMessages, streamText, type UIMessage } from "ai";
 import { z } from "zod";
 import { getWorkspaceContext } from "@/features/workspace/queries";
 import { getRunRecord } from "@/features/workspace/run-queries";
+import { getOrCreateRunAnalysis } from "@/features/workspace/run-analysis";
 import { logger } from "@/lib/observability/logger";
 import { resolveModel } from "@/lib/ai/nvidia";
 import { sanitizeDashesTransform } from "@/lib/ai/sanitize";
@@ -47,7 +48,7 @@ const requestSchema = z.object({
   }).optional(),
 }).refine((value) => !(value.runId && value.preview), { message: "Choose a run or preview context" });
 
-function runContext(run: NonNullable<Awaited<ReturnType<typeof getRunRecord>>>): string {
+function runContext(run: NonNullable<Awaited<ReturnType<typeof getRunRecord>>>, analysis: string | null): string {
   if (!run.outputs) return "The selected calculation has no completed outputs.";
   return JSON.stringify({
     runId: run.id,
@@ -59,6 +60,7 @@ function runContext(run: NonNullable<Awaited<ReturnType<typeof getRunRecord>>>):
     financial: run.outputs.financial,
     warnings: run.outputs.warnings,
     engine: `${run.engineName} ${run.engineVersion}`,
+    priorDeepAnalysis: analysis,
   });
 }
 
@@ -84,7 +86,10 @@ export async function POST(request: Request): Promise<Response> {
   if (parsed.data.runId) {
     const run = await getRunRecord(context.organization.id, parsed.data.runId);
     if (!run) return Response.json({ error: "Calculation run not found" }, { status: 404 });
-    selectedRun = runContext(run);
+    // Computed once per run by the heavier model and cached; only the first
+    // assistant message on a given run pays that latency, not every message.
+    const analysis = await getOrCreateRunAnalysis(run);
+    selectedRun = runContext(run, analysis);
   }
 
   try {

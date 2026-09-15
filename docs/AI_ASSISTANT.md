@@ -23,6 +23,23 @@ em or en dashes the model emits, matching the project's no-dash rule. Without a
 configured key, the assistant fails closed while simulations and reports remain
 available.
 
+## Per-run deep analysis
+
+Live chat always uses the fast Lightning model above. Separately, a heavier
+model (`meta/llama-3.2-90b-vision-instruct`, via `resolveHeavyModel()`) can
+produce a one-time deep-dive analysis of a calculation run's inputs, dispatch
+and financial outputs. It authenticates with `NVIDIA_HEAVY_API_KEY` when set
+(falling back to `NVIDIA_API_KEY` otherwise), so its key/quota can be managed
+separately from the chat model's.
+
+This runs at most once per run: `getOrCreateRunAnalysis()`
+(`src/features/workspace/run-analysis.ts`) checks the run's cached
+`ai_analysis` column first, and only invokes the heavy model when it's empty,
+persisting the result immediately after. The assistant route reads this
+cached text into the light model's context as `priorDeepAnalysis`, so only
+the first assistant message on a given run pays the heavy model's latency -
+every later message about that run stays on the fast model alone.
+
 ## Report automation boundary
 
 Client proposals are deterministic documents generated from persisted runs and

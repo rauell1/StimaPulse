@@ -37,3 +37,20 @@ export function resolveModel(): LanguageModel {
   });
   return provider("nvidia/nemotron-3.5-lightning-30b-a3b");
 }
+
+/**
+ * Resolves the heavier model used for one-time, per-run analysis (see
+ * src/features/workspace/run-analysis.ts) rather than live chat replies.
+ * Uses NVIDIA_HEAVY_API_KEY when set so this workload's key/quota stays
+ * separate from the light chat model's NVIDIA_API_KEY; falls back to
+ * NVIDIA_API_KEY so nothing breaks before the second key is configured.
+ */
+export function resolveHeavyModel(): LanguageModel {
+  const keys = parseKeys(serverEnv().NVIDIA_HEAVY_API_KEY ?? serverEnv().NVIDIA_API_KEY);
+  const provider = createOpenAICompatible({
+    name: "nvidia-heavy",
+    baseURL: NVIDIA_BASE_URL,
+    apiKey: keys[0],
+  });
+  return provider("meta/llama-3.2-90b-vision-instruct");
+}

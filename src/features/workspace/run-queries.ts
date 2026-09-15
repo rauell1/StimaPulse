@@ -87,6 +87,7 @@ export interface RunRecord {
   requestedBy: string;
   createdAt: Date;
   completedAt: Date | null;
+  aiAnalysis: string | null;
 }
 
 /** Full run record for reports/exports, org-fenced. Null = not yours/absent. */
@@ -115,6 +116,7 @@ export async function getRunRecord(
       requestedBy: calculationRuns.requestedBy,
       createdAt: calculationRuns.createdAt,
       completedAt: calculationRuns.completedAt,
+      aiAnalysis: calculationRuns.aiAnalysis,
     })
     .from(calculationRuns)
     .innerJoin(scenarios, eq(calculationRuns.scenarioId, scenarios.id))
