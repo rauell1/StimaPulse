@@ -47,9 +47,10 @@ describe("classifyStatus", () => {
     }
   });
 
-  it("moves to the next model on 404, 400, or 422 errors", () => {
+  it("moves to the next model on 404, 400, 410, or 422 errors", () => {
     expect(classifyStatus(404)).toBe("next-model");
     expect(classifyStatus(400)).toBe("next-model");
+    expect(classifyStatus(410)).toBe("next-model");
     expect(classifyStatus(422)).toBe("next-model");
   });
 });
@@ -65,6 +66,7 @@ describe("AI_ROLES", () => {
   it("keeps a reliable fallback in the assistant chain", () => {
     const models = AI_ROLES.assistant.models;
     expect(models[0]).toContain("nemotron-super");
-    expect(models.at(-1)).toContain("70b-instruct");
+    expect(models).toContain("meta/llama-3.3-70b-instruct");
+    expect(models.at(-1)).toContain("nemotron-nano");
   });
 });
