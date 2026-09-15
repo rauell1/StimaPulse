@@ -1,5 +1,5 @@
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
-import type { LanguageModel } from "ai";
+import { gateway, type LanguageModel } from "ai";
 import { serverEnv } from "@/lib/config/env";
 import { AI_ROLES, type AiRole } from "./models";
 
@@ -185,13 +185,9 @@ export function resolveModel(role: AiRole): LanguageModel {
     return provider(models[0]);
   }
 
-  // No NVIDIA keys configured: fall back to the gateway model.
-  // AI_MODEL is "openai/<model-id>"; extract the model id after the slash.
-  const modelId = env.AI_MODEL.replace(/^openai\//, "");
-  const gateway = createOpenAICompatible({
-    name: "openai-gateway",
-    baseURL: "https://api.openai.com/v1",
-    ...(env.AI_GATEWAY_API_KEY ? { apiKey: env.AI_GATEWAY_API_KEY } : {}),
-  });
-  return gateway(modelId);
+  // No NVIDIA keys configured: fall back to Vercel AI Gateway. AI_MODEL is
+  // already gateway-namespaced (e.g. "openai/gpt-4o"). The gateway provider
+  // authenticates via AI_GATEWAY_API_KEY locally or OIDC on Vercel deployments,
+  // so no explicit key wiring is needed here.
+  return gateway(env.AI_MODEL);
 }
