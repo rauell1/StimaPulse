@@ -398,6 +398,10 @@ body > main { flex:1 0 auto; }
 .assistant-message.assistant { justify-self:start; background:#f1f3ee; }
 .assistant-message strong { font-size:11px; text-transform:uppercase; letter-spacing:.08em; }
 .assistant-message p { white-space:pre-wrap; line-height:1.6; margin:6px 0 0; }
+.assistant-message-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.assistant-copy-button { border:0; background:transparent; color:inherit; opacity:.6; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; cursor:pointer; padding:2px 8px; border-radius:999px; }
+.assistant-copy-button:hover { opacity:1; background:#ffffff26; }
+.assistant-message.assistant .assistant-copy-button:hover { background:#00000012; }
 .assistant-form { border-top:1px solid var(--line); padding:18px 24px; display:grid; grid-template-columns:1fr auto; gap:10px; align-items:end; }
 .assistant-form label { grid-column:1/-1; font-size:12px; font-weight:700; }
 .assistant-form textarea { width:100%; border:1px solid #cfd8d3; border-radius:7px; padding:10px; font:13px var(--font-body); color:var(--ink); outline:none; resize:vertical; min-height:68px; transition:border-color .15s,box-shadow .15s; }
@@ -1097,14 +1101,17 @@ details.engineering-details {
 /* Focus-managed assistant drawer */
 .assistant-trigger{position:fixed;right:24px;bottom:24px;z-index:90;display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:12px 20px;border:1px solid #ffffff26;border-radius:999px;background:var(--ink);color:#fff;box-shadow:0 12px 36px #00000038;font:700 13px var(--font-body);cursor:pointer}
 .assistant-trigger:hover{transform:translateY(-1px);box-shadow:0 16px 42px #00000047}
-.assistant-drawer{position:fixed;inset:auto 24px 84px auto;width:min(420px,calc(100vw - 32px));height:min(620px,calc(100vh - 110px));max-width:none;max-height:none;margin:0;padding:0;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);box-shadow:0 24px 64px #00000038;overflow:hidden}
+.assistant-drawer{position:fixed;inset:auto 24px 84px auto;width:min(420px,calc(100vw - 32px));height:min(620px,calc(100vh - 110px));max-width:none;max-height:none;margin:0;padding:0;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);box-shadow:0 24px 64px #00000038;overflow:hidden;transition:width .18s ease,height .18s ease}
+.assistant-drawer.expanded{width:min(920px,calc(100vw - 32px));height:min(88vh,calc(100vh - 48px))}
 .assistant-drawer::backdrop{background:#07120e66;backdrop-filter:blur(1px)}
 .assistant-drawer[open]{display:flex;flex-direction:column}
 .assistant-drawer-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 18px;background:var(--ink);color:#fff}
 .assistant-drawer-header>div{display:flex;align-items:center;gap:8px}
+.assistant-drawer-header-actions{display:flex;align-items:center;gap:2px}
 .assistant-drawer-header h2{margin:0;color:#fff;font:700 14px var(--font-body)}
 .assistant-drawer-header small{opacity:.72;font-size:10px;text-transform:uppercase;letter-spacing:.06em}
-.assistant-drawer-header button{display:grid;place-items:center;width:44px;height:44px;margin:-8px -10px -8px 0;padding:0;border:0;border-radius:999px;background:transparent;color:#fff;font-size:24px;cursor:pointer}
+.assistant-drawer-header button{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:999px;background:transparent;color:#fff;font-size:18px;cursor:pointer}
+.assistant-drawer-header button:last-child{width:44px;height:44px;margin:-8px -10px -8px 0;font-size:24px}
 .assistant-drawer-header button:hover{background:#ffffff14}
 .assistant-status-dot{width:8px;height:8px;border-radius:50%;background:var(--acid)}
 .assistant-drawer-body{flex:1;min-height:0;overflow-y:auto;padding:16px}
@@ -1116,7 +1123,7 @@ details.engineering-details {
   .market-feedback .secondary-button{width:100%}
   .admin-catalog-page{padding-top:22px}
   .assistant-trigger{right:14px;bottom:14px}
-  .assistant-drawer{inset:12px;width:calc(100vw - 24px);height:calc(100vh - 24px)}
+  .assistant-drawer,.assistant-drawer.expanded{inset:12px;width:calc(100vw - 24px);height:calc(100vh - 24px)}
   .proposal-quotation-controls{align-items:stretch;flex-direction:column;gap:6px}
   .proposal-itemized-toggle{white-space:normal}
 }
