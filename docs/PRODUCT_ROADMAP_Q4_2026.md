@@ -12,7 +12,7 @@
 
 ## Immediate Action Items (Priority Order)
 
-### 1. Progressive Web App (PWA) Conversion - Due Oct 1 (In Progress)
+### 1. Progressive Web App (PWA) Conversion - Due Oct 1 (Completed & Merged)
 - **Objective:** Enable mobile-first and unreliable-connectivity field usage for engineers and contractors across East African project sites.
 - **Manifest:** App name, icons (16x16 up to 512x512 maskable), theme color (`#13241F`), background color (`#F5F4ED`), `display: standalone`, shortcuts for "New Project", "Run Simulation", and "Field Guide".
 - **Service Worker:** Native, high-performance service worker:
@@ -22,12 +22,12 @@
   - Background synchronization readiness for pending simulation requests.
 - **Client UX:** Discrete install prompt banner (`beforeinstallprompt`), offline connectivity badge (`navigator.onLine`), and non-intrusive service worker update lifecycle.
 
-### 2. Battery Health Score Module - Next Core Feature
+### 2. Battery Health Score Module - Due Oct 8 (Completed)
 - **Objective:** Quantify electrochemical degradation, residual life, and economic cost of battery cycling under harsh African operating conditions.
 - **Inputs:** Battery specifications (chemistry, capacity, C-rate, DoD limit, manufacturer cycle life curves), operating profile (daily cycling, depth, ambient temperature, charge/discharge rates), and TOU tariff schedule.
 - **Analytical Model:** Rainflow cycle counting + Arrhenius thermal degradation + calendar aging equations &rarr; capacity retention vs. operating years, Remaining Useful Life (RUL), and levelized cost-per-kWh-throughput.
 - **Outputs & Delivery:**
-  - Health Score index (0–100 scale).
+  - Health Score index (0-100 scale).
   - Interactive multi-year degradation curve with replacement-year markers.
   - Sensitivity analysis toggles (DoD thresholds, ambient temperatures, charging C-rates).
   - Integrated tab in simulation results, dedicated section in client PDF proposals, and public API endpoint `/api/v1/battery/health`.

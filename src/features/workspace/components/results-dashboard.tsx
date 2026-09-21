@@ -1,6 +1,7 @@
 import type { PreviewInputs, PreviewResult } from "@/domain/schema";
 import { formatMoneyMinor } from "@/lib/format";
 import { SUPPORTED_MARKETS } from "@/features/workspace/schemas";
+import { BatteryHealthView } from "./battery-health-view";
 import styles from "./results-dashboard.module.css";
 
 const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -44,6 +45,7 @@ export function ResultsDashboard({ inputs, outputs }: { inputs: PreviewInputs; o
         {chartMonths.map(m => <g key={m.month}>{[m.solarKwh, m.loadKwh + m.evKwh, m.gridImportKwh, m.gridExportKwh].map((value, i) => <rect key={i} x={62 + (m.month - 1) * 59 + i * 11} y={200 - bar(value)} width="9" height={bar(value)} fill={["#1c6451", "#465c80", "#a35d24", "#8655a0"][i]}><title>{`${months[m.month - 1]}: ${energy(value)}`}</title></rect>)}<text x={82 + (m.month - 1) * 59} y="220" textAnchor="middle" fontSize="11" fill="currentColor">{months[m.month - 1]}</text></g>)}
       </svg></div><p className={styles.note}>Solar is inverter AC output before battery losses. The monthly energy table below contains the exact values. Weather basis: {inputs.solarResource.source}.</p>
     </> : <p>Monthly results are unavailable for this older run. Run a new assessment to produce an annual chart.</p>}
+    {inputs.battery.usableKwh > 0 && <BatteryHealthView inputs={inputs} outputs={outputs} />}
     <h3>How the savings are calculated</h3>
     <table className={styles.money}><caption>Representative-day operating cash flow</caption><tbody>
       <tr><th>Baseline energy cost without the system</th><td>{money(f.baselineCostDayMinor)}</td></tr>
