@@ -288,6 +288,60 @@ export const SAFARICHARGE_OPENAPI_SPEC = {
         },
       },
     },
+    "/api/v1/water/pumping": {
+      post: {
+        tags: ["Water Pumping"],
+        summary: "Size solar borehole pumping and storage system",
+        description: "Calculates total dynamic head with Hazen-Williams friction, motor power, recommended PV kWp, tank autonomy, and Levelized Cost of Water (LCOW).",
+        operationId: "sizeSolarWaterPumping",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["staticWaterLevelM", "drawdownM", "dischargeElevationM", "dailyWaterDemandM3"],
+                properties: {
+                  staticWaterLevelM: { type: "number", example: 45 },
+                  drawdownM: { type: "number", example: 10 },
+                  dischargeElevationM: { type: "number", example: 15 },
+                  dailyWaterDemandM3: { type: "number", example: 30 },
+                  peakSunHours: { type: "number", default: 5.5, example: 5.5 },
+                  capexMinor: { type: "integer", example: 180000000 },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          "200": {
+            description: "Solar pumping sizing output",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    data: {
+                      type: "object",
+                      properties: {
+                        totalDynamicHeadM: { type: "number" },
+                        recommendedPvKwp: { type: "number" },
+                        recommendedInverterKw: { type: "number" },
+                        recommendedTankVolumeM3: { type: "number" },
+                        dieselDisplacedLitersYear: { type: "number" },
+                        lcowMinorPerM3: { type: "integer", nullable: true },
+                      },
+                    },
+                    meta: { type: "object" },
+                    requestId: { type: "string" },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
   },
   components: {
     securitySchemes: {

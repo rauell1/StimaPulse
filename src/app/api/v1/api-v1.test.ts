@@ -91,4 +91,29 @@ describe("Public Developer API Suite", () => {
       expect(json.meta.engine).toBe("safaricharge-preview-ts");
     });
   });
+
+  describe("POST /api/v1/water/pumping", () => {
+    it("sizes borehole solar pumping system via public API", async () => {
+      const { POST: postPumping } = await import("./water/pumping/route");
+      const body = {
+        staticWaterLevelM: 40,
+        drawdownM: 10,
+        dischargeElevationM: 10,
+        dailyWaterDemandM3: 25,
+        peakSunHours: 5.5,
+      };
+      const req = new Request("https://solar.rauell.systems/api/v1/water/pumping", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+
+      const res = await postPumping(req);
+      expect(res.status).toBe(200);
+      const json = await res.json();
+      expect(json.data.totalDynamicHeadM).toBeGreaterThan(50);
+      expect(json.data.recommendedPvKwp).toBeGreaterThan(0);
+      expect(json.data.recommendedTankVolumeM3).toBeGreaterThanOrEqual(25);
+    });
+  });
 });
