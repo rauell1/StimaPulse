@@ -102,6 +102,7 @@ const serverEnvSchema = z.object({
   OPTIMIZATION_SERVICE_URL: z.string().url().optional(),
   SCIENTIFIC_VALIDATION_SERVICE_URL: z.string().url().optional(),
   DECISION_SERVICE_TOKEN: z.string().min(16).optional(),
+  CRON_SECRET: z.string().min(16).optional(),
 }).superRefine((value, context) => {
   const redisConfigured = Boolean(
     value.UPSTASH_REDIS_REST_URL && value.UPSTASH_REDIS_REST_TOKEN,
