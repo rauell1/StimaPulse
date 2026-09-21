@@ -13,4 +13,10 @@ describe("buildContentSecurityPolicy", () => {
     expect(buildContentSecurityPolicy("x", true)).toContain("unsafe-eval");
     expect(buildContentSecurityPolicy("x", false)).not.toContain("unsafe-eval");
   });
+
+  it("permits service worker and web app manifest loading", () => {
+    const policy = buildContentSecurityPolicy("test-nonce", false);
+    expect(policy).toContain("worker-src 'self' blob:");
+    expect(policy).toContain("manifest-src 'self'");
+  });
 });

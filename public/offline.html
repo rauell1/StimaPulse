@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Offline | SafariCharge</title>
+  <meta name="theme-color" content="#13241F">
+  <style>
+    :root {
+      --bg: #F5F4ED;
+      --card-bg: #FFFFFF;
+      --ink: #13241F;
+      --ink-muted: #4F5E58;
+      --accent: #D4F464;
+      --border: #D8D6C8;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 36px 28px;
+      max-width: 480px;
+      width: 100%;
+      box-shadow: 0 4px 20px rgba(19, 36, 31, 0.06);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #FFF3CD;
+      color: #856404;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      margin-bottom: 20px;
+    }
+    .badge::before {
+      content: "";
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #E0A800;
+    }
+    h1 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+      color: var(--ink);
+    }
+    p {
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--ink-muted);
+      margin-bottom: 24px;
+    }
+    .btn-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    button {
+      background: var(--accent);
+      color: var(--ink);
+      border: 1px solid rgba(19, 36, 31, 0.2);
+      border-radius: 6px;
+      padding: 12px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+      width: 100%;
+    }
+    button:hover {
+      opacity: 0.9;
+    }
+    .secondary-link {
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--border);
+      text-decoration: none;
+      display: inline-block;
+      padding: 11px 20px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .secondary-link:hover {
+      background: rgba(19, 36, 31, 0.04);
+    }
+    .hint {
+      margin-top: 20px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="badge">Offline Mode</div>
+    <h1>Internet Connection Required</h1>
+    <p>
+      SafariCharge cannot reach the server right now. If you are working in the field with low connectivity, previously loaded project tools and cached assets remain available.
+    </p>
+    <div class="btn-row">
+      <button onclick="window.location.reload()">Retry Connection</button>
+      <a href="/workspace" class="secondary-link">Return to Workspace</a>
+    </div>
+    <p class="hint">When your connection restores, pending calculations and sync will resume automatically.</p>
+  </main>
+</body>
+</html>

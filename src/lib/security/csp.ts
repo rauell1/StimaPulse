@@ -6,6 +6,8 @@ export function buildContentSecurityPolicy(nonce: string, isDevelopment: boolean
     "img-src 'self' blob: data:",
     "font-src 'self'",
     "connect-src 'self'",
+    "worker-src 'self' blob:",
+    "manifest-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

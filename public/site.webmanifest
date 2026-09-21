@@ -1,11 +1,18 @@
 {
-  "name": "SafariCharge V2",
+  "name": "SafariCharge - Solar Simulation & Energy Planning",
   "short_name": "SafariCharge",
-  "description": "Energy decisions, made clear. Plan solar, storage, and EV infrastructure across Africa.",
-  "start_url": "/",
+  "description": "Plan, justify, procure, and monitor solar, storage, and EV charging infrastructure across Africa.",
+  "start_url": "/workspace",
+  "scope": "/",
   "display": "standalone",
+  "orientation": "portrait-primary",
   "background_color": "#F5F4ED",
   "theme_color": "#13241F",
+  "categories": [
+    "business",
+    "productivity",
+    "utilities"
+  ],
   "icons": [
     {
       "src": "/favicon-16x16.png",
@@ -18,14 +25,69 @@
       "type": "image/png"
     },
     {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
       "src": "/icon.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
+      "src": "/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
       "src": "/logo.png",
       "sizes": "512x512",
       "type": "image/png"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "New Project",
+      "short_name": "New Project",
+      "description": "Create a new solar and storage energy project",
+      "url": "/workspace?action=new-project",
+      "icons": [
+        {
+          "src": "/icon-192x192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Run Simulation",
+      "short_name": "Simulate",
+      "description": "Run dispatch and PV-battery simulation",
+      "url": "/workspace",
+      "icons": [
+        {
+          "src": "/icon-192x192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Field Guide",
+      "short_name": "Guide",
+      "description": "Inspect engineering terminology and tariff field guide",
+      "url": "/workspace?action=field-guide",
+      "icons": [
+        {
+          "src": "/icon-192x192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }
