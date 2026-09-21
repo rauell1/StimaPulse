@@ -5,12 +5,19 @@ vi.mock("@/db", () => ({
   db: () => ({
     select: () => ({
       from: () => ({
-        where: () => Promise.resolve([{ id: "mock-id" }]),
+        where: () => Promise.resolve([{ id: "mock-id-1" }, { id: "mock-id-2" }]),
+      }),
+    }),
+    update: () => ({
+      set: () => ({
+        where: () => ({
+          returning: () => Promise.resolve([{ id: "rfq-1" }]),
+        }),
       }),
     }),
     delete: () => ({
       where: () => ({
-        returning: () => Promise.resolve([{ id: "token-1" }, { id: "token-2" }]),
+        returning: () => Promise.resolve([{ id: "item-1" }, { id: "item-2" }]),
       }),
     }),
   }),
@@ -18,9 +25,21 @@ vi.mock("@/db", () => ({
 
 vi.mock("@/lib/cache/redis", () => ({
   cacheSet: vi.fn().mockResolvedValue(undefined),
+  cacheGet: vi.fn().mockResolvedValue(null),
 }));
 
-describe("/api/cron/daily-maintenance", () => {
+vi.mock("@/lib/solar/nasa-power", () => ({
+  fetchSolarResource: vi.fn().mockResolvedValue({
+    ok: true,
+    peakSunHours: 5.8,
+    monthlyPeakSunHours: [5.5, 5.8, 6.0],
+    monthlyAmbientTempC: [22, 23, 24],
+    source: "mock NASA POWER",
+    datasetVersion: "mock-v1",
+  }),
+}));
+
+describe("/api/cron/daily-maintenance (all 5 maintenance crons)", () => {
   const originalEnv = process.env.CRON_SECRET;
   const TEST_SECRET = "test_cron_secret_1234567890abcdef";
 
@@ -69,7 +88,7 @@ describe("/api/cron/daily-maintenance", () => {
     expect(json.error).toBe("Unauthorized");
   });
 
-  it("executes successfully via POST with valid Bearer token", async () => {
+  it("executes all 5 tasks successfully via POST with valid Bearer token", async () => {
     const req = new Request("http://localhost/api/cron/daily-maintenance", {
       method: "POST",
       headers: { Authorization: `Bearer ${TEST_SECRET}` },
@@ -78,12 +97,36 @@ describe("/api/cron/daily-maintenance", () => {
     const res = await POST(req);
     expect(res.status).toBe(200);
     const json = await res.json();
+
     expect(json.ok).toBe(true);
+    expect(typeof json.durationMs).toBe("number");
+
+    // Task 1: Foreign Exchange
     expect(json.tasks.fx.status).toBe("ok");
     expect(json.tasks.fx.baseCurrency).toBe("USD");
-    expect(json.tasks.rfqInvitations.status).toBe("ok");
-    expect(json.tasks.tokenHygiene.status).toBe("ok");
-    expect(json.tasks.tokenHygiene.purgedExpiredMpesaTokens).toBe(2);
+    expect(json.tasks.fx.currenciesTracked).toBeGreaterThan(5);
+
+    // Task 2: Supplier RFQ Alerts & Expiries
+    expect(json.tasks.rfqAlerts.status).toBe("ok");
+    expect(typeof json.tasks.rfqAlerts.expiredInvitesDetected).toBe("number");
+    expect(typeof json.tasks.rfqAlerts.remindersRequiredWithin48h).toBe("number");
+
+    // Task 3: Solar & Weather Warmup
+    expect(json.tasks.solarWeatherCache.status).toBe("ok");
+    expect(json.tasks.solarWeatherCache.hubsWarmedCount).toBe(7);
+    expect(json.tasks.solarWeatherCache.locations.length).toBe(7);
+
+    // Task 4: EPRA Utility Tariff Adjustments
+    expect(json.tasks.epraTariffAdjustments.status).toBe("ok");
+    expect(json.tasks.epraTariffAdjustments.regulatoryBody).toBe("EPRA Kenya");
+    expect(json.tasks.epraTariffAdjustments.activeTariffProfilesCount).toBeGreaterThan(0);
+
+    // Task 5: Database Hygiene & Audit Log Archival
+    expect(json.tasks.databaseHygiene.status).toBe("ok");
+    expect(json.tasks.databaseHygiene.purgedExpiredTokens).toBe(2);
+    expect(json.tasks.databaseHygiene.purgedSoftDeletedScenarios).toBe(2);
+    expect(json.tasks.databaseHygiene.purgedSoftDeletedAssets).toBe(2);
+    expect(json.tasks.databaseHygiene.archivedAuditLogsEligible).toBe(2);
   });
 
   it("executes successfully via GET with valid Bearer token", async () => {
@@ -97,5 +140,7 @@ describe("/api/cron/daily-maintenance", () => {
     const json = await res.json();
     expect(json.ok).toBe(true);
     expect(json.tasks.fx.status).toBe("ok");
+    expect(json.tasks.solarWeatherCache.status).toBe("ok");
+    expect(json.tasks.epraTariffAdjustments.status).toBe("ok");
   });
 });
