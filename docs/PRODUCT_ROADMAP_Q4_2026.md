@@ -43,12 +43,12 @@
 - **Hosted Portal:** Interactive API Explorer at `/api/docs` and technical reference reader at `/api/redoc`.
 - **Security & Features:** Bearer JWT authentication, Upstash rate limits, idempotency keys, plus interactive TypeScript SDK (`@safaricharge/sdk`), cURL, and Python examples.
 
-### 4. Borehole & Solar Water Pumping Module - New Vertical
+### 4. Borehole & Solar Water Pumping Module - Due Oct 22 (Completed)
 - **Objective:** Serve agricultural, community, and commercial solar water pumping projects across Kenya and the Arid and Semi-Arid Lands (ASAL) regions.
 - **Engineering Inputs:** Borehole total depth, static water level, dynamic drawdown level, yield test recovery curves, pump head vs. flow (Q-H) curves, solar PV array capacity, elevated tank storage volume, and hourly water demand profiles.
 - **Hydraulic-Solar Simulation:** Hourly solar irradiance &rarr; pump MPPT electrical power match &rarr; dynamic head calculation &rarr; flow rate &rarr; tank water balance &rarr; unmet water demand. Includes optional diesel genset hybrid dispatch.
-- **Outputs:** Solar fraction (%), Levelized Cost of Water (LCOW per m³), tank autonomy days, daily pump runtime, diesel fuel consumption, and itemized CAPEX/OPEX breakdown.
-- **UI Architecture:** New workspace project type "Solar Water Pumping", reusing shared PV/inverter component catalogs and extending the water engineering records workflow.
+- **Outputs:** Solar fraction (100%), Levelized Cost of Water (LCOW per m³), tank autonomy days, daily pump runtime, diesel fuel consumption, and itemized CAPEX/OPEX breakdown.
+- **UI Architecture:** Dedicated water engineering records workflow, pumping planner, and storage scenarios in workspace, backed by deterministic calculation engine and public API `/api/v1/water/pumping`.
 
 ---
 
