@@ -1,0 +1,192 @@
+.pwaContainer {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+}
+
+.offlineBanner {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  background-color: #13241F;
+  color: #F5F4ED;
+  border: 1px solid #D8D6C8;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  pointer-events: auto;
+  animation: slideUp 0.2s ease-out;
+}
+
+.offlineIndicator {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #E0A800;
+  box-shadow: 0 0 6px #E0A800;
+}
+
+.onlineIndicator {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #D4F464;
+  box-shadow: 0 0 6px #D4F464;
+}
+
+.installCard {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  max-width: 340px;
+  background: #FFFFFF;
+  color: #13241F;
+  border: 1px solid #D8D6C8;
+  border-radius: 12px;
+  padding: 16px 18px;
+  box-shadow: 0 10px 30px rgba(19, 36, 31, 0.15);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: auto;
+  animation: slideUp 0.25s ease-out;
+}
+
+.installHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.installTitle {
+  font-size: 14px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.closeButton {
+  background: transparent;
+  border: none;
+  font-size: 18px;
+  color: #4F5E58;
+  cursor: pointer;
+  line-height: 1;
+  padding: 0 4px;
+}
+
+.closeButton:hover {
+  color: #13241F;
+}
+
+.installText {
+  font-size: 12px;
+  line-height: 1.45;
+  color: #4F5E58;
+}
+
+.installActions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.installButton {
+  flex: 1;
+  background: #D4F464;
+  color: #13241F;
+  border: 1px solid rgba(19, 36, 31, 0.2);
+  border-radius: 6px;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  transition: opacity 0.15s ease;
+}
+
+.installButton:hover {
+  opacity: 0.9;
+}
+
+.dismissButton {
+  background: transparent;
+  border: 1px solid #D8D6C8;
+  color: #4F5E58;
+  border-radius: 6px;
+  padding: 7px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.dismissButton:hover {
+  background: rgba(19, 36, 31, 0.04);
+}
+
+.updateBanner {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  background: #13241F;
+  color: #F5F4ED;
+  border: 1px solid #D4F464;
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+  pointer-events: auto;
+  animation: fadeIn 0.2s ease-out;
+}
+
+.updateButton {
+  background: #D4F464;
+  color: #13241F;
+  border: none;
+  border-radius: 4px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 640px) {
+  .installCard {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    max-width: none;
+  }
+  .offlineBanner {
+    left: 16px;
+    bottom: 16px;
+  }
+}

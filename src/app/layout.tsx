@@ -1,7 +1,15 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { connection } from "next/server";
 import { ConsentAnalytics } from "@/features/authentication/components/recovery-form";
+import { PwaRegister } from "@/features/pwa/pwa-register";
 import "./globals.css";
+
+export const viewport: Viewport = {
+  themeColor: "#13241F",
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.APP_BASE_URL || "https://safaricharge.app"),
@@ -44,6 +52,11 @@ export const metadata: Metadata = {
     apple: [
       { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
     ],
+  },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "SafariCharge",
   },
   manifest: "/site.webmanifest",
   openGraph: {
@@ -88,6 +101,7 @@ export default async function RootLayout({
         <a href="#main-content" className="skip-link">Skip to main content</a>
         {children}
         <ConsentAnalytics />
+        <PwaRegister />
       </body>
     </html>
   );
