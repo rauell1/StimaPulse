@@ -1,8 +1,15 @@
 import { resolve } from "node:path";
 
 export const generatedAuthState = resolve("test-results/.auth/member.json");
+export const hasLiveAuthEndpoint = Boolean(
+  process.env.NEON_AUTH_BASE_URL
+  && !process.env.NEON_AUTH_BASE_URL.includes("placeholder")
+  && !process.env.NEON_AUTH_BASE_URL.includes(".example"),
+);
 export const hasAuthCredentials = Boolean(
-  process.env.E2E_AUTH_EMAIL?.trim() && process.env.E2E_AUTH_PASSWORD?.trim(),
+  hasLiveAuthEndpoint
+  && process.env.E2E_AUTH_EMAIL?.trim()
+  && process.env.E2E_AUTH_PASSWORD?.trim(),
 );
 export const authenticatedStorageState = process.env.E2E_AUTH_STORAGE_STATE?.trim()
   || (hasAuthCredentials ? generatedAuthState : undefined);
