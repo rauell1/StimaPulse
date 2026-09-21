@@ -32,17 +32,16 @@
   - Sensitivity analysis toggles (DoD thresholds, ambient temperatures, charging C-rates).
   - Integrated tab in simulation results, dedicated section in client PDF proposals, and public API endpoint `/api/v1/battery/health`.
 
-### 3. Public API Documentation & Developer Portal
+### 3. Public API Documentation & Developer Portal - Due Oct 15 (Completed)
 - **Objective:** Enable third-party EPC tools, CRM workflows, and mini-grid management platforms to integrate SafariCharge simulation engines.
 - **Specification:** Comprehensive OpenAPI 3.1 schema covering:
-  - `/api/v1/projects` (CRUD operations for energy projects)
-  - `/api/v1/simulations` (Deterministic dispatch and hourly energy runs)
-  - `/api/v1/components` (Solar PV, BESS, inverter, and pump catalog)
+  - `/api/v1/simulate` (Deterministic dispatch and hourly energy runs)
+  - `/api/v1/components` (Solar PV, BESS, inverter, and equipment costbook)
   - `/api/v1/tariffs` (KPLC, Umeme, TANESCO, and custom TOU rates)
-  - `/api/v1/reports` (Immutable PDF and JSON export triggers)
   - `/api/v1/battery/health` (Electrochemical aging evaluations)
-- **Hosted Portal:** Swagger UI at `/api/docs` and Redoc documentation at `/api/redoc`.
-- **Security & Features:** Bearer JWT authentication, Upstash rate limits, idempotency keys, webhook event delivery (`simulation.completed`, `report.ready`), plus interactive TypeScript and Python SDK examples.
+  - `/api/openapi.json` (Live OpenAPI 3.1 JSON schema)
+- **Hosted Portal:** Interactive API Explorer at `/api/docs` and technical reference reader at `/api/redoc`.
+- **Security & Features:** Bearer JWT authentication, Upstash rate limits, idempotency keys, plus interactive TypeScript SDK (`@safaricharge/sdk`), cURL, and Python examples.
 
 ### 4. Borehole & Solar Water Pumping Module - New Vertical
 - **Objective:** Serve agricultural, community, and commercial solar water pumping projects across Kenya and the Arid and Semi-Arid Lands (ASAL) regions.
