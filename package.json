@@ -38,7 +38,7 @@
     "@upstash/redis": "^1.38.1",
     "@vercel/analytics": "^2.0.1",
     "@vercel/blob": "^2.8.0",
-    "ai": "^7.0.31",
+    "ai": "^7.0.107",
     "drizzle-orm": "^0.45.2",
     "next": "16.3.5",
     "react": "19.3.0",
