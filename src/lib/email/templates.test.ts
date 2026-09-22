@@ -41,7 +41,7 @@ describe("email templates", () => {
       unsubscribeUrl: "https://app.example/u",
       preferencesUrl: "https://app.example/p",
     });
-    expect(email.html).toContain("SafariCharge updates");
+    expect(email.html).toContain("StimaPulse updates");
   });
 
   it("renders the permanent account deletion warning", () => {

@@ -353,7 +353,7 @@ export default async function ReportPage({
       <section>
         <h2>Engineering Certification</h2>
         <p>
-          This assessment report was produced for {run.siteName} using SafariCharge V2.1 computational energy dispatch algorithms.
+          This assessment report was produced for {run.siteName} using StimaPulse V2.1 computational energy dispatch algorithms.
           All calculations enforce energy conservation principles. Authoritative runs include a chronological annual assessment; representative-day-derived annual inputs are labeled in their provenance and must not be mistaken for measured weather. This report is recorded under Data Record ID <strong>{run.id}</strong>.
         </p>
       </section>

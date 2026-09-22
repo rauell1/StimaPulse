@@ -37,7 +37,7 @@ const svgBrandFull = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 8
     <!-- Moss Green Loop -->
     <rect x="-24" y="-14" width="48" height="28" rx="14" ry="14" transform="rotate(35)" fill="none" stroke="#275D4A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
-  <text x="85" y="49" font-family="system-ui, -apple-system, sans-serif" font-weight="700" font-size="28" fill="#13241F" letter-spacing="-0.04em">SafariCharge</text>
+  <text x="85" y="49" font-family="system-ui, -apple-system, sans-serif" font-weight="700" font-size="28" fill="#13241F" letter-spacing="-0.04em">StimaPulse</text>
   <rect x="255" y="30" width="34" height="22" rx="11" fill="#13241F"/>
   <text x="272" y="45" font-family="system-ui, -apple-system, sans-serif" font-weight="800" font-size="11" fill="#FFFFFF" text-anchor="middle" letter-spacing="0.08em">V2</text>
 </svg>`;
@@ -59,7 +59,7 @@ const svgOgImage = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 63
   </g>
 
   <!-- Title & Text -->
-  <text x="260" y="195" font-family="system-ui, -apple-system, sans-serif" font-weight="700" font-size="52" fill="#13241F" letter-spacing="-0.04em">SafariCharge</text>
+  <text x="260" y="195" font-family="system-ui, -apple-system, sans-serif" font-weight="700" font-size="52" fill="#13241F" letter-spacing="-0.04em">StimaPulse</text>
   <rect x="580" y="155" width="60" height="40" rx="20" fill="#13241F"/>
   <text x="610" y="182" font-family="system-ui, -apple-system, sans-serif" font-weight="800" font-size="20" fill="#FFFFFF" text-anchor="middle" letter-spacing="0.1em">V2</text>
   
@@ -70,7 +70,7 @@ const svgOgImage = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 63
   
   <!-- Pill badge -->
   <rect x="100" y="510" width="220" height="44" rx="8" fill="#13241F"/>
-  <text x="210" y="538" font-family="system-ui, -apple-system, sans-serif" font-weight="700" font-size="16" fill="#D9F95F" text-anchor="middle" letter-spacing="0.05em">safaricharge.com</text>
+  <text x="210" y="538" font-family="system-ui, -apple-system, sans-serif" font-weight="700" font-size="16" fill="#D9F95F" text-anchor="middle" letter-spacing="0.05em">stimapulse.com</text>
 </svg>`;
 
 async function main() {
@@ -107,8 +107,8 @@ async function main() {
 
   // Web manifest
   const manifest = {
-    name: "SafariCharge V2",
-    short_name: "SafariCharge",
+    name: "StimaPulse V2",
+    short_name: "StimaPulse",
     description: "Energy decisions, made clear. Plan solar, storage, and EV infrastructure across Africa.",
     start_url: "/",
     display: "standalone",

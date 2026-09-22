@@ -16,7 +16,7 @@ import { loadSizingCatalog } from "@/features/workspace/sizing-catalog-source";
 import { SecureUploadZone } from "@/features/uploads/components/secure-upload-zone";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Project assessment | SafariCharge" };
+export const metadata = { title: "Project assessment | StimaPulse" };
 
 export default async function ProjectAssessmentPage({
   params,

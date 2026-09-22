@@ -26,7 +26,7 @@ export default function GlobalError({
         }}
       >
         <main style={{ textAlign: "center", padding: 24 }}>
-          <h1 style={{ marginBottom: 8 }}>SafariCharge hit a problem.</h1>
+          <h1 style={{ marginBottom: 8 }}>StimaPulse hit a problem.</h1>
           <p style={{ color: "#64736d" }}>
             Please try again.
             {error.digest ? ` Reference: ${error.digest}` : ""}

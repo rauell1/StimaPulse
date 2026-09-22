@@ -1,7 +1,7 @@
-const BODY = `# SafariCharge
+const BODY = `# StimaPulse
 
 > Institutional decision support for solar, battery storage, and EV charging
-> infrastructure in African energy markets. SafariCharge helps schools,
+> infrastructure in African energy markets. StimaPulse helps schools,
 > campuses, fleet operators, commercial facilities, and delivery teams plan,
 > justify, procure, and monitor energy infrastructure with the assumptions
 > behind every result kept visible.
@@ -24,7 +24,7 @@ const BODY = `# SafariCharge
 - Persisted server runs are authoritative and versioned; reports cite the engine version.
 - Regional values (tariffs, solar resource, equipment prices) are supplied as data, never assumed by the calculation engine.
 - Unavailable forecasts, telemetry, and external services are reported as unavailable rather than substituted with invented values.
-- SafariCharge is planning software. Site surveys, protection studies, stamped designs, installation, and commissioning remain the responsibility of licensed professionals.
+- StimaPulse is planning software. Site surveys, protection studies, stamped designs, installation, and commissioning remain the responsibility of licensed professionals.
 `;
 
 export function GET() {

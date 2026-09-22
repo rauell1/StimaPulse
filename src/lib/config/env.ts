@@ -36,7 +36,7 @@ const serverEnvSchema = z.object({
   // `vercel dev`. Absent when running outside Vercel (local npm dev, CI).
   // Used to treat preview deployments like development for email (no throw).
   VERCEL_ENV: z.enum(["production", "preview", "development"]).optional(),
-  // Closed by default while SafariCharge is in private rollout. This controls
+  // Closed by default while StimaPulse is in private rollout. This controls
   // both the public auth UI and the server-side auth gateway.
   PUBLIC_REGISTRATIONS_ENABLED: z
     .enum(["true", "false"])
@@ -46,7 +46,7 @@ const serverEnvSchema = z.object({
   // email layer no-ops in non-production and throws in production, so local
   // development and tests never require it.
   RESEND_API_KEY: z.string().min(1).optional(),
-  // Verified sender, e.g. "SafariCharge <hello@safaricharge.example>". Required
+  // Verified sender, e.g. "StimaPulse <hello@StimaPulse.example>". Required
   // only when RESEND_API_KEY is set; validated at send time, not startup.
   EMAIL_FROM: z.string().min(3).optional(),
   // Absolute origin used to build links inside emails (confirm, unsubscribe,

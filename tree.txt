@@ -1,4 +1,4 @@
-C:\Users\royok\.gemini\antigravity\worktrees\safaricharge-v2\fetch_and_pull_updates
+C:\Users\royok\.gemini\antigravity\worktrees\stimapulse-v2\fetch_and_pull_updates
 ├── AGENTS.md
 ├── CLAUDE.md
 ├── CODEX_HANDOFF.md
@@ -66,7 +66,7 @@ C:\Users\royok\.gemini\antigravity\worktrees\safaricharge-v2\fetch_and_pull_upda
 ├── mockups
 |  ├── index.html
 |  ├── social
-|  |  └── safaricharge-v1-v2-launch-cover.png
+|  |  └── stimapulse-v1-v2-launch-cover.png
 |  └── SOCIAL_MEDIA_MOCKUP_BRIEF.md
 ├── next.config.ts
 ├── package-lock.json

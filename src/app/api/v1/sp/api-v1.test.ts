@@ -89,7 +89,7 @@ describe("Public Developer API Suite", () => {
       const json = await res.json();
       expect(json.data.dispatch.solarKwhDay).toBeGreaterThan(0);
       expect(json.data.hours.length).toBe(24);
-      expect(json.meta.engine).toBe("safaricharge-preview-ts");
+      expect(json.meta.engine).toBe("StimaPulse-preview-ts");
     });
   });
 

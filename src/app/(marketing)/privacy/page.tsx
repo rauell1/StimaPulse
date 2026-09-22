@@ -3,21 +3,21 @@ import Link from "next/link";
 import { pageMetadata } from "@/features/marketing/metadata";
 import { LegalPageShell } from "@/features/legal/legal-page-shell";
 
-export const metadata: Metadata = pageMetadata({ title: "Privacy notice", description: "How SafariCharge collects, uses, shares, and protects personal information.", path: "/privacy" });
+export const metadata: Metadata = pageMetadata({ title: "Privacy notice", description: "How StimaPulse collects, uses, shares, and protects personal information.", path: "/privacy" });
 
 export default function PrivacyPage() {
   return (
     <LegalPageShell
       label="Your information"
       title="Privacy notice"
-      description="This notice explains what information SafariCharge handles, why we need it, and the choices available to you."
+      description="This notice explains what information StimaPulse handles, why we need it, and the choices available to you."
     >
       <section>
         <h2>1. Who this notice covers</h2>
         <p>
-          This notice applies when you visit SafariCharge, join our waitlist or
+          This notice applies when you visit StimaPulse, join our waitlist or
           newsletter, create an account, or use our energy-planning workspace.
-          SafariCharge is responsible for deciding how information submitted to
+          StimaPulse is responsible for deciding how information submitted to
           the service is used.
         </p>
       </section>
@@ -43,7 +43,7 @@ export default function PrivacyPage() {
 
       <section>
         <h2>4. Service providers and transfers</h2>
-        <p>We use specialist providers to operate SafariCharge, including Neon for database and authentication services, Vercel for hosting, Blob storage and optional analytics, Upstash for background job processing, and Resend for transactional or subscribed email. When you request certain features, relevant inputs may also be sent to NASA POWER for solar-resource data or to configured AI model providers to generate an assistant response.</p>
+        <p>We use specialist providers to operate StimaPulse, including Neon for database and authentication services, Vercel for hosting, Blob storage and optional analytics, Upstash for background job processing, and Resend for transactional or subscribed email. When you request certain features, relevant inputs may also be sent to NASA POWER for solar-resource data or to configured AI model providers to generate an assistant response.</p>
         <p>These providers may process information outside your country. We select providers and safeguards appropriate to the service and applicable law.</p>
       </section>
 
@@ -56,7 +56,7 @@ export default function PrivacyPage() {
       <section>
         <h2>6. Your choices and rights</h2>
         <p>Depending on applicable law, you may ask to access, correct, delete, restrict, object to, or receive a copy of your personal information. You may withdraw optional analytics through the privacy controls and unsubscribe from emails using the link in each message.</p>
-        <p>Signed-in users can request account deletion from Account settings. Other requests can be sent to <a href="mailto:privacy@safaricharge.com">privacy@safaricharge.com</a>. You may also complain to your local data-protection authority, including Kenya&apos;s Office of the Data Protection Commissioner where applicable.</p>
+        <p>Signed-in users can request account deletion from Account settings. Other requests can be sent to <a href="mailto:privacy@StimaPulse.com">privacy@StimaPulse.com</a>. You may also complain to your local data-protection authority, including Kenya&apos;s Office of the Data Protection Commissioner where applicable.</p>
       </section>
 
       <section>

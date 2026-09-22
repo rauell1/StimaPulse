@@ -10,10 +10,10 @@ export function V1ClaimCard() {
     {},
   );
   return (
-    <section className="ws-card v1-claim" aria-label="SafariCharge V1 data found">
-      <h2>Your SafariCharge V1 data is ready.</h2>
+    <section className="ws-card v1-claim" aria-label="StimaPulse V1 data found">
+      <h2>Your StimaPulse V1 data is ready.</h2>
       <p className="ws-muted">
-        We found projects imported from SafariCharge V1 that belong to your
+        We found projects imported from StimaPulse V1 that belong to your
         verified email address. Claim them to make them your workspace -
         imported results are labeled historical and are kept read-only
         alongside anything new you plan.

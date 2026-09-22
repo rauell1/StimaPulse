@@ -1,4 +1,4 @@
-# SafariCharge decision platform
+# StimaPulse decision platform
 
 This document defines the implemented boundary for the seven-phase product expansion.
 

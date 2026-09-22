@@ -6,7 +6,7 @@ const KNOWN_TRACKERS: Record<string, Partial<CookieItem>> = {
   "_gat": { category: "analytics", provider: "Google Analytics", description: "Used to throttle request rate." },
   "_fbp": { category: "marketing", provider: "Meta / Facebook", description: "Used by Facebook to deliver behavioral advertising products." },
   "_gcl_au": { category: "marketing", provider: "Google AdSense", description: "Used by Google AdSense for experimenting with advertisement efficiency." },
-  "safaricharge-analytics-consent-v1": { category: "necessary", provider: "SafariCharge", description: "Stores your cookie consent preferences." },
+  "StimaPulse-analytics-consent-v1": { category: "necessary", provider: "StimaPulse", description: "Stores your cookie consent preferences." },
   "neon-auth-session": { category: "necessary", provider: "Neon Auth", description: "Secures authentication state and user sessions." },
 };
 
@@ -56,7 +56,7 @@ export class CookieScannerEngine {
           category: known.category || (key.includes("token") || key.includes("session") ? "necessary" : "functional"),
           description: known.description || "Local storage key used for application state.",
           type: "localStorage",
-          provider: known.provider || "SafariCharge Application",
+          provider: known.provider || "StimaPulse Application",
         });
       }
     } catch {

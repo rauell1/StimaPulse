@@ -4,7 +4,7 @@ import { ResubscribeButton } from "@/features/newsletter/components/resubscribe-
 import { LogoMark } from "@/features/brand/logo";
 
 export const metadata = {
-  title: "Unsubscribe | SafariCharge",
+  title: "Unsubscribe | StimaPulse",
   robots: { index: false },
 };
 
@@ -27,9 +27,9 @@ export default async function UnsubscribePage({
   return (
     <main className="auth-page auth-page-single">
       <section className="auth-panel">
-        <Link className="brand" href="/" aria-label="SafariCharge home">
+        <Link className="brand" href="/" aria-label="StimaPulse home">
           <LogoMark size={28} />
-          <span>SafariCharge</span>
+          <span>StimaPulse</span>
         </Link>
         {result.status === "unsubscribed" ? (
           <>
@@ -38,7 +38,7 @@ export default async function UnsubscribePage({
             </p>
             <h1>You are unsubscribed.</h1>
             <p className="auth-intro">
-              You will no longer receive SafariCharge marketing emails. Important
+              You will no longer receive StimaPulse marketing emails. Important
               account and security messages are unaffected.
             </p>
             {token && <ResubscribeButton token={token} />}

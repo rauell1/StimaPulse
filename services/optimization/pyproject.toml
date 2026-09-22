@@ -1,7 +1,7 @@
 [project]
 name = "optimization"
 version = "0.2.0"
-description = "SafariCharge dispatch and sizing engine"
+description = "StimaPulse dispatch and sizing engine"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [

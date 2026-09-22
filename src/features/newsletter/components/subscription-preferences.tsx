@@ -46,7 +46,7 @@ export function SubscriptionPreferences({
     <section className="ws-card account-newsletter">
       <h2>Email preferences</h2>
       <p>
-        Receive relevant, brand-tailored updates about SafariCharge. You control
+        Receive relevant, brand-tailored updates about StimaPulse. You control
         exactly what arrives, and can turn it all off at any time.
       </p>
       <form action={formAction}>
@@ -57,7 +57,7 @@ export function SubscriptionPreferences({
             checked={subscribed}
             onChange={(event) => setSubscribed(event.target.checked)}
           />
-          <span>Receive SafariCharge emails</span>
+          <span>Receive StimaPulse emails</span>
         </label>
 
         <fieldset

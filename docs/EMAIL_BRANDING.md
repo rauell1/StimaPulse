@@ -1,6 +1,6 @@
 # Email branding and content
 
-This is the living note for SafariCharge's outbound email. It exists so the
+This is the living note for StimaPulse's outbound email. It exists so the
 brand voice and content stay current: **when the brand, tone, or offering
 changes, update this file and the templates it points to in the same change.**
 
@@ -21,7 +21,7 @@ changes, update this file and the templates it points to in the same change.**
   EV-charging decisions across African markets; we do not hype.
 - Useful and infrequent. Every send should earn its place in the inbox.
 - Deep-green (`#172a22`) with a lime accent (`#8aa915`); the wordmark is
-  "SafariCharge" with a small "V2" tag. Keep these in sync with the app.
+  "StimaPulse" with a small "V2" tag. Keep these in sync with the app.
 
 ## Content categories
 
@@ -67,7 +67,7 @@ Set in the environment (see `.env.example`):
 - `RESEND_API_KEY` - Resend key. Without it, the email layer no-ops in
   development/preview and throws in production (so a real send is never dropped
   silently).
-- `EMAIL_FROM` - verified sender, e.g. `SafariCharge <hello@yourdomain>`.
+- `EMAIL_FROM` - verified sender, e.g. `StimaPulse <hello@yourdomain>`.
 - `APP_BASE_URL` - origin used to build links in emails.
 - `EMAIL_TOKEN_SECRET` - optional; signs email tokens. Falls back to
   `NEON_AUTH_COOKIE_SECRET`.

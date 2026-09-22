@@ -5,8 +5,8 @@ import { pageMetadata } from "@/features/marketing/metadata";
 import styles from "@/features/marketing/public.module.css";
 
 export const metadata: Metadata = pageMetadata({
-  title: "How It Works | SafariCharge",
-  description: "Learn how SafariCharge streamlines energy infrastructure decisions for businesses, schools, and solar suppliers.",
+  title: "How It Works | StimaPulse",
+  description: "Learn how StimaPulse streamlines energy infrastructure decisions for businesses, schools, and solar suppliers.",
   path: "/how-it-works",
 });
 
@@ -16,9 +16,9 @@ export default function HowItWorks() {
       <section className={`${styles.hero} shell`}>
         <div>
           <p className="eyebrow"><span /> Workflows</p>
-          <h1>How SafariCharge Works</h1>
+          <h1>How StimaPulse Works</h1>
           <p className={styles.lede}>
-            SafariCharge is a collaborative decision platform connecting facility owners, 
+            StimaPulse is a collaborative decision platform connecting facility owners, 
             engineers, and solar suppliers. Select your profile below to see how it works for you.
           </p>
         </div>
@@ -30,7 +30,7 @@ export default function HowItWorks() {
           <h2>Commercial Businesses & Institutions</h2>
           <p>
             For facility managers and business owners looking to reduce energy costs, secure backup power, 
-            or electrify a vehicle fleet. SafariCharge helps you plan, justify, and procure your system.
+            or electrify a vehicle fleet. StimaPulse helps you plan, justify, and procure your system.
           </p>
         </div>
         <ol className={styles.outcomeGrid}>
@@ -39,7 +39,7 @@ export default function HowItWorks() {
             <h3>Profile Your Demand</h3>
             <p>
               Upload your utility bills or input your facility&apos;s energy usage. Add 
-              any planned EV fleet schedules. SafariCharge builds a comprehensive 24-hour load profile.
+              any planned EV fleet schedules. StimaPulse builds a comprehensive 24-hour load profile.
             </p>
           </li>
           <li>
@@ -103,7 +103,7 @@ export default function HowItWorks() {
           <p className="eyebrow"><span /> For Installers</p>
           <h2>Solar Suppliers & Contractors</h2>
           <p>
-            SafariCharge makes bidding on commercial projects seamless, secure, and standardized. 
+            StimaPulse makes bidding on commercial projects seamless, secure, and standardized. 
             No more messy email threads or misunderstood requirements.
           </p>
         </div>
@@ -147,7 +147,7 @@ export default function HowItWorks() {
         <div>
           <p className="eyebrow"><span /> Start your journey</p>
           <h2>Ready to streamline your energy decisions?</h2>
-          <p>Whether you are sizing a system or responding to an RFQ, SafariCharge provides the platform you need.</p>
+          <p>Whether you are sizing a system or responding to an RFQ, StimaPulse provides the platform you need.</p>
         </div>
         <Link className="primary-button" href="/auth/sign-in">Open your workspace <span aria-hidden="true">→</span></Link>
       </section>

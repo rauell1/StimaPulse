@@ -20,16 +20,16 @@ export function setSimulatedRegion(region: ConsentRegion | null): void {
   simulatedRegion = region;
   if (typeof window !== "undefined") {
     if (region) {
-      localStorage.setItem("safaricharge-simulated-region", region);
+      localStorage.setItem("StimaPulse-simulated-region", region);
     } else {
-      localStorage.removeItem("safaricharge-simulated-region");
+      localStorage.removeItem("StimaPulse-simulated-region");
     }
   }
 }
 
 export function detectUserRegion(): ConsentRegion {
   if (typeof window !== "undefined") {
-    const storedSim = localStorage.getItem("safaricharge-simulated-region") as ConsentRegion | null;
+    const storedSim = localStorage.getItem("StimaPulse-simulated-region") as ConsentRegion | null;
     if (storedSim && ["EU", "US-CA", "GLOBAL"].includes(storedSim)) {
       return storedSim;
     }

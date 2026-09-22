@@ -1,4 +1,4 @@
-# Threat Model — SafariCharge V2
+# Threat Model — StimaPulse V2
 
 Scope: the current multi-tenant application, public/auth APIs, authoritative calculations, signed background workers, reports, and deployment boundaries.
 

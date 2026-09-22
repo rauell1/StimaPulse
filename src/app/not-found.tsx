@@ -4,7 +4,7 @@ import { PublicShell } from "@/features/marketing/components/public-shell";
 
 export const metadata: Metadata = {
   title: "Page not found",
-  description: "The requested SafariCharge page could not be found.",
+  description: "The requested StimaPulse page could not be found.",
   robots: { index: false, follow: true },
 };
 

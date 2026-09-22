@@ -14,7 +14,7 @@ Meanwhile the deterministic TS engine computes a representative day in milliseco
 ## Decision
 
 1. **Persist then dispatch.** `calculation_runs` + `calculation_run_events` carry the lifecycle. Production writes `queued` before publishing a deduplicated QStash message. A signed, idempotent worker moves the run through `running` to a terminal state. Inline mode exists only for local development and tests.
-2. **Authoritative engine = versioned server-side TS engine** (`safaricharge-server-ts`, same core as the browser preview, contract-permitted: "versioned TypeScript and/or Python engines"). Cross-engine parity between preview and server TS is enforced by test; parity against Python re-runs in the Phase 6 validation harness once Python exists.
+2. **Authoritative engine = versioned server-side TS engine** (`stimapulse-server-ts`, same core as the browser preview, contract-permitted: "versioned TypeScript and/or Python engines"). Cross-engine parity between preview and server TS is enforced by test; parity against Python re-runs in the Phase 6 validation harness once Python exists.
 3. **Python services deferred**, contracts stand (docs/DOMAIN_CONTRACT.md, ADR-0001). The UI's degraded-state machinery (engine metadata `degraded[]`) is in place for when they arrive.
 4. **Abuse control is shared**: a database-backed per-organization run quota plus Upstash Redis sliding windows for public and expensive API entry points.
 5. **NASA POWER solar resource** is fetched server-side (climatology endpoint) with framework fetch caching and provenance (dataset version + retrieval date) stamped into inputs; failures degrade visibly to the user's manual value.

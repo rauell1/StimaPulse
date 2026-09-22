@@ -48,7 +48,7 @@ export default async function PlanPage({
         <section className="ws-card system-gate-card">
           <h2>Enable solar, grid or EV charging to start an assessment.</h2>
           <p className="ws-muted">
-            Add a project with at least one energy system. SafariCharge will
+            Add a project with at least one energy system. StimaPulse will
             then guide you through the information needed for a recommendation.
           </p>
           <Link href="/workspace/projects" className="primary-button">

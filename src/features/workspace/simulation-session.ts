@@ -1,6 +1,6 @@
 import { normalizePlanDraft, type PlanDraft } from "./plan-draft";
 
-export const SIMULATION_SESSION_STORAGE_KEY = "safaricharge:simulation-session:v1";
+export const SIMULATION_SESSION_STORAGE_KEY = "StimaPulse:simulation-session:v1";
 export const SIMULATION_SESSION_TTL_MS = 30 * 60 * 1000;
 
 interface StoredSimulationSession {

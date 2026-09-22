@@ -55,7 +55,7 @@ export async function processReportArtifact(runId: string): Promise<void> {
       pathname,
       JSON.stringify({
         exportedAt: new Date().toISOString(),
-        exportFormat: "safaricharge-run-record/1",
+        exportFormat: "StimaPulse-run-record/1",
         run,
       }),
       {

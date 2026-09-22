@@ -32,9 +32,9 @@ async function handler(request: NextRequest) {
   if (!invite.viewedAt && invite.status === "pending") {
     await sendEmail({
       to: invite.supplierEmail,
-      subject: "Reminder: SafariCharge quotation invitation",
-      html: "<p>You have an unopened SafariCharge request for quotation.</p><p>Use the secure invitation link from the original email, or contact the buyer for a replacement.</p>",
-      text: "You have an unopened SafariCharge request for quotation. Use the secure invitation link from the original email, or contact the buyer for a replacement.",
+      subject: "Reminder: StimaPulse quotation invitation",
+      html: "<p>You have an unopened StimaPulse request for quotation.</p><p>Use the secure invitation link from the original email, or contact the buyer for a replacement.</p>",
+      text: "You have an unopened StimaPulse request for quotation. Use the secure invitation link from the original email, or contact the buyer for a replacement.",
     });
     logger.info("supplier invitation reminder processed", { invitationId: invite.id });
   } else {

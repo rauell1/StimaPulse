@@ -1,10 +1,10 @@
-# SafariCharge V1 → V2 Social Launch Mockup
+# StimaPulse V1 → V2 Social Launch Mockup
 
 ## Campaign idea
 
 **From simulation dashboard to decision infrastructure.**
 
-SafariCharge began as a broad technical exploration of what an Africa-focused energy platform could model: solar generation, battery behavior, EV charging, grid interaction, hardware sizing, financial returns, forecasting, optimization, and reporting. V2 turns those experiments into a focused and defensible workflow: describe a site, model its demand, compare scenarios, understand the recommendation, and produce a report or proposal that another person can review.
+StimaPulse began as a broad technical exploration of what an Africa-focused energy platform could model: solar generation, battery behavior, EV charging, grid interaction, hardware sizing, financial returns, forecasting, optimization, and reporting. V2 turns those experiments into a focused and defensible workflow: describe a site, model its demand, compare scenarios, understand the recommendation, and produce a report or proposal that another person can review.
 
 The post should therefore showcase more than a responsive website. It should show the evolution from **many powerful tools** to **one coherent planning journey**.
 
@@ -18,7 +18,7 @@ The post should therefore showcase more than a responsive website. It should sho
 
 Create a six-frame square carousel at **1080 × 1080 px**. Keep all essential content inside a central **920 × 920 px safe area** so the artwork survives LinkedIn previews and X cropping. Export an additional **1600 × 900 px** cover from frame 1 for standalone X posts and link previews.
 
-Use the supplied `all-devices-black.png` as the main responsive-product proof. Use the black device shells because they create stronger contrast with SafariCharge's cream and lime palette. Individual laptop, tablet, and mobile renders can be used as secondary crops in later frames.
+Use the supplied `all-devices-black.png` as the main responsive-product proof. Use the black device shells because they create stronger contrast with StimaPulse's cream and lime palette. Individual laptop, tablet, and mobile renders can be used as secondary crops in later frames.
 
 ## Visual system
 
@@ -39,7 +39,7 @@ Use the supplied `all-devices-black.png` as the main responsive-product proof. U
 
 **Exact headline:**
 
-> SafariCharge, rebuilt.
+> StimaPulse, rebuilt.
 
 **Exact subheadline:**
 
@@ -117,7 +117,7 @@ Add a small trust rail along the bottom:
 
 > See the system. Understand the trade-off.
 
-**Composition:** place a large simulation cockpit in the center, using SafariCharge's dark green cards and lime charts. Arrange the following callouts around it:
+**Composition:** place a large simulation cockpit in the center, using StimaPulse's dark green cards and lime charts. Arrange the following callouts around it:
 
 - `Model solar, storage, grid and EV demand hour by hour`
 - `Test residential, commercial, industrial and off-grid profiles`
@@ -140,13 +140,13 @@ Use one visually dominant example result, clearly marked `Illustrative example`:
 
 **Supporting copy:**
 
-> SafariCharge is becoming a planning workspace for solar, battery storage, and EV infrastructure across Africa—built to make every recommendation easier to test, explain, and share.
+> StimaPulse is becoming a planning workspace for solar, battery storage, and EV infrastructure across Africa—built to make every recommendation easier to test, explain, and share.
 
 **CTA:**
 
 > Follow the build. Challenge the assumptions. Join the waitlist.
 
-**Composition:** return to the cream canvas. Place the laptop render on a slight perspective angle at the bottom. Use a subtle outline of the African continent made from energy-flow lines in the background. Add a dark-green CTA pill and the SafariCharge logo. Keep this frame spacious.
+**Composition:** return to the cream canvas. Place the laptop render on a slight perspective angle at the bottom. Use a subtle outline of the African continent made from energy-flow lines in the background. Add a dark-green CTA pill and the StimaPulse logo. Keep this frame spacious.
 
 ## Product capability story to preserve
 
@@ -159,7 +159,7 @@ The visuals and accompanying copy should make these distinctions clear:
 
 ## LinkedIn post copy
 
-SafariCharge started with a question: **what would an energy planning platform built around African realities need to understand?**
+StimaPulse started with a question: **what would an energy planning platform built around African realities need to understand?**
 
 V1 explored the answer broadly—solar and battery physics, EV charging, local irradiance, tariffs, hardware sizing, scenario comparison, long-term economics, forecasting, optimization, validation, reporting, and AI-assisted insights.
 
@@ -167,7 +167,7 @@ That work gave us an engine. It also taught us that a technically correct result
 
 So we rebuilt the experience.
 
-SafariCharge V2 is a focused planning workspace for solar, battery storage, and EV infrastructure. It guides a user from site assumptions and demand modelling to system comparison, explainable recommendations, and decision-ready reports or proposals.
+StimaPulse V2 is a focused planning workspace for solar, battery storage, and EV infrastructure. It guides a user from site assumptions and demand modelling to system comparison, explainable recommendations, and decision-ready reports or proposals.
 
 The shift is simple:
 
@@ -183,7 +183,7 @@ We are still building, validating, and tightening the assumptions. If you work i
 
 **Post 1**
 
-SafariCharge, rebuilt. ⚡
+StimaPulse, rebuilt. ⚡
 
 V1 explored the energy engine: solar + battery physics, EV charging, tariffs, sizing, scenarios, economics, forecasting, optimization and AI insights.
 
@@ -199,7 +199,7 @@ That became the product principle for V2.
 
 **Post 3**
 
-SafariCharge V2 can help teams:
+StimaPulse V2 can help teams:
 
 • model solar, storage and EV demand
 • run deterministic scenarios
@@ -228,4 +228,4 @@ If you build, finance, install or operate clean-energy systems in Africa: what s
 
 ## Suggested alt text
 
-“SafariCharge V1-to-V2 product carousel showing the evolution from a broad solar, battery and EV simulation platform into a focused energy-planning workflow. Cream, forest-green and lime interface cards display site planning, hourly energy flow, scenario comparisons, financial outcomes, reports and responsive desktop, tablet and mobile views.”
+“StimaPulse V1-to-V2 product carousel showing the evolution from a broad solar, battery and EV simulation platform into a focused energy-planning workflow. Cream, forest-green and lime interface cards display site planning, hourly energy flow, scenario comparisons, financial outcomes, reports and responsive desktop, tablet and mobile views.”

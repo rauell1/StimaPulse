@@ -39,7 +39,7 @@ describe("PWA Specification and Assets", () => {
 
     const content = readFileSync(offlinePath, "utf-8");
     expect(content).toContain("Offline Mode");
-    expect(content).toContain("SafariCharge");
+    expect(content).toContain("StimaPulse");
     expect(content).toContain("Retry Connection");
   });
 

@@ -1,4 +1,4 @@
-# Database Design — SafariCharge V2 (design only)
+# Database Design — StimaPulse V2 (design only)
 
 **Status: Proposed.** No application schema, migrations, or queries exist in the repository. Nothing here is enforced yet. Do not describe it as implemented.
 

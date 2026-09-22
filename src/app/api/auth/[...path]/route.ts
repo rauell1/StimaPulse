@@ -65,7 +65,7 @@ export async function POST(request: Request, context: { params: Promise<{ path: 
       {
         error: {
           message:
-            "New accounts are paused while SafariCharge prepares for launch. Join the waitlist for access updates.",
+            "New accounts are paused while StimaPulse prepares for launch. Join the waitlist for access updates.",
         },
       },
       { status: 403 },

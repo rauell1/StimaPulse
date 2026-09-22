@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base =
-    process.env.APP_BASE_URL || "https://safaricharge.app";
+    process.env.APP_BASE_URL || "https://StimaPulse.app";
   const now = new Date();
 
   const routes = ["", "/solutions", "/solutions/schools", "/deliverables", "/methodology", "/trust", "/company", "/contact", "/privacy", "/terms", "/cookie-policy"];

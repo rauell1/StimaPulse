@@ -1,25 +1,25 @@
-# SafariCharge v2: Business Strategy, Learnings & Action Plan
-## Comprehensive Analysis of University of East London (UEL) MBA Resources & Strategic Translation for SafariCharge
+# StimaPulse v2: Business Strategy, Learnings & Action Plan
+## Comprehensive Analysis of University of East London (UEL) MBA Resources & Strategic Translation for StimaPulse
 
 **Author & Founder:** Roy Okola Otieno (Student ID: R2506D19828510)  
 **Academic Institution:** University of East London (UEL) / Unicaf  
 **Google Drive Knowledge Base:** [`MBA - UEL` Folder `1QZ_P6ZZk76WeJSIBqXvZyvn_bXjWsIht`](https://drive.google.com/drive/folders/1QZ_P6ZZk76WeJSIBqXvZyvn_bXjWsIht?usp=sharing)  
-**Target Repository:** `safaricharge-v2`  
+**Target Repository:** `stimapulse-v2`  
 **Date:** September 2026  
 
 ---
 
 ## 1. Executive Summary
 
-This strategic document synthesises the entire curriculum, lecture materials, research repositories, and summative assessments contained in the **`MBA - UEL` Google Drive repository**. It bridges high-level academic theory—spanning Strategic Management, Global Supply Chain Resilience, Financial Analysis & Investment Appraisal, Digital Marketing (STP), Corporate Social Responsibility (CSR), and Business Simulations—directly into **SafariCharge v2's immediate commercial launch, software engineering roadmap, and commercial scaling strategy**.
+This strategic document synthesises the entire curriculum, lecture materials, research repositories, and summative assessments contained in the **`MBA - UEL` Google Drive repository**. It bridges high-level academic theory—spanning Strategic Management, Global Supply Chain Resilience, Financial Analysis & Investment Appraisal, Digital Marketing (STP), Corporate Social Responsibility (CSR), and Business Simulations—directly into **StimaPulse v2's immediate commercial launch, software engineering roadmap, and commercial scaling strategy**.
 
-SafariCharge v2 has successfully engineered a deterministic, enterprise-grade solar, battery storage (BESS), and water-pumping calculation engine (`src/domain/`), an intuitive Next.js App Router workspace, and a secure Supplier Exchange Portal. However, bridging the gap from an engineering milestone to a profitable, scalable business across Kenya and East Africa requires operationalising the exact frameworks mastered during the MBA program.
+StimaPulse v2 has successfully engineered a deterministic, enterprise-grade solar, battery storage (BESS), and water-pumping calculation engine (`src/domain/`), an intuitive Next.js App Router workspace, and a secure Supplier Exchange Portal. However, bridging the gap from an engineering milestone to a profitable, scalable business across Kenya and East Africa requires operationalising the exact frameworks mastered during the MBA program.
 
 ```
 +---------------------------------------------------------------------------------------------------+
-|                                 SAFARICHARGE BUSINESS TRANSLATION                                 |
+|                                 STIMAPULSE BUSINESS TRANSLATION                                 |
 +---------------------------------------------------------------------------------------------------+
-|  MBA Module / Resource            Academic Framework               SafariCharge Commercial Action |
+|  MBA Module / Resource            Academic Framework               StimaPulse Commercial Action |
 +---------------------------------------------------------------------------------------------------+
 |  UEL-SG-7001 Strategy & Ops      VRIO, Porter, Supply Chain       Distributed EV Charging Hubs,   |
 |  (BYD & EV Fleet Case Studies)   Resilience (Waqas et al. 2022)   Supplier SLA/Lead Time Scoring  |
@@ -41,7 +41,7 @@ SafariCharge v2 has successfully engineered a deterministic, enterprise-grade so
 
 The shared Google Drive repository contains five primary modules and operational folders:
 
-| Folder / Resource | Drive Identifier | Key Artefacts & Contents | Strategic Relevance to SafariCharge |
+| Folder / Resource | Drive Identifier | Key Artefacts & Contents | Strategic Relevance to StimaPulse |
 | :--- | :--- | :--- | :--- |
 | **Important Docs** | `1FWNAR8ZYM28Oy53Fn-tWxLu2osm--w1N` | `offer_letter_1751870784.pdf`, Statements (`04 Oct 2025.pdf`) | Confirms degree validation, module progression, and formal corporate standing. |
 | **Literature Review [Citations]** | `1Ilt_-LHVz5TSaZDcB0s_MjeyMjw38zA6` | `Literature Review Catalogue Template - March 2025` (41 papers) | Comprehensive cataloguing methodology covering dynamic capabilities, cross-cultural competence, and foreignness liabilities. |
@@ -63,7 +63,7 @@ The shared Google Drive repository contains five primary modules and operational
 In Summative Assessment 2, Roy reflected on **East Africa's 2026 fast-charging deployment strategy**: transitioning from capital-intensive, centralized charging hubs to a distributed network of **6 kW single-phase fast-chargers** hosted at local SMEs (kiosks, cafés, boda boda stages, roadside shops). This enables dual charging of electric motorcycles ($3.2\text{ kWh}$, $72\text{V}$, $45\text{A}$) from 0 to 100% in under one hour.
 
 * **Strategic Insight:** Distributed micro-infrastructure solves three major hurdles at once: (1) eliminates massive upfront real estate and grid-transformer capex, (2) places charging directly along existing driver routes to extinguish range anxiety, and (3) turns SME hosts into commercial partners who benefit from foot traffic and electricity resale.
-* **Application to SafariCharge:** SafariCharge's solar and battery calculation engine (`src/domain/engine/`) currently focuses on static C&I loads and solar water pumping. SafariCharge should introduce a dedicated **EV Micro-Hub Simulation Preset**:
+* **Application to StimaPulse:** StimaPulse's solar and battery calculation engine (`src/domain/engine/`) currently focuses on static C&I loads and solar water pumping. StimaPulse should introduce a dedicated **EV Micro-Hub Simulation Preset**:
   - Pre-configure $6\text{ kW}$ single-phase and $22\text{ kW}$ three-phase AC/DC chargers coupled with rooftop solar ($10\text{–}30\text{ kWp}$) and a small lithium battery buffer ($15\text{–}40\text{ kWh}$).
   - Model the peak shaving benefit to prevent commercial SME hosts from tripping their KPLC maximum demand thresholds.
 
@@ -71,7 +71,7 @@ In Summative Assessment 2, Roy reflected on **East Africa's 2026 fast-charging d
 In Summative Assessment 1 (BYD evaluation) and Assessment 2 (operational reflection), Roy documented how shipping delays from Chinese component suppliers disrupted Kenyan assembly and aftersales servicing, particularly around the annual **Chinese New Year factory shutdown**.
 
 * **Strategic Insight:** According to Waqas et al. (2022), supply chain resilience is not a back-office administrative task; it is a core strategic dynamic capability (Teece et al., 1997) that directly protects revenue, customer trust, and corporate credibility.
-* **Application to SafariCharge:** SafariCharge already features an External Supplier Exchange Portal (`src/features/supplier-portal/`). To translate this finding:
+* **Application to StimaPulse:** StimaPulse already features an External Supplier Exchange Portal (`src/features/supplier-portal/`). To translate this finding:
   1. Add **Lead Time & Sourcing Origin Attributes** to the equipment catalog schema (`src/infrastructure/db/schema/`).
   2. Implement a **Supply Chain Buffer Metric** in proposal generation that flags equipment with long import lead times (e.g. Tier-1 inverters from Ningbo or Shenzhen) versus locally warehoused distributor stock in Nairobi/Mombasa.
   3. Include Chinese New Year shutdown lead-time alerts for procurement quotes initiated between November and February.
@@ -79,7 +79,7 @@ In Summative Assessment 1 (BYD evaluation) and Assessment 2 (operational reflect
 #### Finding 3: Value-Based Pricing vs. Cost-Plus Sales
 Roy noted a fundamental evolution in pricing philosophy: moving away from reactive cost-plus intuition toward **value-based pricing** that balances client savings benchmarks, margin thresholds, and tiered product offerings (Porter, 1980).
 
-* **Application to SafariCharge:** Solar contractors in Kenya currently price on arbitrary $\$ /\text{Wp}$ margins. SafariCharge enables value-based pricing by displaying the **Net Present Value (NPV)**, **Payback Period**, and **Levelized Cost of Energy (LCOE)** against utility grid power (KES $28\text{–}35/\text{kWh}$) and diesel generation (KES $45\text{–}65/\text{kWh}$). SafariCharge should allow EPCs to toggle between "Margin-on-Cost" and "Target Internal Rate of Return (IRR)" pricing modes in proposals.
+* **Application to StimaPulse:** Solar contractors in Kenya currently price on arbitrary $\$ /\text{Wp}$ margins. StimaPulse enables value-based pricing by displaying the **Net Present Value (NPV)**, **Payback Period**, and **Levelized Cost of Energy (LCOE)** against utility grid power (KES $28\text{–}35/\text{kWh}$) and diesel generation (KES $45\text{–}65/\text{kWh}$). StimaPulse should allow EPCs to toggle between "Margin-on-Cost" and "Target Internal Rate of Return (IRR)" pricing modes in proposals.
 
 ---
 
@@ -92,7 +92,7 @@ Summative Assessment Point 2 requires selecting a publicly listed company and ev
   1. Detailed Debt Service Coverage Ratios (DSCR $\ge 1.25\text{x}$).
   2. IFRS-compliant depreciation schedules (IAS 16 Property, Plant and Equipment).
   3. Strict sensitivity analysis against grid tariff escalations and currency devaluation (KES/USD depreciation).
-* **Application to SafariCharge:** SafariCharge recently merged PR #93 (`docs/PROPOSAL_CALCULATION_REVIEW.md`), consolidating deterministic project cash flows (`src/domain/project-cashflows.ts`) and yield sensitivity (`src/domain/yield-sensitivity.ts`). The next commercial step is to generate an **Investment-Grade Bankable Summary Page** in the PDF report that includes:
+* **Application to StimaPulse:** StimaPulse recently merged PR #93 (`docs/PROPOSAL_CALCULATION_REVIEW.md`), consolidating deterministic project cash flows (`src/domain/project-cashflows.ts`) and yield sensitivity (`src/domain/yield-sensitivity.ts`). The next commercial step is to generate an **Investment-Grade Bankable Summary Page** in the PDF report that includes:
   - Year-by-year cashflow schedule covering Capex, O&M, Battery Replacement (Year 8–10), and Inverter Replacement.
   - Calculated DSCR assuming standard senior debt terms (e.g., 70% debt / 30% equity at 13–16% KES interest rate).
   - Explicit sensitivity matrix showing NPV and Payback under $-15\%$ lower solar yield, $+10\%$ higher grid tariff, and $+20\%$ currency depreciation.
@@ -102,7 +102,7 @@ In `docs/CURRENT_STATE.md`, External Activation Gate 5 specifies:
 > *"Define plan entitlements, pricing, taxation, refunds, and a payment provider. All Stripe and M-Pesa initiation and callback routes return HTTP 503 until the fifth gate includes provider callback authentication, payment idempotency, reconciliation, and transactional entitlement rules."*
 
 * **Strategic Insight:** The financial coursework demonstrates that cash flow velocity and low friction are critical for SME working capital. In Kenya, B2B SaaS subscriptions paid via international credit cards suffer high decline rates; **Safaricom M-Pesa Daraja 2.0 (STK Push)** is essential for domestic conversion, while **Stripe** is needed for international developers and DFIs.
-* **Application to SafariCharge:** 
+* **Application to StimaPulse:** 
   - Tier 1: **Free Tier** – 3 draft scenarios per month with watermarked reports.
   - Tier 2: **Pay-Per-Report / Pay-as-You-Go** – KES 1,500 ($12) via M-Pesa Express (STK Push) to unlock a single bankable proposal with CAD/BOM breakdown.
   - Tier 3: **Pro Commercial Tier** – KES 15,000/month ($115/month) or $1,200/year via Stripe or M-Pesa recurring paybill for unlimited runs, white-label client proposals, and Supplier Exchange RFQ creation.
@@ -114,7 +114,7 @@ In `docs/CURRENT_STATE.md`, External Activation Gate 5 specifies:
 #### Finding 6: The STP Framework (Segmentation, Targeting, Positioning)
 Summative Assessment Point 1 Brief (MK-7040) emphasizes that successful marketing in competitive environments requires granular customer segmentation, tailored value propositions, and digital acquisition channels.
 
-* **Application to SafariCharge:** SafariCharge must segment its market into three distinct buyer personas:
+* **Application to StimaPulse:** StimaPulse must segment its market into three distinct buyer personas:
   1. **Segment A: Commercial & Industrial (C&I) Facility Managers & Manufacturing Plants**
      - *Pain Point:* Crushing monthly electricity bills (KES 500,000 to 10M+) and grid unreliability.
      - *Positioning:* Immediate 40–70% OPEX cost reduction, diesel displacement, and power quality stabilization.
@@ -128,9 +128,9 @@ Summative Assessment Point 1 Brief (MK-7040) emphasizes that successful marketin
 #### Finding 7: CSR, Sustainability & Verified Carbon Impact (ESG)
 Summative Assessment Point 2 Brief (MK-7040) addresses the integration of CSR, corporate ethics, and environmental sustainability into business operations, warning against "greenwashing" and demanding transparent, verifiable impact metrics.
 
-* **Application to SafariCharge:** 
+* **Application to StimaPulse:** 
   - Many multinational C&I clients in Kenya (e.g. Unilever, Kenya Tea Development Agency, flower farms exporting to Europe) are mandated under EU Corporate Sustainability Due Diligence Directive (CSDDD) and Scope 2 GHG reporting to cut emissions.
-  - SafariCharge must embed **Automated Carbon Accounting** directly into every scenario run:
+  - StimaPulse must embed **Automated Carbon Accounting** directly into every scenario run:
     $$\text{Annual } CO_2\text{ Avoided (Tonnes)} = \frac{\text{Solar kWh Consumed} \times EF_{\text{grid}} + \text{Displaced Diesel Litres} \times EF_{\text{diesel}}}{1,000}$$
     *(Using Kenya grid emission factor $EF_{\text{grid}} \approx 0.32\text{ kg } CO_2/\text{kWh}$ and diesel $EF_{\text{diesel}} \approx 2.68\text{ kg } CO_2/\text{L}$)*.
   - Present these metrics prominently on the proposal cover page as an ESG compliance badge.
@@ -142,16 +142,16 @@ Summative Assessment Point 2 Brief (MK-7040) addresses the integration of CSR, c
 #### Finding 8: Non-Profit, DFI, and OEM Ecosystem Orchestration
 Week 9 lecture materials and Hoglund et al. (2025) emphasize that technology platforms scaling in capital-constrained markets must leverage **Strategic Alliances** rather than attempting full vertical integration.
 
-* **Strategic Insight:** SafariCharge does not need to manufacture solar panels, import inverters, or hire EPC installation crews. Instead, SafariCharge should act as the **orchestrating platform**:
+* **Strategic Insight:** StimaPulse does not need to manufacture solar panels, import inverters, or hire EPC installation crews. Instead, StimaPulse should act as the **orchestrating platform**:
   - **Hardware Tier:** Connect vetted Tier-1 OEMs (Deye, Jinko, Growatt, BYD) to the platform via the Supplier Exchange.
-  - **Capital Tier:** Connect climate funds (SunFunder, Mirova, local micro-financiers) to pre-qualified, bankable proposals generated on SafariCharge.
-  - **Execution Tier:** Empower local solar installers and engineers across Kenya, Uganda, and Tanzania with SafariCharge software to prepare winning proposals.
+  - **Capital Tier:** Connect climate funds (SunFunder, Mirova, local micro-financiers) to pre-qualified, bankable proposals generated on StimaPulse.
+  - **Execution Tier:** Empower local solar installers and engineers across Kenya, Uganda, and Tanzania with StimaPulse software to prepare winning proposals.
 
 ---
 
 ## 4. Prioritized Action Plan: Getting to the Next Step in Business
 
-Based on the synthesis of academic theory and the current state of `safaricharge-v2`, here is the concrete step-by-step roadmap to launch and scale the business:
+Based on the synthesis of academic theory and the current state of `stimapulse-v2`, here is the concrete step-by-step roadmap to launch and scale the business:
 
 ```mermaid
 graph TD
@@ -221,11 +221,11 @@ graph TD
 
 ## 5. Conclusion
 
-The academic journey captured in the `MBA - UEL` Google Drive repository is not merely theoretical; it is a **practical strategic blueprint for SafariCharge**. 
+The academic journey captured in the `MBA - UEL` Google Drive repository is not merely theoretical; it is a **practical strategic blueprint for StimaPulse**. 
 
 By applying:
 - **Strategic frameworks (VRIO, Ansoff, Supply Chain Resilience)** to distributed EV charging hubs and equipment sourcing,
 - **Financial appraisal methodologies (DCF, NPV, DSCR, IFRS standards)** to bankable clean energy proposals, and
 - **Marketing STP and CSR ethics** to quantifiable ESG customer acquisition,
 
-SafariCharge is uniquely positioned to transition from an advanced engineering codebase into a commercially dominant, profitable clean energy platform across East Africa.
+StimaPulse is uniquely positioned to transition from an advanced engineering codebase into a commercially dominant, profitable clean energy platform across East Africa.

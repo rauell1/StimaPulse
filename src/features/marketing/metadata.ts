@@ -20,9 +20,9 @@ export function pageMetadata({
   path: `/${string}`;
 }): Metadata {
   // Titles that already carry the brand (the homepage, which sits in the same
-  // segment as the root layout and so never picks up its `%s | SafariCharge`
+  // segment as the root layout and so never picks up its `%s | StimaPulse`
   // template) must not have it appended twice.
-  const fullTitle = title.includes("SafariCharge") ? title : `${title} | SafariCharge`;
+  const fullTitle = title.includes("StimaPulse") ? title : `${title} | StimaPulse`;
   return {
     title,
     description,
@@ -31,7 +31,7 @@ export function pageMetadata({
       title: fullTitle,
       description,
       url: path,
-      siteName: "SafariCharge",
+      siteName: "StimaPulse",
       type: "website",
       locale: "en_US",
       images: [
@@ -39,7 +39,7 @@ export function pageMetadata({
           url: "/og-image.png",
           width: 1200,
           height: 630,
-          alt: "SafariCharge - institutional energy and EV infrastructure decisions",
+          alt: "StimaPulse - institutional energy and EV infrastructure decisions",
         },
       ],
     },

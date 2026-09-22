@@ -43,9 +43,9 @@ export function PublicShell({ children }: { children: ReactNode }) {
       <footer className="site-footer">
         <div className="site-footer-inner shell">
           <div className="site-footer-brand">
-            <Link className="brand" href="/" aria-label="SafariCharge home">
+            <Link className="brand" href="/" aria-label="StimaPulse home">
               <LogoMark size={25} />
-              <span>SafariCharge</span>
+              <span>StimaPulse</span>
             </Link>
             <p>
               Decision support for solar, storage, EV charging, and resilient
@@ -79,9 +79,9 @@ export function PublicShell({ children }: { children: ReactNode }) {
             </div>
           </nav>
           <div className="site-footer-base">
-            <p>&copy; {year} SafariCharge. All rights reserved.</p>
+            <p>&copy; {year} StimaPulse. All rights reserved.</p>
             <p>
-              SafariCharge provides planning and decision-support software.
+              StimaPulse provides planning and decision-support software.
               Site surveys, electrical protection studies, stamped designs,
               installation, and commissioning remain the responsibility of
               appropriately licensed professionals.

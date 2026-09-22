@@ -1,6 +1,6 @@
 # Integration activation gates
 
-SafariCharge keeps external integrations disabled until their data, security, and commercial owners approve activation. Repository code must not substitute invented values or credentials for these decisions.
+StimaPulse keeps external integrations disabled until their data, security, and commercial owners approve activation. Repository code must not substitute invented values or credentials for these decisions.
 
 ## Forecasting, optimization, and scientific validation
 

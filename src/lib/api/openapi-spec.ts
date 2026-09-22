@@ -1,14 +1,14 @@
 /**
- * Authoritative OpenAPI 3.1.0 Specification for SafariCharge Platform APIs
+ * Authoritative OpenAPI 3.1.0 Specification for StimaPulse Platform APIs
  */
 
-export const SAFARICHARGE_OPENAPI_SPEC = {
+export const StimaPulse_OPENAPI_SPEC = {
   openapi: "3.1.0",
   info: {
-    title: "SafariCharge Institutional Energy & Solar Simulation API",
+    title: "StimaPulse Institutional Energy & Solar Simulation API",
     version: "1.0.0",
     description: `
-**SafariCharge** provides deterministic, tariff-aware PV, battery storage, and commercial EV charging simulation engines tailored for African energy markets.
+**StimaPulse** provides deterministic, tariff-aware PV, battery storage, and commercial EV charging simulation engines tailored for African energy markets.
 
 ### Key Capabilities
 - **Deterministic Energy Simulation**: 8,760-hour and 24-hour representative dispatch modeling with solar irradiance, TOU netting, and EV fleet demands.
@@ -18,7 +18,7 @@ export const SAFARICHARGE_OPENAPI_SPEC = {
 - **Immutable Reproducibility**: Machine-readable JSON run records with cryptographically verifiable inputs, outputs, and engine versions.
     `.trim(),
     contact: {
-      name: "SafariCharge Engineering",
+      name: "StimaPulse Engineering",
       url: "https://solar.rauell.systems",
       email: "engineering@rauell.systems",
     },
@@ -355,7 +355,7 @@ export const SAFARICHARGE_OPENAPI_SPEC = {
         type: "apiKey",
         in: "header",
         name: "x-api-key",
-        description: "SafariCharge programmatic API key",
+        description: "StimaPulse programmatic API key",
       },
     },
     schemas: {

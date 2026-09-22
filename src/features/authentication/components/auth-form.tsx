@@ -64,9 +64,9 @@ export function AuthForm() {
   return (
     <main className="auth-page">
       <section className="auth-panel">
-        <Link className="brand" href="/" aria-label="SafariCharge home">
+        <Link className="brand" href="/" aria-label="StimaPulse home">
           <LogoMark size={28} />
-          <span>SafariCharge</span>
+          <span>StimaPulse</span>
         </Link>
 
         <p className="eyebrow"><span /> Secure project access</p>
@@ -78,7 +78,7 @@ export function AuthForm() {
         <div className="auth-registration-pause" role="status">
           <strong>New accounts are paused.</strong>
           <p>
-            SafariCharge is preparing for rollout. Existing members can sign in below;
+            StimaPulse is preparing for rollout. Existing members can sign in below;
             everyone else can join the waitlist.
           </p>
           <Link href="/#waitlist">Join the waitlist →</Link>

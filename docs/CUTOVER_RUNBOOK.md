@@ -48,7 +48,7 @@ Companion to [DATA_MIGRATION_PLAN.md](./DATA_MIGRATION_PLAN.md). The machinery b
 
 ## Known limitations (by design, documented)
 
-- Imported runs are `illustrative` / `safaricharge-v1-import` — V1 stored summaries only; they are historical references, not reproducible calculations.
+- Imported runs are `illustrative` / `stimapulse-v1-import` — V1 stored summaries only; they are historical references, not reproducible calculations.
 - Imported scenarios have no `draft` — "Duplicate" and "Edit in Plan" don't apply to them; users re-plan with the V1 data as reference (`raw_v1` retained in the assumption set).
 - Sites default to KE / Africa/Nairobi where V1 stored no country — each instance is listed in the exception report for manual review.
 - Claiming requires the user to have no fresh org yet (one-workspace model); users who built a new workspace first need support-assisted attachment (future multi-org work).

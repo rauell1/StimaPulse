@@ -15,9 +15,9 @@ export function LegalPageShell({
   return (
     <main className="legal-page shell">
       <nav className="legal-nav" aria-label="Legal pages">
-        <Link className="brand" href="/" aria-label="SafariCharge home">
+        <Link className="brand" href="/" aria-label="StimaPulse home">
           <LogoMark size={28} />
-          <span>SafariCharge</span>
+          <span>StimaPulse</span>
         </Link>
         <div>
           <Link href="/privacy">Privacy</Link>
@@ -38,7 +38,7 @@ export function LegalPageShell({
 
       <footer className="legal-footer">
         <p>Questions about these documents?</p>
-        <a href="mailto:privacy@safaricharge.com">privacy@safaricharge.com</a>
+        <a href="mailto:privacy@StimaPulse.com">privacy@StimaPulse.com</a>
         <Link href="/">Return home</Link>
       </footer>
     </main>

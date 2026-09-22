@@ -1,7 +1,7 @@
-// SafariCharge Service Worker
+// StimaPulse Service Worker
 // Enables offline resilience, asset caching, and standalone PWA functionality.
 
-const CACHE_VERSION = "safaricharge-v1.0.0";
+const CACHE_VERSION = "stimapulse-v1.0.0";
 const OFFLINE_URL = "/offline.html";
 
 const PRECACHE_ASSETS = [
@@ -118,7 +118,7 @@ self.addEventListener("fetch", (event) => {
           JSON.stringify({
             offline: true,
             error: "Service unavailable offline",
-            message: "SafariCharge is currently running in offline mode. Sync will occur once connection is restored.",
+            message: "StimaPulse is currently running in offline mode. Sync will occur once connection is restored.",
           }),
           {
             status: 503,

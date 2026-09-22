@@ -213,7 +213,7 @@ export function PreviewPanel({ draft }: { draft: PlanDraft }) {
       {noTariff && (
         <p className="plan-step-note" role="note">
           Enter your tariff in the Grid &amp; tariff step to see financial
-          outcomes. SafariCharge never assumes a price for your market.
+          outcomes. StimaPulse never assumes a price for your market.
         </p>
       )}
 

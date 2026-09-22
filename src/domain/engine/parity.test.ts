@@ -23,7 +23,7 @@ describe("preview ↔ authoritative server parity", () => {
 
       expect(preview.metadata.authority).toBe("preview");
       expect(server.metadata.authority).toBe("authoritative");
-      expect(server.metadata.engineName).toBe("safaricharge-server-ts");
+      expect(server.metadata.engineName).toBe("StimaPulse-server-ts");
       expect(server.metadata.engineVersion).toBe(preview.metadata.engineVersion);
       expect(server.metadata.schemaVersion).toBe(preview.metadata.schemaVersion);
     });

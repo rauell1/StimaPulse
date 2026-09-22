@@ -211,7 +211,7 @@ export default async function ProjectsPage({
         <div>
           <p className="eyebrow"><span /> Projects</p>
           <h1>Your projects.</h1>
-          <p className="ws-muted">Choose a project and SafariCharge will show you the next step.</p>
+          <p className="ws-muted">Choose a project and StimaPulse will show you the next step.</p>
         </div>
         {canCreate && (
           <details className="project-create">

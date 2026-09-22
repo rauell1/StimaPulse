@@ -4,7 +4,7 @@ Date: 2026-07-17 · Status: **Accepted** (Phase 0)
 
 ## Context
 
-SafariCharge V1 (Next.js + Supabase + NextAuth, ~295 TS files, Python services, 22 DB tables) carries validated engineering behavior but heavy coupling: KES/KPLC constants inside engines, user-owned (not org-owned) data, snapshot-style jsonb persistence, and a monolithic control-panel UX. Two Arena prototypes exist: **Option A** (service isolation, dispatch API, deterministic fallback, Tauri shell) and **Option B** (planner workflow, live simulation hook, scenario compare, explicit SOC threading).
+StimaPulse V1 (Next.js + Supabase + NextAuth, ~295 TS files, Python services, 22 DB tables) carries validated engineering behavior but heavy coupling: KES/KPLC constants inside engines, user-owned (not org-owned) data, snapshot-style jsonb persistence, and a monolithic control-panel UX. Two Arena prototypes exist: **Option A** (service isolation, dispatch API, deterministic fallback, Tauri shell) and **Option B** (planner workflow, live simulation hook, scenario compare, explicit SOC threading).
 
 ## Decision
 

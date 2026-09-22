@@ -1,10 +1,10 @@
 import { CookieItem, PolicyConfig } from "../types/consent";
 
 export const DEFAULT_POLICY_CONFIG: PolicyConfig = {
-  companyName: "SafariCharge V2",
-  websiteDomain: "safaricharge.com",
-  contactEmail: "privacy@safaricharge.com",
-  dpoEmail: "dpo@safaricharge.com",
+  companyName: "StimaPulse V2",
+  websiteDomain: "StimaPulse.com",
+  contactEmail: "privacy@StimaPulse.com",
+  dpoEmail: "dpo@StimaPulse.com",
   address: "Nairobi, Kenya / Global Operations",
   effectiveDate: "2026-07-21",
   jurisdiction: "Republic of Kenya / EU GDPR / California CCPA",
@@ -104,7 +104,7 @@ Cookies and local browser storage (localStorage, sessionStorage) are small files
 Below is the live, automated inventory of cookies and storage items active on ${config.companyName}:
 
 ${tableHeader}
-${rows.length > 0 ? rows : "| `safaricharge-consent` | cookie | **necessary** | SafariCharge | 1 year | Stores user privacy preference choices |"}
+${rows.length > 0 ? rows : "| `StimaPulse-consent` | cookie | **necessary** | StimaPulse | 1 year | Stores user privacy preference choices |"}
 
 ---
 

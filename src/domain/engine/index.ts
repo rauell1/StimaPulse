@@ -23,8 +23,8 @@ import { computeFinancialSummary, type EmissionContext } from "./financial";
  * in any calculated value; metadata.createdAt is presentation only).
  */
 
-export const ENGINE_NAME = "safaricharge-preview-ts";
-export const SERVER_ENGINE_NAME = "safaricharge-server-ts";
+export const ENGINE_NAME = "StimaPulse-preview-ts";
+export const SERVER_ENGINE_NAME = "StimaPulse-server-ts";
 export const ENGINE_VERSION = "1.0.0";
 
 function collectWarnings(

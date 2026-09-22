@@ -199,8 +199,8 @@ describe("draftToPreviewInputs", () => {
 
   it("records the market default provenance when no source is set", () => {
     const inputs = draftToPreviewInputs(defaultDraft());
-    expect(inputs.solarResource.source).toBe("safaricharge-solar-v1");
-    expect(inputs.solarResource.datasetVersion).toBe("safaricharge-solar-v1");
+    expect(inputs.solarResource.source).toBe("StimaPulse-solar-v1");
+    expect(inputs.solarResource.datasetVersion).toBe("StimaPulse-solar-v1");
   });
 
   it("carries a measured source and dataset version onto the inputs", () => {

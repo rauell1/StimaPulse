@@ -11,9 +11,9 @@ function moneyMajor(amount: number, currency: string): string {
 }
 
 function cleanCatalogSource(source: string | undefined): string {
-  if (!source) return "SafariCharge Verified Catalog";
+  if (!source) return "StimaPulse Verified Catalog";
   if (source.includes("solar_sizing_calculator")) {
-    return "SafariCharge Verified Equipment Catalog (Nairobi EPC Benchmark)";
+    return "StimaPulse Verified Equipment Catalog (Nairobi EPC Benchmark)";
   }
   return source.replace(/\.(xlsx|csv)$/i, "").replace(/[_-]/g, " ");
 }

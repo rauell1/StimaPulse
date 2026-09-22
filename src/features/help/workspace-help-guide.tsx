@@ -214,7 +214,7 @@ const HELP_SECTIONS: HelpSection[] = [
     title: "Client Proposals & Supplier RFQs",
     badge: "Commercial",
     summary:
-      "Generates commercial-grade customer proposals and transparent Bill of Materials (BOM) quotations ready for procurement on SafariCharge Exchange.",
+      "Generates commercial-grade customer proposals and transparent Bill of Materials (BOM) quotations ready for procurement on StimaPulse Exchange.",
     definitions: [
       {
         term: "Itemized Breakdown",
@@ -242,7 +242,7 @@ const HELP_SECTIONS: HelpSection[] = [
       {
         term: "Monthly Variance (%)",
         meaning:
-          "Percentage discrepancy between SafariCharge annual engine results and external third-party simulations.",
+          "Percentage discrepancy between StimaPulse annual engine results and external third-party simulations.",
       },
       {
         term: "Energy Boundaries",
@@ -252,7 +252,7 @@ const HELP_SECTIONS: HelpSection[] = [
     ],
     proTip:
       "When comparing with PVsyst, ensure solar generation corresponds to AC inverter output prior to battery charging losses.",
-    suggestedPrompt: "What are the main causes of variance when comparing SafariCharge results with PVsyst reports?",
+    suggestedPrompt: "What are the main causes of variance when comparing StimaPulse results with PVsyst reports?",
   },
 ];
 
@@ -347,7 +347,7 @@ export function WorkspaceHelpGuide() {
               <div className={styles.drawerHeaderTitle}>
                 <span className={styles.helpIconCircle}>?</span>
                 <div>
-                  <h2 id={titleId}>SafariCharge Field Guide</h2>
+                  <h2 id={titleId}>StimaPulse Field Guide</h2>
                   <small>System Knowledge Base</small>
                 </div>
               </div>
@@ -395,7 +395,7 @@ export function WorkspaceHelpGuide() {
                     className={styles.askAiButton}
                     onClick={() => handleAskAi(`Can you explain: ${search}?`)}
                   >
-                    Ask SafariCharge AI instead →
+                    Ask StimaPulse AI instead →
                   </button>
                 </div>
               ) : (

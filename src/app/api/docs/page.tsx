@@ -39,9 +39,9 @@ const ENDPOINTS: EndpointDoc[] = [
     curlExample: `curl -X POST https://solar.rauell.systems/api/v1/sp/battery/health \\
   -H "Content-Type: application/json" \\
   -d '{"usableKwh": 50, "ambientTempC": 30, "chemistry": "LFP"}'`,
-    tsExample: `import { SafariChargeClient } from "@safaricharge/sdk";
+    tsExample: `import { StimaPulseClient } from "@StimaPulse/sdk";
 
-const client = new SafariChargeClient({ apiKey: process.env.SAFARICHARGE_API_KEY });
+const client = new StimaPulseClient({ apiKey: process.env.StimaPulse_API_KEY });
 
 const health = await client.battery.evaluateHealth({
   usableKwh: 50,
@@ -88,9 +88,9 @@ print("Health Score:", data["data"]["healthScore"])`,
     curlExample: `curl -X POST https://solar.rauell.systems/api/v1/sp/simulate \\
   -H "Content-Type: application/json" \\
   -d '{"pv": {"dcKwp": 20}, "battery": {"usableKwh": 30}}'`,
-    tsExample: `import { SafariChargeClient } from "@safaricharge/sdk";
+    tsExample: `import { StimaPulseClient } from "@StimaPulse/sdk";
 
-const client = new SafariChargeClient();
+const client = new StimaPulseClient();
 
 const result = await client.simulation.run({
   pv: { dcKwp: 20 },
@@ -118,9 +118,9 @@ print("Solar generation:", response.json()["data"]["dispatch"]["solarKwhDay"], "
     description:
       "Fetches approved utility rate structures for Kenya Power (KPLC), Umeme, and regional utilities including TOU energy windows and EPRA pass-through surcharges.",
     curlExample: `curl https://solar.rauell.systems/api/v1/sp/tariffs?country=KE`,
-    tsExample: `import { SafariChargeClient } from "@safaricharge/sdk";
+    tsExample: `import { StimaPulseClient } from "@StimaPulse/sdk";
 
-const client = new SafariChargeClient();
+const client = new StimaPulseClient();
 const tariffs = await client.tariffs.list({ country: "KE" });
 console.log("Available Tariffs:", tariffs.data.map(t => t.slug));`,
     pythonExample: `import requests
@@ -137,9 +137,9 @@ for tariff in response.json()["data"]:
     description:
       "Retrieves verified technical parameters and local East African distributor pricing for solar panels, commercial inverters, and battery storage modules.",
     curlExample: `curl https://solar.rauell.systems/api/v1/sp/components?category=batteries`,
-    tsExample: `import { SafariChargeClient } from "@safaricharge/sdk";
+    tsExample: `import { StimaPulseClient } from "@StimaPulse/sdk";
 
-const client = new SafariChargeClient();
+const client = new StimaPulseClient();
 const components = await client.components.get({ category: "batteries" });
 console.log("Batteries:", components.data);`,
     pythonExample: `import requests
@@ -192,7 +192,7 @@ export default function ApiDocsPage() {
     <main className={styles.container}>
       <header className={styles.hero}>
         <span className={styles.badge}>OpenAPI 3.1.0</span>
-        <h1>SafariCharge Developer API</h1>
+        <h1>StimaPulse Developer API</h1>
         <p>
           Deterministic energy simulation, electrochemical battery health, and regional African
           tariff calculation APIs for engineering platforms, EPC contractors, and clean energy software.
@@ -204,7 +204,7 @@ export default function ApiDocsPage() {
           <Link className={styles.linkBtn} href="/api/redoc">
             Open Redoc View →
           </Link>
-          <a className={styles.linkBtn} href="https://github.com/rauell1/safaricharge-v2" target="_blank" rel="noopener noreferrer">
+          <a className={styles.linkBtn} href="https://github.com/rauell1/StimaPulse-v2" target="_blank" rel="noopener noreferrer">
             SDK &amp; GitHub Repo ↗
           </a>
         </div>

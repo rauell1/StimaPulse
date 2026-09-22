@@ -1,7 +1,7 @@
-# Codex Handoff — SafariCharge v2
+# Codex Handoff — StimaPulse v2
 
-You are Codex, working on **SafariCharge v2** (`safaricharge-v2`, repo
-`github.com/rauell1/safaricharge-v2`), a Next.js energy-monitoring and
+You are Codex, working on **StimaPulse v2** (`stimapulse-v2`, repo
+`github.com/rauell1/stimapulse-v2`), a Next.js energy-monitoring and
 solar-sizing platform deployed at `energymonitoringdashboard.vercel.app`.
 
 This document is the complete context for the work done across many agent

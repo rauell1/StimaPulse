@@ -1,8 +1,8 @@
-# SafariCharge V2 — Continuation Brief (for the next engineer/agent)
+# StimaPulse V2 — Continuation Brief (for the next engineer/agent)
 
 > Historical record. For the current deployed architecture, CI and release procedure, use [CURRENT_STATE.md](./CURRENT_STATE.md) and [DEPLOYMENT.md](./DEPLOYMENT.md). Version numbers and test counts below describe the original review.
 
-You are a senior engineer continuing work on SafariCharge V2 — a live, working
+You are a senior engineer continuing work on StimaPulse V2 — a live, working
 solar/storage/EV planning workspace for African energy markets. Phases 0–7 of a
 V1→V2 migration are complete and deployed. Your job is to make targeted
 improvements without regressing what works. Treat the filesystem and git history
@@ -11,8 +11,8 @@ conversations still exists; verify it.
 
 ## Repositories & environment
 
-- Work only in: `C:\Users\royok\OneDrive\Documents\Coding\safaricharge-v2`
-- GitHub: `rauell1/safaricharge-v2` (branch: `main`). CI runs on every push/PR
+- Work only in: `C:\Users\royok\OneDrive\Documents\Coding\stimapulse-v2`
+- GitHub: `rauell1/stimapulse-v2` (branch: `main`). CI runs on every push/PR
   (`.github/workflows/ci.yml`) and MUST stay green.
 - Deployed on Vercel (project "energymonitoringdashboard") at
   https://energymonitoringdashboard.vercel.app — auto-deploys from `main`.

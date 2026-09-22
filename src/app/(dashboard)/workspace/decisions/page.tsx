@@ -29,7 +29,7 @@ import {
 } from "@/features/decision-platform/actions";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Delivery | SafariCharge" };
+export const metadata = { title: "Delivery | StimaPulse" };
 
 
 const STATUS_TONE: Record<string, string> = {

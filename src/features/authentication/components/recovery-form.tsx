@@ -9,7 +9,7 @@ import { LogoMark } from "@/features/brand/logo";
 
 function AuthShell({ children }: { children: React.ReactNode }) {
   return <main className="auth-page auth-page-single"><section className="auth-panel">
-    <Link className="brand" href="/" aria-label="SafariCharge home"><LogoMark size={28} /><span>SafariCharge</span></Link>
+    <Link className="brand" href="/" aria-label="StimaPulse home"><LogoMark size={28} /><span>StimaPulse</span></Link>
     {children}
   </section></main>;
 }
@@ -103,7 +103,7 @@ export function SessionManager() {
 }
 
 type Consent = "accepted" | "rejected" | null;
-const CONSENT_KEY = "safaricharge-analytics-consent-v1";
+const CONSENT_KEY = "StimaPulse-analytics-consent-v1";
 export function ConsentAnalytics() {
   const [consent, setConsent] = useState<Consent>(null); const [ready, setReady] = useState(false);
   // Consent is client-only browser state and cannot be read during SSR.
@@ -111,5 +111,5 @@ export function ConsentAnalytics() {
   useEffect(() => { setConsent(localStorage.getItem(CONSENT_KEY) as Consent); setReady(true); }, []);
   function choose(value: Exclude<Consent, null>) { localStorage.setItem(CONSENT_KEY, value); setConsent(value); }
   if (!ready) return null;
-  return <>{consent === "accepted" && <Analytics />}{consent === null && <aside className="consent-banner" aria-labelledby="simple-consent-title" aria-describedby="simple-consent-description"><div className="consent-banner-copy"><strong id="simple-consent-title">Your privacy choices</strong><p id="simple-consent-description">We use essential cookies to keep accounts secure. With your permission, we also use analytics to understand and improve SafariCharge. You can refuse optional analytics without affecting the service. See our <Link href="/privacy">privacy notice</Link> and <Link href="/cookie-policy">cookie policy</Link>.</p></div><div className="consent-banner-actions"><button className="consent-secondary" type="button" onClick={() => choose("rejected")}>Essential only</button><button className="primary-button" type="button" onClick={() => choose("accepted")}>Allow analytics</button></div></aside>}</>;
+  return <>{consent === "accepted" && <Analytics />}{consent === null && <aside className="consent-banner" aria-labelledby="simple-consent-title" aria-describedby="simple-consent-description"><div className="consent-banner-copy"><strong id="simple-consent-title">Your privacy choices</strong><p id="simple-consent-description">We use essential cookies to keep accounts secure. With your permission, we also use analytics to understand and improve StimaPulse. You can refuse optional analytics without affecting the service. See our <Link href="/privacy">privacy notice</Link> and <Link href="/cookie-policy">cookie policy</Link>.</p></div><div className="consent-banner-actions"><button className="consent-secondary" type="button" onClick={() => choose("rejected")}>Essential only</button><button className="primary-button" type="button" onClick={() => choose("accepted")}>Allow analytics</button></div></aside>}</>;
 }

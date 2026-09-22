@@ -21,9 +21,9 @@ export default async function DeleteAccountPage({
     return (
       <main className="auth-page auth-page-single">
         <section className="auth-panel">
-          <Link className="brand" href="/" aria-label="SafariCharge home">
+          <Link className="brand" href="/" aria-label="StimaPulse home">
             <LogoMark size={28} />
-            <span>SafariCharge</span>
+            <span>StimaPulse</span>
           </Link>
           <p className="eyebrow"><span /> Account deletion</p>
           <h1>This link is not valid.</h1>
@@ -42,14 +42,14 @@ export default async function DeleteAccountPage({
   return (
     <main className="auth-page auth-page-single">
       <section className="auth-panel account-delete-confirm">
-        <Link className="brand" href="/" aria-label="SafariCharge home">
+        <Link className="brand" href="/" aria-label="StimaPulse home">
           <LogoMark size={28} />
-          <span>SafariCharge</span>
+          <span>StimaPulse</span>
         </Link>
         <p className="eyebrow"><span /> Permanent action</p>
         <h1>Delete your account?</h1>
         <p className="auth-intro">
-          You are deleting the SafariCharge account for <strong>{verified.email}</strong>.
+          You are deleting the StimaPulse account for <strong>{verified.email}</strong>.
           Your projects, scenarios, runs, reports, organization memberships and
           email preferences will be permanently erased. This cannot be undone.
         </p>

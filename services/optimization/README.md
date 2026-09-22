@@ -1,4 +1,4 @@
-# SafariCharge Optimization Service
+# StimaPulse Optimization Service
 
 This service provides a bounded linear-programming reference for battery dispatch. It currently implements interval feed-in settlement at 15, 30, or 60-minute resolution. It does not implement monthly net metering, probabilistic forecasting, or capacity sizing.
 

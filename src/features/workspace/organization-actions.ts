@@ -15,7 +15,7 @@ export async function switchOrganizationAction(formData: FormData): Promise<void
   if (!actor) return;
 
   const cookieStore = await cookies();
-  cookieStore.set("safaricharge-org", organizationId, {
+  cookieStore.set("StimaPulse-org", organizationId, {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",

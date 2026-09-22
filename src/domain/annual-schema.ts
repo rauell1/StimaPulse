@@ -178,7 +178,7 @@ export interface AnnualSimulationResult {
     discountedLifecycleCostMinor: number;
   };
   metadata: {
-    engineName: "safaricharge-annual-ts";
+    engineName: "StimaPulse-annual-ts";
     engineVersion: string;
     schemaVersion: typeof ANNUAL_SCHEMA_VERSION;
     authority: "authoritative";

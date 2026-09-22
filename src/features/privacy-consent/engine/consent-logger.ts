@@ -2,7 +2,7 @@ import { ConsentCategories, ConsentLogRecord, ConsentRegion, SupportedLanguage }
 import { categoriesToGCMv2 } from "./google-consent-v2";
 import { generateTCString } from "./iab-tcf";
 
-const LOG_STORAGE_KEY = "safaricharge-consent-audit-logs-v1";
+const LOG_STORAGE_KEY = "StimaPulse-consent-audit-logs-v1";
 
 export class ConsentLoggerEngine {
   public static logConsent(

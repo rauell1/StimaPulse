@@ -2,7 +2,7 @@
 
 ## Context
 
-SafariCharge V2: Next.js 16 (App Router, Turbopack, `proxy.ts` middleware),
+StimaPulse V2: Next.js 16 (App Router, Turbopack, `proxy.ts` middleware),
 React 19, strict TypeScript, Drizzle ORM + Neon Postgres (neon-http driver),
 Neon Auth (Better Auth under the hood). Per `AGENTS.md`, read the relevant guide
 in `node_modules/next/dist/docs/` before writing Next code - this Next has

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { confirmWaitlist } from "@/features/waitlist/service";
 
 export const metadata = {
-  title: "Confirm waitlist | SafariCharge",
+  title: "Confirm waitlist | StimaPulse",
   robots: { index: false },
 };
 
@@ -27,8 +27,8 @@ export default async function WaitlistConfirmPage({
   return (
     <main className="auth-page auth-page-single">
       <section className="auth-panel">
-        <Link className="brand" href="/" aria-label="SafariCharge home">
-          <span>SafariCharge</span>
+        <Link className="brand" href="/" aria-label="StimaPulse home">
+          <span>StimaPulse</span>
         </Link>
         {confirmed ? (
           <>
@@ -38,7 +38,7 @@ export default async function WaitlistConfirmPage({
             <h1>You are in line for early access.</h1>
             <p className="auth-intro">
               {result.position > 0
-                ? `You are number ${result.position} on the SafariCharge early-access waitlist. `
+                ? `You are number ${result.position} on the StimaPulse early-access waitlist. `
                 : "Your spot is confirmed. "}
               We will email you the moment your access is ready.
             </p>

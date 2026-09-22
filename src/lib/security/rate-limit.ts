@@ -63,7 +63,7 @@ export function createInMemoryRateLimiter(
         policy.limit,
         `${Math.ceil(policy.windowMs / 1000)} s` as Duration,
       ),
-      prefix: `safaricharge:ratelimit:${scope}`,
+      prefix: `StimaPulse:ratelimit:${scope}`,
       analytics: true,
     });
     return distributed;

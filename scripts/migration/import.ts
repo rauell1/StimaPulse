@@ -26,7 +26,7 @@ import { transform } from "./transform";
  * - Quarantined by construction: imported organizations have NO members
  *   until a user claims them through the verified-email flow, so nothing
  *   imported is visible to anyone beforehand.
- * - Honest labeling: imported runs are engine "safaricharge-v1-import",
+ * - Honest labeling: imported runs are engine "stimapulse-v1-import",
  *   authority "illustrative" — V1 persisted only summaries, so these can
  *   never be reproduced and must never read as calculations of record.
  * - Observable: an exception report and a reconciliation report are always
@@ -105,7 +105,7 @@ async function main() {
   const [importRuns] = await db
     .select({ n: count() })
     .from(calculationRuns)
-    .where(eq(calculationRuns.engineName, "safaricharge-v1-import"));
+    .where(eq(calculationRuns.engineName, "stimapulse-v1-import"));
 
   const report = {
     ...plan,

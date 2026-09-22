@@ -10,7 +10,7 @@ import { DegradedNotice } from "@/features/workspace/components/degraded-notice"
 import { OptimizationRerunForm } from "@/features/workspace/components/optimization-rerun-form";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Optimization study | SafariCharge" };
+export const metadata = { title: "Optimization study | StimaPulse" };
 
 const OBJECTIVE_LABELS: Record<string, string> = {
   balanced: "Balanced",

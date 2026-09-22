@@ -27,9 +27,9 @@ export function SiteNav() {
 
   return (
     <nav className="site-nav shell" aria-label="Primary navigation">
-      <Link className="brand" href="/" aria-label="SafariCharge home">
+      <Link className="brand" href="/" aria-label="StimaPulse home">
         <LogoMark size={28} />
-        <span>SafariCharge</span>
+        <span>StimaPulse</span>
       </Link>
       <div className="nav-links">
         {destinations.map((destination) => (

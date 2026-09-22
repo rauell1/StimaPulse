@@ -1,6 +1,6 @@
 # AI models and resilience
 
-How SafariCharge uses NVIDIA models, when each runs, and why AI can never take
+How StimaPulse uses NVIDIA models, when each runs, and why AI can never take
 the site down.
 
 ## Where AI runs

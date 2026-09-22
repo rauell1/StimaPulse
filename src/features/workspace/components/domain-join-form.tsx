@@ -22,7 +22,7 @@ export function DomainJoinForm({ organizationId, organizationName }: Props) {
       </p>
       <h1>Join {organizationName}</h1>
       <p className="ws-muted">
-        Your email domain matches an existing workspace on SafariCharge. Join now to collaborate with your team.
+        Your email domain matches an existing workspace on StimaPulse. Join now to collaborate with your team.
       </p>
       <form action={formAction} className="ws-form">
         <input type="hidden" name="organizationId" value={organizationId} />

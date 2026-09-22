@@ -105,7 +105,7 @@ describe("transform", () => {
     });
     const t = transform(s);
     expect(t.runRows[0].authority).toBe("illustrative");
-    expect(t.runRows[0].engineName).toBe("safaricharge-v1-import");
+    expect(t.runRows[0].engineName).toBe("stimapulse-v1-import");
     expect((t.runRows[0].inputs as { note: string }).note).toContain("not reproducible");
   });
 

@@ -67,7 +67,7 @@ export default async function ProposalPage({ params }: { params: Promise<{ scena
         </p>
       )}
       <header className="proposal-cover">
-        <p className="eyebrow"><span /> SafariCharge proposal</p>
+        <p className="eyebrow"><span /> StimaPulse proposal</p>
         <h1>Solar and storage proposal for {run.siteName}</h1>
         <p>Prepared for {run.organizationName} using the {run.scenarioName} project option.</p>
         <div className="proposal-hero-kpis">
@@ -158,7 +158,7 @@ export default async function ProposalPage({ params }: { params: Promise<{ scena
         <section>
           <h2>System specification and indicative cost</h2>
           <p>
-            The table below shows the selected equipment and an indicative turnkey cost. Prices are sourced from the SafariCharge component catalog
+            The table below shows the selected equipment and an indicative turnkey cost. Prices are sourced from the StimaPulse component catalog
             and are expressed in {currency}. This is an estimate for planning purposes; a contractor quotation will reflect actual site conditions.
           </p>
           <ProposalQuotationTable sizing={sizing} currency={currency} />

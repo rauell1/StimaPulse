@@ -45,7 +45,7 @@ export async function callDecisionService<Request, Response>(
       method: "POST",
       headers: {
         "content-type": "application/json",
-        "x-safaricharge-input-hash": inputHash,
+        "x-StimaPulse-input-hash": inputHash,
         ...(options.token ? { authorization: `Bearer ${options.token}` } : {}),
       },
       body: JSON.stringify(parsedRequest),

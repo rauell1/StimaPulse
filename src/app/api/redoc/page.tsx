@@ -1,13 +1,13 @@
 import Link from "next/link";
-import { SAFARICHARGE_OPENAPI_SPEC } from "@/lib/api/openapi-spec";
+import { StimaPulse_OPENAPI_SPEC } from "@/lib/api/openapi-spec";
 
 export const metadata = {
-  title: "SafariCharge API Reference (Redoc)",
-  description: "Complete OpenAPI 3.1 technical reference for SafariCharge APIs",
+  title: "StimaPulse API Reference (Redoc)",
+  description: "Complete OpenAPI 3.1 technical reference for StimaPulse APIs",
 };
 
 export default function RedocPage() {
-  const spec = SAFARICHARGE_OPENAPI_SPEC;
+  const spec = StimaPulse_OPENAPI_SPEC;
 
   return (
     <main style={{ background: "#ffffff", minHeight: "100vh", color: "#111827", fontFamily: "system-ui, sans-serif" }}>

@@ -23,7 +23,7 @@ const WORK_DESTINATIONS: readonly Destination[] = [
 const TOOL_DESTINATIONS: readonly Destination[] = [
   { href: "/workspace/simulate", label: "Energy simulator", description: "Test technical assumptions" },
   { href: "/workspace/water", label: "Water and pumping", description: "Plan borehole energy demand" },
-  { href: "/workspace/assistant", label: "SafariCharge AI", description: "Understand saved results" },
+  { href: "/workspace/assistant", label: "StimaPulse AI", description: "Understand saved results" },
 ];
 
 function canManageCatalog(role: OrganizationRole): boolean {

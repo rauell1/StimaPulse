@@ -1,8 +1,8 @@
-# SafariCharge V2 Blueprint
+# StimaPulse V2 Blueprint
 
 ## Product promise
 
-SafariCharge V2 moves an engineer, developer, or energy manager from site assumptions to a defensible system decision without exposing the internal complexity of the calculation engine.
+StimaPulse V2 moves an engineer, developer, or energy manager from site assumptions to a defensible system decision without exposing the internal complexity of the calculation engine.
 
 ## Primary experience
 

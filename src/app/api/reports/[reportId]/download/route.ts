@@ -56,7 +56,7 @@ export async function GET(
   return new Response(blob.stream, {
     headers: {
       "content-type": blob.blob.contentType,
-      "content-disposition": `attachment; filename="safaricharge-run-${report.runId}.json"`,
+      "content-disposition": `attachment; filename="stimapulse-run-${report.runId}.json"`,
       "cache-control": "private, no-store",
     },
   });

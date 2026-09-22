@@ -1,6 +1,6 @@
 # Task: make multi-day outlook days genuinely differ
 
-You are working in the SafariCharge V2 repo. Read `docs/CONTINUATION_BRIEF.md` first,
+You are working in the StimaPulse V2 repo. Read `docs/CONTINUATION_BRIEF.md` first,
 then follow it. Work on a feature branch, verify green, open a PR - do not merge to main
 without asking Roy.
 

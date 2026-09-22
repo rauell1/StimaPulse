@@ -4,7 +4,7 @@ import hashlib
 import uvicorn
 from typing import Dict, Any, Optional
 
-app = FastAPI(title="SafariCharge Scientific Models Proxy")
+app = FastAPI(title="StimaPulse Scientific Models Proxy")
 
 def compute_hash(payload: bytes) -> str:
     return hashlib.sha256(payload).hexdigest()

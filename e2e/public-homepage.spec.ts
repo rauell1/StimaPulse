@@ -72,7 +72,7 @@ test.describe("public launch experience", () => {
     await expect(footer.getByRole("link", { name: "Cookie policy" })).toBeVisible();
     await expect(footer.getByRole("link", { name: "Privacy notice" })).toBeVisible();
     await expect(footer.getByRole("link", { name: "Terms of service" })).toBeVisible();
-    await expect(footer.getByText(/©\s*\d{4}\s*SafariCharge/)).toBeVisible();
+    await expect(footer.getByText(/©\s*\d{4}\s*StimaPulse/)).toBeVisible();
   });
 
   test("assessment request has a labeled email field and specific action", async ({ page }) => {

@@ -45,7 +45,7 @@ export default function SchoolsAndCampusesPage() {
           <p className="eyebrow"><span /> Schools and campuses</p>
           <h1>Make the infrastructure decision clear before asking suppliers to price it.</h1>
           <p className={styles.schoolLede}>
-            SafariCharge helps school leaders, facilities teams, advisers, and boards turn bills, bus schedules, site constraints, or an RFQ into one reviewable energy and EV charging decision.
+            StimaPulse helps school leaders, facilities teams, advisers, and boards turn bills, bus schedules, site constraints, or an RFQ into one reviewable energy and EV charging decision.
           </p>
           <div className={styles.actions}>
             <Link className="primary-button" href="/contact">Request a school assessment <span aria-hidden="true">→</span></Link>
@@ -128,7 +128,7 @@ export default function SchoolsAndCampusesPage() {
         </div>
         <div className={styles.boundaryGrid}>
           <article>
-            <span>SafariCharge supports</span>
+            <span>StimaPulse supports</span>
             <h3>Planning and decision control</h3>
             <p>Structured inputs, option comparison, documented assumptions, investment context, procurement requirements, and an auditable decision record.</p>
           </article>

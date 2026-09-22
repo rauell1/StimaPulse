@@ -53,7 +53,7 @@ export function PwaRegister() {
     // Install prompt listener
     const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
-      const dismissedUntil = localStorage.getItem("safaricharge_pwa_dismissed");
+      const dismissedUntil = localStorage.getItem("StimaPulse_pwa_dismissed");
       if (dismissedUntil && Date.now() < Number(dismissedUntil)) {
         return;
       }
@@ -94,7 +94,7 @@ export function PwaRegister() {
             });
           })
           .catch((err) => {
-            console.error("SafariCharge Service Worker registration failed:", err);
+            console.error("StimaPulse Service Worker registration failed:", err);
           });
       });
     }
@@ -121,7 +121,7 @@ export function PwaRegister() {
   const handleDismiss = () => {
     setShowInstallCard(false);
     // Dismiss for 7 days
-    localStorage.setItem("safaricharge_pwa_dismissed", String(Date.now() + 7 * 24 * 60 * 60 * 1000));
+    localStorage.setItem("StimaPulse_pwa_dismissed", String(Date.now() + 7 * 24 * 60 * 60 * 1000));
   };
 
   const handleUpdate = () => {
@@ -152,7 +152,7 @@ export function PwaRegister() {
       {/* Update notification */}
       {updateAvailable && (
         <div className={styles.updateBanner} role="alert">
-          <span>A new version of SafariCharge is available.</span>
+          <span>A new version of StimaPulse is available.</span>
           <button type="button" className={styles.updateButton} onClick={handleUpdate}>
             Update Now
           </button>
@@ -161,9 +161,9 @@ export function PwaRegister() {
 
       {/* Install prompt card */}
       {showInstallCard && (
-        <div className={styles.installCard} role="dialog" aria-label="Install SafariCharge App">
+        <div className={styles.installCard} role="dialog" aria-label="Install StimaPulse App">
           <div className={styles.installHeader}>
-            <div className={styles.installTitle}>Install SafariCharge</div>
+            <div className={styles.installTitle}>Install StimaPulse</div>
             <button
               type="button"
               className={styles.closeButton}
@@ -174,7 +174,7 @@ export function PwaRegister() {
             </button>
           </div>
           <p className={styles.installText}>
-            Install SafariCharge to access simulation models, solar calculations, and field guides offline on your device.
+            Install StimaPulse to access simulation models, solar calculations, and field guides offline on your device.
           </p>
           <div className={styles.installActions}>
             <button type="button" className={styles.installButton} onClick={handleInstall}>

@@ -3,18 +3,18 @@ import Link from "next/link";
 import { pageMetadata } from "@/features/marketing/metadata";
 import { LegalPageShell } from "@/features/legal/legal-page-shell";
 
-export const metadata: Metadata = pageMetadata({ title: "Cookie policy", description: "How SafariCharge uses cookies, browser storage, and optional analytics.", path: "/cookie-policy" });
+export const metadata: Metadata = pageMetadata({ title: "Cookie policy", description: "How StimaPulse uses cookies, browser storage, and optional analytics.", path: "/cookie-policy" });
 
 export default function CookiePolicyPage() {
   return (
     <LegalPageShell
       label="Browser storage"
       title="Cookie policy"
-      description="SafariCharge uses a small amount of browser storage to keep accounts secure, remember choices, and, with permission, understand site usage."
+      description="StimaPulse uses a small amount of browser storage to keep accounts secure, remember choices, and, with permission, understand site usage."
     >
-      <section><h2>1. What cookies and browser storage are</h2><p>Cookies are small text records saved by a website. SafariCharge also uses local storage and session storage, which let the browser remember information on your device. This policy covers all three.</p></section>
+      <section><h2>1. What cookies and browser storage are</h2><p>Cookies are small text records saved by a website. StimaPulse also uses local storage and session storage, which let the browser remember information on your device. This policy covers all three.</p></section>
       <section>
-        <h2>2. What SafariCharge uses</h2>
+        <h2>2. What StimaPulse uses</h2>
         <div className="legal-table-wrap"><table><thead><tr><th>Purpose</th><th>Technology</th><th>What it does</th><th>Choice</th></tr></thead><tbody>
           <tr><td>Authentication and security</td><td>Secure session cookies</td><td>Keeps an existing user signed in and protects account requests.</td><td>Required</td></tr>
           <tr><td>Privacy preferences</td><td>Local storage</td><td>Remembers analytics choices, language, theme, and a local consent history.</td><td>Required to remember your choice</td></tr>
@@ -22,9 +22,9 @@ export default function CookiePolicyPage() {
           <tr><td>Site analytics</td><td>Vercel Analytics</td><td>Helps us understand aggregate usage and improve performance.</td><td>Optional; off until accepted</td></tr>
         </tbody></table></div>
       </section>
-      <section><h2>3. No advertising trackers</h2><p>SafariCharge does not currently use advertising cookies or sell information for targeted advertising. If this changes, we will update this policy and request any consent required before activating them.</p></section>
-      <section><h2>4. Managing your choices</h2><p>You can accept or refuse optional analytics from the privacy prompt. Refusing analytics does not prevent you from using the core service. You can also clear SafariCharge cookies and storage through your browser settings, although doing so may sign you out, reset preferences, or remove an in-progress simulation.</p></section>
-      <section><h2>5. Updates and contact</h2><p>We update this policy when our browser-storage practices change. For more about personal information, read our <Link href="/privacy">Privacy Notice</Link>. Questions can be sent to <a href="mailto:privacy@safaricharge.com">privacy@safaricharge.com</a>.</p></section>
+      <section><h2>3. No advertising trackers</h2><p>StimaPulse does not currently use advertising cookies or sell information for targeted advertising. If this changes, we will update this policy and request any consent required before activating them.</p></section>
+      <section><h2>4. Managing your choices</h2><p>You can accept or refuse optional analytics from the privacy prompt. Refusing analytics does not prevent you from using the core service. You can also clear StimaPulse cookies and storage through your browser settings, although doing so may sign you out, reset preferences, or remove an in-progress simulation.</p></section>
+      <section><h2>5. Updates and contact</h2><p>We update this policy when our browser-storage practices change. For more about personal information, read our <Link href="/privacy">Privacy Notice</Link>. Questions can be sent to <a href="mailto:privacy@StimaPulse.com">privacy@StimaPulse.com</a>.</p></section>
     </LegalPageShell>
   );
 }

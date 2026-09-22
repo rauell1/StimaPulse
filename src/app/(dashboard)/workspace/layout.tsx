@@ -70,9 +70,9 @@ export default async function WorkspaceLayout({
       <a href="#ws-main" className="skip-link">Skip to main content</a>
       <header className="workspace-topbar">
         <div className="workspace-nav shell">
-          <Link className="brand" href="/workspace" aria-label="SafariCharge workspace overview">
+          <Link className="brand" href="/workspace" aria-label="StimaPulse workspace overview">
             <LogoMark size={28} />
-            <span>SafariCharge</span>
+            <span>StimaPulse</span>
           </Link>
           <div className="workspace-nav-right">
             {context.organization && (

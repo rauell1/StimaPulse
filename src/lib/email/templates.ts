@@ -4,7 +4,7 @@ import {
 } from "@/lib/email/categories";
 
 /**
- * Branded email templates for SafariCharge.
+ * Branded email templates for StimaPulse.
  *
  * Voice and look are intentionally centralized here so every message carries a
  * consistent brand: deep-green header, lime accent, plain-spoken engineering
@@ -16,7 +16,7 @@ import {
  */
 
 const BRAND = {
-  name: "SafariCharge",
+  name: "StimaPulse",
   tagline: "Built for African energy decisions",
   ink: "#172a22",
   accent: "#8aa915",
@@ -36,18 +36,18 @@ export function renderAccountDeletion(input: {
 }): BrandedEmail {
   const heading = "Confirm account deletion";
   const bodyHtml = `
-    <tr><td style="padding-bottom:12px"><strong>This permanently deletes your SafariCharge account and associated application data.</strong></td></tr>
+    <tr><td style="padding-bottom:12px"><strong>This permanently deletes your StimaPulse account and associated application data.</strong></td></tr>
     <tr><td style="padding-bottom:12px">The confirmation link expires in 1 hour. Opening it does not delete anything; you must explicitly confirm on the next page.</td></tr>
     <tr><td style="padding-bottom:14px">If you did not request this, ignore this email and consider changing your password.</td></tr>`;
   const html = layout({
-    previewText: "Confirm permanent SafariCharge account deletion",
+    previewText: "Confirm permanent StimaPulse account deletion",
     heading,
     bodyHtml,
     cta: { label: "Review account deletion", url: input.confirmUrl },
     footerLinks: [],
   });
-  const text = `Confirm account deletion\n\nThis permanently deletes your SafariCharge account and associated application data. The confirmation link expires in 1 hour. Opening it does not delete anything; you must explicitly confirm on the next page.\n\n${input.confirmUrl}\n\nIf you did not request this, ignore this email and consider changing your password.${textFooter([])}`;
-  return { subject: "Confirm deletion of your SafariCharge account", html, text };
+  const text = `Confirm account deletion\n\nThis permanently deletes your StimaPulse account and associated application data. The confirmation link expires in 1 hour. Opening it does not delete anything; you must explicitly confirm on the next page.\n\n${input.confirmUrl}\n\nIf you did not request this, ignore this email and consider changing your password.${textFooter([])}`;
+  return { subject: "Confirm deletion of your StimaPulse account", html, text };
 }
 
 interface FooterLink {
@@ -92,7 +92,7 @@ function layout(input: LayoutInput): string {
         <table role="presentation" cellpadding="0" cellspacing="0" style="display:inline-table">
           <tr>
             <td style="vertical-align:middle;padding-right:10px">
-              <img src="https://energymonitoringdashboard.vercel.app/logo-transparent.png" width="26" height="26" alt="SafariCharge Logo" style="display:block;border:0" />
+              <img src="https://energymonitoringdashboard.vercel.app/logo-transparent.png" width="26" height="26" alt="StimaPulse Logo" style="display:block;border:0" />
             </td>
             <td style="vertical-align:middle">
               <span style="color:#ffffff;font-size:18px;font-weight:800;letter-spacing:.2px">${BRAND.name}</span>
@@ -131,14 +131,14 @@ export function renderConfirmSubscription(input: {
   const bodyHtml = `
     <tr><td style="padding-bottom:14px">Thanks for signing up for ${BRAND.name} emails. Tap the button below to confirm this address and start receiving updates. If you did not request this, you can safely ignore this message - nothing will be sent until you confirm.</td></tr>`;
   const html = layout({
-    previewText: "Confirm your SafariCharge subscription",
+    previewText: "Confirm your StimaPulse subscription",
     heading,
     bodyHtml,
     cta: { label: "Confirm subscription", url: input.confirmUrl },
     footerLinks: [],
   });
   const text = `Confirm your subscription\n\nThanks for signing up for ${BRAND.name} emails. Open this link to confirm this address:\n${input.confirmUrl}\n\nIf you did not request this, ignore this message - nothing is sent until you confirm.${textFooter([])}`;
-  return { subject: "Confirm your SafariCharge subscription", html, text };
+  return { subject: "Confirm your StimaPulse subscription", html, text };
 }
 
 /** Welcome: sent once a subscription is confirmed (or set from the account). */
@@ -152,7 +152,7 @@ export function renderWelcome(input: {
       ? input.categories
           .map((category) => EMAIL_CATEGORY_LABELS[category])
           .join(", ")
-      : "SafariCharge updates";
+      : "StimaPulse updates";
   const heading = "You are on the list";
   const bodyHtml = `
     <tr><td style="padding-bottom:12px">Welcome to ${BRAND.name}. You will receive: <strong>${list}</strong>.</td></tr>
@@ -162,7 +162,7 @@ export function renderWelcome(input: {
     { label: "Unsubscribe", url: input.unsubscribeUrl },
   ];
   const html = layout({
-    previewText: "Welcome to SafariCharge emails",
+    previewText: "Welcome to StimaPulse emails",
     heading,
     bodyHtml,
     footerLinks,
@@ -170,7 +170,7 @@ export function renderWelcome(input: {
   const text = `You are on the list\n\nWelcome to ${BRAND.name}. You will receive: ${list}.\n\nWe keep it useful and infrequent - engineering guidance for solar, storage, and EV charging in African markets. Change what you receive or unsubscribe anytime.${textFooter(
     footerLinks,
   )}`;
-  return { subject: "Welcome to SafariCharge", html, text };
+  return { subject: "Welcome to StimaPulse", html, text };
 }
 
 /** Double opt-in: sent when someone joins the early-access waitlist. */
@@ -181,14 +181,14 @@ export function renderWaitlistConfirm(input: {
   const bodyHtml = `
     <tr><td style="padding-bottom:14px">Thanks for your interest in early access to ${BRAND.name}. Tap the button below to confirm this address and secure your place in line. If you did not request this, you can safely ignore this message - your place is not held until you confirm.</td></tr>`;
   const html = layout({
-    previewText: "Confirm your SafariCharge early-access waitlist spot",
+    previewText: "Confirm your StimaPulse early-access waitlist spot",
     heading,
     bodyHtml,
     cta: { label: "Confirm my spot", url: input.confirmUrl },
     footerLinks: [],
   });
   const text = `Confirm your spot on the waitlist\n\nThanks for your interest in early access to ${BRAND.name}. Open this link to confirm this address and secure your place:\n${input.confirmUrl}\n\nIf you did not request this, ignore this message - your place is not held until you confirm.${textFooter([])}`;
-  return { subject: "Confirm your SafariCharge early-access spot", html, text };
+  return { subject: "Confirm your StimaPulse early-access spot", html, text };
 }
 
 /** Welcome: sent once a waitlist entry is confirmed. Position is optional. */
@@ -208,11 +208,11 @@ export function renderWaitlistWelcome(input: {
     <tr><td style="padding-bottom:12px">You are confirmed for early access to ${BRAND.name}.${place}</td></tr>
     <tr><td style="padding-bottom:14px">We will email you the moment your access is ready. In the meantime we keep it quiet - no marketing, just the invite when it is your turn.</td></tr>`;
   const html = layout({
-    previewText: "You are on the SafariCharge early-access list",
+    previewText: "You are on the StimaPulse early-access list",
     heading,
     bodyHtml,
     footerLinks: [],
   });
   const text = `You are on the early-access list\n\nYou are confirmed for early access to ${BRAND.name}.${placeText}\n\nWe will email you the moment your access is ready. No marketing in between, just the invite when it is your turn.${textFooter([])}`;
-  return { subject: "You are on the SafariCharge early-access list", html, text };
+  return { subject: "You are on the StimaPulse early-access list", html, text };
 }

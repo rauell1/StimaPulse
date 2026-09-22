@@ -113,7 +113,7 @@ export function transform(snapshot: V1Snapshot) {
       id: run.id,
       scenarioId: run.scenario_id,
       assumptionSetId: deriveUuid("v1-assumptions", run.scenario_id),
-      engineName: "safaricharge-v1-import",
+      engineName: "stimapulse-v1-import",
       engineVersion: "v1",
       schemaVersion: "v1-import",
       authority: "illustrative" as const,

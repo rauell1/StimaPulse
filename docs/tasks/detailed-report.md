@@ -9,7 +9,7 @@ final grep for the characters U+2013 and U+2014 before opening the PR.
 
 ## Context
 
-SafariCharge V2: Next.js 16 (App Router, Turbopack, `proxy.ts` middleware),
+StimaPulse V2: Next.js 16 (App Router, Turbopack, `proxy.ts` middleware),
 React 19, strict TypeScript, Drizzle + Neon Postgres, Neon Auth. Per `AGENTS.md`,
 read the relevant guide in `node_modules/next/dist/docs/` before writing Next
 code.

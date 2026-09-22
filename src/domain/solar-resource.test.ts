@@ -11,7 +11,7 @@ describe("solar-resource market data", () => {
   it("covers every market with a full 12-month profile", () => {
     expect(Object.keys(MARKET_SOLAR_RESOURCE)).toHaveLength(12);
     expect(MONTH_NAMES).toHaveLength(12);
-    expect(SOLAR_RESOURCE_VERSION).toMatch(/^safaricharge-solar-/);
+    expect(SOLAR_RESOURCE_VERSION).toMatch(/^StimaPulse-solar-/);
     for (const resource of Object.values(MARKET_SOLAR_RESOURCE)) {
       expect(resource.monthlyPeakSunHours).toHaveLength(12);
       expect(resource.monthlyAmbientTempC).toHaveLength(12);
@@ -81,7 +81,7 @@ describe("solarProvenance", () => {
   });
 
   it("classifies the synthetic market default", () => {
-    expect(solarProvenance("safaricharge-solar-v1").kind).toBe("market-default");
+    expect(solarProvenance("StimaPulse-solar-v1").kind).toBe("market-default");
   });
 
   it("classifies hand-entered values", () => {

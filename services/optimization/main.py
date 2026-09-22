@@ -2,7 +2,7 @@ from fastapi import FastAPI, HTTPException
 from models import OptimizationRequest, OptimizationResponse
 from solver import optimize_dispatch
 
-app = FastAPI(title="SafariCharge Optimization Engine")
+app = FastAPI(title="StimaPulse Optimization Engine")
 
 @app.post("/api/v1/optimize", response_model=OptimizationResponse)
 async def optimize(request: OptimizationRequest):

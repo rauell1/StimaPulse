@@ -303,7 +303,7 @@ export function runAnnualSimulation(rawInputs: unknown): AnnualSimulationResult 
     },
     financial: lifecycleFinancials(inputs, yearOneOperatingCostMinor),
     metadata: {
-      engineName: "safaricharge-annual-ts",
+      engineName: "StimaPulse-annual-ts",
       engineVersion: ANNUAL_ENGINE_VERSION,
       schemaVersion: ANNUAL_SCHEMA_VERSION,
       authority: "authoritative",

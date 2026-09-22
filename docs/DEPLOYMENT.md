@@ -1,4 +1,4 @@
-# Deployment: SafariCharge V2
+# Deployment: StimaPulse V2
 
 Reviewed 2026-09-14. Live origin: https://energymonitoringdashboard.vercel.app.
 The Vercel project is `energymonitoringdashboard`; `main` is the production branch.

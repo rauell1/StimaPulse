@@ -5,7 +5,7 @@ import { confirmSubscription } from "@/features/newsletter/service";
 import { LogoMark } from "@/features/brand/logo";
 
 export const metadata = {
-  title: "Confirm subscription | SafariCharge",
+  title: "Confirm subscription | StimaPulse",
   robots: { index: false },
 };
 
@@ -31,9 +31,9 @@ export default async function ConfirmPage({
   return (
     <main className="auth-page auth-page-single">
       <section className="auth-panel">
-        <Link className="brand" href="/" aria-label="SafariCharge home">
+        <Link className="brand" href="/" aria-label="StimaPulse home">
           <LogoMark size={28} />
-          <span>SafariCharge</span>
+          <span>StimaPulse</span>
         </Link>
         {confirmed ? (
           <>
@@ -43,7 +43,7 @@ export default async function ConfirmPage({
             <h1>You are all set.</h1>
             <p className="auth-intro">
               Your email is confirmed and you will now receive relevant
-              SafariCharge updates. You can change your preferences or
+              StimaPulse updates. You can change your preferences or
               unsubscribe from any email.
             </p>
           </>

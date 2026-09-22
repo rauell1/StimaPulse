@@ -49,7 +49,7 @@ export const planDraftSchema = z.object({
   monthlyAmbientTempC: z.array(z.number().min(-30).max(55)).length(12).nullable().default(null),
   /**
    * Provenance of the seasonal profile. null = the market default
-   * (safaricharge-solar-v1); a lookup sets the measured dataset's source and
+   * (StimaPulse-solar-v1); a lookup sets the measured dataset's source and
    * version; manual edits record "user-input". Recorded so every result can
    * state what its solar data is based on.
    */
@@ -475,7 +475,7 @@ export function draftToPreviewInputs(
       monthlyAmbientTempC: seasonal.monthlyAmbientTempC,
       tiltDeg: seasonal.tiltDeg,
       shadeFactorByMonthHour: shadeGridFor(draft.shadePreset),
-      source: draft.solarSource ?? "safaricharge-solar-v1",
+      source: draft.solarSource ?? "StimaPulse-solar-v1",
       datasetVersion: draft.solarDatasetVersion ?? SOLAR_RESOURCE_VERSION,
     },
     pv: {

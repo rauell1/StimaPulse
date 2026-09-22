@@ -1,4 +1,4 @@
-# SafariCharge AI assistant
+# StimaPulse AI assistant
 
 The assistant is an optional explanation layer. It never replaces the domain
 engine and never calculates energy, sizing, financial, tariff, weather or

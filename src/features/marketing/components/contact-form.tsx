@@ -128,7 +128,7 @@ export function ContactForm() {
       </div>
 
       <p className={styles.formConsent}>
-        By submitting this form, you consent to SafariCharge processing this information to respond to your request. If you have an RFQ or supplier quotation documents, we will provide a secure upload link after initial contact. Please do not submit confidential documents via this form.
+        By submitting this form, you consent to StimaPulse processing this information to respond to your request. If you have an RFQ or supplier quotation documents, we will provide a secure upload link after initial contact. Please do not submit confidential documents via this form.
       </p>
 
       <button

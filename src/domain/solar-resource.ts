@@ -29,7 +29,7 @@ export interface MarketSolarResource {
   snowLossFrac: number;
 }
 
-export const SOLAR_RESOURCE_VERSION = "safaricharge-solar-v1";
+export const SOLAR_RESOURCE_VERSION = "StimaPulse-solar-v1";
 
 export type SolarProvenanceKind =
   | "measured"
@@ -49,7 +49,7 @@ export interface SolarProvenance {
  * - measured: measured climatology for the site (NASA POWER, future Google
  *   Solar API / PVGIS) - the engine's data, not an assumption.
  * - market-default: the reviewed synthetic monthly baseline per market
- *   (safaricharge-solar-v1) used when no site measurement is attached.
+ *   (StimaPulse-solar-v1) used when no site measurement is attached.
  * - user-input: values the user entered by hand.
  * - legacy: runs whose inputs predate provenance recording.
  */
@@ -62,7 +62,7 @@ export function solarProvenance(source: string | undefined): SolarProvenance {
       detail: source ?? "Measured site data",
     };
   }
-  if (/safaricharge-solar/.test(value)) {
+  if (/stimapulse-solar/.test(value)) {
     return {
       kind: "market-default",
       label: "Market default",

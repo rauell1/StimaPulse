@@ -1,6 +1,6 @@
 # Navigation system
 
-SafariCharge navigation is organized around user tasks rather than internal
+StimaPulse navigation is organized around user tasks rather than internal
 features. Public visitors learn what the platform does; signed-in users move
 through projects and delivery work without needing to know the underlying
 route structure.
@@ -9,7 +9,7 @@ route structure.
 
 The public header uses five plain-language destinations:
 
-- **Solutions** explains who SafariCharge helps and includes the dedicated
+- **Solutions** explains who StimaPulse helps and includes the dedicated
   schools and campuses workflow.
 - **What you receive** describes reviewable outputs.
 - **How it works** explains the evidence and calculation process.
@@ -25,7 +25,7 @@ they remain available without custom keyboard behavior.
 The desktop workspace uses a persistent sidebar with three groups:
 
 - **Work:** Overview, Projects, New assessment, and Delivery.
-- **Tools:** Energy simulator, Water and pumping, and SafariCharge AI.
+- **Tools:** Energy simulator, Water and pumping, and StimaPulse AI.
 - **Administration:** Equipment catalog, visible only to organization owners
   and administrators.
 

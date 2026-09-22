@@ -1,6 +1,6 @@
-# Validation Statement — SafariCharge V2 Calculation Engine
+# Validation Statement — StimaPulse V2 Calculation Engine
 
-Engine: `safaricharge-preview-ts` / `safaricharge-server-ts` v1.0.0 · input schema v1.0.0 · statement date 2026-07-17.
+Engine: `stimapulse-preview-ts` / `stimapulse-server-ts` v1.0.0 · input schema v1.0.0 · statement date 2026-07-17.
 
 Status labels: **Verified** (by executable test in this repo) · **Externally checked** · **Deferred** (not yet validated — do not claim it).
 

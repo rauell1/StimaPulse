@@ -1,7 +1,7 @@
 import { ConsentCategories } from "../types/consent";
 
 const ESSENTIAL_COOKIE_PATTERNS = [
-  "safaricharge-", "neon-", "__Host-", "__Secure-", "session", "csrf", "auth"
+  "StimaPulse-", "neon-", "__Host-", "__Secure-", "session", "csrf", "auth"
 ];
 
 export class AutoBlockerEngine {

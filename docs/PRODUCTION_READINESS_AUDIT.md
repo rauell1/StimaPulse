@@ -1,4 +1,4 @@
-# Production Readiness Audit — SafariCharge V2
+# Production Readiness Audit — StimaPulse V2
 
 > Historical record. For the current deployed architecture, CI and release procedure, use [CURRENT_STATE.md](./CURRENT_STATE.md) and [DEPLOYMENT.md](./DEPLOYMENT.md). Version numbers and test counts below describe the original review.
 

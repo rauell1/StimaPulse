@@ -48,12 +48,12 @@ export async function GET(
   return NextResponse.json(
     {
       exportedAt: new Date().toISOString(),
-      exportFormat: "safaricharge-run-record/1",
+      exportFormat: "stimapulse-run-record/1",
       run,
     },
     {
       headers: {
-        "content-disposition": `attachment; filename="safaricharge-run-${run.id}.json"`,
+        "content-disposition": `attachment; filename="stimapulse-run-${run.id}.json"`,
         "cache-control": "no-store",
       },
     },

@@ -96,16 +96,16 @@ export function AssistantChat({ runId, preview, compact = false, suggestions = [
   }
 
   return (
-    <section className={`assistant-panel${compact ? " compact" : ""}`} aria-label="SafariCharge assistant">
+    <section className={`assistant-panel${compact ? " compact" : ""}`} aria-label="StimaPulse assistant">
       <div className="assistant-messages" role="log" aria-live="polite" aria-busy={busy}>
-        {messages.length === 0 && <div className="assistant-welcome"><p className="assistant-kicker">SafariCharge AI</p><h2>{compact ? "What would you like to understand?" : "How can I help?"}</h2><p>{preview ? "Ask about this planning preview. I will use the calculated values shown above and label them as non-authoritative." : "Ask about solar systems, battery behavior, EV charging or the selected calculation. Numerical answers come only from saved SafariCharge results."}</p>{suggestions.length > 0 && <div className="assistant-suggestions" aria-label="Suggested questions">{suggestions.map((suggestion) => <button key={suggestion} type="button" disabled={busy} onClick={() => void sendMessage({ text: suggestion })}>{suggestion}</button>)}</div>}</div>}
+        {messages.length === 0 && <div className="assistant-welcome"><p className="assistant-kicker">StimaPulse AI</p><h2>{compact ? "What would you like to understand?" : "How can I help?"}</h2><p>{preview ? "Ask about this planning preview. I will use the calculated values shown above and label them as non-authoritative." : "Ask about solar systems, battery behavior, EV charging or the selected calculation. Numerical answers come only from saved StimaPulse results."}</p>{suggestions.length > 0 && <div className="assistant-suggestions" aria-label="Suggested questions">{suggestions.map((suggestion) => <button key={suggestion} type="button" disabled={busy} onClick={() => void sendMessage({ text: suggestion })}>{suggestion}</button>)}</div>}</div>}
         {messages.map((message) => {
           const text = message.parts.filter((part) => part.type === "text").map((part) => part.text).join("\n\n");
           const isAssistant = message.role === "assistant";
           return (
             <article key={message.id} className={`assistant-message ${message.role}`}>
               <div className="assistant-message-head">
-                <strong>{message.role === "user" ? "You" : "SafariCharge"}</strong>
+                <strong>{message.role === "user" ? "You" : "StimaPulse"}</strong>
                 {text && <CopyMessageButton text={text} />}
               </div>
               {message.parts.map((part, index) => part.type === "text" ? <p key={`${message.id}-${index}`}>{renderWithBold(part.text)}</p> : null)}
@@ -124,7 +124,7 @@ export function AssistantChat({ runId, preview, compact = false, suggestions = [
       <form className="assistant-form" onSubmit={submit}>
         <label htmlFor={questionId}>Your question</label>
         <textarea id={questionId} value={input} onChange={(event) => setInput(event.target.value)} maxLength={2_000} rows={compact ? 2 : 3} placeholder="Why is this system still importing energy after sunset?" />
-        <button className="primary-button" type="submit" disabled={busy || !input.trim()}>Ask SafariCharge</button>
+        <button className="primary-button" type="submit" disabled={busy || !input.trim()}>Ask StimaPulse</button>
       </form>
       <p className="sim-basis" role="note">Questions and selected calculation details are sent to the configured AI provider. AI explanations can be incomplete. Confirm designs, standards, tariffs and equipment with qualified professionals and sourced documents.</p>
     </section>

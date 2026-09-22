@@ -10,9 +10,9 @@ import { AutoBlockerEngine } from "../engine/auto-blocker";
 import { CookieScannerEngine } from "../engine/cookie-scanner";
 import { ConsentLoggerEngine } from "../engine/consent-logger";
 
-const STORAGE_KEY = "safaricharge-privacy-consent-v2";
-const LANG_STORAGE_KEY = "safaricharge-privacy-lang-v2";
-const THEME_STORAGE_KEY = "safaricharge-privacy-theme-v2";
+const STORAGE_KEY = "StimaPulse-privacy-consent-v2";
+const LANG_STORAGE_KEY = "StimaPulse-privacy-lang-v2";
+const THEME_STORAGE_KEY = "StimaPulse-privacy-theme-v2";
 
 const DEFAULT_CATEGORIES: ConsentCategories = {
   necessary: true,

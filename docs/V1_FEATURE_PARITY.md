@@ -8,7 +8,7 @@ Status labels: **Implemented in V2** · **Planned (phase)** · **Deferred** · *
 
 V1 top-level app routes: `admin`, `ai-assistant`, `auth`, `component-knowledge-base`, `configuration`, `dashboard`, `demo (+battery/ev/grid/solar)`, `export`, `financial`, `landing`, `live-results`, `login`, `onboarding`, `pricing`, `recommendation`, `signup`, `simulation`, `site-setup`, `sizing`.
 
-V1 API routes: `admin/stats`, `audit`, `auth (register/forgot/reset/[...nextauth])`, `battery-modules`, `component-library`, `dvshave-harness`, `engine-output`, `export-report`, `forecast`, `formal-report`, `health`, `irradiance-presets`, `locations`, `optimize`, `profile`, `safaricharge-ai`, `scenarios (+[id])`, `simulation (+financial/grid)`, `sizing-catalog`, `user-preferences`.
+V1 API routes: `admin/stats`, `audit`, `auth (register/forgot/reset/[...nextauth])`, `battery-modules`, `component-library`, `dvshave-harness`, `engine-output`, `export-report`, `forecast`, `formal-report`, `health`, `irradiance-presets`, `locations`, `optimize`, `profile`, `stimapulse-ai`, `scenarios (+[id])`, `simulation (+financial/grid)`, `sizing-catalog`, `user-preferences`.
 
 ## Product-capability matrix
 
@@ -34,7 +34,7 @@ V1 API routes: `admin/stats`, `audit`, `auth (register/forgot/reset/[...nextauth
 | 18 | Reports/exports (formal report, export-report, jszip) | `report-generator.ts`, `reportService.ts`, `api/formal-report` | Rebuild from persisted authoritative runs; background jobs + object storage | 6 |
 | 19 | Component catalogs (battery modules, solar components) | `battery_modules`, `solar_components_catalog`, `component_assets` tables + APIs | Port as seeded catalogs, contextual (not primary nav) | 4–5 |
 | 20 | Component knowledge base | `component-knowledge-base` route, MDX editor | **Deferred** — content tool, not core decision flow | — |
-| 21 | AI assistant + AI cache | `ai-assistant`, `safaricharge-ai` API, `ai_*` tables, openai dep | **Deferred** — product must work without AI; revisit post-parity as explain-results assistant | — |
+| 21 | AI assistant + AI cache | `ai-assistant`, `stimapulse-ai` API, `ai_*` tables, openai dep | **Deferred** — product must work without AI; revisit post-parity as explain-results assistant | — |
 | 22 | Admin panel + stats | `admin` route, `api/admin/stats` | Replaced by org administration (contextual); usage stats deferred | 4 |
 | 23 | Audit log | `audit_log` table (security-hardening migration) | Port as `audit_events` | 1, 4 |
 | 24 | User preferences | `user_preferences` table + API | Port (user/org preferences) | 4 |

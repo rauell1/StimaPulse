@@ -1,12 +1,12 @@
-# SafariCharge - Product Roadmap & Strategic Plan (Q4 2026)
+# StimaPulse - Product Roadmap & Strategic Plan (Q4 2026)
 
 ## Product Context & Vision
-- **Product:** SafariCharge - Solar simulation & institutional energy planning platform for African markets.
+- **Product:** StimaPulse - Solar simulation & institutional energy planning platform for African markets.
 - **Production URL:** `solar.rauell.systems`
 - **Core Capability:** Deterministic, tariff-aware PV + battery + EV charging simulation with decision-ready reports (PDF/JSON).
 - **Target Users:** EPC contractors, project developers, mini-grid operators, commercial EV fleet owners, and institutional clean-energy investors in Kenya and wider East Africa.
 - **Current Stack:** Next.js (App Router, TypeScript, React 19), Python (simulation & optimization engines), PostgreSQL / Neon DB (tenancy, persistent immutable runs, water records, AI analysis), Upstash Redis / QStash (idempotency, queues, rate limits), Tailwind CSS, deployed on Vercel.
-- **Repository:** `github.com/rauell1/safaricharge-v2`
+- **Repository:** `github.com/rauell1/stimapulse-v2`
 
 ---
 
@@ -33,7 +33,7 @@
   - Integrated tab in simulation results, dedicated section in client PDF proposals, and public API endpoint `/api/v1/battery/health`.
 
 ### 3. Public API Documentation & Developer Portal - Due Oct 15 (Completed)
-- **Objective:** Enable third-party EPC tools, CRM workflows, and mini-grid management platforms to integrate SafariCharge simulation engines.
+- **Objective:** Enable third-party EPC tools, CRM workflows, and mini-grid management platforms to integrate StimaPulse simulation engines.
 - **Specification:** Comprehensive OpenAPI 3.1 schema covering:
   - `/api/v1/simulate` (Deterministic dispatch and hourly energy runs)
   - `/api/v1/components` (Solar PV, BESS, inverter, and equipment costbook)
@@ -41,7 +41,7 @@
   - `/api/v1/battery/health` (Electrochemical aging evaluations)
   - `/api/openapi.json` (Live OpenAPI 3.1 JSON schema)
 - **Hosted Portal:** Interactive API Explorer at `/api/docs` and technical reference reader at `/api/redoc`.
-- **Security & Features:** Bearer JWT authentication, Upstash rate limits, idempotency keys, plus interactive TypeScript SDK (`@safaricharge/sdk`), cURL, and Python examples.
+- **Security & Features:** Bearer JWT authentication, Upstash rate limits, idempotency keys, plus interactive TypeScript SDK (`@stimapulse/sdk`), cURL, and Python examples.
 
 ### 4. Borehole & Solar Water Pumping Module - Due Oct 22 (Completed)
 - **Objective:** Serve agricultural, community, and commercial solar water pumping projects across Kenya and the Arid and Semi-Arid Lands (ASAL) regions.

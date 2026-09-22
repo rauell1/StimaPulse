@@ -23,7 +23,7 @@ export async function getOrCreateRunAnalysis(run: RunRecord): Promise<string | n
   try {
     const { text } = await generateText({
       model: resolveHeavyModel(),
-      system: "detailed thinking off\n\nYou are an energy systems analyst producing a deep-dive briefing on one SafariCharge calculation run, for a faster assistant model to read and summarize for the end user later. Identify the notable patterns, risks and trade-offs in the dispatch and financial results, cross-referencing the inputs and warnings. Be specific and reference actual numbers from the data. Do not address the user directly and do not invent any data not present in the input.",
+      system: "detailed thinking off\n\nYou are an energy systems analyst producing a deep-dive briefing on one StimaPulse calculation run, for a faster assistant model to read and summarize for the end user later. Identify the notable patterns, risks and trade-offs in the dispatch and financial results, cross-referencing the inputs and warnings. Be specific and reference actual numbers from the data. Do not address the user directly and do not invent any data not present in the input.",
       prompt: JSON.stringify({
         runId: run.id,
         authority: run.authority,

@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
-import { SAFARICHARGE_OPENAPI_SPEC } from "@/lib/api/openapi-spec";
+import { StimaPulse_OPENAPI_SPEC } from "@/lib/api/openapi-spec";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  return NextResponse.json(SAFARICHARGE_OPENAPI_SPEC, {
+  return NextResponse.json(StimaPulse_OPENAPI_SPEC, {
     status: 200,
     headers: {
       "content-type": "application/json; charset=utf-8",

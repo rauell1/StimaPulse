@@ -1,4 +1,4 @@
-# Architecture — SafariCharge V2
+# Architecture — StimaPulse V2
 
 Authoritative product direction lives in [V2_BLUEPRINT.md](../V2_BLUEPRINT.md). This document records how the current code realizes it and the designs for components that are intentionally not built yet.
 

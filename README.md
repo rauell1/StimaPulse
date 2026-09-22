@@ -1,4 +1,4 @@
-# SafariCharge V2
+# StimaPulse V2
 
 A focused planning workspace for solar, battery storage, and EV infrastructure across Africa. It moves an engineer or energy manager from site assumptions to a defensible system decision without exposing the calculation engine's internal complexity.
 

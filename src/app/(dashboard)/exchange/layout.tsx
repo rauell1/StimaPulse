@@ -2,7 +2,7 @@ import { LogoMark } from "@/features/brand/logo";
 import "@/app/globals.css"; // Reuse global styles
 
 export const metadata = {
-  title: "Supplier Exchange | SafariCharge",
+  title: "Supplier Exchange | StimaPulse",
   description: "Secure supplier quotation portal",
 };
 
@@ -15,7 +15,7 @@ export default function ExchangeLayout({
         <div className="workspace-nav shell" style={{ display: "flex", justifyContent: "space-between" }}>
           <div className="brand">
             <LogoMark size={28} />
-            <span style={{ fontWeight: 600, marginLeft: "12px" }}>SafariCharge Supplier Exchange</span>
+            <span style={{ fontWeight: 600, marginLeft: "12px" }}>StimaPulse Supplier Exchange</span>
           </div>
           <div className="workspace-nav-right">
             <span className="ws-muted">Secure Quotation Portal</span>
@@ -29,7 +29,7 @@ export default function ExchangeLayout({
 
       <footer style={{ borderTop: "1px solid var(--border-subtle)", padding: "24px 0", textAlign: "center" }}>
         <p className="ws-muted" style={{ fontSize: "0.875rem" }}>
-          Powered by SafariCharge. Your bid is securely isolated and encrypted.
+          Powered by StimaPulse. Your bid is securely isolated and encrypted.
         </p>
       </footer>
     </div>

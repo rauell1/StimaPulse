@@ -53,12 +53,12 @@ export default async function ProjectPage({ params }: { params: Promise<{ scenar
     "calculation-in-progress": {
       subtitle: "Calculation in progress",
       heading: "Calculation in progress",
-      body: "SafariCharge is still calculating this scenario. The result will appear here when the run finishes.",
+      body: "StimaPulse is still calculating this scenario. The result will appear here when the run finishes.",
     },
     "continue-assessment": {
       subtitle: "Assessment in progress",
       heading: "Complete the assessment",
-      body: "Confirm the project needs and assumptions so SafariCharge can prepare a recommendation.",
+      body: "Confirm the project needs and assumptions so StimaPulse can prepare a recommendation.",
     },
   }[nextStep.kind];
   const market = scenario.draft ? marketFor(scenario.draft.countryCode) : null;

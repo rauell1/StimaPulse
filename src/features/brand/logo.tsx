@@ -5,7 +5,7 @@ export interface LogoMarkProps extends React.SVGProps<SVGSVGElement> {
 }
 
 /**
- * SafariCharge V2 Logo Mark (dual overlapping squircle loops: Ink + Moss Green).
+ * StimaPulse V2 Logo Mark (dual overlapping squircle loops: Ink + Moss Green).
  */
 export function LogoMark({ size = 28, className = "", ...props }: LogoMarkProps) {
   return (
