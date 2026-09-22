@@ -40,6 +40,21 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   compress: true,
   poweredByHeader: false,
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [
+          {
+            type: "host",
+            value: "safaricharge.vercel.app",
+          },
+        ],
+        destination: "https://stimapulse.com/:path*",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {
