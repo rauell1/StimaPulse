@@ -60,7 +60,7 @@ export const SAFARICHARGE_OPENAPI_SPEC = {
     },
   ],
   paths: {
-    "/api/v1/simulate": {
+    "/api/v1/sp/simulate": {
       post: {
         tags: ["Simulation"],
         summary: "Execute deterministic energy dispatch simulation",
@@ -111,7 +111,7 @@ export const SAFARICHARGE_OPENAPI_SPEC = {
         },
       },
     },
-    "/api/v1/battery/health": {
+    "/api/v1/sp/battery/health": {
       post: {
         tags: ["Battery Health"],
         summary: "Evaluate battery electrochemical health and degradation",
@@ -207,7 +207,7 @@ export const SAFARICHARGE_OPENAPI_SPEC = {
         },
       },
     },
-    "/api/v1/tariffs": {
+    "/api/v1/sp/tariffs": {
       get: {
         tags: ["Tariffs"],
         summary: "List approved regional utility tariffs",
@@ -251,7 +251,7 @@ export const SAFARICHARGE_OPENAPI_SPEC = {
         },
       },
     },
-    "/api/v1/components": {
+    "/api/v1/sp/components": {
       get: {
         tags: ["Components"],
         summary: "Retrieve regional equipment catalog & costbook",
@@ -288,7 +288,7 @@ export const SAFARICHARGE_OPENAPI_SPEC = {
         },
       },
     },
-    "/api/v1/water/pumping": {
+    "/api/v1/sp/water/pumping": {
       post: {
         tags: ["Water Pumping"],
         summary: "Size solar borehole pumping and storage system",

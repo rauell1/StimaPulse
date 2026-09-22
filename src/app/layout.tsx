@@ -12,23 +12,22 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.APP_BASE_URL || "https://safaricharge.app"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_MARKETING_URL || "https://stimapulse.com"),
   title: {
-    default: "SafariCharge | Institutional energy decisions",
-    template: "%s | SafariCharge",
+    default: "StimaPulse | Institutional energy decisions",
+    template: "%s | StimaPulse",
   },
-  description: "Plan, justify, procure, and monitor solar, storage, and EV charging infrastructure across Africa.",
+  description: "Plan, justify, procure, and monitor solar, storage, and EV charging infrastructure.",
   keywords: [
     "solar planning",
     "energy storage",
     "EV charging infrastructure",
-    "Africa solar engineering",
     "clean energy decisions",
     "microgrid sizing",
   ],
-  authors: [{ name: "SafariCharge Engineering Team" }],
-  creator: "SafariCharge",
-  publisher: "SafariCharge",
+  authors: [{ name: "StimaPulse Engineering Team" }],
+  creator: "StimaPulse",
+  publisher: "StimaPulse",
   category: "Energy Engineering Software",
   robots: {
     index: true,
@@ -56,20 +55,20 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "SafariCharge",
+    title: "StimaPulse",
   },
   manifest: "/site.webmanifest",
   openGraph: {
-    title: "SafariCharge | Institutional energy decisions",
-    description: "Plan, justify, procure, and monitor solar, storage, and EV charging infrastructure across Africa.",
+    title: "StimaPulse | Institutional energy decisions",
+    description: "Plan, justify, procure, and monitor solar, storage, and EV charging infrastructure.",
     url: "/",
-    siteName: "SafariCharge",
+    siteName: "StimaPulse",
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "SafariCharge - institutional energy and EV infrastructure decisions",
+        alt: "StimaPulse - institutional energy and EV infrastructure decisions",
       },
     ],
     locale: "en_US",
@@ -77,8 +76,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "SafariCharge | Institutional energy decisions",
-    description: "Plan, justify, procure, and monitor solar, storage, and EV charging infrastructure across Africa.",
+    title: "StimaPulse | Institutional energy decisions",
+    description: "Plan, justify, procure, and monitor solar, storage, and EV charging infrastructure.",
     images: ["/og-image.png"],
   },
 };

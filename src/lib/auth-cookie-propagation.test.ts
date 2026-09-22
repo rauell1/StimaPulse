@@ -16,9 +16,8 @@ describe("Authentication proxy and cookie propagation regression tests", () => {
     expect(proxyConfig.matcher).toEqual(expect.arrayContaining([
       expect.objectContaining({ source: expect.stringContaining("_next/static") }),
     ]));
-    const proxyFile = fs.readFileSync(path.join(process.cwd(), "src/proxy.ts"), "utf8");
-    expect(proxyFile).toContain('request.nextUrl.pathname === "/workspace"');
-    expect(proxyFile).toContain('request.nextUrl.pathname.startsWith("/workspace/")');
+    const proxyFile = fs.readFileSync(path.join(process.cwd(), "src/proxy.ts"), "utf-8");
+    expect(proxyFile).toContain('pathname.startsWith("/workspace")');
   });
 
   it("auth instance is configured with sameSite lax for top-level navigation cookie propagation", () => {

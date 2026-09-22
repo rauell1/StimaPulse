@@ -20,7 +20,7 @@ const ENDPOINTS: EndpointDoc[] = [
   {
     id: "battery-health",
     method: "POST",
-    path: "/api/v1/battery/health",
+    path: "/api/v1/sp/battery/health",
     title: "Battery Health Score & Degradation Model",
     description:
       "Evaluates ASTM E1049-85 Rainflow cycle counting, Arrhenius thermal acceleration, and calendar vs. cycling degradation across a 15-year horizon.",
@@ -36,7 +36,7 @@ const ENDPOINTS: EndpointDoc[] = [
       null,
       2,
     ),
-    curlExample: `curl -X POST https://solar.rauell.systems/api/v1/battery/health \\
+    curlExample: `curl -X POST https://solar.rauell.systems/api/v1/sp/battery/health \\
   -H "Content-Type: application/json" \\
   -d '{"usableKwh": 50, "ambientTempC": 30, "chemistry": "LFP"}'`,
     tsExample: `import { SafariChargeClient } from "@safaricharge/sdk";
@@ -55,7 +55,7 @@ console.log("Remaining Useful Life:", health.data.remainingUsefulLifeYears, "yea
     pythonExample: `import requests
 
 response = requests.post(
-    "https://solar.rauell.systems/api/v1/battery/health",
+    "https://solar.rauell.systems/api/v1/sp/battery/health",
     json={
         "usableKwh": 50.0,
         "ambientTempC": 30.0,
@@ -68,7 +68,7 @@ print("Health Score:", data["data"]["healthScore"])`,
   {
     id: "simulate",
     method: "POST",
-    path: "/api/v1/simulate",
+    path: "/api/v1/sp/simulate",
     title: "Deterministic Energy Simulation & Dispatch",
     description:
       "Calculates hourly energy balances, solar generation, battery SOC, grid import/export, and financial returns for a representative day.",
@@ -85,7 +85,7 @@ print("Health Score:", data["data"]["healthScore"])`,
       null,
       2,
     ),
-    curlExample: `curl -X POST https://solar.rauell.systems/api/v1/simulate \\
+    curlExample: `curl -X POST https://solar.rauell.systems/api/v1/sp/simulate \\
   -H "Content-Type: application/json" \\
   -d '{"pv": {"dcKwp": 20}, "battery": {"usableKwh": 30}}'`,
     tsExample: `import { SafariChargeClient } from "@safaricharge/sdk";
@@ -107,17 +107,17 @@ payload = {
     "inverter": {"acKw": 15.0},
     "battery": {"usableKwh": 30.0, "maxChargeKw": 15.0, "maxDischargeKw": 15.0}
 }
-response = requests.post("https://solar.rauell.systems/api/v1/simulate", json=payload)
+response = requests.post("https://solar.rauell.systems/api/v1/sp/simulate", json=payload)
 print("Solar generation:", response.json()["data"]["dispatch"]["solarKwhDay"], "kWh/day")`,
   },
   {
     id: "tariffs",
     method: "GET",
-    path: "/api/v1/tariffs",
+    path: "/api/v1/sp/tariffs",
     title: "Regional Utility Tariffs & TOU Schedules",
     description:
       "Fetches approved utility rate structures for Kenya Power (KPLC), Umeme, and regional utilities including TOU energy windows and EPRA pass-through surcharges.",
-    curlExample: `curl https://solar.rauell.systems/api/v1/tariffs?country=KE`,
+    curlExample: `curl https://solar.rauell.systems/api/v1/sp/tariffs?country=KE`,
     tsExample: `import { SafariChargeClient } from "@safaricharge/sdk";
 
 const client = new SafariChargeClient();
@@ -125,18 +125,18 @@ const tariffs = await client.tariffs.list({ country: "KE" });
 console.log("Available Tariffs:", tariffs.data.map(t => t.slug));`,
     pythonExample: `import requests
 
-response = requests.get("https://solar.rauell.systems/api/v1/tariffs", params={"country": "KE"})
+response = requests.get("https://solar.rauell.systems/api/v1/sp/tariffs", params={"country": "KE"})
 for tariff in response.json()["data"]:
     print(tariff["slug"], tariff["utility"])`,
   },
   {
     id: "components",
     method: "GET",
-    path: "/api/v1/components",
+    path: "/api/v1/sp/components",
     title: "Equipment Catalog & Regional Costbook",
     description:
       "Retrieves verified technical parameters and local East African distributor pricing for solar panels, commercial inverters, and battery storage modules.",
-    curlExample: `curl https://solar.rauell.systems/api/v1/components?category=batteries`,
+    curlExample: `curl https://solar.rauell.systems/api/v1/sp/components?category=batteries`,
     tsExample: `import { SafariChargeClient } from "@safaricharge/sdk";
 
 const client = new SafariChargeClient();
@@ -144,7 +144,7 @@ const components = await client.components.get({ category: "batteries" });
 console.log("Batteries:", components.data);`,
     pythonExample: `import requests
 
-response = requests.get("https://solar.rauell.systems/api/v1/components", params={"category": "batteries"})
+response = requests.get("https://solar.rauell.systems/api/v1/sp/components", params={"category": "batteries"})
 print("Batteries catalog:", response.json()["data"])`,
   },
 ];

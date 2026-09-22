@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { GET as getOpenApi } from "@/app/api/openapi.json/route";
-import { GET as getTariffs } from "@/app/api/v1/tariffs/route";
-import { GET as getComponents } from "@/app/api/v1/components/route";
-import { POST as postSimulate } from "@/app/api/v1/simulate/route";
+import { GET as getTariffs } from "@/app/api/v1/sp/tariffs/route";
+import { GET as getComponents } from "@/app/api/v1/sp/components/route";
+import { POST as postSimulate } from "@/app/api/v1/sp/simulate/route";
 
 describe("Public Developer API Suite", () => {
   describe("GET /api/openapi.json", () => {
@@ -12,9 +12,10 @@ describe("Public Developer API Suite", () => {
       const json = await res.json();
       expect(json.openapi).toBe("3.1.0");
       expect(json.info.title).toBeDefined();
-      expect(json.paths["/api/v1/battery/health"]).toBeDefined();
-      expect(json.paths["/api/v1/simulate"]).toBeDefined();
-      expect(json.paths["/api/v1/tariffs"]).toBeDefined();
+      expect(json.paths["/api/v1/sp/battery/health"]).toBeDefined();
+      expect(json.paths["/api/v1/sp/simulate"]).toBeDefined();
+      expect(json.paths["/api/v1/sp/tariffs"]).toBeDefined();
+      expect(json.paths["/api/v1/sp/components"]).toBeDefined();
     });
   });
 

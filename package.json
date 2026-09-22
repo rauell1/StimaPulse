@@ -1,6 +1,12 @@
 {
-  "name": "safaricharge-v2",
+  "name": "stimapulse",
   "version": "0.1.0",
+  "description": "StimaPulse | Institutional energy decisions",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rauell1/stimapulse.git"
+  },
+  "homepage": "https://stimapulse.com",
   "private": true,
   "scripts": {
     "dev": "next dev",

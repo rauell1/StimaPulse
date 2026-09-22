@@ -31,12 +31,29 @@ export default async function proxy(request: NextRequest) {
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", policy);
   const securedRequest = new NextRequest(request, { headers: requestHeaders });
-  const isWorkspace = request.nextUrl.pathname === "/workspace" || request.nextUrl.pathname.startsWith("/workspace/");
-  if (!isWorkspace) {
+  
+  const hostname = request.headers.get("host") || "";
+  const isAppDomain = hostname.startsWith("app.");
+  const pathname = request.nextUrl.pathname;
+
+  // Rewrite app.stimapulse.com/ to /dashboard
+  if (isAppDomain && pathname === "/") {
+    const url = request.nextUrl.clone();
+    url.pathname = "/dashboard";
+    const response = NextResponse.rewrite(url, { request: { headers: requestHeaders } });
+    response.headers.set("Content-Security-Policy", policy);
+    return response;
+  }
+
+  // Auth guard: protect app domain and dashboard routes
+  const isProtectedRoute = isAppDomain || pathname.startsWith("/dashboard") || pathname.startsWith("/workspace") || pathname.startsWith("/projects") || pathname.startsWith("/account");
+  
+  if (!isProtectedRoute) {
     const response = NextResponse.next({ request: { headers: requestHeaders } });
     response.headers.set("Content-Security-Policy", policy);
     return response;
   }
+  
   const isRscOrAction = isRscOrActionRequest(request.headers);
   if (isRscOrAction) {
     logger.info("proxy-pass-rsc", {
@@ -46,6 +63,7 @@ export default async function proxy(request: NextRequest) {
     response.headers.set("Content-Security-Policy", policy);
     return response;
   }
+  
   const response = await authMiddleware(securedRequest);
   response.headers.set("Content-Security-Policy", policy);
   const location = response.headers.get("location");
