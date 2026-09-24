@@ -1,24 +1,17 @@
 version: 2
 updates:
-  - package-ecosystem: npm
-    directory: /
+  # Monitor Node.js dependencies in the Next.js root
+  - package-ecosystem: "npm"
+    directory: "/"
     schedule:
-      interval: weekly
-    ignore:
-      # Next's current React/import/a11y plugins support ESLint through v9.
-      # Revisit when all plugin peer ranges include v10.
-      - dependency-name: eslint
-        update-types: ["version-update:semver-major"]
-    groups:
-      react:
-        patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
-      nextjs:
-        patterns: ["next", "eslint-config-next", "@next/*"]
-  - package-ecosystem: github-actions
-    directory: /
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+
+  # Monitor Python dependencies in the scientific-models microservice
+  - package-ecosystem: "pip"
+    directory: "/services/scientific-models"
     schedule:
-      interval: weekly
-  - package-ecosystem: uv
-    directory: /services/optimization
-    schedule:
-      interval: weekly
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5

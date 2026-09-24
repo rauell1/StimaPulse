@@ -1,3 +1,12 @@
 fastapi==0.110.0
 uvicorn==0.27.1
 pydantic==2.6.4
+pvlib>=0.10.0
+pandas>=2.0.0
+
+# Future: Advanced Modeling & Simulation
+bifacial_radiance>=0.4.2
+
+# Future: Data Analytics & Quality Control (Institutional/Existing Projects)
+pvanalytics>=0.2.0
+solar-data-tools>=0.12.0
