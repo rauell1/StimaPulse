@@ -8,5 +8,5 @@ pandas>=2.0.0
 bifacial_radiance>=0.4.2
 
 # Future: Data Analytics & Quality Control (Institutional/Existing Projects)
-pvanalytics>=0.2.0
+pvanalytics>=0.2.2
 solar-data-tools>=0.12.0
