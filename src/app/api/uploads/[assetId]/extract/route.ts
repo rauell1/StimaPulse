@@ -21,6 +21,9 @@ export async function POST(
   { params }: { params: Promise<{ assetId: string }> }
 ): Promise<NextResponse> {
   const { assetId } = await params;
+  const started = Date.now();
+  const stage = (step: string, details = {}) => logger.info("document-analysis-stage", { assetId, step, elapsedMs: Date.now() - started, ...details });
+  stage("auth");
 
   // Authenticate user
   let authUserId: string;
@@ -32,6 +35,7 @@ export async function POST(
     return new NextResponse("Unauthorized", { status: 401 });
   }
 
+  stage("asset-lookup");
   // Look up asset and verify permissions
   const asset = await db()
     .select()
@@ -43,6 +47,7 @@ export async function POST(
   if (!asset || asset.deletedAt) return new NextResponse("Not Found", { status: 404 });
   if (asset.contentType !== "application/pdf") return new NextResponse("Only PDFs can be extracted", { status: 400 });
 
+  stage("membership");
   // verify org membership
   const membership = await db()
     .select()
@@ -53,6 +58,7 @@ export async function POST(
   if (!membership) return new NextResponse("Forbidden", { status: 403 });
 
   try {
+    stage("storage");
     const blob = await get(asset.objectKey, { access: "private", useCache: false });
     if (!blob) return new NextResponse("Not Found", { status: 404 });
     if (blob.statusCode !== 200) return new NextResponse("Upstream storage error", { status: 502 });
@@ -60,8 +66,10 @@ export async function POST(
     const buffer = Buffer.from(arrayBuffer);
     
     // Parse PDF using v2 API
+    stage("pdf-import");
     const { PDFParse } = await import("pdf-parse");
     const parser = new PDFParse({ data: buffer });
+    stage("pdf-text");
     const parsedPdf = await parser.getText().finally(() => parser.destroy());
     const textContent = parsedPdf.text;
     if (!textContent.trim()) {
@@ -69,9 +77,13 @@ export async function POST(
     }
 
     // Use AI to extract
+    stage("model", { characters: textContent.length, pages: parsedPdf.total });
     const model = resolveHeavyModel();
     const { object } = await generateObject({
       model,
+      maxOutputTokens: 3000,
+      maxRetries: 0,
+      abortSignal: AbortSignal.timeout(85_000),
       schema: z.object({
         projectSummary: z.string().describe("A concise summary of the project, its purpose, scope, and requested outcome"),
         siteName: z.string().optional().describe("The name of the site or project"),
@@ -103,6 +115,7 @@ export async function POST(
       prompt: `Read this project document as an energy-project analyst. Extract every material fact needed to understand, design, price, approve, and deliver the project. Capture technical, commercial, site, schedule, stakeholder, compliance, and deliverable information. Keep units and context in list items. Distinguish stated facts from missing information, never infer values, and leave optional fields undefined when they are not explicitly supported.\n\nDocument text:\n${textContent.slice(0, 60000)}`,
     });
 
+    stage("complete");
     return NextResponse.json(object);
   } catch (error) {
     logger.error("asset extraction failed", { assetId, error: String(error) });

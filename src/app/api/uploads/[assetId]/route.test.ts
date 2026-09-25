@@ -10,7 +10,7 @@ vi.mock("@/db", () => ({ db: () => {
   const query = { select: () => query, from: () => query, where: () => query, limit: mocks.rows };
   return query;
 } }));
-vi.mock("@/lib/observability/logger", () => ({ logger: { error: vi.fn() } }));
+vi.mock("@/lib/observability/logger", () => ({ logger: { error: vi.fn(), info: vi.fn() } }));
 vi.mock("@/lib/ai/nvidia", () => ({ resolveHeavyModel: () => "test-model" }));
 vi.mock("ai", () => ({ generateObject: mocks.generate }));
 vi.mock("pdf-parse", () => ({ PDFParse: class { getText = mocks.text; destroy = async () => {}; } }));
