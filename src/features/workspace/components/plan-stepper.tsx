@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { Joyride, Step } from 'react-joyride';
 import { AutoFillButton } from "@/features/uploads/components/auto-fill-button";
 import { SecureUploadZone } from "@/features/uploads/components/secure-upload-zone";
@@ -335,12 +336,47 @@ export function PlanStepper({
     }
   ];
 
+  const router = useRouter();
   const [draft, setDraft] = useState<PlanDraft>(() => initialDraft ?? defaultDraft());
   const [showEv, setShowEv] = useState(() => (initialDraft?.evChargerCount ?? 0) > 0);
 
   function update<K extends keyof PlanDraft>(key: K, value: PlanDraft[K]) {
     setDraft((d) => ({ ...d, [key]: value }));
   }
+
+  const handleUploadSuccess = async (blob: { url: string, pathname: string }) => {
+    // Refresh to get the new DB row in orgAssets
+    router.refresh();
+    
+    try {
+      const { getAssetByPathname } = await import("@/features/uploads/actions");
+      // Wait for Vercel webhook to save DB row
+      await new Promise(r => setTimeout(r, 1000));
+      const asset = await getAssetByPathname(blob.pathname);
+      if (asset) {
+        const res = await fetch(`/api/uploads/${asset.id}/extract`, { method: "POST" });
+        if (res.ok) {
+          const data = await res.json();
+          setDraft((d) => {
+            const next = { ...d };
+            if (data.countryCode) next.countryCode = data.countryCode;
+            if (data.energyDemandKwhPerDay) next.dailyLoadKwh = data.energyDemandKwhPerDay;
+            if (data.utilityTariffRate) next.offPeakPriceMajor = data.utilityTariffRate;
+            if (data.solarTargetCapacityKw) next.pvKwp = data.solarTargetCapacityKw;
+            if (data.batteryTargetCapacityKwh) next.batteryKwh = data.batteryTargetCapacityKwh;
+            if (data.evChargerCount) {
+              next.evChargerCount = data.evChargerCount;
+              setShowEv(true);
+            }
+            if (data.evChargerPowerKw) next.evChargerPowerKw = data.evChargerPowerKw;
+            return next;
+          });
+        }
+      }
+    } catch (e) {
+      console.error("Auto-extraction failed", e);
+    }
+  };
 
   const market = marketFor(draft.countryCode);
   const inverterBrands = [...new Set(catalog.inverters.map((inv) => inv.brand))].sort();
@@ -712,15 +748,13 @@ export function PlanStepper({
           </div>
         </details>
 
-        <div className="calc-section" style={{ borderTop: "1px solid var(--line)", marginTop: 16, paddingTop: 16 }}>
+        <div className="calc-section" style={{ borderTop: "1px solid var(--line)", padding: "16px" }}>
           <h3 style={{ fontSize: "14px", fontWeight: "600", marginBottom: "12px" }}>Upload Project Documents</h3>
           <p style={{ fontSize: "13px", color: "var(--text-muted)", marginBottom: "12px" }}>
             Upload new RFQs or structural plans. Uploading a document with the same name will simply add it as a new version.
           </p>
           <SecureUploadZone 
-            onUploadSuccess={() => {
-              window.location.reload();
-            }} 
+            onUploadSuccess={handleUploadSuccess} 
             onUploadError={(e) => alert(e)} 
           />
         </div>

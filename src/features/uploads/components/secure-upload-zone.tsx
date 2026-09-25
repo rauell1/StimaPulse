@@ -5,7 +5,7 @@ import { upload } from "@vercel/blob/client";
 import { ALLOWED_MIME_TYPES, MAX_UPLOAD_SIZE } from "../schemas";
 
 export interface SecureUploadZoneProps {
-  onUploadSuccess?: (assetId: string) => void;
+  onUploadSuccess?: (blob: { url: string, pathname: string }) => void;
   onUploadError?: (error: string) => void;
 }
 
@@ -59,7 +59,7 @@ export function SecureUploadZone({ onUploadSuccess, onUploadError }: SecureUploa
       // or if we need the assetId, the API handleUpload endpoint should ideally return it.
       // For now, we signal success. The caller will have to refresh or poll the assets list.
       setUploadedFiles(prev => [...prev, file.name]);
-      onUploadSuccess?.(newBlob.url);
+      onUploadSuccess?.(newBlob);
     } catch (error) {
       onUploadError?.(error instanceof Error ? error.message : "Upload failed");
     } finally {
@@ -80,12 +80,14 @@ export function SecureUploadZone({ onUploadSuccess, onUploadError }: SecureUploa
         onDrop={handleDrop}
         style={{
           border: "2px dashed var(--line)",
-          padding: "40px",
+          padding: "24px 16px",
           borderRadius: "12px",
           textAlign: "center",
           cursor: "pointer",
           position: "relative",
           background: isDragging ? "var(--soft)" : "#fff",
+          boxSizing: "border-box",
+          width: "100%",
         }}
         onClick={() => fileInputRef.current?.click()}
       >
