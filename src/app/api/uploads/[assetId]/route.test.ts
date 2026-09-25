@@ -13,7 +13,7 @@ vi.mock("@/db", () => ({ db: () => {
 vi.mock("@/lib/observability/logger", () => ({ logger: { error: vi.fn() } }));
 vi.mock("@/lib/ai/nvidia", () => ({ resolveHeavyModel: () => "test-model" }));
 vi.mock("ai", () => ({ generateObject: mocks.generate }));
-vi.mock("pdf-parse", () => ({ PDFParse: class { getText = mocks.text; } }));
+vi.mock("pdf-parse", () => ({ PDFParse: class { getText = mocks.text; destroy = async () => {}; } }));
 import { GET } from "./route";
 import { POST } from "./extract/route";
 

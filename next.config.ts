@@ -37,6 +37,15 @@ const nextConfig: NextConfig = {
   env: {
     APP_BUILD_SHA: process.env.VERCEL_GIT_COMMIT_SHA ?? process.env.GITHUB_SHA ?? "",
   },
+  // PDF.js needs its native canvas polyfills and worker in the serverless bundle.
+  serverExternalPackages: ["pdf-parse", "pdfjs-dist", "@napi-rs/canvas"],
+  outputFileTracingIncludes: {
+    "/api/uploads/*/extract": [
+      "./node_modules/@napi-rs/canvas*/**/*",
+      "./node_modules/pdf-parse/dist/**/*",
+      "./node_modules/pdfjs-dist/legacy/build/**/*",
+    ],
+  },
   reactStrictMode: true,
   compress: true,
   poweredByHeader: false,

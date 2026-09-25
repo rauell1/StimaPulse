@@ -10,9 +10,11 @@ import { generateObject } from "ai";
 import { z } from "zod";
 import { resolveHeavyModel } from "@/lib/ai/nvidia";
 
-import { PDFParse } from "pdf-parse";
+
 
 export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+export const maxDuration = 120;
 
 export async function POST(
   request: NextRequest,
@@ -58,9 +60,13 @@ export async function POST(
     const buffer = Buffer.from(arrayBuffer);
     
     // Parse PDF using v2 API
+    const { PDFParse } = await import("pdf-parse");
     const parser = new PDFParse({ data: buffer });
-    const parsedPdf = await parser.getText();
+    const parsedPdf = await parser.getText().finally(() => parser.destroy());
     const textContent = parsedPdf.text;
+    if (!textContent.trim()) {
+      return NextResponse.json({ error: "This PDF has no readable text. It needs OCR or page-image analysis." }, { status: 422 });
+    }
 
     // Use AI to extract
     const model = resolveHeavyModel();
