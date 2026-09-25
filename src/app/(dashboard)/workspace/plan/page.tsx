@@ -13,6 +13,7 @@ import {
 } from "@/features/workspace/systems";
 import { solarProviderCapabilities } from "@/lib/solar/google-solar";
 import { loadSizingCatalog } from "@/features/workspace/sizing-catalog-source";
+import { SecureUploadZone } from "@/features/uploads/components/secure-upload-zone";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "New assessment" };
@@ -82,6 +83,13 @@ export default async function PlanPage({
         eeaRestricted={solarProviderCapabilities().eeaRestricted}
         catalog={catalog}
       />
+      <section style={{ marginTop: "48px" }}>
+        <h2>Supporting Documents</h2>
+        <p className="ws-muted" style={{ marginBottom: "24px", maxWidth: "600px" }}>
+          Upload RFQ documents, utility bills, fleet schedules, or any other files relevant to this project. Files are strictly isolated to your organization and scanned for malware before being accessible.
+        </p>
+        <SecureUploadZone />
+      </section>
     </main>
   );
 }
