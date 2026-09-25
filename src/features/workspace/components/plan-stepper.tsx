@@ -349,6 +349,18 @@ export function PlanStepper({
       <Joyride 
         steps={tourSteps} 
         run={runTour} 
+        continuous={true}
+        options={{
+          primaryColor: '#0ea5e9',
+          showProgress: true,
+          buttons: ['skip', 'back', 'primary']
+        }}
+        onEvent={(data: any) => { 
+          if (data.status === 'finished' || data.status === 'skipped') { 
+            localStorage.setItem('stimapulse_tour_seen', 'true'); 
+            setRunTour(false); 
+          } 
+        }}
       />
       <div className="plan-calculator">
       {/* Column A: Inputs */}
