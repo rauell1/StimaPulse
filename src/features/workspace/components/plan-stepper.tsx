@@ -321,15 +321,16 @@ export function PlanStepper({
 
   const tourSteps: Step[] = [
     {
-      target: '.calc-col-inputs',
+      target: '.calc-col-inputs .calc-col-header',
       content: 'Welcome to StimaPulse! Start by configuring the energy load and market rules for your project.',
+      disableBeacon: true,
     },
     {
-      target: '.calc-col-equipment',
+      target: '.calc-col-equipment .calc-col-header',
       content: 'Next, define your solar array size and equipment. You can auto-size or manually specify your hardware.',
     },
     {
-      target: '.preview-panel',
+      target: '.calc-col-results .calc-col-header',
       content: 'Finally, watch your financial and energy metrics update in real-time as you tweak the parameters!',
     }
   ];
