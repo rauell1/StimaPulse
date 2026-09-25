@@ -286,7 +286,24 @@ function RecommendationCard({ draft, catalog }: { draft: PlanDraft; catalog: Siz
 }
 
 export function PlanStepper({
-
+  sites,
+  scenarioId,
+  scenarioName,
+  initialDraft,
+  approvedTariffs,
+  googleAvailable = false,
+  eeaRestricted = false,
+  catalog = DEFAULT_SIZING_CATALOG,
+}: {
+  sites: SiteOption[];
+  scenarioId?: string;
+  scenarioName?: string;
+  initialDraft?: PlanDraft | null;
+  approvedTariffs?: Record<string, ApprovedTariffRate>;
+  googleAvailable?: boolean;
+  eeaRestricted?: boolean;
+  catalog?: SizingCatalog;
+}) {
   const [runTour, setRunTour] = useState(false);
   useEffect(() => {
     if (typeof window !== 'undefined' && !localStorage.getItem('stimapulse_tour_seen')) {
@@ -310,24 +327,6 @@ export function PlanStepper({
     }
   ];
 
-  sites,
-  scenarioId,
-  scenarioName,
-  initialDraft,
-  approvedTariffs,
-  googleAvailable = false,
-  eeaRestricted = false,
-  catalog = DEFAULT_SIZING_CATALOG,
-}: {
-  sites: SiteOption[];
-  scenarioId?: string;
-  scenarioName?: string;
-  initialDraft?: PlanDraft | null;
-  approvedTariffs?: Record<string, ApprovedTariffRate>;
-  googleAvailable?: boolean;
-  eeaRestricted?: boolean;
-  catalog?: SizingCatalog;
-}) {
   const [draft, setDraft] = useState<PlanDraft>(() => initialDraft ?? defaultDraft());
   const [showEv, setShowEv] = useState(() => (initialDraft?.evChargerCount ?? 0) > 0);
 
