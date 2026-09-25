@@ -20,3 +20,16 @@ describe("buildContentSecurityPolicy", () => {
     expect(policy).toContain("manifest-src 'self'");
   });
 });
+
+it.each([false, true])("allows the Blob upload API without opening other external connections (dev=%s)", (isDevelopment) => {
+  const policy = buildContentSecurityPolicy("upload-test", isDevelopment);
+  const connect = policy.split("; ").find((directive) => directive.startsWith("connect-src "));
+  expect(connect?.split(" ")).toEqual([
+    "connect-src",
+    "'self'",
+    "https://vercel.com/api/blob",
+    "https://vercel.com/api/blob/",
+  ]);
+  expect(policy).toContain("default-src 'self'");
+  expect(policy).toContain("object-src 'none'");
+});

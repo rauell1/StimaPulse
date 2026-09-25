@@ -5,7 +5,8 @@ export function buildContentSecurityPolicy(nonce: string, isDevelopment: boolean
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' blob: data:",
     "font-src 'self'",
-    "connect-src 'self'",
+    // Client uploads use the Blob API, including multipart subpaths.
+    "connect-src 'self' https://vercel.com/api/blob https://vercel.com/api/blob/",
     "worker-src 'self' blob:",
     "manifest-src 'self'",
     "object-src 'none'",
