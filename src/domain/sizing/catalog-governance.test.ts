@@ -212,3 +212,18 @@ describe("catalog snapshot import", () => {
     expect(() => importedSizingCatalogSchema.parse(withoutCostBook)).toThrow();
   });
 });
+
+it("accepts legacy catalogs without EV chargers", () => {
+  const legacy = { ...DEFAULT_SIZING_CATALOG };
+  delete (legacy as Partial<typeof legacy>).evChargers;
+  expect(normalizeStoredSizingCatalog(legacy).evChargers).toEqual([]);
+  expect(importedSizingCatalogSchema.parse(legacy).evChargers).toEqual([]);
+});
+
+it("rejects malformed EV charger data instead of treating it as absent", () => {
+  for (const evChargers of [null, "[]", [{ ...DEFAULT_SIZING_CATALOG.evChargers[0], id: "bad/id" }]]) {
+    const invalid = { ...DEFAULT_SIZING_CATALOG, evChargers };
+    expect(() => parseGovernedSizingCatalog(invalid)).toThrow();
+    expect(() => importedSizingCatalogSchema.parse(invalid)).toThrow();
+  }
+});

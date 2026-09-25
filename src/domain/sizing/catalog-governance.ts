@@ -115,7 +115,7 @@ export const cableSchema = z.object({
 }).strict();
 
 export const evChargerSchema = z.object({
-  id: z.string().trim().min(1).max(80).regex(/^[a-z0-9-]+$/),
+  id: z.string().trim().min(1).max(80).regex(/^[a-z0-9.-]+$/),
   brand: z.string().trim().min(1).max(80),
   model: z.string().trim().min(1).max(80),
   type: z.enum(["AC", "DC"]),
@@ -162,7 +162,7 @@ export const governedSizingCatalogSchema = z.object({
   inverters: z.array(inverterSchema).min(1),
   batteries: z.array(batterySchema).min(1),
   cables: z.array(cableSchema).min(1),
-  evChargers: z.array(evChargerSchema).min(0),
+  evChargers: z.array(evChargerSchema).default([]),
   costBook: costBookSchema,
 }).strict().superRefine((catalog, context) => {
   const ids = [
@@ -260,6 +260,6 @@ export const importedSizingCatalogSchema = z.object({
   inverters: z.array(inverterSchema).min(1),
   batteries: z.array(batterySchema).min(1),
   cables: z.array(cableSchema).min(1),
-  evChargers: z.array(evChargerSchema).min(0),
+  evChargers: z.array(evChargerSchema).default([]),
   costBook: costBookSchema,
 });

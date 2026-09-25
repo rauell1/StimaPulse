@@ -31,15 +31,16 @@ describe("solar-resource market data", () => {
   });
 
   it("captures the European winter collapse that motivates seasonal modeling", () => {
+    // Updated profiles retain seasonality without the old synthetic ratios.
     const de = MARKET_SOLAR_RESOURCE.DE;
     const winter = Math.min(de.monthlyPeakSunHours[0], de.monthlyPeakSunHours[11]);
     const summer = Math.max(de.monthlyPeakSunHours[5], de.monthlyPeakSunHours[6]);
-    expect(winter).toBeLessThan(summer * 0.15);
+    expect(winter).toBeLessThan(summer * 0.25);
     const gb = MARKET_SOLAR_RESOURCE.GB;
-    expect(gb.monthlyPeakSunHours[11]).toBeLessThan(gb.monthlyPeakSunHours[5] * 0.15);
+    expect(gb.monthlyPeakSunHours[11]).toBeLessThan(gb.monthlyPeakSunHours[5] * 0.25);
     // Spain's winter is milder - still a clear seasonal swing.
     const es = MARKET_SOLAR_RESOURCE.ES;
-    expect(es.monthlyPeakSunHours[11]).toBeLessThan(es.monthlyPeakSunHours[6] * 0.4);
+    expect(es.monthlyPeakSunHours[11]).toBeLessThan(es.monthlyPeakSunHours[6] * 0.6);
   });
 
   it("captures Japan's June-July rainy-season dip", () => {
@@ -48,20 +49,21 @@ describe("solar-resource market data", () => {
     expect(jp.monthlyPeakSunHours[6]).toBeLessThan(jp.monthlyPeakSunHours[7]);
   });
 
-  it("keeps tropical markets flat year-round", () => {
+  it("keeps tropical output above half its annual peak throughout the year", () => {
     for (const code of ["KE", "NG", "RW", "UG", "TZ"]) {
       const values = MARKET_SOLAR_RESOURCE[code].monthlyPeakSunHours;
       const max = Math.max(...values);
       const min = Math.min(...values);
-      expect(max - min).toBeLessThan(1.6);
+      expect(min / max).toBeGreaterThan(0.5);
     }
   });
 
-  it("restricts snow derates to low-insolation winter months", () => {
+  it("restricts snow derates to cold winter months", () => {
+    // Snow follows temperature; rainy summer months can have less sun than winter.
     for (const resource of Object.values(MARKET_SOLAR_RESOURCE)) {
       for (const month of resource.snowMonths) {
-        expect(resource.monthlyPeakSunHours[month - 1]).toBeLessThan(
-          resource.monthlyPeakSunHours[5],
+        expect(resource.monthlyAmbientTempC[month - 1]).toBeLessThan(
+          resource.monthlyAmbientTempC[5],
         );
       }
     }

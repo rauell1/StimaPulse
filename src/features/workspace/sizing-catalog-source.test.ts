@@ -23,6 +23,7 @@ beforeEach(() => {
 it("serves stored prices without leaking database tenancy fields into the strict catalog contract", async () => {
   const catalog = await loadSizingCatalog("tenant-id");
   expect(catalog.costBook.mountingPerKwp).toBe(12345);
+  expect(catalog.evChargers).toEqual(DEFAULT_SIZING_CATALOG.evChargers);
   expect(catalog).not.toHaveProperty("organizationId");
   expect(state.error).not.toHaveBeenCalled();
 });

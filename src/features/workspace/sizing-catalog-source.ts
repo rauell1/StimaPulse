@@ -53,6 +53,7 @@ export const loadSizingCatalog = cache(
           inverters: sizingCatalogs.inverters,
           batteries: sizingCatalogs.batteries,
           cables: sizingCatalogs.cables,
+          evChargers: sizingCatalogs.evChargers,
           costBook: sizingCatalogs.costBook,
         })
         .from(sizingCatalogs)
@@ -77,6 +78,7 @@ export const loadSizingCatalog = cache(
                 inverters: sizingCatalogs.inverters,
                 batteries: sizingCatalogs.batteries,
                 cables: sizingCatalogs.cables,
+                evChargers: sizingCatalogs.evChargers,
                 costBook: sizingCatalogs.costBook,
               })
               .from(sizingCatalogs)
