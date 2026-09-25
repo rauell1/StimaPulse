@@ -16,6 +16,7 @@ import { SUPPORTED_MARKETS } from "@/features/workspace/schemas";
 import {
   CATALOG_AUDIT_LIMIT,
   batterySchema,
+  evChargerSchema,
   costBookSchema,
   governedSizingCatalogSchema,
   importedSizingCatalogSchema,
@@ -25,6 +26,7 @@ import {
 } from "@/domain/sizing/catalog-governance";
 import type {
   BatteryProduct,
+  EvChargerProduct,
   CatalogAuditEntry,
   CatalogItemGovernance,
   CostBook,
@@ -359,6 +361,50 @@ export async function deleteBatteryAction(
     (catalog) => ({
       ...catalog,
       batteries: catalog.batteries.filter((item) => item.id !== batteryId),
+    }),
+  );
+}
+
+export async function upsertEvChargerAction(
+  input: EvChargerProduct,
+  originalId?: string,
+): Promise<CatalogActionResult> {
+  const parsed = evChargerSchema.safeParse({
+    ...input,
+    governance: input.governance ?? DEFAULT_ITEM_GOVERNANCE,
+  });
+  if (!parsed.success) return { error: describe(parsed.error) };
+  const item = parsed.data as EvChargerProduct;
+  const renamed = originalId && originalId !== item.id;
+
+  return mutateActiveCatalog(
+    {
+      action: "upsert",
+      entity: "ev-charger",
+      entityId: item.id,
+      summary: `${renamed ? `Renamed from ${originalId}. ` : ""}${item.brand} ${item.model}, ${item.ratedKw} kW, price ${item.price}`,
+    },
+    (catalog) => {
+      const evChargers = upsertById(catalog.evChargers || [], item, originalId);
+      if ("error" in evChargers) return evChargers;
+      return { ...catalog, evChargers };
+    },
+  );
+}
+
+export async function deleteEvChargerAction(
+  chargerId: string,
+): Promise<CatalogActionResult> {
+  return mutateActiveCatalog(
+    {
+      action: "delete",
+      entity: "ev-charger",
+      entityId: chargerId,
+      summary: `Removed EV charger ${chargerId}`,
+    },
+    (catalog) => ({
+      ...catalog,
+      evChargers: (catalog.evChargers || []).filter((item) => item.id !== chargerId),
     }),
   );
 }

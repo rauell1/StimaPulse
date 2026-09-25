@@ -13,6 +13,8 @@ import {
   upsertCostBookAction,
   adjustPricesAction,
   resetCatalogAction,
+  upsertEvChargerAction,
+  deleteEvChargerAction,
 } from "./actions";
 import { matchesQuery } from "./matches-query";
 import { suggestDuplicateId } from "./duplicate-id";
@@ -436,6 +438,109 @@ function BatteryRow({
 
 // ── Cost book editor ─────────────────────────────────────────────────────────
 
+function blankEvCharger(): EvChargerProduct {
+  return {
+    id: "",
+    brand: "",
+    model: "",
+    type: "AC",
+    ratedKw: 0,
+    ports: 1,
+    price: 0,
+    confidence: "indicative",
+    governance: NEW_ITEM_GOVERNANCE,
+  };
+}
+
+function EvChargerRow({
+  charger,
+  onSaved,
+  onDeleted,
+  onDuplicate,
+}: {
+  charger: EvChargerProduct;
+  onSaved: (updated: EvChargerProduct) => void;
+  onDeleted: () => void;
+  onDuplicate: () => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState<EvChargerProduct>({ ...charger });
+  const [pending, start] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+
+  function save() {
+    start(async () => {
+      const res = await upsertEvChargerAction(draft, charger.id);
+      if (res.error) { setError(res.error); return; }
+      setEditing(false);
+      onSaved(draft);
+    });
+  }
+
+  function remove() {
+    if (!confirm(`Delete EV charger "${charger.id}"?`)) return;
+    start(async () => {
+      const res = await deleteEvChargerAction(charger.id);
+      if (res.error) { setError(res.error); return; }
+      onDeleted();
+    });
+  }
+
+  const set = (k: keyof EvChargerProduct, v: unknown) =>
+    setDraft((d) => ({ ...d, [k]: v }));
+
+  if (!editing) {
+    return (
+      <tr>
+        <td className="admin-cell"><code style={{ fontSize: 11 }}>{charger.id}</code></td>
+        <td className="admin-cell">{charger.brand}</td>
+        <td className="admin-cell">{charger.model}</td>
+        <td className="admin-cell">{charger.type}</td>
+        <td className="admin-cell" style={{ textAlign: "right" }}>{charger.ratedKw} kW</td>
+        <td className="admin-cell" style={{ textAlign: "right" }}>{fmt(charger.price)}</td>
+        <td className="admin-cell">
+          <span className={`conf-badge conf-${charger.confidence}`}>{charger.confidence}</span>
+        </td>
+        <td className="admin-cell">
+          <button className="admin-btn" onClick={() => setEditing(true)}>Edit</button>
+          <button className="admin-btn" onClick={onDuplicate}>Dup</button>
+          <button className="admin-btn admin-btn-danger" onClick={remove} disabled={pending}>Del</button>
+        </td>
+      </tr>
+    );
+  }
+
+  return (
+    <tr className="admin-edit-row">
+      <td colSpan={8}>
+        <div className="admin-edit-grid">
+          <label>ID<input value={draft.id} onChange={(e) => set("id", e.target.value)} /></label>
+          <label>Brand<input value={draft.brand} onChange={(e) => set("brand", e.target.value)} /></label>
+          <label>Model<input value={draft.model} onChange={(e) => set("model", e.target.value)} /></label>
+          <label>Type
+            <select value={draft.type} onChange={(e) => set("type", e.target.value as "AC" | "DC")}>
+              {["AC", "DC"].map((c) => <option key={c}>{c}</option>)}
+            </select>
+          </label>
+          <label>Rated Power (kW)<input type="number" step="0.1" value={draft.ratedKw} onChange={(e) => set("ratedKw", num(e.target.value))} /></label>
+          <label>Ports<input type="number" value={draft.ports} onChange={(e) => set("ports", num(e.target.value))} /></label>
+          <label>Price (KES)<input type="number" value={draft.price} onChange={(e) => set("price", num(e.target.value))} /></label>
+          <label>Confidence
+            <select value={draft.confidence} onChange={(e) => set("confidence", e.target.value as DataConfidence)}>
+              {CONFIDENCE_OPTIONS.map((c) => <option key={c}>{c}</option>)}
+            </select>
+          </label>
+        </div>
+        {error && <p className="admin-error">{error}</p>}
+        <div className="admin-edit-actions">
+          <button className="admin-btn admin-btn-primary" onClick={save} disabled={pending}>{pending ? "Saving..." : "Save"}</button>
+          <button className="admin-btn" onClick={() => { setEditing(false); setDraft({ ...charger }); }}>Cancel</button>
+        </div>
+      </td>
+    </tr>
+  );
+}
+
 function CostBookEditor({ costBook }: { costBook: CostBook }) {
   const [draft, setDraft] = useState<EditableCostBook>(toEditableCostBook(costBook));
   const [pending, start] = useTransition();
@@ -614,9 +719,11 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
   const [addingInverter, setAddingInverter] = useState(false);
   const [addingPanel, setAddingPanel] = useState(false);
   const [addingBattery, setAddingBattery] = useState(false);
+  const [addingEvCharger, setAddingEvCharger] = useState(false);
   const [newInv, setNewInv] = useState<InverterProduct>(blankInverter());
   const [newPanel, setNewPanel] = useState<PanelProduct>(blankPanel());
   const [newBattery, setNewBattery] = useState<BatteryProduct>(blankBattery());
+  const [newEvCharger, setNewEvCharger] = useState<EvChargerProduct>(blankEvCharger());
   const [pending, start] = useTransition();
   const [addError, setAddError] = useState<string | null>(null);
 
@@ -659,6 +766,25 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
     });
   }
 
+  function saveNewEvCharger() {
+    if (!newEvCharger.id.trim()) { setAddError("ID is required."); return; }
+    const item = { ...newEvCharger };
+    start(async () => {
+      const res = await upsertEvChargerAction(item);
+      if (res.error) { setAddError(res.error); return; }
+      setEvChargers((prev) => [...prev, item].sort((a, b) => a.id.localeCompare(b.id)));
+      setAddingEvCharger(false);
+      setNewEvCharger(blankEvCharger());
+      setAddError(null);
+    });
+  }
+
+  function duplicateEvCharger(source: EvChargerProduct) {
+    setNewEvCharger({ ...source, id: suggestDuplicateId(source.id, evChargers.map((i) => i.id)) });
+    setAddingEvCharger(true);
+    setAddError(null);
+  }
+
   const shownInverters = inverters.filter((item) =>
     matchesQuery(query, item.id, item.brand, item.model, item.architecture, item.phase, item.ratedAcKw),
   );
@@ -667,6 +793,9 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
   );
   const shownBatteries = batteries.filter((item) =>
     matchesQuery(query, item.id, item.brand, item.model, item.batteryClass, item.moduleKwh),
+  );
+  const shownEvChargers = evChargers.filter((item) =>
+    matchesQuery(query, item.id, item.brand, item.model, item.type, item.ratedKw),
   );
 
   function duplicateInverter(source: InverterProduct) {
@@ -1077,32 +1206,60 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
       {tab === "ev-chargers" && (
         <>
           <div className="admin-add-bar">
-            <p className="ws-muted" style={{ margin: 0, fontSize: 13 }}>EV Chargers are loaded from the sizing catalog.</p>
+            {!addingEvCharger && (
+              <button className="admin-btn admin-btn-primary" onClick={() => setAddingEvCharger(true)}>Add EV charger</button>
+            )}
           </div>
+          {addingEvCharger && (
+            <div style={{ background: "var(--surface-2, #f9f9f9)", padding: 16, marginBottom: 16, borderRadius: 6, border: "1px solid var(--line, #eee)" }}>
+              <h3 className="admin-section-title">New EV Charger</h3>
+              <div className="admin-edit-grid">
+                <label>ID<input value={newEvCharger.id} onChange={(e) => setNewEvCharger((d) => ({ ...d, id: e.target.value }))} /></label>
+                <label>Brand<input value={newEvCharger.brand} onChange={(e) => setNewEvCharger((d) => ({ ...d, brand: e.target.value }))} /></label>
+                <label>Model<input value={newEvCharger.model} onChange={(e) => setNewEvCharger((d) => ({ ...d, model: e.target.value }))} /></label>
+                <label>Type
+                  <select value={newEvCharger.type} onChange={(e) => setNewEvCharger((d) => ({ ...d, type: e.target.value as "AC" | "DC" }))}>
+                    {["AC", "DC"].map((c) => <option key={c}>{c}</option>)}
+                  </select>
+                </label>
+                <label>Rated Power (kW)<input type="number" step="0.1" value={newEvCharger.ratedKw} onChange={(e) => setNewEvCharger((d) => ({ ...d, ratedKw: num(e.target.value) }))} /></label>
+                <label>Ports<input type="number" value={newEvCharger.ports} onChange={(e) => setNewEvCharger((d) => ({ ...d, ports: num(e.target.value) }))} /></label>
+                <label>Price (KES)<input type="number" value={newEvCharger.price} onChange={(e) => setNewEvCharger((d) => ({ ...d, price: num(e.target.value) }))} /></label>
+                <label>Confidence
+                  <select value={newEvCharger.confidence} onChange={(e) => setNewEvCharger((d) => ({ ...d, confidence: e.target.value as DataConfidence }))}>
+                    {CONFIDENCE_OPTIONS.map((c) => <option key={c}>{c}</option>)}
+                  </select>
+                </label>
+              </div>
+              {addError && <p className="admin-error">{addError}</p>}
+              <div className="admin-edit-actions">
+                <button className="admin-btn admin-btn-primary" onClick={saveNewEvCharger} disabled={pending}>{pending ? "Saving..." : "Save"}</button>
+                <button className="admin-btn" onClick={() => { setAddingEvCharger(false); setAddError(null); }}>Cancel</button>
+              </div>
+            </div>
+          )}
           <div className="admin-table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th className="admin-cell" style={{ textAlign: "left" }}>Brand</th>
-                  <th className="admin-cell" style={{ textAlign: "left" }}>Model</th>
-                  <th className="admin-cell" style={{ textAlign: "left" }}>Type</th>
-                  <th className="admin-cell" style={{ textAlign: "right" }}>Rated Power</th>
-                  <th className="admin-cell" style={{ textAlign: "right" }}>Price</th>
+                  {["ID", "Brand", "Model", "Type", "Rated Power", "Price (KES)", "Confidence", ""].map((h) => (
+                    <th key={h} className="admin-cell" style={{ textAlign: h === "Rated Power" || h === "Price (KES)" ? "right" : "left" }}>{h}</th>
+                  ))}
                 </tr>
               </thead>
               <tbody>
-                {evChargers.map((c) => (
-                  <tr key={c.id}>
-                    <td className="admin-cell">{c.brand}</td>
-                    <td className="admin-cell">{c.model}</td>
-                    <td className="admin-cell">{c.type}</td>
-                    <td className="admin-cell" style={{ textAlign: "right" }}>{c.ratedKw} kW</td>
-                    <td className="admin-cell" style={{ textAlign: "right" }}>{new Intl.NumberFormat().format(c.price)}</td>
-                  </tr>
+                {shownEvChargers.map((c) => (
+                  <EvChargerRow
+                    key={c.id}
+                    charger={c}
+                    onSaved={(updated) => setEvChargers((prev) => prev.map((x) => x.id === c.id ? updated : x).sort((a, b) => a.id.localeCompare(b.id)))}
+                    onDeleted={() => setEvChargers((prev) => prev.filter((x) => x.id !== c.id))}
+                    onDuplicate={() => duplicateEvCharger(c)}
+                  />
                 ))}
-                {evChargers.length === 0 && (
+                {shownEvChargers.length === 0 && (
                   <tr>
-                    <td className="admin-cell" colSpan={5} style={{ textAlign: "center", color: "#888", padding: "20px" }}>No EV chargers configured.</td>
+                    <td className="admin-cell" colSpan={8} style={{ textAlign: "center", color: "#888", padding: "20px" }}>No EV chargers found.</td>
                   </tr>
                 )}
               </tbody>
