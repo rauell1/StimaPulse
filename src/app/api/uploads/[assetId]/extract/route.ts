@@ -9,8 +9,7 @@ import { generateObject } from "ai";
 import { z } from "zod";
 import { resolveHeavyModel } from "@/lib/ai/nvidia";
 
-// @ts-expect-error pdf-parse types have no default export
-import pdf from "pdf-parse";
+import { PDFParse } from "pdf-parse";
 
 export const dynamic = "force-dynamic";
 
@@ -61,8 +60,9 @@ export async function POST(
     const arrayBuffer = await response.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
     
-    // Parse PDF
-    const parsedPdf = await pdf(buffer);
+    // Parse PDF using v2 API
+    const parser = new PDFParse({ data: buffer });
+    const parsedPdf = await parser.getText();
     const textContent = parsedPdf.text;
 
     // Use AI to extract
