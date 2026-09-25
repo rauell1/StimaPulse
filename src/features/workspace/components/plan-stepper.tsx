@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Joyride, Step } from 'react-joyride';
-import { AutoFillButton } from "@/features/uploads/components/auto-fill-button";
+import { AutoFillButton, type ProjectDocumentExtraction } from "@/features/uploads/components/auto-fill-button";
 import { SecureUploadZone } from "@/features/uploads/components/secure-upload-zone";
 
 import { SUPPORTED_MARKETS } from "@/features/workspace/schemas";
@@ -340,41 +340,43 @@ export function PlanStepper({
   const [draft, setDraft] = useState<PlanDraft>(() => initialDraft ?? defaultDraft());
   const [showEv, setShowEv] = useState(() => (initialDraft?.evChargerCount ?? 0) > 0);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [documentSummary, setDocumentSummary] = useState<string | null>(null);
 
   function update<K extends keyof PlanDraft>(key: K, value: PlanDraft[K]) {
     setDraft((d) => ({ ...d, [key]: value }));
   }
 
-  const handleUploadSuccess = async (blob: { url: string, pathname: string }) => {
-    // Refresh to get the new DB row in orgAssets
+  const handleUploadSuccess = async (blob: { url: string, pathname: string, assetId: string, contentType: string }) => {
     router.refresh();
-    
+    if (blob.contentType !== "application/pdf") return;
+
     try {
-      const { getAssetByPathname } = await import("@/features/uploads/actions");
-      // Wait for Vercel webhook to save DB row
-      await new Promise(r => setTimeout(r, 1000));
-      const asset = await getAssetByPathname(blob.pathname);
-      if (asset) {
-        const res = await fetch(`/api/uploads/${asset.id}/extract`, { method: "POST" });
-        if (res.ok) {
-          const data = await res.json();
-          setDraft((d) => {
-            const next = { ...d };
-            if (data.countryCode) next.countryCode = data.countryCode;
-            if (data.energyDemandKwhPerDay) next.dailyLoadKwh = data.energyDemandKwhPerDay;
-            if (data.utilityTariffRate) next.offPeakPriceMajor = data.utilityTariffRate;
-            if (data.solarTargetCapacityKw) next.pvKwp = data.solarTargetCapacityKw;
-            if (data.batteryTargetCapacityKwh) next.batteryKwh = data.batteryTargetCapacityKwh;
-            if (data.evChargerCount) {
-              next.evChargerCount = data.evChargerCount;
-              setShowEv(true);
-            }
-            if (data.evChargerPowerKw) next.evChargerPowerKw = data.evChargerPowerKw;
-            return next;
-          });
-        }
+      const res = await fetch(`/api/uploads/${blob.assetId}/extract`, { method: "POST" });
+      if (res.ok) {
+        const data = await res.json() as ProjectDocumentExtraction;
+        setDocumentSummary(data.projectSummary ?? null);
+        setDraft((d) => {
+          const next = { ...d };
+          if (data.countryCode) next.countryCode = data.countryCode;
+          if (data.energyDemandKwhPerDay) next.dailyLoadKwh = data.energyDemandKwhPerDay;
+          if (data.peakLoadKw) next.peakLoadKw = data.peakLoadKw;
+          if (data.essentialLoadKw) next.essentialLoadKw = data.essentialLoadKw;
+          if (data.backupHours) next.backupHours = data.backupHours;
+          if (data.utilityTariffRate) next.offPeakPriceMajor = data.utilityTariffRate;
+          if (data.solarTargetCapacityKw) next.pvKwp = data.solarTargetCapacityKw;
+          if (data.batteryTargetCapacityKwh) next.batteryKwh = data.batteryTargetCapacityKwh;
+          if (data.batteryPowerKw) next.batteryPowerKw = data.batteryPowerKw;
+          if (data.inverterCapacityKw) next.inverterAcKw = data.inverterCapacityKw;
+          if (data.budget) next.capexMajor = data.budget;
+          if (data.evChargerCount) {
+            next.evChargerCount = data.evChargerCount;
+            setShowEv(true);
+          }
+          if (data.evChargerPowerKw) next.evChargerPowerKw = data.evChargerPowerKw;
+          return next;
+        });
       } else {
-        setUploadError("Document uploaded, but could not be processed automatically. You may need to refresh the page or manually enter details.");
+        setUploadError("Document uploaded, but its contents could not be analyzed automatically.");
       }
     } catch (e) {
       console.error("Auto-extraction failed", e);
@@ -755,7 +757,7 @@ export function PlanStepper({
         <div className="calc-section" style={{ borderTop: "1px solid var(--line)", padding: "16px" }}>
           <h3 style={{ fontSize: "14px", fontWeight: "600", marginBottom: "12px" }}>Upload Project Documents</h3>
           <p style={{ fontSize: "13px", color: "var(--text-muted)", marginBottom: "12px" }}>
-            Upload new RFQs or structural plans. Uploading a document with the same name will simply add it as a new version.
+            Upload new RFQs or structural plans. PDFs are analyzed automatically to build a project brief and fill supported inputs.
           </p>
           <SecureUploadZone 
             onUploadSuccess={(blob) => { setUploadError(null); handleUploadSuccess(blob); }} 
@@ -765,6 +767,12 @@ export function PlanStepper({
             <p style={{ color: "red", fontSize: 13, marginTop: 12 }}>
               Error: {uploadError}
             </p>
+          )}
+          {documentSummary && (
+            <div role="status" style={{ background: "var(--soft)", border: "1px solid var(--line)", borderRadius: 8, fontSize: 13, marginTop: 12, padding: 12 }}>
+              <strong>AI project brief</strong>
+              <p style={{ margin: "6px 0 0" }}>{documentSummary}</p>
+            </div>
           )}
         </div>
       </div>
@@ -904,4 +912,3 @@ export function PlanStepper({
     </>
   );
 }
-

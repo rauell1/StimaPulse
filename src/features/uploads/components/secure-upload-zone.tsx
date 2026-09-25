@@ -5,7 +5,7 @@ import { upload } from "@vercel/blob/client";
 import { ALLOWED_MIME_TYPES, MAX_UPLOAD_SIZE } from "../schemas";
 
 export interface SecureUploadZoneProps {
-  onUploadSuccess?: (blob: { url: string, pathname: string }) => void;
+  onUploadSuccess?: (blob: { url: string, pathname: string, assetId: string, contentType: string }) => void;
   onUploadError?: (error: string) => void;
 }
 
@@ -54,17 +54,33 @@ export function SecureUploadZone({ onUploadSuccess, onUploadError }: SecureUploa
           contentType: file.type,
           byteSize: file.size,
         }),
+        // Multipart uploads retry individual chunks instead of restarting a
+        // large file when a connection briefly drops.
+        multipart: true,
         onUploadProgress: (progressEvent) => {
           setProgress(progressEvent.percentage);
         },
       });
 
-      // Usually, onUploadSuccess should probably return our database record ID,
-      // but Vercel Blob client returns the blob object. We can either return the url,
-      // or if we need the assetId, the API handleUpload endpoint should ideally return it.
-      // For now, we signal success. The caller will have to refresh or poll the assets list.
+      const completion = await fetch("/api/uploads/complete", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          url: newBlob.url,
+          pathname: newBlob.pathname,
+          fileName: file.name,
+          contentType: file.type,
+          byteSize: file.size,
+        }),
+      });
+      if (!completion.ok) {
+        const result = await completion.json().catch(() => null) as { error?: string } | null;
+        throw new Error(result?.error ?? "The upload finished but could not be saved. Please try again.");
+      }
+      const result = await completion.json() as { assetId: string };
+
       setUploadedFiles(prev => [...prev, file.name]);
-      onUploadSuccess?.(newBlob);
+      onUploadSuccess?.({ ...newBlob, assetId: result.assetId, contentType: file.type });
     } catch (error) {
       setTimeout(() => {
         onUploadError?.(error instanceof Error ? error.message : "Upload failed");

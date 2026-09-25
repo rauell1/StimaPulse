@@ -2,9 +2,27 @@
 
 import { useState } from "react";
 
-export function AutoFillButton({ assetId, onExtracted }: { assetId: string, onExtracted: (data: any) => void }) {
+export interface ProjectDocumentExtraction extends Record<string, unknown> {
+  projectSummary?: string;
+  siteName?: string;
+  countryCode?: string;
+  energyDemandKwhPerDay?: number;
+  peakLoadKw?: number;
+  essentialLoadKw?: number;
+  backupHours?: number;
+  utilityTariffRate?: number;
+  solarTargetCapacityKw?: number;
+  batteryTargetCapacityKwh?: number;
+  batteryPowerKw?: number;
+  inverterCapacityKw?: number;
+  budget?: number;
+  evChargerCount?: number;
+  evChargerPowerKw?: number;
+}
+
+export function AutoFillButton({ assetId, onExtracted }: { assetId: string, onExtracted: (data: ProjectDocumentExtraction) => void }) {
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<any>(null);
+  const [result, setResult] = useState<ProjectDocumentExtraction | null>(null);
 
   const handleExtract = async () => {
     setLoading(true);
@@ -14,7 +32,7 @@ export function AutoFillButton({ assetId, onExtracted }: { assetId: string, onEx
       if (!res.ok) {
         throw new Error(await res.text());
       }
-      const data = await res.json();
+      const data = await res.json() as ProjectDocumentExtraction;
       console.log("Extracted data:", data);
       setResult(data);
       onExtracted(data);
@@ -58,10 +76,11 @@ export function AutoFillButton({ assetId, onExtracted }: { assetId: string, onEx
           width: "250px"
         }}>
           <p style={{ margin: "0 0 8px 0", fontWeight: 600 }}>✅ Extracted Successfully!</p>
-          <ul style={{ margin: 0, paddingLeft: "16px" }}>
+          <ul style={{ margin: 0, paddingLeft: "16px", maxHeight: "280px", overflowY: "auto" }}>
             {Object.entries(result).map(([key, value]) => {
               if (value === undefined || value === null) return null;
-              return <li key={key}><strong>{key}:</strong> {String(value)}</li>;
+              const display = Array.isArray(value) ? value.join("; ") : String(value);
+              return <li key={key}><strong>{key}:</strong> {display}</li>;
             })}
           </ul>
         </div>
