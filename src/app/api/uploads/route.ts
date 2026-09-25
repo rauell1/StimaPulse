@@ -96,7 +96,10 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
           }
         } catch (webhookErr) {
           logger.error("onUploadCompleted failed", { error: webhookErr instanceof Error ? webhookErr.message : String(webhookErr) });
-          throw webhookErr; // Rethrow so Vercel Blob knows it failed
+          // DO NOT RETHROW: If we throw here, Vercel Blob backend returns an error to the client,
+          // and there is a known bug where the client can hang indefinitely on multipart uploads.
+          // By swallowing the error, the upload "succeeds" on the frontend, but we miss the DB record.
+          // The frontend handles a missing DB record gracefully.
         }
       },
     });

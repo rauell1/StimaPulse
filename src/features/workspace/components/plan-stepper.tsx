@@ -373,9 +373,12 @@ export function PlanStepper({
             return next;
           });
         }
+      } else {
+        setUploadError("Document uploaded, but could not be processed automatically. You may need to refresh the page or manually enter details.");
       }
     } catch (e) {
       console.error("Auto-extraction failed", e);
+      setUploadError("Auto-extraction failed. The document was uploaded successfully, but we couldn't scan it.");
     }
   };
 
