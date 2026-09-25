@@ -26,34 +26,26 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ error: "Invalid upload request" }, { status: 400 });
   }
 
-  // We rely on Neon Auth and organization context for upload authorization
-  let authUserId: string;
-  let organizationId: string;
-  try {
-    const session = await auth.getSession();
-    if (!session?.data?.user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-    authUserId = session.data.user.id;
-    // In strict multi-tenant, verify they belong to an org context
-    const ctx = await getWorkspaceContext();
-    if (!ctx?.organization) {
-      return NextResponse.json({ error: "No organization context" }, { status: 403 });
-    }
-    organizationId = ctx.organization.id;
-  } catch {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
   try {
     const jsonResponse = await handleUpload({
       body,
       request,
       onBeforeGenerateToken: async (pathname, clientPayload) => {
+        // We rely on Neon Auth and organization context for upload authorization
+        const session = await auth.getSession();
+        if (!session?.data?.user) {
+          throw new Error("Unauthorized");
+        }
+        const authUserId = session.data.user.id;
+        
+        // In strict multi-tenant, verify they belong to an org context
+        const ctx = await getWorkspaceContext();
+        if (!ctx?.organization) {
+          throw new Error("No organization context");
+        }
+        const organizationId = ctx.organization.id;
+
         // Enforce file restrictions before issuing the upload token.
-        // `pathname` and `clientPayload` can be used to validate intent.
-        // We ensure random keys by forcing Vercel Blob to generate unique paths
-        // or prefixing them with the org id.
         const parsed = uploadAssetSchema.safeParse(
           typeof clientPayload === "string" ? JSON.parse(clientPayload) : {}
         );
@@ -80,9 +72,6 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         }
         
         const payload = uploadTokenPayloadSchema.parse(JSON.parse(tokenPayload));
-        if (payload.organizationId !== organizationId || payload.authUserId !== authUserId) {
-          throw new Error("Upload identity mismatch");
-        }
         
         // Insert record into our database
         const inserted = await db().insert(uploadedAssets).values({
