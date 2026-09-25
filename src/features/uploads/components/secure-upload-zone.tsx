@@ -49,6 +49,11 @@ export function SecureUploadZone({ onUploadSuccess, onUploadError }: SecureUploa
       const newBlob = await upload(file.name, file, {
         access: "public",
         handleUploadUrl: "/api/uploads",
+        clientPayload: JSON.stringify({
+          fileName: file.name,
+          contentType: file.type,
+          byteSize: file.size,
+        }),
         onUploadProgress: (progressEvent) => {
           setProgress(progressEvent.percentage);
         },
