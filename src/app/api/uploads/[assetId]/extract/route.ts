@@ -1,3 +1,4 @@
+import { get } from "@vercel/blob";
 import { type NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/db";
@@ -50,14 +51,10 @@ export async function POST(
   if (!membership) return new NextResponse("Forbidden", { status: 403 });
 
   try {
-    const fileUrl = asset.objectKey.startsWith("http") 
-      ? asset.objectKey 
-      : `https://${process.env.BLOB_STORE_ID}.public.blob.vercel-storage.com/${asset.objectKey}`;
-      
-    const response = await fetch(fileUrl);
-    if (!response.ok) return new NextResponse("Upstream storage error", { status: 502 });
-    
-    const arrayBuffer = await response.arrayBuffer();
+    const blob = await get(asset.objectKey, { access: "private", useCache: false });
+    if (!blob) return new NextResponse("Not Found", { status: 404 });
+    if (blob.statusCode !== 200) return new NextResponse("Upstream storage error", { status: 502 });
+    const arrayBuffer = await new Response(blob.stream).arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
     
     // Parse PDF using v2 API

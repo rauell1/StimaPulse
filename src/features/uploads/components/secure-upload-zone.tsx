@@ -47,7 +47,8 @@ export function SecureUploadZone({ onUploadSuccess, onUploadError }: SecureUploa
 
     try {
       const newBlob = await upload(file.name, file, {
-        access: "public",
+        access: "private",
+        contentType: file.type,
         handleUploadUrl: "/api/uploads",
         clientPayload: JSON.stringify({
           fileName: file.name,

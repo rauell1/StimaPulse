@@ -1,3 +1,4 @@
+import { get } from "@vercel/blob";
 import { type NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/db";
@@ -64,25 +65,15 @@ export async function GET(
     );
   }
 
-  // Vercel Blob URLs are stored in objectKey
-  // Since we don't expose them directly to the client for privacy,
-  // we proxy the download through this authorized route.
+  // Authorize above, then stream private storage through this route.
   try {
-    // In a real Vercel Blob setup, blob.url might be available, 
-    // but objectKey might be the pathname. Vercel blob public URLs look like:
-    // https://[store-id].public.blob.vercel-storage.com/[pathname]
-    // If we only have objectKey, we need to construct the URL or if objectKey IS the url:
-    const fileUrl = asset.objectKey.startsWith("http") 
-      ? asset.objectKey 
-      : `https://${process.env.BLOB_STORE_ID}.public.blob.vercel-storage.com/${asset.objectKey}`;
-      
-    const response = await fetch(fileUrl);
-    if (!response.ok) {
-      logger.error("failed to fetch from vercel blob", { status: response.status, url: fileUrl });
+    const blob = await get(asset.objectKey, { access: "private", useCache: false });
+    if (!blob) return new NextResponse("Not Found", { status: 404 });
+    if (blob.statusCode !== 200) {
       return new NextResponse("Upstream storage error", { status: 502 });
     }
 
-    return new NextResponse(response.body, {
+    return new NextResponse(blob.stream, {
       headers: {
         "Content-Type": asset.contentType,
         "Content-Disposition": `attachment; filename="${encodeURIComponent(asset.fileName)}"`,
