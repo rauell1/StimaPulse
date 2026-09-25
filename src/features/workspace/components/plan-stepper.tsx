@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import Joyride, { Step } from 'react-joyride';
+
 import { SUPPORTED_MARKETS } from "@/features/workspace/schemas";
 import { LOAD_SHAPES, type LoadShapeId } from "@/domain/load-profiles";
 import {
@@ -284,6 +286,30 @@ function RecommendationCard({ draft, catalog }: { draft: PlanDraft; catalog: Siz
 }
 
 export function PlanStepper({
+
+  const [runTour, setRunTour] = useState(false);
+  useEffect(() => {
+    if (typeof window !== 'undefined' && !localStorage.getItem('stimapulse_tour_seen')) {
+      setRunTour(true);
+    }
+  }, []);
+
+  const tourSteps: Step[] = [
+    {
+      target: '.calc-col-inputs',
+      content: 'Welcome to StimaPulse! Start by configuring the energy load and market rules for your project.',
+      disableBeacon: true,
+    },
+    {
+      target: '.calc-col-equipment',
+      content: 'Next, define your solar array size and equipment. You can auto-size or manually specify your hardware.',
+    },
+    {
+      target: '.preview-panel',
+      content: 'Finally, watch your financial and energy metrics update in real-time as you tweak the parameters!',
+    }
+  ];
+
   sites,
   scenarioId,
   scenarioName,
@@ -321,6 +347,15 @@ export function PlanStepper({
 
   return (
     <>
+      <Joyride 
+        steps={tourSteps} 
+        run={runTour} 
+        continuous 
+        showProgress 
+        showSkipButton 
+        styles={{ options: { primaryColor: '#0ea5e9' } }}
+        callback={(data) => { if (data.status === 'finished' || data.status === 'skipped') { localStorage.setItem('stimapulse_tour_seen', 'true'); setRunTour(false); } }}
+      />
       <div className="plan-calculator">
       {/* Column A: Inputs */}
       <div className="calc-col calc-col-inputs">
@@ -632,7 +667,27 @@ export function PlanStepper({
           <Toggle label="Auto-size a compatible system" checked={draft.autoSize} onChange={(v) => update("autoSize", v)} />
           {!draft.autoSize && (
             <div className="ws-form" style={{ marginTop: 8 }}>
-              <NumberField label="Solar Array" suffix="kWp DC" value={draft.pvKwp} step={0.5} onChange={(v) => update("pvKwp", v)} />
+              
+              <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-end', marginBottom: '8px', flexWrap: 'wrap' }}>
+                <div style={{ flex: 1, minWidth: '150px' }}>
+                  <NumberField label="Solar Array" suffix="kWp DC" value={draft.pvKwp} step={0.5} onChange={(v) => update("pvKwp", v)} />
+                </div>
+                <div style={{ paddingBottom: '12px', color: '#666', fontWeight: 500 }}>OR</div>
+                <div style={{ flex: 1, minWidth: '150px' }}>
+                  <label>
+                    <span className="field-name">Calc from Roof Space <small>(sqm)</small></span>
+                    <input 
+                      type="number" 
+                      placeholder="e.g. 60"
+                      onChange={(e) => {
+                        const sqm = parseFloat(e.target.value);
+                        if (!isNaN(sqm) && sqm > 0) update("pvKwp", Math.round((sqm / 6) * 10) / 10);
+                      }} 
+                    />
+                  </label>
+                </div>
+              </div>
+
               <NumberField label="Inverter" suffix="kW AC" value={draft.inverterAcKw} step={0.5} onChange={(v) => update("inverterAcKw", v)} />
               <NumberField label="Battery Capacity" suffix="usable kWh" value={draft.batteryKwh} step={0.5} onChange={(v) => update("batteryKwh", v)} />
               <NumberField label="Battery Power" suffix="kW" value={draft.batteryPowerKw} step={0.5} onChange={(v) => update("batteryPowerKw", v)} />
