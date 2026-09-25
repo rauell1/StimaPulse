@@ -371,7 +371,7 @@ export function PlanStepper({
       
       <div style={{ display: 'flex', justifyContent: 'flex-end', paddingBottom: '8px', paddingRight: '8px' }}>
         <button type="button" className="text-link" onClick={() => { setTourKey(k => k + 1); setRunTour(true); }}>
-          📖 Show Guided Tour
+          ❓ How to use this calculator
         </button>
       </div>
 
