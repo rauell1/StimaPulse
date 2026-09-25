@@ -50,14 +50,22 @@ export function MeasuredLoadImport({ onImport }: { onImport: (profile: { hourlyK
         </label>
 
         <div className="form-field-group">
-          <label htmlFor="csv-file-input" className="form-label">
+          <label className="form-label">
             Measured demand CSV
           </label>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '4px', marginBottom: '8px' }}>
+            <label htmlFor="csv-file-input" className="secondary-button" style={{ cursor: 'pointer', margin: 0 }}>
+              Choose File
+            </label>
+            <span style={{ fontSize: '0.875rem', color: '#666' }}>
+              {preview?.source || "No file chosen"}
+            </span>
+          </div>
           <input
             id="csv-file-input"
             type="file"
             accept=".csv,text/csv"
-            className="file-input"
+            style={{ display: 'none' }}
             onChange={async (e) => {
               const file = e.target.files?.[0];
               const id = ++request.current;
