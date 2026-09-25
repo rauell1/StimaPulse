@@ -305,6 +305,7 @@ export function PlanStepper({
   catalog?: SizingCatalog;
 }) {
   const [runTour, setRunTour] = useState(false);
+  const [tourKey, setTourKey] = useState(0);
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const key = `stimapulse_tour_seen_${scenarioId || 'new'}`;
@@ -350,6 +351,7 @@ export function PlanStepper({
   return (
     <>
       <Joyride 
+        key={tourKey}
         steps={tourSteps} 
         run={runTour} 
         continuous={true}
@@ -368,7 +370,7 @@ export function PlanStepper({
       />
       
       <div style={{ display: 'flex', justifyContent: 'flex-end', paddingBottom: '8px', paddingRight: '8px' }}>
-        <button type="button" className="text-link" onClick={() => setRunTour(true)}>
+        <button type="button" className="text-link" onClick={() => { setTourKey(k => k + 1); setRunTour(true); }}>
           📖 Show Guided Tour
         </button>
       </div>
