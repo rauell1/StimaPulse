@@ -20,6 +20,7 @@ import type {
   InverterProduct,
   PanelProduct,
   BatteryProduct,
+  EvChargerProduct,
   Architecture,
   Phase,
   BatteryClass,
@@ -29,12 +30,13 @@ import type {
   CostBook,
 } from "@/domain/sizing/catalog";
 
-type Tab = "inverters" | "panels" | "batteries" | "costs" | "history";
+type Tab = "inverters" | "panels" | "batteries" | "ev-chargers" | "costs" | "history";
 
 interface Props {
   inverters: InverterProduct[];
   panels: PanelProduct[];
   batteries: BatteryProduct[];
+  evChargers: EvChargerProduct[];
   costBook: CostBook;
   auditLog: CatalogAuditEntry[];
 }
@@ -593,7 +595,7 @@ function BulkPriceBar({
 
 // ── Main editor ──────────────────────────────────────────────────────────────
 
-export function CatalogEditor({ inverters: initInverters, panels: initPanels, batteries: initBatteries, costBook, auditLog }: Props) {
+export function CatalogEditor({ inverters: initInverters, panels: initPanels, batteries: initBatteries, evChargers: initEvChargers, costBook, auditLog }: Props) {
   const [tab, setTab] = useState<Tab>("inverters");
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
@@ -608,6 +610,7 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
   const [inverters, setInverters] = useState(initInverters);
   const [panels, setPanels] = useState(initPanels);
   const [batteries, setBatteries] = useState(initBatteries);
+  const [evChargers, setEvChargers] = useState(initEvChargers);
   const [addingInverter, setAddingInverter] = useState(false);
   const [addingPanel, setAddingPanel] = useState(false);
   const [addingBattery, setAddingBattery] = useState(false);
@@ -801,6 +804,9 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
         </button>
         <button className={`admin-tab${tab === "batteries" ? " active" : ""}`} onClick={() => setTab("batteries")}>
           Batteries ({batteries.length})
+        </button>
+        <button className={`admin-tab${tab === "ev-chargers" ? " active" : ""}`} onClick={() => setTab("ev-chargers")}>
+          EV Chargers ({evChargers.length})
         </button>
         <button className={`admin-tab${tab === "costs" ? " active" : ""}`} onClick={() => setTab("costs")}>
           Costs
@@ -1062,6 +1068,43 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
                     onDuplicate={() => duplicateBattery(b)}
                   />
                 ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+
+      {tab === "ev-chargers" && (
+        <>
+          <div className="admin-add-bar">
+            <p className="ws-muted" style={{ margin: 0, fontSize: 13 }}>EV Chargers are loaded from the sizing catalog.</p>
+          </div>
+          <div className="admin-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th className="admin-cell" style={{ textAlign: "left" }}>Brand</th>
+                  <th className="admin-cell" style={{ textAlign: "left" }}>Model</th>
+                  <th className="admin-cell" style={{ textAlign: "left" }}>Type</th>
+                  <th className="admin-cell" style={{ textAlign: "right" }}>Rated Power</th>
+                  <th className="admin-cell" style={{ textAlign: "right" }}>Price</th>
+                </tr>
+              </thead>
+              <tbody>
+                {evChargers.map((c) => (
+                  <tr key={c.id}>
+                    <td className="admin-cell">{c.brand}</td>
+                    <td className="admin-cell">{c.model}</td>
+                    <td className="admin-cell">{c.type}</td>
+                    <td className="admin-cell" style={{ textAlign: "right" }}>{c.ratedKw} kW</td>
+                    <td className="admin-cell" style={{ textAlign: "right" }}>{new Intl.NumberFormat().format(c.price)}</td>
+                  </tr>
+                ))}
+                {evChargers.length === 0 && (
+                  <tr>
+                    <td className="admin-cell" colSpan={5} style={{ textAlign: "center", color: "#888", padding: "20px" }}>No EV chargers configured.</td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>

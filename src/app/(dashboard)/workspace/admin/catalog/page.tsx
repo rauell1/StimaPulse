@@ -58,6 +58,7 @@ export default async function AdminCatalogPage() {
         inverters={catalog.inverters}
         panels={catalog.panels}
         batteries={catalog.batteries}
+        evChargers={catalog.evChargers || []}
         costBook={catalog.costBook}
         auditLog={governance.auditLog ?? []}
       />

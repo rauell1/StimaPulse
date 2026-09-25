@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { Joyride, Step } from 'react-joyride';
 import { AutoFillButton } from "@/features/uploads/components/auto-fill-button";
+import { SecureUploadZone } from "@/features/uploads/components/secure-upload-zone";
 
 import { SUPPORTED_MARKETS } from "@/features/workspace/schemas";
 import { LOAD_SHAPES, type LoadShapeId } from "@/domain/load-profiles";
@@ -710,6 +711,19 @@ export function PlanStepper({
             <NumberField label="Annual Tariff Escalation" suffix="%/year" value={draft.escalationPct} max={30} step={0.5} onChange={(v) => update("escalationPct", v)} />
           </div>
         </details>
+
+        <div className="calc-section" style={{ borderTop: "1px solid var(--line)", marginTop: 16, paddingTop: 16 }}>
+          <h3 style={{ fontSize: "14px", fontWeight: "600", marginBottom: "12px" }}>Upload Project Documents</h3>
+          <p style={{ fontSize: "13px", color: "var(--text-muted)", marginBottom: "12px" }}>
+            Upload new RFQs or structural plans. Uploading a document with the same name will simply add it as a new version.
+          </p>
+          <SecureUploadZone 
+            onUploadSuccess={() => {
+              window.location.reload();
+            }} 
+            onUploadError={(e) => alert(e)} 
+          />
+        </div>
       </div>
 
       {/* Column B: Equipment */}
