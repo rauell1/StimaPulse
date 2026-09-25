@@ -70,3 +70,18 @@ it.each([GET, POST])("returns 404 when the private blob is missing", async (hand
   mocks.get.mockResolvedValue(null);
   expect((await handler(request, context)).status).toBe(404);
 });
+
+
+it("accepts unknown optional model values without filling inputs with null", async () => {
+  mocks.generate.mockImplementation(async ({ schema }) => ({ object: schema.parse({
+    projectSummary: "EV charging project", energyDemandKwhPerDay: null, budget: null,
+    technicalRequirements: [], commercialRequirements: [], deliverables: [],
+    constraints: [], datesAndDeadlines: [], contacts: [], openQuestions: [],
+  }) }));
+  const response = await POST(request, context);
+  expect(response.status).toBe(200);
+  const result = await response.json();
+  expect(result.projectSummary).toBe("EV charging project");
+  expect(result).not.toHaveProperty("energyDemandKwhPerDay");
+  expect(result).not.toHaveProperty("budget");
+});
