@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Joyride, { Step } from 'react-joyride';
+import { Joyride, Step } from 'react-joyride';
 
 import { SUPPORTED_MARKETS } from "@/features/workspace/schemas";
 import { LOAD_SHAPES, type LoadShapeId } from "@/domain/load-profiles";
