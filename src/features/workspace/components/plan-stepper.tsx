@@ -397,8 +397,8 @@ export function PlanStepper({
             </h3>
             <ul style={{ display: "flex", flexDirection: "column", gap: "8px", listStyle: "none", padding: 0, margin: 0 }}>
               {orgAssets.map((asset) => (
-                <li key={asset.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", background: "#fff", padding: "12px", borderRadius: "6px", border: "1px solid var(--line)" }}>
-                  <div style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                <li key={asset.id} style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "12px", background: "#fff", padding: "12px", borderRadius: "6px", border: "1px solid var(--line)" }}>
+                  <div style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", paddingTop: "4px" }}>
                     <p style={{ margin: 0, fontWeight: 500, fontSize: "13px" }}>{asset.fileName}</p>
                   </div>
                   {asset.contentType === "application/pdf" && (
