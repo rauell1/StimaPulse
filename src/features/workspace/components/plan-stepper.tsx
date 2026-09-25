@@ -339,6 +339,7 @@ export function PlanStepper({
   const router = useRouter();
   const [draft, setDraft] = useState<PlanDraft>(() => initialDraft ?? defaultDraft());
   const [showEv, setShowEv] = useState(() => (initialDraft?.evChargerCount ?? 0) > 0);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   function update<K extends keyof PlanDraft>(key: K, value: PlanDraft[K]) {
     setDraft((d) => ({ ...d, [key]: value }));
@@ -754,9 +755,14 @@ export function PlanStepper({
             Upload new RFQs or structural plans. Uploading a document with the same name will simply add it as a new version.
           </p>
           <SecureUploadZone 
-            onUploadSuccess={handleUploadSuccess} 
-            onUploadError={(e) => alert(e)} 
+            onUploadSuccess={(blob) => { setUploadError(null); handleUploadSuccess(blob); }} 
+            onUploadError={(e) => setUploadError(e)} 
           />
+          {uploadError && (
+            <p style={{ color: "red", fontSize: 13, marginTop: 12 }}>
+              Error: {uploadError}
+            </p>
+          )}
         </div>
       </div>
 

@@ -67,27 +67,36 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         };
       },
       onUploadCompleted: async ({ blob, tokenPayload }) => {
-        if (!tokenPayload) {
-          throw new Error("Missing token payload");
-        }
-        
-        const payload = uploadTokenPayloadSchema.parse(JSON.parse(tokenPayload));
-        
-        // Insert record into our database
-        const inserted = await db().insert(uploadedAssets).values({
-          organizationId: payload.organizationId,
-          objectKey: blob.pathname,
-          fileName: payload.fileName,
-          contentType: payload.contentType,
-          byteSize: payload.byteSize,
-          uploadedBy: payload.authUserId,
-          scanStatus: "pending",
-        }).returning({ id: uploadedAssets.id });
-        
-        const assetId = inserted[0]?.id;
-        if (assetId) {
-          logger.info("asset uploaded", { assetId, org: payload.organizationId });
-          await dispatchMalwareScan(assetId);
+        try {
+          if (!tokenPayload) {
+            throw new Error("Missing token payload");
+          }
+          
+          const payload = uploadTokenPayloadSchema.parse(JSON.parse(tokenPayload));
+          
+          // Insert record into our database
+          const inserted = await db().insert(uploadedAssets).values({
+            organizationId: payload.organizationId,
+            objectKey: blob.pathname,
+            fileName: payload.fileName,
+            contentType: payload.contentType,
+            byteSize: payload.byteSize,
+            uploadedBy: payload.authUserId,
+            scanStatus: "pending",
+          }).returning({ id: uploadedAssets.id });
+          
+          const assetId = inserted[0]?.id;
+          if (assetId) {
+            logger.info("asset uploaded", { assetId, org: payload.organizationId });
+            try {
+              await dispatchMalwareScan(assetId);
+            } catch (scanErr) {
+              logger.error("failed to dispatch malware scan", { assetId, error: scanErr instanceof Error ? scanErr.message : String(scanErr) });
+            }
+          }
+        } catch (webhookErr) {
+          logger.error("onUploadCompleted failed", { error: webhookErr instanceof Error ? webhookErr.message : String(webhookErr) });
+          throw webhookErr; // Rethrow so Vercel Blob knows it failed
         }
       },
     });

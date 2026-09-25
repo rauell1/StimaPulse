@@ -66,7 +66,9 @@ export function SecureUploadZone({ onUploadSuccess, onUploadError }: SecureUploa
       setUploadedFiles(prev => [...prev, file.name]);
       onUploadSuccess?.(newBlob);
     } catch (error) {
-      onUploadError?.(error instanceof Error ? error.message : "Upload failed");
+      setTimeout(() => {
+        onUploadError?.(error instanceof Error ? error.message : "Upload failed");
+      }, 0);
     } finally {
       setUploading(false);
       setProgress(0);
