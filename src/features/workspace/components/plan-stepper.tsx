@@ -306,11 +306,14 @@ export function PlanStepper({
 }) {
   const [runTour, setRunTour] = useState(false);
   useEffect(() => {
-    if (typeof window !== 'undefined' && !localStorage.getItem('stimapulse_tour_seen')) {
-      setRunTour(true);
-      localStorage.setItem('stimapulse_tour_seen', 'true');
+    if (typeof window !== 'undefined') {
+      const key = `stimapulse_tour_seen_${scenarioId || 'new'}`;
+      if (!localStorage.getItem(key)) {
+        setRunTour(true);
+        localStorage.setItem(key, 'true');
+      }
     }
-  }, []);
+  }, [scenarioId]);
 
   const tourSteps: Step[] = [
     {
@@ -357,11 +360,19 @@ export function PlanStepper({
         }}
         onEvent={(data: any) => { 
           if (data.status === 'finished' || data.status === 'skipped') { 
-            localStorage.setItem('stimapulse_tour_seen', 'true'); 
+            const key = `stimapulse_tour_seen_${scenarioId || 'new'}`;
+            localStorage.setItem(key, 'true'); 
             setRunTour(false); 
           } 
         }}
       />
+      
+      <div style={{ display: 'flex', justifyContent: 'flex-end', paddingBottom: '8px', paddingRight: '8px' }}>
+        <button type="button" className="text-link" onClick={() => setRunTour(true)}>
+          📖 Show Guided Tour
+        </button>
+      </div>
+
       <div className="plan-calculator">
       {/* Column A: Inputs */}
       <div className="calc-col calc-col-inputs">
