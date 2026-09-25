@@ -735,11 +735,6 @@ export function PlanStepper({
           </div>
           <span style={{ textAlign: "right" }}>Auto-sized recommendation</span>
         </div>
-        <div style={{ padding: "0 16px 12px" }}>
-          <button type="button" className="text-link" onClick={() => { setTourKey(k => k + 1); setRunTour(true); }}>
-            ❓ How to use this calculator
-          </button>
-        </div>
         <div className="calc-section-body">
           <Toggle label="Auto-size a compatible system" checked={draft.autoSize} onChange={(v) => update("autoSize", v)} />
           {!draft.autoSize && (
@@ -826,11 +821,6 @@ export function PlanStepper({
             <h2>Results</h2>
           </div>
           <span style={{ textAlign: "right" }}>Real-time preview</span>
-        </div>
-        <div style={{ padding: "0 16px 12px" }}>
-          <button type="button" className="text-link" onClick={() => { setTourKey(k => k + 1); setRunTour(true); }}>
-            ❓ How to use this calculator
-          </button>
         </div>
         <PreviewPanel draft={draft} />
         <div className="calc-actions">
