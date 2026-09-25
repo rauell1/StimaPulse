@@ -323,7 +323,6 @@ export function PlanStepper({
     {
       target: '.calc-col-inputs .calc-col-header',
       content: 'Welcome to StimaPulse! Start by configuring the energy load and market rules for your project.',
-      disableBeacon: true,
     },
     {
       target: '.calc-col-equipment .calc-col-header',
@@ -412,6 +411,11 @@ export function PlanStepper({
                         if (data.utilityTariffRate) update("offPeakPriceMajor", data.utilityTariffRate);
                         if (data.solarTargetCapacityKw) update("pvKwp", data.solarTargetCapacityKw);
                         if (data.batteryTargetCapacityKwh) update("batteryKwh", data.batteryTargetCapacityKwh);
+                        if (data.evChargerCount) {
+                          update("evChargerCount", data.evChargerCount);
+                          setShowEv(true);
+                        }
+                        if (data.evChargerPowerKw) update("evChargerPowerKw", data.evChargerPowerKw);
                       }} 
                     />
                   )}

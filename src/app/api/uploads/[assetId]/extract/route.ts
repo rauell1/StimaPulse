@@ -77,6 +77,8 @@ export async function POST(
         currency: z.string().length(3).optional().describe("The 3-letter currency code (e.g., KES, USD)"),
         solarTargetCapacityKw: z.number().optional().describe("The requested or target solar PV capacity in kWp"),
         batteryTargetCapacityKwh: z.number().optional().describe("The requested or target battery storage capacity in kWh"),
+        evChargerCount: z.number().optional().describe("The number of requested EV chargers or charging points"),
+        evChargerPowerKw: z.number().optional().describe("The required charging capacity or power rating per EV charger in kW"),
       }),
       prompt: `Extract the following technical details from this RFQ document. If a detail is missing, leave it undefined. Do not guess.\n\nDocument text:\n${textContent.slice(0, 20000)}`,
     });
