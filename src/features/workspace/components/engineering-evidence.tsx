@@ -104,10 +104,15 @@ export function EngineeringEvidence() {
     <section className={styles.evidenceCard} aria-label="Engineering evidence and reference comparison">
       <div className={styles.cardHead}>
         <h2>Engineering evidence review</h2>
-        <p>
-          Review reference assumptions and compare a complete annual input dataset with external monthly results.
-          This review stays in this browser and does not change the saved scenario.
-        </p>
+        <div style={{ fontSize: "0.9375rem", lineHeight: "1.6", color: "var(--muted)", maxWidth: "850px" }}>
+          <p style={{ marginBottom: "12px" }}>
+            This section is a <strong>technical auditing sandbox</strong> built for solar engineers to verify the underlying math and prove that StimaPulse's engine is accurate and bankable. Because this is a safe, client-side sandbox, <em>any changes you make here stay in your browser and will never alter or break your saved client proposal</em>.
+          </p>
+          <ul style={{ listStyleType: "disc", paddingLeft: "24px", display: "flex", flexDirection: "column", gap: "8px" }}>
+            <li><strong>Granular Transparency:</strong> Audit and stress-test the raw physics variables (like minimum state of charge or degradation rates) that are normally abstracted away by the Auto-size features.</li>
+            <li><strong>Third-Party Verification:</strong> Cross-check StimaPulse's dispatch results against legacy industry-standard tools. Paste a CSV report from PVsyst or HOMER below to instantly run a month-by-month arithmetic comparison.</li>
+          </ul>
+        </div>
       </div>
 
       <details className={styles.disclosure} open>
