@@ -8,8 +8,9 @@ import { logger } from "@/lib/observability/logger";
 import { generateObject } from "ai";
 import { z } from "zod";
 import { resolveHeavyModel } from "@/lib/ai/nvidia";
-// @ts-expect-error pdf-parse is CJS
-import pdf from "pdf-parse/lib/pdf-parse";
+
+// @ts-expect-error pdf-parse types have no default export
+import pdf from "pdf-parse";
 
 export const dynamic = "force-dynamic";
 
