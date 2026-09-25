@@ -114,6 +114,18 @@ export const cableSchema = z.object({
   acPricePerMeter: finiteNonNegative,
 }).strict();
 
+export const evChargerSchema = z.object({
+  id: z.string().trim().min(1).max(80).regex(/^[a-z0-9-]+$/),
+  brand: z.string().trim().min(1).max(80),
+  model: z.string().trim().min(1).max(80),
+  type: z.enum(["AC", "DC"]),
+  ratedKw: finitePositive,
+  ports: finitePositive,
+  price: finiteNonNegative,
+  confidence: z.enum(["confirmed", "indicative", "estimated"]),
+  governance: itemGovernanceSchema.optional(),
+}).strict();
+
 export const costBookSchema = z.object({
   currency: z.string().trim().regex(/^[A-Z]{3}$/),
   region: z.string().trim().regex(/^[A-Z]{2}$/),
@@ -150,12 +162,14 @@ export const governedSizingCatalogSchema = z.object({
   inverters: z.array(inverterSchema).min(1),
   batteries: z.array(batterySchema).min(1),
   cables: z.array(cableSchema).min(1),
+  evChargers: z.array(evChargerSchema).min(0),
   costBook: costBookSchema,
 }).strict().superRefine((catalog, context) => {
   const ids = [
     ...catalog.panels.map((item) => item.id),
     ...catalog.inverters.map((item) => item.id),
     ...catalog.batteries.map((item) => item.id),
+    ...catalog.evChargers.map((item) => item.id),
   ];
   const duplicate = ids.find((id, index) => ids.indexOf(id) !== index);
   if (duplicate) {
@@ -246,5 +260,6 @@ export const importedSizingCatalogSchema = z.object({
   inverters: z.array(inverterSchema).min(1),
   batteries: z.array(batterySchema).min(1),
   cables: z.array(cableSchema).min(1),
+  evChargers: z.array(evChargerSchema).min(0),
   costBook: costBookSchema,
 });

@@ -102,6 +102,18 @@ export interface BatteryProduct {
   governance?: CatalogItemGovernance;
 }
 
+export interface EvChargerProduct {
+  id: string;
+  brand: string;
+  model: string;
+  type: "AC" | "DC";
+  ratedKw: number;
+  ports: number;
+  price: number;
+  confidence: DataConfidence;
+  governance?: CatalogItemGovernance;
+}
+
 export interface CableReference {
   sizeMm2: number;
   ampacityA: number;
@@ -151,11 +163,35 @@ export interface SizingCatalog {
   inverters: InverterProduct[];
   batteries: BatteryProduct[];
   cables: CableReference[];
+  evChargers: EvChargerProduct[];
   costBook: CostBook;
 }
 
-export const CATALOG_VERSION = "sizing-catalog-2026-08-23-r5";
+export const CATALOG_VERSION = "sizing-catalog-2026-08-23-r6";
 export const CATALOG_SOURCE = "solar_sizing_calculator_Final.xlsx";
+
+export const SEED_EV_CHARGERS: EvChargerProduct[] = [
+  // Portable AC
+  { id: "supa-ac-3.5-t1", brand: "SupaChaja", model: "SPAC3.5-T1 (Portable 3.5kW)", type: "AC", ratedKw: 3.5, ports: 1, price: 17500, confidence: "confirmed" },
+  { id: "supa-ac-3.5-t2", brand: "SupaChaja", model: "SPAC3.5-T2 (Portable 3.5kW)", type: "AC", ratedKw: 3.5, ports: 1, price: 18500, confidence: "confirmed" },
+  
+  // Standalone DC Fast Chargers
+  { id: "supa-dc-30-s", brand: "SupaChaja", model: "SGDC30-S (Standalone 30kW DC)", type: "DC", ratedKw: 30, ports: 1, price: 435000, confidence: "confirmed" },
+  { id: "supa-dc-60-d-gbt", brand: "SupaChaja", model: "SGDC60-D (Standalone 60kW DC CCS2+GBT)", type: "DC", ratedKw: 60, ports: 2, price: 1350000, confidence: "confirmed" },
+  { id: "supa-dc-60-d-chademo", brand: "SupaChaja", model: "SEDC60-D (Standalone 60kW DC CCS2+ChaDeMo)", type: "DC", ratedKw: 60, ports: 2, price: 825000, confidence: "confirmed" },
+  { id: "supa-dc-120-d", brand: "SupaChaja", model: "SEDC120-D (Standalone 120kW DC)", type: "DC", ratedKw: 120, ports: 2, price: 1825000, confidence: "confirmed" },
+  { id: "supa-dc-240-d", brand: "SupaChaja", model: "SEDC240-D (Standalone 240kW DC)", type: "DC", ratedKw: 240, ports: 2, price: 2550000, confidence: "confirmed" },
+  
+  // Advertising DC Fast Chargers
+  { id: "supa-adv-dc-60-d", brand: "SupaChaja", model: "SADC60-D (Advertising 60kW DC)", type: "DC", ratedKw: 60, ports: 2, price: 2175000, confidence: "confirmed" },
+  { id: "supa-adv-dc-120-d", brand: "SupaChaja", model: "SADC120-D (Advertising 120kW DC)", type: "DC", ratedKw: 120, ports: 2, price: 2550000, confidence: "confirmed" },
+  
+  // Liquid Cooled Ultra Fast Chargers
+  { id: "supa-ldc-240-d", brand: "SupaChaja", model: "SLDC240-D (Liquid Cooled 240kW DC)", type: "DC", ratedKw: 240, ports: 2, price: 3650000, confidence: "confirmed" },
+  { id: "supa-ldc-280-d", brand: "SupaChaja", model: "SLDC280-D (Liquid Cooled 360kW DC)", type: "DC", ratedKw: 360, ports: 2, price: 4050000, confidence: "confirmed" },
+  { id: "supa-ldc-320-d", brand: "SupaChaja", model: "SLDC320-D (Liquid Cooled 320kW DC)", type: "DC", ratedKw: 320, ports: 2, price: 4300000, confidence: "confirmed" },
+  { id: "supa-ldc-360-d", brand: "SupaChaja", model: "SLDC360-D (Liquid Cooled 360kW DC)", type: "DC", ratedKw: 360, ports: 2, price: 4550000, confidence: "confirmed" },
+];
 
 export const SEED_PANELS: PanelProduct[] = [
   { id: "jinko-450", brand: "Jinko", model: "450W Mono PERC", watts: 450, vmpV: 33.21, vocV: 39.07, iscA: 14, gammaFracPerC: -0.0035, price: 9200, confidence: "confirmed", governance: { lifecycleStatus: "active", referenceUrl: null, replacedById: "jinko-580" } },
@@ -489,5 +525,13 @@ export const DEFAULT_SIZING_CATALOG: SizingCatalog = {
     },
   })),
   cables: SEED_CABLES,
+  evChargers: SEED_EV_CHARGERS.map((item) => ({
+    ...item,
+    governance: item.governance ?? {
+      lifecycleStatus: "active",
+      referenceUrl: null,
+      replacedById: null,
+    },
+  })),
   costBook: KENYA_COST_BOOK,
 };

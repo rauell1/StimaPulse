@@ -116,6 +116,7 @@ export const sizingCatalogs = pgTable(
     inverters: jsonb("inverters").notNull(),
     batteries: jsonb("batteries").notNull(),
     cables: jsonb("cables").notNull(),
+    evChargers: jsonb("ev_chargers").notNull().default('[]'),
     costBook: jsonb("cost_book").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()

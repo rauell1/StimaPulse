@@ -336,6 +336,8 @@ export function draftToSizingRequest(draft: PlanDraft): SizingRequest {
     essentialLoadKw: draft.essentialLoadKw,
     backupHours: draft.backupHours,
     evConcurrentKw: draft.evChargerCount * draft.evChargerPowerKw,
+    evChargerCount: draft.evChargerCount,
+    evChargerPowerKw: draft.evChargerPowerKw,
     gridAvailable: draft.gridAvailable,
     exportAllowed: draft.exportAllowed,
     architecture: draft.architecture,

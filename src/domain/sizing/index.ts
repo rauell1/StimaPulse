@@ -16,6 +16,8 @@ export interface SizingRequest {
   essentialLoadKw: number;
   backupHours: number;
   evConcurrentKw: number;
+  evChargerCount?: number;
+  evChargerPowerKw?: number;
   gridAvailable: boolean;
   exportAllowed: boolean;
   architecture: Architecture | "auto";
@@ -102,6 +104,10 @@ export interface BuildableSystem {
     dcMain: CableResult;
     acOutput: CableResult;
     battery: CableResult | null;
+  };
+  evCharger?: {
+    product: any; // EvChargerProduct
+    count: number;
   };
   /** All amounts are in `currency` (whole units of the cost book currency). */
   cost: {
@@ -506,7 +512,25 @@ export function sizeSystem(
   const batteryCost = battery.product
     ? battery.modules * battery.product.price + battery.banks * battery.product.bduPrice
     : 0;
-  const equipment = panelCost + inverterCost + batteryCost;
+
+  let evChargerSelection: { product: any; count: number } | undefined;
+  let evChargerCost = 0;
+  if (request.evChargerCount && request.evChargerCount > 0 && request.evChargerPowerKw && request.evChargerPowerKw > 0) {
+    const count = request.evChargerCount;
+    const targetKw = request.evChargerPowerKw;
+    const chargers = catalog.evChargers || [];
+    const requiredType = targetKw >= 30 ? "DC" : "AC";
+    let best = [...chargers].filter(c => c.type === requiredType && c.ratedKw >= targetKw).sort((a,b) => a.ratedKw - b.ratedKw)[0];
+    if (!best && chargers.length > 0) {
+      best = [...chargers].sort((a,b) => Math.abs(a.ratedKw - targetKw) - Math.abs(b.ratedKw - targetKw))[0];
+    }
+    if (best) {
+      evChargerSelection = { product: best, count };
+      evChargerCost = best.price * count;
+    }
+  }
+
+  const equipment = panelCost + inverterCost + batteryCost + evChargerCost;
   const batteryCableCost = cables.battery
     ? battery.banks * request.batteryRunM * 2 * cables.battery.parallelRuns * cables.battery.pricePerMeter
     : 0;
@@ -547,6 +571,9 @@ export function sizeSystem(
     ...(battery.product ? [
       { category: "equipment" as const, itemId: battery.product.id, description: "Battery module", specification: `${battery.product.brand} ${battery.product.model} (${battery.product.moduleKwh} kWh)`, quantity: battery.modules, unit: "module", unitPrice: battery.product.price, total: battery.modules * battery.product.price, source: catalog.source, confidence: battery.product.confidence },
       ...(battery.product.bduPrice > 0 ? [{ category: "equipment" as const, itemId: `${battery.product.id}-bdu`, description: "Battery disconnect and management unit", specification: `${battery.product.batteryClass} battery bank controller`, quantity: battery.banks, unit: "unit", unitPrice: battery.product.bduPrice, total: battery.banks * battery.product.bduPrice, source: catalog.source, confidence: battery.product.confidence }] : []),
+    ] : []),
+    ...(evChargerSelection ? [
+      { category: "equipment" as const, itemId: evChargerSelection.product.id, description: "EV Charger", specification: `${evChargerSelection.product.brand} ${evChargerSelection.product.model} (${evChargerSelection.product.ratedKw} kW ${evChargerSelection.product.type})`, quantity: evChargerSelection.count, unit: "unit", unitPrice: evChargerSelection.product.price, total: evChargerCost, source: catalog.source, confidence: evChargerSelection.product.confidence },
     ] : []),
     { category: "cable", itemId: `pv-cable-${cables.pvString.sizeMm2}`, description: "PV string cable", specification: `${cables.pvString.sizeMm2} mm² copper`, quantity: stringCount * request.pvStringRunM * 2, unit: "m", unitPrice: cables.pvString.pricePerMeter, total: stringCount * request.pvStringRunM * 2 * cables.pvString.pricePerMeter, source: catalog.source, confidence: "indicative" },
     { category: "cable", itemId: `dc-cable-${cables.dcMain.sizeMm2}`, description: "DC main cable", specification: `${cables.dcMain.sizeMm2} mm² copper, ${cables.dcMain.parallelRuns} parallel run(s)`, quantity: units * request.dcMainRunM * 2 * cables.dcMain.parallelRuns, unit: "m", unitPrice: cables.dcMain.pricePerMeter, total: units * request.dcMainRunM * 2 * cables.dcMain.parallelRuns * cables.dcMain.pricePerMeter, source: catalog.source, confidence: "indicative" },
@@ -639,6 +666,7 @@ export function sizeSystem(
     },
     battery,
     cables,
+    evCharger: evChargerSelection,
     cost: {
       currency: bos.currency,
       equipment: round(equipment, 0),
