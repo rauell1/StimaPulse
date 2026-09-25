@@ -13,6 +13,7 @@ export function SecureUploadZone({ onUploadSuccess, onUploadError }: SecureUploa
   const [isDragging, setIsDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [uploadedFiles, setUploadedFiles] = useState<string[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -57,6 +58,7 @@ export function SecureUploadZone({ onUploadSuccess, onUploadError }: SecureUploa
       // but Vercel Blob client returns the blob object. We can either return the url,
       // or if we need the assetId, the API handleUpload endpoint should ideally return it.
       // For now, we signal success. The caller will have to refresh or poll the assets list.
+      setUploadedFiles(prev => [...prev, file.name]);
       onUploadSuccess?.(newBlob.url);
     } catch (error) {
       onUploadError?.(error instanceof Error ? error.message : "Upload failed");
@@ -70,44 +72,60 @@ export function SecureUploadZone({ onUploadSuccess, onUploadError }: SecureUploa
   };
 
   return (
-    <div
-      className={`upload-zone ${isDragging ? "dragging" : ""} ${uploading ? "uploading" : ""}`}
-      onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
-      onDragLeave={() => setIsDragging(false)}
-      onDrop={handleDrop}
-      style={{
-        border: "2px dashed var(--line)",
-        padding: "40px",
-        borderRadius: "12px",
-        textAlign: "center",
-        cursor: "pointer",
-        position: "relative",
-        background: isDragging ? "var(--soft)" : "#fff",
-      }}
-      onClick={() => fileInputRef.current?.click()}
-    >
-      <input
-        type="file"
-        ref={fileInputRef}
-        onChange={handleFileChange}
-        style={{ display: "none" }}
-        accept={ALLOWED_MIME_TYPES.join(",")}
-      />
-      
-      {uploading ? (
-        <div>
-          <p style={{ fontWeight: 600 }}>Uploading... {Math.round(progress)}%</p>
-          <div style={{ width: "100%", height: "8px", background: "var(--line)", borderRadius: "4px", marginTop: "12px", overflow: "hidden" }}>
-            <div style={{ width: `${progress}%`, height: "100%", background: "var(--moss)", transition: "width 0.2s" }} />
+    <div>
+      <div
+        className={`upload-zone ${isDragging ? "dragging" : ""} ${uploading ? "uploading" : ""}`}
+        onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
+        onDragLeave={() => setIsDragging(false)}
+        onDrop={handleDrop}
+        style={{
+          border: "2px dashed var(--line)",
+          padding: "40px",
+          borderRadius: "12px",
+          textAlign: "center",
+          cursor: "pointer",
+          position: "relative",
+          background: isDragging ? "var(--soft)" : "#fff",
+        }}
+        onClick={() => fileInputRef.current?.click()}
+      >
+        <input
+          type="file"
+          ref={fileInputRef}
+          onChange={handleFileChange}
+          style={{ display: "none" }}
+          accept={ALLOWED_MIME_TYPES.join(",")}
+        />
+        
+        {uploading ? (
+          <div>
+            <p style={{ fontWeight: 600 }}>Uploading... {Math.round(progress)}%</p>
+            <div style={{ width: "100%", height: "8px", background: "var(--line)", borderRadius: "4px", marginTop: "12px", overflow: "hidden" }}>
+              <div style={{ width: `${progress}%`, height: "100%", background: "var(--moss)", transition: "width 0.2s" }} />
+            </div>
           </div>
-        </div>
-      ) : (
-        <div>
-          <p style={{ fontWeight: 600, margin: "0 0 8px 0" }}>Click or drag a file to upload</p>
-          <p style={{ color: "var(--muted)", fontSize: "13px", margin: 0 }}>
-            PDF, Word, Excel, Images up to 20MB.<br />
-            Files will be scanned for malware before they are accessible.
-          </p>
+        ) : (
+          <div>
+            <p style={{ fontWeight: 600, margin: "0 0 8px 0" }}>Click or drag a file to upload</p>
+            <p style={{ color: "var(--muted)", fontSize: "13px", margin: 0 }}>
+              PDF, Word, Excel, Images up to 20MB.<br />
+              Files will be scanned for malware before they are accessible.
+            </p>
+          </div>
+        )}
+      </div>
+      
+      {uploadedFiles.length > 0 && (
+        <div style={{ marginTop: "16px" }}>
+          <h4 style={{ fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--muted)", marginBottom: "8px" }}>Successfully Uploaded</h4>
+          <ul style={{ display: "flex", flexDirection: "column", gap: "8px", listStyle: "none", padding: 0, margin: 0 }}>
+            {uploadedFiles.map((name, i) => (
+              <li key={i} style={{ display: "flex", alignItems: "center", gap: "8px", background: "var(--soft)", padding: "12px 16px", borderRadius: "8px", fontSize: "14px", fontWeight: 500 }}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--moss)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                {name} (Processing malware scan...)
+              </li>
+            ))}
+          </ul>
         </div>
       )}
     </div>
