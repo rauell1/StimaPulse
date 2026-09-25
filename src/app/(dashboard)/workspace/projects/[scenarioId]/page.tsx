@@ -6,7 +6,7 @@ import { listRuns } from "@/features/workspace/run-queries";
 import { ScenarioActions } from "@/features/workspace/components/scenario-row-actions";
 import { RequestRunButton, CancelRunButton, DeleteRunButton } from "@/features/workspace/components/run-controls";
 import { ProjectJourney } from "@/features/workspace/components/project-journey";
-import { marketFor } from "@/features/workspace/plan-draft";
+import { marketFor, resolveAutomaticDraft } from "@/features/workspace/plan-draft";
 import { nextStepFor } from "@/features/workspace/next-step";
 import { safeQuery } from "@/features/workspace/safe-query";
 import { DegradedNotice } from "@/features/workspace/components/degraded-notice";
@@ -62,6 +62,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ scenar
     },
   }[nextStep.kind];
   const market = scenario.draft ? marketFor(scenario.draft.countryCode) : null;
+  const resolvedDraft = scenario.draft ? resolveAutomaticDraft(scenario.draft).draft : null;
   const money = (minor: number) => market
     ? formatMoneyMinor(minor, market.currency, market.minorUnitExponent, market.countryCode)
     : String(minor);
@@ -116,7 +117,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ scenar
         ) : (
           <>
             {/* System Hardware Configuration */}
-            {scenario.draft && (
+            {resolvedDraft && (
               <div style={{ marginBottom: "20px" }}>
                 <h3 style={{ fontSize: "14px", fontWeight: "600", textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--muted)", marginBottom: "8px" }}>
                   Hardware Sizing Specifications
@@ -124,19 +125,19 @@ export default async function ProjectPage({ params }: { params: Promise<{ scenar
                 <dl className="client-summary">
                   <div>
                     <dt>Solar PV Capacity</dt>
-                    <dd>{scenario.draft.pvKwp > 0 ? `${scenario.draft.pvKwp} kWp` : "None"}</dd>
+                    <dd>{resolvedDraft.pvKwp > 0 ? `${resolvedDraft.pvKwp.toFixed(1)} kWp` : "None"}</dd>
                   </div>
                   <div>
                     <dt>Inverter Capacity</dt>
-                    <dd>{scenario.draft.inverterAcKw > 0 ? `${scenario.draft.inverterAcKw} kW AC` : "None"}</dd>
+                    <dd>{resolvedDraft.inverterAcKw > 0 ? `${resolvedDraft.inverterAcKw.toFixed(1)} kW AC` : "None"}</dd>
                   </div>
                   <div>
                     <dt>Battery Storage (BESS)</dt>
-                    <dd>{scenario.draft.batteryKwh > 0 ? `${scenario.draft.batteryKwh} kWh` : "None"}</dd>
+                    <dd>{resolvedDraft.batteryKwh > 0 ? `${resolvedDraft.batteryKwh.toFixed(1)} kWh` : "None"}</dd>
                   </div>
                   <div>
                     <dt>Target Autonomy</dt>
-                    <dd>{scenario.draft.backupHours > 0 ? `${scenario.draft.backupHours} hours` : "Standard"}</dd>
+                    <dd>{resolvedDraft.backupHours > 0 ? `${resolvedDraft.backupHours.toFixed(1)} hours` : "Standard"}</dd>
                   </div>
                 </dl>
               </div>
