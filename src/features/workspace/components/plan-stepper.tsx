@@ -308,6 +308,7 @@ export function PlanStepper({
   useEffect(() => {
     if (typeof window !== 'undefined' && !localStorage.getItem('stimapulse_tour_seen')) {
       setRunTour(true);
+      localStorage.setItem('stimapulse_tour_seen', 'true');
     }
   }, []);
 
@@ -315,7 +316,6 @@ export function PlanStepper({
     {
       target: '.calc-col-inputs',
       content: 'Welcome to StimaPulse! Start by configuring the energy load and market rules for your project.',
-      disableBeacon: true,
     },
     {
       target: '.calc-col-equipment',
@@ -349,11 +349,6 @@ export function PlanStepper({
       <Joyride 
         steps={tourSteps} 
         run={runTour} 
-        continuous 
-        showProgress 
-        showSkipButton 
-        styles={{ options: { primaryColor: '#0ea5e9' } }}
-        callback={(data) => { if (data.status === 'finished' || data.status === 'skipped') { localStorage.setItem('stimapulse_tour_seen', 'true'); setRunTour(false); } }}
       />
       <div className="plan-calculator">
       {/* Column A: Inputs */}
