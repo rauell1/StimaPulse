@@ -112,7 +112,8 @@ export async function POST(request: Request): Promise<Response> {
     });
     return result.toUIMessageStreamResponse();
   } catch (error) {
-    logger.error("assistant generation failed", { reason: error instanceof Error ? error.message : "unknown" });
-    return Response.json({ error: "The assistant is not configured or temporarily unavailable." }, { status: 503 });
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    logger.error("assistant generation failed", { reason: errorMessage });
+    return new Response(errorMessage || "Unknown stream error", { status: 500 });
   }
 }
