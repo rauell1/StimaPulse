@@ -51,13 +51,14 @@ const requestSchema = z.object({
 
 function runContext(run: NonNullable<Awaited<ReturnType<typeof getRunRecord>>>, analysis: string | null): string {
   if (!run.outputs) return "The selected calculation has no completed outputs.";
+  // We explicitly EXCLUDE the `dispatch` array here. It contains 8760 hourly data points 
+  // which causes a 400 Context Limit Exceeded error on NVIDIA's Llama 3.1 70B API.
   return JSON.stringify({
     runId: run.id,
     authority: run.authority,
     site: run.siteName,
     scenario: run.scenarioName,
     inputs: run.inputs,
-    dispatch: run.outputs.dispatch,
     financial: run.outputs.financial,
     warnings: run.outputs.warnings,
     engine: `${run.engineName} ${run.engineVersion}`,

@@ -119,7 +119,7 @@ export function AssistantChat({ runId, preview, compact = false, suggestions = [
           );
         })}
         {busy && <p className="ws-muted" role="status">Reviewing the available information...</p>}
-        {error && <p className="auth-error" role="alert">Error: {error.message === "An error occurred." ? "The AI assistant could not respond. This is usually due to a missing or invalid NVIDIA_API_KEY. Check Vercel environment variables." : (error.message || "The assistant could not respond.")}</p>}
+        {error && <p className="auth-error" role="alert">Error: {error.message || "The assistant could not respond."}</p>}
       </div>
       <form className="assistant-form" onSubmit={submit}>
         <label htmlFor={questionId}>Your question</label>
