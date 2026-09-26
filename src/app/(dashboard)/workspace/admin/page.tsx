@@ -4,43 +4,44 @@ import { auth } from "@/lib/auth";
 import { isSuperAdmin } from "@/lib/admin";
 import { db } from "@/db";
 import { organizations, waitlistEntries, emailSubscribers, auditEvents } from "@/db/schema";
-import { count, desc, eq } from "drizzle-orm";
+import { count, eq } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
 
 interface AdminCard {
   href: string;
-  icon: string;
   title: string;
   description: string;
   badge?: string;
-  badgeColor?: string;
   category: "launch-critical" | "management" | "communication" | "monitoring";
 }
 
 const ADMIN_CARDS: AdminCard[] = [
   // Launch Critical
-  { href: "/workspace/admin/invites", icon: "✉️", title: "Invite Controls", description: "Approve waitlist users and send them signup invites", category: "launch-critical", badge: "Launch critical", badgeColor: "#dc2626" },
-  { href: "/workspace/admin/health", icon: "💚", title: "System Health", description: "Live green/red status for DB, AI, email, and Redis", category: "launch-critical", badge: "Launch critical", badgeColor: "#dc2626" },
-  { href: "/workspace/admin/organizations", icon: "🏢", title: "Organization Management", description: "Manage plan tiers, trial periods, and suspend workspaces", category: "management" },
-  { href: "/workspace/admin/analytics", icon: "📊", title: "Platform Analytics", description: "Signups, active orgs, runs, and growth metrics", category: "monitoring" },
+  { href: "/workspace/admin/invites", title: "Invite Controls", description: "Approve waitlist users and send signup links", category: "launch-critical", badge: "Critical" },
+  { href: "/workspace/admin/health", title: "System Health", description: "Live status for DB, AI, email, and Redis", category: "launch-critical", badge: "Critical" },
+  
+  // Management
+  { href: "/workspace/admin/organizations", title: "Organization Management", description: "Manage plan tiers, trials, and suspend workspaces", category: "management" },
+  { href: "/workspace/admin/directory", title: "Directory & Impersonation", description: "Browse any workspace as that tenant to debug", category: "management" },
+  { href: "/workspace/admin/flags", title: "Feature Flags", description: "Control feature rollout per workspace", category: "management", badge: "Soon" },
+
+  // Monitoring
+  { href: "/workspace/admin/analytics", title: "Platform Analytics", description: "Signups, active orgs, runs, and growth metrics", category: "monitoring" },
+  { href: "/workspace/admin/audit", title: "Audit Log", description: "Track all platform actions for compliance", category: "monitoring" },
+  { href: "/workspace/admin/usage", title: "AI & API Usage", description: "Monitor token consumption and costs", category: "monitoring" },
+  
   // Communication
-  { href: "/workspace/admin/audiences", icon: "👥", title: "Audiences", description: "View waitlist entries and newsletter subscribers", category: "communication" },
-  { href: "/workspace/admin/newsletters", icon: "📬", title: "Newsletters", description: "Draft and broadcast messages to subscribers", category: "communication" },
-  { href: "/workspace/admin/alerts", icon: "📢", title: "System Alerts", description: "Publish a global banner visible to all users", category: "communication" },
-  // Monitoring & Compliance
-  { href: "/workspace/admin/audit", icon: "🔍", title: "Audit Log", description: "Track all platform actions for compliance and debugging", category: "monitoring" },
-  { href: "/workspace/admin/usage", icon: "🤖", title: "AI & API Usage", description: "Monitor token consumption and infrastructure costs", category: "monitoring" },
-  { href: "/workspace/admin/directory", icon: "🗂️", title: "Directory & Impersonation", description: "Browse any workspace as that tenant to debug issues", category: "management" },
-  // Future
-  { href: "/workspace/admin/flags", icon: "🚩", title: "Feature Flags", description: "Control feature rollout per workspace (coming soon)", category: "management", badge: "Coming soon", badgeColor: "#6b7280" },
+  { href: "/workspace/admin/audiences", title: "Audiences", description: "View waitlist entries and subscribers", category: "communication" },
+  { href: "/workspace/admin/newsletters", title: "Newsletters", description: "Draft and broadcast messages", category: "communication" },
+  { href: "/workspace/admin/alerts", title: "System Alerts", description: "Publish a global banner to all users", category: "communication" },
 ];
 
 const CATEGORY_LABELS: Record<string, string> = {
-  "launch-critical": "🔴 Launch Critical",
-  "management": "🏢 Management",
-  "communication": "📬 Communication",
-  "monitoring": "📊 Monitoring & Compliance",
+  "launch-critical": "Launch Critical",
+  "management": "Management",
+  "monitoring": "Monitoring & Compliance",
+  "communication": "Communication",
 };
 
 export default async function AdminHubPage() {
@@ -48,7 +49,6 @@ export default async function AdminHubPage() {
   if (!session?.user) redirect("/auth/sign-in");
   if (!isSuperAdmin(session.user.email)) redirect("/workspace");
 
-  // Quick stats for the hub header
   let stats = { orgs: 0, waitlist: 0, subscribers: 0, recentEvents: 0 };
   try {
     const [orgsResult, waitlistResult, subscribersResult, eventsResult] = await Promise.allSettled([
@@ -63,81 +63,88 @@ export default async function AdminHubPage() {
     if (eventsResult.status === "fulfilled") stats.recentEvents = eventsResult.value[0]?.n ?? 0;
   } catch { /* ignore */ }
 
-  const categories = ["launch-critical", "communication", "management", "monitoring"];
+  const categories = ["launch-critical", "management", "monitoring", "communication"];
 
   return (
-    <div style={{ maxWidth: 1000, display: "flex", flexDirection: "column", gap: "2.5rem" }}>
+    <div className="shell" style={{ maxWidth: 1000, display: "flex", flexDirection: "column", gap: "3rem", padding: "2rem 0" }}>
       {/* Header */}
-      <header style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-          <span style={{ fontSize: "1.75rem" }}>⚡</span>
-          <div>
-            <h1 style={{ margin: 0, fontSize: "1.75rem", fontWeight: 700, color: "var(--fg)" }}>Admin Hub</h1>
-            <p style={{ margin: 0, color: "var(--muted)", fontSize: "0.9rem" }}>StimaPulse platform management — visible only to you</p>
-          </div>
+      <header style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
+        <div>
+          <h1 style={{ margin: "0 0 0.5rem", fontSize: "1.75rem", fontWeight: 600, color: "var(--fg)", letterSpacing: "-0.02em" }}>Admin Hub</h1>
+          <p style={{ margin: 0, color: "var(--muted)", fontSize: "0.95rem" }}>Platform management. Visible only to super administrators.</p>
         </div>
 
         {/* Quick stats strip */}
-        <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap", marginTop: "0.5rem" }}>
+        <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap" }}>
           {[
             { label: "Workspaces", value: stats.orgs },
             { label: "Waitlist", value: stats.waitlist },
             { label: "Subscribers", value: stats.subscribers },
             { label: "Audit Events", value: stats.recentEvents },
           ].map(stat => (
-            <div key={stat.label} style={{ background: "var(--surface)", border: "1px solid var(--line)", borderRadius: "8px", padding: "0.5rem 1.25rem", textAlign: "center", minWidth: 90 }}>
-              <div style={{ fontSize: "1.5rem", fontWeight: 700, color: "var(--moss)" }}>{stat.value}</div>
-              <div style={{ fontSize: "0.75rem", color: "var(--muted)" }}>{stat.label}</div>
+            <div key={stat.label} style={{ display: "flex", flexDirection: "column", gap: "0.25rem", padding: "1rem 1.5rem", background: "var(--surface)", border: "1px solid var(--line)", borderRadius: "8px", minWidth: 120 }}>
+              <div style={{ fontSize: "1.5rem", fontWeight: 600, color: "var(--fg)" }}>{stat.value}</div>
+              <div style={{ fontSize: "0.8rem", color: "var(--muted)", fontWeight: 500 }}>{stat.label}</div>
             </div>
           ))}
         </div>
       </header>
 
       {/* Grouped cards */}
-      {categories.map(cat => {
-        const cards = ADMIN_CARDS.filter(c => c.category === cat);
-        return (
-          <section key={cat}>
-            <h2 style={{ margin: "0 0 0.75rem", fontSize: "0.8rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--muted)" }}>
-              {CATEGORY_LABELS[cat]}
-            </h2>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: "1rem" }}>
-              {cards.map(card => (
-                <Link
-                  key={card.href}
-                  href={card.href}
-                  style={{ textDecoration: "none", display: "block" }}
-                >
-                  <div style={{
-                    background: "var(--surface)",
-                    border: `1px solid ${cat === "launch-critical" ? "#fca5a5" : "var(--line)"}`,
-                    borderRadius: "var(--radius-lg, 12px)",
-                    padding: "1.25rem",
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "0.5rem",
-                    transition: "box-shadow 0.15s",
-                    cursor: "pointer",
-                  }}>
-                    <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between" }}>
-                      <span style={{ fontSize: "1.5rem" }}>{card.icon}</span>
-                      {card.badge && (
-                        <span style={{ fontSize: "0.65rem", fontWeight: 700, background: card.badgeColor + "20", color: card.badgeColor, border: `1px solid ${card.badgeColor}40`, padding: "0.15rem 0.5rem", borderRadius: "999px" }}>
-                          {card.badge}
-                        </span>
-                      )}
+      <div style={{ display: "flex", flexDirection: "column", gap: "2.5rem" }}>
+        {categories.map(cat => {
+          const cards = ADMIN_CARDS.filter(c => c.category === cat);
+          return (
+            <section key={cat}>
+              <h2 style={{ margin: "0 0 1rem", fontSize: "0.85rem", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--muted)" }}>
+                {CATEGORY_LABELS[cat]}
+              </h2>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: "1rem" }}>
+                {cards.map(card => (
+                  <Link
+                    key={card.href}
+                    href={card.href}
+                    style={{ textDecoration: "none", display: "block", outline: "none" }}
+                  >
+                    <div style={{
+                      background: "var(--surface)",
+                      border: "1px solid var(--line)",
+                      borderRadius: "8px",
+                      padding: "1.25rem",
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: "0.75rem",
+                      height: "100%",
+                      transition: "border-color 0.15s, transform 0.15s",
+                    }}
+                    onMouseEnter={(e) => { e.currentTarget.style.borderColor = "var(--moss)"; e.currentTarget.style.transform = "translateY(-1px)"; }}
+                    onMouseLeave={(e) => { e.currentTarget.style.borderColor = "var(--line)"; e.currentTarget.style.transform = "none"; }}
+                    >
+                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "1rem" }}>
+                        <div style={{ fontWeight: 600, color: "var(--fg)", fontSize: "0.95rem" }}>{card.title}</div>
+                        {card.badge && (
+                          <span style={{ 
+                            fontSize: "0.7rem", 
+                            fontWeight: 600, 
+                            background: card.badge === "Critical" ? "var(--warning)" : "var(--surface-muted)", 
+                            color: card.badge === "Critical" ? "var(--warning-surface)" : "var(--muted)", 
+                            padding: "0.15rem 0.5rem", 
+                            borderRadius: "999px",
+                            whiteSpace: "nowrap"
+                          }}>
+                            {card.badge}
+                          </span>
+                        )}
+                      </div>
+                      <div style={{ fontSize: "0.85rem", color: "var(--muted)", lineHeight: 1.4 }}>{card.description}</div>
                     </div>
-                    <div>
-                      <div style={{ fontWeight: 600, color: "var(--fg)", fontSize: "0.95rem" }}>{card.title}</div>
-                      <div style={{ fontSize: "0.8rem", color: "var(--muted)", marginTop: "0.2rem", lineHeight: 1.4 }}>{card.description}</div>
-                    </div>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </section>
-        );
-      })}
+                  </Link>
+                ))}
+              </div>
+            </section>
+          );
+        })}
+      </div>
     </div>
   );
 }

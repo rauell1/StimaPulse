@@ -4,6 +4,7 @@ import { isSuperAdmin } from "@/lib/admin";
 import { db } from "@/db";
 import { sql } from "drizzle-orm";
 import { serverEnv } from "@/lib/config/env";
+import { LocalTime } from "@/components/local-time";
 
 export const dynamic = "force-dynamic";
 
@@ -40,7 +41,7 @@ export default async function HealthPage() {
       <header>
         <h1 style={{ margin: "0 0 0.5rem", fontSize: "1.5rem", color: "var(--fg)" }}>Environment Health</h1>
         <p style={{ margin: 0, color: "var(--muted)" }}>Live status of external services and configurations.</p>
-        <p style={{ fontSize: "0.8rem", color: "var(--muted)", marginTop: "0.5rem" }}>Last checked: {new Date().toLocaleString()}</p>
+        <p style={{ fontSize: "0.8rem", color: "var(--muted)", marginTop: "0.5rem" }}>Last checked: <LocalTime date={new Date().toISOString()} /></p>
       </header>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: "1rem" }}>
         {checks.map(check => {

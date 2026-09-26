@@ -4,6 +4,7 @@ import { isSuperAdmin } from "@/lib/admin";
 import { db } from "@/db";
 import { auditEvents, organizations } from "@/db/schema";
 import { desc, eq } from "drizzle-orm";
+import { LocalTime } from "@/components/local-time";
 
 export const dynamic = "force-dynamic";
 
@@ -173,7 +174,7 @@ export default async function AuditPage({
                       fontSize: "0.8rem",
                     }}
                   >
-                    {new Date(event.createdAt).toLocaleString()}
+                    <LocalTime date={event.createdAt} />
                   </td>
 
                   {/* Organization */}
