@@ -30,7 +30,7 @@ export function resolveModel(): LanguageModel {
     baseURL: NVIDIA_BASE_URL,
     apiKey: keys[0],
   });
-  return provider("nvidia/nemotron-3.5-lightning-30b-a3b");
+  return provider("meta/llama-3.1-70b-instruct");
 }
 
 /**
