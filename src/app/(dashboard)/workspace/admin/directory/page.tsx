@@ -13,17 +13,22 @@ export default async function DirectoryPage() {
   if (!isSuperAdmin(session.user.email)) redirect("/workspace");
 
   // Fetch organizations and their members
-  const orgs = await db().select({
-    id: organizations.id,
-    name: organizations.name,
-    domain: organizations.emailDomain,
-    createdAt: organizations.createdAt,
-    members: sql<number>`count(${organizationMembers.authUserId})`,
-  })
-  .from(organizations)
-  .leftJoin(organizationMembers, eq(organizations.id, organizationMembers.organizationId))
-  .groupBy(organizations.id)
-  .orderBy(desc(organizations.createdAt));
+  let orgs: { id: string; name: string; domain: string | null; createdAt: Date; members: number }[] = [];
+  try {
+    orgs = await db().select({
+      id: organizations.id,
+      name: organizations.name,
+      domain: organizations.emailDomain,
+      createdAt: organizations.createdAt,
+      members: sql<number>`count(${organizationMembers.authUserId})`,
+    })
+    .from(organizations)
+    .leftJoin(organizationMembers, eq(organizations.id, organizationMembers.organizationId))
+    .groupBy(organizations.id)
+    .orderBy(desc(organizations.createdAt));
+  } catch {
+    // Render empty state on DB error
+  }
 
   return (
     <div style={{ maxWidth: 900, display: "flex", flexDirection: "column", gap: "2rem" }}>

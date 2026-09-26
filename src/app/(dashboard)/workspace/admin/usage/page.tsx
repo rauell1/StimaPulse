@@ -12,7 +12,12 @@ export default async function UsagePage() {
   if (!session?.user) redirect("/auth/sign-in");
   if (!isSuperAdmin(session.user.email)) redirect("/workspace");
 
-  const usageLogs = await db().select().from(apiUsage).orderBy(desc(apiUsage.createdAt)).limit(100);
+  let usageLogs: typeof apiUsage.$inferSelect[] = [];
+  try {
+    usageLogs = await db().select().from(apiUsage).orderBy(desc(apiUsage.createdAt)).limit(100);
+  } catch {
+    // Table may not exist yet — page still renders with empty state
+  }
 
   return (
     <div style={{ maxWidth: 800, display: "flex", flexDirection: "column", gap: "2rem" }}>

@@ -3,7 +3,7 @@ import { auth } from "@/lib/auth";
 import { isSuperAdmin } from "@/lib/admin";
 import { db } from "@/db";
 import { systemAlerts } from "@/db/schema";
-import { desc, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 
 export const dynamic = "force-dynamic";
@@ -16,15 +16,17 @@ async function saveAlertAction(formData: FormData) {
   const message = formData.get("message") as string;
   const action = formData.get("action") as string;
 
-  if (action === "clear") {
-    await db().update(systemAlerts).set({ isActive: false }).where(eq(systemAlerts.isActive, true));
-  } else if (action === "publish" && message) {
-    // Clear old active alerts
-    await db().update(systemAlerts).set({ isActive: false }).where(eq(systemAlerts.isActive, true));
-    // Insert new
-    await db().insert(systemAlerts).values({ message, isActive: true });
+  try {
+    if (action === "clear") {
+      await db().update(systemAlerts).set({ isActive: false }).where(eq(systemAlerts.isActive, true));
+    } else if (action === "publish" && message) {
+      await db().update(systemAlerts).set({ isActive: false }).where(eq(systemAlerts.isActive, true));
+      await db().insert(systemAlerts).values({ message, isActive: true });
+    }
+    revalidatePath("/", "layout");
+  } catch (err) {
+    console.error("saveAlertAction failed:", err);
   }
-  revalidatePath("/", "layout");
 }
 
 export default async function AlertsPage() {
@@ -32,8 +34,13 @@ export default async function AlertsPage() {
   if (!session?.user) redirect("/auth/sign-in");
   if (!isSuperAdmin(session.user.email)) redirect("/workspace");
 
-  const activeAlert = await db().select().from(systemAlerts).where(eq(systemAlerts.isActive, true)).limit(1);
-  const current = activeAlert[0]?.message || "";
+  let current = "";
+  try {
+    const activeAlert = await db().select().from(systemAlerts).where(eq(systemAlerts.isActive, true)).limit(1);
+    current = activeAlert[0]?.message || "";
+  } catch {
+    // Table may not exist yet — page still renders usably
+  }
 
   return (
     <div style={{ maxWidth: 600, display: "flex", flexDirection: "column", gap: "2rem" }}>
