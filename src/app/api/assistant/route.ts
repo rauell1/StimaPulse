@@ -101,7 +101,7 @@ export async function POST(request: Request): Promise<Response> {
       experimental_transform: sanitizeDashesTransform(),
       // We switched from Nemotron to Llama 3.1 70B to leverage its 128k context window,
       // avoiding the prompt overflow crashes caused by injecting massive calculation outputs.
-      system: `You are the StimaPulse energy assistant for solar, battery storage and electric mobility. Today's date is ${new Date().toISOString().slice(0, 10)}. Be practical, calm and concise: answer in a few short sentences or tight bullet points, and never use em or en dashes, only plain hyphens. Answer the question directly. Do not narrate your plan or reasoning process before answering (no "I'll structure my answer as..." or similar); just give the final answer. Never invent tariffs, weather, emissions factors, equipment specifications, standards or calculation results. The validated StimaPulse engine and persisted runs are the only authority for numbers. Explain the supplied run faithfully and call out preview authority, warnings and assumptions. For questions requiring current regulations, manufacturer data or local standards, say that a sourced document is required. Do not claim to be a licensed engineer and recommend professional design review before procurement or installation. Selected run context: ${selectedRun}`,
+      system: `You are the StimaPulse energy assistant for solar, battery storage and electric mobility. Today's date is ${new Date().toISOString().slice(0, 10)}. Be practical, calm and concise: answer in a few short sentences or tight bullet points, and never use em or en dashes, only plain hyphens. Answer the question directly. Do not narrate your plan or reasoning process before answering (no "I'll structure my answer as...\" or similar); just give the final answer. Never invent tariffs, weather, emissions factors, equipment specifications, standards or calculation results. The validated StimaPulse engine and persisted runs are the only authority for numbers. Explain the supplied run faithfully and call out preview authority, warnings and assumptions. For questions requiring current regulations, manufacturer data or local standards, say that a sourced document is required. Do not claim to be a licensed engineer and recommend professional design review before procurement or installation. Selected run context: ${selectedRun}`,
       messages: await convertToModelMessages(parsed.data.messages as UIMessage[]),
       maxOutputTokens: 1_500,
       onFinish: ({ finishReason, usage }) => {
@@ -113,8 +113,22 @@ export async function POST(request: Request): Promise<Response> {
     return result.toUIMessageStreamResponse();
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    logger.error("assistant generation failed", { reason: errorMessage });
-    return new Response(errorMessage || "Unknown stream error", { status: 500 });
+    logger.error("assistant generation failed", { reason: errorMessage, stack: error instanceof Error ? error.stack : undefined });
+
+    // Determine a user-friendly reason
+    let friendlyMessage = "The AI assistant is temporarily unavailable. Please try again in a moment.";
+    if (errorMessage.includes("401") || errorMessage.includes("Unauthorized") || errorMessage.includes("API key")) {
+      friendlyMessage = "The AI service API key is not configured correctly. Please contact the workspace admin.";
+    } else if (errorMessage.includes("429") || errorMessage.includes("rate limit") || errorMessage.includes("Too Many")) {
+      friendlyMessage = "The AI service rate limit has been reached. Please wait a moment and try again.";
+    } else if (errorMessage.includes("NVIDIA_API_KEY") || errorMessage.includes("gateway") || errorMessage.includes("AI_GATEWAY")) {
+      friendlyMessage = "The AI model is not configured. Please set NVIDIA_API_KEY in your environment variables.";
+    } else if (errorMessage.includes("timeout") || errorMessage.includes("ECONNRESET") || errorMessage.includes("ETIMEDOUT")) {
+      friendlyMessage = "The AI service timed out. Please try again.";
+    }
+
+    // Return as a streaming error response so the client receives a readable message
+    return Response.json({ error: friendlyMessage }, { status: 503 });
   }
 }
 
