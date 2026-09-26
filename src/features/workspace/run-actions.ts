@@ -3,7 +3,7 @@
 import { createHash } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, like, desc } from "drizzle-orm";
 import { auth } from "@/lib/auth";
 import { db } from "@/db";
 import {
@@ -96,18 +96,24 @@ export async function requestAuthoritativeRunAction(
   }
 
   // Idempotency: an identical succeeded run already answers this request.
-  const key = runIdempotencyKey(scenarioId, scenario.assumptionSetId);
+  const baseKey = runIdempotencyKey(scenarioId, scenario.assumptionSetId);
   const existing = await db()
-    .select({ id: calculationRuns.id, status: calculationRuns.status })
+    .select({ id: calculationRuns.id, status: calculationRuns.status, idempotencyKey: calculationRuns.idempotencyKey })
     .from(calculationRuns)
-    .where(eq(calculationRuns.idempotencyKey, key))
+    .where(like(calculationRuns.idempotencyKey, `${baseKey}%`))
+    .orderBy(desc(calculationRuns.createdAt))
     .limit(1);
+    
   if (existing[0]?.status === "succeeded") {
     redirect(`/workspace/projects/${scenarioId}?run=${existing[0].id}`);
   }
   if (existing[0] && ["queued", "running"].includes(existing[0].status)) {
     return { error: "An identical run is already in progress." };
   }
+
+  const attemptMatch = existing[0]?.idempotencyKey?.match(/-(\d+)$/);
+  const attempt = attemptMatch ? parseInt(attemptMatch[1], 10) + 1 : (existing.length > 0 ? 1 : 0);
+  const key = attempt === 0 ? baseKey : `${baseKey}-${attempt}`;
 
   const quota = await checkAuthoritativeRunQuota(ctx.organizationId);
   if (!quota.allowed) {
@@ -129,33 +135,40 @@ export async function requestAuthoritativeRunAction(
   const database = db();
 
   // 1. Record the queued job before any work happens.
-  await database.batch([
-    database.insert(calculationRuns).values({
-      id: runId,
-      scenarioId,
-      assumptionSetId: scenario.assumptionSetId,
-      engineName: SERVER_ENGINE_NAME,
-      engineVersion: ENGINE_VERSION,
-      schemaVersion: SCHEMA_VERSION,
-      authority: "authoritative",
-      status: "queued",
-      inputs,
-      idempotencyKey: key,
-      requestedBy: ctx.authUserId,
-    }),
-    database.insert(calculationRunEvents).values({
-      runId,
-      sequence: 1,
-      eventType: "queued",
-    }),
-    database.insert(auditEvents).values({
-      organizationId: ctx.organizationId,
-      authUserId: ctx.authUserId,
-      action: "run.request-authoritative",
-      subjectType: "calculation_run",
-      subjectId: runId,
-    }),
-  ]);
+  try {
+    await database.batch([
+      database.insert(calculationRuns).values({
+        id: runId,
+        scenarioId,
+        assumptionSetId: scenario.assumptionSetId,
+        engineName: SERVER_ENGINE_NAME,
+        engineVersion: ENGINE_VERSION,
+        schemaVersion: SCHEMA_VERSION,
+        authority: "authoritative",
+        status: "queued",
+        inputs,
+        idempotencyKey: key,
+        requestedBy: ctx.authUserId,
+      }),
+      database.insert(calculationRunEvents).values({
+        runId,
+        sequence: 1,
+        eventType: "queued",
+      }),
+      database.insert(auditEvents).values({
+        organizationId: ctx.organizationId,
+        authUserId: ctx.authUserId,
+        action: "run.request-authoritative",
+        subjectType: "calculation_run",
+        subjectId: runId,
+      }),
+    ]);
+  } catch (error: any) {
+    if (error.code === "23505" && error.message?.includes("idempotency")) {
+      return { error: "An identical run is already in progress." };
+    }
+    throw error;
+  }
 
   let dispatch: Awaited<ReturnType<typeof dispatchAuthoritativeRun>>;
   try {
