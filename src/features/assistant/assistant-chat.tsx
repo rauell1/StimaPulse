@@ -123,7 +123,23 @@ export function AssistantChat({ runId, preview, compact = false, suggestions = [
       </div>
       <form className="assistant-form" onSubmit={submit}>
         <label htmlFor={questionId}>Your question</label>
-        <textarea id={questionId} value={input} onChange={(event) => setInput(event.target.value)} maxLength={2_000} rows={compact ? 2 : 3} placeholder="Why is this system still importing energy after sunset?" />
+        <textarea 
+          id={questionId} 
+          value={input} 
+          onChange={(event) => setInput(event.target.value)} 
+          maxLength={2_000} 
+          rows={compact ? 2 : 3} 
+          placeholder="Why is this system still importing energy after sunset?" 
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+              e.preventDefault();
+              if (input.trim() && !busy) {
+                const form = e.currentTarget.form;
+                if (form) form.requestSubmit();
+              }
+            }
+          }}
+        />
         <button className="primary-button" type="submit" disabled={busy || !input.trim()}>Ask StimaPulse</button>
       </form>
       <p className="sim-basis" role="note">Questions and selected calculation details are sent to the configured AI provider. AI explanations can be incomplete. Confirm designs, standards, tariffs and equipment with qualified professionals and sourced documents.</p>

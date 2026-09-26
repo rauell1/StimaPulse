@@ -105,9 +105,23 @@ export async function POST(request: Request): Promise<Response> {
       system: `You are the StimaPulse energy assistant for solar, battery storage and electric mobility. Today's date is ${new Date().toISOString().slice(0, 10)}. Be practical, calm and concise: answer in a few short sentences or tight bullet points, and never use em or en dashes, only plain hyphens. Answer the question directly. Do not narrate your plan or reasoning process before answering (no "I'll structure my answer as...\" or similar); just give the final answer. Never invent tariffs, weather, emissions factors, equipment specifications, standards or calculation results. The validated StimaPulse engine and persisted runs are the only authority for numbers. Explain the supplied run faithfully and call out preview authority, warnings and assumptions. For questions requiring current regulations, manufacturer data or local standards, say that a sourced document is required. Do not claim to be a licensed engineer and recommend professional design review before procurement or installation. Selected run context: ${selectedRun}`,
       messages: await convertToModelMessages(parsed.data.messages as UIMessage[]),
       maxOutputTokens: 1_500,
-      onFinish: ({ finishReason, usage }) => {
+      onFinish: async ({ finishReason, usage }) => {
         if (finishReason !== "stop") {
           logger.warn("assistant generation ended early", { finishReason, outputTokens: usage.outputTokens });
+        }
+        try {
+          const { db } = await import("@/db");
+          const { apiUsage } = await import("@/db/schema");
+          const env = serverEnv();
+          
+          await db().insert(apiUsage).values({
+            model: env.NVIDIA_DOCUMENT_MODEL || "meta/llama-3.1-70b-instruct",
+            promptTokens: usage.promptTokens,
+            completionTokens: usage.completionTokens,
+            totalTokens: usage.totalTokens,
+          });
+        } catch (err) {
+          logger.error("Failed to log API usage", { error: err });
         }
       },
     });
