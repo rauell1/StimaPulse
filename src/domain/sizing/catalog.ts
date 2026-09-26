@@ -191,6 +191,26 @@ export const SEED_EV_CHARGERS: EvChargerProduct[] = [
   { id: "supa-ldc-280-d", brand: "SupaChaja", model: "SLDC280-D (Liquid Cooled 360kW DC)", type: "DC", ratedKw: 360, ports: 2, price: 4050000, confidence: "confirmed" },
   { id: "supa-ldc-320-d", brand: "SupaChaja", model: "SLDC320-D (Liquid Cooled 320kW DC)", type: "DC", ratedKw: 320, ports: 2, price: 4300000, confidence: "confirmed" },
   { id: "supa-ldc-360-d", brand: "SupaChaja", model: "SLDC360-D (Liquid Cooled 360kW DC)", type: "DC", ratedKw: 360, ports: 2, price: 4550000, confidence: "confirmed" },
+
+  // Standalone AC Chargers
+  { id: "supa-ac-7-s", brand: "SupaChaja", model: "SBAC7-S (Standalone 7kW AC)", type: "AC", ratedKw: 7, ports: 1, price: 85000, confidence: "confirmed" },
+  { id: "supa-ac-14-s", brand: "SupaChaja", model: "SBAC14-S (Standalone 14kW AC)", type: "AC", ratedKw: 14, ports: 1, price: 100000, confidence: "confirmed" },
+
+  // Advertising AC Chargers
+  { id: "supa-adv-ac-28-d-single", brand: "SupaChaja", model: "SAAC28-D (Advertising 28kW AC Single Screen)", type: "AC", ratedKw: 28, ports: 2, price: 750000, confidence: "confirmed" },
+  { id: "supa-adv-ac-28-d-dual", brand: "SupaChaja", model: "SAAC28-D (Advertising 28kW AC Dual Screen)", type: "AC", ratedKw: 28, ports: 2, price: 1050000, confidence: "confirmed" },
+
+  // AC Adaptors
+  { id: "supa-adapt-t2-t1", brand: "SupaChaja", model: "SPACT2T1 (Type 2 to Type 1 AC)", type: "AC", ratedKw: 22, ports: 2, price: 8500, confidence: "confirmed" },
+  { id: "supa-adapt-t2-gbt1", brand: "SupaChaja", model: "SPACT2GB1 (Type 2 to GBT 1-Phase AC)", type: "AC", ratedKw: 22, ports: 2, price: 11250, confidence: "confirmed" },
+  { id: "supa-adapt-t2-gbt3", brand: "SupaChaja", model: "SPACT2GB3 (Type 2 to GBT 3-Phase AC)", type: "AC", ratedKw: 22, ports: 2, price: 11250, confidence: "confirmed" },
+  { id: "supa-adapt-t2-tesla", brand: "SupaChaja", model: "SPACT2TS (Type 2 to Tesla AC)", type: "AC", ratedKw: 22, ports: 2, price: 11500, confidence: "confirmed" },
+  
+  // DC Adaptors
+  { id: "supa-adapt-ccs2-ccs1", brand: "SupaChaja", model: "SPDC2C1 (CCS2 to CCS1 DC)", type: "DC", ratedKw: 250, ports: 2, price: 25500, confidence: "confirmed" },
+  { id: "supa-adapt-ccs2-tesla", brand: "SupaChaja", model: "SPDC2TS (CCS2 to Tesla DC)", type: "DC", ratedKw: 250, ports: 2, price: 13250, confidence: "confirmed" },
+  { id: "supa-adapt-ccs2-chademo", brand: "SupaChaja", model: "SPDC2CD (CCS2 to ChaDeMo DC)", type: "DC", ratedKw: 150, ports: 2, price: 145000, confidence: "confirmed" },
+  { id: "supa-adapt-ccs2-gbt", brand: "SupaChaja", model: "SPDC2GB (CCS2 to GBT DC)", type: "DC", ratedKw: 250, ports: 2, price: 120000, confidence: "confirmed" },
 ];
 
 export const SEED_PANELS: PanelProduct[] = [
