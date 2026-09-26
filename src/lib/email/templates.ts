@@ -92,7 +92,7 @@ function layout(input: LayoutInput): string {
         <table role="presentation" cellpadding="0" cellspacing="0" style="display:inline-table">
           <tr>
             <td style="vertical-align:middle;padding-right:10px">
-              <img src="https://energymonitoringdashboard.vercel.app/logo-transparent.png" width="26" height="26" alt="StimaPulse Logo" style="display:block;border:0" />
+              <img src="${process.env.APP_BASE_URL || 'https://StimaPulse.app'}/logo-transparent.png" width="26" height="26" alt="StimaPulse Logo" style="display:block;border:0" />
             </td>
             <td style="vertical-align:middle">
               <span style="color:#ffffff;font-size:18px;font-weight:800;letter-spacing:.2px">${BRAND.name}</span>
