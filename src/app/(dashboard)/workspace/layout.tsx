@@ -33,8 +33,13 @@ export default async function WorkspaceLayout({
   const context = await getWorkspaceContext();
   const { data: session } = await auth.getSession();
   const userEmail = session?.user?.email;
-  const activeAlert = await db().select().from(systemAlerts).where(eq(systemAlerts.isActive, true)).limit(1);
-  const globalAlertMessage = activeAlert[0]?.message;
+  let globalAlertMessage: string | null = null;
+  try {
+    const activeAlert = await db().select().from(systemAlerts).where(eq(systemAlerts.isActive, true)).limit(1);
+    globalAlertMessage = activeAlert[0]?.message ?? null;
+  } catch {
+    // If the system_alerts table doesn't exist yet or DB is unavailable, skip the banner silently.
+  }
 
   logger.info("workspace-layout-auth-check", {
     sessionPresent: Boolean(context),
