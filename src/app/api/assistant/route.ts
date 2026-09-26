@@ -94,11 +94,9 @@ export async function POST(request: Request): Promise<Response> {
 
   try {
     const result = streamText({
-      // Resilient NVIDIA client: rotates keys and falls back across models, and
-      // degrades to the gateway model when NVIDIA is unconfigured. Retries are
-      // owned by the client's fetch, so disable the SDK's own retry loop.
+      // Resilient NVIDIA client: falls back across models, and degrades to the 
+      // gateway model when NVIDIA is unconfigured. SDK handles transient retries.
       model: resolveModel(),
-      maxRetries: 0,
       experimental_transform: sanitizeDashesTransform(),
       // "detailed thinking off" is NVIDIA's documented Nemotron directive to
       // disable extended chain-of-thought generation. Without it, this model
@@ -108,7 +106,7 @@ export async function POST(request: Request): Promise<Response> {
 
 You are the StimaPulse energy assistant for solar, battery storage and electric mobility. Today's date is ${new Date().toISOString().slice(0, 10)}. Be practical, calm and concise: answer in a few short sentences or tight bullet points, and never use em or en dashes, only plain hyphens. Answer the question directly. Do not narrate your plan or reasoning process before answering (no "I'll structure my answer as..." or similar); just give the final answer. Never invent tariffs, weather, emissions factors, equipment specifications, standards or calculation results. The validated StimaPulse engine and persisted runs are the only authority for numbers. Explain the supplied run faithfully and call out preview authority, warnings and assumptions. For questions requiring current regulations, manufacturer data or local standards, say that a sourced document is required. Do not claim to be a licensed engineer and recommend professional design review before procurement or installation. Selected run context: ${selectedRun}`,
       messages: await convertToModelMessages(parsed.data.messages as UIMessage[]),
-      maxOutputTokens: 4_000,
+      maxOutputTokens: 1_500,
       onFinish: ({ finishReason, usage }) => {
         if (finishReason !== "stop") {
           logger.warn("assistant generation ended early", { finishReason, outputTokens: usage.outputTokens });
