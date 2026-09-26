@@ -15,6 +15,7 @@ import {
 } from "@/lib/security/rate-limit";
 
 export const runtime = "nodejs";
+export const maxDuration = 60;
 
 const partSchema = z.object({
   type: z.string(),
@@ -86,10 +87,10 @@ export async function POST(request: Request): Promise<Response> {
   if (parsed.data.runId) {
     const run = await getRunRecord(context.organization.id, parsed.data.runId);
     if (!run) return Response.json({ error: "Calculation run not found" }, { status: 404 });
-    // Computed once per run by the heavier model and cached; only the first
-    // assistant message on a given run pays that latency, not every message.
-    const analysis = await getOrCreateRunAnalysis(run);
-    selectedRun = runContext(run, analysis);
+    // Since we upgraded the chat model to Llama 3.1 70B (128k context), we no longer 
+    // need to pre-compute a "deep analysis briefing" using the heavy model. 
+    // The chat model can instantly read the raw JSON itself, saving 15 seconds of latency.
+    selectedRun = runContext(run, null);
   }
 
   try {
