@@ -1203,6 +1203,8 @@ details.engineering-details {
 }
 
 .overview-metrics-grid .metric-card {
+  min-width: 0;
+  container-type: inline-size;
   background: #fff;
   padding: 24px;
   display: flex;
@@ -1220,14 +1222,16 @@ details.engineering-details {
 
 .overview-metrics-grid .metric-card p {
   margin: 0;
-  font: 600 28px var(--font-display);
+  font: 600 28px/1.2 var(--font-display);
+  font-size: clamp(18px, 9cqi, 28px);
+  overflow-wrap: anywhere;
   letter-spacing: -0.03em;
   color: var(--ink);
 }
 
 @media (max-width: 850px) {
   .overview-metrics-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
