@@ -112,13 +112,12 @@ export async function POST(request: Request): Promise<Response> {
         try {
           const { db } = await import("@/db");
           const { apiUsage } = await import("@/db/schema");
-          const env = serverEnv();
           
           await db().insert(apiUsage).values({
-            model: env.NVIDIA_DOCUMENT_MODEL || "meta/llama-3.1-70b-instruct",
-            promptTokens: usage.promptTokens,
-            completionTokens: usage.completionTokens,
-            totalTokens: usage.totalTokens,
+            model: process.env.NVIDIA_DOCUMENT_MODEL || "meta/llama-3.1-70b-instruct",
+            promptTokens: (usage as any).promptTokens ?? 0,
+            completionTokens: (usage as any).completionTokens ?? 0,
+            totalTokens: (usage as any).totalTokens ?? 0,
           });
         } catch (err) {
           logger.error("Failed to log API usage", { error: err });
