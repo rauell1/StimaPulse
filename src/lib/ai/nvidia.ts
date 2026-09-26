@@ -1,5 +1,5 @@
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
-import type { LanguageModel } from "ai";
+import { gateway, type LanguageModel } from "ai";
 import { serverEnv } from "@/lib/config/env";
 
 const NVIDIA_BASE_URL = "https://integrate.api.nvidia.com/v1";
@@ -17,19 +17,14 @@ export function parseKeys(raw: string | undefined): string[] {
 /**
  * Resolves the language model used for all AI roles.
  *
- * Pinned strictly to nvidia/nemotron-3.5-lightning-30b-a3b via NVIDIA's
- * hosted API. Confirmed on the account's build.nvidia.com dashboard as a
- * "Free Endpoint" model, so it's actually invokable by this account's key
- * (unlike several other NVIDIA models tried, which returned "Function not
- * found for account" -- catalog-listed but not entitled for hosted
- * invocation). Chosen over the previously used meta/llama-3.2-90b-vision-
- * instruct (a 90B dense model) for latency: this is a ~3B-active-parameter
- * MoE ("Lightning"), NVIDIA's own fastest Free Endpoint chat model.
- * meta/llama-3.3-70b-instruct still isn't an option: it does not exist in
- * NVIDIA's catalog at all.
+ * Falls back to the gateway AI_MODEL if NVIDIA_API_KEY is not configured.
  */
 export function resolveModel(): LanguageModel {
-  const keys = parseKeys(serverEnv().NVIDIA_API_KEY);
+  const env = serverEnv();
+  const keys = parseKeys(env.NVIDIA_API_KEY);
+  if (keys.length === 0) {
+    return gateway(env.AI_MODEL);
+  }
   const provider = createOpenAICompatible({
     name: "nvidia",
     baseURL: NVIDIA_BASE_URL,
@@ -39,14 +34,16 @@ export function resolveModel(): LanguageModel {
 }
 
 /**
- * Resolves the heavier model used for one-time, per-run analysis (see
- * src/features/workspace/run-analysis.ts) rather than live chat replies.
- * Uses NVIDIA_HEAVY_API_KEY when set so this workload's key/quota stays
- * separate from the light chat model's NVIDIA_API_KEY; falls back to
- * NVIDIA_API_KEY so nothing breaks before the second key is configured.
+ * Resolves the heavier model used for one-time, per-run analysis.
+ * Uses NVIDIA_HEAVY_API_KEY when set, falls back to NVIDIA_API_KEY, 
+ * and falls back to the gateway AI_MODEL if neither is configured.
  */
 export function resolveHeavyModel(): LanguageModel {
-  const keys = parseKeys(serverEnv().NVIDIA_HEAVY_API_KEY ?? serverEnv().NVIDIA_API_KEY);
+  const env = serverEnv();
+  const keys = parseKeys(env.NVIDIA_HEAVY_API_KEY ?? env.NVIDIA_API_KEY);
+  if (keys.length === 0) {
+    return gateway(env.AI_MODEL);
+  }
   const provider = createOpenAICompatible({
     name: "nvidia-heavy",
     baseURL: NVIDIA_BASE_URL,
