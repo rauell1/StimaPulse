@@ -54,3 +54,16 @@ export function resolveHeavyModel(): LanguageModel {
   });
   return provider("meta/llama-3.2-90b-vision-instruct");
 }
+
+/** Uses only the document workload's dedicated NVIDIA configuration. */
+export function resolveDocumentModel(): LanguageModel {
+  const env = serverEnv();
+  const apiKey = parseKeys(env.NVIDIA_DOCUMENT_API_KEY)[0];
+  if (!apiKey) throw new Error("NVIDIA_DOCUMENT_API_KEY is required for document extraction");
+  const provider = createOpenAICompatible({
+    name: "nvidia-document",
+    baseURL: env.NVIDIA_DOCUMENT_BASE_URL,
+    apiKey,
+  });
+  return provider(env.NVIDIA_DOCUMENT_MODEL);
+}

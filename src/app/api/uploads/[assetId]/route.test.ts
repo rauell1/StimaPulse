@@ -11,7 +11,7 @@ vi.mock("@/db", () => ({ db: () => {
   return query;
 } }));
 vi.mock("@/lib/observability/logger", () => ({ logger: { error: vi.fn(), info: vi.fn() } }));
-vi.mock("@/lib/ai/nvidia", () => ({ resolveModel: () => "test-model" }));
+vi.mock("@/lib/ai/nvidia", () => ({ resolveDocumentModel: () => "test-model" }));
 vi.mock("ai", () => ({ generateObject: mocks.generate }));
 vi.mock("pdf-parse", () => ({ PDFParse: class { getText = mocks.text; destroy = async () => {}; } }));
 import { GET } from "./route";
