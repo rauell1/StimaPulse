@@ -5,6 +5,7 @@ import { db } from "@/db";
 import { waitlistEntries } from "@/db/schema";
 import { desc } from "drizzle-orm";
 import { sendInviteAction } from "./actions";
+import { LocalTime } from "@/components/local-time";
 
 export const dynamic = "force-dynamic";
 
@@ -30,7 +31,7 @@ export default async function InvitesPage() {
   return (
     <div style={{ padding: "2rem", maxWidth: 900, margin: "0 auto" }}>
       <h1 style={{ fontSize: "1.5rem", fontWeight: 700, marginBottom: "0.5rem", color: "var(--fg)" }}>
-        Waitlist — Send Invites
+        Waitlist - Send Invites
       </h1>
       <p style={{ color: "var(--muted)", marginBottom: "1.5rem", fontSize: "0.9rem" }}>
         Confirmed entries have verified their email. Send them a signup invite to create their StimaPulse account.
@@ -113,14 +114,10 @@ export default async function InvitesPage() {
                       </span>
                     </td>
                     <td style={{ padding: "0.75rem 1rem", color: "var(--muted)" }}>
-                      {entry.createdAt
-                        ? new Date(entry.createdAt).toLocaleDateString()
-                        : "—"}
+                      {entry.createdAt ? <LocalTime date={entry.createdAt} showTime={false} /> : "-"}
                     </td>
                     <td style={{ padding: "0.75rem 1rem", color: "var(--muted)" }}>
-                      {entry.confirmedAt
-                        ? new Date(entry.confirmedAt).toLocaleDateString()
-                        : "—"}
+                      {entry.confirmedAt ? <LocalTime date={entry.confirmedAt} showTime={false} /> : "-"}
                     </td>
                     <td style={{ padding: "0.75rem 1rem" }}>
                       <form
@@ -147,7 +144,7 @@ export default async function InvitesPage() {
                           title={
                             isConfirmed
                               ? `Send invite to ${entry.email}`
-                              : "Email not confirmed yet — cannot invite"
+                              : "Email not confirmed yet - cannot invite"
                           }
                         >
                           Send Invite

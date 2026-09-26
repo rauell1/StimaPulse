@@ -184,7 +184,7 @@ export default async function AuditPage({
                     )}
                   </td>
 
-                  {/* Action — pill badge */}
+                  {/* Action - pill badge */}
                   <td style={{ padding: "0.65rem 1rem" }}>
                     <code
                       style={{
@@ -213,7 +213,7 @@ export default async function AuditPage({
                     )}
                   </td>
 
-                  {/* User ID — truncated */}
+                  {/* User ID - truncated */}
                   <td
                     style={{
                       padding: "0.65rem 1rem",

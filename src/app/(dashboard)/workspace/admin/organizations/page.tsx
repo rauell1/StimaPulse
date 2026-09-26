@@ -90,7 +90,7 @@ function StatusBadge({ deletedAt }: { deletedAt: Date | null }) {
 }
 
 function formatDate(d: Date | null): string {
-  if (!d) return "—";
+  if (!d) return "-";
   return new Date(d).toLocaleDateString("en-KE", { year: "numeric", month: "short", day: "numeric" });
 }
 
@@ -262,7 +262,7 @@ export default async function OrganizationsAdminPage() {
 
                     {/* Domain */}
                     <td style={{ padding: "0.875rem 1rem", fontSize: "0.85rem", color: "var(--muted)" }}>
-                      {org.domain ?? "—"}
+                      {org.domain ?? "-"}
                     </td>
 
                     {/* Members */}

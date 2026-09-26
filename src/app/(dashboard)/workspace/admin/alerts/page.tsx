@@ -39,7 +39,7 @@ export default async function AlertsPage() {
     const activeAlert = await db().select().from(systemAlerts).where(eq(systemAlerts.isActive, true)).limit(1);
     current = activeAlert[0]?.message || "";
   } catch {
-    // Table may not exist yet — page still renders usably
+    // Table may not exist yet - page still renders usably
   }
 
   return (

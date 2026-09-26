@@ -8,7 +8,7 @@ import { serverEnv } from "@/lib/config/env";
 import { revalidatePath } from "next/cache";
 
 export async function sendInviteAction(email: string): Promise<void> {
-  // 1. Auth check — superadmin only
+  // 1. Auth check - superadmin only
   const { data: session } = await auth.getSession();
   if (!isSuperAdmin(session?.user?.email)) {
     redirect("/workspace");
@@ -32,7 +32,7 @@ export async function sendInviteAction(email: string): Promise<void> {
 
   await sendEmail({
     to: email,
-    subject: "You're invited to StimaPulse — Create your account",
+    subject: "You're invited to StimaPulse - Create your account",
     html,
     text: `You're invited to StimaPulse. Your early access has been approved.\n\nCreate your account here: ${signupUrl}\n\nIf you didn't request this, ignore this email.`,
   });

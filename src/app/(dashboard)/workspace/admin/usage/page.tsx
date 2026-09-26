@@ -16,7 +16,7 @@ export default async function UsagePage() {
   try {
     usageLogs = await db().select().from(apiUsage).orderBy(desc(apiUsage.createdAt)).limit(100);
   } catch {
-    // Table may not exist yet — page still renders with empty state
+    // Table may not exist yet - page still renders with empty state
   }
 
   return (

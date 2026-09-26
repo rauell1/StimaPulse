@@ -169,6 +169,13 @@
       "when": 1790399890923,
       "tag": "0023_document_analysis",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1790414877950,
+      "tag": "0024_mighty_kronos",
+      "breakpoints": true
     }
   ]
 }
