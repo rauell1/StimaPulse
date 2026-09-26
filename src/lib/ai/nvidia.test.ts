@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+vi.mock("@/lib/config/env", () => ({ serverEnv: () => ({ NVIDIA_API_KEY: "test-key" }) }));
 import { parseKeys, resolveModel } from "./nvidia";
 
 describe("parseKeys", () => {
@@ -17,12 +18,9 @@ describe("parseKeys", () => {
 });
 
 describe("resolveModel", () => {
-  it("resolves to the pinned nvidia/nemotron-3.5-lightning-30b-a3b model via NVIDIA", () => {
-    process.env.NEON_AUTH_BASE_URL = process.env.NEON_AUTH_BASE_URL || "https://example.neonauth.com";
-    process.env.NEON_AUTH_COOKIE_SECRET = process.env.NEON_AUTH_COOKIE_SECRET || "a".repeat(32);
-    process.env.DATABASE_URL = process.env.DATABASE_URL || "postgresql://user:pass@localhost:5432/db";
+  it("resolves to the pinned meta/llama-3.1-70b-instruct model via NVIDIA", () => {
     const model = resolveModel();
     expect(typeof model).toBe("object");
-    expect((model as { modelId: string }).modelId).toBe("nvidia/nemotron-3.5-lightning-30b-a3b");
+    expect((model as { modelId: string }).modelId).toBe("meta/llama-3.1-70b-instruct");
   });
 });

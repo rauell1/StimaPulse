@@ -23,11 +23,11 @@ it("does not borrow chat credentials when the document key is absent", () => {
   expect(() => resolveDocumentModel()).toThrow("NVIDIA_DOCUMENT_API_KEY");
   expect(mocks.provider).not.toHaveBeenCalled();
 });
-it("preserves existing chat and heavy model configurations", () => {
+it("uses the current shared assistant model while keeping heavy credentials separate", () => {
   resolveModel();
   resolveHeavyModel();
-  expect(mocks.provider).toHaveBeenNthCalledWith(1, { name: "nvidia", apiKey: "chat-key", baseURL: "https://integrate.api.nvidia.com/v1" });
+  expect(mocks.provider).toHaveBeenNthCalledWith(1, { name: "nvidia-assistant", apiKey: "document-key", baseURL: "https://integrate.api.nvidia.com/v1" });
   expect(mocks.provider).toHaveBeenNthCalledWith(2, { name: "nvidia-heavy", apiKey: "heavy-key", baseURL: "https://integrate.api.nvidia.com/v1" });
-  expect(mocks.model).toHaveBeenNthCalledWith(1, "nvidia/nemotron-3.5-lightning-30b-a3b");
+  expect(mocks.model).toHaveBeenNthCalledWith(1, "openai/gpt-oss-20b");
   expect(mocks.model).toHaveBeenNthCalledWith(2, "meta/llama-3.2-90b-vision-instruct");
 });

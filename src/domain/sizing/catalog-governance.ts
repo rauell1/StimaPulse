@@ -234,7 +234,7 @@ export function normalizeStoredSizingCatalog(input: {
       : items;
 
   let evChargers = addGovernance(input.evChargers);
-  if (!Array.isArray(evChargers) || evChargers.length === 0) {
+  if (input.evChargers === undefined || (Array.isArray(evChargers) && evChargers.length === 0)) {
     evChargers = DEFAULT_SIZING_CATALOG.evChargers;
   }
 

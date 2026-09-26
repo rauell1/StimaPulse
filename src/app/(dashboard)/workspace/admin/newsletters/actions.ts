@@ -19,18 +19,18 @@ export async function sendNewsletterAction(formData: FormData) {
   const body = formData.get("body") as string;
   const target = formData.get("target") as string; // 'waitlist', 'newsletter', or 'both'
 
-  if (!subject || !body || !target) {
+  if (typeof subject !== "string" || typeof body !== "string" || !subject.trim() || !body.trim() || !["waitlist", "newsletter", "both"].includes(target)) {
     return { error: "Missing required fields" };
   }
 
-  let recipients: Set<string> = new Set();
+  const recipients = new Set<string>();
 
   if (target === "waitlist" || target === "both") {
     const waitlist = await db()
       .select({ email: waitlistEntries.email })
       .from(waitlistEntries)
       .where(eq(waitlistEntries.status, "confirmed"));
-    waitlist.forEach((r: any) => recipients.add(r.email));
+    waitlist.forEach((r) => recipients.add(r.email));
   }
 
   if (target === "newsletter" || target === "both") {
@@ -38,7 +38,7 @@ export async function sendNewsletterAction(formData: FormData) {
       .select({ email: emailSubscribers.email })
       .from(emailSubscribers)
       .where(eq(emailSubscribers.status, "subscribed"));
-    subscribers.forEach((r: any) => recipients.add(r.email));
+    subscribers.forEach((r) => recipients.add(r.email));
   }
 
   const emails = Array.from(recipients);
@@ -49,18 +49,22 @@ export async function sendNewsletterAction(formData: FormData) {
   try {
     // Note: In a real production environment, you would queue these or use a batch API.
     // For this prototype, we'll dispatch them concurrently using the existing email client.
-    await Promise.all(emails.map(email => 
+    const deliveries = await Promise.allSettled(emails.map(email =>
       sendEmail({
         to: email,
         subject,
         html: `<div>${body.replace(/\n/g, "<br />")}</div><br/><br/><small>Sent via StimaPulse</small>`,
         text: body,
-      }).catch(err => {
-        logger.error(`Failed to send newsletter to ${email}`, { error: String(err) });
       })
     ));
+    const count = deliveries.filter(result => result.status === "fulfilled" && result.value.status === "sent").length;
+    const failed = emails.length - count;
+    if (failed) {
+      logger.error("newsletter incomplete", { sent: count, failed });
+      return { error: `Sent to ${count} recipients; ${failed} deliveries failed or were skipped. Retrying the whole audience may send duplicates.`, count };
+    }
 
-    return { success: true, count: emails.length };
+    return { success: true, count };
   } catch (err) {
     logger.error("Failed to broadcast newsletter", { error: String(err) });
     return { error: "Failed to send to some or all recipients." };
