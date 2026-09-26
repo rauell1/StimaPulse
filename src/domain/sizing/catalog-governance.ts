@@ -204,6 +204,7 @@ export function normalizeStoredSizingCatalog(input: {
   inverters: unknown;
   batteries: unknown;
   cables: unknown;
+  evChargers?: unknown;
   costBook: unknown;
 }): SizingCatalog {
   const legacyGovernance: CatalogGovernance = {
@@ -232,12 +233,18 @@ export function normalizeStoredSizingCatalog(input: {
         }))
       : items;
 
+  let evChargers = addGovernance(input.evChargers);
+  if (!Array.isArray(evChargers) || evChargers.length === 0) {
+    evChargers = DEFAULT_SIZING_CATALOG.evChargers;
+  }
+
   return parseGovernedSizingCatalog({
     ...input,
     governance: governance.success ? governance.data : legacyGovernance,
     panels: addGovernance(input.panels),
     inverters: addGovernance(input.inverters),
     batteries: addGovernance(input.batteries),
+    evChargers,
   });
 }
 
