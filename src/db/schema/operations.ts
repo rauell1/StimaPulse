@@ -26,6 +26,11 @@ export const uploadedAssets = pgTable(
     contentType: text("content_type").notNull(),
     byteSize: bigint("byte_size", { mode: "number" }).notNull(),
     scanStatus: text("scan_status").notNull().default("pending"),
+    analysisStatus: text("analysis_status").notNull().default("idle"),
+    analysisResult: jsonb("analysis_result").$type<Record<string, unknown>>(),
+    analysisError: text("analysis_error"),
+    analysisStartedAt: timestamp("analysis_started_at", { withTimezone: true }),
+    analysisAttemptId: uuid("analysis_attempt_id"),
     uploadedBy: text("uploaded_by").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()

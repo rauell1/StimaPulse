@@ -2,7 +2,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
 const mocks = vi.hoisted(() => ({
-  get: vi.fn(), session: vi.fn(), rows: vi.fn(), generate: vi.fn(), text: vi.fn(),
+  get: vi.fn(), session: vi.fn(), rows: vi.fn(), generate: vi.fn(), text: vi.fn(), claim: vi.fn(), execute: vi.fn(), after: vi.fn(),
 }));
 vi.mock("@vercel/blob", () => ({ get: mocks.get }));
 vi.mock("@/lib/auth", () => ({ auth: { getSession: mocks.session } }));
@@ -12,14 +12,18 @@ vi.mock("@/db", () => ({ db: () => {
 } }));
 vi.mock("@/lib/observability/logger", () => ({ logger: { error: vi.fn(), info: vi.fn() } }));
 vi.mock("@/lib/ai/nvidia", () => ({ resolveDocumentModel: () => "test-model" }));
-vi.mock("ai", () => ({ generateObject: mocks.generate }));
+vi.mock("next/server", async (original) => ({ ...await original<typeof import("next/server")>(), after: mocks.after }));
+vi.mock("@/lib/jobs/document-analysis", () => ({
+  claimDocumentAnalysis: mocks.claim, executeDocumentAnalysis: mocks.execute,
+  analysisState: (asset: { analysisStatus: string; analysisResult?: unknown }) => ({ status: asset.analysisStatus, result: asset.analysisResult ?? null, error: null }),
+}));
 vi.mock("pdf-parse", () => ({ PDFParse: class { getText = mocks.text; destroy = async () => {}; } }));
 import { GET } from "./route";
 import { POST } from "./extract/route";
 
 const asset = {
   id: "asset-1", objectKey: "documents/brief.pdf", organizationId: "org-1",
-  contentType: "application/pdf", fileName: "brief.pdf", scanStatus: "clean", deletedAt: null,
+  contentType: "application/pdf", fileName: "brief.pdf", scanStatus: "clean", deletedAt: null, analysisStatus: "idle",
 };
 const request = new NextRequest("https://example.test/api/uploads/asset-1");
 const context = { params: Promise.resolve({ assetId: "asset-1" }) };
@@ -41,13 +45,6 @@ it("streams private downloads through the authorized route with no caching", asy
   expect(response.headers.get("cache-control")).toContain("no-store");
 });
 
-it("reads private PDF contents for extraction", async () => {
-  const response = await POST(request, context);
-  expect(response.status).toBe(200);
-  expect(await response.json()).toEqual({ projectSummary: "Project brief" });
-  expect(mocks.get).toHaveBeenCalledWith(asset.objectKey, { access: "private", useCache: false });
-});
-
 it.each([GET, POST])("does not read storage for an unauthenticated request", async (handler) => {
   mocks.session.mockResolvedValue(null);
   expect((await handler(request, context)).status).toBe(401);
@@ -66,37 +63,26 @@ it("keeps quarantined downloads blocked", async () => {
   expect(mocks.get).not.toHaveBeenCalled();
 });
 
-it.each([GET, POST])("returns 404 when the private blob is missing", async (handler) => {
-  mocks.get.mockResolvedValue(null);
-  expect((await handler(request, context)).status).toBe(404);
+
+const postRequest = new NextRequest("https://example.test/api/uploads/asset-1/extract", { method: "POST" });
+it("returns cached analysis without scheduling another job", async () => {
+  mocks.rows.mockReset().mockResolvedValueOnce([{ ...asset, analysisStatus: "completed", analysisResult: { projectSummary: "Saved" } }]).mockResolvedValueOnce([{}]);
+  const response = await POST(postRequest, context);
+  expect(await response.json()).toMatchObject({ status: "completed", result: { projectSummary: "Saved" } });
+  expect(mocks.claim).not.toHaveBeenCalled();
+  expect(mocks.after).not.toHaveBeenCalled();
 });
-
-
-it("accepts unknown optional model values without filling inputs with null", async () => {
-  mocks.generate.mockImplementation(async ({ schema }) => ({ object: schema.parse({
-    projectSummary: "EV charging project", energyDemandKwhPerDay: null, budget: null,
-    technicalRequirements: [], commercialRequirements: [], deliverables: [],
-    constraints: [], datesAndDeadlines: [], contacts: [], openQuestions: [],
-  }) }));
-  const response = await POST(request, context);
-  expect(response.status).toBe(200);
-  const result = await response.json();
-  expect(result.projectSummary).toBe("EV charging project");
-  expect(result).not.toHaveProperty("energyDemandKwhPerDay");
-  expect(result).not.toHaveProperty("budget");
+it("returns immediately and schedules claimed work after the response", async () => {
+  mocks.claim.mockResolvedValue({ ...asset, analysisStatus: "processing" });
+  const response = await POST(postRequest, context);
+  expect(response.status).toBe(202);
+  expect(mocks.after).toHaveBeenCalledOnce();
+  expect(mocks.execute).not.toHaveBeenCalled();
+  await mocks.after.mock.calls[0][0]();
+  expect(mocks.execute).toHaveBeenCalledOnce();
 });
-
-
-it("requests low reasoning effort for document extraction", async () => {
-  await POST(request, context);
-  expect(mocks.generate).toHaveBeenCalledWith(expect.objectContaining({
-    providerOptions: { "nvidia-document": { reasoningEffort: "low" } },
-  }));
-});
-
-it("returns a recoverable timeout without exposing internal errors", async () => {
-  mocks.generate.mockRejectedValue(new DOMException("internal timeout details", "TimeoutError"));
-  const response = await POST(request, context);
-  expect(response.status).toBe(504);
-  expect(await response.text()).toContain("Your document is still uploaded");
+it("does not schedule duplicate work when another request owns the job", async () => {
+  mocks.claim.mockResolvedValue(undefined);
+  expect((await POST(postRequest, context)).status).toBe(202);
+  expect(mocks.after).not.toHaveBeenCalled();
 });

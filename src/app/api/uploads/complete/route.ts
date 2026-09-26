@@ -9,6 +9,10 @@ import { logger } from "@/lib/observability/logger";
 import { uploadAssetSchema } from "@/features/uploads/schemas";
 import { z } from "zod";
 
+import { claimDocumentAnalysis, executeDocumentAnalysis } from "@/lib/jobs/document-analysis";
+
+export const maxDuration = 180;
+export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const completionSchema = uploadAssetSchema.extend({
@@ -71,6 +75,10 @@ export async function POST(request: Request): Promise<NextResponse> {
       });
     }
 
+    if (parsed.data.contentType === "application/pdf") {
+      const claimed = await claimDocumentAnalysis(assetId);
+      if (claimed) after(() => executeDocumentAnalysis(claimed));
+    }
     return NextResponse.json({ assetId });
   } catch (error) {
     logger.error("failed to finalize upload", {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export interface ProjectDocumentExtraction extends Record<string, unknown> {
   projectSummary?: string;
@@ -23,23 +23,53 @@ export interface ProjectDocumentExtraction extends Record<string, unknown> {
 export function AutoFillButton({ assetId, onExtracted }: { assetId: string, onExtracted: (data: ProjectDocumentExtraction) => void }) {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [status, setStatus] = useState("loading");
   const [result, setResult] = useState<ProjectDocumentExtraction | null>(null);
+  const [applied, setApplied] = useState(false);
+
+  useEffect(() => {
+    if (loading) return;
+    const controller = new AbortController();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    async function poll() {
+      try {
+        const res = await fetch(`/api/uploads/${assetId}/extract`, { signal: controller.signal, cache: "no-store" });
+        if (!res.ok) throw new Error("Could not check document analysis. Please retry.");
+        const data = await res.json();
+        if (controller.signal.aborted) return;
+        setStatus(data.status);
+        setResult(data.result);
+        setError(data.error);
+        if (data.status === "processing") timer = setTimeout(poll, 3000);
+      } catch (err) {
+        if (!controller.signal.aborted) {
+          setStatus("failed");
+          setError(err instanceof Error ? err.message : "Could not check analysis.");
+        }
+      }
+    }
+    void poll();
+    return () => { controller.abort(); if (timer) clearTimeout(timer); };
+  }, [assetId, loading]);
 
   const handleExtract = async () => {
+    if (status === "completed" && result) {
+      onExtracted(result);
+      setApplied(true);
+      return;
+    }
     setLoading(true);
     setError(null);
-    setResult(null);
     try {
       const res = await fetch(`/api/uploads/${assetId}/extract`, { method: "POST" });
-      if (!res.ok) {
-        throw new Error(await res.text());
-      }
-      const data = await res.json() as ProjectDocumentExtraction;
-      setResult(data);
-      onExtracted(data);
+      if (!res.ok) throw new Error("Could not start analysis. Please retry.");
+      const data = await res.json();
+      setStatus(data.status);
+      setResult(data.result);
+      setError(data.error);
     } catch (err) {
-      console.error(err);
-      setError(err instanceof Error ? err.message : "Document analysis failed. Please retry.");
+      setStatus("failed");
+      setError(err instanceof Error ? err.message : "Document analysis failed.");
     } finally {
       setLoading(false);
     }
@@ -49,20 +79,20 @@ export function AutoFillButton({ assetId, onExtracted }: { assetId: string, onEx
     <div style={{ display: "flex", flexDirection: "column", gap: "8px", alignItems: "flex-end" }}>
       <button
         onClick={handleExtract}
-        disabled={loading}
+        disabled={loading || status === "loading" || status === "processing"}
         style={{
           padding: "4px 12px",
           fontSize: "12px",
           borderRadius: "4px",
           border: "1px solid var(--line)",
           background: "#fff",
-          cursor: loading ? "not-allowed" : "pointer",
+          cursor: loading || status === "processing" ? "not-allowed" : "pointer",
           display: "flex",
           alignItems: "center",
           gap: "6px",
         }}
       >
-        {loading ? "Extracting..." : "✨ Auto-fill from Document"}
+        {loading || status === "loading" ? "Checking analysis..." : status === "processing" ? "Analyzing in background..." : status === "failed" ? "Retry analysis" : status === "idle" ? "Analyze document" : "Auto-fill from Document"}
       </button>
 
       {error && <p role="alert" style={{ margin: 0, maxWidth: "320px", color: "#b91c1c", fontSize: "12px" }}>{error}</p>}
@@ -78,7 +108,7 @@ export function AutoFillButton({ assetId, onExtracted }: { assetId: string, onEx
           textAlign: "left",
           width: "250px"
         }}>
-          <p style={{ margin: "0 0 8px 0", fontWeight: 600 }}>✅ Extracted Successfully!</p>
+          <p style={{ margin: "0 0 8px 0", fontWeight: 600 }}>{applied ? "Applied to assessment" : "Analysis ready to apply"}</p>
           <ul style={{ margin: 0, paddingLeft: "16px", maxHeight: "280px", overflowY: "auto" }}>
             {Object.entries(result).map(([key, value]) => {
               if (value === undefined || value === null) return null;

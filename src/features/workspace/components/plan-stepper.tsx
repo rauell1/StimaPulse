@@ -346,42 +346,27 @@ export function PlanStepper({
     setDraft((d) => ({ ...d, [key]: value }));
   }
 
-  const handleUploadSuccess = async (blob: { url: string, pathname: string, assetId: string, contentType: string }) => {
-    router.refresh();
-    if (blob.contentType !== "application/pdf") return;
+  const handleUploadSuccess = () => { router.refresh(); };
 
-    try {
-      const res = await fetch(`/api/uploads/${blob.assetId}/extract`, { method: "POST" });
-      if (res.ok) {
-        const data = await res.json() as ProjectDocumentExtraction;
-        setDocumentSummary(data.projectSummary ?? null);
-        setDraft((d) => {
-          const next = { ...d };
-          if (data.countryCode) next.countryCode = data.countryCode;
-          if (data.energyDemandKwhPerDay) next.dailyLoadKwh = data.energyDemandKwhPerDay;
-          if (data.peakLoadKw) next.peakLoadKw = data.peakLoadKw;
-          if (data.essentialLoadKw) next.essentialLoadKw = data.essentialLoadKw;
-          if (data.backupHours) next.backupHours = data.backupHours;
-          if (data.utilityTariffRate) next.offPeakPriceMajor = data.utilityTariffRate;
-          if (data.solarTargetCapacityKw) next.pvKwp = data.solarTargetCapacityKw;
-          if (data.batteryTargetCapacityKwh) next.batteryKwh = data.batteryTargetCapacityKwh;
-          if (data.batteryPowerKw) next.batteryPowerKw = data.batteryPowerKw;
-          if (data.inverterCapacityKw) next.inverterAcKw = data.inverterCapacityKw;
-          if (data.budget) next.capexMajor = data.budget;
-          if (data.evChargerCount) {
-            next.evChargerCount = data.evChargerCount;
-            setShowEv(true);
-          }
-          if (data.evChargerPowerKw) next.evChargerPowerKw = data.evChargerPowerKw;
-          return next;
-        });
-      } else {
-        setUploadError("Document uploaded, but its contents could not be analyzed automatically.");
-      }
-    } catch (e) {
-      console.error("Auto-extraction failed", e);
-      setUploadError("Auto-extraction failed. The document was uploaded successfully, but we couldn't scan it.");
-    }
+  const applyDocumentAnalysis = (data: ProjectDocumentExtraction) => {
+    setUploadError(null);
+    setDocumentSummary(data.projectSummary ?? null);
+    setDraft((d) => ({ ...d,
+      ...(data.countryCode ? { countryCode: data.countryCode } : {}),
+      ...(data.energyDemandKwhPerDay != null ? { dailyLoadKwh: data.energyDemandKwhPerDay } : {}),
+      ...(data.peakLoadKw != null ? { peakLoadKw: data.peakLoadKw } : {}),
+      ...(data.essentialLoadKw != null ? { essentialLoadKw: data.essentialLoadKw } : {}),
+      ...(data.backupHours != null ? { backupHours: data.backupHours } : {}),
+      ...(data.utilityTariffRate != null ? { offPeakPriceMajor: data.utilityTariffRate } : {}),
+      ...(data.solarTargetCapacityKw != null ? { pvKwp: data.solarTargetCapacityKw } : {}),
+      ...(data.batteryTargetCapacityKwh != null ? { batteryKwh: data.batteryTargetCapacityKwh } : {}),
+      ...(data.batteryPowerKw != null ? { batteryPowerKw: data.batteryPowerKw } : {}),
+      ...(data.inverterCapacityKw != null ? { inverterAcKw: data.inverterCapacityKw } : {}),
+      ...(data.budget != null ? { capexMajor: data.budget } : {}),
+      ...(data.evChargerCount != null ? { evChargerCount: data.evChargerCount } : {}),
+      ...(data.evChargerPowerKw != null ? { evChargerPowerKw: data.evChargerPowerKw } : {}),
+    }));
+    if (data.evChargerCount) setShowEv(true);
   };
 
   const market = marketFor(draft.countryCode);
@@ -445,21 +430,7 @@ export function PlanStepper({
                   {asset.contentType === "application/pdf" && (
                     <AutoFillButton 
                       assetId={asset.id} 
-                      onExtracted={(data) => {
-                        if (data.siteName) {
-                          // Note: siteName is managed outside draft, we update what we can in draft
-                        }
-                        if (data.countryCode) update("countryCode", data.countryCode);
-                        if (data.energyDemandKwhPerDay) update("dailyLoadKwh", data.energyDemandKwhPerDay);
-                        if (data.utilityTariffRate) update("offPeakPriceMajor", data.utilityTariffRate);
-                        if (data.solarTargetCapacityKw) update("pvKwp", data.solarTargetCapacityKw);
-                        if (data.batteryTargetCapacityKwh) update("batteryKwh", data.batteryTargetCapacityKwh);
-                        if (data.evChargerCount) {
-                          update("evChargerCount", data.evChargerCount);
-                          setShowEv(true);
-                        }
-                        if (data.evChargerPowerKw) update("evChargerPowerKw", data.evChargerPowerKw);
-                      }} 
+                      onExtracted={applyDocumentAnalysis}
                     />
                   )}
                 </li>
@@ -760,7 +731,7 @@ export function PlanStepper({
             Upload new RFQs or structural plans. PDFs are analyzed automatically to build a project brief and fill supported inputs.
           </p>
           <SecureUploadZone 
-            onUploadSuccess={(blob) => { setUploadError(null); handleUploadSuccess(blob); }} 
+            onUploadSuccess={() => { setUploadError(null); handleUploadSuccess(); }}
             onUploadError={(e) => setUploadError(e)} 
           />
           {uploadError && (
