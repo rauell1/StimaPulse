@@ -117,3 +117,18 @@ export async function POST(request: Request): Promise<Response> {
     return new Response(errorMessage || "Unknown stream error", { status: 500 });
   }
 }
+
+export async function GET(request: Request): Promise<Response> {
+  try {
+    const { text } = await import("ai").then(ai => ai.generateText({
+      model: resolveModel(),
+      prompt: "Reply with the word OK",
+      maxOutputTokens: 10,
+    }));
+    return new Response(`AI Model Test Successful: ${text}`, { status: 200 });
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    const stack = error instanceof Error ? error.stack : "";
+    return new Response(`AI Model Test FAILED:\n\nMessage: ${errorMessage}\n\nStack:\n${stack}\n\nCheck your NVIDIA_API_KEY and model names.`, { status: 200 });
+  }
+}
