@@ -21,11 +21,13 @@ export interface ProjectDocumentExtraction extends Record<string, unknown> {
 }
 
 export function AutoFillButton({ assetId, onExtracted }: { assetId: string, onExtracted: (data: ProjectDocumentExtraction) => void }) {
+  const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<ProjectDocumentExtraction | null>(null);
 
   const handleExtract = async () => {
     setLoading(true);
+    setError(null);
     setResult(null);
     try {
       const res = await fetch(`/api/uploads/${assetId}/extract`, { method: "POST" });
@@ -33,12 +35,11 @@ export function AutoFillButton({ assetId, onExtracted }: { assetId: string, onEx
         throw new Error(await res.text());
       }
       const data = await res.json() as ProjectDocumentExtraction;
-      console.log("Extracted data:", data);
       setResult(data);
       onExtracted(data);
     } catch (err) {
       console.error(err);
-      alert("Extraction failed: " + String(err));
+      setError(err instanceof Error ? err.message : "Document analysis failed. Please retry.");
     } finally {
       setLoading(false);
     }
@@ -63,6 +64,8 @@ export function AutoFillButton({ assetId, onExtracted }: { assetId: string, onEx
       >
         {loading ? "Extracting..." : "✨ Auto-fill from Document"}
       </button>
+
+      {error && <p role="alert" style={{ margin: 0, maxWidth: "320px", color: "#b91c1c", fontSize: "12px" }}>{error}</p>}
 
       {result && (
         <div style={{ 

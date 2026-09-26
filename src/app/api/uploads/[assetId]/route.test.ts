@@ -85,3 +85,18 @@ it("accepts unknown optional model values without filling inputs with null", asy
   expect(result).not.toHaveProperty("energyDemandKwhPerDay");
   expect(result).not.toHaveProperty("budget");
 });
+
+
+it("requests low reasoning effort for document extraction", async () => {
+  await POST(request, context);
+  expect(mocks.generate).toHaveBeenCalledWith(expect.objectContaining({
+    providerOptions: { "nvidia-document": { reasoningEffort: "low" } },
+  }));
+});
+
+it("returns a recoverable timeout without exposing internal errors", async () => {
+  mocks.generate.mockRejectedValue(new DOMException("internal timeout details", "TimeoutError"));
+  const response = await POST(request, context);
+  expect(response.status).toBe(504);
+  expect(await response.text()).toContain("Your document is still uploaded");
+});
