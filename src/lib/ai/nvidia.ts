@@ -21,6 +21,18 @@ export function parseKeys(raw: string | undefined): string[] {
  */
 export function resolveModel(): LanguageModel {
   const env = serverEnv();
+  
+  // The user requested to use the document AI model for the assistant because it is verified working.
+  const docKeys = parseKeys(env.NVIDIA_DOCUMENT_API_KEY);
+  if (docKeys.length > 0 && env.NVIDIA_DOCUMENT_BASE_URL && env.NVIDIA_DOCUMENT_MODEL) {
+    const provider = createOpenAICompatible({
+      name: "nvidia-assistant",
+      baseURL: env.NVIDIA_DOCUMENT_BASE_URL,
+      apiKey: docKeys[0],
+    });
+    return provider(env.NVIDIA_DOCUMENT_MODEL);
+  }
+
   const keys = parseKeys(env.NVIDIA_API_KEY);
   if (keys.length === 0) {
     return gateway(env.AI_MODEL);
