@@ -99,7 +99,7 @@ export default async function ReportPage({
           Download JSON Data ↓
         </a>
         <Link className="oauth-button" href={`/workspace/projects/${scenarioId}/proposal/${run.id}`}>Open Client Proposal →</Link>
-        <Link className="oauth-button" href={`/workspace/assistant?run=${run.id}`}>Ask AI Assistant</Link>
+        <Link className="oauth-button" href={`?run=${run.id}`} scroll={false}>Ask AI Assistant</Link>
       </div>
 
       <div className="no-print">
