@@ -8,9 +8,11 @@ import { parseSignIn, PASSWORD_MIN_LENGTH } from "@/features/authentication/sche
 import { authFailureMessage, readAuthFailure } from "@/features/authentication/lib/sign-in-response";
 import { resolveSafeInternalPath } from "@/lib/security/redirect";
 import { authClient } from "@/lib/auth-client";
+import { WaitlistForm } from "@/features/waitlist/components/waitlist-form";
 
 /** Minimal existing-member sign-in. Neon Auth remains the identity/session owner. */
 export function AuthForm() {
+  const [view, setView] = useState<"signin" | "waitlist">("signin");
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const inFlight = useRef(false);
@@ -81,10 +83,18 @@ export function AuthForm() {
             StimaPulse is preparing for rollout. Existing members can sign in below;
             everyone else can join the waitlist.
           </p>
-          <Link href="/#waitlist">Join the waitlist →</Link>
+          {view === "signin" ? (
+            <button type="button" className="text-link" style={{ background: 'none', border: 'none', padding: 0, font: 'inherit', cursor: 'pointer' }} onClick={() => setView("waitlist")}>
+              Join the waitlist →
+            </button>
+          ) : (
+            <button type="button" className="text-link" style={{ background: 'none', border: 'none', padding: 0, font: 'inherit', cursor: 'pointer' }} onClick={() => setView("signin")}>
+              ← Back to sign in
+            </button>
+          )}
         </div>
 
-        <form onSubmit={handleSubmit}>
+        {view === "waitlist" ? (<div style={{ marginTop: "1rem" }}><WaitlistForm /></div>) : (<form onSubmit={handleSubmit}>
           <label>
             Email
             <input name="email" type="email" autoComplete="email" inputMode="email" required />
@@ -111,7 +121,7 @@ export function AuthForm() {
           <Link className="auth-switch" href="/auth/forgot-password">
             Forgot your password?
           </Link>
-        </form>
+        </form>)}
       </section>
 
       <aside className="auth-aside">
