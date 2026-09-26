@@ -41,6 +41,7 @@ interface Props {
   evChargers: EvChargerProduct[];
   costBook: CostBook;
   auditLog: CatalogAuditEntry[];
+  isReadOnly?: boolean;
 }
 
 /** The cost book rates an operator may edit, in display order. */
@@ -700,7 +701,7 @@ function BulkPriceBar({
 
 // ── Main editor ──────────────────────────────────────────────────────────────
 
-export function CatalogEditor({ inverters: initInverters, panels: initPanels, batteries: initBatteries, evChargers: initEvChargers, costBook, auditLog }: Props) {
+export function CatalogEditor({ inverters: initInverters, panels: initPanels, batteries: initBatteries, evChargers: initEvChargers, costBook, auditLog, isReadOnly = false }: Props) {
   const [tab, setTab] = useState<Tab>("inverters");
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);

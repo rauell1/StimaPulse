@@ -24,18 +24,13 @@ const TOOL_DESTINATIONS: readonly Destination[] = [
   { href: "/workspace/simulate", label: "Energy simulator", description: "Test technical assumptions" },
   { href: "/workspace/water", label: "Water and pumping", description: "Plan borehole energy demand" },
   { href: "/workspace/assistant", label: "StimaPulse AI", description: "Understand saved results" },
+  { href: "/workspace/admin/catalog", label: "Equipment catalog", description: "Govern products and pricing" },
 ];
-
-function canManageCatalog(role: OrganizationRole): boolean {
-  return role === "owner" || role === "admin";
-}
 
 export function WorkspaceNavLinks({ role, isSuperAdmin = false }: { role: OrganizationRole, isSuperAdmin?: boolean }) {
   const pathname = usePathname();
   const mobileMenuRef = useRef<HTMLDetailsElement>(null);
-  const adminDestinations: Destination[] = canManageCatalog(role)
-    ? [{ href: "/workspace/admin/catalog", label: "Equipment catalog", description: "Govern products and pricing" }]
-    : [];
+  const adminDestinations: Destination[] = [];
   
   if (isSuperAdmin) {
     adminDestinations.push(

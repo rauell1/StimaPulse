@@ -17,9 +17,6 @@ export default async function AdminCatalogPage() {
   const isGlobalAdmin = isCatalogAdmin(session.user.email);
   const canManageOrganizationCatalog =
     context?.organization?.role === "owner" || context?.organization?.role === "admin";
-  if (!isGlobalAdmin && !canManageOrganizationCatalog) {
-    redirect("/workspace");
-  }
 
   const catalog = await loadSizingCatalog(isGlobalAdmin ? null : context?.organization?.id ?? null, "KE");
   const { governance } = catalog;
@@ -61,6 +58,7 @@ export default async function AdminCatalogPage() {
         evChargers={catalog.evChargers || []}
         costBook={catalog.costBook}
         auditLog={governance.auditLog ?? []}
+        isReadOnly={!isGlobalAdmin && !canManageOrganizationCatalog}
       />
     </main>
   );
