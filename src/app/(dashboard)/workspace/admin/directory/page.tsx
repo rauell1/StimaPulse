@@ -4,6 +4,7 @@ import { isSuperAdmin } from "@/lib/admin";
 import { db } from "@/db";
 import { organizations, organizationMembers } from "@/db/schema";
 import { desc, eq, sql } from "drizzle-orm";
+import { impersonateOrgAction } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +13,6 @@ export default async function DirectoryPage() {
   if (!session?.user) redirect("/auth/sign-in");
   if (!isSuperAdmin(session.user.email)) redirect("/workspace");
 
-  // Fetch organizations and their members
   let orgs: { id: string; name: string; domain: string | null; createdAt: Date; members: number }[] = [];
   try {
     orgs = await db().select({
@@ -34,7 +34,9 @@ export default async function DirectoryPage() {
     <div style={{ maxWidth: 900, display: "flex", flexDirection: "column", gap: "2rem" }}>
       <header>
         <h1 style={{ margin: "0 0 0.5rem", fontSize: "1.5rem", color: "var(--fg)" }}>User & Workspace Directory</h1>
-        <p style={{ margin: 0, color: "var(--muted)" }}>Master list of workspaces. Use impersonation to debug customer issues.</p>
+        <p style={{ margin: 0, color: "var(--muted)" }}>
+          Master list of workspaces. Click <strong>Login As User</strong> to browse any workspace as that tenant for debugging.
+        </p>
       </header>
 
       <div style={{ background: "var(--surface)", border: "1px solid var(--line)", borderRadius: "var(--radius-lg, 12px)", overflow: "hidden" }}>
@@ -61,12 +63,20 @@ export default async function DirectoryPage() {
                   <td style={{ padding: "0.75rem 1rem" }}>{Number(org.members)}</td>
                   <td style={{ padding: "0.75rem 1rem" }}>{org.createdAt.toISOString().slice(0, 10)}</td>
                   <td style={{ padding: "0.75rem 1rem", textAlign: "right" }}>
-                    <form action={async () => {
-                      "use server";
-                      // Note: Real impersonation requires custom session management
-                      console.log("Impersonate requested for org:", org.id);
-                    }}>
-                      <button type="submit" disabled style={{ background: "var(--soft)", color: "var(--muted)", border: "1px solid var(--line)", padding: "0.25rem 0.75rem", borderRadius: "4px", fontSize: "0.75rem", cursor: "not-allowed" }}>
+                    <form action={impersonateOrgAction.bind(null, org.id)}>
+                      <button
+                        type="submit"
+                        style={{
+                          background: "var(--moss)",
+                          color: "#fff",
+                          border: "none",
+                          padding: "0.35rem 0.9rem",
+                          borderRadius: "4px",
+                          fontSize: "0.8rem",
+                          fontWeight: 600,
+                          cursor: "pointer",
+                        }}
+                      >
                         Login As User
                       </button>
                     </form>

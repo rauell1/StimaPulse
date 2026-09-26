@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import { systemAlerts } from "@/db/schema";
 import { db } from "@/db";
 import { eq } from "drizzle-orm";
@@ -19,6 +20,7 @@ import { isSuperAdmin } from "@/lib/admin";
 import { AssistantWidget } from "@/features/assistant/assistant-widget";
 import { WorkspaceHelpGuide } from "@/features/help/workspace-help-guide";
 import { OrganizationSwitcher } from "@/features/workspace/components/organization-switcher";
+import { exitImpersonationAction } from "./admin/directory/actions";
 
 export const dynamic = "force-dynamic";
 
@@ -33,6 +35,8 @@ export default async function WorkspaceLayout({
   const context = await getWorkspaceContext();
   const { data: session } = await auth.getSession();
   const userEmail = session?.user?.email;
+
+  // System alert banner (guarded — table may not exist yet)
   let globalAlertMessage: string | null = null;
   try {
     const activeAlert = await db().select().from(systemAlerts).where(eq(systemAlerts.isActive, true)).limit(1);
@@ -40,6 +44,14 @@ export default async function WorkspaceLayout({
   } catch {
     // If the system_alerts table doesn't exist yet or DB is unavailable, skip the banner silently.
   }
+
+  // Admin impersonation banner
+  let impersonation: { orgId: string; orgName: string } | null = null;
+  try {
+    const jar = await cookies();
+    const raw = jar.get("StimaPulse-admin-impersonating")?.value;
+    if (raw) impersonation = JSON.parse(raw);
+  } catch { /* ignore */ }
 
   logger.info("workspace-layout-auth-check", {
     sessionPresent: Boolean(context),
@@ -82,11 +94,26 @@ export default async function WorkspaceLayout({
   return (
     <div className="workspace-page">
       <a href="#ws-main" className="skip-link">Skip to main content</a>
-            {globalAlertMessage && (
+
+      {/* Admin impersonation banner — purple, prominent */}
+      {impersonation && (
+        <div style={{ background: "#7c3aed", color: "#fff", textAlign: "center", padding: "0.6rem 1rem", fontWeight: 600, fontSize: "0.875rem", display: "flex", alignItems: "center", justifyContent: "center", gap: "1.5rem" }}>
+          <span>🔍 ADMIN VIEW — You are browsing as <strong>{impersonation.orgName}</strong></span>
+          <form action={exitImpersonationAction}>
+            <button type="submit" style={{ background: "rgba(255,255,255,0.2)", color: "#fff", border: "1px solid rgba(255,255,255,0.5)", padding: "0.2rem 0.8rem", borderRadius: "4px", cursor: "pointer", fontWeight: 700 }}>
+              Exit Impersonation
+            </button>
+          </form>
+        </div>
+      )}
+
+      {/* System alert banner */}
+      {globalAlertMessage && (
         <div style={{ background: "var(--warning)", color: "var(--warning-surface)", textAlign: "center", padding: "0.5rem", fontWeight: 500, fontSize: "0.875rem" }}>
           {globalAlertMessage}
         </div>
       )}
+
       <header className="workspace-topbar">
         <div className="workspace-nav shell">
           <Link className="brand" href="/workspace" aria-label="StimaPulse workspace overview">
