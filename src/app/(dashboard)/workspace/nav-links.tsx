@@ -35,7 +35,10 @@ export function WorkspaceNavLinks({ role, isSuperAdmin = false }: { role: Organi
   if (isSuperAdmin) {
     adminDestinations.push(
       { href: "/workspace/admin/audiences", label: "Audiences", description: "Waitlist and Newsletters" },
-      { href: "/workspace/admin/newsletters", label: "Newsletters", description: "Draft and send messages" }
+      { href: "/workspace/admin/newsletters", label: "Newsletters", description: "Draft and send messages" },
+      { href: "/workspace/admin/directory", label: "Directory & Impersonation", description: "Users and Workspaces" },
+      { href: "/workspace/admin/alerts", label: "System Alerts", description: "Global broadcast banners" },
+      { href: "/workspace/admin/usage", label: "AI & API Usage", description: "Infrastructure tracking" }
     );
   }
   const allDestinations = [...WORK_DESTINATIONS, ...TOOL_DESTINATIONS, ...adminDestinations];

@@ -1,5 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { systemAlerts } from "@/db/schema";
+import { db } from "@/db";
+import { eq } from "drizzle-orm";
 import { auth } from "@/lib/auth";
 
 import { logger } from "@/lib/observability/logger";
@@ -30,6 +33,9 @@ export default async function WorkspaceLayout({
   const context = await getWorkspaceContext();
   const { data: session } = await auth.getSession();
   const userEmail = session?.user?.email;
+  const activeAlert = await db().select().from(systemAlerts).where(eq(systemAlerts.isActive, true)).limit(1);
+  const globalAlertMessage = activeAlert[0]?.message;
+
   logger.info("workspace-layout-auth-check", {
     sessionPresent: Boolean(context),
     hasOrg: Boolean(context?.organization),
@@ -71,6 +77,11 @@ export default async function WorkspaceLayout({
   return (
     <div className="workspace-page">
       <a href="#ws-main" className="skip-link">Skip to main content</a>
+            {globalAlertMessage && (
+        <div style={{ background: "var(--warning)", color: "var(--warning-surface)", textAlign: "center", padding: "0.5rem", fontWeight: 500, fontSize: "0.875rem" }}>
+          {globalAlertMessage}
+        </div>
+      )}
       <header className="workspace-topbar">
         <div className="workspace-nav shell">
           <Link className="brand" href="/workspace" aria-label="StimaPulse workspace overview">

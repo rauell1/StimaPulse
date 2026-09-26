@@ -133,3 +133,19 @@ export const v1IdentityMap = pgTable(
     ),
   ],
 );
+
+export const systemAlerts = pgTable("system_alerts", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  message: text("message").notNull(),
+  isActive: boolean("is_active").notNull().default(true),
+  ...timestamps
+});
+
+export const apiUsage = pgTable("api_usage", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  model: text("model").notNull(),
+  promptTokens: text("prompt_tokens").notNull(),
+  completionTokens: text("completion_tokens").notNull(),
+  totalTokens: text("total_tokens").notNull(),
+  ...timestamps
+});
