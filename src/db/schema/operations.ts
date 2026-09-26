@@ -13,6 +13,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { organizations } from "./tenancy";
 import { calculationRuns } from "./planning";
+import { timestamps } from "./_shared";
 
 export const uploadedAssets = pgTable(
   "uploaded_assets",
