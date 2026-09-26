@@ -16,6 +16,8 @@ For the maintained operational snapshot and current priorities, see [docs/CURREN
 - Organizations with server-enforced RBAC (central `can()` policy, 4 roles), audit events on privileged actions, tenant isolation verified against a live database.
 - PostgreSQL (Neon) via Drizzle with committed migrations; 13 application tables including append-only assumption sets and immutable calculation runs.
 - Calculation engine v1.0.0 (browser preview + authoritative server runs): energy-conserving, deterministic, tariff-aware dispatch with threaded battery SOC, tested financial definitions (NPV/IRR/LCOE), 12-fixture verification suite, zero hardcoded regional values. Per-org daily run quotas; job records with event trails and idempotency.
+- **AI Document Extraction**: Robust background extraction of PDF/document data using an isolated NVIDIA NIM model. Decoupled from Webhook timeouts via background processing (`after()`) and frontend polling (`<AutoFillButton />`) for a responsive UI.
+- **StimaPulse AI Assistant**: An inline floating chat widget inside the workspace, powered by `meta/llama-3.1-70b-instruct` (128k context window). Provides instant, context-aware answers about the active calculation run or preview without blocking or crashing on Vercel timeouts.
 - Engineering reports rendered from persisted runs (print-to-PDF) and JSON run exports; validation scope in [docs/VALIDATION.md](./docs/VALIDATION.md).
 - V1 data-migration machinery (rehearsed; production cutover was a verified no-op — V1 held no user data).
 - Typed startup environment validation, structured JSON logging with redaction, security headers, error boundaries, `/api/health` + `/api/ready` (with DB check), CI (lint/typecheck/tests/audit/build/migration-drift).
