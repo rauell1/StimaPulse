@@ -30,12 +30,16 @@ function canManageCatalog(role: OrganizationRole): boolean {
   return role === "owner" || role === "admin";
 }
 
-export function WorkspaceNavLinks({ role }: { role: OrganizationRole }) {
+export function WorkspaceNavLinks({ role, isSuperAdmin = false }: { role: OrganizationRole, isSuperAdmin?: boolean }) {
   const pathname = usePathname();
   const mobileMenuRef = useRef<HTMLDetailsElement>(null);
-  const adminDestinations: readonly Destination[] = canManageCatalog(role)
+  const adminDestinations: Destination[] = canManageCatalog(role)
     ? [{ href: "/workspace/admin/catalog", label: "Equipment catalog", description: "Govern products and pricing" }]
     : [];
+  
+  if (isSuperAdmin) {
+    adminDestinations.push({ href: "/workspace/admin/audiences", label: "Audiences", description: "Waitlist and Newsletters" });
+  }
   const allDestinations = [...WORK_DESTINATIONS, ...TOOL_DESTINATIONS, ...adminDestinations];
 
   const isActive = (destination: Destination) =>

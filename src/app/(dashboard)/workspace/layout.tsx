@@ -12,6 +12,7 @@ import { V1ClaimCard } from "@/features/workspace/components/v1-claim-card";
 import { LogoMark } from "@/features/brand/logo";
 import { SignOutButton } from "./sign-out-button";
 import { WorkspaceNavLinks } from "./nav-links";
+import { isSuperAdmin } from "@/lib/admin";
 import { AssistantWidget } from "@/features/assistant/assistant-widget";
 import { WorkspaceHelpGuide } from "@/features/help/workspace-help-guide";
 import { OrganizationSwitcher } from "@/features/workspace/components/organization-switcher";
@@ -27,6 +28,8 @@ export default async function WorkspaceLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   const context = await getWorkspaceContext();
+  const { data: session } = await auth.getSession();
+  const userEmail = session?.user?.email;
   logger.info("workspace-layout-auth-check", {
     sessionPresent: Boolean(context),
     hasOrg: Boolean(context?.organization),
@@ -38,15 +41,15 @@ export default async function WorkspaceLayout({
 
   // First-run only: offer V1 data claiming before fresh-org creation.
   let claimAvailable = false;
-  let userEmail: string | null = null;
+  
   if (!context.organization && !context.degraded) {
     try {
       const { data: session } = await auth.getSession();
-      const email = session?.user?.email;
-      if (email && session.user.emailVerified === true) {
-        userEmail = email;
+      
+      if (userEmail && session?.user?.emailVerified === true) {
+        
         claimAvailable =
-          (await findClaimableImport(normalizeEmailForClaim(email))) !== null;
+          (await findClaimableImport(normalizeEmailForClaim(userEmail))) !== null;
       }
     } catch {
       claimAvailable = false;
@@ -108,7 +111,7 @@ export default async function WorkspaceLayout({
 
       {context.organization ? (
         <div className="workspace-frame shell">
-          <WorkspaceNavLinks role={context.organization.role} />
+          <WorkspaceNavLinks role={context.organization.role} isSuperAdmin={isSuperAdmin(userEmail)} />
           <div className="workspace-main-column">
             <div id="ws-main" tabIndex={-1}>{children}</div>
           </div>
