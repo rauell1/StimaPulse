@@ -1,6 +1,8 @@
 # StimaPulse V2
 
-A focused planning workspace for solar, battery storage, and EV infrastructure across Africa. It moves an engineer or energy manager from site assumptions to a defensible system decision without exposing the calculation engine's internal complexity.
+StimaPulse V2 is a comprehensive planning workspace and AI-assisted decision platform for solar, battery storage, and EV infrastructure across Africa. It accelerates the engineering workflow—moving energy managers from raw site documents to a defensible system decision—without exposing the calculation engine's internal complexity.
+
+Powered by a deterministic calculation engine, PostgreSQL (Neon) with Drizzle ORM, and Next.js 16 (React 19), the platform features intelligent **AI Document Extraction** to instantly parse PDF RFQs, and an integrated **StimaPulse AI Assistant** (powered by Llama 3.1 70B via NVIDIA NIM) to help users interrogate calculation runs, explore scenarios, and understand dispatch profiles interactively.
 
 Product direction and engineering rules live in [V2_BLUEPRINT.md](./V2_BLUEPRINT.md) — read it before adding features or backend services.
 
