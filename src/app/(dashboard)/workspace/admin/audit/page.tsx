@@ -13,7 +13,7 @@ type AuditRow = {
   subjectType: string;
   subjectId: string | null;
   authUserId: string;
-  metadata: Record<string, unknown>;
+  metadata: unknown;
   createdAt: Date;
   orgName: string | null;
 };
