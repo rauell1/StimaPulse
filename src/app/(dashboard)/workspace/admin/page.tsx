@@ -116,10 +116,7 @@ export default async function AdminHubPage() {
                       gap: "0.75rem",
                       height: "100%",
                       transition: "border-color 0.15s, transform 0.15s",
-                    }}
-                    onMouseEnter={(e) => { e.currentTarget.style.borderColor = "var(--moss)"; e.currentTarget.style.transform = "translateY(-1px)"; }}
-                    onMouseLeave={(e) => { e.currentTarget.style.borderColor = "var(--line)"; e.currentTarget.style.transform = "none"; }}
-                    >
+                    }}>
                       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "1rem" }}>
                         <div style={{ fontWeight: 600, color: "var(--fg)", fontSize: "0.95rem" }}>{card.title}</div>
                         {card.badge && (
