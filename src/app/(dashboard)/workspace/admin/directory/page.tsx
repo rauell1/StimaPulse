@@ -18,7 +18,7 @@ export default async function DirectoryPage() {
     name: organizations.name,
     domain: organizations.emailDomain,
     createdAt: organizations.createdAt,
-    members: sql<number>\`count(\${organizationMembers.authUserId})\`,
+    members: sql<number>`count(${organizationMembers.authUserId})`,
   })
   .from(organizations)
   .leftJoin(organizationMembers, eq(organizations.id, organizationMembers.organizationId))
