@@ -1,12 +1,14 @@
+import { createHash } from "node:crypto";
 import { get } from "@vercel/blob";
 import { generateText, tool } from "ai";
 import { resolveDocumentModel } from "./nvidia";
 import { documentSchema } from "./document-schema";
 
-export async function analyzeDocument(objectKey: string) {
+export async function analyzeDocument(objectKey: string, expectedSha256: string) {
   const blob = await get(objectKey, { access: "private", useCache: false });
   if (!blob || blob.statusCode !== 200) throw new Error("Document storage unavailable");
   const buffer = Buffer.from(await new Response(blob.stream).arrayBuffer());
+  if (createHash("sha256").update(buffer).digest("hex") !== expectedSha256) throw new Error("Document changed after security scanning");
   const { PDFParse } = await import("pdf-parse");
   const parser = new PDFParse({ data: buffer });
   const pdf = await parser.getText().finally(() => parser.destroy());

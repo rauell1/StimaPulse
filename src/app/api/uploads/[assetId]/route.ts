@@ -1,3 +1,4 @@
+import { isVerifiedClean, scanMessage } from "@/lib/uploads/scan-policy";
 import { get } from "@vercel/blob";
 import { type NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
@@ -55,14 +56,8 @@ export async function GET(
     return new NextResponse("Forbidden", { status: 403 });
   }
 
-  // Quarantine check
-  if (asset.scanStatus !== "clean") {
-    return new NextResponse(
-      asset.scanStatus === "pending" 
-        ? "File is currently being scanned for malware and is quarantined."
-        : "File has been flagged for malware and cannot be downloaded.", 
-      { status: 403 }
-    );
+  if (!isVerifiedClean(asset)) {
+    return new NextResponse(scanMessage(asset.scanStatus), { status: 403 });
   }
 
   // Authorize above, then stream private storage through this route.

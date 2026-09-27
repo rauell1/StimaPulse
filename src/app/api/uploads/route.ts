@@ -45,6 +45,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
           allowedContentTypes: [parsed.data.contentType],
           maximumSizeInBytes: MAX_UPLOAD_SIZE,
           addRandomSuffix: true,
+          allowOverwrite: false,
         };
       },
     });

@@ -1,5 +1,6 @@
+import { isVerifiedClean, scanMessage } from "@/lib/uploads/scan-policy";
 import { randomUUID } from "node:crypto";
-import { and, eq, isNull, or, lt, inArray } from "drizzle-orm";
+import { and, eq, isNull, or, lt, inArray, isNotNull } from "drizzle-orm";
 import { db } from "@/db";
 import { uploadedAssets } from "@/db/schema/operations";
 import { analyzeDocument } from "@/lib/ai/analyze-document";
@@ -7,6 +8,7 @@ import { logger } from "@/lib/observability/logger";
 
 export const ANALYSIS_LEASE_MS = 240_000;
 export function analysisState(asset: typeof uploadedAssets.$inferSelect) {
+  if (!isVerifiedClean(asset)) return { status: ["infected", "failed"].includes(asset.scanStatus) ? "blocked" : "scanning", result: null, error: scanMessage(asset.scanStatus) };
   const stale = asset.analysisStatus === "processing" && (!asset.analysisStartedAt || Date.now() - asset.analysisStartedAt.getTime() > ANALYSIS_LEASE_MS);
   return { status: stale ? "failed" : asset.analysisStatus,
     result: asset.analysisStatus === "completed" ? asset.analysisResult : null,
@@ -18,7 +20,7 @@ export async function claimDocumentAnalysis(assetId: string) {
   const attemptId = randomUUID();
   const rows = await db().update(uploadedAssets).set({ analysisStatus: "processing", analysisStartedAt: new Date(),
     analysisAttemptId: attemptId, analysisError: null, analysisResult: null }).where(and(
-      eq(uploadedAssets.id, assetId), isNull(uploadedAssets.deletedAt), eq(uploadedAssets.contentType, "application/pdf"),
+      eq(uploadedAssets.scanStatus, "clean"), isNotNull(uploadedAssets.scanVerifiedAt), eq(uploadedAssets.id, assetId), isNull(uploadedAssets.deletedAt), eq(uploadedAssets.contentType, "application/pdf"),
       or(inArray(uploadedAssets.analysisStatus, ["idle", "failed"]), and(eq(uploadedAssets.analysisStatus, "processing"),
         or(isNull(uploadedAssets.analysisStartedAt), lt(uploadedAssets.analysisStartedAt, new Date(Date.now() - ANALYSIS_LEASE_MS)))))
     )).returning();
@@ -26,9 +28,10 @@ export async function claimDocumentAnalysis(assetId: string) {
 }
 
 export async function executeDocumentAnalysis(asset: typeof uploadedAssets.$inferSelect) {
+  if (!isVerifiedClean(asset) || !asset.scanSha256) return;
   const currentAttempt = and(eq(uploadedAssets.id, asset.id), eq(uploadedAssets.analysisAttemptId, asset.analysisAttemptId!), isNull(uploadedAssets.deletedAt));
   try {
-    const result = await analyzeDocument(asset.objectKey);
+    const result = await analyzeDocument(asset.objectKey, asset.scanSha256);
     await db().update(uploadedAssets).set({ analysisStatus: "completed", analysisResult: result, analysisError: null }).where(currentAttempt);
     logger.info("document-analysis-completed", { assetId: asset.id });
   } catch (error) {

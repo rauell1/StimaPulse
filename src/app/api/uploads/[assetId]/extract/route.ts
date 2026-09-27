@@ -1,3 +1,4 @@
+import { isVerifiedClean } from "@/lib/uploads/scan-policy";
 import { after, type NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/db";
@@ -40,6 +41,8 @@ async function handle(request: NextRequest, { params }: { params: Promise<{ asse
     .then(res => res[0]);
   if (!membership) return new NextResponse("Forbidden", { status: 403 });
 
+
+  if (!isVerifiedClean(asset)) return NextResponse.json(analysisState(asset), { headers: { "Cache-Control": "private, no-store" } });
 
   if (request.method === "POST" && analysisState(asset).status !== "completed") {
     const claimed = await claimDocumentAnalysis(assetId);

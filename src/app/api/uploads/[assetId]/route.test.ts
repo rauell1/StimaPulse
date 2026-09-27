@@ -23,7 +23,7 @@ import { POST } from "./extract/route";
 
 const asset = {
   id: "asset-1", objectKey: "documents/brief.pdf", organizationId: "org-1",
-  contentType: "application/pdf", fileName: "brief.pdf", scanStatus: "clean", deletedAt: null, analysisStatus: "idle",
+  contentType: "application/pdf", fileName: "brief.pdf", scanStatus: "clean", scanVerifiedAt: new Date(), deletedAt: null, analysisStatus: "idle",
 };
 const request = new NextRequest("https://example.test/api/uploads/asset-1");
 const context = { params: Promise.resolve({ assetId: "asset-1" }) };
@@ -85,4 +85,16 @@ it("does not schedule duplicate work when another request owns the job", async (
   mocks.claim.mockResolvedValue(undefined);
   expect((await POST(postRequest, context)).status).toBe(202);
   expect(mocks.after).not.toHaveBeenCalled();
+});
+
+it.each(["pending", "scanning", "infected", "failed"])("blocks extraction while scan is %s", async (scanStatus) => {
+  mocks.rows.mockReset().mockResolvedValueOnce([{ ...asset, scanStatus }]).mockResolvedValueOnce([{}]);
+  await POST(postRequest, context);
+  expect(mocks.claim).not.toHaveBeenCalled();
+  expect(mocks.after).not.toHaveBeenCalled();
+});
+it("does not trust simulated historical clean results", async () => {
+  mocks.rows.mockReset().mockResolvedValueOnce([{ ...asset, scanVerifiedAt: null }]).mockResolvedValueOnce([{}]);
+  expect((await GET(request, context)).status).toBe(403);
+  expect(mocks.get).not.toHaveBeenCalled();
 });

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { beforeEach, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ get: vi.fn(), generate: vi.fn(), text: vi.fn(), destroy: vi.fn() }));
 vi.mock("@vercel/blob", () => ({ get: mocks.get }));
@@ -13,7 +14,7 @@ beforeEach(() => {
   mocks.generate.mockResolvedValue({ toolCalls: [{ toolName: "submit_analysis", input }] });
 });
 it("sends the schema through a forced tool call and validates returned facts", async () => {
-  const result = await analyzeDocument("private/document.pdf");
+  const result = await analyzeDocument("private/document.pdf", createHash("sha256").update("pdf").digest("hex"));
   expect(result.projectSummary).toBe("EV project");
   expect(result).not.toHaveProperty("budget");
   expect(mocks.generate).toHaveBeenCalledWith(expect.objectContaining({ toolChoice: { type: "tool", toolName: "submit_analysis" }, providerOptions: { nvidiaDocument: { reasoningEffort: "low" } } }));
@@ -22,10 +23,15 @@ it("sends the schema through a forced tool call and validates returned facts", a
 });
 it("rejects missing required fields rather than accepting an empty analysis", async () => {
   mocks.generate.mockResolvedValue({ toolCalls: [{ toolName: "submit_analysis", input: {} }] });
-  await expect(analyzeDocument("private/document.pdf")).rejects.toThrow();
+  await expect(analyzeDocument("private/document.pdf", createHash("sha256").update("pdf").digest("hex"))).rejects.toThrow();
 });
 it("rejects PDFs requiring OCR without calling the model", async () => {
   mocks.text.mockResolvedValue({ text: "" });
-  await expect(analyzeDocument("private/document.pdf")).rejects.toThrow("OCR");
+  await expect(analyzeDocument("private/document.pdf", createHash("sha256").update("pdf").digest("hex"))).rejects.toThrow("OCR");
   expect(mocks.generate).not.toHaveBeenCalled();
+});
+
+it("does not parse or send changed bytes to AI", async () => {
+  await expect(analyzeDocument("private/document.pdf", "a".repeat(64))).rejects.toThrow("changed after security scanning");
+  expect(mocks.text).not.toHaveBeenCalled(); expect(mocks.generate).not.toHaveBeenCalled();
 });

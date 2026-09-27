@@ -1,15 +1,15 @@
 import { head } from "@vercel/blob";
-import { after, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { uploadedAssets } from "@/db/schema/operations";
 import { getWorkspaceContext } from "@/features/workspace/queries";
-import { dispatchMalwareScan } from "@/lib/jobs/malware-scan";
+
 import { logger } from "@/lib/observability/logger";
 import { uploadAssetSchema } from "@/features/uploads/schemas";
 import { z } from "zod";
 
-import { claimDocumentAnalysis, executeDocumentAnalysis } from "@/lib/jobs/document-analysis";
+
 
 export const maxDuration = 180;
 export const runtime = "nodejs";
@@ -62,23 +62,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     if (!assetId) throw new Error("Asset record was not created");
 
     logger.info("asset upload completed", { assetId, org: context.organization.id });
-    if (!existing[0]) {
-      after(async () => {
-        try {
-          await dispatchMalwareScan(assetId);
-        } catch (error) {
-          logger.error("failed to dispatch malware scan", {
-            assetId,
-            error: error instanceof Error ? error.message : String(error),
-          });
-        }
-      });
-    }
-
-    if (parsed.data.contentType === "application/pdf") {
-      const claimed = await claimDocumentAnalysis(assetId);
-      if (claimed) after(() => executeDocumentAnalysis(claimed));
-    }
+    // Pending asset rows are claimed by the real scanner before analysis.
     return NextResponse.json({ assetId });
   } catch (error) {
     logger.error("failed to finalize upload", {

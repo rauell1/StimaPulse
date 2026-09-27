@@ -176,6 +176,13 @@
       "when": 1790414877950,
       "tag": "0024_mighty_kronos",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1790451651692,
+      "tag": "0025_real_malware_scan",
+      "breakpoints": true
     }
   ]
 }

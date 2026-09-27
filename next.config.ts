@@ -40,6 +40,11 @@ const nextConfig: NextConfig = {
   // PDF.js needs its native canvas polyfills and worker in the serverless bundle.
   serverExternalPackages: ["pdf-parse", "pdfjs-dist", "@napi-rs/canvas"],
   outputFileTracingIncludes: {
+    "/api/scan-worker": [
+      "./node_modules/@napi-rs/canvas*/**/*",
+      "./node_modules/pdf-parse/dist/**/*",
+      "./node_modules/pdfjs-dist/legacy/build/**/*",
+    ],
     "/api/uploads/**": [
       "./node_modules/@napi-rs/canvas*/**/*",
       "./node_modules/pdf-parse/dist/**/*",

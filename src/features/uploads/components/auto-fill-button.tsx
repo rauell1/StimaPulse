@@ -40,7 +40,7 @@ export function AutoFillButton({ assetId, onExtracted }: { assetId: string, onEx
         setStatus(data.status);
         setResult(data.result);
         setError(data.error);
-        if (data.status === "processing") timer = setTimeout(poll, 3000);
+        if (["processing", "scanning"].includes(data.status)) timer = setTimeout(poll, 3000);
       } catch (err) {
         if (!controller.signal.aborted) {
           setStatus("failed");
@@ -79,20 +79,20 @@ export function AutoFillButton({ assetId, onExtracted }: { assetId: string, onEx
     <div style={{ display: "flex", flexDirection: "column", gap: "8px", alignItems: "flex-end" }}>
       <button
         onClick={handleExtract}
-        disabled={loading || status === "loading" || status === "processing"}
+        disabled={loading || ["loading", "processing", "scanning", "blocked"].includes(status)}
         style={{
           padding: "4px 12px",
           fontSize: "12px",
           borderRadius: "4px",
           border: "1px solid var(--line)",
           background: "#fff",
-          cursor: loading || status === "processing" ? "not-allowed" : "pointer",
+          cursor: loading || ["loading", "processing", "scanning", "blocked"].includes(status) ? "not-allowed" : "pointer",
           display: "flex",
           alignItems: "center",
           gap: "6px",
         }}
       >
-        {loading || status === "loading" ? "Checking analysis..." : status === "processing" ? "Analyzing in background..." : status === "failed" ? "Retry analysis" : status === "idle" ? "Analyze document" : "Auto-fill from Document"}
+        {loading || status === "loading" ? "Checking analysis..." : status === "scanning" ? "Waiting for security scan..." : status === "blocked" ? "File quarantined" : status === "processing" ? "Analyzing in background..." : status === "failed" ? "Retry analysis" : status === "idle" ? "Analyze document" : "Auto-fill from Document"}
       </button>
 
       {error && <p role="alert" style={{ margin: 0, maxWidth: "320px", color: "#b91c1c", fontSize: "12px" }}>{error}</p>}
