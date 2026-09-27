@@ -13,7 +13,6 @@ import {
 } from "@/features/workspace/systems";
 import { solarProviderCapabilities } from "@/lib/solar/google-solar";
 import { loadSizingCatalog } from "@/features/workspace/sizing-catalog-source";
-import { SecureUploadZone } from "@/features/uploads/components/secure-upload-zone";
 import { db } from "@/db";
 import { uploadedAssets } from "@/db/schema/operations";
 import { eq, desc } from "drizzle-orm";

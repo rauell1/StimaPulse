@@ -2,7 +2,6 @@ import { convertToModelMessages, streamText, type UIMessage } from "ai";
 import { z } from "zod";
 import { getWorkspaceContext } from "@/features/workspace/queries";
 import { getRunRecord } from "@/features/workspace/run-queries";
-import { getOrCreateRunAnalysis } from "@/features/workspace/run-analysis";
 import { logger } from "@/lib/observability/logger";
 import { resolveModel } from "@/lib/ai/nvidia";
 import { sanitizeDashesTransform } from "@/lib/ai/sanitize";
@@ -115,9 +114,9 @@ export async function POST(request: Request): Promise<Response> {
           
           await db().insert(apiUsage).values({
             model: process.env.NVIDIA_DOCUMENT_MODEL || "meta/llama-3.1-70b-instruct",
-            promptTokens: (usage as any).promptTokens ?? 0,
-            completionTokens: (usage as any).completionTokens ?? 0,
-            totalTokens: (usage as any).totalTokens ?? 0,
+            promptTokens: String(usage.inputTokens ?? 0),
+            completionTokens: String(usage.outputTokens ?? 0),
+            totalTokens: String(usage.totalTokens ?? 0),
           });
         } catch (err) {
           logger.error("Failed to log API usage", { error: err });
@@ -146,7 +145,7 @@ export async function POST(request: Request): Promise<Response> {
   }
 }
 
-export async function GET(request: Request): Promise<Response> {
+export async function GET(): Promise<Response> {
   try {
     const { text } = await import("ai").then(ai => ai.generateText({
       model: resolveModel(),

@@ -106,11 +106,11 @@ export function EngineeringEvidence() {
         <h2>Engineering evidence review</h2>
         <div style={{ fontSize: "0.9375rem", lineHeight: "1.6", color: "var(--muted)", maxWidth: "850px" }}>
           <p style={{ marginBottom: "12px" }}>
-            This section is a <strong>technical auditing sandbox</strong> built for solar engineers to verify the underlying math and prove that StimaPulse's engine is accurate and bankable. Because this is a safe, client-side sandbox, <em>any changes you make here stay in your browser and will never alter or break your saved client proposal</em>.
+            This section is a <strong>technical auditing sandbox</strong> built for solar engineers to verify the underlying math and independently assess whether StimaPulse is accurate enough for their use case. Because this is a safe, client-side sandbox, <em>any changes you make here stay in your browser and will never alter or break your saved client proposal</em>.
           </p>
           <ul style={{ listStyleType: "disc", paddingLeft: "24px", display: "flex", flexDirection: "column", gap: "8px" }}>
             <li><strong>Granular Transparency:</strong> Audit and stress-test the raw physics variables (like minimum state of charge or degradation rates) that are normally abstracted away by the Auto-size features.</li>
-            <li><strong>Third-Party Verification:</strong> Cross-check StimaPulse's dispatch results against legacy industry-standard tools. Paste a CSV report from PVsyst or HOMER below to instantly run a month-by-month arithmetic comparison.</li>
+            <li><strong>Third-Party Verification:</strong> Cross-check StimaPulse&apos;s dispatch results against established tools. Paste a CSV report from PVsyst or HOMER below to run a month-by-month arithmetic comparison.</li>
           </ul>
         </div>
       </div>

@@ -36,7 +36,7 @@ Design documents for the unbuilt parts: [docs/ARCHITECTURE.md](./docs/ARCHITECTU
 - Next.js 16 (App Router, Turbopack), React 19, TypeScript (strict), Tailwind CSS v4.
 - Neon Auth (`@neondatabase/auth`) for authentication.
 - zod for runtime validation; vitest for tests.
-- Planned: PostgreSQL (Neon) for durable data; Python for optimization/forecasting/validation; Rust only if a measured need appears.
+- PostgreSQL (Neon) provides durable data through Drizzle; Python services cover optimization and scientific validation where deployed; Rust remains deferred until a measured need appears.
 
 > **Note:** This repo uses Next.js 16, which has breaking changes vs. older versions. Consult `node_modules/next/dist/docs/` before writing Next.js code (see AGENTS.md).
 

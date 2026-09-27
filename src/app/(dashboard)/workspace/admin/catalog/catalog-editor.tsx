@@ -701,7 +701,7 @@ function BulkPriceBar({
 
 // ── Main editor ──────────────────────────────────────────────────────────────
 
-export function CatalogEditor({ inverters: initInverters, panels: initPanels, batteries: initBatteries, evChargers: initEvChargers, costBook, auditLog, isReadOnly = false }: Props) {
+export function CatalogEditor({ inverters: initInverters, panels: initPanels, batteries: initBatteries, evChargers: initEvChargers, costBook, auditLog }: Props) {
   const [tab, setTab] = useState<Tab>("inverters");
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);

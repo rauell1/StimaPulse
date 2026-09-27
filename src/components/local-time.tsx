@@ -1,6 +1,24 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
+
+const subscribe = () => () => undefined;
+
+function formatLocalDate(date: Date | string | number, showTime: boolean): string {
+  try {
+    const parsed = new Date(date);
+    return showTime
+      ? parsed.toLocaleString(undefined, {
+          month: "short", day: "numeric", year: "numeric",
+          hour: "numeric", minute: "2-digit",
+        })
+      : parsed.toLocaleDateString(undefined, {
+          month: "short", day: "numeric", year: "numeric",
+        });
+  } catch {
+    return "Invalid date";
+  }
+}
 
 export function LocalTime({ 
   date, 
@@ -9,25 +27,11 @@ export function LocalTime({
   date: Date | string | number; 
   showTime?: boolean;
 }) {
-  const [formatted, setFormatted] = useState<string>("");
-
-  useEffect(() => {
-    try {
-      const d = new Date(date);
-      setFormatted(
-        showTime 
-          ? d.toLocaleString(undefined, { 
-              month: "short", day: "numeric", year: "numeric", 
-              hour: "numeric", minute: "2-digit" 
-            })
-          : d.toLocaleDateString(undefined, { 
-              month: "short", day: "numeric", year: "numeric" 
-            })
-      );
-    } catch {
-      setFormatted("Invalid date");
-    }
-  }, [date, showTime]);
+  const formatted = useSyncExternalStore(
+    subscribe,
+    () => formatLocalDate(date, showTime),
+    () => "",
+  );
 
   // Prevent hydration mismatch by rendering a placeholder on the server
   if (!formatted) {

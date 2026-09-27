@@ -4,6 +4,7 @@ import {
   type BatteryProduct,
   type CableReference,
   type CostBook,
+  type EvChargerProduct,
   type InverterProduct,
   type PanelProduct,
   type Phase,
@@ -106,7 +107,7 @@ export interface BuildableSystem {
     battery: CableResult | null;
   };
   evCharger?: {
-    product: any; // EvChargerProduct
+    product: EvChargerProduct;
     count: number;
   };
   /** All amounts are in `currency` (whole units of the cost book currency). */
@@ -513,7 +514,7 @@ export function sizeSystem(
     ? battery.modules * battery.product.price + battery.banks * battery.product.bduPrice
     : 0;
 
-  let evChargerSelection: { product: any; count: number } | undefined;
+  let evChargerSelection: { product: EvChargerProduct; count: number } | undefined;
   let evChargerCost = 0;
   if (request.evChargerCount && request.evChargerCount > 0 && request.evChargerPowerKw && request.evChargerPowerKw > 0) {
     const count = request.evChargerCount;

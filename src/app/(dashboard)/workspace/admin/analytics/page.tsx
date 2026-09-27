@@ -4,26 +4,44 @@ import { isSuperAdmin } from "@/lib/admin";
 import { db } from "@/db";
 import { organizations, organizationMembers, waitlistEntries, emailSubscribers, calculationRuns, apiUsage } from "@/db/schema";
 import { count, gte, eq, sql } from "drizzle-orm";
+import { logger } from "@/lib/observability/logger";
 
 export const dynamic = "force-dynamic";
+
+function currentDate(): Date {
+  return new Date();
+}
+
+interface AnalyticsStats {
+  totalOrgs: number | null;
+  newOrgs: number | null;
+  totalMembers: number | null;
+  totalWaitlist: number | null;
+  confirmedWaitlist: number | null;
+  subscribers: number | null;
+  totalRuns: number | null;
+  newRuns: number | null;
+  aiCalls: number | null;
+}
 
 export default async function AnalyticsPage() {
   const { data: session } = await auth.getSession();
   if (!session?.user) redirect("/auth/sign-in");
   if (!isSuperAdmin(session.user.email)) redirect("/workspace");
 
-  const lastWeek = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+  const now = currentDate();
+  const lastWeek = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
 
-  let stats = {
-    totalOrgs: 0, newOrgs: 0,
-    totalMembers: 0,
-    totalWaitlist: 0, confirmedWaitlist: 0,
-    subscribers: 0,
-    totalRuns: 0, newRuns: 0,
-    aiCalls: 0
+  const stats: AnalyticsStats = {
+    totalOrgs: null, newOrgs: null,
+    totalMembers: null,
+    totalWaitlist: null, confirmedWaitlist: null,
+    subscribers: null,
+    totalRuns: null, newRuns: null,
+    aiCalls: null,
   };
 
-  let dailyRuns: { day: string; count: number }[] = [];
+  const dailyRuns: { day: string; count: number }[] = [];
 
   try {
     const [
@@ -57,7 +75,7 @@ export default async function AnalyticsPage() {
     }
     
     for (let i = 6; i >= 0; i--) {
-      const d = new Date(Date.now() - i * 24 * 60 * 60 * 1000);
+      const d = new Date(now.getTime() - i * 24 * 60 * 60 * 1000);
       const key = d.toISOString().slice(0, 10);
       dailyRuns.push({
         day: d.toLocaleDateString("en-US", { weekday: "short" }),
@@ -66,17 +84,25 @@ export default async function AnalyticsPage() {
     }
 
   } catch (err) {
-    console.error(err);
+    logger.error("admin analytics query failed", {
+      error: err instanceof Error ? err.message : String(err),
+    });
   }
 
   try {
     const ai = await db().select({ value: count() }).from(apiUsage);
     stats.aiCalls = ai[0]?.value ?? 0;
-  } catch {
-    // ignore if table not present
+  } catch (err) {
+    logger.warn("admin AI usage query unavailable", {
+      error: err instanceof Error ? err.message : String(err),
+    });
   }
 
-  const waitlistConversion = stats.totalWaitlist > 0 ? Math.round((stats.confirmedWaitlist / stats.totalWaitlist) * 100) : 0;
+  const waitlistConversion = stats.totalWaitlist !== null && stats.confirmedWaitlist !== null
+    ? stats.totalWaitlist > 0
+      ? Math.round((stats.confirmedWaitlist / stats.totalWaitlist) * 100)
+      : 0
+    : null;
   const maxDailyRuns = Math.max(...dailyRuns.map(d => d.count), 1); // prevent div by 0
 
   return (
@@ -86,30 +112,36 @@ export default async function AnalyticsPage() {
         <p style={{ margin: 0, color: "var(--muted)", fontSize: "0.95rem" }}>Key performance indicators and growth metrics.</p>
       </header>
 
+      {stats.totalOrgs === null && (
+        <div role="status" style={{ padding: "1rem", border: "1px solid var(--warning)", borderRadius: "8px", background: "var(--surface)" }}>
+          Analytics are temporarily unavailable. No zero values have been substituted for missing data.
+        </div>
+      )}
+
       {/* Primary KPI Grid */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: "1rem" }}>
         <div style={{ background: "var(--surface)", padding: "1.5rem", borderRadius: "8px", border: "1px solid var(--line)" }}>
           <div style={{ color: "var(--muted)", fontWeight: 500, fontSize: "0.85rem", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.5rem" }}>Workspaces</div>
-          <div style={{ fontSize: "2rem", fontWeight: 600, color: "var(--fg)" }}>{stats.totalOrgs}</div>
-          <div style={{ fontSize: "0.8rem", color: "var(--moss)", marginTop: "0.5rem", fontWeight: 500 }}>+{stats.newOrgs} this week</div>
+          <div style={{ fontSize: "2rem", fontWeight: 600, color: "var(--fg)" }}>{stats.totalOrgs ?? "Unavailable"}</div>
+          <div style={{ fontSize: "0.8rem", color: "var(--moss)", marginTop: "0.5rem", fontWeight: 500 }}>{stats.newOrgs === null ? "No data" : `+${stats.newOrgs} this week`}</div>
         </div>
 
         <div style={{ background: "var(--surface)", padding: "1.5rem", borderRadius: "8px", border: "1px solid var(--line)" }}>
           <div style={{ color: "var(--muted)", fontWeight: 500, fontSize: "0.85rem", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.5rem" }}>Total Users</div>
-          <div style={{ fontSize: "2rem", fontWeight: 600, color: "var(--fg)" }}>{stats.totalMembers}</div>
+          <div style={{ fontSize: "2rem", fontWeight: 600, color: "var(--fg)" }}>{stats.totalMembers ?? "Unavailable"}</div>
           <div style={{ fontSize: "0.8rem", color: "var(--muted)", marginTop: "0.5rem", fontWeight: 500 }}>Active members</div>
         </div>
 
         <div style={{ background: "var(--surface)", padding: "1.5rem", borderRadius: "8px", border: "1px solid var(--line)" }}>
           <div style={{ color: "var(--muted)", fontWeight: 500, fontSize: "0.85rem", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.5rem" }}>Waitlist Signups</div>
-          <div style={{ fontSize: "2rem", fontWeight: 600, color: "var(--fg)" }}>{stats.totalWaitlist}</div>
-          <div style={{ fontSize: "0.8rem", color: "var(--moss)", marginTop: "0.5rem", fontWeight: 500 }}>{stats.confirmedWaitlist} confirmed emails</div>
+          <div style={{ fontSize: "2rem", fontWeight: 600, color: "var(--fg)" }}>{stats.totalWaitlist ?? "Unavailable"}</div>
+          <div style={{ fontSize: "0.8rem", color: "var(--moss)", marginTop: "0.5rem", fontWeight: 500 }}>{stats.confirmedWaitlist === null ? "No data" : `${stats.confirmedWaitlist} confirmed emails`}</div>
         </div>
 
         <div style={{ background: "var(--surface)", padding: "1.5rem", borderRadius: "8px", border: "1px solid var(--line)" }}>
           <div style={{ color: "var(--muted)", fontWeight: 500, fontSize: "0.85rem", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.5rem" }}>Calculation Runs</div>
-          <div style={{ fontSize: "2rem", fontWeight: 600, color: "var(--fg)" }}>{stats.totalRuns}</div>
-          <div style={{ fontSize: "0.8rem", color: "var(--moss)", marginTop: "0.5rem", fontWeight: 500 }}>+{stats.newRuns} this week</div>
+          <div style={{ fontSize: "2rem", fontWeight: 600, color: "var(--fg)" }}>{stats.totalRuns ?? "Unavailable"}</div>
+          <div style={{ fontSize: "0.8rem", color: "var(--moss)", marginTop: "0.5rem", fontWeight: 500 }}>{stats.newRuns === null ? "No data" : `+${stats.newRuns} this week`}</div>
         </div>
       </div>
 
@@ -147,16 +179,16 @@ export default async function AnalyticsPage() {
             <h3 style={{ margin: "0 0 1rem", fontSize: "0.95rem", fontWeight: 600, color: "var(--fg)" }}>Waitlist Conversion</h3>
             <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.5rem", fontSize: "0.85rem", fontWeight: 500 }}>
               <span style={{ color: "var(--muted)" }}>Confirmed Emails</span>
-              <span>{waitlistConversion}%</span>
+              <span>{waitlistConversion === null ? "Unavailable" : `${waitlistConversion}%`}</span>
             </div>
             <div style={{ height: "6px", background: "var(--line)", borderRadius: "3px", overflow: "hidden" }}>
-              <div style={{ height: "100%", width: `${waitlistConversion}%`, background: "var(--moss)", borderRadius: "3px" }} />
+              <div style={{ height: "100%", width: `${waitlistConversion ?? 0}%`, background: "var(--moss)", borderRadius: "3px" }} />
             </div>
           </div>
 
           <div style={{ background: "var(--surface)", padding: "1.5rem", borderRadius: "8px", border: "1px solid var(--line)", flex: 1 }}>
             <div style={{ color: "var(--muted)", fontWeight: 500, fontSize: "0.85rem", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.5rem" }}>AI & API Usage</div>
-            <div style={{ fontSize: "1.5rem", fontWeight: 600, color: "var(--fg)" }}>{stats.aiCalls} <span style={{ fontSize: "0.9rem", color: "var(--muted)", fontWeight: 400 }}>calls</span></div>
+            <div style={{ fontSize: "1.5rem", fontWeight: 600, color: "var(--fg)" }}>{stats.aiCalls ?? "Unavailable"} {stats.aiCalls !== null && <span style={{ fontSize: "0.9rem", color: "var(--muted)", fontWeight: 400 }}>calls</span>}</div>
             <div style={{ fontSize: "0.8rem", color: "var(--muted)", marginTop: "0.25rem" }}>Total infrastructure requests</div>
           </div>
         </div>
