@@ -2,8 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Joyride, Step } from 'react-joyride';
-import { AutoFillButton, type ProjectDocumentExtraction } from "@/features/uploads/components/auto-fill-button";
+import { Joyride, type EventData, type Step } from 'react-joyride';
+import type { ProjectDocumentExtraction } from "@/features/uploads/components/auto-fill-button";
 import { SecureUploadZone } from "@/features/uploads/components/secure-upload-zone";
 
 import { SUPPORTED_MARKETS } from "@/features/workspace/schemas";
@@ -33,6 +33,7 @@ import { EV_FLEET_PRESETS } from "@/domain/mobility";
 import { localeForCountry } from "@/lib/format";
 import { PreviewPanel } from "./preview-panel";
 import { SaveScenarioForm, type SiteOption } from "./save-scenario-form";
+import { ProjectDocuments, type ProjectDocumentAsset } from "./project-documents";
 import { SolarLookup } from "./solar-lookup";
 import { BomDetails } from "./bom-details";
 import { MeasuredLoadImport } from "./measured-load-import";
@@ -307,18 +308,19 @@ export function PlanStepper({
   googleAvailable?: boolean;
   eeaRestricted?: boolean;
   catalog?: SizingCatalog;
-  orgAssets?: any[];
+  orgAssets?: ProjectDocumentAsset[];
 }) {
   const [runTour, setRunTour] = useState(false);
   const [tourKey, setTourKey] = useState(0);
   useEffect(() => {
-    if (typeof window !== 'undefined') {
+    const timeout = window.setTimeout(() => {
       const key = `stimapulse_tour_seen_${scenarioId || 'new'}`;
       if (!localStorage.getItem(key)) {
         setRunTour(true);
         localStorage.setItem(key, 'true');
       }
-    }
+    }, 0);
+    return () => window.clearTimeout(timeout);
   }, [scenarioId]);
 
   const tourSteps: Step[] = [
@@ -391,7 +393,7 @@ export function PlanStepper({
           showProgress: true,
           buttons: ['skip', 'back', 'primary']
         }}
-        onEvent={(data: any) => { 
+        onEvent={(data: EventData) => {
           if (data.status === 'finished' || data.status === 'skipped') { 
             const key = `stimapulse_tour_seen_${scenarioId || 'new'}`;
             localStorage.setItem(key, 'true'); 
@@ -415,29 +417,7 @@ export function PlanStepper({
           </button>
         </div>
         
-        {orgAssets.length > 0 && (
-          <div className="calc-section" style={{ background: "var(--soft)", padding: "16px", borderRadius: "12px", border: "1px solid var(--line)" }}>
-            <h3 style={{ fontSize: "14px", fontWeight: "600", marginBottom: "12px", display: "flex", alignItems: "center", gap: "6px" }}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-              Project Documents
-            </h3>
-            <ul style={{ display: "flex", flexDirection: "column", gap: "8px", listStyle: "none", padding: 0, margin: 0 }}>
-              {orgAssets.map((asset) => (
-                <li key={asset.id} style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "12px", background: "#fff", padding: "12px", borderRadius: "6px", border: "1px solid var(--line)" }}>
-                  <div style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", paddingTop: "4px" }}>
-                    <p style={{ margin: 0, fontWeight: 500, fontSize: "13px" }}>{asset.fileName}</p>
-                  </div>
-                  {asset.contentType === "application/pdf" && (
-                    <AutoFillButton 
-                      assetId={asset.id} 
-                      onExtracted={applyDocumentAnalysis}
-                    />
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+        <ProjectDocuments assets={orgAssets} onExtracted={applyDocumentAnalysis} />
 
         {/* Section: Site & Solar */}
         <details className="calc-section" open>

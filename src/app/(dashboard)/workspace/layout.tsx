@@ -36,7 +36,7 @@ export default async function WorkspaceLayout({
   const { data: session } = await auth.getSession();
   const userEmail = session?.user?.email;
 
-  // System alert banner (guarded — table may not exist yet)
+  // System alert banner (guarded because the table may not exist yet)
   let globalAlertMessage: string | null = null;
   try {
     const activeAlert = await db().select().from(systemAlerts).where(eq(systemAlerts.isActive, true)).limit(1);
@@ -95,10 +95,10 @@ export default async function WorkspaceLayout({
     <div className="workspace-page">
       <a href="#ws-main" className="skip-link">Skip to main content</a>
 
-      {/* Admin impersonation banner — purple, prominent */}
+      {/* Admin impersonation banner: purple and prominent */}
       {impersonation && (
         <div style={{ background: "#7c3aed", color: "#fff", textAlign: "center", padding: "0.6rem 1rem", fontWeight: 600, fontSize: "0.875rem", display: "flex", alignItems: "center", justifyContent: "center", gap: "1.5rem" }}>
-          <span>🔍 ADMIN VIEW — You are browsing as <strong>{impersonation.orgName}</strong></span>
+          <span>🔍 ADMIN VIEW: You are browsing as <strong>{impersonation.orgName}</strong></span>
           <form action={exitImpersonationAction}>
             <button type="submit" style={{ background: "rgba(255,255,255,0.2)", color: "#fff", border: "1px solid rgba(255,255,255,0.5)", padding: "0.2rem 0.8rem", borderRadius: "4px", cursor: "pointer", fontWeight: 700 }}>
               Exit Impersonation

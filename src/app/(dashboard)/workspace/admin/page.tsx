@@ -49,7 +49,7 @@ export default async function AdminHubPage() {
   if (!session?.user) redirect("/auth/sign-in");
   if (!isSuperAdmin(session.user.email)) redirect("/workspace");
 
-  let stats = { orgs: 0, waitlist: 0, subscribers: 0, recentEvents: 0 };
+  const stats = { orgs: 0, waitlist: 0, subscribers: 0, recentEvents: 0 };
   try {
     const [orgsResult, waitlistResult, subscribersResult, eventsResult] = await Promise.allSettled([
       db().select({ n: count() }).from(organizations),

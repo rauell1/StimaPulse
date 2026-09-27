@@ -27,7 +27,7 @@ const TOOL_DESTINATIONS: readonly Destination[] = [
   { href: "/workspace/admin/catalog", label: "Equipment catalog", description: "Govern products and pricing" },
 ];
 
-export function WorkspaceNavLinks({ role, isSuperAdmin = false }: { role: OrganizationRole, isSuperAdmin?: boolean }) {
+export function WorkspaceNavLinks({ isSuperAdmin = false }: { role: OrganizationRole, isSuperAdmin?: boolean }) {
   const pathname = usePathname();
   const mobileMenuRef = useRef<HTMLDetailsElement>(null);
   const adminDestinations: Destination[] = [];

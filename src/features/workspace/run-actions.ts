@@ -163,8 +163,16 @@ export async function requestAuthoritativeRunAction(
         subjectId: runId,
       }),
     ]);
-  } catch (error: any) {
-    if (error.code === "23505" && error.message?.includes("idempotency")) {
+  } catch (error: unknown) {
+    if (
+      typeof error === "object" &&
+      error !== null &&
+      "code" in error &&
+      error.code === "23505" &&
+      "message" in error &&
+      typeof error.message === "string" &&
+      error.message.includes("idempotency")
+    ) {
       return { error: "An identical run is already in progress." };
     }
     throw error;

@@ -8,6 +8,16 @@ import { LocalTime } from "@/components/local-time";
 
 export const dynamic = "force-dynamic";
 
+async function checkDatabase(): Promise<{ status: "ok" | "error"; latencyMs: number }> {
+  const start = performance.now();
+  try {
+    await db().execute(sql`SELECT 1`);
+    return { status: "ok", latencyMs: Math.round(performance.now() - start) };
+  } catch {
+    return { status: "error", latencyMs: 0 };
+  }
+}
+
 export default async function HealthPage() {
   const { data: session } = await auth.getSession();
   if (!session?.user) redirect("/auth/sign-in");
@@ -15,17 +25,7 @@ export default async function HealthPage() {
 
   const env = serverEnv();
   
-  let dbStatus = "error";
-  let dbLatency = 0;
-  
-  try {
-    const start = Date.now();
-    await db().execute(sql`SELECT 1`);
-    dbLatency = Date.now() - start;
-    dbStatus = "ok";
-  } catch {
-    dbStatus = "error";
-  }
+  const { status: dbStatus, latencyMs: dbLatency } = await checkDatabase();
 
   const checks = [
     { name: "Neon PostgreSQL", status: dbStatus, details: dbStatus === "ok" ? `${dbLatency}ms latency` : "Unreachable" },
@@ -45,8 +45,8 @@ export default async function HealthPage() {
       </header>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: "1rem" }}>
         {checks.map(check => {
-          let bg = check.status === "ok" ? "#dcfce7" : check.status === "warning" ? "#fef9c3" : "#fee2e2";
-          let fg = check.status === "ok" ? "#166534" : check.status === "warning" ? "#854d0e" : "#991b1b";
+          const bg = check.status === "ok" ? "#dcfce7" : check.status === "warning" ? "#fef9c3" : "#fee2e2";
+          const fg = check.status === "ok" ? "#166534" : check.status === "warning" ? "#854d0e" : "#991b1b";
           return (
             <div key={check.name} style={{ background: bg, color: fg, padding: "1.25rem", borderRadius: "var(--radius-lg, 12px)", border: `1px solid ${fg}40` }}>
               <div style={{ fontWeight: 700, marginBottom: "0.5rem" }}>{check.name}</div>

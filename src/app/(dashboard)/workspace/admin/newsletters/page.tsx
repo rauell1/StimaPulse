@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { isSuperAdmin } from "@/lib/admin";
-import { sendNewsletterAction } from "./actions";
 import { NewsletterForm } from "./newsletter-form";
 import styles from "./newsletters.module.css";
 

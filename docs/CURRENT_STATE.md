@@ -1,6 +1,6 @@
 # Current implementation state
 
-Last reviewed: 2026-09-14. This document is the current operational snapshot. Migration plans, continuation briefs, and audits are historical records unless this page links to them for an active constraint.
+Last reviewed: 2026-09-27. This document is the current operational snapshot. Migration plans, continuation briefs, and audits are historical records unless this page links to them for an active constraint.
 
 ## Product capabilities
 
@@ -21,6 +21,8 @@ Last reviewed: 2026-09-14. This document is the current operational snapshot. Mi
 ### Remaining Work for Commercial Launch
 - **Billing, Subscriptions & Entitlements:** Integration with Stripe / MPESA to monetize report generation and simulation runs.
 - **Production Data Telemetry:** Finalizing webhooks to ingest live sensor data from deployed hardware, and hooking up the Python endpoints for scientific validation.
+
+These items are intentionally fail-closed. The repository does not simulate a commercially active payment, telemetry, or validation provider when the required contracts, credentials, and operational owners are absent.
 
 - Reports include engineering charts, quotation composition, solar-resource sensitivity, full-term cash flows and printable supporting tables. Formula review and limitations: [PROPOSAL_CALCULATION_REVIEW.md](./PROPOSAL_CALCULATION_REVIEW.md).
 
@@ -55,7 +57,7 @@ The exact acceptance requirements are maintained in [INTEGRATION_GATES.md](./INT
 
 1. Keep the configured E2E identity and isolated database available. CI migrates and checks that database before authenticated tests; missing configuration fails explicitly. See [DEPLOYMENT.md](./DEPLOYMENT.md).
 2. Independent pvlib/SAM numerical comparison: the Python dispatch harness is complete for LP behavior. A pvlib comparison requires an owner decision on the Python service hosting milestone (see VALIDATION.md — deferred section).
-3. Reduce churn in the Plan, Simulation, Decisions, and global-style surfaces through bounded, behavior-preserving extraction.
+3. Continue reducing churn in the Plan, Simulation, Decisions, and global-style surfaces through bounded, behavior-preserving extraction. Project-document presentation is now isolated from Plan state orchestration; further extraction should follow the same feature-owned pattern.
 4. Keep this snapshot current whenever a capability crosses between planned, implemented, and operational.
 
 ## Local verification
