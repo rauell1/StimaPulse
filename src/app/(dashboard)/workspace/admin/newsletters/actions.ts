@@ -1,5 +1,6 @@
 "use server";
 
+import { recordPlatformAction } from "@/lib/platform-audit";
 import { auth } from "@/lib/auth";
 import { isSuperAdmin } from "@/lib/admin";
 import { db } from "@/db";
@@ -11,7 +12,7 @@ import { logger } from "@/lib/observability/logger";
 
 export async function sendNewsletterAction(formData: FormData) {
   const { data: session } = await auth.getSession();
-  if (!session?.user || !isSuperAdmin(session.user.email)) {
+  if (!session?.user || !isSuperAdmin(session.user.email) || !session.user.emailVerified) {
     return { error: "Unauthorized" };
   }
 
@@ -23,6 +24,7 @@ export async function sendNewsletterAction(formData: FormData) {
     return { error: "Missing required fields" };
   }
 
+  await recordPlatformAction(session.user.id, "admin.newsletter.requested", { target });
   const recipients = new Set<string>();
 
   if (target === "waitlist" || target === "both") {
@@ -59,6 +61,7 @@ export async function sendNewsletterAction(formData: FormData) {
     ));
     const count = deliveries.filter(result => result.status === "fulfilled" && result.value.status === "sent").length;
     const failed = emails.length - count;
+    await recordPlatformAction(session.user.id, "admin.newsletter.delivery", { sent: count, failed });
     if (failed) {
       logger.error("newsletter incomplete", { sent: count, failed });
       return { error: `Sent to ${count} recipients; ${failed} deliveries failed or were skipped. Retrying the whole audience may send duplicates.`, count };

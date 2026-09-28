@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
+import { recordPlatformAction } from "@/lib/platform-audit";
 import { auth } from "@/lib/auth";
 import { db } from "@/db";
 import { sizingCatalogs } from "@/db/schema";
@@ -75,9 +76,10 @@ async function mutateActiveCatalog(
 ): Promise<CatalogActionResult> {
   const { data: session } = await auth.getSession();
   const email = session?.user?.email;
+  if (!session?.user?.emailVerified) return { error: "Verify your email before managing catalogs." };
   const context = await getWorkspaceContext();
   const organizationId = context?.organization?.id;
-  const isGlobalAdmin = isCatalogAdmin(email);
+  const isGlobalAdmin = Boolean(session?.user?.emailVerified) && isCatalogAdmin(email);
   const canManageOrganizationCatalog =
     context?.organization?.role === "owner" || context?.organization?.role === "admin";
 
@@ -85,6 +87,7 @@ async function mutateActiveCatalog(
     return { error: "You are not authorized to edit the catalog." };
   }
   const targetOrgId = isGlobalAdmin ? null : organizationId;
+  await recordPlatformAction(session!.user.id, "catalog.mutation.requested", { action: entry.action, entity: entry.entity });
   const actor = email!.trim().toLowerCase();
 
   const conditions = [eq(sizingCatalogs.region, REGION), eq(sizingCatalogs.isActive, true)];
@@ -588,7 +591,7 @@ export async function exportCatalogAction(): Promise<
   CatalogActionResult & { json?: string; filename?: string }
 > {
   const { data: session } = await auth.getSession();
-  if (!isCatalogAdmin(session?.user?.email)) {
+  if (!session?.user?.emailVerified || !isCatalogAdmin(session?.user?.email)) {
     return { error: "You are not authorized to export the catalog." };
   }
 
@@ -624,6 +627,7 @@ export async function exportCatalogAction(): Promise<
 export async function resetCatalogAction(): Promise<CatalogActionResult> {
   const { data: session } = await auth.getSession();
   const email = session?.user?.email;
+  if (!session?.user?.emailVerified) return { error: "Verify your email before managing catalogs." };
   const context = await getWorkspaceContext();
   const organizationId = context?.organization?.id;
   const canManageOrganizationCatalog =
@@ -640,6 +644,7 @@ export async function resetCatalogAction(): Promise<CatalogActionResult> {
   }
 
   try {
+    await recordPlatformAction(session.user.id, "catalog.reset.requested", { organizationId });
     await db()
       .update(sizingCatalogs)
       .set({ isActive: false })

@@ -1,9 +1,13 @@
+import { ownsUploadPath } from "@/lib/uploads/ownership";
+import { createInMemoryRateLimiter } from "@/lib/security/rate-limit";
 import { type NextRequest, NextResponse } from "next/server";
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { auth } from "@/lib/auth";
 import { getWorkspaceContext } from "@/features/workspace/queries";
 import { uploadAssetSchema, MAX_UPLOAD_SIZE } from "@/features/uploads/schemas";
 import { logger } from "@/lib/observability/logger";
+
+const uploadLimiter = createInMemoryRateLimiter({ limit: 10, windowMs: 3_600_000 }, "upload");
 
 export const dynamic = "force-dynamic";
 
@@ -32,6 +36,9 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         if (!ctx?.organization) {
           throw new Error("No organization context");
         }
+        if (ctx.organization.role === "viewer" || !ownsUploadPath(pathname, ctx.organization.id, session.data.user.id)) throw new Error("Upload not permitted");
+        const limit = await uploadLimiter.check(ctx.organization.id);
+        if (!limit.allowed) throw new Error(limit.available === false ? "Upload protection unavailable. Try later." : "Upload limit reached. Try later.");
         // Enforce file restrictions before issuing the upload token.
         const parsed = uploadAssetSchema.safeParse(
           typeof clientPayload === "string" ? JSON.parse(clientPayload) : {}

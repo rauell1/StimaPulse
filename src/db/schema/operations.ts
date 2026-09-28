@@ -38,6 +38,7 @@ export const uploadedAssets = pgTable(
     analysisError: text("analysis_error"),
     analysisStartedAt: timestamp("analysis_started_at", { withTimezone: true }),
     analysisAttemptId: uuid("analysis_attempt_id"),
+    analysisAttempts: integer("analysis_attempts").notNull().default(0),
     uploadedBy: text("uploaded_by").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
@@ -155,4 +156,13 @@ export const apiUsage = pgTable("api_usage", {
   completionTokens: text("completion_tokens").notNull(),
   totalTokens: text("total_tokens").notNull(),
   ...timestamps
+});
+
+/** Platform actions have no required tenant (for example global alerts). */
+export const platformAuditEvents = pgTable("platform_audit_events", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  authUserId: text("auth_user_id").notNull(),
+  action: text("action").notNull(),
+  metadata: jsonb("metadata").notNull().default({}),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef } from "react";
+import { createUploadPath } from "../actions";
 import { upload } from "@vercel/blob/client";
 import { ALLOWED_MIME_TYPES, MAX_UPLOAD_SIZE } from "../schemas";
 
@@ -46,7 +47,7 @@ export function SecureUploadZone({ onUploadSuccess, onUploadError }: SecureUploa
     setProgress(0);
 
     try {
-      const newBlob = await upload(file.name, file, {
+      const newBlob = await upload(await createUploadPath(), file, {
         access: "private",
         contentType: file.type,
         handleUploadUrl: "/api/uploads",

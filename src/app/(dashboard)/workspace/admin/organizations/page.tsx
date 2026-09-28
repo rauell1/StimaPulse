@@ -104,7 +104,7 @@ function toDateInputValue(d: Date | null): string {
 
 export default async function OrganizationsAdminPage() {
   const { data: session } = await auth.getSession();
-  if (!session?.user || !isSuperAdmin(session.user.email)) {
+  if (!session?.user || !session.user.emailVerified || !isSuperAdmin(session.user.email)) {
     redirect("/workspace");
   }
 

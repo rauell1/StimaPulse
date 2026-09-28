@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export default async function UsagePage() {
   const { data: session } = await auth.getSession();
   if (!session?.user) redirect("/auth/sign-in");
-  if (!isSuperAdmin(session.user.email)) redirect("/workspace");
+  if (!session.user.emailVerified || !isSuperAdmin(session.user.email)) redirect("/workspace");
 
   let usageLogs: typeof apiUsage.$inferSelect[] = [];
   try {

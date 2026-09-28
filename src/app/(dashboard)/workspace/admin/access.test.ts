@@ -1,3 +1,4 @@
+vi.mock("@/lib/platform-audit", () => ({ recordPlatformAction: vi.fn().mockResolvedValue(undefined) }));
 import { beforeEach, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ session: vi.fn(), db: vi.fn(), cookies: vi.fn(), email: vi.fn() }));
 vi.mock("@/lib/auth", () => ({ auth: { getSession: mocks.session } }));
@@ -13,9 +14,9 @@ import { sendInviteAction } from "./invites/actions";
 beforeEach(() => vi.resetAllMocks());
 it.each([null, { user: { email: "ordinary@example.com" } }])("blocks unauthenticated and ordinary users before privileged side effects", async session => {
   mocks.session.mockResolvedValue({ data: session });
-  await updatePlanAction(new FormData());
-  await suspendOrgAction(new FormData());
-  await reinstateOrgAction(new FormData());
+  await expect(updatePlanAction(new FormData())).rejects.toThrow();
+  await expect(suspendOrgAction(new FormData())).rejects.toThrow();
+  await expect(reinstateOrgAction(new FormData())).rejects.toThrow();
   await expect(impersonateOrgAction("target")).rejects.toThrow("Unauthorized");
   await expect(exitImpersonationAction()).rejects.toThrow("Unauthorized");
   expect(await sendNewsletterAction(new FormData())).toEqual({ error: "Unauthorized" });
@@ -23,4 +24,11 @@ it.each([null, { user: { email: "ordinary@example.com" } }])("blocks unauthentic
   expect(mocks.db).not.toHaveBeenCalled();
   expect(mocks.cookies).not.toHaveBeenCalled();
   expect(mocks.email).not.toHaveBeenCalled();
+});
+
+it("disables impersonation even for a verified superadmin", async () => {
+  mocks.session.mockResolvedValue({ data: { user: { email: "royokola3@gmail.com", emailVerified: true } } });
+  await expect(impersonateOrgAction("target")).rejects.toThrow("Impersonation is unavailable");
+  expect(mocks.cookies).not.toHaveBeenCalled();
+  expect(mocks.db).not.toHaveBeenCalled();
 });

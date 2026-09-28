@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { db } from "@/db";
 import { organizationMembers, organizations } from "@/db/schema";
 import type { Actor } from "./policy";
@@ -24,6 +24,7 @@ export async function resolveActor(
       and(
         eq(organizationMembers.authUserId, authUserId),
         eq(organizationMembers.organizationId, organizationId),
+        isNull(organizations.deletedAt),
       ),
     )
     .limit(1);

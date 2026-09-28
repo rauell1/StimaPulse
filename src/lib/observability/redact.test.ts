@@ -51,3 +51,7 @@ describe("redactSensitive", () => {
     expect(input.password).toBe("p");
   });
 });
+
+it("redacts document and model content", () => {
+  expect(redactSensitive({ documentText: "private", extractedText: "private", analysisResult: { name: "private" }, prompt: "private", completion: "private" })).toEqual({ documentText: REDACTED, extractedText: REDACTED, analysisResult: REDACTED, prompt: REDACTED, completion: REDACTED });
+});

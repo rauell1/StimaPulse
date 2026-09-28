@@ -126,7 +126,7 @@ export async function POST(request: Request): Promise<Response> {
     return result.toUIMessageStreamResponse();
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    logger.error("assistant generation failed", { reason: errorMessage, stack: error instanceof Error ? error.stack : undefined });
+    logger.error("assistant generation failed", { errorType: error instanceof Error ? error.name : "UnknownError" });
 
     // Determine a user-friendly reason
     let friendlyMessage = "The AI assistant is temporarily unavailable. Please try again in a moment.";
@@ -146,16 +146,5 @@ export async function POST(request: Request): Promise<Response> {
 }
 
 export async function GET(): Promise<Response> {
-  try {
-    const { text } = await import("ai").then(ai => ai.generateText({
-      model: resolveModel(),
-      prompt: "Reply with the word OK",
-      maxOutputTokens: 10,
-    }));
-    return new Response(`AI Model Test Successful: ${text}`, { status: 200 });
-  } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : String(error);
-    const stack = error instanceof Error ? error.stack : "";
-    return new Response(`AI Model Test FAILED:\n\nMessage: ${errorMessage}\n\nStack:\n${stack}\n\nCheck your NVIDIA_API_KEY and model names.`, { status: 200 });
-  }
+  return Response.json({ error: "AI diagnostics are not publicly available." }, { status: 405, headers: { Allow: "POST" } });
 }

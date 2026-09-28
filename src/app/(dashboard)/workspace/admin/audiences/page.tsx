@@ -12,7 +12,7 @@ export const metadata = { title: "Audiences - Admin" };
 export default async function AudiencesPage() {
   const { data: session } = await auth.getSession();
   if (!session?.user) redirect("/auth/sign-in");
-  if (!isSuperAdmin(session.user.email)) redirect("/workspace");
+  if (!session.user.emailVerified || !isSuperAdmin(session.user.email)) redirect("/workspace");
 
   const waitlist = await db()
     .select()

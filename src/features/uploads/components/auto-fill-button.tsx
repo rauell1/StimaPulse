@@ -25,6 +25,7 @@ export function AutoFillButton({ assetId, onExtracted }: { assetId: string, onEx
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState("loading");
   const [result, setResult] = useState<ProjectDocumentExtraction | null>(null);
+  const [retryable, setRetryable] = useState(true);
   const [applied, setApplied] = useState(false);
 
   useEffect(() => {
@@ -38,6 +39,7 @@ export function AutoFillButton({ assetId, onExtracted }: { assetId: string, onEx
         const data = await res.json();
         if (controller.signal.aborted) return;
         setStatus(data.status);
+        setRetryable(data.retryable !== false);
         setResult(data.result);
         setError(data.error);
         if (["processing", "scanning"].includes(data.status)) timer = setTimeout(poll, 3000);
@@ -65,6 +67,7 @@ export function AutoFillButton({ assetId, onExtracted }: { assetId: string, onEx
       if (!res.ok) throw new Error("Could not start analysis. Please retry.");
       const data = await res.json();
       setStatus(data.status);
+        setRetryable(data.retryable !== false);
       setResult(data.result);
       setError(data.error);
     } catch (err) {
@@ -79,7 +82,7 @@ export function AutoFillButton({ assetId, onExtracted }: { assetId: string, onEx
     <div style={{ display: "flex", flexDirection: "column", gap: "8px", alignItems: "flex-end" }}>
       <button
         onClick={handleExtract}
-        disabled={loading || ["loading", "processing", "scanning", "blocked"].includes(status)}
+        disabled={!retryable || loading || ["loading", "processing", "scanning", "blocked"].includes(status)}
         style={{
           padding: "4px 12px",
           fontSize: "12px",
@@ -92,7 +95,7 @@ export function AutoFillButton({ assetId, onExtracted }: { assetId: string, onEx
           gap: "6px",
         }}
       >
-        {loading || status === "loading" ? "Checking analysis..." : status === "scanning" ? "Waiting for security scan..." : status === "blocked" ? "File quarantined" : status === "processing" ? "Analyzing in background..." : status === "failed" ? "Retry analysis" : status === "idle" ? "Analyze document" : "Auto-fill from Document"}
+        {loading || status === "loading" ? "Checking analysis..." : status === "scanning" ? "Waiting for security scan..." : status === "blocked" ? "File quarantined" : status === "processing" ? "Analyzing in background..." : status === "failed" ? (retryable ? "Retry analysis" : "Analysis limit reached") : status === "idle" ? "Analyze document" : "Auto-fill from Document"}
       </button>
 
       {error && <p role="alert" style={{ margin: 0, maxWidth: "320px", color: "#b91c1c", fontSize: "12px" }}>{error}</p>}
@@ -109,6 +112,7 @@ export function AutoFillButton({ assetId, onExtracted }: { assetId: string, onEx
           width: "250px"
         }}>
           <p style={{ margin: "0 0 8px 0", fontWeight: 600 }}>{applied ? "Applied to assessment" : "Analysis ready to apply"}</p>
+          <p>Check these values against the original document before calculation. Missing values are not confirmed facts.</p>
           <ul style={{ margin: 0, paddingLeft: "16px", maxHeight: "280px", overflowY: "auto" }}>
             {Object.entries(result).map(([key, value]) => {
               if (value === undefined || value === null) return null;

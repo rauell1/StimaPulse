@@ -27,7 +27,7 @@ interface AnalyticsStats {
 export default async function AnalyticsPage() {
   const { data: session } = await auth.getSession();
   if (!session?.user) redirect("/auth/sign-in");
-  if (!isSuperAdmin(session.user.email)) redirect("/workspace");
+  if (!session.user.emailVerified || !isSuperAdmin(session.user.email)) redirect("/workspace");
 
   const now = currentDate();
   const lastWeek = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);

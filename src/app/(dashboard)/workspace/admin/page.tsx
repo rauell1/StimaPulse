@@ -47,7 +47,7 @@ const CATEGORY_LABELS: Record<string, string> = {
 export default async function AdminHubPage() {
   const { data: session } = await auth.getSession();
   if (!session?.user) redirect("/auth/sign-in");
-  if (!isSuperAdmin(session.user.email)) redirect("/workspace");
+  if (!session.user.emailVerified || !isSuperAdmin(session.user.email)) redirect("/workspace");
 
   const stats = { orgs: 0, waitlist: 0, subscribers: 0, recentEvents: 0 };
   try {

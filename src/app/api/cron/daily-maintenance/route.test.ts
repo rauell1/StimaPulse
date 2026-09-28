@@ -1,3 +1,5 @@
+import { del } from "@vercel/blob";
+vi.mock("@vercel/blob", () => ({ del: vi.fn().mockResolvedValue(undefined) }));
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GET, POST } from "./route";
 
@@ -143,4 +145,12 @@ describe("/api/cron/daily-maintenance (all 5 maintenance crons)", () => {
     expect(json.tasks.solarWeatherCache.status).toBe("ok");
     expect(json.tasks.epraTariffAdjustments.status).toBe("ok");
   });
+});
+
+it("signals cleanup failure and retains retryable references when Blob is unavailable", async () => {
+  process.env.CRON_SECRET = "test_cron_secret_1234567890abcdef";
+  vi.mocked(del).mockRejectedValueOnce(new Error("storage unavailable"));
+  const response = await POST(new Request("https://test/api/cron/daily-maintenance", { method: "POST", headers: { Authorization: "Bearer test_cron_secret_1234567890abcdef" } }));
+  expect(response.status).toBe(503);
+  expect((await response.json()).ok).toBe(false);
 });

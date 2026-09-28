@@ -1,3 +1,4 @@
+import { apiRateLimiter, getClientIp, rateLimitKey, rateLimitUnavailableResponse, tooManyRequestsResponse } from "@/lib/security/rate-limit";
 import { NextResponse } from "next/server";
 import { apiError, apiOk } from "@/lib/api/responses";
 import { runPreview } from "@/domain/engine";
@@ -7,8 +8,12 @@ import { baseFixture } from "@/domain/engine/fixtures";
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
+  const limit = await apiRateLimiter.check(rateLimitKey("public-calculation", getClientIp(request.headers)));
+  if (limit.available === false) return rateLimitUnavailableResponse();
+  if (!limit.allowed) return tooManyRequestsResponse(limit);
   try {
     const rawBody = await request.json().catch(() => ({}));
+    if (!rawBody || typeof rawBody !== "object" || Array.isArray(rawBody)) return apiError(400, "invalid_request", "Expected an input object.");
     const base = baseFixture();
 
     // Deep merge rawBody over base defaults if partial inputs provided
@@ -41,6 +46,7 @@ export async function POST(request: Request) {
       data: result,
       meta: {
         documentation: "https://solar.rauell.systems/api/docs#simulate",
+        assumptions: "Unspecified inputs use demonstration defaults. Supply and verify all project inputs before making an engineering decision.",
         engine: result.metadata.engineName,
         version: result.metadata.engineVersion,
         authority: result.metadata.authority,

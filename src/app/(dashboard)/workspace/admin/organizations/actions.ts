@@ -2,54 +2,39 @@
 
 import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm";
+import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { isSuperAdmin } from "@/lib/admin";
 import { db } from "@/db";
-import { organizations } from "@/db/schema";
+import { organizations, auditEvents } from "@/db/schema";
 
+const orgIdSchema = z.string().uuid();
+const planSchema = z.object({
+  orgId: orgIdSchema,
+  planTier: z.enum(["free", "pro", "enterprise"]),
+  expiresAt: z.union([z.literal(""), z.string().date()]).nullable(),
+});
+async function mutateOrganization(orgId: string, values: Partial<typeof organizations.$inferInsert>, action: string) {
+  const { data: session } = await auth.getSession();
+  if (!session?.user || !isSuperAdmin(session.user.email) || !session.user.emailVerified) throw new Error("Unauthorized");
+  orgIdSchema.parse(orgId);
+  const database = db();
+  // Neon batch is transactional: never commit a privileged change without its audit event.
+  await database.batch([
+    database.update(organizations).set(values).where(eq(organizations.id, orgId)),
+    database.insert(auditEvents).values({ organizationId: orgId, authUserId: session.user.id,
+      action, subjectType: "organization", subjectId: orgId, metadata: values }),
+  ]);
+  revalidatePath("/workspace/admin/organizations");
+}
 export async function updatePlanAction(formData: FormData) {
-  const { data: session } = await auth.getSession();
-  if (!session?.user || !isSuperAdmin(session.user.email)) return;
-
-  const orgId = formData.get("orgId") as string;
-  const planTier = formData.get("planTier") as string;
-  const expiresAt = formData.get("expiresAt") as string | null;
-
-  await db()
-    .update(organizations)
-    .set({
-      planTier,
-      planExpiresAt: expiresAt ? new Date(expiresAt) : null,
-    })
-    .where(eq(organizations.id, orgId));
-
-  revalidatePath("/workspace/admin/organizations");
+  const input = planSchema.parse(Object.fromEntries(formData));
+  await mutateOrganization(input.orgId, { planTier: input.planTier,
+    planExpiresAt: input.expiresAt ? new Date(input.expiresAt) : null }, "admin.organization.plan");
 }
-
 export async function suspendOrgAction(formData: FormData) {
-  const { data: session } = await auth.getSession();
-  if (!session?.user || !isSuperAdmin(session.user.email)) return;
-
-  const orgId = formData.get("orgId") as string;
-
-  await db()
-    .update(organizations)
-    .set({ deletedAt: new Date() })
-    .where(eq(organizations.id, orgId));
-
-  revalidatePath("/workspace/admin/organizations");
+  await mutateOrganization(orgIdSchema.parse(formData.get("orgId")), { deletedAt: new Date() }, "admin.organization.suspend");
 }
-
 export async function reinstateOrgAction(formData: FormData) {
-  const { data: session } = await auth.getSession();
-  if (!session?.user || !isSuperAdmin(session.user.email)) return;
-
-  const orgId = formData.get("orgId") as string;
-
-  await db()
-    .update(organizations)
-    .set({ deletedAt: null })
-    .where(eq(organizations.id, orgId));
-
-  revalidatePath("/workspace/admin/organizations");
+  await mutateOrganization(orgIdSchema.parse(formData.get("orgId")), { deletedAt: null }, "admin.organization.reinstate");
 }

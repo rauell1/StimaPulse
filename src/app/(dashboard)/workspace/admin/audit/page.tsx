@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { isSuperAdmin } from "@/lib/admin";
 import { db } from "@/db";
-import { auditEvents, organizations } from "@/db/schema";
+import { auditEvents, organizations, platformAuditEvents } from "@/db/schema";
 import { desc, eq } from "drizzle-orm";
 import { LocalTime } from "@/components/local-time";
 
@@ -25,7 +25,7 @@ export default async function AuditPage({
   searchParams: Promise<{ q?: string }>;
 }) {
   const { data: session } = await auth.getSession();
-  if (!isSuperAdmin(session?.user?.email)) {
+  if (!session?.user?.emailVerified || !isSuperAdmin(session?.user?.email)) {
     redirect("/workspace");
   }
 
@@ -50,6 +50,9 @@ export default async function AuditPage({
       .leftJoin(organizations, eq(auditEvents.organizationId, organizations.id))
       .orderBy(desc(auditEvents.createdAt))
       .limit(100);
+    const platform = await db().select().from(platformAuditEvents).orderBy(desc(platformAuditEvents.createdAt)).limit(200);
+    allEvents.push(...platform.map(event => ({ ...event, subjectType: "platform", subjectId: null, orgName: null })));
+    allEvents.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
   } catch (err) {
     console.error("[admin/audit] Failed to fetch audit events:", err);
     fetchError = "Could not load audit events. Please try again.";
@@ -63,7 +66,7 @@ export default async function AuditPage({
         Audit Log
       </h1>
       <p style={{ color: "var(--muted)", marginBottom: "1.25rem", fontSize: "0.9rem" }}>
-        Showing the 100 most recent events across all organizations.
+        Showing up to 100 organization events and 200 platform events, newest first.
       </p>
 
       {/* Search form */}

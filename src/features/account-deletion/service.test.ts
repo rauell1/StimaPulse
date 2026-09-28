@@ -1,3 +1,5 @@
+import { del } from "@vercel/blob";
+vi.mock("@vercel/blob", () => ({ del: vi.fn().mockResolvedValue(undefined) }));
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   emailSubscribers,
@@ -31,7 +33,7 @@ function fakeDatabase(input: {
           where: vi.fn(() =>
             call === 0
               ? Promise.resolve([{ organizationId: "org-1", role: input.role }])
-              : { orderBy: vi.fn(() => Promise.resolve(input.members)) },
+              : call === 1 ? { orderBy: vi.fn(() => Promise.resolve(input.members)) } : Promise.resolve([{ objectKey: "test/private.pdf" }]),
           ),
         })),
       };
@@ -62,6 +64,7 @@ const self = {
 describe("deleteAccount", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(del).mockResolvedValue(undefined);
   });
 
   it("deletes a sole-member organization", async () => {
@@ -128,4 +131,13 @@ describe("deleteAccount", () => {
 
     expect(fake.batches[0]).toContainEqual({ kind: "delete", table: emailSubscribers });
   });
+});
+
+it("preserves database references and authentication when blob erasure fails", async () => {
+  const fake = fakeDatabase({ role: "owner", members: [self] });
+  dbFactory.mockReturnValue(fake.database);
+  vi.mocked(del).mockRejectedValueOnce(new Error("storage unavailable"));
+  const { deleteAccount } = await import("./service");
+  await expect(deleteAccount({ authUserId: self.authUserId, email: "user@example.com" })).rejects.toThrow("storage unavailable");
+  expect(fake.batches).toHaveLength(0);
 });

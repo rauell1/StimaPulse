@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { isSuperAdmin } from "@/lib/admin";
 import { db } from "@/db";
-import { systemAlerts } from "@/db/schema";
+import { systemAlerts, platformAuditEvents } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 
@@ -11,28 +11,24 @@ export const dynamic = "force-dynamic";
 async function saveAlertAction(formData: FormData) {
   "use server";
   const { data: session } = await auth.getSession();
-  if (!session?.user || !isSuperAdmin(session.user.email)) return;
+  if (!session?.user || !isSuperAdmin(session.user.email) || !session.user.emailVerified) throw new Error("Unauthorized");
   
   const message = formData.get("message") as string;
   const action = formData.get("action") as string;
 
-  try {
-    if (action === "clear") {
-      await db().update(systemAlerts).set({ isActive: false }).where(eq(systemAlerts.isActive, true));
-    } else if (action === "publish" && message) {
-      await db().update(systemAlerts).set({ isActive: false }).where(eq(systemAlerts.isActive, true));
-      await db().insert(systemAlerts).values({ message, isActive: true });
-    }
-    revalidatePath("/", "layout");
-  } catch (err) {
-    console.error("saveAlertAction failed:", err);
-  }
+  if (!["clear", "publish"].includes(action) || (action === "publish" && (typeof message !== "string" || !message.trim() || message.length > 500))) throw new Error("Invalid banner input");
+  const database = db();
+  const clear = database.update(systemAlerts).set({ isActive: false }).where(eq(systemAlerts.isActive, true));
+  const audit = database.insert(platformAuditEvents).values({ authUserId: session.user.id, action: `admin.alert.${action}` });
+  if (action === "clear") await database.batch([clear, audit]);
+  else await database.batch([clear, database.insert(systemAlerts).values({ message: message.trim(), isActive: true }), audit]);
+  revalidatePath("/", "layout");
 }
 
 export default async function AlertsPage() {
   const { data: session } = await auth.getSession();
   if (!session?.user) redirect("/auth/sign-in");
-  if (!isSuperAdmin(session.user.email)) redirect("/workspace");
+  if (!session.user.emailVerified || !isSuperAdmin(session.user.email)) redirect("/workspace");
 
   let current = "";
   try {
@@ -51,9 +47,11 @@ export default async function AlertsPage() {
 
       <div style={{ background: "var(--surface)", border: "1px solid var(--line)", padding: "2rem", borderRadius: "var(--radius-lg, 12px)" }}>
         <form action={saveAlertAction} style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-          <label style={{ fontWeight: 500, color: "var(--fg)" }}>Banner Message</label>
+          <label htmlFor="banner-message" style={{ fontWeight: 500, color: "var(--fg)" }}>Banner Message</label>
           <input 
             type="text" 
+            id="banner-message"
+            maxLength={500}
             name="message" 
             defaultValue={current} 
             placeholder="e.g. Scheduled maintenance in 2 hours"

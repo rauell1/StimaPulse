@@ -10,7 +10,7 @@ export const metadata = { title: "Newsletters - Admin" };
 export default async function NewslettersPage() {
   const { data: session } = await auth.getSession();
   if (!session?.user) redirect("/auth/sign-in");
-  if (!isSuperAdmin(session.user.email)) redirect("/workspace");
+  if (!session.user.emailVerified || !isSuperAdmin(session.user.email)) redirect("/workspace");
 
   return (
     <div className={styles.container}>

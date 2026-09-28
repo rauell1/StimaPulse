@@ -5,6 +5,11 @@
  */
 
 const SENSITIVE_KEY_FRAGMENTS = [
+  "documenttext",
+  "extractedtext",
+  "analysisresult",
+  "prompt",
+  "completion",
   "password",
   "secret",
   "token",

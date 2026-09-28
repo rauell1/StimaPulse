@@ -1,5 +1,6 @@
+import { del } from "@vercel/blob";
 import { NextResponse } from "next/server";
-import { and, gt, inArray, isNotNull, lt } from "drizzle-orm";
+import { and, eq, gt, inArray, isNotNull, lt } from "drizzle-orm";
 import { db } from "@/db";
 import {
   auditEvents,
@@ -273,10 +274,16 @@ export async function handleMaintenance(req: Request) {
       .returning({ id: scenarios.id });
 
     // 3. Purge soft-deleted assets older than 90 days
-    const purgedAssets = await database
-      .delete(uploadedAssets)
-      .where(and(isNotNull(uploadedAssets.deletedAt), lt(uploadedAssets.deletedAt, ninetyDaysAgo)))
-      .returning({ id: uploadedAssets.id });
+    const expiredAssets = await database.select({ id: uploadedAssets.id, objectKey: uploadedAssets.objectKey })
+      .from(uploadedAssets)
+      .where(and(isNotNull(uploadedAssets.deletedAt), lt(uploadedAssets.deletedAt, ninetyDaysAgo)));
+    const purgedAssets: string[] = [];
+    // Storage first: retain the tombstone on failure so the next run can retry.
+    for (const asset of expiredAssets) {
+      await del(asset.objectKey);
+      await database.delete(uploadedAssets).where(and(eq(uploadedAssets.id, asset.id), isNotNull(uploadedAssets.deletedAt)));
+      purgedAssets.push(asset.id);
+    }
 
     // 4. Inspect audit logs older than 90 days for archival readiness
     const oldAuditEvents = await database
@@ -309,12 +316,13 @@ export async function handleMaintenance(req: Request) {
     hygiene: tasks.databaseHygiene?.status,
   });
 
+  const ok = Object.values(tasks).every(task => task.status === "ok");
   return NextResponse.json({
-    ok: true,
+    ok,
     timestamp: new Date().toISOString(),
     durationMs,
     tasks,
-  });
+  }, { status: ok ? 200 : 503 });
 }
 
 export async function GET(req: Request) {

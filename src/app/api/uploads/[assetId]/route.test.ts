@@ -7,7 +7,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("@vercel/blob", () => ({ get: mocks.get }));
 vi.mock("@/lib/auth", () => ({ auth: { getSession: mocks.session } }));
 vi.mock("@/db", () => ({ db: () => {
-  const query = { select: () => query, from: () => query, where: () => query, limit: mocks.rows };
+  const query = { select: () => query, from: () => query, innerJoin: () => query, where: () => query, limit: mocks.rows };
   return query;
 } }));
 vi.mock("@/lib/observability/logger", () => ({ logger: { error: vi.fn(), info: vi.fn() } }));
@@ -53,7 +53,7 @@ it.each([GET, POST])("does not read storage for an unauthenticated request", asy
 
 it.each([GET, POST])("does not read another organization's file", async (handler) => {
   mocks.rows.mockReset().mockResolvedValueOnce([asset]).mockResolvedValueOnce([]);
-  expect((await handler(request, context)).status).toBe(403);
+  expect((await handler(request, context)).status).toBe(404);
   expect(mocks.get).not.toHaveBeenCalled();
 });
 
@@ -83,7 +83,7 @@ it("returns immediately and schedules claimed work after the response", async ()
 });
 it("does not schedule duplicate work when another request owns the job", async () => {
   mocks.claim.mockResolvedValue(undefined);
-  expect((await POST(postRequest, context)).status).toBe(202);
+  expect((await POST(postRequest, context)).status).toBe(409);
   expect(mocks.after).not.toHaveBeenCalled();
 });
 

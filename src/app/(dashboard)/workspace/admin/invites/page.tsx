@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 export default async function InvitesPage() {
   const { data: session } = await auth.getSession();
-  if (!isSuperAdmin(session?.user?.email)) {
+  if (!session?.user?.emailVerified || !isSuperAdmin(session?.user?.email)) {
     redirect("/workspace");
   }
 

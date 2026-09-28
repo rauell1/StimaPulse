@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { recordPlatformAction } from "@/lib/platform-audit";
 import { auth } from "@/lib/auth";
 import { isSuperAdmin } from "@/lib/admin";
 import { sendEmail } from "@/lib/email/client";
@@ -10,7 +11,7 @@ import { revalidatePath } from "next/cache";
 export async function sendInviteAction(email: string): Promise<void> {
   // 1. Auth check - superadmin only
   const { data: session } = await auth.getSession();
-  if (!isSuperAdmin(session?.user?.email)) {
+  if (!isSuperAdmin(session?.user?.email) || !session?.user?.emailVerified) {
     redirect("/workspace");
   }
 
@@ -30,12 +31,15 @@ export async function sendInviteAction(email: string): Promise<void> {
 </div>
 `.trim();
 
-  await sendEmail({
+  await recordPlatformAction(session!.user.id, "admin.invite.requested");
+  const delivery = await sendEmail({
     to: email,
     subject: "You're invited to StimaPulse - Create your account",
     html,
     text: `You're invited to StimaPulse. Your early access has been approved.\n\nCreate your account here: ${signupUrl}\n\nIf you didn't request this, ignore this email.`,
   });
 
+  if (delivery.status !== "sent") throw new Error("Invitation was not delivered.");
+  await recordPlatformAction(session!.user.id, "admin.invite.sent");
   revalidatePath("/workspace/admin/invites");
 }

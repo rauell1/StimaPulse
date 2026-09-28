@@ -1,5 +1,5 @@
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
-import { gateway, type LanguageModel } from "ai";
+import { type LanguageModel } from "ai";
 import { serverEnv } from "@/lib/config/env";
 
 const NVIDIA_BASE_URL = "https://integrate.api.nvidia.com/v1";
@@ -17,7 +17,7 @@ export function parseKeys(raw: string | undefined): string[] {
 /**
  * Resolves the language model used for all AI roles.
  *
- * Falls back to the gateway AI_MODEL if NVIDIA_API_KEY is not configured.
+ * Fails closed if NVIDIA_API_KEY is not configured.
  */
 export function resolveModel(): LanguageModel {
   const env = serverEnv();
@@ -35,7 +35,7 @@ export function resolveModel(): LanguageModel {
 
   const keys = parseKeys(env.NVIDIA_API_KEY);
   if (keys.length === 0) {
-    return gateway(env.AI_MODEL);
+    throw new Error("NVIDIA_API_KEY is required; paid gateway fallback is disabled.");
   }
   const provider = createOpenAICompatible({
     name: "nvidia",
@@ -48,13 +48,13 @@ export function resolveModel(): LanguageModel {
 /**
  * Resolves the heavier model used for one-time, per-run analysis.
  * Uses NVIDIA_HEAVY_API_KEY when set, falls back to NVIDIA_API_KEY, 
- * and falls back to the gateway AI_MODEL if neither is configured.
+ * and fails closed if neither is configured.
  */
 export function resolveHeavyModel(): LanguageModel {
   const env = serverEnv();
   const keys = parseKeys(env.NVIDIA_HEAVY_API_KEY ?? env.NVIDIA_API_KEY);
   if (keys.length === 0) {
-    return gateway(env.AI_MODEL);
+    throw new Error("NVIDIA_API_KEY is required; paid gateway fallback is disabled.");
   }
   const provider = createOpenAICompatible({
     name: "nvidia-heavy",

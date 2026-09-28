@@ -1,3 +1,4 @@
+import { apiRateLimiter, getClientIp, rateLimitKey, rateLimitUnavailableResponse, tooManyRequestsResponse } from "@/lib/security/rate-limit";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { apiError, apiOk } from "@/lib/api/responses";
@@ -23,6 +24,9 @@ const waterPumpingRequestSchema = z.object({
 });
 
 export async function POST(request: Request) {
+  const limit = await apiRateLimiter.check(rateLimitKey("public-calculation", getClientIp(request.headers)));
+  if (limit.available === false) return rateLimitUnavailableResponse();
+  if (!limit.allowed) return tooManyRequestsResponse(limit);
   try {
     const rawBody = await request.json().catch(() => ({}));
     const parseResult = waterPumpingRequestSchema.safeParse(rawBody);

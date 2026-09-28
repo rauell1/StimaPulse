@@ -1,10 +1,11 @@
+import { resolveActor } from "@/lib/authz/membership";
 import { isVerifiedClean, scanMessage } from "@/lib/uploads/scan-policy";
 import { get } from "@vercel/blob";
 import { type NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/db";
-import { uploadedAssets, organizationMembers } from "@/db/schema";
-import { eq, and } from "drizzle-orm";
+import { uploadedAssets } from "@/db/schema";
+import { eq } from "drizzle-orm";
 import { logger } from "@/lib/observability/logger";
 
 export const dynamic = "force-dynamic";
@@ -40,20 +41,9 @@ export async function GET(
   }
 
   // Check if the user is a member of the organization that owns this asset
-  const membership = await db()
-    .select()
-    .from(organizationMembers)
-    .where(
-      and(
-        eq(organizationMembers.organizationId, asset.organizationId),
-        eq(organizationMembers.authUserId, authUserId)
-      )
-    )
-    .limit(1)
-    .then(res => res[0]);
-
+  const membership = await resolveActor(authUserId, asset.organizationId);
   if (!membership) {
-    return new NextResponse("Forbidden", { status: 403 });
+    return new NextResponse("Not Found", { status: 404 });
   }
 
   if (!isVerifiedClean(asset)) {

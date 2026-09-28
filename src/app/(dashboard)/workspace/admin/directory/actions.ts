@@ -4,33 +4,15 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { isSuperAdmin } from "@/lib/admin";
-import { db } from "@/db";
-import { organizations } from "@/db/schema";
-import { eq } from "drizzle-orm";
 
 export async function impersonateOrgAction(orgId: string) {
   const { data: session } = await auth.getSession();
-  if (!session?.user || !isSuperAdmin(session.user.email)) {
+  if (!session?.user || !isSuperAdmin(session.user.email) || !session.user.emailVerified) {
     throw new Error("Unauthorized");
   }
 
-  // Verify org exists
-  const org = await db().select({ id: organizations.id, name: organizations.name })
-    .from(organizations)
-    .where(eq(organizations.id, orgId))
-    .limit(1);
-
-  if (!org[0]) throw new Error("Organization not found");
-
-  const jar = await cookies();
-  // Set the workspace org cookie to the target org
-  jar.set("StimaPulse-org", orgId, { path: "/", httpOnly: true, sameSite: "lax" });
-  // Set an impersonation marker so we can show the banner and allow exit
-  jar.set("StimaPulse-admin-impersonating", JSON.stringify({ orgId, orgName: org[0].name }), {
-    path: "/", httpOnly: true, sameSite: "lax",
-  });
-
-  redirect("/workspace");
+  void orgId;
+  throw new Error("Impersonation is unavailable until scoped access and audit controls are implemented.");
 }
 
 export async function exitImpersonationAction() {

@@ -26,6 +26,7 @@ export default function PrivacyPage() {
         <h2>2. Information we handle</h2>
         <ul>
           <li><strong>Account information:</strong> name, email address, authentication records, organization membership, and associated corporate domains.</li>
+          <li><strong>Uploaded documents:</strong> original private files, scan status and file hash, extracted project facts, analysis errors and timestamps. Clean PDFs may start analysis automatically after malware scanning.</li>
           <li><strong>Project information:</strong> site details, energy assumptions, scenarios, simulation inputs, saved runs, reports, and proposals.</li>
           <li><strong>Procurement information:</strong> supplier bids, RFQ specifications, cryptographic invite tokens, and securely uploaded attachments.</li>
           <li><strong>Messages and subscriptions:</strong> waitlist or newsletter choices, confirmation status, and support correspondence.</li>
@@ -44,12 +45,14 @@ export default function PrivacyPage() {
       <section>
         <h2>4. Service providers and transfers</h2>
         <p>We use specialist providers to operate StimaPulse, including Neon for database and authentication services, Vercel for hosting, Blob storage and optional analytics, Upstash for background job processing, and Resend for transactional or subscribed email. When you request certain features, relevant inputs may also be sent to NASA POWER for solar-resource data or to configured AI model providers to generate an assistant response.</p>
+        <p>Document extraction sends the text of clean PDFs to the configured NVIDIA document endpoint. Original files are also streamed to our ClamAV scan worker for security checks. Structured extraction is saved with the file for later Auto-fill. Review extracted values against the original before using them in calculations.</p>
         <p>These providers may process information outside your country. We select providers and safeguards appropriate to the service and applicable law.</p>
       </section>
 
       <section>
         <h2>5. Retention and security</h2>
         <p>We keep account and project information while your account is active and for as long as reasonably needed to provide the service, meet legal obligations, resolve disputes, or protect the platform. Waitlist and newsletter records remain until you unsubscribe, withdraw, or the record is no longer needed.</p>
+        <p>Soft-deleted uploads are eligible for removal from storage and the database after 90 days. Account deletion removes files and reports for workspaces where you are the last member; shared workspace records remain for other members. Backup expiry and provider-side retention are separate from application deletion and must be confirmed with support.</p>
         <p>We use access controls, encrypted connections, secure session cookies, organization-scoped data access, and operational monitoring. No internet service can guarantee absolute security.</p>
       </section>
 

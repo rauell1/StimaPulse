@@ -4,14 +4,13 @@ import { isSuperAdmin } from "@/lib/admin";
 import { db } from "@/db";
 import { organizations, organizationMembers } from "@/db/schema";
 import { desc, eq, sql } from "drizzle-orm";
-import { impersonateOrgAction } from "./actions";
 
 export const dynamic = "force-dynamic";
 
 export default async function DirectoryPage() {
   const { data: session } = await auth.getSession();
   if (!session?.user) redirect("/auth/sign-in");
-  if (!isSuperAdmin(session.user.email)) redirect("/workspace");
+  if (!session.user.emailVerified || !isSuperAdmin(session.user.email)) redirect("/workspace");
 
   let orgs: { id: string; name: string; domain: string | null; createdAt: Date; members: number }[] = [];
   try {
@@ -63,23 +62,7 @@ export default async function DirectoryPage() {
                   <td style={{ padding: "0.75rem 1rem" }}>{Number(org.members)}</td>
                   <td style={{ padding: "0.75rem 1rem" }}>{org.createdAt.toISOString().slice(0, 10)}</td>
                   <td style={{ padding: "0.75rem 1rem", textAlign: "right" }}>
-                    <form action={impersonateOrgAction.bind(null, org.id)}>
-                      <button
-                        type="submit"
-                        style={{
-                          background: "var(--moss)",
-                          color: "#fff",
-                          border: "none",
-                          padding: "0.35rem 0.9rem",
-                          borderRadius: "4px",
-                          fontSize: "0.8rem",
-                          fontWeight: 600,
-                          cursor: "pointer",
-                        }}
-                      >
-                        Login As User
-                      </button>
-                    </form>
+                    <span>Impersonation unavailable</span>
                   </td>
                 </tr>
               ))

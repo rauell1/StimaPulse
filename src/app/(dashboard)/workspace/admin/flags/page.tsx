@@ -24,7 +24,7 @@ const EXAMPLE_FLAGS = [
 
 export default async function FeatureFlagsPage() {
   const { data: session } = await auth.getSession();
-  if (!session?.user || !isSuperAdmin(session.user.email)) {
+  if (!session?.user || !session.user.emailVerified || !isSuperAdmin(session.user.email)) {
     redirect("/workspace");
   }
 
@@ -36,7 +36,7 @@ export default async function FeatureFlagsPage() {
           Feature Flags
         </h1>
         <p style={{ color: "var(--muted)", fontSize: "0.95rem" }}>
-          Control which features are available per workspace without a code deploy.
+          Feature flag examples. Runtime toggles are not implemented.
         </p>
       </div>
 
@@ -148,7 +148,7 @@ export default async function FeatureFlagsPage() {
           fontStyle: "italic",
         }}
       >
-        Feature flag infrastructure will be added in the next sprint. Currently all features are enabled globally.
+        Runtime feature flags are unavailable. Access remains governed by implemented plan and authorization policies; billing and impersonation are disabled.
       </p>
     </div>
   );

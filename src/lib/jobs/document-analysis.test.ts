@@ -27,3 +27,9 @@ it("never analyzes an unverified historical clean flag", async () => {
   expect(mocks.analyze).not.toHaveBeenCalled();
   expect(analysisState({ ...asset, scanVerifiedAt: null, analysisStatus: "completed", analysisResult: { private: true } })).toMatchObject({ status: "scanning", result: null });
 });
+
+it("stops retrying exhausted interrupted and failed jobs, preserving successful results", () => {
+  expect(analysisState({ ...asset, analysisAttempts: 3, analysisStatus: "failed" })).toMatchObject({ status: "failed", retryable: false });
+  expect(analysisState({ ...asset, analysisAttempts: 3, analysisStartedAt: new Date(0) })).toMatchObject({ retryable: false });
+  expect(analysisState({ ...asset, analysisAttempts: 3, analysisStatus: "completed", analysisResult: { saved: true } })).toMatchObject({ status: "completed", result: { saved: true } });
+});

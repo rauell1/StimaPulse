@@ -1,7 +1,12 @@
+import { del } from "@vercel/blob";
 import { createHash } from "node:crypto";
 import { and, asc, eq, or, sql } from "drizzle-orm";
 import { db, type Database } from "@/db";
 import {
+  uploadedAssets,
+  generatedReports,
+  waterAssetDocuments,
+  platformAuditEvents,
   auditEvents,
   emailSubscribers,
   organizationMembers,
@@ -56,6 +61,13 @@ async function eraseAppData(
     );
 
     if (remaining.length === 0) {
+      // Delete external objects before cascades erase the keys needed for retry.
+      const assets = await database.select({ objectKey: uploadedAssets.objectKey }).from(uploadedAssets).where(eq(uploadedAssets.organizationId, membership.organizationId));
+      const reports = await database.select({ objectKey: generatedReports.objectKey }).from(generatedReports).where(eq(generatedReports.organizationId, membership.organizationId));
+      const waterDocuments = await database.select({ objectKey: waterAssetDocuments.objectKey }).from(waterAssetDocuments).where(eq(waterAssetDocuments.organizationId, membership.organizationId));
+      for (const object of [...assets, ...reports, ...waterDocuments]) {
+        if (object.objectKey) await del(object.objectKey);
+      }
       operations.push(
         database
           .delete(organizations)
@@ -93,6 +105,7 @@ async function eraseAppData(
   }
 
   operations.push(
+    database.delete(platformAuditEvents).where(eq(platformAuditEvents.authUserId, authUserId)),
     database
       .delete(emailSubscribers)
       .where(

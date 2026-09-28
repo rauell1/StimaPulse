@@ -1,3 +1,4 @@
+import { ownsUploadPath } from "@/lib/uploads/ownership";
 import { head } from "@vercel/blob";
 import { NextResponse } from "next/server";
 import { and, eq } from "drizzle-orm";
@@ -31,6 +32,9 @@ export async function POST(request: Request): Promise<NextResponse> {
     return NextResponse.json({ error: "Invalid upload metadata" }, { status: 400 });
   }
 
+  if (context.organization.role === "viewer" || !ownsUploadPath(parsed.data.pathname, context.organization.id, context.authUserId)) {
+    return NextResponse.json({ error: "Not Found" }, { status: 404 });
+  }
   try {
     const blob = await head(parsed.data.url);
     if (
