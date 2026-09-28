@@ -8,7 +8,7 @@ Status: disposable database recovery verified on September 28, 2026; Blob recove
 2. Confirm a disposable target is available within existing free capacity. Never create a paid resource. Record source and target identifiers and require that they differ before any restore.
 3. Restore a selected timestamp to that disposable target. Record start/end times, achieved recovery point and elapsed recovery time. Do not connect the production app to it.
 4. Run migration/schema checks against the target; compare counts and foreign-key integrity for organizations, memberships, projects, runs, reports and uploads. Use synthetic test fixtures for document downloads and tenant checks. Verify Blob recovery separately: a database restore does not restore deleted objects.
-5. Record failures, measured RPO/RTO and sign-off. Dispose only of the explicitly identified test target after evidence is saved. Backup retention, Blob backup coverage and this drill are currently unverified.
+5. Record failures, measured RPO/RTO and sign-off. Dispose only of the explicitly identified test target after evidence is saved. The database drill and configured six-hour history window were verified on September 28; Blob backup coverage and recovery remain unverified.
 
 ## Application rollback
 
@@ -24,6 +24,8 @@ Record the last known healthy deployment URL and commit before release. In the e
 - Analysis abandoned beyond 240 seconds: the UI offers a retry; three total database-backed attempts are allowed. On exhaustion, investigate the provider before any administrative reset. A redeploy does not reset attempts.
 - Alert routing: owner must supply/verify recipient and monitoring service. No notification was sent or monitor provisioned during this audit. Support and privacy inbox delivery must be tested with an authorized disposable inbox.
 
-## Live acceptance evidence still required
+## Live acceptance evidence and remaining drills
 
-Use two disposable verified accounts in separate organizations. Save HTTP method, route, status, timestamp and fixture IDs (never cookies) for changed-ID attempts against projects, files, extraction and reports. Repeat while organization A is suspended and after role revocation/session logout. Run the complete signup, workspace, upload, scan, analysis, Auto-fill, calculation, save and report journey, including provider failure, interrupted analysis and duplicate clicks. Keep billing disabled. A skipped test is UNVERIFIED.
+Two disposable verified accounts passed changed-ID, suspension, role and logout checks. A synthetic production PDF passed upload, quarantine, real local scanning, NVIDIA analysis, reviewed Auto-fill, calculation, save and report on September 29. Its account was subsequently erased through the real email-confirmed UI, with all seven test-related database counts independently verified zero and the original RFP preserved. See LAUNCH_READINESS_EVIDENCE.md for timestamps and limits.
+
+Still exercise provider/deployment interruption, external alert delivery, Windows sign-in scanner restart, privileged MFA/session controls, Blob recovery and application rollback. Keep billing disabled. A skipped test is UNVERIFIED. The current hosted AI endpoint is restricted to non-confidential evaluation inputs; an appropriate production provider arrangement remains a launch prerequisite.

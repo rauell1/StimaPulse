@@ -32,6 +32,7 @@ export function SecureUploadZone({ onUploadSuccess, onUploadError }: SecureUploa
   };
 
   const processFile = async (file: File) => {
+    if (uploading) return;
     // Client-side pre-validation
     if (!(ALLOWED_MIME_TYPES as readonly string[]).includes(file.type)) {
       onUploadError?.("Invalid file type. Please upload a PDF, Word, Excel, or Image file.");
@@ -108,16 +109,15 @@ export function SecureUploadZone({ onUploadSuccess, onUploadError }: SecureUploa
           padding: "24px 16px",
           borderRadius: "12px",
           textAlign: "center",
-          cursor: "pointer",
           position: "relative",
           background: isDragging ? "var(--soft)" : "#fff",
           boxSizing: "border-box",
           width: "100%",
         }}
-        onClick={() => fileInputRef.current?.click()}
       >
         <input
           type="file"
+          aria-label="Project document"
           ref={fileInputRef}
           onChange={handleFileChange}
           style={{ display: "none" }}
@@ -133,7 +133,8 @@ export function SecureUploadZone({ onUploadSuccess, onUploadError }: SecureUploa
           </div>
         ) : (
           <div>
-            <p style={{ fontWeight: 600, margin: "0 0 8px 0" }}>Click or drag a file to upload</p>
+            <button type="button" className="primary-button" onClick={() => fileInputRef.current?.click()} disabled={uploading}>Choose document</button>
+            <p style={{ fontWeight: 600, margin: "8px 0" }}>Choose a document or drag it here</p>
             <p style={{ color: "var(--muted)", fontSize: "13px", margin: 0 }}>
               PDF, Word, Excel, Images up to 20MB.<br />
               Files will be scanned for malware before they are accessible.
@@ -141,6 +142,9 @@ export function SecureUploadZone({ onUploadSuccess, onUploadError }: SecureUploa
           </div>
         )}
       </div>
+      <p style={{ color: "var(--muted)", fontSize: "13px" }}>
+        After scanning, PDF text is sent to NVIDIA for AI analysis. This evaluation service is for non-confidential test documents; do not include personal or sensitive information. <a href="/privacy">See data handling details</a>.
+      </p>
       
       {uploadedFiles.length > 0 && (
         <div style={{ marginTop: "16px" }}>

@@ -5,14 +5,14 @@ Audit date: 2026-09-28. Baseline: eb1cc5d. This is an active evidence ledger, no
 ## 1. File security
 
 - Implementation: Implemented. real ClamAV protocol, lease-bound verdicts, quarantine/download gates and automatic clean-PDF analysis remain in place. New storage paths are bound to tenant and uploader.
-- Verification: PASSED: scanner protocol (5 tests), fresh local ClamAV clean/EICAR/offline checks on September 28, live quarantine and foreign-file denial. Windows worker task observed Running; definitions updated September 28. UNVERIFIED: witnessed sign-in restart and full new-upload scan journey.
+- Verification: PASSED: scanner protocol (5 tests), fresh local ClamAV clean/EICAR/offline checks on September 28, live quarantine and foreign-file denial. Windows worker task observed Running; definitions updated September 28. A new production PDF remained quarantined (403), then the real local worker scanned it and automatic analysis completed. UNVERIFIED: witnessed Windows sign-in restart.
 - Reproduce: `npm test -- src/lib/uploads; node --test scripts/scan-worker/*.test.mjs`.
 - Operating constraint: User explicitly chose local scanning; no always-on host exists. Files remain quarantined while the PC/worker is offline. Restart and queue monitoring still need operational acceptance.
 
 ## 2. Full user journey
 
 - Implementation: Partial: upload binding, exhausted-analysis UI, explicit review-before-Auto-fill guidance and readable retry failures improved; existing calculation/save/report flows retained.
-- Verification: PASSED on disposable branch: two real signups, delivered verification codes, verified sign-in, separate workspaces/projects, calculation, save, report/proposal and export; 18 authenticated desktop/mobile browser checks. UNVERIFIED: one uninterrupted journey including a new Blob upload, scan, provider analysis and Auto-fill.
+- Verification: PASSED on disposable branch: two real signups, delivered verification codes, verified sign-in, separate workspaces/projects, calculation, save, report/proposal and export; 18 authenticated desktop/mobile browser checks. PASSED on production a2f21d9: synthetic PDF upload, quarantine, real scan, NVIDIA analysis, mandatory review confirmation, Auto-fill, calculation, save and rendered report in approximately 33 seconds. All eight numeric fixture values matched; unsupported completion-date evidence was conservatively withheld.
 - Reproduce: `npm run test:e2e -- e2e/authenticated-workspace.spec.ts`.
 - External prerequisites: Disposable verified account, inbox, workspace and scanner online; signup through report including retries.
 
@@ -61,7 +61,7 @@ Audit date: 2026-09-28. Baseline: eb1cc5d. This is an active evidence ledger, no
 ## 9. Privacy/retention
 
 - Implementation: Implemented. retention deletes Blob first, preserves references on failure; sole-member deletion cleans uploaded files, report files and water documents before DB cascades; platform audit records included in account erasure. Privacy page discloses extracted content, NVIDIA recipient, scanner and retention behavior.
-- Verification: PASSED: real disposable account erasure removed its organization, sites, memberships, Neon user/account/session and matching verification rows; mocked storage-failure preservation also passed. UNVERIFIED: erasure with real Blob objects, backup expiry and provider retention; shared workspace data remains for other members.
+- Verification: PASSED: real disposable account erasure removed its organization, sites, memberships, Neon user/account/session and matching verification rows; mocked storage-failure preservation also passed. Production deletion through the delivered Resend confirmation email also completed for the synthetic-upload account, including the real Blob deletion operation. Independent checks found zero matching users, sessions, memberships, organizations, assets, scenarios and runs; the original RFP hash was preserved. Independent Blob listing, backup expiry and provider-side erasure remain UNVERIFIED; shared workspace data remains for other members.
 - Reproduce: `npm test -- src/features/account-deletion src/app/api/cron/daily-maintenance`.
 - External prerequisites: Disposable blob/database deletion test; provider retention confirmation including backups.
 
@@ -116,7 +116,7 @@ Audit date: 2026-09-28. Baseline: eb1cc5d. This is an active evidence ledger, no
 - Latest full suite and build results are recorded below after final edits. Eight integration tests require a disposable TEST_DATABASE_URL and remain skipped/unverified.
 - Migration 0026 adds the analysis retry counter. Migration 0027 adds platform audit events. Schema snapshots committed with migrations; deployment must apply both before new runtime serves traffic.
 - Recovery/deletion/privacy caveat: external storage deletion is not transactional with database deletion. On failure references remain for retry; an already deleted Blob cannot be undone by a later DB rollback. Concurrent workspace ownership changes and related-data cleanup still need a disposable live drill.
-- Remaining external requirements after follow-up: witnessed scanner sign-in/startup; delivered monitoring/support alerts; provider retention/Blob recovery and privileged MFA confirmation; a complete real-upload extraction journey. Disposable users/inboxes, original RFP comparison and database recovery have now been exercised. The user chose local scanning, not an always-on host. Do not enable public registration or billing to fabricate checks.
+- Remaining external requirements after follow-up: witnessed scanner sign-in/startup; delivered monitoring/support alerts; Blob recovery/application rollback; privileged MFA/session/invitation checks; appropriate production AI-provider terms and corrected original-RFP extraction acceptance. The complete real-upload journey and production disposable-account deletion have passed. The user chose local scanning, not an always-on host. Do not enable public registration or billing to fabricate checks.
 
 ### Final local verification, 2026-09-28
 
@@ -137,3 +137,13 @@ Audit date: 2026-09-28. Baseline: eb1cc5d. This is an active evidence ledger, no
 - September 28 automatic approval review hit a usage limit before the live account-erasure command executed. September 29 continuation resumed that check; results below supersede this interruption note.
 - PASSED September 29: explicit opt-in account-erasure integration test, using an exact disposable endpoint guard, matching test identity and disposable-only workspace names. Seven related-data counts were zero after erasure. This fixture had no Blob objects, so Blob deletion is not claimed as live evidence.
 - PASSED September 29 release checks: TypeScript, lint, git diff whitespace validation and full build:ci with inert CI environment settings. No migration or seed ran during this local build. New changes have no database migration.
+
+### Production acceptance, September 29 (East Africa Time)
+
+- Follow-up commit a2f21d9c4e5499f7fcca5c22bbdea51530e4d482 was pushed to main and its exact SHA verified live.
+- A provider-admin-created disposable account verified its inbox and signed in with public registration still closed. Its PDF contained only synthetic campus requirements. Upload-to-report ran from 2026-09-28T21:31:34.694Z to 21:32:07.938Z. The review checkbox prevented premature Auto-fill; eight numeric values matched and the completion date was withheld when its source evidence did not pass the guard. This is not acceptance of the original Aga Khan extraction.
+- Account deletion used the actual app confirmation email and UI, completing at 21:34:48.356Z. Independent database checks at 21:35:53.851Z confirmed all seven test-related counts were zero and the original customer RFP remained intact. The Blob delete operation succeeded as part of the flow; no independent storage listing was available.
+- Upload now provides a keyboard-accessible Choose document button and directly discloses automatic NVIDIA processing. Privacy copy identifies the current endpoint as an evaluation service for non-confidential test inputs. NVIDIA's [API trial terms](https://assets.ngc.nvidia.com/products/api-catalog/legal/NVIDIA%20API%20Trial%20Terms%20of%20Service.pdf) contain service-specific retention and security exceptions; app erasure does not prove provider erasure. Its [API catalog documentation](https://docs.api.nvidia.com/nim/docs/product) distinguishes prototyping from production arrangements. No paid service or new provider was enabled.
+- Overall status: not all 15 findings are closed. Passing the tested flows does not establish Blob disaster recovery, delivered operational alerts, privileged MFA, sustained capacity, provider/deployment interruption recovery or corrected extraction of the original RFP. Billing remains intentionally disabled; local scanning remains dependent on this PC.
+- Final disclosure/accessibility patch: lint and full production build (including TypeScript and 46 static pages) passed. No schema change, migration or seed was required.
+- Cleanup: the temporary recovery branch br-rough-waterfall-aw8v2yhg and both disposable Mail.tm inboxes were deleted after evidence collection. The production test account and its workspace had already been erased through the app. Production and test,ci branches remain intact.
