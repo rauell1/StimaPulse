@@ -1,4 +1,5 @@
 $ErrorActionPreference = 'Stop'
+trap { ('Startup failed: ' + $_.Exception.GetType().Name) | Add-Content -LiteralPath (Join-Path $PSScriptRoot 'startup-errors.log'); exit 1 }
 $scanConfig = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'config.json') -Raw | ConvertFrom-Json
 $scanSecure = (Get-Content -LiteralPath (Join-Path $PSScriptRoot 'token.dpapi') -Raw).Trim() | ConvertTo-SecureString
 $scanPtr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($scanSecure)

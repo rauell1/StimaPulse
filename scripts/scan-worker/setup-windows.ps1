@@ -13,7 +13,7 @@ foreach ($scanBinary in @('clamd.exe','freshclam.exe','clamscan.exe')) {
 $scanRoot = Join-Path $env:LOCALAPPDATA 'StimaPulseScanWorker'
 New-Item -ItemType Directory -Path $scanRoot -Force | Out-Null
 $scanIdentity = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
-& icacls.exe $scanRoot /grant:r "$($scanIdentity):(OI)(CI)F" /inheritance:r | Out-Null
+& icacls.exe $scanRoot /grant:r "$($scanIdentity):(OI)(CI)F" "*S-1-5-18:(OI)(CI)F" /inheritance:r | Out-Null
 if ($LASTEXITCODE -ne 0) { throw 'Could not restrict the worker directory permissions.' }
 $scanSecret = if ($TokenFile) { (Get-Content -LiteralPath $TokenFile -Raw).Trim() | ConvertTo-SecureString } else { Read-Host 'Paste the same MALWARE_SCAN_WORKER_TOKEN saved in Vercel (64+ characters)' -AsSecureString }
 $scanPtr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($scanSecret)
@@ -34,7 +34,7 @@ AlertExceedsMax yes
 AlertEncrypted yes
 "@ | Set-Content -LiteralPath (Join-Path $ClamDirectory 'clamd.conf') -Encoding ASCII
 $scanRunner = Join-Path $scanRoot 'run-windows.ps1'
-$scanAction = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -NonInteractive -WindowStyle Hidden -File `"$scanRunner`""
+$scanAction = New-ScheduledTaskAction -Execute (Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe') -WorkingDirectory (Join-Path $env:SystemRoot 'System32') -Argument "-NoProfile -NonInteractive -WindowStyle Hidden -File `"$scanRunner`""
 $scanTrigger = New-ScheduledTaskTrigger -AtLogOn -User $scanIdentity
 $scanPrincipal = New-ScheduledTaskPrincipal -UserId $scanIdentity -LogonType Interactive -RunLevel Limited
 $scanSettings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -ExecutionTimeLimit ([TimeSpan]::Zero) -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1) -MultipleInstances IgnoreNew
