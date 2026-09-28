@@ -7,11 +7,10 @@ import { eq } from "drizzle-orm";
 import { auth } from "@/lib/auth";
 
 import { logger } from "@/lib/observability/logger";
-import { getWorkspaceContext, findOrganizationByDomain } from "@/features/workspace/queries";
+import { getWorkspaceContext } from "@/features/workspace/queries";
 import { findClaimableImport } from "@/features/workspace/v1-claim";
 import { normalizeEmailForClaim } from "@/features/workspace/claim-email";
 import { OnboardingForm } from "@/features/workspace/components/onboarding-form";
-import { DomainJoinForm } from "@/features/workspace/components/domain-join-form";
 import { V1ClaimCard } from "@/features/workspace/components/v1-claim-card";
 import { LogoMark } from "@/features/brand/logo";
 import { SignOutButton } from "./sign-out-button";
@@ -76,18 +75,6 @@ export default async function WorkspaceLayout({
       }
     } catch {
       claimAvailable = false;
-    }
-  }
-
-  let domainMatch = null;
-  if (!context.organization && !context.degraded && userEmail) {
-    const PUBLIC_DOMAINS = new Set([
-      "gmail.com", "yahoo.com", "hotmail.com", "outlook.com", "icloud.com",
-      "aol.com", "zoho.com", "protonmail.com", "yandex.com", "mail.com"
-    ]);
-    const domain = userEmail.split("@")[1]?.toLowerCase();
-    if (domain && !PUBLIC_DOMAINS.has(domain)) {
-      domainMatch = await findOrganizationByDomain(domain);
     }
   }
 
@@ -169,11 +156,7 @@ export default async function WorkspaceLayout({
       ) : (
         <div className="workspace-standalone shell" id="ws-main" tabIndex={-1}>
           {claimAvailable && <V1ClaimCard />}
-          {domainMatch ? (
-            <DomainJoinForm organizationId={domainMatch.id} organizationName={domainMatch.name} />
-          ) : (
-            <OnboardingForm />
-          )}
+          <OnboardingForm />
         </div>
       )}
 

@@ -41,18 +41,6 @@ async function requireAuthUserId(): Promise<string> {
   return session.user.id;
 }
 
-const PUBLIC_DOMAINS = new Set([
-  "gmail.com", "yahoo.com", "hotmail.com", "outlook.com", "icloud.com",
-  "aol.com", "zoho.com", "protonmail.com", "yandex.com", "mail.com"
-]);
-
-function getCorporateDomain(email?: string | null): string | null {
-  if (!email) return null;
-  const domain = email.split("@")[1]?.toLowerCase();
-  if (!domain || PUBLIC_DOMAINS.has(domain)) return null;
-  return domain;
-}
-
 export async function createOrganizationAction(
   _previous: ActionState,
   formData: FormData,
@@ -70,21 +58,12 @@ export async function createOrganizationAction(
     redirect("/workspace");
   }
 
-  // Get user's email to extract domain
-  let emailDomain = null;
-  try {
-    const { data: session } = await auth.getSession();
-    emailDomain = getCorporateDomain(session?.user?.email);
-  } catch {
-    // ignore
-  }
-
   const organizationId = crypto.randomUUID();
   try {
     await db().batch([
       db()
         .insert(organizations)
-        .values({ id: organizationId, name: parsed.data.name, emailDomain }),
+        .values({ id: organizationId, name: parsed.data.name }),
       db().insert(organizationMembers).values({
         organizationId,
         authUserId,
@@ -111,43 +90,14 @@ export async function createOrganizationAction(
 
 export async function joinOrganizationAction(
   _previous: ActionState,
-  formData: FormData,
+  _formData: FormData,
 ): Promise<ActionState> {
-  const authUserId = await requireAuthUserId();
-  const organizationId = formData.get("organizationId");
-  if (typeof organizationId !== "string" || !organizationId) {
-    return { error: "Missing organization ID." };
-  }
-
-  const existing = await getWorkspaceContext();
-  if (existing && existing.organizations.length > 0) {
-    redirect("/workspace");
-  }
-
-  try {
-    await db().batch([
-      db().insert(organizationMembers).values({
-        organizationId,
-        authUserId,
-        role: "member",
-      }),
-      db().insert(auditEvents).values({
-        organizationId,
-        authUserId,
-        action: "organization.join",
-        subjectType: "organization",
-        subjectId: organizationId,
-      }),
-    ]);
-  } catch (error) {
-    logger.error("workspace: auto-join failed", {
-      reason: error instanceof Error ? error.message : "unknown",
-    });
-    return { error: "We couldn't join the organization." };
-  }
-
-  revalidatePath("/workspace");
-  redirect("/workspace");
+  await requireAuthUserId();
+  void _previous;
+  void _formData;
+  // A shared email domain never proves authorization to access an organization.
+  // Retain a deny-only action for stale clients; membership requires an invitation.
+  return { error: "Joining a workspace requires an invitation from its owner or administrator." };
 }
 
 export async function createSiteAction(

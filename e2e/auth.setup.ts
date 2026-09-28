@@ -5,8 +5,7 @@ import { generatedAuthState, hasAuthCredentials, hasLiveAuthEndpoint, requireAut
 
 setup("authenticate the E2E member", async ({ request }) => {
   if (requireAuth && !hasLiveAuthEndpoint) {
-    setup.skip(true, "NEON_AUTH_BASE_URL is a placeholder; live auth service is not configured for this run.");
-    return;
+    throw new Error("E2E_REQUIRE_AUTH=true requires a live NEON_AUTH_BASE_URL.");
   }
   if (requireAuth && !hasAuthCredentials) {
     throw new Error(
@@ -23,6 +22,7 @@ setup("authenticate the E2E member", async ({ request }) => {
     },
   });
   if (response.status() === 503) {
+    if (requireAuth) throw new Error("Required authentication coverage failed: auth provider returned 503.");
     setup.skip(true, "Authentication service returned 503 (upstream auth provider unreachable).");
     return;
   }

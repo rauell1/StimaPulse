@@ -121,6 +121,7 @@ export function AuthForm() {
           <Link className="auth-switch" href="/auth/forgot-password">
             Forgot your password?
           </Link>
+          <Link className="auth-switch" href="/auth/verify-email">Verify your email</Link>
         </form>)}
       </section>
 

@@ -1,6 +1,6 @@
 # Recovery and operations evidence procedure
 
-Status: UNVERIFIED until actual provider records and drill results are attached. No production restoration is authorized. Do not infer backup coverage from Neon being in use.
+Status: disposable database recovery verified on September 28, 2026; Blob recovery and production application rollback remain unverified. No production restoration is authorized. See LAUNCH_READINESS_EVIDENCE.md for branch identifiers and results.
 
 ## Backup and restore drill
 
@@ -19,7 +19,8 @@ Record the last known healthy deployment URL and commit before release. In the e
 - /api/health is process liveness, not dependency or scanner health. /api/ready checks configured readiness; external uptime monitoring and notification delivery still require setup and a witnessed failure drill.
 - Failed daily-maintenance tasks return HTTP 503. Inspect task status; fix Blob/API/database access and rerun only after identifying affected tombstones. Files remain referenced if storage deletion fails.
 - Watch document-analysis-failed, distributed rate limit unavailable, and scan-worker failures. The admin health page distinguishes configuration presence from service availability.
-- Scanner queue older than 10 minutes: check the user's signed-in Windows task, network and ClamAV definitions. Keep files quarantined. An always-on scanner and delivered queue-age alert are launch prerequisites.
+- Scanner queue older than 10 minutes: check the user's signed-in Windows task, network and ClamAV definitions. Keep files quarantined. The user chose local scanning and has no always-on host; uploads can remain pending whenever the PC is off or signed out. Do not promise continuous scan availability.
+- /api/operations/status accepts the existing CRON_SECRET as a Bearer token and returns no-store aggregate queue/failure counts. HTTP 503 means an overdue scan, interrupted analysis, recent failure or unavailable database. Protect the monitoring credential; never put it in query strings. An empty queue does not prove worker availability. An external monitor/alert recipient has not been configured.
 - Analysis abandoned beyond 240 seconds: the UI offers a retry; three total database-backed attempts are allowed. On exhaustion, investigate the provider before any administrative reset. A redeploy does not reset attempts.
 - Alert routing: owner must supply/verify recipient and monitoring service. No notification was sent or monitor provisioned during this audit. Support and privacy inbox delivery must be tested with an authorized disposable inbox.
 

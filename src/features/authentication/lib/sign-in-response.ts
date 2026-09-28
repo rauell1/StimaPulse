@@ -21,7 +21,7 @@ export function authFailureMessage(status: number, failure: AuthFailure): string
     return "Sign-in is not configured for this deployment. Please contact support.";
   }
   if (failure.code === "EMAIL_NOT_VERIFIED" || failure.code === "EMAIL_NOT_CONFIRMED") {
-    return "Verify your email before signing in, or use password recovery to request a new email.";
+    return "Verify your email before signing in. Use the Verify your email link below to request and enter a code.";
   }
   if (status === 429) return "Too many sign-in attempts. Please try again later.";
   if (status === 503) return "Sign-in is temporarily unavailable. Please try again shortly.";

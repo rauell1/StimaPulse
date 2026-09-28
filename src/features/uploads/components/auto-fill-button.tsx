@@ -27,6 +27,7 @@ export function AutoFillButton({ assetId, onExtracted }: { assetId: string, onEx
   const [result, setResult] = useState<ProjectDocumentExtraction | null>(null);
   const [retryable, setRetryable] = useState(true);
   const [applied, setApplied] = useState(false);
+  const [reviewed, setReviewed] = useState(false);
 
   useEffect(() => {
     if (loading) return;
@@ -41,6 +42,7 @@ export function AutoFillButton({ assetId, onExtracted }: { assetId: string, onEx
         setStatus(data.status);
         setRetryable(data.retryable !== false);
         setResult(data.result);
+        setReviewed(false);
         setError(data.error);
         if (["processing", "scanning"].includes(data.status)) timer = setTimeout(poll, 3000);
       } catch (err) {
@@ -56,6 +58,7 @@ export function AutoFillButton({ assetId, onExtracted }: { assetId: string, onEx
 
   const handleExtract = async () => {
     if (status === "completed" && result) {
+      if (!reviewed) return;
       onExtracted(result);
       setApplied(true);
       return;
@@ -82,7 +85,7 @@ export function AutoFillButton({ assetId, onExtracted }: { assetId: string, onEx
     <div style={{ display: "flex", flexDirection: "column", gap: "8px", alignItems: "flex-end" }}>
       <button
         onClick={handleExtract}
-        disabled={!retryable || loading || ["loading", "processing", "scanning", "blocked"].includes(status)}
+        disabled={!retryable || loading || (status === "completed" && !reviewed) || ["loading", "processing", "scanning", "blocked"].includes(status)}
         style={{
           padding: "4px 12px",
           fontSize: "12px",
@@ -113,6 +116,7 @@ export function AutoFillButton({ assetId, onExtracted }: { assetId: string, onEx
         }}>
           <p style={{ margin: "0 0 8px 0", fontWeight: 600 }}>{applied ? "Applied to assessment" : "Analysis ready to apply"}</p>
           <p>Check these values against the original document before calculation. Missing values are not confirmed facts.</p>
+          <p>Existing equipment and proposed additions are different inputs. A proposal deadline is not a completion date.</p>
           <ul style={{ margin: 0, paddingLeft: "16px", maxHeight: "280px", overflowY: "auto" }}>
             {Object.entries(result).map(([key, value]) => {
               if (value === undefined || value === null) return null;
@@ -120,6 +124,10 @@ export function AutoFillButton({ assetId, onExtracted }: { assetId: string, onEx
               return <li key={key}><strong>{key}:</strong> {display}</li>;
             })}
           </ul>
+          <label style={{ display: "flex", gap: "8px", marginTop: "12px", alignItems: "flex-start" }}>
+            <input type="checkbox" checked={reviewed} onChange={event => setReviewed(event.target.checked)} />
+            I checked the values and units against the source. I will correct any differences in the assessment before calculating.
+          </label>
         </div>
       )}
     </div>

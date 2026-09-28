@@ -27,7 +27,8 @@ export function ForgotPasswordForm() {
     if (!parsed.data) return setError(parsed.error ?? "Enter a valid email address.");
     inFlight.current = true; setPending(true); setError("");
     try {
-      await authClient.requestPasswordReset({ email: parsed.data.email, redirectTo: "/auth/reset-password" });
+      const result = await authClient.requestPasswordReset({ email: parsed.data.email, redirectTo: "/auth/reset-password" });
+      if (result.error) return setError("The recovery service is unavailable. Please try again.");
       setMessage("If an account exists for that address, a reset link has been sent.");
     } catch { setError("The recovery service is unavailable. Please try again."); }
     finally { inFlight.current = false; setPending(false); }
@@ -79,11 +80,57 @@ export function ResetPasswordForm({ token }: { token: string | null }) {
 
 type SessionRecord = { id: string; token: string; expiresAt: Date; ipAddress?: string | null; userAgent?: string | null };
 
+export function EmailVerificationForm() {
+  const [email, setEmail] = useState("");
+  const [code, setCode] = useState("");
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [pending, setPending] = useState(false);
+  const inFlight = useRef(false);
+  async function send() {
+    if (inFlight.current) return;
+    const parsed = parseRecoveryEmail({ email });
+    if (!parsed.data) return setError("Enter a valid email address.");
+    inFlight.current = true; setPending(true); setError(""); setMessage("");
+    try {
+      const result = await authClient.emailOtp.sendVerificationOtp({ email: parsed.data.email, type: "email-verification" });
+      if (result.error) return setError("Unable to send a verification code. Please try again.");
+      setMessage("If the account needs verification, a code has been sent. Use the newest code in your inbox.");
+    } catch { setError("The verification service is unavailable. Please try again."); }
+    finally { inFlight.current = false; setPending(false); }
+  }
+  async function verify(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (inFlight.current) return;
+    const parsed = parseRecoveryEmail({ email });
+    if (!parsed.data || !/^\d{6}$/.test(code)) return setError("Enter your email and the six-digit code.");
+    inFlight.current = true; setPending(true); setError(""); setMessage("");
+    try {
+      const result = await authClient.emailOtp.verifyEmail({ email: parsed.data.email, otp: code });
+      if (result.error) return setError("This verification code is invalid or expired. Request a new code.");
+      setMessage("Email verified. You can now sign in.");
+    } catch { setError("The verification service is unavailable. Please try again."); }
+    finally { inFlight.current = false; setPending(false); }
+  }
+  return <AuthShell>
+    <p className="eyebrow"><span /> Account verification</p><h1>Verify your email.</h1>
+    <form onSubmit={verify}>
+      <label>Email<input type="email" autoComplete="email" value={email} onChange={event => { setEmail(event.target.value); setCode(""); setMessage(""); }} required /></label>
+      <button type="button" onClick={send} disabled={pending}>Send verification code</button>
+      <label>Verification code<input inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={code} onChange={event => setCode(event.target.value)} required /></label>
+      <p className="auth-error" role="alert" aria-live="polite">{error}</p>
+      <p className="auth-success" role="status" aria-live="polite">{message}</p>
+      <button className="primary-button auth-submit" disabled={pending} aria-busy={pending}>{pending ? "Please wait..." : "Verify email"}</button>
+    </form>
+    <Link className="auth-switch" href="/auth/sign-in">Return to sign in</Link>
+  </AuthShell>;
+}
+
 export function VerificationControl({ email, verified }: { email: string; verified: boolean }) {
   const [status, setStatus] = useState(""); const [pending, setPending] = useState(false);
   if (verified) return <p className="account-status account-status-ok">Email verified</p>;
-  async function resend() { setPending(true); setStatus(""); try { const result = await authClient.sendVerificationEmail({ email, callbackURL: "/workspace/account" }); setStatus(result.error ? (result.error.message || "Unable to send verification email.") : "Verification email sent."); } catch { setStatus("Unable to send verification email."); } finally { setPending(false); } }
-  return <div className="account-warning"><p>Your email address is not verified.</p><button type="button" onClick={resend} disabled={pending}>{pending ? "Sending..." : "Resend verification email"}</button><p role="status" aria-live="polite">{status}</p></div>;
+  async function resend() { setPending(true); setStatus(""); try { const result = await authClient.emailOtp.sendVerificationOtp({ email, type: "email-verification" }); setStatus(result.error ? "Unable to send verification code." : "Verification code sent. Open email verification to enter it."); } catch { setStatus("Unable to send verification code."); } finally { setPending(false); } }
+  return <div className="account-warning"><p>Your email address is not verified.</p><button type="button" onClick={resend} disabled={pending}>{pending ? "Sending..." : "Resend verification code"}</button><Link href="/auth/verify-email">Open email verification</Link><p role="status" aria-live="polite">{status}</p></div>;
 }
 
 export function SessionManager() {
