@@ -17,7 +17,7 @@
     "check:dashes": "node scripts/check-prohibited-dashes.mjs",
     "check:security": "npm audit --omit=dev --audit-level=high && npm run check:dashes && npm run typecheck",
     "test": "vitest run",
-    "test:scripts": "node --test scripts/scan-worker/*.test.mjs scripts/blob-backup/*.test.mjs",
+    "test:scripts": "node --test scripts/scan-worker/*.test.mjs scripts/blob-backup/*.test.mjs scripts/ci/*.test.mjs",
     "test:e2e": "playwright test",
     "typecheck": "next typegen && tsc --noEmit",
     "doctor": "node scripts/workspace-doctor.mjs",
