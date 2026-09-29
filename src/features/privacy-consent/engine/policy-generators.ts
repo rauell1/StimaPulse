@@ -1,10 +1,11 @@
 import { CookieItem, PolicyConfig } from "../types/consent";
+import { PRIVACY_CONTACT_EMAIL } from "@/lib/constants/app";
 
 export const DEFAULT_POLICY_CONFIG: PolicyConfig = {
   companyName: "StimaPulse V2",
-  websiteDomain: "StimaPulse.com",
-  contactEmail: "privacy@StimaPulse.com",
-  dpoEmail: "dpo@StimaPulse.com",
+  websiteDomain: "energymonitoringdashboard.vercel.app",
+  contactEmail: PRIVACY_CONTACT_EMAIL,
+  dpoEmail: PRIVACY_CONTACT_EMAIL,
   address: "Nairobi, Kenya / Global Operations",
   effectiveDate: "2026-07-21",
   jurisdiction: "Republic of Kenya / EU GDPR / California CCPA",

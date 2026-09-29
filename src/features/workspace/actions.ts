@@ -96,8 +96,9 @@ export async function joinOrganizationAction(
   void _previous;
   void _formData;
   // A shared email domain never proves authorization to access an organization.
-  // Retain a deny-only action for stale clients; membership requires an invitation.
-  return { error: "Joining a workspace requires an invitation from its owner or administrator." };
+  // Retain a deny-only action for stale clients. No workspace invitation flow
+  // exists, so the message must not imply one can be requested.
+  return { error: "Joining an existing workspace is not available. Each account uses its own workspace." };
 }
 
 export async function createSiteAction(

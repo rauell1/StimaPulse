@@ -155,3 +155,14 @@ preference:
   then redeploy.
 - **Prevention:** the gate above, enforced in CI (see "Enforced in CI") and
   before any manual deploy.
+
+## 0028 operations liveness and AI data use (2026-09-29)
+
+Additive only: creates `operational_heartbeats` (scan-worker and daily-maintenance
+liveness, no document data) and adds nullable `uploaded_assets.ai_data_use`. Existing
+rows get `NULL`, which means "not attested": their content is never sent to the AI
+provider again (historical completed extractions stay readable). Rolling the
+application back leaves both objects unused and harmless. Verified on 2026-09-29 by
+applying all 29 migrations to a disposable local PostgreSQL 16 cluster (Neon's
+`auth.user_id()` and `authenticated`/`anonymous` roles were stubbed locally) and by the
+CI drift check (`No schema changes`).

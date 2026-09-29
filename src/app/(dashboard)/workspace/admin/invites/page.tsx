@@ -6,6 +6,8 @@ import { waitlistEntries } from "@/db/schema";
 import { desc } from "drizzle-orm";
 import { sendInviteAction } from "./actions";
 import { LocalTime } from "@/components/local-time";
+import { serverEnv } from "@/lib/config/env";
+import { INVITES_UNAVAILABLE_MESSAGE } from "./messages";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +17,7 @@ export default async function InvitesPage() {
     redirect("/workspace");
   }
 
+  const invitesAvailable = serverEnv().PUBLIC_REGISTRATIONS_ENABLED;
   let entries: (typeof waitlistEntries.$inferSelect)[] = [];
   let fetchError: string | null = null;
 
@@ -36,6 +39,12 @@ export default async function InvitesPage() {
       <p style={{ color: "var(--muted)", marginBottom: "1.5rem", fontSize: "0.9rem" }}>
         Confirmed entries have verified their email. Send them a signup invite to create their StimaPulse account.
       </p>
+
+      {!invitesAvailable && (
+        <p role="status" style={{ border: "1px solid var(--warning)", borderRadius: 12, padding: "1rem", marginBottom: "1.5rem", color: "var(--fg)" }}>
+          {INVITES_UNAVAILABLE_MESSAGE}
+        </p>
+      )}
 
       {fetchError && (
         <div
@@ -128,12 +137,12 @@ export default async function InvitesPage() {
                       >
                         <button
                           type="submit"
-                          disabled={!isConfirmed}
+                          disabled={!isConfirmed || !invitesAvailable}
                           style={{
                             padding: "6px 14px",
                             borderRadius: 6,
                             border: "none",
-                            cursor: isConfirmed ? "pointer" : "not-allowed",
+                            cursor: isConfirmed && invitesAvailable ? "pointer" : "not-allowed",
                             fontWeight: 600,
                             fontSize: "0.8rem",
                             background: isConfirmed ? "var(--moss)" : "var(--surface-muted)",
@@ -142,7 +151,9 @@ export default async function InvitesPage() {
                             transition: "opacity 0.15s",
                           }}
                           title={
-                            isConfirmed
+                            !invitesAvailable
+                              ? "Unavailable while public registration is closed"
+                              : isConfirmed
                               ? `Send invite to ${entry.email}`
                               : "Email not confirmed yet - cannot invite"
                           }

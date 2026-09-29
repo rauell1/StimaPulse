@@ -17,7 +17,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("live analysis claims on a dispo
     const org = crypto.randomUUID(), id = crypto.randomUUID();
     try {
       await database.insert(organizations).values({ id: org, name: "Disposable analysis concurrency fixture" });
-      await database.insert(uploadedAssets).values({ id, organizationId: org, objectKey: `qa/${id}.pdf`, fileName: "Synthetic claim fixture.pdf", contentType: "application/pdf", byteSize: 10, uploadedBy: "qa", scanStatus: "clean", scanVerifiedAt: new Date(), scanSha256: "a".repeat(64) });
+      await database.insert(uploadedAssets).values({ id, organizationId: org, objectKey: `qa/${id}.pdf`, fileName: "Synthetic claim fixture.pdf", contentType: "application/pdf", byteSize: 10, uploadedBy: "qa", scanStatus: "clean", scanVerifiedAt: new Date(), scanSha256: "a".repeat(64), aiDataUse: "non_confidential_evaluation" });
       const claims = await Promise.all(Array.from({ length: 8 }, () => claimDocumentAnalysis(id)));
       expect(claims.filter(Boolean)).toHaveLength(1);
       const first = claims.find(Boolean)!;

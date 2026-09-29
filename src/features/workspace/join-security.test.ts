@@ -10,6 +10,6 @@ import { joinOrganizationAction } from "./actions";
 it("rejects a foreign organization ID even for a verified signed-in user", async () => {
   mocks.session.mockResolvedValue({ data: { user: { id: "attacker", email: "user@shared.example", emailVerified: true } } });
   const form = new FormData(); form.set("organizationId", crypto.randomUUID());
-  expect(await joinOrganizationAction({}, form)).toEqual({ error: expect.stringContaining("invitation") });
+  expect(await joinOrganizationAction({}, form)).toEqual({ error: expect.stringContaining("not available") });
   expect(mocks.database).not.toHaveBeenCalled();
 });

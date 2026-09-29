@@ -75,7 +75,7 @@ export function ProposalSummary({
           <small>
             {outputs.financial.lcoeMinorPerKwh !== null
               ? `LCOE: ${money(outputs.financial.lcoeMinorPerKwh)}/kWh`
-              : "Bankable return metrics"}
+              : "Modeled return metrics"}
           </small>
         </div>
       </dl>

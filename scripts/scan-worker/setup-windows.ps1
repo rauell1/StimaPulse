@@ -21,7 +21,7 @@ try {
   if ([Runtime.InteropServices.Marshal]::PtrToStringBSTR($scanPtr).Length -lt 64) { throw 'Token must be at least 64 characters.' }
 } finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($scanPtr) }
 $scanSecret | ConvertFrom-SecureString | Set-Content -LiteralPath (Join-Path $scanRoot 'token.dpapi') -Encoding ASCII
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'worker.mjs'), (Join-Path $PSScriptRoot 'clamd.mjs'), (Join-Path $PSScriptRoot 'run-windows.ps1') -Destination $scanRoot -Force
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'worker.mjs'), (Join-Path $PSScriptRoot 'clamd.mjs'), (Join-Path $PSScriptRoot 'health.mjs'), (Join-Path $PSScriptRoot 'notify-windows.ps1'), (Join-Path $PSScriptRoot 'run-windows.ps1') -Destination $scanRoot -Force
 @{ AppUrl=$AppUrl; ClamDirectory=$ClamDirectory; Node=$scanNode } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $scanRoot 'config.json') -Encoding UTF8
 # Reject encrypted and over-limit files instead of treating incomplete scans as clean.
 @"

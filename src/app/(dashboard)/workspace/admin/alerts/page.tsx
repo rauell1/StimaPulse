@@ -5,14 +5,14 @@ import { db } from "@/db";
 import { systemAlerts, platformAuditEvents } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { assertPrivileged, auditPrivilegedFailure } from "@/lib/privileged-access";
 
 export const dynamic = "force-dynamic";
 
 async function saveAlertAction(formData: FormData) {
   "use server";
-  const { data: session } = await auth.getSession();
-  if (!session?.user || !isSuperAdmin(session.user.email) || !session.user.emailVerified) throw new Error("Unauthorized");
-  
+  const { data } = await auth.getSession();
+  const session = await assertPrivileged(data, "admin.alert");
   const message = formData.get("message") as string;
   const action = formData.get("action") as string;
 
@@ -20,8 +20,10 @@ async function saveAlertAction(formData: FormData) {
   const database = db();
   const clear = database.update(systemAlerts).set({ isActive: false }).where(eq(systemAlerts.isActive, true));
   const audit = database.insert(platformAuditEvents).values({ authUserId: session.user.id, action: `admin.alert.${action}` });
-  if (action === "clear") await database.batch([clear, audit]);
-  else await database.batch([clear, database.insert(systemAlerts).values({ message: message.trim(), isActive: true }), audit]);
+  await auditPrivilegedFailure(session, `admin.alert.${action}`, async () => {
+    if (action === "clear") await database.batch([clear, audit]);
+    else await database.batch([clear, database.insert(systemAlerts).values({ message: message.trim(), isActive: true }), audit]);
+  });
   revalidatePath("/", "layout");
 }
 

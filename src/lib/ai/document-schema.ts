@@ -15,10 +15,13 @@ export const documentSchema = z.object({
         existingSolarCapacityKw: z.number().nullish().describe("Existing installed solar PV capacity in kWp, distinct from new procurement"),
         proposedSolarExpansionKw: z.number().nullish().describe("Proposed additional solar PV capacity in kWp, distinct from existing or total capacity"),
         batteryTargetCapacityKwh: z.number().nullish().describe("The requested or target battery storage capacity in kWh"),
+        batteryCapacityStatus: z.enum(["existing", "proposed", "required", "unspecified"]).nullish().describe("Whether the stated battery capacity is already installed (existing), planned by the owner (proposed), or must be supplied by the bidder (required)"),
         batteryPowerKw: z.number().nullish().describe("The requested battery charge or discharge power in kW"),
-        inverterCapacityKw: z.number().nullish().describe("The requested inverter AC capacity in kW"),
+        inverterCapacityKw: z.number().nullish().describe("NEW inverter AC capacity the bidder must supply, in kW. Never copy existing inverter ratings here"),
+        existingInverterCapacityKw: z.number().nullish().describe("Total AC capacity of inverters already installed, in kW, only when the document states that figure; otherwise null and describe the existing inverters in constraints"),
         evChargerCount: z.number().nullish().describe("The number of requested EV chargers or charging points"),
         evChargerPowerKw: z.number().nullish().describe("The required charging capacity or power rating per EV charger in kW"),
+        evChargerPowerQualifier: z.enum(["minimum", "exact", "maximum", "unspecified"]).nullish().describe("Whether the charger power is a minimum ('at least'), exact, or maximum value"),
         budget: z.number().nullish().describe("The stated total project budget in the document currency"),
         requiredCompletionDate: z.string().nullish().describe("Explicit delivery, commissioning, or works completion date only. Never use a bid/proposal submission deadline or site visit date; null when completion date is not stated"),
         bidSubmissionDate: z.string().nullish().describe("Proposal or bid submission deadline, distinct from works completion"),
@@ -30,4 +33,8 @@ export const documentSchema = z.object({
         datesAndDeadlines: z.array(z.string()).describe("All material dates and deadlines, with their meaning"),
         contacts: z.array(z.string()).describe("Named project contacts and their roles or contact details"),
         openQuestions: z.array(z.string()).describe("Important missing or ambiguous information that must be confirmed before design or pricing"),
+        evidence: z.array(z.object({
+          field: z.string().describe("The numeric field name this quote supports, e.g. existingSolarCapacityKw"),
+          quote: z.string().describe("Verbatim sentence or table row from the document containing the value"),
+        })).default([]).describe("One verbatim source quote for every numeric value returned. Values without a quote are withheld"),
       });

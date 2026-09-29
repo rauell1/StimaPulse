@@ -1,3 +1,4 @@
+import { PRIVACY_CONTACT_EMAIL } from "@/lib/constants/app";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { pageMetadata } from "@/features/marketing/metadata";
@@ -24,7 +25,7 @@ export default function CookiePolicyPage() {
       </section>
       <section><h2>3. No advertising trackers</h2><p>StimaPulse does not currently use advertising cookies or sell information for targeted advertising. If this changes, we will update this policy and request any consent required before activating them.</p></section>
       <section><h2>4. Managing your choices</h2><p>You can accept or refuse optional analytics from the privacy prompt. Refusing analytics does not prevent you from using the core service. You can also clear StimaPulse cookies and storage through your browser settings, although doing so may sign you out, reset preferences, or remove an in-progress simulation.</p></section>
-      <section><h2>5. Updates and contact</h2><p>We update this policy when our browser-storage practices change. For more about personal information, read our <Link href="/privacy">Privacy Notice</Link>. Questions can be sent to <a href="mailto:privacy@StimaPulse.com">privacy@StimaPulse.com</a>.</p></section>
+      <section><h2>5. Updates and contact</h2><p>We update this policy when our browser-storage practices change. For more about personal information, read our <Link href="/privacy">Privacy Notice</Link>. Questions can be sent to <a href={`mailto:${PRIVACY_CONTACT_EMAIL}`}>{PRIVACY_CONTACT_EMAIL}</a>.</p></section>
     </LegalPageShell>
   );
 }

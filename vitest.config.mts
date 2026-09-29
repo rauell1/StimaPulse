@@ -20,6 +20,7 @@ export default defineConfig({
     maxWorkers: 2,
     environment: "node",
     include: ["src/**/*.test.ts", "scripts/**/*.test.ts"],
+    setupFiles: ["./vitest.setup.ts"],
     server: {
       deps: {
         // server-only would otherwise be externalized (loaded by Node, which

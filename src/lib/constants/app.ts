@@ -40,3 +40,9 @@ export const ROUTES = {
   DELIVERABLES: "/deliverables",
   EXCHANGE: "/exchange",
 } as const;
+
+/**
+ * Monitored contact inbox. The former stimapulse.com addresses had no DNS/MX
+ * records (checked 2026-09-29), so mail sent to them could never be delivered.
+ */
+export const PRIVACY_CONTACT_EMAIL = process.env.NEXT_PUBLIC_PRIVACY_CONTACT_EMAIL || "info@rauell.systems";

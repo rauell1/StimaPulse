@@ -36,3 +36,35 @@ export function scanBuffer(bytes, { port = 3310, timeoutMs = 150_000 } = {}) {
     });
   });
 }
+
+/**
+ * Engine and signature database identity, e.g.
+ * "ClamAV 1.4.1/27400/Mon Sep 28 08:25:44 2026". Used for freshness reporting.
+ */
+export function clamdVersion({ port = 3310, timeoutMs = 5_000 } = {}) {
+  return new Promise((resolve, reject) => {
+    const socket = net.createConnection({ host: "127.0.0.1", port });
+    let reply = Buffer.alloc(0);
+    const timer = setTimeout(() => socket.destroy(new Error("clamd_timeout")), timeoutMs);
+    const finish = (error, value) => { clearTimeout(timer); socket.destroy(); if (error) reject(error); else resolve(value); };
+    socket.on("error", () => finish(new Error("clamd_unavailable")));
+    socket.on("end", () => { if (!reply.includes(0)) finish(new Error("clamd_unavailable")); });
+    socket.on("data", chunk => {
+      reply = Buffer.concat([reply, chunk]);
+      if (reply.length > 1024) return finish(new Error("clamd_unavailable"));
+      const end = reply.indexOf(0); if (end < 0) return;
+      finish(null, parseVersion(reply.subarray(0, end).toString("utf8")));
+    });
+    socket.on("connect", () => socket.write("zVERSION\0"));
+  });
+}
+
+export function parseVersion(text) {
+  const match = /^ClamAV ([\d.]+)(?:\/(\d+)\/(.+))?$/.exec(text.trim());
+  if (!match) throw new Error("clamd_unavailable");
+  const definitions = match[3] ? new Date(match[3]) : null;
+  return {
+    engine: match[2] ? `ClamAV ${match[1]}/${match[2]}` : `ClamAV ${match[1]}`,
+    definitionsAt: definitions && Number.isFinite(definitions.getTime()) ? definitions.toISOString() : undefined,
+  };
+}

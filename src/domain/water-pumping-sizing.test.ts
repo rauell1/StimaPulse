@@ -66,3 +66,30 @@ describe("Solar Water Pumping & Borehole Sizing Engine", () => {
     });
   });
 });
+
+// Independent references: computed by hand from Hazen-Williams (SI, C=140),
+// P_h = rho*g*Q*H with rho=1000 kg/m3, g=9.80665 m/s2, and the documented
+// demonstration assumptions (pump 0.70, motor 0.90, PV derate 0.80, 25% inverter
+// margin, 0.45 L diesel/kWh, 2.68 kg CO2/L, undiscounted 2%/yr O&M). Cross-checked
+// against a Darcy-Weisbach estimate (f=0.02) for 5 m3/h in 100 m of 50 mm pipe:
+// 1.02 m versus 1.25 m Hazen-Williams. These are software checks, not certification.
+describe("independent pumping references", () => {
+  it("matches the hand-derived Hazen-Williams loss", () => {
+    expect(calculatePipeFrictionLossM(5, 100, 50)).toBeCloseTo(1.2525, 3);
+  });
+  it("does not cap large friction losses (2 km of 40 mm pipe at 10 m3/h is about 268 m)", () => {
+    expect(calculatePipeFrictionLossM(10, 2000, 40)).toBeCloseTo(268.08, 1);
+    const result = sizeWaterPumpingSystem({ staticWaterLevelM: 10, drawdownM: 0, dischargeElevationM: 0, dailyWaterDemandM3: 55, peakSunHours: 5.5, pipeLengthM: 2000, pipeDiameterMm: 40 });
+    expect(result.headBreakdown.frictionLossM).toBeCloseTo(268.1, 1);
+    expect(result.totalDynamicHeadM).toBeCloseTo(278.1, 1);
+  });
+  it("reproduces the community borehole case value by value", () => {
+    const result = sizeWaterPumpingSystem({ staticWaterLevelM: 45, drawdownM: 10, dischargeElevationM: 15, dailyWaterDemandM3: 30, peakSunHours: 5.5, capexMinor: 1_800_000_00 });
+    expect(result).toMatchObject({
+      designFlowM3H: 5.5, totalDynamicHeadM: 71.3, hydraulicPowerKw: 1.06, electricalPowerKw: 1.68,
+      recommendedPvKwp: 2.2, recommendedInverterKw: 2.2, dailyEnergyKwh: 9.3, annualEnergyKwh: 3377,
+      specificEnergyKwhPerM3: 0.308, dieselDisplacedLitersYear: 1520, co2AvoidedKgYear: 4074, lcowMinorPerM3: 1151,
+    });
+    expect(result.headBreakdown.frictionLossM).toBeCloseTo(1.3, 1);
+  });
+});

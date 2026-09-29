@@ -8,6 +8,7 @@ import { auth } from "@/lib/auth";
 import { db } from "@/db";
 import { sizingCatalogs } from "@/db/schema";
 import { isCatalogAdmin } from "@/lib/catalog-admin";
+import { privilegedDenial, recordPrivilegedDenial, PrivilegedAccessError } from "@/lib/privileged-access";
 import { getWorkspaceContext } from "@/features/workspace/queries";
 import { upsertById } from "./upsert-by-id";
 import { adjustPrices } from "./adjust-prices";
@@ -85,6 +86,14 @@ async function mutateActiveCatalog(
 
   if (!isGlobalAdmin && (!organizationId || !canManageOrganizationCatalog)) {
     return { error: "You are not authorized to edit the catalog." };
+  }
+  // Global catalog edits change prices for every workspace: require recent sign-in.
+  if (isGlobalAdmin) {
+    const denial = privilegedDenial(session);
+    if (denial) {
+      await recordPrivilegedDenial(session, "catalog.global.mutation", denial);
+      return { error: new PrivilegedAccessError(denial).message };
+    }
   }
   const targetOrgId = isGlobalAdmin ? null : organizationId;
   await recordPlatformAction(session!.user.id, "catalog.mutation.requested", { action: entry.action, entity: entry.entity });

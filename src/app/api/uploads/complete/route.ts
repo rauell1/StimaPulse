@@ -7,7 +7,7 @@ import { uploadedAssets } from "@/db/schema/operations";
 import { getWorkspaceContext } from "@/features/workspace/queries";
 
 import { logger } from "@/lib/observability/logger";
-import { uploadAssetSchema } from "@/features/uploads/schemas";
+import { AI_DATA_USE_ATTESTATION, uploadAssetSchema } from "@/features/uploads/schemas";
 import { z } from "zod";
 
 
@@ -19,6 +19,7 @@ export const dynamic = "force-dynamic";
 const completionSchema = uploadAssetSchema.extend({
   pathname: z.string().min(1).max(1_024),
   url: z.string().url(),
+  aiDataUse: z.literal(AI_DATA_USE_ATTESTATION).optional(),
 });
 
 export async function POST(request: Request): Promise<NextResponse> {
@@ -61,6 +62,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       byteSize: parsed.data.byteSize,
       uploadedBy: context.authUserId,
       scanStatus: "pending",
+      aiDataUse: parsed.data.aiDataUse ?? null,
     }).returning({ id: uploadedAssets.id }))[0]?.id;
 
     if (!assetId) throw new Error("Asset record was not created");

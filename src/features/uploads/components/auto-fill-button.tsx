@@ -67,12 +67,14 @@ export function AutoFillButton({ assetId, onExtracted }: { assetId: string, onEx
     setError(null);
     try {
       const res = await fetch(`/api/uploads/${assetId}/extract`, { method: "POST" });
-      if (!res.ok) throw new Error("Could not start analysis. Please retry.");
-      const data = await res.json();
-      setStatus(data.status);
-        setRetryable(data.retryable !== false);
-      setResult(data.result);
-      setError(data.error);
+      const data = await res.json().catch(() => null) as { status?: string; retryable?: boolean; result?: ProjectDocumentExtraction | null; error?: string } | null;
+      // Surface the server's specific reason (limit reached, not permitted, busy) instead of a generic failure.
+      if (!res.ok && !data?.status) throw new Error(data?.error ?? "Could not start analysis. Please retry.");
+      if (!data) throw new Error("Could not start analysis. Please retry.");
+      setStatus(data.status ?? "failed");
+      setRetryable(data.retryable !== false);
+      setResult(data.result ?? null);
+      setError(data.error ?? null);
     } catch (err) {
       setStatus("failed");
       setError(err instanceof Error ? err.message : "Document analysis failed.");
@@ -98,7 +100,7 @@ export function AutoFillButton({ assetId, onExtracted }: { assetId: string, onEx
           gap: "6px",
         }}
       >
-        {loading || status === "loading" ? "Checking analysis..." : status === "scanning" ? "Waiting for security scan..." : status === "blocked" ? "File quarantined" : status === "processing" ? "Analyzing in background..." : status === "failed" ? (retryable ? "Retry analysis" : "Analysis limit reached") : status === "idle" ? "Analyze document" : "Auto-fill from Document"}
+        {loading || status === "loading" ? "Checking analysis..." : status === "scanning" ? "Waiting for security scan..." : status === "blocked" ? "File quarantined" : status === "processing" ? "Analyzing in background..." : status === "not_permitted" ? "AI analysis not permitted" : status === "failed" ? (retryable ? "Retry analysis" : "Analysis limit reached") : status === "idle" ? "Analyze document" : "Auto-fill from Document"}
       </button>
 
       {error && <p role="alert" style={{ margin: 0, maxWidth: "320px", color: "#b91c1c", fontSize: "12px" }}>{error}</p>}
@@ -119,11 +121,22 @@ export function AutoFillButton({ assetId, onExtracted }: { assetId: string, onEx
           <p>Existing equipment and proposed additions are different inputs. A proposal deadline is not a completion date.</p>
           <ul style={{ margin: 0, paddingLeft: "16px", maxHeight: "280px", overflowY: "auto" }}>
             {Object.entries(result).map(([key, value]) => {
-              if (value === undefined || value === null) return null;
+              if (value === undefined || value === null || key === "sourceEvidence") return null;
               const display = Array.isArray(value) ? value.join("; ") : String(value);
               return <li key={key}><strong>{key}:</strong> {display}</li>;
             })}
           </ul>
+          {Array.isArray(result.sourceEvidence) && result.sourceEvidence.length > 0 && (
+            <>
+              <p style={{ margin: "8px 0 4px", fontWeight: 600 }}>Source evidence</p>
+              <ul style={{ margin: 0, paddingLeft: "16px", maxHeight: "200px", overflowY: "auto" }}>
+                {(result.sourceEvidence as { field: string; quote: string; page: number | null }[]).map(item => (
+                  <li key={item.field}><strong>{item.field}</strong>{item.page ? ` (page ${item.page})` : ""}: &ldquo;{item.quote}&rdquo;</li>
+                ))}
+              </ul>
+            </>
+          )}
+          {!Array.isArray(result.sourceEvidence) && <p>This saved analysis predates source-evidence checks. Verify every value against the document.</p>}
           <label style={{ display: "flex", gap: "8px", marginTop: "12px", alignItems: "flex-start" }}>
             <input type="checkbox" checked={reviewed} onChange={event => setReviewed(event.target.checked)} />
             I checked the values and units against the source. I will correct any differences in the assessment before calculating.

@@ -2,7 +2,7 @@
 
 import { recordPlatformAction } from "@/lib/platform-audit";
 import { auth } from "@/lib/auth";
-import { isSuperAdmin } from "@/lib/admin";
+import { assertPrivileged, PrivilegedAccessError } from "@/lib/privileged-access";
 import { db } from "@/db";
 import { waitlistEntries, emailSubscribers } from "@/db/schema";
 import { eq } from "drizzle-orm";
@@ -11,10 +11,10 @@ import { sendEmail } from "@/lib/email/client";
 import { logger } from "@/lib/observability/logger";
 
 export async function sendNewsletterAction(formData: FormData) {
-  const { data: session } = await auth.getSession();
-  if (!session?.user || !isSuperAdmin(session.user.email) || !session.user.emailVerified) {
-    return { error: "Unauthorized" };
-  }
+  const { data } = await auth.getSession();
+  let session;
+  try { session = await assertPrivileged(data, "admin.newsletter"); }
+  catch (error) { return { error: error instanceof PrivilegedAccessError ? error.message : "Unauthorized" }; }
 
   const subject = formData.get("subject") as string;
   const body = formData.get("body") as string;

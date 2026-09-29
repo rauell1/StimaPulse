@@ -46,6 +46,9 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      - name: Scan worker and backup tool tests
+        run: npm run test:scripts
+
       - name: Production build
         # `npm run build` also runs db:migrate/db:seed, which need a real,
         # reachable database — CI only has the inert placeholder above, so
@@ -148,7 +151,8 @@ jobs:
       redis-http:
         image: hiett/serverless-redis-http:0.0.10@sha256:65128347949bca511e448fd7238780d624573d74c22b79155a7563db19e9b678
         ports:
-          - 8079:80
+          # 8079 is served by scripts/ci/redis-flag-shim.mjs, which forwards here.
+          - 8078:80
         env:
           SRH_MODE: env
           SRH_TOKEN: ci-local-redis-token
@@ -181,8 +185,16 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Verify isolated Redis connectivity
-        run: node -e "const { Redis } = require('@upstash/redis'); Redis.fromEnv().ping().then(v => { if (v !== 'PONG') process.exit(1); }).catch(() => process.exit(1));"
+      - name: Start Upstash script-flag shim
+        # @upstash/ratelimit 2.1+ uses the Upstash-only `allow-key-locking` Lua flag,
+        # which open-source Redis rejects; the shim strips only that flag.
+        run: |
+          nohup node scripts/ci/redis-flag-shim.mjs 8079 http://127.0.0.1:8078 > redis-shim.log 2>&1 &
+          for i in $(seq 1 20); do curl -s -o /dev/null http://127.0.0.1:8079/ && break; sleep 0.5; done
+      - name: Verify isolated Redis connectivity and real rate-limit scripts
+        run: |
+          node -e "const { Redis } = require('@upstash/redis'); Redis.fromEnv().ping().then(v => { if (v !== 'PONG') process.exit(1); }).catch(() => process.exit(1));"
+          node -e "const { Ratelimit } = require('@upstash/ratelimit'); const { Redis } = require('@upstash/redis'); const l = new Ratelimit({ redis: Redis.fromEnv(), limiter: Ratelimit.slidingWindow(2, '60 s'), prefix: 'ci-check' }); (async () => { const r = [await l.limit('k'), await l.limit('k'), await l.limit('k')].map(x => x.success); if (JSON.stringify(r) !== '[true,true,false]') { console.error(r); process.exit(1); } })().catch(e => { console.error(e.message); process.exit(1); });"
       - name: Prepare isolated E2E database and verify its schema
         run: npx tsx scripts/prepare-e2e-database.ts
         env:

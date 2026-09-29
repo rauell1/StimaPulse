@@ -6,7 +6,7 @@ Next.js 16.3.5 and Node 24 run the application. See `.env.example` for applicati
 
 ## Release checks
 
-- `verify`: locked npm install, lint, TypeScript, unit tests, production build and committed migration drift.
+- `verify`: locked npm install, lint, TypeScript, unit tests, scan-worker and Blob-backup script tests (`npm run test:scripts`), production build and committed migration drift.
 - `dependency-audit`: independently fails on high or critical vulnerabilities, including development tooling. It does not suppress findings or prevent other jobs reporting their results.
 - `python-optimization`: installs from `uv.lock` with `uv sync --locked`, then runs solver tests.
 - `browser-smoke`: runs all public desktop/mobile tests against a production build on every PR, including Dependabot and forks. It uses inert configuration and requires no secrets or shared database.
@@ -42,6 +42,6 @@ Billing callbacks and initiation remain disabled until the documented activation
 
 Pages render at request time because CSP nonces are unique per request. Static HTML cannot safely reuse those nonces. Browser CI uses the production build to catch hydration failures that development mode may hide.
 
-Browser CI runs disposable Redis 7.4 and a pinned serverless-redis-http 0.0.10 adapter. The app uses its normal Upstash SDK and Lua rate limiter; no production limiter bypass or Redis secret is needed. Adapter reference: https://github.com/hiett/serverless-redis-http. The service is confined to the job and discarded afterward.
+Browser CI runs disposable Redis 7.4 and a pinned serverless-redis-http 0.0.10 adapter. The app uses its normal Upstash SDK and Lua rate limiter; no production limiter bypass or Redis secret is needed. Adapter reference: https://github.com/hiett/serverless-redis-http. The service is confined to the job and discarded afterward. `@upstash/ratelimit` 2.1+ marks its Lua scripts with the Upstash-only `allow-key-locking` flag, which open-source Redis rejects; `scripts/ci/redis-flag-shim.mjs` (CI only) strips that flag in front of the adapter, and a CI step runs the real sliding-window limiter through it before browser tests. Before this, sign-in returned 503 in CI and, until a2f21d9, the auth setup silently skipped instead of failing.
 
 E2E preparation also seeds the current versioned reference data after schema checks. Existing catalog versions are preserved. Seed failures now fail CI instead of being reported as successful skips. Catalog reads exclude database-only tenancy fields and explicitly prefer organization-specific catalogs over global rows.

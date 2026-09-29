@@ -1,4 +1,6 @@
+vi.mock("@/lib/operations/heartbeat-store", () => ({ recordHeartbeat: vi.fn().mockResolvedValue(undefined) }));
 import { del } from "@vercel/blob";
+import { recordHeartbeat } from "@/lib/operations/heartbeat-store";
 vi.mock("@vercel/blob", () => ({ del: vi.fn().mockResolvedValue(undefined) }));
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GET, POST } from "./route";
@@ -153,4 +155,5 @@ it("signals cleanup failure and retains retryable references when Blob is unavai
   const response = await POST(new Request("https://test/api/cron/daily-maintenance", { method: "POST", headers: { Authorization: "Bearer test_cron_secret_1234567890abcdef" } }));
   expect(response.status).toBe(503);
   expect((await response.json()).ok).toBe(false);
+  expect(vi.mocked(recordHeartbeat)).toHaveBeenLastCalledWith("daily-maintenance", "failed", expect.objectContaining({ failedTasks: expect.arrayContaining(["databaseHygiene"]) }));
 });

@@ -3,7 +3,9 @@ import { get } from "@vercel/blob";
 import { z } from "zod";
 import { serverEnv } from "@/lib/config/env";
 import { validWorkerToken, claimScan, ownedScan, finishScan } from "@/lib/jobs/malware-scan";
-import { claimDocumentAnalysis, executeDocumentAnalysis } from "@/lib/jobs/document-analysis";
+import { claimDocumentAnalysis, claimStrandedAnalysis, executeDocumentAnalysis } from "@/lib/jobs/document-analysis";
+import { recordHeartbeat } from "@/lib/operations/heartbeat-store";
+import { SCAN_WORKER_COMPONENT, workerStatusSchema } from "@/lib/operations/heartbeat";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -32,7 +34,22 @@ async function smallJson(request: Request) {
 export async function POST(request: Request) {
   if (!authorized(request)) return json({ error: "Unauthorized" }, 401);
   const body = await smallJson(request);
-  if (body?.op === "claim") return json({ job: await claimScan() });
+  if (body?.op === "claim" || body?.op === "heartbeat") {
+    // Older workers send no status; a malformed status is rejected rather than stored.
+    const status = body.status === undefined ? { success: true as const, data: {} } : workerStatusSchema.safeParse(body.status);
+    if (!status.success) return json({ error: "Invalid worker status" }, 400);
+    // A heartbeat-only poll means the local scan engine is unavailable: never claim then.
+    const engineDown = body.op === "heartbeat";
+    await recordHeartbeat(SCAN_WORKER_COMPONENT, engineDown ? "engine_unavailable" : status.data.lastError ? "degraded" : "ok", status.data);
+    if (engineDown) return json({ accepted: true });
+    const job = await claimScan();
+    // An idle worker poll doubles as the durable recovery tick for interrupted analyses.
+    if (!job) after(async () => {
+      const stranded = await claimStrandedAnalysis();
+      if (stranded) await executeDocumentAnalysis(stranded);
+    });
+    return json({ job });
+  }
   const parsed = resultSchema.safeParse(body);
   if (!parsed.success) return json({ error: "Invalid scan result" }, 400);
   const { assetId, attemptId, verdict, sha256 } = parsed.data;

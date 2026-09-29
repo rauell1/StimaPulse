@@ -7,6 +7,7 @@ vi.mock("next/headers", () => ({ cookies: mocks.cookies }));
 vi.mock("next/navigation", () => ({ redirect: () => { throw new Error("redirect"); } }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/email/client", () => ({ sendEmail: mocks.email }));
+vi.mock("@/lib/config/env", () => ({ serverEnv: () => ({ PUBLIC_REGISTRATIONS_ENABLED: false, APP_BASE_URL: "https://app.example" }) }));
 import { updatePlanAction, suspendOrgAction, reinstateOrgAction } from "./organizations/actions";
 import { impersonateOrgAction, exitImpersonationAction } from "./directory/actions";
 import { sendNewsletterAction } from "./newsletters/actions";
@@ -26,9 +27,29 @@ it.each([null, { user: { email: "ordinary@example.com" } }])("blocks unauthentic
   expect(mocks.email).not.toHaveBeenCalled();
 });
 
-it("disables impersonation even for a verified superadmin", async () => {
-  mocks.session.mockResolvedValue({ data: { user: { email: "royokola3@gmail.com", emailVerified: true } } });
+it("disables impersonation even for a recently signed-in verified superadmin and audits the refusal", async () => {
+  const values = vi.fn();
+  mocks.db.mockReturnValue({ insert: () => ({ values }) });
+  mocks.session.mockResolvedValue({ data: { user: { id: "admin", email: "royokola3@gmail.com", emailVerified: true }, session: { createdAt: new Date() } } });
   await expect(impersonateOrgAction("target")).rejects.toThrow("Impersonation is unavailable");
   expect(mocks.cookies).not.toHaveBeenCalled();
-  expect(mocks.db).not.toHaveBeenCalled();
+  expect(values).toHaveBeenCalledWith({ authUserId: "admin", action: "admin.impersonation.failed", metadata: { reason: "failed" } });
+});
+
+it("refuses signup invitations while public registration is closed, without sending email", async () => {
+  const values = vi.fn();
+  mocks.db.mockReturnValue({ insert: () => ({ values }) });
+  mocks.session.mockResolvedValue({ data: { user: { id: "admin", email: "royokola3@gmail.com", emailVerified: true }, session: { createdAt: new Date() } } });
+  await expect(sendInviteAction("recipient@example.com")).rejects.toThrow("public registration is closed");
+  expect(mocks.email).not.toHaveBeenCalled();
+  expect(values).toHaveBeenCalledWith({ authUserId: "admin", action: "admin.invite.failed", metadata: { reason: "failed" } });
+});
+
+it("audits a signed-in non-admin privileged attempt", async () => {
+  const values = vi.fn();
+  mocks.db.mockReturnValue({ insert: () => ({ values }) });
+  mocks.session.mockResolvedValue({ data: { user: { id: "intruder", email: "ordinary@example.com", emailVerified: true }, session: { createdAt: new Date() } } });
+  const form = new FormData(); form.set("orgId", "00000000-0000-4000-8000-000000000001");
+  await expect(suspendOrgAction(form)).rejects.toThrow("Unauthorized");
+  expect(values).toHaveBeenCalledWith({ authUserId: "intruder", action: "admin.organization.suspend.denied", metadata: { reason: "not_admin" } });
 });
