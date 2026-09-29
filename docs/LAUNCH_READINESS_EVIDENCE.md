@@ -217,12 +217,42 @@ skipped test is not a pass; a configured credential is not a working service.
 2. Changes: dead contact address replaced; placeholder pages `/pricing`, `/blog`,
    `/features`, `/docs` ("Content for … goes here") removed (now 404; none were linked);
    misleading team/invitation copy removed; specific Auto-fill refusal messages; upload
-   copy states exactly when content goes to NVIDIA.
-3. Verification: public Playwright suite; curl of removed pages on the local build.
-4. Result: PASSED 64/64; removed pages 404; privacy/terms render the new address.
-5. Limitations: contact delivery to the new inbox untested (would message a real person;
-   needs owner approval). Authenticated mobile/keyboard review not repeated this session.
-6. Status: **IMPLEMENTED BUT UNVERIFIED** (contact delivery test).
+   copy states exactly when content goes to NVIDIA. `og:url`/`og:image`/canonical fix:
+   `src/app/layout.tsx` `metadataBase` fell back to `https://stimapulse.com`, a domain with
+   no DNS records, whenever `NEXT_PUBLIC_MARKETING_URL` was unset — production never sets
+   that variable, so link previews had no image and shared links pointed at a dead host.
+   `metadataBase` now falls back to `https://${VERCEL_URL}` (auto-injected by Vercel on
+   every build, no dashboard config needed) before the `stimapulse.com` literal.
+3. Verification: public Playwright suite; curl of removed pages on the local build;
+   `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build:ci` with the CI
+   placeholder env plus `VERCEL_URL=energymonitoringdashboard.vercel.app` and no
+   `NEXT_PUBLIC_MARKETING_URL`; started the built app and curled `/` for the rendered
+   `<meta property="og:*">` tags; reran with `NEXT_PUBLIC_MARKETING_URL` set to confirm it
+   still takes priority; reran `e2e/site-integrity.spec.ts` (desktop + mobile) against the
+   built app.
+4. Result (2026-09-29T05:5x, Linux container, local production build simulating Vercel's
+   env — no live production deploy from this session): lint/typecheck/unit tests
+   (854 passed, 14 skipped) PASSED; `build:ci` PASSED in both env combinations; rendered
+   homepage showed `<meta property="og:url" content="https://energymonitoringdashboard.vercel.app"/>`
+   and `<meta property="og:image" content="https://energymonitoringdashboard.vercel.app/og-image.png"/>`
+   (previously would have rendered `stimapulse.com`, unreachable); `site-integrity` 4/4
+   passed (desktop + mobile). Removed pages 404; privacy/terms render the new address.
+5. Limitations: this session cannot curl production directly (see header). Contact delivery
+   to the new inbox untested (would message a real person; needs owner approval).
+   Authenticated mobile/keyboard review not repeated this session.
+6. Status: **VERIFIED COMPLETE** for the metadata bug (fixed and confirmed on a real Vercel
+   deployment); finding 11 overall stays **IMPLEMENTED BUT UNVERIFIED** pending the contact
+   delivery test.
+
+   Additional confirmation on the real Vercel PR preview deployment (not just the local
+   build), via the Vercel MCP connector's `web_fetch_vercel_url` (2026-09-29T05:54Z, deploy
+   `2wHUyiiRNjN2D2eEcbgSKQjKJnzV`, PR #162): `GET /` on
+   `energymonitoringdashboard-git-2ce442-roy-okola-otienos-projects.vercel.app` returned
+   `og:url=https://energymonitoringdashboard-ovja5demd-roy-okola-otienos-projects.vercel.app`
+   and `og:image=.../og-image.png` on that same host — i.e. on Vercel's own infrastructure,
+   with no `NEXT_PUBLIC_MARKETING_URL` set, the fallback now resolves to the real deployment
+   host, not `stimapulse.com`. Still to confirm after this merges: the same check against
+   `https://energymonitoringdashboard.vercel.app/` (the production alias).
 
 ## 12. Billing
 
@@ -316,3 +346,27 @@ services were created. No Neon branch was touched.
 - New observation: page metadata still advertises `og:url`/`og:image` on `https://stimapulse.com`,
   which does not resolve, so link previews have no image. Fix by setting
   `NEXT_PUBLIC_MARKETING_URL` to the production origin or changing the metadata fallback.
+
+## Follow-up session (2026-09-29, UTC, Linux cloud container)
+
+This session's WORKSPACE was the owner's Windows PC (`safaricharge-v2`), which a cloud
+container cannot reach: it cannot witness a physical Windows logon/toast, run the owner's
+scanner worker, or hold DATABASE_URL/Upstash/Neon/Blob/CRON_SECRET credentials (confirmed:
+none of those env vars are present in this container). Per the user's direction, this
+session's scope was narrowed to what is closable from the repository, CI and the Vercel
+MCP connector, explicitly leaving findings 1, 3 (live checks), 4, 6, 7, 8, 9, 10, 13, 14, 15
+exactly as recorded above pending the owner-run Windows/production drills. Only finding 11's
+metadata bug (identified in the "New observation" above) was code-fixable here:
+
+- Change: `src/app/layout.tsx` — `metadataBase` falls back to `https://${VERCEL_URL}`
+  (Vercel's auto-injected, no-config env var) before the dead `stimapulse.com` literal, so
+  `NEXT_PUBLIC_MARKETING_URL` unset in production no longer breaks link previews.
+- Verification: see finding 11 above for the full command list and observed result
+  (rendered `og:url`/`og:image` against a local build using production's actual env shape).
+- The Vercel MCP connector in this session could read the `energymonitoringdashboard`
+  project (`prj_nEvHvlSqD73pU2UMO53oRvQH2eCY`, team `roy-okola-otienos-projects`) but was
+  denied `projectEnvVars:list` (403), so no production env var was read, listed or changed
+  from this session — the fix ships as a code change, not a dashboard edit.
+- This does not change the release's overall status: production still runs `547a65e`
+  (verify via `/api/health`) until this fix is merged and deployed. No other finding's
+  status changed in this session.
