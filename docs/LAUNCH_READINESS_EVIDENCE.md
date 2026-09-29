@@ -290,6 +290,29 @@ Created and removed within the container only: a local PostgreSQL 16 database
 drill directories. No cloud resources, accounts, inboxes, branches, Blob stores or paid
 services were created. No Neon branch was touched.
 
-## Production verification
+## Production verification (2026-09-29, UTC)
 
-Recorded after deployment in the follow-up section below.
+- PR rauell1/StimaPulse#161 merged to main as `547a65e5e48a0d268fb07a9b92aece513244e869`
+  after all CI checks passed on head `cf75ad1` (verify, authenticated-browser, browser-smoke,
+  dependency-audit, python-optimization).
+- CI fixes made on the way: (1) `@upstash/ratelimit` 2.1.0 uses the Upstash-only
+  `allow-key-locking` Lua flag, which CI's open-source Redis rejects; fail-closed limiting then
+  returned 503 on sign-in. Before a2f21d9 the auth setup skipped on 503, so earlier "green"
+  authenticated runs did not exercise sign-in; main at b077447 carried the same failure. A CI-only
+  shim (`scripts/ci/redis-flag-shim.mjs`) now strips that flag and CI runs the real limiter.
+  (2) Unit tests no longer inherit CI's placeholder Upstash URL (`vitest.setup.ts`); routes with
+  unmocked limiters were making network calls and intermittently timing out.
+- Vercel production deployment `dpl_mLXkQQQfv2zmz8gc14hDFzQGTk2E` READY; build applied migrations.
+- `GET /api/health` at 05:28:25Z returned `commit: 547a65e5e48a0d268fb07a9b92aece513244e869`.
+- Main-push CI on 547a65e: all six jobs PASSED, including `verify-production-deployment`
+  (deployed commit matches main; production migration ledger and schema check).
+- Smoke checks via the Vercel connector (this session cannot reach the host directly):
+  `/api/ready` 200 (environment ok, database ok); `/pricing` and an unknown path 404;
+  `/privacy` 200 showing `info@rauell.systems` and the non-confidential attestation text;
+  `/api/operations/status` and `/api/scan-worker` 401 without credentials;
+  `/api/webhooks/stripe` GET 405 (POST disabled response covered by unit tests).
+- Not verified in production: authenticated flows, `/api/operations/status` content (needs
+  CRON_SECRET), scanner heartbeat (the owner's worker must be updated), application rollback drill.
+- New observation: page metadata still advertises `og:url`/`og:image` on `https://stimapulse.com`,
+  which does not resolve, so link previews have no image. Fix by setting
+  `NEXT_PUBLIC_MARKETING_URL` to the production origin or changing the metadata fallback.
