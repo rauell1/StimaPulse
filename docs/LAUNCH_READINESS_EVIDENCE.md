@@ -251,8 +251,14 @@ skipped test is not a pass; a configured credential is not a working service.
    `og:url=https://energymonitoringdashboard-ovja5demd-roy-okola-otienos-projects.vercel.app`
    and `og:image=.../og-image.png` on that same host — i.e. on Vercel's own infrastructure,
    with no `NEXT_PUBLIC_MARKETING_URL` set, the fallback now resolves to the real deployment
-   host, not `stimapulse.com`. Still to confirm after this merges: the same check against
-   `https://energymonitoringdashboard.vercel.app/` (the production alias).
+   host, not `stimapulse.com`.
+
+   Confirmed again after merge, directly on the production alias: PR #162 merged as
+   `8223536`; deployment `dpl_3bDU2GYVtihoqPPndpT3mcDmbDfV` READY; `GET
+   https://energymonitoringdashboard.vercel.app/api/health` returned `commit: 8223536...`;
+   `GET https://energymonitoringdashboard.vercel.app/` returned `og:url`/`og:image` on a
+   live `*.vercel.app` host (2026-09-29T06:24Z). See "Production verification" below for
+   the full record. The metadata bug is now closed end to end.
 
 ## 12. Billing
 
@@ -367,6 +373,24 @@ metadata bug (identified in the "New observation" above) was code-fixable here:
   project (`prj_nEvHvlSqD73pU2UMO53oRvQH2eCY`, team `roy-okola-otienos-projects`) but was
   denied `projectEnvVars:list` (403), so no production env var was read, listed or changed
   from this session — the fix ships as a code change, not a dashboard edit.
-- This does not change the release's overall status: production still runs `547a65e`
-  (verify via `/api/health`) until this fix is merged and deployed. No other finding's
-  status changed in this session.
+- PR rauell1/StimaPulse#162 merged to main as `8223536aca6e730159d87742843b817bb4ea0e33`
+  after CI passed on head `0e4d722` (one `verify` run hit an unrelated flake in
+  `scripts/scan-worker/worker.test.mjs`'s offline-ClamAV recovery test — `ECONNRESET`, a
+  socket-timing issue in code this diff never touches — and passed clean on re-run; the
+  final head's own CI run was fully green: lint, typecheck, unit tests, scan-worker/backup
+  script tests, production build, migration-drift check).
+- Vercel production deployment `dpl_3bDU2GYVtihoqPPndpT3mcDmbDfV` READY (built 06:14:39Z,
+  ready 06:15:16Z), aliased to `energymonitoringdashboard.vercel.app`.
+- `GET https://energymonitoringdashboard.vercel.app/api/health` at 06:23:59Z (via the Vercel
+  MCP connector) returned `commit: 8223536aca6e730159d87742843b817bb4ea0e33`.
+- `GET https://energymonitoringdashboard.vercel.app/` at 06:24:33Z returned 200 with
+  `og:url=https://energymonitoringdashboard-ihyp6a2cc-roy-okola-otienos-projects.vercel.app`
+  and a matching `og:image` — i.e. the fix is live in production: link previews now point
+  at a real, resolvable Vercel host instead of the dead `stimapulse.com`. (The value is the
+  deployment's own unique host, not the `energymonitoringdashboard.vercel.app` alias itself,
+  because that is what `VERCEL_URL` contains; both resolve, so link previews now work either
+  way. Setting `NEXT_PUBLIC_MARKETING_URL` to the alias would make the alias appear instead,
+  if preferred, but is not required for the bug to be fixed.)
+- This does not change the release's overall status for any finding other than 11: findings
+  1, 3 (live checks), 4, 6, 7, 8, 9, 10, 13, 14, 15 are exactly as recorded above, pending
+  the owner-run Windows/production drills this cloud session cannot perform.
