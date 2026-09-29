@@ -11,8 +11,16 @@ export const viewport: Viewport = {
   maximumScale: 5,
 };
 
+// stimapulse.com has no DNS records (checked 2026-09-29), so link previews broke
+// whenever NEXT_PUBLIC_MARKETING_URL wasn't set. `VERCEL_URL` is injected by Vercel
+// on every build/runtime with no dashboard config needed, so it resolves to the
+// actual deployment host instead of a domain that was never provisioned.
+const metadataBaseUrl =
+  process.env.NEXT_PUBLIC_MARKETING_URL ||
+  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "https://stimapulse.com");
+
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_MARKETING_URL || "https://stimapulse.com"),
+  metadataBase: new URL(metadataBaseUrl),
   title: {
     default: "StimaPulse | Institutional energy decisions",
     template: "%s | StimaPulse",
