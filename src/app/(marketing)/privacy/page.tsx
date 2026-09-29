@@ -1,3 +1,4 @@
+import { PRIVACY_CONTACT_EMAIL } from "@/lib/constants/app";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { pageMetadata } from "@/features/marketing/metadata";
@@ -45,7 +46,7 @@ export default function PrivacyPage() {
       <section>
         <h2>4. Service providers and transfers</h2>
         <p>We use specialist providers to operate StimaPulse, including Neon for database and authentication services, Vercel for hosting, Blob storage and optional analytics, Upstash for background job processing, and Resend for transactional or subscribed email. When you request certain features, relevant inputs may also be sent to NASA POWER for solar-resource data or to configured AI model providers to generate an assistant response.</p>
-        <p>Document extraction sends the text of clean PDFs to the configured NVIDIA document endpoint. Original files are also streamed to our ClamAV scan worker for security checks. Structured extraction is saved with the file for later Auto-fill. Review extracted values against the original before using them in calculations.</p>
+        <p>Document extraction is off unless the uploader confirms, for that file, that it is a non-confidential test document. Only then, and only after a clean malware scan, is the text of the PDF sent to the configured NVIDIA document endpoint. Files uploaded without that confirmation are stored and scanned but never sent to an AI provider. Original files are also streamed to our ClamAV scan worker for security checks. Structured extraction is saved with the file for later Auto-fill. Review extracted values against the original before using them in calculations.</p>
         <p>The current hosted NVIDIA endpoint is an evaluation service. Use only non-confidential test documents and prompts, without personal or sensitive information. Its <a href="https://assets.ngc.nvidia.com/products/api-catalog/legal/NVIDIA%20API%20Trial%20Terms%20of%20Service.pdf">API trial terms</a> include service-specific retention and security or abuse-monitoring exceptions; deleting data from StimaPulse does not establish deletion from provider systems. Production use requires a provider arrangement appropriate for the intended data.</p>
         <p>These providers may process information outside your country. We select providers and safeguards appropriate to the service and applicable law.</p>
       </section>
@@ -60,7 +61,7 @@ export default function PrivacyPage() {
       <section>
         <h2>6. Your choices and rights</h2>
         <p>Depending on applicable law, you may ask to access, correct, delete, restrict, object to, or receive a copy of your personal information. You may withdraw optional analytics through the privacy controls and unsubscribe from emails using the link in each message.</p>
-        <p>Signed-in users can request account deletion from Account settings. Other requests can be sent to <a href="mailto:privacy@StimaPulse.com">privacy@StimaPulse.com</a>. You may also complain to your local data-protection authority, including Kenya&apos;s Office of the Data Protection Commissioner where applicable.</p>
+        <p>Signed-in users can request account deletion from Account settings. Other requests can be sent to <a href={`mailto:${PRIVACY_CONTACT_EMAIL}`}>{PRIVACY_CONTACT_EMAIL}</a>. You may also complain to your local data-protection authority, including Kenya&apos;s Office of the Data Protection Commissioner where applicable.</p>
       </section>
 
       <section>

@@ -46,6 +46,9 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      - name: Scan worker and backup tool tests
+        run: npm run test:scripts
+
       - name: Production build
         # `npm run build` also runs db:migrate/db:seed, which need a real,
         # reachable database — CI only has the inert placeholder above, so

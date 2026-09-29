@@ -13,6 +13,15 @@ export const ALLOWED_MIME_TYPES = [
   "text/csv",
 ] as const;
 
+/**
+ * The configured NVIDIA hosted endpoint is an evaluation service. Its terms do not
+ * cover confidential or customer documents, so AI analysis is only permitted for
+ * files whose uploader attested they are non-confidential test inputs.
+ */
+export const AI_DATA_USE_ATTESTATION = "non_confidential_evaluation" as const;
+export const AI_NOT_PERMITTED_MESSAGE =
+  "AI analysis is off for this file: it was not confirmed as a non-confidential test document, and the current AI service is an evaluation service. The file is stored securely; enter project values manually.";
+
 export const uploadAssetSchema = z.object({
   fileName: z.string().min(1).max(255),
   contentType: z.enum(ALLOWED_MIME_TYPES),

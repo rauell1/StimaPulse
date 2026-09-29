@@ -1,3 +1,4 @@
+import { PRIVACY_CONTACT_EMAIL } from "@/lib/constants/app";
 import Link from "next/link";
 import { LogoMark } from "@/features/brand/logo";
 
@@ -38,7 +39,7 @@ export function LegalPageShell({
 
       <footer className="legal-footer">
         <p>Questions about these documents?</p>
-        <a href="mailto:privacy@StimaPulse.com">privacy@StimaPulse.com</a>
+        <a href={`mailto:${PRIVACY_CONTACT_EMAIL}`}>{PRIVACY_CONTACT_EMAIL}</a>
         <Link href="/">Return home</Link>
       </footer>
     </main>

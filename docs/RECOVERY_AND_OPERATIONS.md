@@ -1,31 +1,103 @@
-# Recovery and operations evidence procedure
+# Recovery and operations procedures
 
-Status: disposable database recovery verified on September 28, 2026; Blob recovery and production application rollback remain unverified. No production restoration is authorized. See LAUNCH_READINESS_EVIDENCE.md for branch identifiers and results.
+Updated 2026-09-29. Evidence and dates are recorded in LAUNCH_READINESS_EVIDENCE.md. No
+production restoration is authorized by this document. Database, application and
+object-storage recovery are separate capabilities and are verified separately.
 
-## Backup and restore drill
+## 1. Database recovery (Neon point-in-time)
 
-1. Record the production database project/branch identifier, provider plan, configured history/backup window, last recoverable timestamp, storage backup policy and owner. Use read-only provider access; redact credentials.
-2. Confirm a disposable target is available within existing free capacity. Never create a paid resource. Record source and target identifiers and require that they differ before any restore.
-3. Restore a selected timestamp to that disposable target. Record start/end times, achieved recovery point and elapsed recovery time. Do not connect the production app to it.
-4. Run migration/schema checks against the target; compare counts and foreign-key integrity for organizations, memberships, projects, runs, reports and uploads. Use synthetic test fixtures for document downloads and tenant checks. Verify Blob recovery separately: a database restore does not restore deleted objects.
-5. Record failures, measured RPO/RTO and sign-off. Dispose only of the explicitly identified test target after evidence is saved. The database drill and configured six-hour history window were verified on September 28; Blob backup coverage and recovery remain unverified.
+Verified 2026-09-28 on a disposable branch; see the ledger. Neon Free history was 21,600
+seconds (six hours) at that time; re-check the project's current history setting before
+relying on it, because it bounds the achievable recovery point.
 
-## Application rollback
+1. Record project, production branch, plan, history window and the target timestamp.
+   Use read-only access; redact credentials.
+2. Create a disposable branch from the production parent at the chosen timestamp within
+   existing free capacity. Source and target identifiers must differ. Never connect the
+   production app to it and never restore over production.
+3. Check `drizzle.__drizzle_migrations` count, key table counts and foreign-key integrity.
+4. Record elapsed recovery time and achieved recovery point, then delete only that branch.
 
-Record the last known healthy deployment URL and commit before release. In the existing Vercel project, inspect that deployment and use the deployment dashboard rollback (or verified CLI rollback command) to restore the production alias. Then verify /api/health reports the selected commit, /api/ready, sign-in, workspace reads and a disposable report/download. Do not run database down-migrations automatically. Migration 0026 adds an analysis attempt counter; old code ignores the column, so application rollback can leave it in place. Never roll back to simulated scanning or remove quarantine controls. Keep the scan-worker token unchanged.
+A database restore does not bring back deleted Blob objects (section 3).
 
-## Operational signals and response
+## 2. Application rollback
 
-- /api/health is process liveness, not dependency or scanner health. /api/ready checks configured readiness; external uptime monitoring and notification delivery still require setup and a witnessed failure drill.
-- Failed daily-maintenance tasks return HTTP 503. Inspect task status; fix Blob/API/database access and rerun only after identifying affected tombstones. Files remain referenced if storage deletion fails.
-- Watch document-analysis-failed, distributed rate limit unavailable, and scan-worker failures. The admin health page distinguishes configuration presence from service availability.
-- Scanner queue older than 10 minutes: check the user's signed-in Windows task, network and ClamAV definitions. Keep files quarantined. The user chose local scanning and has no always-on host; uploads can remain pending whenever the PC is off or signed out. Do not promise continuous scan availability.
-- /api/operations/status accepts the existing CRON_SECRET as a Bearer token and returns no-store aggregate queue/failure counts. HTTP 503 means an overdue scan, interrupted analysis, recent failure or unavailable database. Protect the monitoring credential; never put it in query strings. An empty queue does not prove worker availability. An external monitor/alert recipient has not been configured.
-- Analysis abandoned beyond 240 seconds: the UI offers a retry; three total database-backed attempts are allowed. On exhaustion, investigate the provider before any administrative reset. A redeploy does not reset attempts.
-- Alert routing: owner must supply/verify recipient and monitoring service. No notification was sent or monitor provisioned during this audit. Support and privacy inbox delivery must be tested with an authorized disposable inbox.
+Precondition: the target deployment must contain the security controls (real scanning,
+quarantine, impersonation refusal, billing disabled). Never roll back to b807515 or
+earlier, which predate those fixes.
 
-## Live acceptance evidence and remaining drills
+1. Before each release record the current production deployment and commit
+   (`/api/health` returns `commit`).
+2. In Vercel, use Instant Rollback / `request_rollback` to the recorded deployment. This
+   re-points the production alias; it does not run migrations.
+3. Verify `/api/health` reports the rollback commit, `/api/ready`, sign-in, a workspace
+   read and a quarantined-download refusal.
+4. Database compatibility: migrations are additive. Migration 0028 (heartbeats,
+   `ai_data_use`) and 0026/0027 are ignored by older code, so rolling back the
+   application alone is safe. Never run down-migrations automatically.
+5. Roll forward by promoting the fixed deployment again.
 
-Two disposable verified accounts passed changed-ID, suspension, role and logout checks. A synthetic production PDF passed upload, quarantine, real local scanning, NVIDIA analysis, reviewed Auto-fill, calculation, save and report on September 29. Its account was subsequently erased through the real email-confirmed UI, with all seven test-related database counts independently verified zero and the original RFP preserved. See LAUNCH_READINESS_EVIDENCE.md for timestamps and limits.
+Status: procedure documented; a production alias rollback drill has not been executed
+(it would disrupt customer traffic). A preview-only drill is possible when the owner
+schedules it.
 
-Still exercise provider/deployment interruption, external alert delivery, Windows sign-in scanner restart, privileged MFA/session controls, Blob recovery and application rollback. Keep billing disabled. A skipped test is UNVERIFIED. The current hosted AI endpoint is restricted to non-confidential evaluation inputs; an appropriate production provider arrangement remains a launch prerequisite.
+## 3. Object storage (Vercel Blob) backup and recovery
+
+Vercel Blob offers no versioning or point-in-time restore, and deleted objects are gone.
+`scripts/blob-backup/blob-backup.mjs` provides an owner-controlled, content-addressed
+copy on the owner's machine:
+
+- `backup --dir D [--prefix uploads/]`: pages through the store, copies new/changed
+  private objects, writes `manifest.json` (pathname, SHA-256, size, content type).
+- `restore --dir D --referenced keys.txt [--dry-run]`: re-uploads only objects the database
+  still references, to the same pathname, then re-downloads and verifies SHA-256.
+  Erased customers' objects are never resurrected.
+- `prune --dir D --referenced keys.txt`: deletes backup copies of objects no longer
+  referenced, so erasure also reaches this backup.
+- `verify --dir D`: re-hashes every copy.
+
+`keys.txt` = `select object_key from uploaded_assets where deleted_at is null` plus report
+and water-document keys, exported read-only. BLOB_READ_WRITE_TOKEN comes from the owner's
+own environment and is never written to the backup directory. The backup directory holds
+customer documents: keep it on an encrypted disk, and run `prune` after erasures.
+
+Status: tool implemented and tested against an in-memory store (backup, deletion, verified
+restore, erasure-aware restore/prune, corruption detection). A live disposable-object drill
+was NOT performed: the cloud session's network policy blocks blob.vercel-storage.com and
+the sensitive Blob token is intentionally not retrievable. Owner action: run the drill in
+section 5 once from the owner's PC.
+
+## 4. Operational signals and notification
+
+- `/api/health`: process liveness and deployed commit only.
+- `/api/ready`: configuration and database readiness.
+- `/api/operations/status` (Bearer CRON_SECRET, no-store): HTTP 503 with `reasons` when
+  any of these hold: `scanner_offline_with_pending_files`, `scanner_engine_unavailable`,
+  `scanner_reporting_errors`, `scanner_definitions_stale`, `overdue_scans`,
+  `recent_failed_scans`, `interrupted_analyses`, `recent_failed_analyses`,
+  `maintenance_failed`, `maintenance_overdue`. Scanner liveness comes from worker
+  heartbeats, not from an empty queue.
+- Admin health page shows the same scanner and maintenance state; configured credentials
+  are labelled "configured (not verified)", never "ok".
+- Daily maintenance records its outcome (and failing task names) as a heartbeat.
+- Notification path (owner's local-only choice): the scan worker raises a Windows toast
+  and writes `notifications.log` on unhealthy/recovered transitions. This works only
+  while the PC is on and signed in. No external uptime monitor or alert recipient exists;
+  when the PC is off nobody is notified and files stay quarantined. External alerting
+  requires an owner-supplied monitor and recipient polling `/api/operations/status`.
+- Interrupted analyses: while the worker is online, each idle poll resumes one stranded
+  analysis (never started, or lease older than 240 s) through the same atomic claim and
+  three-attempt budget. Provider failures remain `failed` for a user retry. When the PC is
+  off, users can still retry manually.
+
+## 5. Owner-run drills (cannot be executed from the cloud session)
+
+1. Windows scanner: sign out/in, confirm the task starts; stop clamd, confirm a toast and a
+   `notifications.log` entry, and that `/api/operations/status` reports
+   `scanner_engine_unavailable`; start clamd, confirm recovery and a scanned test PDF.
+2. Blob: upload a disposable synthetic PDF in a disposable workspace, run `backup`, delete
+   that one object with the Vercel CLI, run `restore --dry-run` then `restore` with a
+   keys file containing only that key, confirm the SHA-256 and a successful app download,
+   record timings, then delete the disposable workspace and run `prune`.
+3. Application rollback: on a preview deployment, or in a scheduled window, roll back to
+   the previous verified deployment and forward again, recording both commits.

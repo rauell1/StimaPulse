@@ -39,6 +39,8 @@ export const uploadedAssets = pgTable(
     analysisStartedAt: timestamp("analysis_started_at", { withTimezone: true }),
     analysisAttemptId: uuid("analysis_attempt_id"),
     analysisAttempts: integer("analysis_attempts").notNull().default(0),
+    // Uploader attestation required before any content is sent to the AI provider.
+    aiDataUse: text("ai_data_use"),
     uploadedBy: text("uploaded_by").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
@@ -165,4 +167,17 @@ export const platformAuditEvents = pgTable("platform_audit_events", {
   action: text("action").notNull(),
   metadata: jsonb("metadata").notNull().default({}),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/**
+ * Last-reported state of background components that are not request-driven
+ * (the local scan worker, daily maintenance). A queue can be empty while its
+ * worker is offline, so liveness is recorded explicitly. Contains no file,
+ * document or credential data.
+ */
+export const operationalHeartbeats = pgTable("operational_heartbeats", {
+  component: text("component").primaryKey(),
+  lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
+  status: text("status").notNull(),
+  details: jsonb("details").notNull().default({}),
 });

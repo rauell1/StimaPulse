@@ -14,6 +14,8 @@ import { cacheSet } from "@/lib/cache/redis";
 import { logger } from "@/lib/observability/logger";
 import { fetchSolarResource } from "@/lib/solar/nasa-power";
 import { APPROVED_REGIONAL_TARIFFS } from "@/domain/tariffs";
+import { recordHeartbeat } from "@/lib/operations/heartbeat-store";
+import { MAINTENANCE_COMPONENT } from "@/lib/operations/heartbeat";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -317,6 +319,11 @@ export async function handleMaintenance(req: Request) {
   });
 
   const ok = Object.values(tasks).every(task => task.status === "ok");
+  // Persist the outcome so /api/operations/status can report failed or missing runs.
+  await recordHeartbeat(MAINTENANCE_COMPONENT, ok ? "ok" : "failed", {
+    failedTasks: Object.entries(tasks).filter(([, task]) => task.status !== "ok").map(([name]) => name),
+    durationMs,
+  });
   return NextResponse.json({
     ok,
     timestamp: new Date().toISOString(),

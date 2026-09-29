@@ -1,7 +1,7 @@
 vi.mock("@/lib/platform-audit", () => ({ recordPlatformAction: vi.fn().mockResolvedValue(undefined) }));
 import { beforeEach, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ send: vi.fn() }));
-vi.mock("@/lib/auth", () => ({ auth: { getSession: async () => ({ data: { user: { email: "admin@example.com", emailVerified: true } } }) } }));
+vi.mock("@/lib/auth", () => ({ auth: { getSession: async () => ({ data: { user: { id: "admin", email: "admin@example.com", emailVerified: true }, session: { createdAt: new Date() } } }) } }));
 vi.mock("@/lib/admin", () => ({ isSuperAdmin: () => true }));
 vi.mock("@/lib/email/client", () => ({ sendEmail: mocks.send }));
 vi.mock("@/lib/observability/logger", () => ({ logger: { error: vi.fn() } }));

@@ -108,7 +108,8 @@ export function calculatePipeFrictionLossM(
   const frictionLoss =
     (10.67 * pipeLengthM * Math.pow(flowM3S, 1.852)) /
     (Math.pow(HAZEN_WILLIAMS_C, 1.852) * Math.pow(diameterM, 4.87));
-  return Math.max(0, Math.min(100, frictionLoss));
+  // No upper clamp: capping a large loss would silently under-size the pump.
+  return Math.max(0, frictionLoss);
 }
 
 export function sizeWaterPumpingSystem(inputs: WaterPumpingInputs): WaterPumpingResult {
@@ -145,7 +146,7 @@ export function sizeWaterPumpingSystem(inputs: WaterPumpingInputs): WaterPumping
   // 4. PV Array & Inverter Sizing
   // PV kWp sized to meet motor electrical power under site derating
   const recommendedPvKwp = Math.ceil((electricalPowerKw / pvDerate) * 10) / 10;
-  // Inverter sized with 20% margin for motor continuous duty
+  // Inverter sized with a 25% margin for motor continuous duty
   const recommendedInverterKw = Math.ceil(electricalPowerKw * 1.25 * 10) / 10;
 
   // 5. Tank Autonomy Sizing (Standard 36 hours autonomy)

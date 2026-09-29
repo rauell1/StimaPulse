@@ -34,3 +34,37 @@ Reviewed 28 September 2026 against the original 22-page PDF supplied in Download
 - These safeguards do not certify model accuracy. The original saved extraction remains preserved as evidence; it has not been silently rewritten. A new model run must be compared again before acceptance.
 
 Private source text, saved JSON and provenance are stored only in ignored local `work/launch-readiness/`; they are not repository artifacts.
+
+## Corrected candidate and regression guards (29 September 2026)
+
+The original PDF and the historical saved extraction are unchanged. A separately
+identified corrected candidate lives in `src/lib/ai/fixtures/aga-khan-rfp.ts`
+(`CORRECTED_CANDIDATE`). Its page text is a paraphrase of the page-cited facts in the table
+above, not the customer's verbatim document, and nothing was sent to any provider.
+
+| Field | Historical saved output | Corrected candidate | Source page | Automated guard now applied to any model output |
+| --- | --- | --- | --- | --- |
+| Completion date | 7 Sep 2026 (bid deadline) | null; bidder proposes programme (open question) | 13–16 | Withheld unless a verbatim completion/commissioning quote exists; bid/proposal context rejected |
+| Bid deadline | date only | 7 Sep 2026 17:00 EAT | 16 | Separate `bidSubmissionDate` field |
+| Solar | target 340 kWp (derived sum) | existing 240 kWp; proposed +100 kWp; total target null | 5 | Every numeric value needs a verbatim source quote containing that number; 340 has none and is withheld |
+| Storage | 430 kWh, implied existing | 430 kWh, status proposed | 5 | `batteryCapacityStatus`; a status that contradicts its own quote becomes `unspecified` plus an open question |
+| Chargers | 2 × 120 kW | 2 × at least 120 kW continuous (`minimum`) | 6 | `evChargerPowerQualifier`; missing qualifier becomes `unspecified`, never exact |
+| Inverters | missing | four existing 50 kW; no new rating specified | 5 | Separate `existingInverterCapacityKw`; new rating not inferred |
+| Connectors/protocol/environment/monitoring | CCS2, OCPP 1.6J only | CCS2 min, GB/T where required, OCPP 1.6J or later, IP55, IK10, marine corrosion, load management, ≤15-min records | 7, 9 | `missingMaterialTopics` checks lists for these topics |
+| Warranty/service/spares | missing | ≥5 years; 24 h response; 72 h restore/replace; parts 10 years | 13 | Same topic check |
+| Deliverables/submission/evaluation | empty | designs … handover; signed electronic proposal; 70/30 | 4, 9–16 | Same topic check |
+| Unresolved questions | empty | completion programme, PV scope, transformer, fleet schedule, survey, topology | — | Guards add open questions for every withheld value |
+
+Verification: `npx vitest run src/lib/ai` (30 tests) applies the guards to a reproduction of
+the historical failures and to the corrected candidate, including page citations.
+`npx tsx scripts/evaluate-rfp-extraction.ts <extraction.json>` compares any extraction
+field by field; the historical pattern fails 15 checks and the candidate is accepted.
+
+**Not accepted: automated extraction of the original RFP.** The configured NVIDIA hosted
+endpoint is governed by NVIDIA's API trial terms (testing and evaluation only, no
+production use, no confidential or personal data). The original RFP is a customer
+document, so it was not re-sent. Live acceptance requires the owner to obtain a provider
+arrangement that permits processing customer documents (or the customer's written
+permission for evaluation use), then re-run analysis on the saved asset and pass
+`scripts/evaluate-rfp-extraction.ts`. The manually corrected candidate proves the
+guards, not model accuracy.

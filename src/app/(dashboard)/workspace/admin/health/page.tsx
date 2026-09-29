@@ -6,6 +6,8 @@ import { uploadedAssets } from "@/db/schema/operations";
 import { sql, isNull } from "drizzle-orm";
 import { serverEnv } from "@/lib/config/env";
 import { LocalTime } from "@/components/local-time";
+import { evaluateOperations } from "@/lib/operations/heartbeat";
+import { loadHeartbeats } from "@/lib/operations/heartbeat-store";
 
 export const dynamic = "force-dynamic";
 
@@ -28,26 +30,36 @@ export default async function HealthPage() {
   
   const { status: dbStatus, latencyMs: dbLatency } = await checkDatabase();
 
-  let queueDetails = "Queue query unavailable";
-  let queueStatus = "error";
+  const checks: { name: string; status: string; details: string }[] = [];
   try {
     const [queue] = await db().select({
-      overdueScans: sql<number>`count(*) filter (where scan_status in ('pending', 'scanning') and created_at < now() - interval '10 minutes')::int`,
-      failedScans: sql<number>`count(*) filter (where scan_status = 'failed')::int`,
-      failedAnalysis: sql<number>`count(*) filter (where analysis_status = 'failed' or (analysis_status = 'processing' and analysis_started_at < now() - interval '4 minutes'))::int`,
+      pending_scans: sql<number>`count(*) filter (where scan_status in ('pending', 'scanning'))::int`,
+      overdue_scans: sql<number>`count(*) filter (where scan_status in ('pending', 'scanning') and created_at < now() - interval '10 minutes')::int`,
+      recent_failed_scans: sql<number>`count(*) filter (where scan_status = 'failed' and created_at > now() - interval '24 hours')::int`,
+      interrupted_analyses: sql<number>`count(*) filter (where analysis_status = 'processing' and (analysis_started_at is null or analysis_started_at < now() - interval '4 minutes'))::int`,
+      recent_failed_analyses: sql<number>`count(*) filter (where analysis_status = 'failed' and analysis_started_at > now() - interval '24 hours')::int`,
     }).from(uploadedAssets).where(isNull(uploadedAssets.deletedAt));
-    queueDetails = `Overdue scans: ${queue.overdueScans}; failed scans: ${queue.failedScans}; failed/interrupted analyses: ${queue.failedAnalysis}. Check the scanner task and provider before retrying.`;
-    queueStatus = queue.overdueScans + queue.failedScans + queue.failedAnalysis > 0 ? "warning" : "ok";
-  } catch { /* Keep dependency failure visible without leaking database errors. */ }
-  const checks = [
-    { name: "Document jobs", status: queueStatus, details: queueDetails },
+    const report = evaluateOperations(queue, await loadHeartbeats());
+    const scanner = report.scanner;
+    checks.push({ name: "Local scan worker", status: scanner.state === "online" && !report.reasons.some(r => r.startsWith("scanner")) ? "ok" : report.reasons.some(r => r.startsWith("scanner")) ? "error" : "warning",
+      details: scanner.state === "never_reported" ? "No heartbeat received yet. Start the worker on the scanner PC."
+        : `${scanner.state === "online" ? "Online" : "Offline (expected while the scanner PC is off or signed out)"}; last seen ${scanner.lastSeenAt}; ${scanner.engine ?? "engine unknown"}; definitions ${scanner.definitionsAt ?? "unknown"}${scanner.definitionsStale ? " (STALE)" : ""}${scanner.lastError ? `; last error ${scanner.lastError}` : ""}. Pending files: ${queue.pending_scans}.` });
+    checks.push({ name: "Document jobs", status: report.reasons.some(r => !r.startsWith("scanner") && !r.startsWith("maintenance")) ? "warning" : "ok",
+      details: `Overdue scans: ${queue.overdue_scans}; failed scans (24 h): ${queue.recent_failed_scans}; interrupted analyses: ${queue.interrupted_analyses}; failed analyses (24 h): ${queue.recent_failed_analyses}.` });
+    checks.push({ name: "Daily maintenance", status: report.maintenance.state === "ok" ? "ok" : report.maintenance.state === "never_reported" ? "warning" : "error",
+      details: report.maintenance.lastRunAt ? `Last run ${report.maintenance.lastRunAt}: ${report.maintenance.state}${report.maintenance.failedTasks.length ? ` (${report.maintenance.failedTasks.join(", ")})` : ""}` : "No run recorded since heartbeat tracking began." });
+  } catch {
+    // Keep dependency failure visible without leaking database errors.
+    checks.push({ name: "Document jobs", status: "error", details: "Queue and heartbeat query unavailable. Check database connectivity and migrations." });
+  }
+  checks.push(
     { name: "Neon PostgreSQL", status: dbStatus, details: dbStatus === "ok" ? `${dbLatency}ms latency` : "Unreachable" },
-    { name: "NVIDIA AI API", status: env.NVIDIA_API_KEY ? "ok" : "error", details: env.NVIDIA_API_KEY ? "Configured" : "NOT SET - required for AI" },
-    { name: "Resend Email", status: env.RESEND_API_KEY ? "ok" : "warning", details: env.RESEND_API_KEY ? "Configured" : "NOT SET - emails will skip" },
-    { name: "Redis (Upstash)", status: env.UPSTASH_REDIS_REST_URL ? "ok" : "error", details: env.UPSTASH_REDIS_REST_URL ? "Configured" : "NOT SET - required for rate limits" },
-    { name: "QStash (Jobs)", status: env.QSTASH_TOKEN ? "ok" : "warning", details: env.QSTASH_TOKEN ? "Configured" : "NOT SET - fallback to inline jobs" },
+    { name: "NVIDIA AI API", status: env.NVIDIA_API_KEY ? "configured" : "error", details: env.NVIDIA_API_KEY ? "Configured" : "NOT SET - required for AI" },
+    { name: "Resend Email", status: env.RESEND_API_KEY ? "configured" : "warning", details: env.RESEND_API_KEY ? "Configured" : "NOT SET - emails will skip" },
+    { name: "Redis (Upstash)", status: env.UPSTASH_REDIS_REST_URL ? "configured" : "error", details: env.UPSTASH_REDIS_REST_URL ? "Configured" : "NOT SET - required for rate limits" },
+    { name: "QStash (Jobs)", status: env.QSTASH_TOKEN ? "configured" : "warning", details: env.QSTASH_TOKEN ? "Configured" : "NOT SET - fallback to inline jobs" },
     { name: "App Base URL", status: env.APP_BASE_URL ? "ok" : "warning", details: env.APP_BASE_URL ? "Configured" : "NOT SET - email links may break" },
-  ];
+  );
 
   return (
     <div style={{ maxWidth: 1000, display: "flex", flexDirection: "column", gap: "2rem" }}>
@@ -58,14 +70,14 @@ export default async function HealthPage() {
       </header>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: "1rem" }}>
         {checks.map(check => {
-          const bg = check.status === "ok" ? "#dcfce7" : check.status === "warning" ? "#fef9c3" : "#fee2e2";
-          const fg = check.status === "ok" ? "#166534" : check.status === "warning" ? "#854d0e" : "#991b1b";
+          const bg = check.status === "ok" ? "#dcfce7" : check.status === "configured" ? "#e0f2fe" : check.status === "warning" ? "#fef9c3" : "#fee2e2";
+          const fg = check.status === "ok" ? "#166534" : check.status === "configured" ? "#075985" : check.status === "warning" ? "#854d0e" : "#991b1b";
           return (
             <div key={check.name} style={{ background: bg, color: fg, padding: "1.25rem", borderRadius: "var(--radius-lg, 12px)", border: `1px solid ${fg}40` }}>
               <div style={{ fontWeight: 700, marginBottom: "0.5rem" }}>{check.name}</div>
               <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", fontSize: "0.875rem", fontWeight: 600 }}>
                 <span style={{ display: "inline-block", width: 8, height: 8, borderRadius: "50%", background: fg }}></span>
-                {check.status.toUpperCase()}
+                {check.status === "configured" ? "CONFIGURED (NOT VERIFIED)" : check.status.toUpperCase()}
               </div>
               <div style={{ fontSize: "0.8rem", marginTop: "0.5rem", opacity: 0.9 }}>{check.details}</div>
             </div>

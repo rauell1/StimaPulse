@@ -1,149 +1,295 @@
 # Launch readiness evidence
 
-Audit date: 2026-09-28. Baseline: eb1cc5d. This is an active evidence ledger, not launch approval. Implementation and verification are independent. PASSED means only the named check passed; FAILED means an observed check failed; UNVERIFIED means evidence is absent. Existing evidence is not a fresh pass. No paid resources, new AI providers, customer deletion, production restore, public signup or billing activation are authorized by this tracker.
+Active ledger, not launch approval. Updated 2026-09-29 (UTC). Statuses:
+**VERIFIED COMPLETE** (all acceptance criteria for the finding passed with recorded
+evidence), **IMPLEMENTED BUT UNVERIFIED** (code/tests done; a required live check has not
+run), **BLOCKED** (an acceptance criterion needs access, an owner action or an external
+arrangement that this work could not supply). A mocked test is not a live integration; a
+skipped test is not a pass; a configured credential is not a working service.
+
+## Release under verification
+
+- Baseline: production and origin/main were both `b077447168b1a1eab1a2c343a97d2ca0f068809f`
+  (verified via `/api/health`, 2026-09-29T04:44:09Z). Working tree was clean.
+- This release: see "Production verification" at the end for the deployed SHA.
+- Environment of this session: Linux cloud container. Its egress policy blocks the
+  production host for curl (the Vercel connector was used instead), Vercel Blob, neon.com,
+  database.clamav.net and NVIDIA's terms host. It has no database, Blob, NVIDIA or scanner
+  credentials, no access to the owner's Windows PC, `work/launch-readiness/` or the original
+  RFP PDF. MALWARE_SCAN_WORKER_TOKEN was not read, changed or used.
+
+### Tests run in this session (2026-09-29, UTC ~05:05)
+
+| Command | Result |
+| --- | --- |
+| `npm run lint` | PASSED |
+| `npm run typecheck` | PASSED |
+| `LOCAL_POSTGRES_URL=… npx vitest run` | PASSED 858, SKIPPED 10 (Neon-driver integration tests: `src/db/isolation`, `most-actionable`, `document-analysis.integration`, opt-in `erasure`) |
+| `npm run test:scripts` (scan worker + Blob backup, node:test) | PASSED 13 |
+| Local PostgreSQL 16, all 29 migrations via `drizzle-kit migrate` | PASSED (Neon `auth.user_id()`/roles stubbed locally) |
+| `src/lib/jobs/local-postgres.integration.test.ts` (real SQL) | PASSED 4 |
+| Real ClamAV 1.5.4 + real worker drill (`scripts/scan-worker/local-drill.mjs`) | PASSED (details under finding 1) |
+| `npm run build:ci` with inert CI env | PASSED |
+| Drift check `drizzle-kit generate` | PASSED (no schema changes) |
+| `npx playwright test public- site-integrity` against local production build | PASSED 64/64 (desktop + mobile) |
+
+---
 
 ## 1. File security
 
-- Implementation: Implemented. real ClamAV protocol, lease-bound verdicts, quarantine/download gates and automatic clean-PDF analysis remain in place. New storage paths are bound to tenant and uploader.
-- Verification: PASSED: scanner protocol (5 tests), fresh local ClamAV clean/EICAR/offline checks on September 28, live quarantine and foreign-file denial. Windows worker task observed Running; definitions updated September 28. A new production PDF remained quarantined (403), then the real local worker scanned it and automatic analysis completed. UNVERIFIED: witnessed Windows sign-in restart.
-- Reproduce: `npm test -- src/lib/uploads; node --test scripts/scan-worker/*.test.mjs`.
-- Operating constraint: User explicitly chose local scanning; no always-on host exists. Files remain quarantined while the PC/worker is offline. Restart and queue monitoring still need operational acceptance.
+1. Issue / remaining criteria: verify worker startup/restart, clean/infected/unavailable
+   behaviour, quarantine during outage, recovery, signature freshness reporting, and that
+   infected/unscanned files cannot be downloaded.
+2. Changes: worker queries clamd `VERSION`; when the engine is down it sends heartbeat-only
+   polls and never claims (previously an engine outage consumed a file's 3 scan attempts);
+   error codes only (no free text); local notifier and `status.json`; supervisor restart log;
+   Windows toast script; setup copies new files. Files: `scripts/scan-worker/*`,
+   `src/app/api/scan-worker/route.ts`.
+3. Verification: `npm run test:scripts`; `CLAMLAB_DIR=… node scripts/scan-worker/local-drill.mjs`.
+4. Result (2026-09-29T04:54:57Z–04:55:14Z, Linux container, real `clamd` 1.5.4 with a single
+   local EICAR hash signature, real `worker.mjs`, in-process fake API): clean PDF → `clean`;
+   EICAR → `infected`; clamd stopped → only `heartbeat` requests, 0 claims, lastError
+   `clamd_unavailable`, local notification after 3 failures (~1.5 s at 500 ms polling);
+   file queued during the outage stayed unclaimed; clamd restarted → file scanned clean
+   506 ms later; worker log contained neither token nor file content. Existing download
+   gating tests (quarantine 403/404, foreign file) pass in the full suite.
+5. Limitations: not the production signature set (database.clamav.net is blocked here), so
+   freshclam update behaviour was not exercised; with an unversioned local DB the worker
+   correctly reported `definitions_unknown`. Windows logon start, toast display and the
+   production worker were not observed. Historical evidence (2026-09-28) covers the real
+   production scan path.
+6. Status: **IMPLEMENTED BUT UNVERIFIED**: owner-witnessed Windows drill in
+   RECOVERY_AND_OPERATIONS.md section 5.1.
 
-## 2. Full user journey
+## 2. Complete user journey
 
-- Implementation: Partial: upload binding, exhausted-analysis UI, explicit review-before-Auto-fill guidance and readable retry failures improved; existing calculation/save/report flows retained.
-- Verification: PASSED on disposable branch: two real signups, delivered verification codes, verified sign-in, separate workspaces/projects, calculation, save, report/proposal and export; 18 authenticated desktop/mobile browser checks. PASSED on production a2f21d9: synthetic PDF upload, quarantine, real scan, NVIDIA analysis, mandatory review confirmation, Auto-fill, calculation, save and rendered report in approximately 33 seconds. All eight numeric fixture values matched; unsupported completion-date evidence was conservatively withheld.
-- Reproduce: `npm run test:e2e -- e2e/authenticated-workspace.spec.ts`.
-- External prerequisites: Disposable verified account, inbox, workspace and scanner online; signup through report including retries.
+1. Criteria: real disposable-user journey from verification to report/export on current
+   release, desktop/mobile, keyboard, errors, retry.
+2. Changes affecting the journey: upload now has an unchecked "Allow AI analysis" attestation
+   checkbox (unattested files are scanned and stored but not analyzed); Auto-fill shows the
+   server's specific reason on refusal instead of a generic error; review panel shows
+   source-evidence quotes and page numbers; the local worker/stranded-analysis recovery.
+3. Verification: unit tests above; public browser suite 64/64 locally.
+4. Result: historical PASS on a2f21d9 (2026-09-28T21:31:34Z → 21:32:07Z, synthetic PDF to
+   report). The authenticated journey was not re-run for this release.
+5. Limitations: this session cannot reach production over the browser/egress, has no
+   disposable-inbox credentials and no scanner PC.
+6. Status: **IMPLEMENTED BUT UNVERIFIED**: rerun `e2e/authenticated-workspace.spec.ts` and
+   one synthetic-PDF journey with the attestation box ticked.
 
 ## 3. Tenant isolation
 
-- Implementation: resolveActor excludes suspended organizations; download/extraction return 404 for foreign resources. Upload completion checks tenant/uploader paths. A newly discovered arbitrary-organization join action is now denied server-side; matching email domains no longer expose or join workspaces.
-- Verification: PASSED: eight live database integration tests; two-account HTTP checks for changed file/extraction IDs, viewer denial, suspended organization denial and logout. Saved project/report/proposal deny the second account; export returns 404. Streamed Next.js not-found pages may have HTTP 200 but contain no foreign project data. New join regression test passes.
-- Reproduce: `npm test -- src/db/isolation.integration.test.ts src/lib/authz`.
-- External prerequisites: Two disposable organizations/accounts and test database; direct changed-ID requests for projects/files/reports/analysis.
+1. Criteria: server-side denial for changed IDs across projects/files/extraction/scenarios/
+   reports/exports, roles, suspension, membership removal/role change, logout/expired
+   sessions, joining/invitations; no data leakage.
+2. Changes: no authorization logic changed. Removed the unused "Join now" domain-join
+   component; the deny-only join action now says joining is unavailable.
+3. Verification: `npx vitest run src/lib/authz src/features/workspace src/app/api/uploads`.
+4. Result: PASSED (unit). Historical live evidence: 8 DB isolation tests, 13 file/role/
+   suspension/logout and 8 project/report/proposal/export assertions (2026-09-28).
+5. Limitations: the 4 Neon isolation integration tests were skipped in this run (no
+   TEST_DATABASE_URL). No UI exists for membership removal or role change, so those were
+   not live-tested; expired-session behaviour not live-tested.
+6. Status: **IMPLEMENTED BUT UNVERIFIED** (expired session and membership change live checks).
 
 ## 4. Admin access
 
-- Implementation: Implemented. verified-email gates on privileged mutations; validated organization plans/IDs/dates; transactional organization and banner audit. Durable platform attempt/delivery records for invites, newsletters and catalog changes. Impersonation refuses even verified admins.
-- Verification: PASSED: denied side effects, disabled impersonation, invalid plan, transactional audit failure tests. UNVERIFIED: live admin audit, suspension and MFA/session revocation.
-- Reproduce: `npm test -- src/app/(dashboard)/workspace/admin`.
-- External prerequisites: Privileged disposable account; verify suspension and role revocation live.
+1. Criteria: verified identity + explicit admin authorization; revocation; durable audit
+   including failed/denied mutations; MFA or properly supported equivalent; impersonation
+   refused.
+2. Changes: `src/lib/privileged-access.ts` requires allowlisted, verified identity and a
+   sign-in within the last 30 minutes (session `createdAt`, fails closed if unknown) for
+   organization plan/suspend/reinstate, banners, newsletters, invitations, impersonation and
+   global catalog edits. Denials by signed-in users and failed mutations are written to
+   `platform_audit_events` (`*.denied` / `*.failed`). Admin hub states the rule.
+3. Verification: `npx vitest run "src/app/(dashboard)/workspace/admin" src/lib/privileged-access.test.ts`.
+4. Result: PASSED (125 admin/workspace tests incl. stale-session refusal, audited denial,
+   audited failure, impersonation refusal).
+5. Limitations / MFA: the installed `@neondatabase/auth` 0.4.2-beta and latest 0.5.0-beta
+   client adapters expose admin, email-OTP, magic-link, organization, phone and JWT
+   plugins, and no two-factor plugin (inspected 2026-09-29). Neon's documentation host is
+   blocked from this session. Recent re-authentication is not MFA. Allowlist removal
+   (`ADMIN_EMAILS`) takes effect on next request; live admin audit not observed.
+6. Status: **BLOCKED** (MFA): owner must confirm in Neon Console (Auth settings) whether
+   end-user two-factor/TOTP can be enabled for this project; if yes, enable, enroll the admin
+   account, and gate `privilegedDenial` on the factor.
 
 ## 5. Engineering accuracy
 
-- Implementation: Existing independent fixtures retained: sizing-reference.test.ts cites hand-verified workbook rules; engine/financial.test.ts uses hand-calculated NPV/IRR; tariffs.test.ts and water-engineering.test.ts cover units and limits. Public partial simulations explicitly disclose demonstration assumptions.
-- Verification: PASSED: domain tests in full suite. UNVERIFIED: independent professional sign-off and source tariff/manufacturer currency; tests are not certification.
-- Reproduce: `npm test -- src/domain`.
-- External prerequisites: Independent engineer review of units, tariffs, equipment constraints and financial assumptions.
+1. Criteria: supported calculations agree with independent references; unsupported
+   precision/certification not advertised.
+2. Changes: removed a silent 100 m cap on Hazen-Williams friction loss (long/narrow lines
+   were under-sized: 2 km × 40 mm at 10 m³/h is 268 m, previously reported as 100 m);
+   corrected the 25% inverter-margin comment; new independent reference tests for pumping
+   (value-by-value) and loan annuity/DSCR/NPV; report section renamed from "Engineering
+   Certification" to "Calculation provenance" with an explicit not-a-certification statement;
+   "Bankable return metrics" → "Modeled return metrics".
+3. Verification: `npx vitest run src/domain` (Python-derived references documented in tests;
+   Hazen-Williams cross-checked against Darcy-Weisbach).
+4. Result: PASSED 316 domain tests (35 files).
+5. Limitations: software checks, not professional certification; tariff and equipment data
+   currency is only as current as its cited sources.
+6. Status: **VERIFIED COMPLETE** (software-reference scope).
 
-## 6. Recovery
+## 6. Backup and recovery
 
-- Implementation: Disposable recovery branch created from a requested historical point; rollback procedure documented in RECOVERY_AND_OPERATIONS.md.
-- Verification: PASSED: Neon Free plan history configured to 21,600 seconds (six hours); branch br-rough-waterfall-aw8v2yhg recovered from production parent br-noisy-surf-awwdoy3r at parent LSN 0/7AE2940. Readable snapshot contained 2 organizations, 3 sites, 3 scenarios, 1 asset and 28 migrations; saved RFP extraction/hash matched production. Production was not restored or modified. UNVERIFIED: Blob recoverability and application rollback drill; this check is not an RPO/RTO SLA.
-- Reproduce: `Read docs/CUTOVER_RUNBOOK.md and docs/DEPLOYMENT.md`.
-- External prerequisites: Read-only backup configuration access and authorized disposable restore target; never production.
+1. Criteria: database, application and object-storage recovery separately demonstrated or
+   precisely blocked; timings; retention limits.
+2. Changes: `scripts/blob-backup/blob-backup.mjs` (backup/restore/prune/verify,
+   content-addressed, erasure-aware restore); rewritten RECOVERY_AND_OPERATIONS.md.
+3. Verification: `npm run test:scripts` (in-memory store: backup, deletion, verified restore,
+   erased key not resurrected, prune, corruption detection).
+4. Result: PASSED (tool). Database: historical PASS 2026-09-28 (branch
+   br-rough-waterfall-aw8v2yhg from br-noisy-surf-awwdoy3r, since deleted). Neon history
+   window not re-checked this session (no Neon access).
+5. Limitations: live Blob drill not possible here (blob.vercel-storage.com blocked; token
+   intentionally not retrievable). Application rollback: see Production verification.
+6. Status: **BLOCKED** (live Blob drill, owner section 5.2).
 
-## 7. Abuse/capacity
+## 7. Abuse and capacity
 
-- Implementation: Implemented. shared 10 uploads/hour/workspace, 20 requested analyses/hour/workspace, 3 attempts/file, public calculation limits, existing login/assistant limits. Paid gateway fallback disabled when NVIDIA unavailable. Public AI diagnostic endpoint returns 405.
-- Verification: PASSED: rate-limit failure-closed and retry-budget tests; eight simultaneous live database claim attempts yielded exactly one claimant. UNVERIFIED: shared Redis quota exhaustion and sustained load.
-- Reproduce: `npm test -- src/lib`.
-- External prerequisites: Disposable load target and free-quota outage/concurrency checks; auth provider login limits.
+1. Criteria: shared limits, quotas, fail-closed limiter, attempt budget, concurrency,
+   auth abuse, bounded payloads.
+2. Changes: engine-down polls no longer spend scan attempts; recovery claims use the same
+   budget; worker status payload strictly validated (4 KB body cap unchanged).
+3. Verification: `npx vitest run src/lib/security src/app/api/scan-worker`; local PostgreSQL
+   test: 8 concurrent recovery ticks and 8 concurrent scan claims.
+4. Result: PASSED: exactly one claim per eligible item; exhausted items untouched.
+   Limiter code is Upstash-backed in production and fails closed when unavailable
+   (unit-tested; the "InMemory" function name is historical).
+5. Limitations: live shared-Redis quota exhaustion and sustained load not exercised.
+6. Status: **IMPLEMENTED BUT UNVERIFIED** (live Redis quota check).
 
-## 8. Authentication
+## 8. Authentication lifecycle
 
-- Implementation: managed auth lifecycle retained; privileged mutations require verified email; public signup gate unchanged. Added public OTP verification page and sign-in link. Recovery now reports provider errors rather than claiming success. Required-auth test setup fails instead of silently skipping unavailable auth.
-- Verification: PASSED: two disposable Mail.tm inboxes received Neon OTPs; accounts verified and signed in. Password-reset email delivered, UI reset succeeded, old password rejected, new password accepted, consumed link rejected; logout revoked file access. UNVERIFIED: session expiry, invitation lifecycle and privileged MFA. Provider plugin inventory/installed SDK did not expose a two-factor configuration; no MFA coverage is claimed.
-- Reproduce: `npm run test:e2e -- e2e/authenticated-workspace.spec.ts`.
-- External prerequisites: Two test accounts/inboxes; provider configuration for verification, recovery, sessions, invitations, roles and privileged MFA.
+1. Criteria: every advertised lifecycle works; failures truthful; invitations either real
+   or not advertised.
+2. Changes: onboarding no longer promises "Teammates can join later"; join action message
+   says joining is unavailable; admin "Send Invite" refuses (audited) while public
+   registration is closed, because the emailed sign-up link could not work, and the page
+   explains accounts must be provisioned in Neon Auth.
+3. Verification: `npx vitest run src/features/workspace "src/app/(dashboard)/workspace/admin"`.
+4. Result: PASSED. Historical live PASS: OTP verification, sign-in, reset, reset-link reuse
+   rejection, logout revocation (2026-09-28).
+5. Limitations: session expiry not live-tested; MFA per finding 4. Supported provisioning:
+   owner creates the account in Neon Auth; user verifies email and creates their own
+   workspace; multi-user workspaces are not offered.
+6. Status: **BLOCKED** (MFA, finding 4); other items implemented.
 
-## 9. Privacy/retention
+## 9. Privacy and retention
 
-- Implementation: Implemented. retention deletes Blob first, preserves references on failure; sole-member deletion cleans uploaded files, report files and water documents before DB cascades; platform audit records included in account erasure. Privacy page discloses extracted content, NVIDIA recipient, scanner and retention behavior.
-- Verification: PASSED: real disposable account erasure removed its organization, sites, memberships, Neon user/account/session and matching verification rows; mocked storage-failure preservation also passed. Production deletion through the delivered Resend confirmation email also completed for the synthetic-upload account, including the real Blob deletion operation. Independent checks found zero matching users, sessions, memberships, organizations, assets, scenarios and runs; the original RFP hash was preserved. Independent Blob listing, backup expiry and provider-side erasure remain UNVERIFIED; shared workspace data remains for other members.
-- Reproduce: `npm test -- src/features/account-deletion src/app/api/cron/daily-maintenance`.
-- External prerequisites: Disposable blob/database deletion test; provider retention confirmation including backups.
+1. Criteria: erasure incl. external objects; provider limits enforced, not only disclosed.
+2. Changes: server-enforced AI data-use attestation (`uploaded_assets.ai_data_use`,
+   migration 0028). Claims, execution and stranded recovery require
+   `non_confidential_evaluation`; otherwise status `not_permitted`, nothing is sent.
+   Historical completed extractions stay readable. Privacy copy updated. Contact address
+   changed from `privacy@StimaPulse.com` (the stimapulse.com domain does not resolve, so
+   mail could never arrive) to `info@rauell.systems` (MX present), configurable via
+   `NEXT_PUBLIC_PRIVACY_CONTACT_EMAIL`. Blob backup `prune` removes erased objects' copies.
+3. Verification: `npx vitest run src/lib/jobs src/app/api/uploads src/features/privacy-consent`.
+4. Result: PASSED. NVIDIA API trial terms (secondary sources; primary PDF host blocked here)
+   restrict use to testing/evaluation, not production, with no personal/confidential data.
+5. Limitations: no production provider arrangement exists; therefore no customer document
+   may be analyzed. The AI assistant chat relies on disclosure, not an enforced gate.
+   Independent Blob listing and provider-side erasure unverified. Contact inbox delivery
+   untested (no authorized recipient test).
+6. Status: **BLOCKED** (provider arrangement for customer data).
 
-## 10. Operations
+## 10. Operations and alerts
 
-- Implementation: job backlog/failure counts on admin health; authenticated no-store /api/operations/status returns 503 for actionable queues/failures, without claiming an empty queue proves scanner availability. Cron partial failures return 503; prompt/extraction redaction and safe AI diagnostics remain in place.
-- Verification: PASSED: redaction and cron failure tests. UNVERIFIED: delivered external alerts, scanner-offline alert, uptime monitor and support inbox delivery.
-- Reproduce: `npm test -- src/lib/observability`.
-- External prerequisites: Alert recipient and uptime service; demonstrate failed-job alert and scanner outage notification.
+1. Criteria: scanner liveness separate from queue emptiness; stalled/failed work and
+   maintenance failures detectable; actionable diagnostics; demonstrated notification path.
+2. Changes: `operational_heartbeats` table; heartbeat per worker poll and per maintenance
+   run; `/api/operations/status` reports scanner state/engine/definitions/errors and
+   maintenance state with explicit `reasons`; admin health page uses the same evaluation and
+   labels credentials "configured (not verified)"; local Windows notification.
+3. Verification: `npx vitest run src/lib/operations src/app/api/operations src/app/api/cron src/app/api/scan-worker`; local PostgreSQL test; real-ClamAV drill.
+4. Result: PASSED unit + local PostgreSQL (`scanner_offline_with_pending_files` with a real
+   query) + real-ClamAV drill notification (file-recorder stand-in for the toast).
+5. Limitations: `/api/operations/status` in production requires CRON_SECRET, which this
+   session does not hold. No external monitor/recipient; alerts exist only while the PC runs.
+6. Status: **IMPLEMENTED BUT UNVERIFIED** (Windows toast witnessed by owner; external alerting
+   requires an owner-supplied monitor and recipient).
 
 ## 11. Product readiness
 
-- Implementation: Implemented. retry-exhaustion and extraction-review messaging, labeled banner input, truthful feature-flag and health copy.
-- Verification: PASSED: 22 production public checks and 18 disposable authenticated desktop/mobile checks; real onboarding, empty projects, saved assessment, report/proposal, verification and recovery email flows. UNVERIFIED: every feature/error state and production support-inbox delivery.
-- Reproduce: `npm run test:e2e`.
-- External prerequisites: Browser runtime, disposable authenticated sessions and inbox; mobile/keyboard/error/empty-state review.
+1. Criteria: usable flows, truthful claims, no dead ends, working contact.
+2. Changes: dead contact address replaced; placeholder pages `/pricing`, `/blog`,
+   `/features`, `/docs` ("Content for … goes here") removed (now 404; none were linked);
+   misleading team/invitation copy removed; specific Auto-fill refusal messages; upload
+   copy states exactly when content goes to NVIDIA.
+3. Verification: public Playwright suite; curl of removed pages on the local build.
+4. Result: PASSED 64/64; removed pages 404; privacy/terms render the new address.
+5. Limitations: contact delivery to the new inbox untested (would message a real person;
+   needs owner approval). Authenticated mobile/keyboard review not repeated this session.
+6. Status: **IMPLEMENTED BUT UNVERIFIED** (contact delivery test).
 
 ## 12. Billing
 
-- Implementation: Implemented. billing routes remain disabled; no payment configuration or activation performed.
-- Verification: PASSED: existing billing disabled and route suites. UNVERIFIED: provider webhooks/idempotency/entitlements/cancellation/failure handling; charging must stay disabled.
-- Reproduce: `npm test -- src/lib/billing`.
-- External prerequisites: Keep disabled; sandbox webhook/idempotency/plan/cancellation/failure evidence required before enabling.
+1. Criteria: billing unavailable and cannot charge; no active-payment UI claims.
+2. Changes: removed the placeholder `/pricing` page.
+3. Verification: `npx vitest run src/lib/billing`; source search for Stripe/M-Pesa/Daraja calls
+   and payment UI copy.
+4. Result: PASSED: all 7 billing/webhook routes return the disabled response; no payment
+   client code or payment claims found.
+5. Future activation (sandbox only): webhook signature verification, idempotent event
+   handling, entitlement mapping, cancellation, payment-failure and refund paths.
+6. Status: **VERIFIED COMPLETE** (disabled by design for this release).
 
-## 13. Background analysis
+## 13. Background analysis reliability
 
-- Implementation: Implemented. atomic database attempt increment/cap, existing lease/stale recovery and attempt-bound publication, suspension gate on claims/publication, truthful refused-claim response.
-- Verification: PASSED: live database concurrency, expired lease recovery, stale attempt publication rejection, suspended publication rejection and three-attempt exhaustion. AI responses in this concurrency test are synthetic. UNVERIFIED: live provider/deployment interruption. Recovery is user retry, not a durable automatic analysis queue.
-- Reproduce: `npm test -- src/lib/jobs/document-analysis.test.ts`.
-- External prerequisites: Disposable provider/deployment interruption drill; recovery without duplicate publication.
+1. Criteria: atomic claims, 3-attempt cap, lease recovery, stale-result rejection,
+   suspension, duplicates, provider failure, deployment interruption, visible states.
+2. Changes: durable recovery tick: each idle scan-worker poll resumes one stranded analysis
+   (never started or lease > 240 s) via the same atomic, budgeted claim; provider failures
+   still require user retry; unattested files never resume.
+3. Verification: local PostgreSQL integration test; `src/lib/jobs` unit tests.
+4. Result: PASSED: 2 eligible of 9 seeded items claimed exactly once under 8-way
+   concurrency; exhausted, live-lease, suspended, unscanned, unattested and failed items
+   untouched; a superseded attempt could not publish; the current attempt did.
+5. Limitations: recovery runs only while the local worker is online; the live provider and
+   a real Vercel function interruption were not exercised (synthetic provider result).
+6. Status: **IMPLEMENTED BUT UNVERIFIED** (live interruption drill).
 
-## 14. RFP accuracy
+## 14. Original RFP extraction accuracy
 
-- Implementation: Independent source comparison completed in RFP_ACCURACY_REVIEW.md. Added separate existing/expanded solar fields, bid deadline, completion-date source guard, fuller extraction instructions and explicit source-review confirmation before Auto-fill.
-- Verification: Source SHA-256 matches the saved scan. FAILED accuracy acceptance: saved output confused the bid deadline with completion, inferred a total solar target and omitted material requirements/deliverables. Original saved extraction preserved. New guard regression tests pass; a fresh provider extraction still requires review.
-- Reproduce: `Compare saved structured extraction field by field with source PDF`.
-- Remaining: Re-run and compare extraction using the existing NVIDIA service before certifying corrected output. No other AI provider is authorized.
+1. Criteria: separate existing/proposed/required values, qualifiers, evidence citations,
+   bid deadline ≠ completion, material requirements, uncertainty flagged.
+2. Changes: schema fields `batteryCapacityStatus`, `existingInverterCapacityKw`,
+   `evChargerPowerQualifier`, `evidence`; validator withholds any number lacking a verbatim
+   source quote that states it, adds page numbers, rejects status/quote contradictions,
+   flags PV scope; separately identified corrected candidate and comparison in
+   RFP_ACCURACY_REVIEW.md; `scripts/evaluate-rfp-extraction.ts`.
+3. Verification: `npx vitest run src/lib/ai` (30 tests); comparator on candidate/historical.
+4. Result: guards PASSED; historical pattern fails 15 checks; candidate accepted.
+5. Limitations: the original PDF was not available in this session and was not sent to any
+   provider. The corrected candidate is a manual reference, not proof of model accuracy.
+6. Status: **BLOCKED**: provider terms. Next action: obtain a production provider arrangement
+   (or the customer's written permission) covering this document, set its `ai_data_use`
+   deliberately, re-run analysis, and pass the comparator.
 
-## 15. Honest availability
+## 15. Honest feature availability
 
-- Implementation: Implemented. simulated scan remains disabled, impersonation disabled server-side and in UI, feature-flag page marks runtime toggles unavailable, configured credentials are not shown as live verification, paid fallback disabled.
-- Verification: PASSED: disabled-path/security tests and public smoke checks. UNVERIFIED: complete authenticated advertised-feature review.
-- Reproduce: `npm test -- src/lib/billing src/lib/uploads src/app/(dashboard)/workspace/admin`.
-- External prerequisites: Review remaining advertised functionality against live behavior; scanner is observed running, but witnessed logon startup remains unverified.
+1. Criteria: every advertised capability supported or clearly unavailable.
+2. Changes: as findings 4, 5, 8, 9, 10, 11 (MFA explicitly "not available", invitations
+   withdrawn, certification wording removed, placeholders removed, credentials shown as
+   unverified, local-only scanner availability stated in status output).
+3. Verification: source review of public/dashboard copy; unit tests; public browser suite.
+4. Result: PASSED for reviewed surfaces. Maintained: no simulated scanning, impersonation
+   refused, no paid fallback, billing disabled.
+5. Limitations: authenticated screens were reviewed in source, not in a live browser, this
+   session.
+6. Status: **IMPLEMENTED BUT UNVERIFIED** (authenticated browser review).
 
+---
 
-## Execution evidence and limits
+## Resource and cleanup record (this session)
 
-- Baseline working tree was clean; HEAD and fetched origin/main both eb1cc5d. No scanner token was read, replaced or written.
-- Public browser command: E2E_BASE_URL=https://energymonitoringdashboard.vercel.app npx playwright test e2e/public-accessibility.spec.ts e2e/public-homepage.spec.ts --reporter=list. First sandbox run FAILED due to ERR_NETWORK_ACCESS_DENIED; authorized network rerun PASSED 22/22. These checked the existing production deployment, not the new local code.
-- Initial local build FAILED environment validation (missing auth cookie secret, then Redis). CI-style inert placeholders allowed build verification; no production secrets were overwritten and build:ci performs no migration/seed.
-- Latest full suite and build results are recorded below after final edits. Eight integration tests require a disposable TEST_DATABASE_URL and remain skipped/unverified.
-- Migration 0026 adds the analysis retry counter. Migration 0027 adds platform audit events. Schema snapshots committed with migrations; deployment must apply both before new runtime serves traffic.
-- Recovery/deletion/privacy caveat: external storage deletion is not transactional with database deletion. On failure references remain for retry; an already deleted Blob cannot be undone by a later DB rollback. Concurrent workspace ownership changes and related-data cleanup still need a disposable live drill.
-- Remaining external requirements after follow-up: witnessed scanner sign-in/startup; delivered monitoring/support alerts; Blob recovery/application rollback; privileged MFA/session/invitation checks; appropriate production AI-provider terms and corrected original-RFP extraction acceptance. The complete real-upload journey and production disposable-account deletion have passed. The user chose local scanning, not an always-on host. Do not enable public registration or billing to fabricate checks.
+Created and removed within the container only: a local PostgreSQL 16 database
+(`stima_local`), a local ClamAV installation with a one-line EICAR hash signature, temporary
+drill directories. No cloud resources, accounts, inboxes, branches, Blob stores or paid
+services were created. No Neon branch was touched.
 
-### Final local verification, 2026-09-28
+## Production verification
 
-- PASSED: npm test -- --reporter=dot: 805 passed, 8 skipped, 99 test files passed and 2 integration files skipped.
-- PASSED: node --test scripts/scan-worker/*.test.mjs: 5 protocol tests. These are protocol tests, not a fresh live ClamAV/EICAR scan.
-- PASSED: npm run lint, migration drift generation (no schema changes), git diff --check, and npm run build:ci with inert CI-style environment values. Build completed all 46 static pages.
-- Admin page access also requires verified email; provider-side MFA remains unverified.
-- The original baseline patch b807515503a8314c9d81a0496b7dbf6fbd0509fb was pushed to main and verified live. Follow-up findings and fixes described above require their own release verification.
-- Private evidence in ignored work/launch-readiness/ now includes source text, disposable credentials, storage states and branch connection details. Never commit or print those files. Only sanitized evidence belongs in this ledger.
-
-### Follow-up execution, September 28–29
-
-- Approved stale branch preview/dependabot/npm_and_yarn/typescript-7.0.2 was retired only after PR 114 was confirmed closed and Vercel returned no deployments for that Git branch. Production and test,ci were untouched.
-- Temporary recovery branch and two test inboxes were created within existing free capacity. Mailbox provider: https://mail.tm, used only for disposable verification/recovery messages.
-- PASSED: 814 local tests (9 database tests skipped in this run); the 8 existing database tests plus 1 new concurrency test also passed separately against the disposable branch. Account erasure has its own explicit opt-in test and is recorded separately after execution.
-- PASSED: 18 authenticated desktop/mobile browser checks, 13 live file/role/suspension/logout assertions and 8 project/report/proposal/export assertions. First browser attempts exposed missing project fixtures; after onboarding and project creation the complete suite passed.
-- Sensitive Vercel Blob credential could not be retrieved for local upload testing. It was not weakened or replaced. Scanner token was not accessed or changed.
-- September 28 automatic approval review hit a usage limit before the live account-erasure command executed. September 29 continuation resumed that check; results below supersede this interruption note.
-- PASSED September 29: explicit opt-in account-erasure integration test, using an exact disposable endpoint guard, matching test identity and disposable-only workspace names. Seven related-data counts were zero after erasure. This fixture had no Blob objects, so Blob deletion is not claimed as live evidence.
-- PASSED September 29 release checks: TypeScript, lint, git diff whitespace validation and full build:ci with inert CI environment settings. No migration or seed ran during this local build. New changes have no database migration.
-
-### Production acceptance, September 29 (East Africa Time)
-
-- Follow-up commit a2f21d9c4e5499f7fcca5c22bbdea51530e4d482 was pushed to main and its exact SHA verified live.
-- A provider-admin-created disposable account verified its inbox and signed in with public registration still closed. Its PDF contained only synthetic campus requirements. Upload-to-report ran from 2026-09-28T21:31:34.694Z to 21:32:07.938Z. The review checkbox prevented premature Auto-fill; eight numeric values matched and the completion date was withheld when its source evidence did not pass the guard. This is not acceptance of the original Aga Khan extraction.
-- Account deletion used the actual app confirmation email and UI, completing at 21:34:48.356Z. Independent database checks at 21:35:53.851Z confirmed all seven test-related counts were zero and the original customer RFP remained intact. The Blob delete operation succeeded as part of the flow; no independent storage listing was available.
-- Upload now provides a keyboard-accessible Choose document button and directly discloses automatic NVIDIA processing. Privacy copy identifies the current endpoint as an evaluation service for non-confidential test inputs. NVIDIA's [API trial terms](https://assets.ngc.nvidia.com/products/api-catalog/legal/NVIDIA%20API%20Trial%20Terms%20of%20Service.pdf) contain service-specific retention and security exceptions; app erasure does not prove provider erasure. Its [API catalog documentation](https://docs.api.nvidia.com/nim/docs/product) distinguishes prototyping from production arrangements. No paid service or new provider was enabled.
-- Overall status: not all 15 findings are closed. Passing the tested flows does not establish Blob disaster recovery, delivered operational alerts, privileged MFA, sustained capacity, provider/deployment interruption recovery or corrected extraction of the original RFP. Billing remains intentionally disabled; local scanning remains dependent on this PC.
-- Final disclosure/accessibility patch: lint and full production build (including TypeScript and 46 static pages) passed. No schema change, migration or seed was required.
-- Cleanup: the temporary recovery branch br-rough-waterfall-aw8v2yhg and both disposable Mail.tm inboxes were deleted after evidence collection. The production test account and its workspace had already been erased through the app. Production and test,ci branches remain intact.
+Recorded after deployment in the follow-up section below.

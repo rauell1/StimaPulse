@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { isSuperAdmin } from "@/lib/admin";
+import { privilegedDenial } from "@/lib/privileged-access";
 import { db } from "@/db";
 import { organizations, waitlistEntries, emailSubscribers, auditEvents } from "@/db/schema";
 import { count, eq } from "drizzle-orm";
@@ -49,6 +50,7 @@ export default async function AdminHubPage() {
   if (!session?.user) redirect("/auth/sign-in");
   if (!session.user.emailVerified || !isSuperAdmin(session.user.email)) redirect("/workspace");
 
+  const reauthRequired = privilegedDenial(session) === "reauthentication_required";
   const stats = { orgs: 0, waitlist: 0, subscribers: 0, recentEvents: 0 };
   try {
     const [orgsResult, waitlistResult, subscribersResult, eventsResult] = await Promise.allSettled([
@@ -72,6 +74,11 @@ export default async function AdminHubPage() {
         <div>
           <h1 style={{ margin: "0 0 0.5rem", fontSize: "1.75rem", fontWeight: 600, color: "var(--fg)", letterSpacing: "-0.02em" }}>Admin Hub</h1>
           <p style={{ margin: 0, color: "var(--muted)", fontSize: "0.95rem" }}>Platform management. Visible only to super administrators.</p>
+          <p role={reauthRequired ? "alert" : undefined} style={{ margin: "0.75rem 0 0", color: reauthRequired ? "var(--warning)" : "var(--muted)", fontSize: "0.85rem" }}>
+            {reauthRequired
+              ? "Your sign-in is older than 30 minutes. Sign out and sign in again before making administrative changes."
+              : "Administrative changes require a sign-in within the last 30 minutes and are recorded in the audit log, including refused attempts. Multi-factor authentication is not available from the current auth provider."}
+          </p>
         </div>
 
         {/* Quick stats strip */}

@@ -3,7 +3,7 @@
 import { useState, useRef } from "react";
 import { createUploadPath } from "../actions";
 import { upload } from "@vercel/blob/client";
-import { ALLOWED_MIME_TYPES, MAX_UPLOAD_SIZE } from "../schemas";
+import { AI_DATA_USE_ATTESTATION, ALLOWED_MIME_TYPES, MAX_UPLOAD_SIZE } from "../schemas";
 
 export interface SecureUploadZoneProps {
   onUploadSuccess?: (blob: { url: string, pathname: string, assetId: string, contentType: string }) => void;
@@ -15,6 +15,7 @@ export function SecureUploadZone({ onUploadSuccess, onUploadError }: SecureUploa
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState(0);
   const [uploadedFiles, setUploadedFiles] = useState<string[]>([]);
+  const [nonConfidential, setNonConfidential] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -74,6 +75,7 @@ export function SecureUploadZone({ onUploadSuccess, onUploadError }: SecureUploa
           fileName: file.name,
           contentType: file.type,
           byteSize: file.size,
+          ...(nonConfidential ? { aiDataUse: AI_DATA_USE_ATTESTATION } : {}),
         }),
       });
       if (!completion.ok) {
@@ -142,8 +144,17 @@ export function SecureUploadZone({ onUploadSuccess, onUploadError }: SecureUploa
           </div>
         )}
       </div>
+      <label style={{ display: "flex", gap: "8px", alignItems: "flex-start", marginTop: "12px", fontSize: "13px" }}>
+        <input type="checkbox" checked={nonConfidential} disabled={uploading} onChange={event => setNonConfidential(event.target.checked)} />
+        <span>
+          Allow AI analysis: this is a non-confidential test document with no customer, personal or sensitive information.
+        </span>
+      </label>
       <p style={{ color: "var(--muted)", fontSize: "13px" }}>
-        After scanning, PDF text is sent to NVIDIA for AI analysis. This evaluation service is for non-confidential test documents; do not include personal or sensitive information. <a href="/privacy">See data handling details</a>.
+        {nonConfidential
+          ? "After a clean malware scan, PDF text will be sent to NVIDIA's hosted evaluation API for extraction."
+          : "AI analysis is off for this upload. The file is stored and scanned, but its content is not sent to any AI provider; enter project values manually."}
+        {" "}The current AI service is an evaluation arrangement, so confidential and customer documents must not be analyzed. <a href="/privacy">See data handling details</a>.
       </p>
       
       {uploadedFiles.length > 0 && (
@@ -153,7 +164,7 @@ export function SecureUploadZone({ onUploadSuccess, onUploadError }: SecureUploa
             {uploadedFiles.map((name, i) => (
               <li key={i} style={{ display: "flex", alignItems: "center", gap: "8px", background: "var(--soft)", padding: "12px 16px", borderRadius: "8px", fontSize: "14px", fontWeight: 500 }}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--moss)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
-                {name} (Processing malware scan...)
+                {name} (waiting for malware scan)
               </li>
             ))}
           </ul>

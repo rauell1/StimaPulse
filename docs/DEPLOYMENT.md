@@ -6,7 +6,7 @@ Next.js 16.3.5 and Node 24 run the application. See `.env.example` for applicati
 
 ## Release checks
 
-- `verify`: locked npm install, lint, TypeScript, unit tests, production build and committed migration drift.
+- `verify`: locked npm install, lint, TypeScript, unit tests, scan-worker and Blob-backup script tests (`npm run test:scripts`), production build and committed migration drift.
 - `dependency-audit`: independently fails on high or critical vulnerabilities, including development tooling. It does not suppress findings or prevent other jobs reporting their results.
 - `python-optimization`: installs from `uv.lock` with `uv sync --locked`, then runs solver tests.
 - `browser-smoke`: runs all public desktop/mobile tests against a production build on every PR, including Dependabot and forks. It uses inert configuration and requires no secrets or shared database.
