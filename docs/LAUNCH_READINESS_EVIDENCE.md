@@ -237,15 +237,22 @@ skipped test is not a pass; a configured credential is not a working service.
    and `<meta property="og:image" content="https://energymonitoringdashboard.vercel.app/og-image.png"/>`
    (previously would have rendered `stimapulse.com`, unreachable); `site-integrity` 4/4
    passed (desktop + mobile). Removed pages 404; privacy/terms render the new address.
-5. Limitations: this session cannot deploy to or curl production directly (see header), so
-   the fix is verified against a local build that reproduces production's actual env
-   (`VERCEL_URL` set, no `NEXT_PUBLIC_MARKETING_URL`), not against the live site; that needs
-   confirming on the next production deploy via `curl https://energymonitoringdashboard.vercel.app/
-   | grep og:`. Contact delivery to the new inbox untested (would message a real person;
-   needs owner approval). Authenticated mobile/keyboard review not repeated this session.
-6. Status: **IMPLEMENTED BUT UNVERIFIED**: metadata fallback fixed and verified locally
-   against production's real env shape; needs (a) confirming `og:url`/`og:image` on the
-   live production URL after this change ships, and (b) the contact delivery test.
+5. Limitations: this session cannot curl production directly (see header). Contact delivery
+   to the new inbox untested (would message a real person; needs owner approval).
+   Authenticated mobile/keyboard review not repeated this session.
+6. Status: **VERIFIED COMPLETE** for the metadata bug (fixed and confirmed on a real Vercel
+   deployment); finding 11 overall stays **IMPLEMENTED BUT UNVERIFIED** pending the contact
+   delivery test.
+
+   Additional confirmation on the real Vercel PR preview deployment (not just the local
+   build), via the Vercel MCP connector's `web_fetch_vercel_url` (2026-09-29T05:54Z, deploy
+   `2wHUyiiRNjN2D2eEcbgSKQjKJnzV`, PR #162): `GET /` on
+   `energymonitoringdashboard-git-2ce442-roy-okola-otienos-projects.vercel.app` returned
+   `og:url=https://energymonitoringdashboard-ovja5demd-roy-okola-otienos-projects.vercel.app`
+   and `og:image=.../og-image.png` on that same host — i.e. on Vercel's own infrastructure,
+   with no `NEXT_PUBLIC_MARKETING_URL` set, the fallback now resolves to the real deployment
+   host, not `stimapulse.com`. Still to confirm after this merges: the same check against
+   `https://energymonitoringdashboard.vercel.app/` (the production alias).
 
 ## 12. Billing
 
