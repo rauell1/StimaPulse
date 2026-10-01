@@ -84,10 +84,10 @@ export default async function WorkspaceLayout({
 
       {/* Admin impersonation banner: purple and prominent */}
       {impersonation && (
-        <div style={{ background: "#7c3aed", color: "#fff", textAlign: "center", padding: "0.6rem 1rem", fontWeight: 600, fontSize: "0.875rem", display: "flex", alignItems: "center", justifyContent: "center", gap: "1.5rem" }}>
+        <div className="workspace-banner workspace-banner-impersonation" role="status">
           <span>🔍 ADMIN VIEW: You are browsing as <strong>{impersonation.orgName}</strong></span>
           <form action={exitImpersonationAction}>
-            <button type="submit" style={{ background: "rgba(255,255,255,0.2)", color: "#fff", border: "1px solid rgba(255,255,255,0.5)", padding: "0.2rem 0.8rem", borderRadius: "4px", cursor: "pointer", fontWeight: 700 }}>
+            <button type="submit">
               Exit Impersonation
             </button>
           </form>
@@ -96,7 +96,7 @@ export default async function WorkspaceLayout({
 
       {/* System alert banner */}
       {globalAlertMessage && (
-        <div style={{ background: "var(--warning)", color: "var(--warning-surface)", textAlign: "center", padding: "0.5rem", fontWeight: 500, fontSize: "0.875rem" }}>
+        <div className="workspace-banner workspace-banner-alert" role="status">
           {globalAlertMessage}
         </div>
       )}
@@ -110,9 +110,11 @@ export default async function WorkspaceLayout({
           <div className="workspace-nav-right">
             {context.organization && (
               <>
-                <span className="workspace-org" title="Active organization">
-                  {context.organization.name}
-                </span>
+                {context.organizations.length < 2 && (
+                  <span className="workspace-org" title="Active organization">
+                    {context.organization.name}
+                  </span>
+                )}
                 <OrganizationSwitcher
                   activeId={context.organization.id}
                   organizations={context.organizations}
@@ -121,8 +123,11 @@ export default async function WorkspaceLayout({
               </>
             )}
             <details className="account-menu">
-              <summary>Profile</summary>
+              <summary aria-label="Account menu">
+                <span className="account-menu-name">{session?.user?.name || userEmail || "Account"}</span>
+              </summary>
               <div className="account-menu-panel">
+                {userEmail && <p className="account-menu-email">{userEmail}</p>}
                 <Link href="/workspace/account">Account settings</Link>
                 <Link href="/">Public website</Link>
                 <SignOutButton />

@@ -7,12 +7,13 @@ import { safeQuery } from "@/features/workspace/safe-query";
 import { DegradedNotice } from "@/features/workspace/components/degraded-notice";
 import { ContinueHero } from "@/features/workspace/components/continue-hero";
 import { OverviewMetrics } from "@/features/workspace/components/overview-metrics";
+import { SkeletonCards } from "@/features/workspace/components/page-skeleton";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Overview" };
 
 function HomeSkeleton() {
-  return <section className="ws-card"><p className="ws-muted">Loading your portfolio...</p></section>;
+  return <SkeletonCards label="Loading your portfolio" />;
 }
 
 async function HomeContent({ organizationId }: { organizationId: string }) {
@@ -28,8 +29,8 @@ async function HomeContent({ organizationId }: { organizationId: string }) {
   const fallback = heroScenario
     ? undefined
     : stats.siteCount === 0
-      ? { href: "/workspace/projects", label: "Create your first project", text: "Start with the location and the outcome you want." }
-      : { href: "/workspace/plan", label: "Start an assessment", text: "Answer a guided set of questions to create your first option." };
+      ? { href: "/workspace/projects?new=1", label: "Create your first project", cta: "Create project", text: "Start with the location and the outcome you want." }
+      : { href: "/workspace/plan", label: "Start an assessment", cta: "Start assessment", text: "Answer a guided set of questions to create your first option." };
 
   return (
     <>
@@ -42,10 +43,10 @@ async function HomeContent({ organizationId }: { organizationId: string }) {
       <section className="ws-stats" aria-label="Workspace summary">
         <article><strong>{stats.siteCount}</strong><span>{stats.siteCount === 1 ? "project" : "projects"}</span></article>
         <article><strong>{stats.scenarioCount}</strong><span>{stats.scenarioCount === 1 ? "option" : "options"}</span></article>
-        <article><strong>{stats.runCount}</strong><span>{stats.runCount === 1 ? "assessment" : "assessments"}</span></article>
+        <article><strong>{stats.runCount}</strong><span>{stats.runCount === 1 ? "calculation" : "calculations"}</span></article>
       </section>
 
-      <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "16px" }}>
+      <div className="ws-section-footer">
         <Link className="secondary-button" href="/workspace/projects">View all projects &rarr;</Link>
       </div>
     </>

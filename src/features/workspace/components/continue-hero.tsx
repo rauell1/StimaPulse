@@ -20,7 +20,7 @@ export function ContinueHero({
     latestRun: { id: string; hasOutputs: boolean } | null;
     hasInFlightRun?: boolean;
   } | null;
-  fallback?: { href: string; label: string; text: string };
+  fallback?: { href: string; label: string; cta: string; text: string };
 }) {
   if (scenario) {
     const step = nextStepFor(scenario);
@@ -50,7 +50,7 @@ export function ContinueHero({
           <p className="ws-muted">{fallback.text}</p>
         </div>
         <div className="scenario-toolbar">
-          <Link className="primary-button" href={fallback.href}>Continue</Link>
+          <Link className="primary-button" href={fallback.href}>{fallback.cta}</Link>
         </div>
       </section>
     );

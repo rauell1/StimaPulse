@@ -14,11 +14,15 @@ export type ProjectStage =
 export function ProjectJourney({
   scenarioId,
   projectName,
+  siteName,
   stage: initialStage,
   proposalRunId,
 }: {
   scenarioId: string;
+  /** The option (scenario) name. */
   projectName: string;
+  /** The project (site) the option belongs to, shown in the breadcrumb. */
+  siteName?: string;
   stage: ProjectStage;
   proposalRunId?: string | null;
 }) {
@@ -65,9 +69,9 @@ export function ProjectJourney({
     {
       id: "proposal",
       label: "4. Proposal",
-      href: proposalRunId
-        ? `/workspace/projects/${scenarioId}/proposal/${proposalRunId}`
-        : `/workspace/projects/${scenarioId}/assessment`,
+      // Without a calculated run there is no proposal yet; the step is shown
+      // as unavailable rather than silently linking back to site inputs.
+      href: proposalRunId ? `/workspace/projects/${scenarioId}/proposal/${proposalRunId}` : null,
     },
     { id: "delivery", label: "5. Delivery", href: `/workspace/decisions?scenario=${scenarioId}` },
   ] as const;
@@ -78,12 +82,22 @@ export function ProjectJourney({
       <nav className="workspace-breadcrumbs" aria-label="Breadcrumb">
         <ol>
           <li><Link href="/workspace/projects">Projects</Link></li>
+          {siteName && <li>{siteName}</li>}
           <li><Link href={`/workspace/projects/${scenarioId}`}>{projectName}</Link></li>
           <li aria-current="page">{currentStage}</li>
         </ol>
       </nav>
       <nav className="project-journey" aria-label="Project journey">
-        {stages.map((item) => (
+        {stages.map((item) => item.href === null ? (
+          <span
+            key={item.id}
+            className="unavailable"
+            aria-disabled="true"
+            title="Available after the recommendation is calculated"
+          >
+            {item.label}
+          </span>
+        ) : (
           <Link
             key={item.id}
             className={activeStage === item.id ? "active" : undefined}

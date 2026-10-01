@@ -27,7 +27,7 @@ The desktop workspace uses a persistent sidebar with three groups:
 - **Work:** Overview, Projects, New assessment, and Delivery.
 - **Tools:** Energy simulator, Water and pumping, and StimaPulse AI.
 - **Administration:** Equipment catalog, visible only to organization owners
-  and administrators.
+  and administrators, plus the Admin Hub for platform operators.
 
 On smaller screens, the sidebar becomes a native disclosure menu that displays
 the current destination. Selecting a link closes the menu. Organization and
@@ -39,7 +39,8 @@ security boundary.
 
 ## Project journey
 
-Project pages use a breadcrumb and a five-stage journey:
+Project pages use a breadcrumb (`Projects / Site / Option / Stage`) and a
+five-stage journey:
 
 1. Overview
 2. Site inputs
@@ -47,10 +48,32 @@ Project pages use a breadcrumb and a five-stage journey:
 4. Proposal
 5. Delivery
 
-The active stage uses `aria-current="step"`. Recommendation and proposal can
+The active stage uses `aria-current="step"`. Proposal is shown as unavailable
+until the option has a calculated recommendation, rather than linking back to
+site inputs. Recommendation and proposal can
 target sections on the project overview until dedicated records are available.
 The journey scrolls horizontally when necessary rather than compressing labels
 below a readable size.
+
+## Terminology
+
+Use the same words everywhere a user can see them:
+
+- **Project:** a site (location, market, included systems).
+- **Option:** a saved scenario for a project. A project can have several.
+- **Calculation:** one run of the engine for an option. Its status is shown in
+  plain language (Waiting to start, Calculating, Completed, Failed, Cancelled).
+- **Assessment:** the guided flow that produces an option.
+
+## Shortcuts between pages
+
+- Creating a project with an energy system opens the assessment with that
+  project preselected (`/workspace/plan?site=<id>`); a water-only project opens
+  Water and pumping.
+- "Start assessment" on a project card passes the same `site` parameter.
+- "Open water plan" filters Water and pumping to that project's boreholes.
+- `/workspace/projects?new=1` opens the create form, which is also open by
+  default when the organization has no projects yet.
 
 ## Accessibility requirements
 

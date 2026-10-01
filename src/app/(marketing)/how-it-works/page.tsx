@@ -148,6 +148,9 @@ export default function HowItWorks() {
           <p className="eyebrow"><span /> Start your journey</p>
           <h2>Ready to streamline your energy decisions?</h2>
           <p>Whether you are sizing a system or responding to an RFQ, StimaPulse provides the platform you need.</p>
+          <p>
+            <Link className="text-link" href="/methodology">Read the engineering methodology <span aria-hidden="true">→</span></Link>
+          </p>
         </div>
         <Link className="primary-button" href="/auth/sign-in">Open your workspace <span aria-hidden="true">→</span></Link>
       </section>

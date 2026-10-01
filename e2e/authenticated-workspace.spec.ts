@@ -15,7 +15,7 @@ for (const [route, heading] of [
   ["/workspace/decisions", "Move the recommendation toward implementation."],
   ["/workspace/simulate", "Explore technical behavior."],
   ["/workspace/water", "Water-energy intelligence."],
-  ["/workspace/account", "Security and sessions"],
+  ["/workspace/account", "Account"],
 ] as const) {
   test(`${route} renders its authenticated surface without page errors`, async ({ page }) => {
     const errors: string[] = [];

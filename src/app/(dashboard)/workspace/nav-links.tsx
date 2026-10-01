@@ -16,21 +16,32 @@ type Destination = {
 const WORK_DESTINATIONS: readonly Destination[] = [
   { href: "/workspace", label: "Overview", description: "Portfolio and next actions", exact: true },
   { href: "/workspace/projects", label: "Projects", description: "Sites, options, and reports" },
-  { href: "/workspace/plan", label: "New assessment", description: "Start a guided project option", emphasized: true },
+  { href: "/workspace/plan", label: "New assessment", description: "Guided steps to a saved recommendation", emphasized: true },
   { href: "/workspace/decisions", label: "Delivery", description: "Finance, suppliers, and operations" },
 ];
 
 const TOOL_DESTINATIONS: readonly Destination[] = [
-  { href: "/workspace/simulate", label: "Energy simulator", description: "Test technical assumptions" },
+  { href: "/workspace/simulate", label: "Energy simulator", description: "Quick what-if, nothing is saved" },
   { href: "/workspace/water", label: "Water and pumping", description: "Plan borehole energy demand" },
   { href: "/workspace/assistant", label: "StimaPulse AI", description: "Understand saved results" },
-  { href: "/workspace/admin/catalog", label: "Equipment catalog", description: "Govern products and pricing" },
 ];
 
-export function WorkspaceNavLinks({ isSuperAdmin = false }: { role: OrganizationRole, isSuperAdmin?: boolean }) {
+const CATALOG_DESTINATION: Destination = {
+  href: "/workspace/admin/catalog",
+  label: "Equipment catalog",
+  description: "Govern products and pricing",
+};
+
+export function WorkspaceNavLinks({ role, isSuperAdmin = false }: { role: OrganizationRole, isSuperAdmin?: boolean }) {
   const pathname = usePathname();
   const mobileMenuRef = useRef<HTMLDetailsElement>(null);
   const adminDestinations: Destination[] = [];
+
+  // The catalog page re-checks this on the server; hiding the link only
+  // spares other roles a destination that would refuse them.
+  if (role === "owner" || role === "admin") {
+    adminDestinations.push(CATALOG_DESTINATION);
+  }
 
   if (isSuperAdmin) {
     adminDestinations.push(

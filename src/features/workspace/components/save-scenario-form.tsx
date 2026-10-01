@@ -16,11 +16,14 @@ export function SaveScenarioForm({
   draft,
   scenarioId,
   initialName,
+  initialSiteId,
 }: {
   sites: SiteOption[];
   draft: PlanDraft;
   scenarioId?: string;
   initialName?: string;
+  /** Preselects the project the user started this assessment from. */
+  initialSiteId?: string;
 }) {
   const [state, formAction, pending] = useActionState<ActionState, FormData>(
     saveScenarioAction,
@@ -43,7 +46,10 @@ export function SaveScenarioForm({
       {scenarioId && <input type="hidden" name="scenarioId" value={scenarioId} />}
       <label>
         Project
-        <select name="siteId" defaultValue={sites[0]?.id}>
+        <select
+          name="siteId"
+          defaultValue={sites.some((s) => s.id === initialSiteId) ? initialSiteId : sites[0]?.id}
+        >
           {sites.map((s) => (
             <option key={s.id} value={s.id}>
               {s.name} ({s.systems.join(" + ")})
