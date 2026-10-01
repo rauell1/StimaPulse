@@ -23,7 +23,7 @@ export const metadata = { title: "New assessment" };
 export default async function PlanPage({
   searchParams,
 }: {
-  searchParams: Promise<{ scenario?: string }>;
+  searchParams: Promise<{ scenario?: string; site?: string }>;
 }) {
   const context = await getWorkspaceContext();
   const organization = context?.organization;
@@ -59,8 +59,8 @@ export default async function PlanPage({
             Add a project with at least one energy system. StimaPulse will
             then guide you through the information needed for a recommendation.
           </p>
-          <Link href="/workspace/projects" className="primary-button">
-            Go to projects
+          <Link href="/workspace/projects?new=1" className="primary-button">
+            Create a project
           </Link>
         </section>
       </main>
@@ -90,6 +90,7 @@ export default async function PlanPage({
         eeaRestricted={solarProviderCapabilities().eeaRestricted}
         catalog={catalog}
         orgAssets={orgAssets}
+        initialSiteId={params.site}
       />
     </main>
   );

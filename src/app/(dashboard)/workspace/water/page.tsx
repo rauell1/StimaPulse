@@ -10,14 +10,25 @@ import { PumpingPlanner } from "@/features/water/components/pumping-planner";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Water & Pumping" };
 
-export default async function WaterPage() {
+export default async function WaterPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ site?: string }>;
+}) {
   const context = await getWorkspaceContext();
   const organization = context?.organization;
   if (!organization) redirect("/auth/sign-in");
   const result = await safeQuery("water workspace", () => getWaterWorkspace(organization.id));
   if (!result.ok) return <main><DegradedNotice /></main>;
-  const { sites, boreholes, tests } = result.data;
+  const { sites, tests } = result.data;
   const enabledSites = sites.filter((site) => site.enabled);
+  // Opened from a project card: show that project's boreholes first, with
+  // a way back to the full list.
+  const { site: siteFilter } = await searchParams;
+  const filterSite = siteFilter ? sites.find((site) => site.id === siteFilter) : undefined;
+  const boreholes = filterSite
+    ? result.data.boreholes.filter((item) => item.siteId === filterSite.id)
+    : result.data.boreholes;
   const canWrite = organization.role !== "viewer";
 
   return (
@@ -51,6 +62,11 @@ export default async function WaterPage() {
               <div>
                 <p className="eyebrow"><span /> Asset foundation</p>
                 <h2>Borehole passports</h2>
+                {filterSite && (
+                  <p className="ws-muted">
+                    Showing {filterSite.name} only. <Link href="/workspace/water">Show all projects</Link>
+                  </p>
+                )}
               </div>
               {canWrite && boreholes.length > 0 && (
                 <details>

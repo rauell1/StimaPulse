@@ -1,3 +1,5 @@
+"use client";
+
 import { switchOrganizationAction } from "../organization-actions";
 
 interface OrganizationSwitcherProps {
@@ -5,6 +7,10 @@ interface OrganizationSwitcherProps {
   organizations: { id: string; name: string }[];
 }
 
+/**
+ * Switches as soon as an organization is picked. The submit button stays
+ * in a <noscript> fallback so switching still works before hydration.
+ */
 export function OrganizationSwitcher({
   activeId,
   organizations,
@@ -14,7 +20,11 @@ export function OrganizationSwitcher({
     <form action={switchOrganizationAction} className="organization-switcher">
       <label>
         <span className="sr-only">Active organization</span>
-        <select name="organizationId" defaultValue={activeId}>
+        <select
+          name="organizationId"
+          defaultValue={activeId}
+          onChange={(event) => event.currentTarget.form?.requestSubmit()}
+        >
           {organizations.map((organization) => (
             <option key={organization.id} value={organization.id}>
               {organization.name}
@@ -22,7 +32,9 @@ export function OrganizationSwitcher({
           ))}
         </select>
       </label>
-      <button type="submit">Switch</button>
+      <noscript>
+        <button type="submit">Switch</button>
+      </noscript>
     </form>
   );
 }

@@ -36,17 +36,18 @@ export default async function proxy(request: NextRequest) {
   const isAppDomain = hostname.startsWith("app.");
   const pathname = request.nextUrl.pathname;
 
-  // Rewrite app.stimapulse.com/ to /dashboard
+  // app.stimapulse.com/ opens the real workspace overview. It used to
+  // rewrite to a placeholder /dashboard page with no content.
   if (isAppDomain && pathname === "/") {
     const url = request.nextUrl.clone();
-    url.pathname = "/dashboard";
-    const response = NextResponse.rewrite(url, { request: { headers: requestHeaders } });
+    url.pathname = "/workspace";
+    const response = NextResponse.redirect(url);
     response.headers.set("Content-Security-Policy", policy);
     return response;
   }
 
-  // Auth guard: protect app domain and dashboard routes
-  const isProtectedRoute = isAppDomain || pathname.startsWith("/dashboard") || pathname.startsWith("/workspace") || pathname.startsWith("/projects") || pathname.startsWith("/account");
+  // Auth guard: protect app domain and workspace routes
+  const isProtectedRoute = isAppDomain || pathname.startsWith("/workspace") || pathname.startsWith("/account");
   
   if (!isProtectedRoute) {
     const response = NextResponse.next({ request: { headers: requestHeaders } });

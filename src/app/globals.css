@@ -569,6 +569,7 @@ body > main { flex:1 0 auto; }
 .project-journey { display:grid; grid-template-columns:repeat(5,minmax(max-content,1fr)); gap:8px; margin:0; padding:8px; overflow-x:auto; border:1px solid var(--line); border-radius:14px; background:#fff; scrollbar-width:thin; }
 .project-journey a,.project-journey span { white-space:nowrap; padding:10px 14px; border-radius:9px; color:var(--muted); font-size:12px; font-weight:700; text-align:center; }
 .project-journey .active { background:var(--ink); color:#fff; }
+.project-journey .unavailable { opacity:.5; cursor:not-allowed; }
 .client-summary { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin:18px 0; }
 .client-summary div { padding:16px; border-radius:10px; background:var(--soft); }
 .client-summary dt { color:var(--muted); font-size:12px; }
@@ -1285,3 +1286,41 @@ details.engineering-details {
   .workspace-tabs { order: 3; width: 100%; justify-content: center; border-top: 1px solid var(--line); padding-top: 10px; }
   .workspace-nav-right { order: 2; }
 }
+
+.delivery-toc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.delivery-toc a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;font-size:13px;font-weight:700;color:var(--ink)}
+.delivery-toc a:hover,.delivery-toc a:focus-visible{border-color:var(--moss);color:var(--moss)}
+
+.project-header-row{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px}
+.project-header-actions{margin:0}
+.project-section-actions{margin-top:16px}
+.recommendation-group{margin-bottom:20px}
+.recommendation-group-title{margin:0 0 8px;font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.run-history-heading{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+.run-history-heading .eyebrow{margin:0}
+.run-history-heading h2{margin:4px 0 0}
+.ws-section-footer{display:flex;justify-content:flex-end;margin-top:16px}
+.workspace-banner{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:1.5rem;padding:.6rem 1rem;text-align:center;font-size:.875rem;font-weight:600}
+.workspace-banner-impersonation{background:#7c3aed;color:#fff}
+.workspace-banner-impersonation button{min-height:32px;padding:.2rem .8rem;border:1px solid rgba(255,255,255,.5);border-radius:4px;background:rgba(255,255,255,.2);color:#fff;font-weight:700;cursor:pointer}
+.workspace-banner-alert{background:var(--warning);color:var(--warning-surface);font-weight:500}
+.account-menu-name{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.account-menu-email{margin:0;padding:6px 12px 8px;border-bottom:1px solid var(--line);color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.auth-panel-top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:76px}
+.auth-panel-top .brand{margin:0}
+.auth-back-link{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--muted);font:700 12px var(--font-body)}
+.auth-back-link:hover,.auth-back-link:focus-visible{color:var(--moss)}
+.auth-registration-note{margin:0 0 16px;color:var(--muted);font-size:13px;line-height:1.55}
+.auth-signup-line,.auth-help-line{margin:16px 0 0;text-align:center;color:var(--muted);font-size:12px}
+.auth-help-line{margin-top:8px}
+.auth-help-line a{color:var(--moss);font-weight:700}
+.link-button{display:inline;min-height:auto;padding:0;border:0;background:none;color:var(--moss);font:inherit;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+@media(max-width:850px){.auth-panel-top{margin-bottom:55px}}
+.ws-skeleton{display:grid;gap:16px}
+.ws-skeleton-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px}
+.ws-skeleton-block{border-radius:12px;background:linear-gradient(90deg,var(--soft) 0%,#f4f6f2 50%,var(--soft) 100%);background-size:200% 100%;animation:ws-shimmer 1.4s ease-in-out infinite}
+.ws-skeleton-stat{height:88px}
+.ws-skeleton-card{height:160px}
+.ws-skeleton-title{width:min(420px,80%);height:48px}
+@keyframes ws-shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.ws-skeleton-block{animation:none}}

@@ -299,8 +299,10 @@ export function PlanStepper({
   eeaRestricted = false,
   catalog = DEFAULT_SIZING_CATALOG,
   orgAssets = [],
+  initialSiteId,
 }: {
   sites: SiteOption[];
+  initialSiteId?: string;
   scenarioId?: string;
   scenarioName?: string;
   initialDraft?: PlanDraft | null;
@@ -850,6 +852,7 @@ export function PlanStepper({
               draft={draft}
               scenarioId={scenarioId}
               initialName={scenarioName}
+              initialSiteId={initialSiteId}
             />
           </div>
       </div>

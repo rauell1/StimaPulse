@@ -66,10 +66,15 @@ export function AuthForm() {
   return (
     <main className="auth-page">
       <section className="auth-panel">
-        <Link className="brand" href="/" aria-label="StimaPulse home">
-          <LogoMark size={28} />
-          <span>StimaPulse</span>
-        </Link>
+        <div className="auth-panel-top">
+          <Link className="brand" href="/" aria-label="StimaPulse home">
+            <LogoMark size={28} />
+            <span>StimaPulse</span>
+          </Link>
+          <Link className="auth-back-link" href="/">
+            <span aria-hidden="true">←</span> Back to website
+          </Link>
+        </div>
 
         <p className="eyebrow"><span /> Secure project access</p>
         <h1>Welcome back.</h1>
@@ -77,24 +82,18 @@ export function AuthForm() {
           Plan solar, storage, and charging infrastructure with one clear engineering model.
         </p>
 
-        <div className="auth-registration-pause" role="status">
-          <strong>New accounts are paused.</strong>
-          <p>
-            StimaPulse is preparing for rollout. Existing members can sign in below;
-            everyone else can join the waitlist.
-          </p>
-          {view === "signin" ? (
-            <button type="button" className="text-link" style={{ background: 'none', border: 'none', padding: 0, font: 'inherit', cursor: 'pointer' }} onClick={() => setView("waitlist")}>
-              Join the waitlist →
+        {view === "waitlist" ? (
+          <div className="auth-waitlist">
+            <p className="auth-registration-note">
+              New accounts are paused while StimaPulse prepares for rollout.
+              Join the waitlist and we will email you when a place opens.
+            </p>
+            <WaitlistForm />
+            <button type="button" className="auth-switch" onClick={() => setView("signin")}>
+              <span aria-hidden="true">←</span> Back to sign in
             </button>
-          ) : (
-            <button type="button" className="text-link" style={{ background: 'none', border: 'none', padding: 0, font: 'inherit', cursor: 'pointer' }} onClick={() => setView("signin")}>
-              ← Back to sign in
-            </button>
-          )}
-        </div>
-
-        {view === "waitlist" ? (<div style={{ marginTop: "1rem" }}><WaitlistForm /></div>) : (<form onSubmit={handleSubmit}>
+          </div>
+        ) : (<form onSubmit={handleSubmit}>
           <label>
             Email
             <input name="email" type="email" autoComplete="email" inputMode="email" required />
@@ -121,7 +120,16 @@ export function AuthForm() {
           <Link className="auth-switch" href="/auth/forgot-password">
             Forgot your password?
           </Link>
-          <Link className="auth-switch" href="/auth/verify-email">Verify your email</Link>
+          <p className="auth-signup-line">
+            No account?{" "}
+            <button type="button" className="link-button" onClick={() => setView("waitlist")}>
+              Join the waitlist
+            </button>
+          </p>
+          <p className="auth-help-line">
+            Didn&apos;t receive your verification email?{" "}
+            <Link href="/auth/verify-email">Resend it</Link>
+          </p>
         </form>)}
       </section>
 

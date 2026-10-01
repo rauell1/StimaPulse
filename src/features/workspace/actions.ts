@@ -162,6 +162,11 @@ export async function createSiteAction(
 
   revalidatePath("/workspace");
   revalidatePath("/workspace/projects");
+  // Take the user straight to the next useful step for the new project
+  // instead of back to the list they just came from.
+  const { gridEnabled, solarEnabled, evChargingEnabled, waterPumpingEnabled } = parsed.data;
+  if (gridEnabled || solarEnabled || evChargingEnabled) redirect(`/workspace/plan?site=${siteId}`);
+  if (waterPumpingEnabled) redirect("/workspace/water");
   redirect("/workspace/projects");
 }
 

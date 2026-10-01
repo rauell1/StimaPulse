@@ -11,6 +11,15 @@ import { nextStepFor } from "@/features/workspace/next-step";
 import { safeQuery } from "@/features/workspace/safe-query";
 import { DegradedNotice } from "@/features/workspace/components/degraded-notice";
 import { formatMoneyMinor } from "@/lib/format";
+import { LocalTime } from "@/components/local-time";
+
+const RUN_STATUS_LABELS: Record<string, string> = {
+  queued: "Waiting to start",
+  running: "Calculating",
+  succeeded: "Completed",
+  failed: "Failed",
+  cancelled: "Cancelled",
+};
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Project" };
@@ -70,15 +79,14 @@ export default async function ProjectPage({ params }: { params: Promise<{ scenar
 
   return (
     <main>
-      <Link className="text-link" href="/workspace/projects">Back to projects</Link>
       <header className="ws-header">
         <p className="eyebrow"><span /> {scenario.siteName}</p>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "16px" }}>
+        <div className="project-header-row">
           <div>
             <h1>{scenario.name}</h1>
             <p className="ws-muted">{nextStepCopy.subtitle} · {nextStepCopy.body}</p>
           </div>
-          <div className="scenario-toolbar" style={{ margin: 0 }}>
+          <div className="scenario-toolbar project-header-actions">
             {nextStep.kind === "calculation-in-progress" ? (
               <button type="button" className="primary-button" disabled aria-busy="true">
                 Calculating…
@@ -92,15 +100,23 @@ export default async function ProjectPage({ params }: { params: Promise<{ scenar
                 {nextStep.label} →
               </Link>
             )}
-            <Link className="oauth-button" href={`/workspace/projects/${scenario.id}/assessment`}>
-              Edit assumptions
-            </Link>
+            {nextStep.kind !== "continue-assessment" && (
+              <Link className="secondary-button" href={`/workspace/projects/${scenario.id}/assessment`}>
+                Edit site inputs
+              </Link>
+            )}
             <ScenarioActions scenarioId={scenario.id} canDelete={canDelete} />
           </div>
         </div>
       </header>
 
-      <ProjectJourney scenarioId={scenario.id} projectName={scenario.name} stage="overview" proposalRunId={run?.id} />
+      <ProjectJourney
+        scenarioId={scenario.id}
+        projectName={scenario.name}
+        siteName={scenario.siteName}
+        stage="overview"
+        proposalRunId={outputs ? run?.id : null}
+      />
 
       <section className="ws-card" id="recommendation" aria-label="Recommendation">
         <p className="eyebrow">Recommendation</p>
@@ -108,9 +124,9 @@ export default async function ProjectPage({ params }: { params: Promise<{ scenar
         {!outputs ? (
           <div>
             <p className="ws-muted">Complete and calculate the assessment to see the recommended system sizing, dispatch simulation, and financial savings.</p>
-            <div className="scenario-toolbar" style={{ marginTop: "16px" }}>
+            <div className="scenario-toolbar project-section-actions">
               <Link className="primary-button" href={`/workspace/projects/${scenario.id}/assessment`}>
-                Start technical assessment →
+                Complete the assessment →
               </Link>
             </div>
           </div>
@@ -118,8 +134,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ scenar
           <>
             {/* System Hardware Configuration */}
             {resolvedDraft && (
-              <div style={{ marginBottom: "20px" }}>
-                <h3 style={{ fontSize: "14px", fontWeight: "600", textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--muted)", marginBottom: "8px" }}>
+              <div className="recommendation-group">
+                <h3 className="recommendation-group-title">
                   Hardware Sizing Specifications
                 </h3>
                 <dl className="client-summary">
@@ -144,8 +160,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ scenar
             )}
 
             {/* Operational Energy Dispatch */}
-            <div style={{ marginBottom: "20px" }}>
-              <h3 style={{ fontSize: "14px", fontWeight: "600", textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--muted)", marginBottom: "8px" }}>
+            <div className="recommendation-group">
+              <h3 className="recommendation-group-title">
                 Energy Dispatch &amp; Grid Interaction
               </h3>
               <dl className="client-summary">
@@ -170,8 +186,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ scenar
 
             {/* Financial Returns & Commercial Value */}
             {outputs.financial.baselineCostDayMinor > 0 && (
-              <div style={{ marginBottom: "20px" }}>
-                <h3 style={{ fontSize: "14px", fontWeight: "600", textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--muted)", marginBottom: "8px" }}>
+              <div className="recommendation-group">
+                <h3 className="recommendation-group-title">
                   Financial Returns &amp; Commercial Value
                 </h3>
                 <dl className="client-summary">
@@ -196,7 +212,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ scenar
             )}
 
             {hasRecommendation && (
-              <div className="scenario-toolbar" style={{ marginTop: "20px" }}>
+              <div className="scenario-toolbar project-section-actions">
                 <Link className="primary-button" href={nextStep.proposal.href}>
                   Open client proposal document →
                 </Link>
@@ -204,7 +220,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ scenar
             )}
 
             {outputs.warnings.length > 0 && (
-              <details className="advanced-disclosure" style={{ marginTop: "16px" }}>
+              <details className="advanced-disclosure project-section-actions">
                 <summary>Assumptions and cautions ({outputs.warnings.length})</summary>
                 <div className="advanced-content">
                   <ul>{outputs.warnings.map((warning) => <li key={warning.code}>{warning.message}</li>)}</ul>
@@ -216,24 +232,24 @@ export default async function ProjectPage({ params }: { params: Promise<{ scenar
       </section>
 
       <section className="ws-card" aria-label="Calculation History and Engineering Reports">
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px", flexWrap: "wrap", gap: "12px" }}>
+        <div className="run-history-heading">
           <div>
-            <p className="eyebrow" style={{ margin: 0 }}>Runs &amp; Reports</p>
-            <h2 style={{ margin: "4px 0 0" }}>Calculation History</h2>
+            <p className="eyebrow">Calculations and reports</p>
+            <h2>Calculation history</h2>
           </div>
           <RequestRunButton scenarioId={scenario.id} />
         </div>
 
         {runs.length === 0 ? (
-          <p className="ws-muted">No assessment history yet.</p>
+          <p className="ws-muted">No calculations yet.</p>
         ) : (
           <ul className="run-history">
             {runs.map((item) => (
               <li key={item.id}>
                 <div>
-                  <strong>{item.status}</strong>
+                  <strong>{RUN_STATUS_LABELS[item.status] ?? item.status}</strong>
                   <p className="ws-muted">
-                    {item.createdAt.toISOString().slice(0, 16).replace("T", " ")} UTC · {item.engineName} v{item.engineVersion}
+                    <LocalTime date={item.createdAt} /> · {item.engineName} v{item.engineVersion}
                   </p>
                 </div>
                 {item.status === "queued" || item.status === "running" ? <CancelRunButton runId={item.id} /> : null}

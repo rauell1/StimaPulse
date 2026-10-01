@@ -106,6 +106,7 @@ export default async function ReportPage({
         <ProjectJourney
           scenarioId={scenarioId}
           projectName={run.scenarioName}
+          siteName={run.siteName}
           stage="recommendation"
           proposalRunId={run.id}
         />

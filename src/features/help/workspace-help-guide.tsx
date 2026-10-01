@@ -14,6 +14,7 @@ interface HelpSection {
   suggestedPrompt: string;
 }
 
+// Ordered to follow the guided assessment steps (see plan-steps.ts).
 const HELP_SECTIONS: HelpSection[] = [
   {
     id: "site-solar",
@@ -77,6 +78,39 @@ const HELP_SECTIONS: HelpSection[] = [
     suggestedPrompt: "What is the best charging schedule strategy to minimize utility electricity costs?",
   },
   {
+    id: "grid-tariffs",
+    category: "Grid & Tariffs",
+    title: "Grid Reliability & Utility Tariffs",
+    badge: "Economics",
+    summary:
+      "Captures utility billing rates, Time-of-Use (TOU) day/night price differentials, monthly demand charges, and grid outage simulations.",
+    definitions: [
+      {
+        term: "Off-Peak vs. Peak Rates",
+        meaning:
+          "Lower utility tariff applied during night hours (e.g. 22:00 to 06:00) versus higher rates during daytime commercial hours (06:00 to 22:00).",
+      },
+      {
+        term: "Demand Charge (kVA/kW)",
+        meaning:
+          "Monthly fee based on the highest 15-minute average power demand recorded during the billing cycle.",
+      },
+      {
+        term: "Pass-Through Levies",
+        meaning:
+          "Statutory utility adjustments including Fuel Cost Charge (FCC), Forex Fluctuations (FERFA), Inflation (INFA), Rural Electrification (REP), and VAT.",
+      },
+      {
+        term: "Outage Duration & Backup",
+        meaning:
+          "Simulated grid failure hours. In islanded microgrid mode, critical loads run strictly from solar generation and battery reserves.",
+      },
+    ],
+    proTip:
+      "Use the 'All-In Billed' mode in the Regional Tariff Inspector to verify utility bills with full taxes, levies, and statutory fuel charges included.",
+    suggestedPrompt: "Explain how Kenya Power e-mobility TOU tariffs compare with standard commercial C&I tariffs.",
+  },
+  {
     id: "system-equipment",
     category: "Equipment",
     title: "Equipment Sizing (Solar, Inverters & Storage)",
@@ -113,39 +147,6 @@ const HELP_SECTIONS: HelpSection[] = [
     proTip:
       "A DC-to-AC oversizing ratio of 1.15 to 1.25 maximizes inverter utilization during morning and late afternoon hours without significant clipping.",
     suggestedPrompt: "How do I choose the optimal inverter-to-battery ratio for a commercial microgrid?",
-  },
-  {
-    id: "grid-tariffs",
-    category: "Grid & Tariffs",
-    title: "Grid Reliability & Utility Tariffs",
-    badge: "Economics",
-    summary:
-      "Captures utility billing rates, Time-of-Use (TOU) day/night price differentials, monthly demand charges, and grid outage simulations.",
-    definitions: [
-      {
-        term: "Off-Peak vs. Peak Rates",
-        meaning:
-          "Lower utility tariff applied during night hours (e.g. 22:00 to 06:00) versus higher rates during daytime commercial hours (06:00 to 22:00).",
-      },
-      {
-        term: "Demand Charge (kVA/kW)",
-        meaning:
-          "Monthly fee based on the highest 15-minute average power demand recorded during the billing cycle.",
-      },
-      {
-        term: "Pass-Through Levies",
-        meaning:
-          "Statutory utility adjustments including Fuel Cost Charge (FCC), Forex Fluctuations (FERFA), Inflation (INFA), Rural Electrification (REP), and VAT.",
-      },
-      {
-        term: "Outage Duration & Backup",
-        meaning:
-          "Simulated grid failure hours. In islanded microgrid mode, critical loads run strictly from solar generation and battery reserves.",
-      },
-    ],
-    proTip:
-      "Use the 'All-In Billed' mode in the Regional Tariff Inspector to verify utility bills with full taxes, levies, and statutory fuel charges included.",
-    suggestedPrompt: "Explain how Kenya Power e-mobility TOU tariffs compare with standard commercial C&I tariffs.",
   },
   {
     id: "financials-roi",
@@ -256,7 +257,7 @@ const HELP_SECTIONS: HelpSection[] = [
   },
 ];
 
-const CATEGORIES = ["All", "Site & Solar", "Energy Needs", "Equipment", "Grid & Tariffs", "Financials", "Simulation", "Commercial", "Audits & Evidence"];
+const CATEGORIES = ["All", "Site & Solar", "Energy Needs", "Grid & Tariffs", "Equipment", "Financials", "Simulation", "Commercial", "Audits & Evidence"];
 
 export function WorkspaceHelpGuide() {
   const [isOpen, setIsOpen] = useState(false);

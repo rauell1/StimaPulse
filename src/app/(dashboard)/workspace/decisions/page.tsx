@@ -225,7 +225,7 @@ export default async function DecisionsPage({
         <p className="ws-muted">Bring finance, suppliers, mobility assets and performance evidence together when the client is ready.</p>
       </header>
 
-      {selectedScenario && <ProjectJourney scenarioId={selectedScenario.id} projectName={selectedScenario.name} stage="delivery" />}
+      {selectedScenario && <ProjectJourney scenarioId={selectedScenario.id} projectName={selectedScenario.name} siteName={selectedScenario.siteName} stage="delivery" />}
 
       <section className="journey-grid" aria-label="Delivery workflow">
         <article className="journey-card"><strong>Finance</strong><p>Test how the project could be funded and paid back.</p></article>
@@ -244,9 +244,18 @@ export default async function DecisionsPage({
 
       {context.organization.role !== "viewer" ? <details className="advanced-disclosure">
         <summary>Advanced delivery tools and records</summary>
-        <div className="advanced-content"><div className="settings-grid">
-        <section className="settings-card">
-          <p className="eyebrow">Phase 2</p><h2>Trusted market data</h2>
+        <div className="advanced-content">
+          <nav className="delivery-toc" aria-label="Delivery tools">
+            <a href="#market-data">Market data</a>
+            <a href="#optimize">Optimize</a>
+            <a href="#fleet">Fleet</a>
+            <a href="#finance">Finance</a>
+            <a href="#procurement">Procurement</a>
+            <a href="#operations">Operations</a>
+          </nav>
+          <div className="settings-grid">
+        <section className="settings-card" id="market-data">
+          <p className="eyebrow">Market data</p><h2>Trusted market data</h2>
           <p className="ws-muted">Submit a sourced record for independent review. Submission does not activate it.</p>
           <MarketDataForm />
           {summary.recentMarketData.length > 0 && (
@@ -293,8 +302,8 @@ export default async function DecisionsPage({
           )}
         </section>
 
-        <section className="settings-card">
-          <p className="eyebrow">Phase 3</p><h2>Optimize a scenario</h2>
+        <section className="settings-card" id="optimize">
+          <p className="eyebrow">Optimize</p><h2>Optimize a scenario</h2>
           <p className="ws-muted">Runs a constrained annual search through the signed background-job path.</p>
           <OptimizationRequestForm
             selectedScenarioId={selectedScenarioId}
@@ -321,8 +330,8 @@ export default async function DecisionsPage({
           )}
         </section>
 
-        <section className="settings-card">
-          <p className="eyebrow">Phase 4</p><h2>Fleet and depot assets</h2>
+        <section className="settings-card" id="fleet">
+          <p className="eyebrow">Fleet</p><h2>Fleet and depot assets</h2>
           <FleetAssetForm
             hasSites={hasSites}
             siteOptions={summary.siteOptions}
@@ -345,8 +354,8 @@ export default async function DecisionsPage({
           )}
         </section>
 
-        <section className="settings-card">
-          <p className="eyebrow">Phase 5</p><h2>Finance case</h2>
+        <section className="settings-card" id="finance">
+          <p className="eyebrow">Finance</p><h2>Finance case</h2>
           <FinanceCaseForm
             selectedScenarioId={selectedScenarioId}
             hasScenarios={hasScenarios}
@@ -369,8 +378,8 @@ export default async function DecisionsPage({
           )}
         </section>
 
-        <section className="settings-card">
-          <p className="eyebrow">Phase 6</p><h2>Private procurement</h2>
+        <section className="settings-card" id="procurement">
+          <p className="eyebrow">Procurement</p><h2>Private procurement</h2>
           <RfqForm
             selectedScenarioId={selectedScenarioId}
             hasScenarios={hasScenarios}
@@ -420,8 +429,8 @@ export default async function DecisionsPage({
           )}
         </section>
 
-        <section className="settings-card">
-          <p className="eyebrow">Phase 7</p><h2>Operational evidence</h2>
+        <section className="settings-card" id="operations">
+          <p className="eyebrow">Operations</p><h2>Operational evidence</h2>
           <p className="ws-muted">Connections remain pending until ownership and credentials are verified.</p>
           <TelemetryConnectionForm
             hasSites={hasSites}

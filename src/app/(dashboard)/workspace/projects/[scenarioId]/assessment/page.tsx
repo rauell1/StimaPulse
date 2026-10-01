@@ -60,7 +60,7 @@ export default async function ProjectAssessmentPage({
           assumptions remain available inside the relevant steps.
         </p>
       </header>
-      <ProjectJourney scenarioId={scenario.id} projectName={scenario.name} stage="assessment" proposalRunId={scenario.latestRun?.id} />
+      <ProjectJourney scenarioId={scenario.id} projectName={scenario.name} siteName={scenario.siteName} stage="assessment" proposalRunId={scenario.latestRun?.id} />
       <PlanStepper
         sites={energySites.map((site) => ({
           id: site.id,

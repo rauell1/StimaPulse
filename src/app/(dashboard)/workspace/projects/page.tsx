@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
+  getOverviewStats,
   getWorkspaceContext,
   listSites,
   listPortfolioRuns,
@@ -14,6 +15,7 @@ import {
 import { safeQuery } from "@/features/workspace/safe-query";
 import { DegradedNotice } from "@/features/workspace/components/degraded-notice";
 import { ContinueHero } from "@/features/workspace/components/continue-hero";
+import { SkeletonCards } from "@/features/workspace/components/page-skeleton";
 import { NewSiteForm } from "@/features/workspace/components/new-site-form";
 import { SiteSystemsForm } from "@/features/workspace/components/site-systems-form";
 import { SiteDeleteButton } from "@/features/workspace/components/site-delete-button";
@@ -31,10 +33,7 @@ export const metadata = { title: "Projects" };
 
 function ProjectsSkeleton() {
   return (
-    <section aria-label="Loading projects" className="ws-card">
-      <h2>Projects</h2>
-      <p className="ws-muted">Loading your projects and saved options...</p>
-    </section>
+    <SkeletonCards label="Loading your projects and saved options" />
   );
 }
 
@@ -95,7 +94,7 @@ async function ProjectsListContent({
             <h2>No projects yet.</h2>
             <p className="ws-muted">
               {canCreate
-                ? "Create your first project above. It will hold the site details, options, recommendations and proposals."
+                ? "Use the form above to create your first project. It will hold the site details, options, recommendations and proposals."
                 : "Your role is view-only; ask an organization member to create the first project."}
             </p>
           </div>
@@ -115,7 +114,7 @@ async function ProjectsListContent({
                       <span className="project-count">
                         {site.scenarioCount === 0
                           ? "Not assessed"
-                          : `${site.scenarioCount} saved ${site.scenarioCount === 1 ? "assessment" : "assessments"}`}
+                          : `${site.scenarioCount} saved ${site.scenarioCount === 1 ? "option" : "options"}`}
                       </span>
                     </div>
                     <div className="site-system-badges">
@@ -133,9 +132,9 @@ async function ProjectsListContent({
                         )}
                       </>
                     ) : hasEnergySystems(site) ? (
-                      <Link className="primary-button" href="/workspace/plan">Start assessment</Link>
+                      <Link className="primary-button" href={`/workspace/plan?site=${site.id}`}>Start assessment</Link>
                     ) : null}
-                    {site.waterPumpingEnabled && <Link className="text-link" href="/workspace/water">Open water plan</Link>}
+                    {site.waterPumpingEnabled && <Link className="text-link" href={`/workspace/water?site=${site.id}`}>Open water plan</Link>}
                     {canCreate && (
                       <details className="project-settings">
                         <summary>Change included systems</summary>
@@ -156,13 +155,13 @@ async function ProjectsListContent({
           <div className="projects-section-heading">
             <div>
               <p className="eyebrow"><span /> Saved work</p>
-              <h2>Recent assessments</h2>
+              <h2>Recent options</h2>
             </div>
-            <p className="ws-muted">Open an earlier assessment or compare two options.</p>
+            <p className="ws-muted">Open an earlier option or compare two side by side.</p>
           </div>
           {compareWith && (
             <p className="plan-step-note" role="status">
-              Choose the second assessment to compare, or <Link href="/workspace/projects">cancel</Link>.
+              Choose the second option to compare, or <Link href="/workspace/projects">cancel</Link>.
             </p>
           )}
           <ul className="assessment-list">
@@ -184,7 +183,7 @@ async function ProjectsListContent({
           </ul>
           {scenarioPage.nextCursor && (
             <Link className="text-link" href={`/workspace/projects?cursor=${encodeURIComponent(scenarioPage.nextCursor)}${compareWith ? `&compare=${compareWith}` : ""}`}>
-              View older assessments →
+              View older options →
             </Link>
           )}
         </section>
@@ -196,7 +195,7 @@ async function ProjectsListContent({
 export default async function ProjectsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ cursor?: string; compare?: string }>;
+  searchParams: Promise<{ cursor?: string; compare?: string; new?: string }>;
 }) {
   const context = await getWorkspaceContext();
   const organization = context?.organization;
@@ -204,6 +203,16 @@ export default async function ProjectsPage({
 
   const params = await searchParams;
   const canCreate = organization.role !== "viewer";
+  // Open the create form straight away when asked to, or when there is
+  // nothing else on the page to do yet.
+  let openCreate = params.new === "1";
+  if (canCreate && !openCreate) {
+    try {
+      openCreate = (await getOverviewStats(organization.id)).siteCount === 0;
+    } catch {
+      openCreate = false;
+    }
+  }
 
   return (
     <main>
@@ -214,7 +223,7 @@ export default async function ProjectsPage({
           <p className="ws-muted">Choose a project and StimaPulse will show you the next step.</p>
         </div>
         {canCreate && (
-          <details className="project-create">
+          <details className="project-create" open={openCreate}>
             <summary>New project</summary>
           <div className="advanced-content">
               <div className="site-wizard-card-header">
