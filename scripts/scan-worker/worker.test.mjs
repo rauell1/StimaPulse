@@ -16,13 +16,26 @@ const here = fileURLToPath(new URL(".", import.meta.url));
 const token = "t".repeat(64);
 const EICAR = "X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*";
 
+/**
+ * The fake clamd reports definitions one hour old in ClamAV's own date
+ * format. A fixed date here aged past the 48-hour staleness limit and made
+ * the worker tests fail on the calendar, not on a code change.
+ */
+function clamDate(date) {
+  const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const pad = value => String(value).padStart(2, "0");
+  return `${days[date.getDay()]} ${months[date.getMonth()]} ${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())} ${date.getFullYear()}`;
+}
+const DEFINITIONS_DATE = clamDate(new Date(Math.floor((Date.now() - 60 * 60 * 1000) / 1000) * 1000));
+
 /** Minimal clamd: VERSION and INSTREAM with EICAR detection by content. */
 async function fakeClamd() {
   const server = net.createServer(socket => {
     let buffer = Buffer.alloc(0);
     socket.on("data", chunk => {
       buffer = Buffer.concat([buffer, chunk]);
-      if (buffer.subarray(0, 10).toString() === "zVERSION\0") return socket.end("ClamAV 1.4.3/27777/Tue Sep 29 04:00:00 2026\0");
+      if (buffer.subarray(0, 10).toString() === "zVERSION\0") return socket.end(`ClamAV 1.4.3/27777/${DEFINITIONS_DATE}\0`);
       if (buffer.subarray(0, 10).toString() !== "zINSTREAM\0") return;
       let offset = 10; const parts = [];
       while (offset + 4 <= buffer.length) {
@@ -81,7 +94,7 @@ test("clean file: heartbeat carries engine identity, verdict is clean with the f
     const output = await runWorker({ apiUrl: api.url, clamPort: clamd.address().port });
     const [claim, , result] = api.requests;
     assert.equal(claim.op, "claim");
-    assert.deepEqual(claim.status, { workerVersion: "2", consecutiveErrors: 0, engine: "ClamAV 1.4.3/27777", definitionsAt: new Date("Tue Sep 29 04:00:00 2026").toISOString() });
+    assert.deepEqual(claim.status, { workerVersion: "2", consecutiveErrors: 0, engine: "ClamAV 1.4.3/27777", definitionsAt: new Date(DEFINITIONS_DATE).toISOString() });
     assert.deepEqual(result, { op: "result", assetId: "a1", attemptId: "attempt-a1", verdict: "clean", sha256: createHash("sha256").update(bytes).digest("hex") });
     assert.ok(!output.includes(token) && !output.includes("harmless synthetic"));
   } finally { clamd.close(); api.server.close(); }
