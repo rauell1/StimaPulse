@@ -45,7 +45,7 @@ export function formatMoneyMinor(
     minor / 10 ** exponent,
     currency,
     countryCode,
-    exponent === 0 ? 0 : 2,
+    exponent,
   );
 }
 

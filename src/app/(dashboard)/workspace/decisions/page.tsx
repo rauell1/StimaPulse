@@ -29,7 +29,7 @@ import {
 } from "@/features/decision-platform/actions";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Delivery | StimaPulse" };
+export const metadata = { title: "Manage projects | StimaPulse" };
 
 
 const STATUS_TONE: Record<string, string> = {
@@ -55,7 +55,7 @@ const STATUS_TONE: Record<string, string> = {
 function StatusBadge({ status }: { status: string }) {
   return (
     <span className={`settings-record-status ${STATUS_TONE[status] ?? "settings-status-neutral"}`}>
-      {status.replace(/-/g, " ")}
+      {({queued: "Waiting to start", running: "Preparing results", succeeded: "Complete", failed: "Needs attention", degraded: "Needs attention", "in-review": "Needs review"} as Record<string, string>)[status] ?? status.replace(/-/g, " ")}
     </span>
   );
 }
@@ -169,7 +169,7 @@ function RecordDetails({
         )}
         {hasPayload && (
           <div>
-            <h4>Record data</h4>
+            <h4>Technical record details</h4>
             <JsonDetail data={payload} />
           </div>
         )}
@@ -181,7 +181,7 @@ function RecordDetails({
 export default async function DecisionsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ scenario?: string }>;
+  searchParams: Promise<{ scenario?: string; section?: string }>;
 }) {
   const context = await getWorkspaceContext();
   if (!context?.organization) redirect("/auth/sign-in");
@@ -213,49 +213,37 @@ export default async function DecisionsPage({
 
   const hasSites = summary.siteOptions.length > 0;
   const hasScenarios = summary.scenarioOptions.length > 0;
-  const requestedScenarioId = (await searchParams).scenario;
+  const params = await searchParams;
+  const requestedScenarioId = params.scenario;
+  const sections = [
+    {id: "finance", label: "Project costs"}, {id: "procurement", label: "Supplier quotes"},
+    {id: "operations", label: "Equipment monitoring"}, {id: "optimize", label: "Compare equipment"},
+    {id: "fleet", label: "Equipment list"}, {id: "market-data", label: "Prices and sources"},
+  ];
+  const activeSection = sections.some(section => section.id === params.section) ? params.section : "finance";
+  const sectionHref = (section: string) => `/workspace/decisions?section=${section}${requestedScenarioId ? `&scenario=${encodeURIComponent(requestedScenarioId)}` : ""}`;
   const selectedScenario = summary.scenarioOptions.find((item) => item.id === requestedScenarioId);
   const selectedScenarioId = selectedScenario?.id;
 
   return (
     <main>
       <header className="ws-header">
-        <p className="eyebrow"><span /> Delivery</p>
-        <h1>Move the recommendation toward implementation.</h1>
-        <p className="ws-muted">Bring finance, suppliers, mobility assets and performance evidence together when the client is ready.</p>
+        <p className="eyebrow"><span /> Manage projects</p>
+        <h1>Take the next step with your project.</h1>
+        <p className="ws-muted">Check costs, request supplier quotes, or connect installed equipment. Choose one task below.</p>
       </header>
 
       {selectedScenario && <ProjectJourney scenarioId={selectedScenario.id} projectName={selectedScenario.name} siteName={selectedScenario.siteName} stage="delivery" />}
 
-      <section className="journey-grid" aria-label="Delivery workflow">
-        <article className="journey-card"><strong>Finance</strong><p>Test how the project could be funded and paid back.</p></article>
-        <article className="journey-card"><strong>Suppliers</strong><p>Prepare a private request and compare compliant offers.</p></article>
-        <article className="journey-card"><strong>Commission</strong><p>Connect operational data after installation and verify performance.</p></article>
-      </section>
-
-      <section className="ws-stats" aria-label="Decision platform records">
-        <article><strong>{summary.marketRecords}</strong><span>market records</span></article>
-        <article><strong>{summary.optimizationStudies}</strong><span>optimization studies</span></article>
-        <article><strong>{summary.fleetAssets}</strong><span>mobility assets</span></article>
-        <article><strong>{summary.financeCases}</strong><span>finance cases</span></article>
-        <article><strong>{summary.rfqs}</strong><span>RFQs</span></article>
-        <article><strong>{summary.telemetryConnections}</strong><span>telemetry connections</span></article>
-      </section>
-
-      {context.organization.role !== "viewer" ? <details className="advanced-disclosure">
-        <summary>Advanced delivery tools and records</summary>
-        <div className="advanced-content">
-          <nav className="delivery-toc" aria-label="Delivery tools">
-            <a href="#market-data">Market data</a>
-            <a href="#optimize">Optimize</a>
-            <a href="#fleet">Fleet</a>
-            <a href="#finance">Finance</a>
-            <a href="#procurement">Procurement</a>
-            <a href="#operations">Operations</a>
+      {context.organization.role !== "viewer" ? <div>
+          <nav className="delivery-toc" aria-label="Project tasks">
+            {sections.map(section => <Link key={section.id} href={sectionHref(section.id)} aria-current={activeSection === section.id ? "page" : undefined}>{section.label}</Link>)}
           </nav>
-          <div className="settings-grid">
+          <div className="settings-grid simple-task-grid">
+
+        {activeSection === "market-data" && (
         <section className="settings-card" id="market-data">
-          <p className="eyebrow">Market data</p><h2>Trusted market data</h2>
+          <p className="eyebrow">Market data</p><h2>Electricity prices and other sources</h2>
           <p className="ws-muted">Submit a sourced record for independent review. Submission does not activate it.</p>
           <MarketDataForm />
           {summary.recentMarketData.length > 0 && (
@@ -301,10 +289,12 @@ export default async function DecisionsPage({
             </ul>
           )}
         </section>
+        )}
 
+        {activeSection === "optimize" && (
         <section className="settings-card" id="optimize">
-          <p className="eyebrow">Optimize</p><h2>Optimize a scenario</h2>
-          <p className="ws-muted">Runs a constrained annual search through the signed background-job path.</p>
+          <p className="eyebrow">Optimize</p><h2>Compare equipment options</h2>
+          <p className="ws-muted">Compare equipment combinations using your reviewed prices. Results appear below when the comparison is complete.</p>
           <OptimizationRequestForm
             selectedScenarioId={selectedScenarioId}
             hasScenarios={hasScenarios}
@@ -315,7 +305,7 @@ export default async function DecisionsPage({
               {summary.recentStudies.map((study) => (
                 <li key={study.id}>
                   <div className="settings-record-row">
-                    <span><strong>{study.objective}</strong> · {new Date(study.createdAt).toISOString().slice(0, 10)}</span>
+                    <span><strong>{({balanced: "Balanced", "lowest-lifecycle-cost": "Lowest overall cost", "highest-resilience": "Most reliable power", "lowest-emissions": "Cleaner energy"} as Record<string, string>)[study.objective] ?? "Equipment comparison"}</strong> · {new Date(study.createdAt).toISOString().slice(0, 10)}</span>
                     <span className="settings-record-side">
                       {study.status === "succeeded" && (
                         <Link className="study-results-link" href={`/workspace/decisions/optimization/${study.id}`}>View results</Link>
@@ -329,9 +319,11 @@ export default async function DecisionsPage({
             </ul>
           )}
         </section>
+        )}
 
+        {activeSection === "fleet" && (
         <section className="settings-card" id="fleet">
-          <p className="eyebrow">Fleet</p><h2>Fleet and depot assets</h2>
+          <p className="eyebrow">Fleet</p><h2>Your equipment</h2>
           <FleetAssetForm
             hasSites={hasSites}
             siteOptions={summary.siteOptions}
@@ -353,9 +345,11 @@ export default async function DecisionsPage({
             </ul>
           )}
         </section>
+        )}
 
+        {activeSection === "finance" && (
         <section className="settings-card" id="finance">
-          <p className="eyebrow">Finance</p><h2>Finance case</h2>
+          <p className="eyebrow">Finance</p><h2>Check project costs</h2>
           <FinanceCaseForm
             selectedScenarioId={selectedScenarioId}
             hasScenarios={hasScenarios}
@@ -377,9 +371,11 @@ export default async function DecisionsPage({
             </ul>
           )}
         </section>
+        )}
 
+        {activeSection === "procurement" && (
         <section className="settings-card" id="procurement">
-          <p className="eyebrow">Procurement</p><h2>Private procurement</h2>
+          <p className="eyebrow">Procurement</p><h2>Request supplier quotes</h2>
           <RfqForm
             selectedScenarioId={selectedScenarioId}
             hasScenarios={hasScenarios}
@@ -393,7 +389,7 @@ export default async function DecisionsPage({
                     <span><strong>{rfq.title}</strong> · {rfq.scenarioName} · {rfq.evaluationCurrency}</span>
                     <span className="settings-record-side">
                       <StatusBadge status={rfq.status} />
-                      <RecordDeleteButton action={deleteRfqAction} recordId={rfq.id} confirmMessage="Delete this RFQ? This cannot be undone." />
+                      <RecordDeleteButton action={deleteRfqAction} recordId={rfq.id} confirmMessage="Delete this supplier request? This cannot be undone." />
                     </span>
                   </div>
                   <RecordDetails history={rfqHistory[rfq.id] ?? []} payload={{ status: rfq.status, lines: rfq.lines }} />
@@ -428,10 +424,12 @@ export default async function DecisionsPage({
             </ul>
           )}
         </section>
+        )}
 
+        {activeSection === "operations" && (
         <section className="settings-card" id="operations">
-          <p className="eyebrow">Operations</p><h2>Operational evidence</h2>
-          <p className="ws-muted">Connections remain pending until ownership and credentials are verified.</p>
+          <p className="eyebrow">Monitoring</p><h2>Connect your equipment</h2>
+          <p className="ws-muted">Choose your equipment provider. Monitoring starts after the connection is set up and verified.</p>
           <TelemetryConnectionForm
             hasSites={hasSites}
             siteOptions={summary.siteOptions}
@@ -453,11 +451,12 @@ export default async function DecisionsPage({
             </ul>
           )}
         </section>
-        </div></div>
-      </details> : (
+        )}
+        </div>
+      </div> : (
         <section className="ws-card">
-          <h2>Delivery records are view-only.</h2>
-          <p className="ws-muted">Ask an organization member to create finance, supplier or monitoring records.</p>
+          <h2>You can view project records.</h2>
+          <p className="ws-muted">Ask your project administrator to update costs, quotes, or equipment connections.</p>
         </section>
       )}
     </main>

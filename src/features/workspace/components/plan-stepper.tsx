@@ -1,8 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { Joyride, type EventData, type Step } from 'react-joyride';
 import type { ProjectDocumentExtraction } from "@/features/uploads/components/auto-fill-button";
 import { SecureUploadZone } from "@/features/uploads/components/secure-upload-zone";
 
@@ -312,34 +311,12 @@ export function PlanStepper({
   catalog?: SizingCatalog;
   orgAssets?: ProjectDocumentAsset[];
 }) {
-  const [runTour, setRunTour] = useState(false);
-  const [tourKey, setTourKey] = useState(0);
-  useEffect(() => {
-    const timeout = window.setTimeout(() => {
-      const key = `stimapulse_tour_seen_${scenarioId || 'new'}`;
-      if (!localStorage.getItem(key)) {
-        setRunTour(true);
-        localStorage.setItem(key, 'true');
-      }
-    }, 0);
-    return () => window.clearTimeout(timeout);
-  }, [scenarioId]);
-
-  const tourSteps: Step[] = [
-    {
-      target: '.calc-col-inputs .calc-col-header',
-      content: 'Welcome to StimaPulse! Start by configuring the energy load and market rules for your project.',
-    },
-    {
-      target: '.calc-col-equipment .calc-col-header',
-      content: 'Next, define your solar array size and equipment. You can auto-size or manually specify your hardware.',
-    },
-    {
-      target: '.calc-col-results .calc-col-header',
-      content: 'Finally, watch your financial and energy metrics update in real-time as you tweak the parameters!',
-    }
-  ];
-
+  const [step, setStep] = useState(1);
+  const stepHeading = useRef<HTMLHeadingElement>(null);
+  function goToStep(next: number) {
+    setStep(next);
+    requestAnimationFrame(() => stepHeading.current?.focus());
+  }
   const router = useRouter();
   const [draft, setDraft] = useState<PlanDraft>(() => initialDraft ?? defaultDraft());
   const [showEv, setShowEv] = useState(() => (initialDraft?.evChargerCount ?? 0) > 0);
@@ -385,45 +362,28 @@ export function PlanStepper({
 
   return (
     <>
-      <Joyride 
-        key={tourKey}
-        steps={tourSteps} 
-        run={runTour} 
-        continuous={true}
-        options={{
-          primaryColor: '#0ea5e9',
-          showProgress: true,
-          buttons: ['skip', 'back', 'primary']
-        }}
-        onEvent={(data: EventData) => {
-          if (data.status === 'finished' || data.status === 'skipped') { 
-            const key = `stimapulse_tour_seen_${scenarioId || 'new'}`;
-            localStorage.setItem(key, 'true'); 
-            setRunTour(false); 
-          } 
-        }}
-      />
-      <div className="plan-calculator">
+      <nav className="assessment-steps" aria-label="Assessment steps">
+        {["Your project", "Equipment", "Review and save"].map((label, index) => (
+          <button key={label} type="button" aria-current={step === index + 1 ? "step" : undefined} onClick={() => goToStep(index + 1)}>{index + 1}. {label}</button>
+        ))}
+      </nav>
+      <h2 ref={stepHeading} tabIndex={-1} className="assessment-step-title">Step {step} of 3: {["Your project", "Equipment", "Review and save"][step - 1]}</h2>
+      <p className="field-hint">Move between steps to make changes. Your entries stay here while you work; choose Save on the last step to keep them.</p>
+      <div className="plan-calculator guided-assessment">
       {/* Column A: Inputs */}
-      <div className="calc-col calc-col-inputs">
+      <div className="calc-col calc-col-inputs" hidden={step !== 1}>
         <div className="calc-col-header">
           <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
             <span className="calc-col-num">1</span>
-            <h2>Inputs</h2>
+            <h2>Your project</h2>
           </div>
-          <span style={{ textAlign: "right" }}>Site &middot; Load &middot; Grid &middot; Finance</span>
+          <span style={{ textAlign: "right" }}>Location, power needs, and electricity prices</span>
         </div>
-        <div style={{ padding: "0 16px 12px" }}>
-          <button type="button" className="text-link" onClick={() => { setTourKey(k => k + 1); setRunTour(true); }}>
-            ❓ How to use this calculator
-          </button>
-        </div>
-        
         <ProjectDocuments assets={orgAssets} onExtracted={applyDocumentAnalysis} />
 
         {/* Section: Site & Solar */}
         <details className="calc-section" open>
-          <summary>Site &amp; Solar</summary>
+          <summary>Location and sunlight</summary>
           <div className="calc-section-body">
             <label>
               <span className="field-name">Market</span>
@@ -450,7 +410,8 @@ export function PlanStepper({
                 ))}
               </select>
             </label>
-            <SeasonalSolarEditor draft={draft} update={update} />
+            <p className="field-hint">Sunlight starts with a regional estimate. Review it if you have measurements for this location.</p>
+            <details className="simple-disclosure"><summary>Adjust sunlight estimates (optional)</summary><SeasonalSolarEditor draft={draft} update={update} /></details>
             <details className="solar-override">
               <summary>Custom or measured solar resource</summary>
               <NumberField
@@ -515,13 +476,13 @@ export function PlanStepper({
           </div>
         </details>
 
-        {/* Section: Energy Needs */}
+        {/* Section: Your electricity use */}
         <details className="calc-section" open>
-          <summary>Energy Needs</summary>
+          <summary>Your electricity use</summary>
           <div className="calc-section-body">
-            <NumberField label="Daily Consumption" suffix="kWh/day" value={draft.dailyLoadKwh} step={1} onChange={(v) => update("dailyLoadKwh", v)} />
-            <NumberField label="Peak Load" suffix="kW" value={draft.peakLoadKw} step={0.5} onChange={(v) => update("peakLoadKw", v)} hint="Maximum simultaneous demand across all connected loads." />
-            <NumberField label="Essential Load" suffix="kW" value={draft.essentialLoadKw} step={0.5} max={draft.peakLoadKw} onChange={(v) => update("essentialLoadKw", v)} hint="Critical loads that must remain powered during a grid outage." />
+            <NumberField label="Electricity used each day" hint="Find the kWh used on your electricity bill and divide by the number of days. Starting values are estimates; replace them with your own." suffix="kWh/day" value={draft.dailyLoadKwh} step={1} onChange={(v) => update("dailyLoadKwh", v)} />
+            <NumberField label="Highest power needed at once" suffix="kW" value={draft.peakLoadKw} step={0.5} onChange={(v) => update("peakLoadKw", v)} hint="Maximum simultaneous demand across all connected loads." />
+            <NumberField label="Power needed during an outage" suffix="kW" value={draft.essentialLoadKw} step={0.5} max={draft.peakLoadKw} onChange={(v) => update("essentialLoadKw", v)} hint="Critical loads that must remain powered during a grid outage." />
             <NumberField label="Backup Duration" suffix="hours" value={draft.backupHours} step={0.5} max={168} onChange={(v) => update("backupHours", v)} />
             <label>
               <span className="field-name">Load Profile</span>
@@ -593,14 +554,14 @@ export function PlanStepper({
 
         {/* Section: Grid & Tariff */}
         <details className="calc-section" open>
-          <summary>Grid &amp; Tariff</summary>
+          <summary>Electricity prices</summary>
           <MarketFeedbackPrompt market={market} />
           <div className="calc-section-body">
             <Toggle label="Grid connection available" checked={draft.gridAvailable} onChange={(v) => update("gridAvailable", v)} />
             {draft.gridAvailable && (
               <>
                 <div className="calc-grid-2col">
-                  <NumberField label="Grid Energy Rate" suffix={`${market.currency}/kWh`} value={draft.offPeakPriceMajor} step={0.5} onChange={(v) => update("offPeakPriceMajor", v)} hint="From your utility bill." />
+                  <NumberField label="Electricity price from your bill" suffix={`${market.currency}/kWh`} value={draft.offPeakPriceMajor} step={0.5} onChange={(v) => update("offPeakPriceMajor", v)} hint="From your utility bill." />
                   <NumberField label="Peak Rate" suffix={`${market.currency}/kWh, ${draft.peakStartHour}:00-${draft.peakEndHour}:00`} value={draft.peakPriceMajor} step={0.5} onChange={(v) => update("peakPriceMajor", v)} hint="Set 0 for flat tariff." />
                 </div>
                 <div className="calc-grid-2col">
@@ -731,7 +692,7 @@ export function PlanStepper({
       </div>
 
       {/* Column B: Equipment */}
-      <div className="calc-col calc-col-equipment">
+      <div className="calc-col calc-col-equipment" hidden={step !== 2}>
         <div className="calc-col-header">
           <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
             <span className="calc-col-num">2</span>
@@ -793,7 +754,7 @@ export function PlanStepper({
               {(!draft.autoCost || draft.countryCode !== "KE") && (
                 <>
                   <NumberField label="Total System Cost" suffix={market.currency} value={draft.capexMajor} step={1000} onChange={(v) => update("capexMajor", v)} />
-                  <NumberField label="Annual O&M Cost" suffix={market.currency} value={draft.omPerYearMajor} step={100} onChange={(v) => update("omPerYearMajor", v)} />
+                  <NumberField label="Yearly maintenance cost" suffix={market.currency} value={draft.omPerYearMajor} step={100} onChange={(v) => update("omPerYearMajor", v)} />
                 </>
               )}
               <NumberField label="Battery Replacement Year" suffix="year" value={draft.batteryReplacementYear} min={0} max={40} onChange={(v) => update("batteryReplacementYear", Math.round(v))} />
@@ -818,7 +779,7 @@ export function PlanStepper({
       </div>
 
       {/* Column C: Results */}
-      <div className="calc-col calc-col-results">
+      <div className="calc-col calc-col-results" hidden={step !== 3}>
         <div className="calc-col-header">
           <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
             <span className="calc-col-num">3</span>
@@ -830,7 +791,7 @@ export function PlanStepper({
         <div className="calc-actions">
             <button
               type="button"
-              className="primary-button"
+              className="secondary-button"
               style={{ width: "100%" }}
               onClick={() => {
                 try {
@@ -845,7 +806,7 @@ export function PlanStepper({
                 }
               }}
             >
-              Open Simulation Lab
+              Try changes in the simulator
             </button>
             <SaveScenarioForm
               sites={sites}
@@ -857,11 +818,15 @@ export function PlanStepper({
           </div>
       </div>
     </div>
-    {topLevelSizing && (
-      <div className="full-width-engineering-report" style={{ marginTop: "32px", padding: "32px", background: "#fff", borderTop: "1px solid var(--line)" }}>
-        <h2 style={{ fontSize: "20px", fontWeight: 700, marginBottom: "24px", color: "var(--ink)" }}>Detailed Engineering Report &amp; Bill of Materials</h2>
+    <div className="assessment-step-actions">
+      {step > 1 && <button className="secondary-button" type="button" onClick={() => goToStep(step - 1)}>Back</button>}
+      {step < 3 && <button className="primary-button" type="button" onClick={() => goToStep(step + 1)}>{step === 1 ? "Next: Equipment" : "Next: Review and save"}</button>}
+    </div>
+    {step === 3 && topLevelSizing && (
+      <details className="simple-disclosure">
+        <summary>View equipment list and technical details</summary>
         <BomDetails sizing={topLevelSizing} />
-      </div>
+      </details>
     )}
     </>
   );

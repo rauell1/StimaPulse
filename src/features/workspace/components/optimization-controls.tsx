@@ -5,8 +5,8 @@ import { balancedWeightRatio, DEFAULT_BALANCED_WEIGHTS, MAX_BALANCED_WEIGHT_RATI
 
 const OBJECTIVES = [
   { value: "balanced", label: "Balanced" },
-  { value: "lowest-lifecycle-cost", label: "Lowest lifecycle cost" },
-  { value: "highest-resilience", label: "Highest resilience" },
+  { value: "lowest-lifecycle-cost", label: "Lowest overall cost" },
+  { value: "highest-resilience", label: "Most reliable power" },
   { value: "lowest-emissions", label: "Lowest emissions" },
 ] as const;
 
@@ -41,7 +41,7 @@ export function OptimizationControls({
   return (
     <>
       <label>
-        Objective
+        What matters most?
         <select
           name="objective"
           value={objective}
@@ -54,14 +54,14 @@ export function OptimizationControls({
           ))}
         </select>
         <small className="field-hint">
-          Balanced combines lifecycle cost, renewable share and resilience;
-          the other objectives optimize a single goal.
+          Balanced considers cost, cleaner energy, and reliable power. Choose another goal if one matters most.
         </small>
       </label>
       {objective === "balanced" && (
-        <>
+        <details className="simple-disclosure">
+          <summary>Adjust priorities (optional)</summary>
           <label>
-            Cost weight
+            Cost priority
             <input
               key={`lifecycle-${resetKey}`}
               name="weightLifecycleCost"
@@ -74,7 +74,7 @@ export function OptimizationControls({
             <small className="field-hint">Multiplier on lifecycle cost (1 = default).</small>
           </label>
           <label>
-            Renewable-shortfall weight
+            Clean energy priority
             <input
               key={`renewable-${resetKey}`}
               name="weightRenewableShortfall"
@@ -87,7 +87,7 @@ export function OptimizationControls({
             <small className="field-hint">Penalty per point of renewable shortfall (1 = default).</small>
           </label>
           <label>
-            Unserved-energy weight
+            Reliable power priority
             <input
               key={`unserved-${resetKey}`}
               name="weightUnserved"
@@ -111,7 +111,7 @@ export function OptimizationControls({
           >
             Reset to defaults
           </button>
-        </>
+        </details>
       )}
     </>
   );

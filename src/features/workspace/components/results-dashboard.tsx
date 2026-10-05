@@ -1,3 +1,5 @@
+import { resultWarning } from "../result-warning";
+import { ResultSummary } from "./result-summary";
 import type { PreviewInputs, PreviewResult } from "@/domain/schema";
 import { formatMoneyMinor } from "@/lib/format";
 import { SUPPORTED_MARKETS } from "@/features/workspace/schemas";
@@ -22,7 +24,11 @@ export function ResultsDashboard({ inputs, outputs }: { inputs: PreviewInputs; o
   const bar = (value: number) => 180 * value / max;
   const node = (label: string, value: number) => <div className={styles.node}><span>{label}</span><strong>{energy(value)}</strong></div>;
   return <section className={styles.dashboard} aria-label="Visual results dashboard">
-    <h2>Your system at a glance</h2>
+    <ResultSummary inputs={inputs} outputs={outputs} />
+    {outputs.warnings.length > 0 && <section aria-label="Things to check"><h3>Things to check before you decide</h3><ul>{outputs.warnings.map(warning => <li key={warning.code}>{resultWarning(warning, inputs, outputs)}</li>)}</ul></section>}
+    <details className="simple-disclosure">
+    <summary>View system and calculation details</summary>
+    <h3>Your equipment</h3>
     <dl className={styles.cards}>
       <div><dt>Solar array</dt><dd>{inputs.pv.dcKwp.toFixed(1)} kWp</dd></div>
       <div><dt>Inverter</dt><dd>{inputs.inverter.acKw.toFixed(1)} kW AC</dd></div>
@@ -74,5 +80,6 @@ export function ResultsDashboard({ inputs, outputs }: { inputs: PreviewInputs; o
         </dl>
       </>
     )}
+    </details>
   </section>;
 }

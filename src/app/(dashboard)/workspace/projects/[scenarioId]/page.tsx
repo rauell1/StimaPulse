@@ -120,10 +120,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ scenar
 
       <section className="ws-card" id="recommendation" aria-label="Recommendation">
         <p className="eyebrow">Recommendation</p>
-        <h2>{outputs ? "System Sizing & Performance Outcome" : "Recommendation pending"}</h2>
+        <h2>{outputs ? "Your recommended system" : "Your results are not ready yet"}</h2>
         {!outputs ? (
           <div>
-            <p className="ws-muted">Complete and calculate the assessment to see the recommended system sizing, dispatch simulation, and financial savings.</p>
+            <p className="ws-muted">Complete your assessment to see an equipment recommendation and estimated savings.</p>
             <div className="scenario-toolbar project-section-actions">
               <Link className="primary-button" href={`/workspace/projects/${scenario.id}/assessment`}>
                 Complete the assessment →
@@ -136,7 +136,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ scenar
             {resolvedDraft && (
               <div className="recommendation-group">
                 <h3 className="recommendation-group-title">
-                  Hardware Sizing Specifications
+                  Recommended equipment
                 </h3>
                 <dl className="client-summary">
                   <div>

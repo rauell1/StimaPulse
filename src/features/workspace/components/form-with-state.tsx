@@ -12,13 +12,18 @@ export function FormWithState({
   action,
   className,
   children,
+  successMessage = "Saved.",
 }: {
   action: (previous: ActionState, formData: FormData) => Promise<ActionState>;
   className?: string;
+  successMessage?: string;
   children: (pending: boolean) => ReactNode;
 }) {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(
-    action,
+  const [state, formAction, pending] = useActionState<ActionState & { success?: string }, FormData>(
+    async (previous, data) => {
+      const next = await action(previous, data);
+      return next.error ? next : { ...next, success: successMessage };
+    },
     {},
   );
 
@@ -29,7 +34,7 @@ export function FormWithState({
         <p className="auth-error settings-form-error" role="alert" aria-live="polite">
           {state.error}
         </p>
-      ) : null}
+      ) : state.success && !pending ? <p className="auth-success" role="status">{state.success}</p> : null}
     </form>
   );
 }

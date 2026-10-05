@@ -64,7 +64,7 @@ export function SaveScenarioForm({
           required
           maxLength={200}
           defaultValue={initialName ?? ""}
-          placeholder="e.g. 6 kWp + 10 kWh baseline"
+          placeholder="e.g. Solar with backup power"
         />
       </label>
       <p className="auth-error" role="alert" aria-live="polite">

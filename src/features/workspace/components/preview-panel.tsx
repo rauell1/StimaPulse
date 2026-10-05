@@ -1,5 +1,7 @@
 "use client";
 
+import { resultWarning } from "../result-warning";
+import { ResultSummary } from "./result-summary";
 import { useMemo } from "react";
 import { yieldSensitivity } from "@/domain/yield-sensitivity";
 import { runPreview } from "@/domain/engine";
@@ -82,7 +84,7 @@ export function PreviewPanel({ draft }: { draft: PlanDraft }) {
     return (
       <div className="preview-panel">
         <p className="auth-error" role="alert">
-          The preview cannot run with these inputs: {outcome.error}
+          Check your entries to calculate an estimate: {outcome.error}
         </p>
       </div>
     );
@@ -109,6 +111,9 @@ export function PreviewPanel({ draft }: { draft: PlanDraft }) {
 
   return (
     <div className="preview-panel">
+      <ResultSummary inputs={previewInputs} outputs={outcome.result} />
+      <details className="simple-disclosure">
+        <summary>View energy and calculation details</summary>
       <p className="preview-authority" role="note">
         Planning preview | {metadata.engineName} v{metadata.engineVersion}
       </p>
@@ -210,10 +215,11 @@ export function PreviewPanel({ draft }: { draft: PlanDraft }) {
         money={money}
       />
 
+      </details>
+
       {noTariff && (
         <p className="plan-step-note" role="note">
-          Enter your tariff in the Grid &amp; tariff step to see financial
-          outcomes. StimaPulse never assumes a price for your market.
+          Add the electricity price from your bill in the first step to estimate savings.
         </p>
       )}
 
@@ -221,7 +227,7 @@ export function PreviewPanel({ draft }: { draft: PlanDraft }) {
         <ul className="preview-warnings" aria-label="Validation warnings">
           {warnings.map((w) => (
             <li key={w.code} className={`sev-${w.severity}`}>
-              {w.message}
+              {resultWarning(w, previewInputs, outcome.result)}
             </li>
           ))}
         </ul>

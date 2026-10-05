@@ -28,7 +28,7 @@ export function ContinueHero({
       <section className="continue-hero ws-card" aria-label="Continue where you left off">
         <div>
           <p className="eyebrow"><span /> Next step</p>
-          <h2>Pick up where you left off.</h2>
+          <h2>Continue your project.</h2>
           <p className="ws-muted">{scenario.siteName} · {scenario.name}</p>
         </div>
         <div className="scenario-toolbar">
