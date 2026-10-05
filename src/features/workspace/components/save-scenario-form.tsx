@@ -58,13 +58,13 @@ export function SaveScenarioForm({
         </select>
       </label>
       <label>
-        Option name
+        Assessment name
         <input
           name="name"
           required
           maxLength={200}
           defaultValue={initialName ?? ""}
-          placeholder="e.g. 6 kWp + 10 kWh baseline"
+          placeholder="e.g. Main building backup plan"
         />
       </label>
       <p className="auth-error" role="alert" aria-live="polite">
@@ -75,7 +75,7 @@ export function SaveScenarioForm({
           ? "Saving…"
           : scenarioId
             ? "Save new version"
-            : "Save project option"}
+            : "Save assessment"}
       </button>
       {scenarioId && (
         <small className="field-hint">

@@ -41,7 +41,7 @@ function StepIdentity({
           />
         </label>
         <label>
-          Country / market
+          Country
           <select value={countryCode} onChange={(e) => setCountryCode(e.target.value)}>
             {SUPPORTED_MARKETS.map((m) => {
               const suffix = m.tier === "beta" ? " (Beta)" : m.tier === "unlocked" ? " (Unlocked)" : "";
@@ -73,7 +73,7 @@ function StepIdentity({
         onClick={onNext}
         disabled={!name.trim()}
       >
-        Choose systems →
+        Continue →
       </button>
     </div>
   );
@@ -128,7 +128,7 @@ function StepSystems({
       <div className="wizard-step-header">
         <span className="wizard-step-num">2 of 2</span>
         <h2>What should this project include?</h2>
-        <p className="ws-muted">Pick any combination. You can update these systems later.</p>
+        <p className="ws-muted">Choose what you want to plan. You can change this later.</p>
       </div>
 
       <div className="system-card-grid">

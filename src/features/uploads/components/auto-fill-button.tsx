@@ -20,6 +20,17 @@ export interface ProjectDocumentExtraction extends Record<string, unknown> {
   evChargerPowerKw?: number;
 }
 
+const documentLabels: Record<string, string> = {
+  energyDemandKwhPerDay: "Daily electricity use (kWh)", peakLoadKw: "Highest power needed (kW)",
+  essentialLoadKw: "Power needed during an outage (kW)", backupHours: "Backup time (hours)",
+  solarTargetCapacityKw: "Proposed solar capacity (kW)", batteryTargetCapacityKwh: "Proposed battery storage (kWh)",
+  utilityTariffRate: "Electricity price per kWh", inverterCapacityKw: "Inverter capacity (kW)",
+  countryCode: "Country", projectSummary: "Project summary", openQuestions: "Please check these details",
+};
+function documentFieldLabel(key: string) {
+  return documentLabels[key] ?? key.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/^./, c => c.toUpperCase());
+}
+
 export function AutoFillButton({ assetId, onExtracted }: { assetId: string, onExtracted: (data: ProjectDocumentExtraction) => void }) {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -86,6 +97,7 @@ export function AutoFillButton({ assetId, onExtracted }: { assetId: string, onEx
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "8px", alignItems: "flex-end" }}>
       <button
+        type="button"
         onClick={handleExtract}
         disabled={!retryable || loading || (status === "completed" && !reviewed) || ["loading", "processing", "scanning", "blocked"].includes(status)}
         style={{
@@ -100,7 +112,7 @@ export function AutoFillButton({ assetId, onExtracted }: { assetId: string, onEx
           gap: "6px",
         }}
       >
-        {loading || status === "loading" ? "Checking analysis..." : status === "scanning" ? "Waiting for security scan..." : status === "blocked" ? "File quarantined" : status === "processing" ? "Analyzing in background..." : status === "not_permitted" ? "AI analysis not permitted" : status === "failed" ? (retryable ? "Retry analysis" : "Analysis limit reached") : status === "idle" ? "Analyze document" : "Auto-fill from Document"}
+        {loading || status === "loading" ? "Checking your document..." : status === "scanning" ? "Checking file safety..." : status === "blocked" ? "File unavailable for safety" : status === "processing" ? "Reading your document..." : status === "not_permitted" ? "AI analysis not permitted" : status === "failed" ? (retryable ? "Retry analysis" : "Analysis limit reached") : status === "idle" ? "Analyze document" : "Use these details"}
       </button>
 
       {error && <p role="alert" style={{ margin: 0, maxWidth: "320px", color: "#b91c1c", fontSize: "12px" }}>{error}</p>}
@@ -114,24 +126,26 @@ export function AutoFillButton({ assetId, onExtracted }: { assetId: string, onEx
           fontSize: "12px",
           color: "#065f46",
           textAlign: "left",
-          width: "250px"
+          width: "100%",
+          maxWidth: "420px",
+          overflowWrap: "anywhere"
         }}>
-          <p style={{ margin: "0 0 8px 0", fontWeight: 600 }}>{applied ? "Applied to assessment" : "Analysis ready to apply"}</p>
+          <p style={{ margin: "0 0 8px 0", fontWeight: 600 }}>{applied ? "Applied to assessment" : "Ready to review"}</p>
           <p>Check these values against the original document before calculation. Missing values are not confirmed facts.</p>
           <p>Existing equipment and proposed additions are different inputs. A proposal deadline is not a completion date.</p>
           <ul style={{ margin: 0, paddingLeft: "16px", maxHeight: "280px", overflowY: "auto" }}>
             {Object.entries(result).map(([key, value]) => {
               if (value === undefined || value === null || key === "sourceEvidence") return null;
               const display = Array.isArray(value) ? value.join("; ") : String(value);
-              return <li key={key}><strong>{key}:</strong> {display}</li>;
+              return <li key={key}><strong>{documentFieldLabel(key)}:</strong> {display}</li>;
             })}
           </ul>
           {Array.isArray(result.sourceEvidence) && result.sourceEvidence.length > 0 && (
             <>
-              <p style={{ margin: "8px 0 4px", fontWeight: 600 }}>Source evidence</p>
+              <p style={{ margin: "8px 0 4px", fontWeight: 600 }}>Where these details came from</p>
               <ul style={{ margin: 0, paddingLeft: "16px", maxHeight: "200px", overflowY: "auto" }}>
                 {(result.sourceEvidence as { field: string; quote: string; page: number | null }[]).map(item => (
-                  <li key={item.field}><strong>{item.field}</strong>{item.page ? ` (page ${item.page})` : ""}: &ldquo;{item.quote}&rdquo;</li>
+                  <li key={item.field}><strong>{documentFieldLabel(item.field)}</strong>{item.page ? ` (page ${item.page})` : ""}: &ldquo;{item.quote}&rdquo;</li>
                 ))}
               </ul>
             </>

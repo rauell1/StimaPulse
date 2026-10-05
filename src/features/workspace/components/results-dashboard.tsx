@@ -23,12 +23,21 @@ export function ResultsDashboard({ inputs, outputs }: { inputs: PreviewInputs; o
   const node = (label: string, value: number) => <div className={styles.node}><span>{label}</span><strong>{energy(value)}</strong></div>;
   return <section className={styles.dashboard} aria-label="Visual results dashboard">
     <h2>Your system at a glance</h2>
+    <p className={styles.note}>These are planning estimates. Confirm your electricity use, prices and site conditions before buying equipment.</p>
     <dl className={styles.cards}>
-      <div><dt>Solar array</dt><dd>{inputs.pv.dcKwp.toFixed(1)} kWp</dd></div>
+      <div><dt>Estimated upfront cost</dt><dd>{money(inputs.financial.capexMinor)}</dd></div>
+      <div><dt>Estimated first-year saving</dt><dd>{money(f.savingsYear1Minor)}</dd></div>
+    </dl>
+    <p className={styles.note}>Savings shown here are before maintenance and replacement costs.</p>
+    {d.unservedKwhDay > 0 && <p role="status">This system does not meet all electricity needs on the modelled day. Review the power needs and equipment before proceeding.</p>}
+    <dl className={styles.cards}>
+      <div><dt>Solar panel capacity</dt><dd>{inputs.pv.dcKwp.toFixed(1)} kWp</dd></div>
       <div><dt>Inverter</dt><dd>{inputs.inverter.acKw.toFixed(1)} kW AC</dd></div>
-      <div><dt>Usable battery</dt><dd>{inputs.battery.usableKwh.toFixed(1)} kWh</dd></div>
+      <div><dt>Usable battery storage</dt><dd>{inputs.battery.usableKwh.toFixed(1)} kWh</dd></div>
       <div><dt>{annual ? "Annual demand including EV" : "Representative daily demand"}</dt><dd>{energy(annual ? annual.annual.loadKwh + annual.annual.evKwh : d.loadKwhDay + d.evKwhDay)}</dd></div>
     </dl>
+    <details className={styles.details}>
+    <summary>See energy use and calculation details</summary>
     <h3>Where energy moves</h3>
     <p className={styles.note}>Representative day, kWh at the AC bus. Arrows show direction, not proportional quantities. Storage losses and changes in stored energy occur inside the battery.</p>
     <div className={styles.flow}>
@@ -46,6 +55,9 @@ export function ResultsDashboard({ inputs, outputs }: { inputs: PreviewInputs; o
       </svg></div><p className={styles.note}>Solar is inverter AC output before battery losses. The monthly energy table below contains the exact values. Weather basis: {inputs.solarResource.source}.</p>
     </> : <p>Monthly results are unavailable for this older run. Run a new assessment to produce an annual chart.</p>}
     {inputs.battery.usableKwh > 0 && <BatteryHealthView inputs={inputs} outputs={outputs} />}
+    </details>
+    <details className={styles.details}>
+    <summary>See costs and savings breakdown</summary>
     <h3>How the savings are calculated</h3>
     <table className={styles.money}><caption>Representative-day operating cash flow</caption><tbody>
       <tr><th>Baseline energy cost without the system</th><td>{money(f.baselineCostDayMinor)}</td></tr>
@@ -58,9 +70,10 @@ export function ResultsDashboard({ inputs, outputs }: { inputs: PreviewInputs; o
     <p className={styles.note}>{inputs.tariff.netting === "net-metering" ? "Net-metering benefit includes import offsets and any surplus credit; it is not all cash revenue." : "Feed-in credits use the configured export tariff."} Tariff evidence: {inputs.tariff.source}, version {inputs.tariff.version}.{inputs.site.countryCode === "KE" ? " Kenya sites model gazetted EPRA energy rates and pass-through surcharges (FCC 3.51 KES/kWh, FERFA, INFA, REP, and 16% VAT)." : ""} Daily settlement is an illustration, not an annual bill.</p>
     <dl className={styles.cards}><div><dt>Initial investment</dt><dd>{money(inputs.financial.capexMinor)}</dd></div><div><dt>Annual maintenance, year one</dt><dd>{money(inputs.financial.omPerYearMinor)}</dd></div><div><dt>Modelled first-year saving</dt><dd>{money(f.savingsYear1Minor)}</dd></div></dl>
     <p className={styles.note}>First-year saving is before maintenance and replacements. Lifetime investment metrics account for these costs. {inputs.financial.replacements.length ? inputs.financial.replacements.map(r => `Year ${r.year}: ${money(r.costMinor)}`).join("; ") : "No replacement costs are scheduled in this run."} Changing export permission requires a new dispatch assessment; removing revenue alone would not model curtailment or battery operation correctly. Settlement benefit includes minor-unit rounding adjustments.</p>
+    </details>
     {((f.co2AvoidedKgYear !== null && f.co2AvoidedKgYear > 0) || (f.dieselDisplacedLitersYear !== null && f.dieselDisplacedLitersYear !== undefined && f.dieselDisplacedLitersYear > 0)) && (
       <>
-        <h3>Environmental &amp; ESG impact</h3>
+        <h3>Environmental impact</h3>
         <dl className={styles.cards}>
           {f.co2AvoidedKgYear !== null && f.co2AvoidedKgYear > 0 && (
             <div><dt>Avoided CO₂ emissions</dt><dd>{(f.co2AvoidedKgYear / 1000).toFixed(1)} t/yr</dd></div>

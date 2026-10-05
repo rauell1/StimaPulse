@@ -1324,3 +1324,16 @@ details.engineering-details {
 .ws-skeleton-title{width:min(420px,80%);height:48px}
 @keyframes ws-shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
 @media(prefers-reduced-motion:reduce){.ws-skeleton-block{animation:none}}
+
+/* A single, readable assessment step at a time. */
+.assessment-steps { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 12px; }
+.assessment-steps button { min-height: 44px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 8px; background: white; color: var(--ink); font: inherit; cursor: pointer; }
+.assessment-steps button[aria-current="step"] { background: var(--moss); color: white; border-color: var(--moss); }
+.assessment-steps button:focus-visible, .assessment-step-actions button:focus-visible { outline: 3px solid #276bba; outline-offset: 3px; }
+.plan-calculator.guided-assessment { display: block; max-width: 880px; margin-inline: auto; }
+.guided-assessment > .calc-col { position: static; max-height: none; }
+.guided-assessment > [hidden] { display: none; }
+.guided-assessment .calc-section-body { padding: 20px; gap: 16px; }
+.guided-assessment .calc-section > summary { padding: 16px 20px; font-size: 15px; }
+.assessment-step-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; max-width: 880px; margin: 20px auto; }
+@media (max-width: 600px) { .assessment-steps { flex-direction: column; } .assessment-steps button { text-align: left; } .guided-assessment .calc-col-header { flex-wrap: wrap; gap: 8px; } }

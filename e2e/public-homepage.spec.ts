@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test.describe("public launch experience", () => {
   test("homepage explains the institutional offer and primary actions", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1, name: /plan the system/i })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: /plan reliable power/i })).toBeVisible();
     await expect(page.getByRole("main").getByRole("link", { name: /request an assessment/i }).first()).toBeVisible();
     await expect(page.getByRole("link", { name: /open your workspace/i })).toBeVisible();
     await expect(page.getByText(/not a substitute for a licensed site survey/i)).toBeVisible();

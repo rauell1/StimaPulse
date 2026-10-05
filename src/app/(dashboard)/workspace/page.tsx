@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Overview" };
 
 function HomeSkeleton() {
-  return <SkeletonCards label="Loading your portfolio" />;
+  return <SkeletonCards label="Loading your projects" />;
 }
 
 async function HomeContent({ organizationId }: { organizationId: string }) {
@@ -37,7 +37,7 @@ async function HomeContent({ organizationId }: { organizationId: string }) {
       <ContinueHero scenario={heroScenario} fallback={fallback} />
 
       {stats.siteCount > 0 && (
-        <OverviewMetrics aggregates={aggregates} />
+        <details className="engineering-details"><summary>See project totals and estimates</summary><OverviewMetrics aggregates={aggregates} /></details>
       )}
 
       <section className="ws-stats" aria-label="Workspace summary">
@@ -59,9 +59,9 @@ export default async function HomePage() {
   return (
     <main>
       <header className="ws-header">
-        <p className="eyebrow"><span /> Portfolio Overview</p>
+        <p className="eyebrow"><span /> Your projects</p>
         <h1>Good to see you, {context.displayName}.</h1>
-        <p className="ws-muted">Here is the current state of your energy portfolio.</p>
+        <p className="ws-muted">Continue where you left off, or start a new project.</p>
       </header>
       <Suspense fallback={<HomeSkeleton />}>
         <HomeContent organizationId={context.organization.id} />

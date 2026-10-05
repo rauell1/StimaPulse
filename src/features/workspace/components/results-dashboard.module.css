@@ -18,3 +18,7 @@
 .money td { text-align: right; font-variant-numeric: tabular-nums; }
 @media(max-width:600px) { .flow { grid-template-columns: 1fr; } .arrow { text-align: center; transform: rotate(90deg); } }
 @media print { .dashboard { background: white; padding: 0; border: 0; } .flow { grid-template-columns: 1fr auto 1fr auto 1fr; } .arrow { transform: none; } .chart { min-width: 0; } .scroll { overflow: visible; } .cards, .flow, .chart, .money { break-inside: avoid; } }
+.details { margin: 1rem 0; border-top: 1px solid var(--line); padding-top: 1rem; }
+.details > summary { padding: .6rem 0; min-height: 44px; cursor: pointer; font-weight: 600; }
+.details > summary:focus-visible { outline: 3px solid #276bba; outline-offset: 3px; }
+@media print { .details::details-content { content-visibility: visible; } }

@@ -109,6 +109,15 @@ export function PreviewPanel({ draft }: { draft: PlanDraft }) {
 
   return (
     <div className="preview-panel">
+      <p>Check these estimates, then save your assessment. Final equipment and costs need a site review.</p>
+      <dl className="preview-kpis">
+        <div><dt>Estimated upfront cost</dt><dd>{money(previewInputs.financial.capexMinor)}</dd></div>
+        <div><dt>Estimated yearly saving</dt><dd>{noTariff ? "Add electricity price" : money(financial.savingsYear1Minor)}</dd></div>
+        <div><dt>Your requested backup time</dt><dd>{draft.backupHours} hours</dd></div>
+      </dl>
+      <p className="plan-step-note">Savings are before maintenance and replacement costs. Backup time is your target, not a guarantee; check the equipment warnings below.</p>
+      <details className="engineering-details">
+      <summary>See calculation details</summary>
       <p className="preview-authority" role="note">
         Planning preview | {metadata.engineName} v{metadata.engineVersion}
       </p>
@@ -210,9 +219,10 @@ export function PreviewPanel({ draft }: { draft: PlanDraft }) {
         money={money}
       />
 
+      </details>
       {noTariff && (
         <p className="plan-step-note" role="note">
-          Enter your tariff in the Grid &amp; tariff step to see financial
+          Enter your electricity price in step 1 to see financial
           outcomes. StimaPulse never assumes a price for your market.
         </p>
       )}

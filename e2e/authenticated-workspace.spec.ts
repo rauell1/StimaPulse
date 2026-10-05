@@ -15,7 +15,7 @@ for (const [route, heading] of [
   ["/workspace/decisions", "Move the recommendation toward implementation."],
   ["/workspace/simulate", "Explore technical behavior."],
   ["/workspace/water", "Water-energy intelligence."],
-  ["/workspace/account", "Account"],
+  ["/workspace/account", "Your account"],
 ] as const) {
   test(`${route} renders its authenticated surface without page errors`, async ({ page }) => {
     const errors: string[] = [];
@@ -37,7 +37,7 @@ test("authenticated planning and report surfaces remain navigable", async ({ pag
   await page.goto("/workspace");
   await expect(page).not.toHaveURL(/\/auth\/sign-in/);
   await page.goto("/workspace/plan");
-  await expect(page.getByRole("heading", { name: /inputs|equipment|results|site|plan/i }).first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: /your power needs|add a project first/i }).first()).toBeVisible();
   await page.goto("/workspace/projects");
   await expect(page.getByRole("heading", { name: /projects/i }).first()).toBeVisible();
 });
@@ -63,6 +63,23 @@ test("plan page loads scenario form with labeled controls", async ({ page }) => 
   // The plan surface has some kind of input or form control
   const controls = page.locator("input, select, textarea").first();
   await expect(controls).toBeVisible();
+});
+
+test("assessment steps keep answers and move keyboard focus", async ({ page }) => {
+  await page.goto("/workspace/plan");
+  const electricity = page.getByRole("spinbutton", { name: /daily electricity use/i });
+  await electricity.fill("42");
+  await page.getByRole("button", { name: "Continue to your system", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Your system", exact: true })).toBeFocused();
+  await expect(electricity).not.toBeVisible();
+  await page.getByRole("button", { name: "Review your assessment", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Review and save", exact: true })).toBeFocused();
+  await page.getByLabel("Assessment name", { exact: true }).fill("Backup plan");
+  await page.getByRole("button", { name: /your power needs/i }).click();
+  await expect(electricity).toHaveValue("42");
+  await page.getByRole("button", { name: /review and save/i }).click();
+  await expect(page.getByLabel("Assessment name", { exact: true })).toHaveValue("Backup plan");
+  await expect(page.getByRole("button", { name: "Save assessment", exact: true })).toBeVisible();
 });
 
 test("overview page renders without JS errors", async ({ page }) => {
