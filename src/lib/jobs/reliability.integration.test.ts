@@ -1,0 +1,116 @@
+import { afterAll,beforeAll,describe,expect,it,vi } from "vitest";
+import postgres from "postgres";
+import { drizzle } from "drizzle-orm/postgres-js";
+import { PgDialect } from "drizzle-orm/pg-core";
+import { sql, type SQL } from "drizzle-orm";
+const url=process.env.LOCAL_POSTGRES_URL;
+const local=Boolean(url && /@(127\.0\.0\.1|localhost)(:\d+)?\//.test(url));
+const mocks=vi.hoisted(()=>({execute:vi.fn(),insert:vi.fn(),select:vi.fn(),update:vi.fn(),publish:vi.fn(),env:{BACKGROUND_JOBS_MODE:'qstash',REPORT_ARTIFACTS_MODE:'off',QSTASH_TOKEN:'test',APP_BASE_URL:'https://example.test'}}));
+vi.mock('@/db',()=>({db:()=>({execute:mocks.execute,insert:mocks.insert,select:mocks.select,update:mocks.update})}));
+vi.mock('@/lib/config/env',()=>({serverEnv:()=>mocks.env}));
+vi.mock('@upstash/qstash',()=>({Client:class {publishJSON=mocks.publish}}));
+import { processAuthoritativeRun } from '@/features/workspace/run-worker';
+import { baseFixture } from '@/domain/engine/fixtures';
+import { assumptionSets,calculationRuns,sites,scenarios } from '@/db/schema';
+import { claimJob,finishJob,jobFence,outboxInsert,dispatchOutbox } from './outbox';
+import { reserveAiBudget,settleAiBudget } from '@/lib/security/ai-budget';
+import { usageReservationQuery } from '@/lib/security/reservations';
+describe.skipIf(!local)('durable jobs and atomic budgets on real PostgreSQL',()=>{
+  const database=postgres(local?url!:'postgresql://unused:unused@localhost/unused',{max:25});
+  const dialect=new PgDialect();
+  const org=crypto.randomUUID(),other=crypto.randomUUID();
+  const execute=async(q:SQL,connection:typeof database|postgres.TransactionSql=database)=>{
+    const built=dialect.sqlToQuery(q);return connection.unsafe(built.sql,built.params as Parameters<typeof database.unsafe>[1]);
+  };
+  beforeAll(async()=>{
+    await database`INSERT INTO organizations(id,name) VALUES (${org},'Reliability test'),(${other},'Foreign test')`;
+    mocks.execute.mockImplementation(async(q:SQL)=>({rows:await execute(q)}));
+    mocks.insert.mockImplementation((table:Parameters<ReturnType<typeof drizzle>['insert']>[0])=>drizzle(database).insert(table));
+    const orm=drizzle(database);mocks.select.mockImplementation(orm.select.bind(orm));mocks.update.mockImplementation(orm.update.bind(orm));
+    mocks.publish.mockResolvedValue({messageId:'fixture'});
+  });
+  afterAll(async()=>{await database`DELETE FROM organizations WHERE id IN (${org},${other})`;await database.end();});
+  it('admits only one of twenty concurrent requests with one unit left',async()=>{
+    const resource='concurrent';
+    await execute(usageReservationQuery(org,crypto.randomUUID(),resource,49,50));
+    const results=await Promise.allSettled(Array.from({length:20},()=>execute(usageReservationQuery(org,crypto.randomUUID(),resource,1,50))));
+    expect(results.filter(r=>r.status==='fulfilled')).toHaveLength(1);
+    expect((await database`SELECT used FROM usage_counters WHERE organization_id=${org} AND resource=${resource}`)[0].used).toBe(50);
+    expect((await database`SELECT count(*)::int AS n FROM usage_reservations WHERE organization_id=${org} AND resource=${resource}`)[0].n).toBe(2);
+  });
+  it('does not double charge an idempotent request and isolates organizations',async()=>{
+    const id=crypto.randomUUID();
+    await Promise.all(Array.from({length:8},()=>execute(usageReservationQuery(org,id,'idempotent',1,1))));
+    expect((await database`SELECT used FROM usage_counters WHERE organization_id=${org} AND resource='idempotent'`)[0].used).toBe(1);
+    await execute(usageReservationQuery(other,crypto.randomUUID(),'idempotent',1,1));
+  });
+  it('rolls a reservation back with its failed business write',async()=>{
+    const id=crypto.randomUUID();
+    await expect(database.begin(async tx=>{await execute(usageReservationQuery(org,id,'rollback',1,5),tx);await tx`SELECT 1/0`;})).rejects.toThrow();
+    expect(await database`SELECT id FROM usage_reservations WHERE id=${id}`).toHaveLength(0);
+  });
+  it('settles confirmed AI usage once without refunding an unknown call',async()=>{
+    vi.stubEnv('AI_INPUT_MICROUSD_PER_MILLION_TOKENS','1000000');
+    vi.stubEnv('AI_OUTPUT_MICROUSD_PER_MILLION_TOKENS','1000000');
+    vi.stubEnv('AI_DAILY_BUDGET_MICROUSD','1000000');
+    try {
+      const reservation=await reserveAiBudget(org,1000,200);
+      await settleAiBudget(reservation,{});
+      expect((await database`SELECT units FROM usage_reservations WHERE id=${reservation.id}`)[0].units).toBe(reservation.maximum);
+      await Promise.all(Array.from({length:8},()=>settleAiBudget(reservation,{inputTokens:10,outputTokens:5})));
+      expect((await database`SELECT used FROM usage_counters WHERE organization_id=${org} AND resource='ai-microusd'`)[0].used).toBe(15);
+    } finally {vi.unstubAllEnvs();}
+  });
+  it('claims once and fences a stale worker after lease recovery',async()=>{
+    const id=crypto.randomUUID();await outboxInsert('optimization-study',id,org);
+    const claims=await Promise.all(Array.from({length:10},()=>claimJob('optimization-study',id)));
+    const first=claims.find(Boolean)!;expect(claims.filter(Boolean)).toHaveLength(1);
+    await database`UPDATE job_outbox SET lease_until=now()-interval '1 second' WHERE entity_id=${id}`;
+    const second=(await claimJob('optimization-study',id))!;expect(second).not.toBe(first);
+    expect((await execute(sql`SELECT ${jobFence('optimization-study',id,first)} AS owns`))[0].owns).toBe(false);
+    await finishJob('optimization-study',id,first,true);
+    expect((await database`SELECT state FROM job_outbox WHERE entity_id=${id}`)[0].state).toBe('running');
+    await finishJob('optimization-study',id,second,true);
+  });
+  it('keeps failed publication recoverable and records later acknowledgement',async()=>{
+    const id=crypto.randomUUID();await outboxInsert('authoritative-run',id,org);
+    mocks.publish.mockRejectedValue(new Error('provider unavailable'));
+    expect((await dispatchOutbox()).failed).toBeGreaterThan(0);
+    expect((await database`SELECT state FROM job_outbox WHERE entity_id=${id}`)[0].state).toBe('pending');
+    await database`UPDATE job_outbox SET next_attempt_at=now() WHERE entity_id=${id}`;
+    mocks.publish.mockResolvedValue({messageId:'recovered'});
+    expect((await dispatchOutbox()).published).toBeGreaterThan(0);
+    expect((await database`SELECT state FROM job_outbox WHERE entity_id=${id}`)[0].state).toBe('dispatched');
+    await database`UPDATE job_outbox SET state='succeeded' WHERE entity_id=${id}`;
+  });
+  it('persists an authoritative result and its event once under duplicate delivery',async()=>{
+    const site=crypto.randomUUID(),scenario=crypto.randomUUID(),assumption=crypto.randomUUID(),run=crypto.randomUUID();
+    const orm=drizzle(database);
+    await orm.insert(sites).values({id:site,organizationId:org,name:'Fixture site',countryCode:'KE',timezone:'Africa/Nairobi'});
+    await orm.insert(scenarios).values({id:scenario,siteId:site,name:'Fixture scenario'});
+    const inputs=baseFixture();inputs.tariff.evidence={sourceUrl:'https://example.test/invoice',reviewedBy:'fixture',reviewedAt:new Date().toISOString().slice(0,10),effectiveFrom:'2026-01-01',effectiveTo:'2099-01-01'};
+    await orm.insert(assumptionSets).values({id:assumption,scenarioId:scenario,version:1,schemaVersion:inputs.schemaVersion,data:{previewInputs:inputs},createdBy:'fixture'});
+    await orm.insert(calculationRuns).values({id:run,scenarioId:scenario,assumptionSetId:assumption,engineName:'fixture',engineVersion:'fixture',schemaVersion:inputs.schemaVersion,authority:'authoritative',inputs,requestedBy:'fixture'});
+    await outboxInsert('authoritative-run',run,org);
+    const results=await Promise.all([processAuthoritativeRun(run),processAuthoritativeRun(run)]);
+    expect(results.filter(r=>r.status==='succeeded')).toHaveLength(1);
+    const [stored]=await database`SELECT status,outputs FROM calculation_runs WHERE id=${run}`;
+    expect(stored.status).toBe('succeeded');expect(stored.outputs.annual.metadata.authority).toBe('authoritative');
+    expect((await database`SELECT count(*)::int AS n FROM calculation_run_events WHERE run_id=${run} AND event_type='succeeded'`)[0].n).toBe(1);
+  });
+  it('keeps quota/outbox internals inaccessible to end-user SQL roles',async()=>{
+    await database.unsafe('GRANT USAGE ON SCHEMA public TO authenticated; GRANT SELECT, INSERT, UPDATE, DELETE ON job_outbox,usage_counters,usage_reservations,erasure_requests,consent_receipts TO authenticated');
+    await database.begin(async tx=>{
+      await tx.unsafe('SET LOCAL ROLE authenticated');
+      expect(await tx`SELECT * FROM usage_counters`).toHaveLength(0);
+      expect(await tx`SELECT * FROM job_outbox`).toHaveLength(0);
+      expect(await tx`SELECT * FROM erasure_requests`).toHaveLength(0);
+    });
+    await expect(database.begin(async tx=>{await tx.unsafe('SET LOCAL ROLE authenticated');await tx`INSERT INTO usage_counters(organization_id,resource,"window",used) VALUES (${org},'forged','2026-10-05',0)`;})).rejects.toThrow();
+  });
+  it('refuses claims when the organization is fenced for erasure',async()=>{
+    const id=crypto.randomUUID();await outboxInsert('optimization-study',id,other);
+    await database`UPDATE organizations SET deleted_at=now() WHERE id=${other}`;
+    expect(await claimJob('optimization-study',id)).toBeNull();
+  });
+});

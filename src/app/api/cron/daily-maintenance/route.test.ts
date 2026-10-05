@@ -1,5 +1,6 @@
 vi.mock("@/lib/operations/heartbeat-store", () => ({ recordHeartbeat: vi.fn().mockResolvedValue(undefined) }));
 import { del } from "@vercel/blob";
+import { cacheSet } from "@/lib/cache/redis";
 import { recordHeartbeat } from "@/lib/operations/heartbeat-store";
 vi.mock("@vercel/blob", () => ({ del: vi.fn().mockResolvedValue(undefined) }));
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -50,10 +51,12 @@ describe("/api/cron/daily-maintenance (all 5 maintenance crons)", () => {
 
   beforeEach(() => {
     process.env.CRON_SECRET = TEST_SECRET;
+    vi.stubGlobal("fetch",vi.fn().mockResolvedValue(Response.json({time_last_update_unix:Math.floor(Date.now()/1000),rates:{USD:1,KES:130,TZS:2600,UGX:3750,RWF:1300,EUR:0.92,GBP:0.79,ZAR:18.5}})));
   });
 
   afterEach(() => {
     process.env.CRON_SECRET = originalEnv;
+    vi.unstubAllGlobals();
   });
 
   it("returns 500 if CRON_SECRET is not configured on the server", async () => {
@@ -157,4 +160,14 @@ it("signals cleanup failure and retains retryable references when Blob is unavai
   expect(response.status).toBe(503);
   expect((await response.json()).ok).toBe(false);
   expect(vi.mocked(recordHeartbeat)).toHaveBeenLastCalledWith("daily-maintenance", "failed", expect.objectContaining({ failedTasks: expect.arrayContaining(["databaseHygiene"]) }));
+});
+
+it("does not overwrite live FX evidence with a benchmark when the provider fails",async()=>{
+  vi.stubEnv("CRON_SECRET","fx-test-secret-123456789");vi.stubGlobal("fetch",vi.fn().mockRejectedValue(new Error("offline")));
+  vi.mocked(cacheSet).mockClear();
+  try {
+    const response=await POST(new Request("http://localhost/api/cron/daily-maintenance",{headers:{authorization:"Bearer fx-test-secret-123456789"},method:"POST"}));
+    expect((await response.json()).tasks.fx.status).toBe("error");
+    expect(vi.mocked(cacheSet).mock.calls.some(call=>call[0]==="fx_rates_usd")).toBe(false);
+  }finally{vi.unstubAllGlobals();vi.unstubAllEnvs();}
 });

@@ -68,8 +68,9 @@ export function convertMoney(
   const fromExp = fromMarket?.minorUnitExponent ?? 2;
   const toExp = toMarket?.minorUnitExponent ?? 2;
 
-  const fromRate = FX_RATES_TO_USD[fromCurrency] ?? 1;
-  const toRate = FX_RATES_TO_USD[toCurrency] ?? 1;
+  const fromRate = FX_RATES_TO_USD[fromCurrency];
+  const toRate = FX_RATES_TO_USD[toCurrency];
+  if (!fromRate || !toRate) throw new Error("No benchmark FX rate for this currency. Supply a reviewed same-currency catalog.");
 
   // Convert minor to major
   const amountMajor = amountMinor / Math.pow(10, fromExp);
@@ -99,6 +100,8 @@ export function translateCatalog(
 
   const cloned = JSON.parse(JSON.stringify(catalog)) as SizingCatalog;
   cloned.costBook.currency = targetCurrency;
+  cloned.source = `${cloned.source}; benchmark FX estimate, requires price review`;
+  cloned.governance = {...cloned.governance,reviewStatus:"draft",reviewedAt:null,notes:"Currency-converted benchmark estimate. Review local prices before publication."};
   cloned.costBook.region = targetRegion;
   
   // Translate panels

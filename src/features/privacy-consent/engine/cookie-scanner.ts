@@ -29,15 +29,12 @@ export class CookieScannerEngine {
         id: `cookie-${name}`,
         name,
         domain: window.location.hostname,
-        duration: name.startsWith("_ga") ? "2 years" : "Session",
+        duration: "Unknown (browser does not expose expiry)",
         category: known.category || (name.includes("auth") || name.includes("session") ? "necessary" : "uncategorized"),
         description: known.description || "Discovered browser cookie.",
         type: "cookie",
         provider: known.provider || window.location.hostname,
-        security: {
-          secure: window.location.protocol === "https:",
-          sameSite: "Lax",
-        },
+
       });
     }
 

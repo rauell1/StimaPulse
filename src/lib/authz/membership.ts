@@ -1,4 +1,4 @@
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { organizationMembers, organizations } from "@/db/schema";
 import type { Actor } from "./policy";
@@ -25,6 +25,7 @@ export async function resolveActor(
         eq(organizationMembers.authUserId, authUserId),
         eq(organizationMembers.organizationId, organizationId),
         isNull(organizations.deletedAt),
+        sql`NOT EXISTS (SELECT 1 FROM erasure_requests e WHERE e.auth_user_id=${authUserId})`,
       ),
     )
     .limit(1);

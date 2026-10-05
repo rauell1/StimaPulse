@@ -1,0 +1,31 @@
+[Unit]
+Description=StimaPulse private malware scan worker
+After=network-online.target clamav-daemon.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=stimapulse-scan
+Group=stimapulse-scan
+EnvironmentFile=/etc/stimapulse/scan-worker.env
+Environment=STIMAPULSE_STATUS_FILE=/var/lib/stimapulse-scan/status.json
+ExecStart=/usr/bin/node /opt/stimapulse/scripts/scan-worker/worker.mjs
+Restart=always
+RestartSec=10
+StateDirectory=stimapulse-scan
+StateDirectoryMode=0700
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+MemoryMax=512M
+CPUQuota=50%
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

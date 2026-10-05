@@ -34,15 +34,14 @@ describe("Privacy & Cookie Compliance Engine", () => {
     expect(gcmOptOut.security_storage).toBe("granted");
   });
 
-  it("generates valid IAB TCF 2.3 TC Strings and TCF State", () => {
+  it("does not fabricate a TC string or vendor consent without a validated CMP", () => {
     const tcString = generateTCString(sampleOptIn);
-    expect(tcString).toContain("CPx");
-    expect(tcString).toContain("B1111");
+    expect(tcString).toBe("");
 
     const tcfState = buildTCFState(sampleOptIn, true);
     expect(tcfState.gdprApplies).toBe(true);
-    expect(tcfState.purposeConsents[1]).toBe(true);
-    expect(tcfState.vendorConsents[1]).toBe(true);
+    expect(tcfState.purposeConsents).toEqual({});
+    expect(tcfState.vendorConsents).toEqual({});
   });
 
   it("generates Privacy Policy, Cookie Statement, and Terms of Service", () => {

@@ -60,30 +60,31 @@ async function main() {
   console.log(`drizzle.__drizzle_migrations: ${totalRows} rows, ${applied.size} distinct hashes`);
 
   const missing: string[] = [];
+  const localHashes = new Set<string>();
+  const lineEndingMismatch: string[] = [];
   for (const entry of entries) {
     const file = path.join(process.cwd(), "drizzle", `${entry.tag}.sql`);
     if (!existsSync(file)) {
       missing.push(`${entry.tag} (SQL file missing from repo)`);
       continue;
     }
-    const hash = createHash("sha256").update(readFileSync(file, "utf8")).digest("hex");
-    if (!applied.has(hash)) missing.push(entry.tag);
+    const content = readFileSync(file, "utf8");
+    const hash = createHash("sha256").update(content).digest("hex");
+    localHashes.add(hash);
+    const lfHash = createHash("sha256").update(content.replace(/\r\n/g, "\n")).digest("hex");
+    if (!applied.has(hash) && applied.has(lfHash)) {
+      lineEndingMismatch.push(entry.tag);
+      localHashes.add(lfHash);
+    } else if (!applied.has(hash)) missing.push(entry.tag);
   }
 
-  if (applied.size > entries.length) {
-    console.warn(
-      `Warning: the database has ${applied.size} applied migrations but this checkout has ${entries.length} - the DB is ahead of this code.`,
-    );
-  }
-
-  if (missing.length > 0) {
-    console.error(
-      `Blocking deploy: database is behind the repo by ${missing.length} migration(s) (target: ${target}):`,
-    );
-    for (const tag of missing) console.error(`  - ${tag}`);
-    console.error("");
-    console.error("Apply them to the TARGET database before deploying:");
-    console.error("  DATABASE_URL_UNPOOLED=<direct-neon-url> npm run db:migrate");
+  const unknown = [...applied].filter(hash => !localHashes.has(hash));
+  if (missing.length || unknown.length || lineEndingMismatch.length) {
+    console.error(`Blocking deploy: migration history differs (target: ${target}).`);
+    for (const tag of lineEndingMismatch) console.error(`  CRLF checkout mismatch: ${tag}. Restore LF endings; do not edit the database ledger.`);
+    for (const tag of missing) console.error(`  Missing exact hash: ${tag}. It may be unapplied or modified after application.`);
+    if (unknown.length) console.error(`  ${unknown.length} database hashes are absent from this checkout. Verify branch and immutable migration files.`);
+    console.error("Compare the ledger and Git history before applying SQL. Do not replay historical migrations or rewrite recorded hashes blindly.");
     process.exit(1);
   }
 

@@ -4,6 +4,7 @@ import { processAuthoritativeRun } from "@/features/workspace/run-worker";
 import { serverEnv } from "@/lib/config/env";
 import { logger } from "@/lib/observability/logger";
 
+export const maxDuration = 60;
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 

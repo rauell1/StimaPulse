@@ -48,6 +48,7 @@ export class AutoBlockerEngine {
     if (category === "necessary") return;
 
     if (!this.currentConsent[category]) {
+      if(script.src) script.setAttribute("data-src",script.src);
       script.type = "text/plain";
       script.removeAttribute("src");
     } else if (script.type === "text/plain" && script.getAttribute("data-src")) {

@@ -30,6 +30,7 @@ export function ConsentAnalyticsDashboard() {
 
   return (
     <div className="space-y-6">
+      <p>These records describe this browser. They are not a site-wide compliance audit or a cookie security scan.</p>
       {/* Top Metric Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-1">

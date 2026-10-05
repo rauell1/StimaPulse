@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { and, asc, eq, or, sql } from "drizzle-orm";
 import { db, type Database } from "@/db";
 import {
+  consentReceipts,
   uploadedAssets,
   generatedReports,
   waterAssetDocuments,
@@ -37,6 +38,7 @@ async function eraseAppData(
   authUserId: string,
   email: string,
 ): Promise<void> {
+  const deadline=Date.now()+45_000;
   const memberships = await database
     .select({
       organizationId: organizationMembers.organizationId,
@@ -65,8 +67,12 @@ async function eraseAppData(
       const assets = await database.select({ objectKey: uploadedAssets.objectKey }).from(uploadedAssets).where(eq(uploadedAssets.organizationId, membership.organizationId));
       const reports = await database.select({ objectKey: generatedReports.objectKey }).from(generatedReports).where(eq(generatedReports.organizationId, membership.organizationId));
       const waterDocuments = await database.select({ objectKey: waterAssetDocuments.objectKey }).from(waterAssetDocuments).where(eq(waterAssetDocuments.organizationId, membership.organizationId));
-      for (const object of [...assets, ...reports, ...waterDocuments]) {
-        if (object.objectKey) await del(object.objectKey);
+      for (const object of [...assets.map(o=>({...o,table:uploadedAssets})), ...reports.map(o=>({...o,table:generatedReports})), ...waterDocuments.map(o=>({...o,table:waterAssetDocuments}))]) {
+        if(Date.now()>deadline) throw new Error("Erasure checkpoint saved; remaining storage will be retried");
+        if (object.objectKey) {
+          await del(object.objectKey);
+          await database.delete(object.table).where(and(eq(object.table.objectKey,object.objectKey),eq(object.table.organizationId,membership.organizationId)));
+        }
       }
       operations.push(
         database
@@ -105,6 +111,7 @@ async function eraseAppData(
   }
 
   operations.push(
+    database.delete(consentReceipts).where(eq(consentReceipts.authUserId, authUserId)),
     database.delete(platformAuditEvents).where(eq(platformAuditEvents.authUserId, authUserId)),
     database
       .delete(emailSubscribers)
@@ -140,9 +147,33 @@ async function eraseNeonAuthUser(
 export async function deleteAccount(
   input: { authUserId: string; email: string },
   database: Database = db(),
-): Promise<void> {
-  await eraseAppData(database, input.authUserId, input.email);
-  await eraseNeonAuthUser(database, input.authUserId, input.email);
+): Promise<{status:"completed"|"pending"}> {
+  await database.execute(sql`INSERT INTO erasure_requests(auth_user_id,email) VALUES (${input.authUserId},${input.email}) ON CONFLICT(auth_user_id) DO NOTHING`);
+  const attemptId=crypto.randomUUID();
+  const claimed=await database.execute(sql`UPDATE erasure_requests SET attempt_id=${attemptId}::uuid,lease_until=now()+interval '5 minutes',attempts=attempts+1
+    WHERE auth_user_id=${input.authUserId} AND phase<>'completed' AND attempts<10 AND (lease_until IS NULL OR lease_until<=now()) RETURNING phase`);
+  if(!claimed.rows.length) {
+    const current=await database.execute(sql`SELECT phase FROM erasure_requests WHERE auth_user_id=${input.authUserId}`);
+    return {status:current.rows[0]?.phase==='completed'?'completed':'pending'};
+  }
+  try {
+    // Fence organization work before touching external objects; retained keys permit retries.
+    await database.execute(sql`UPDATE organizations o SET deleted_at=COALESCE(deleted_at,now())
+      WHERE EXISTS(SELECT 1 FROM organization_members m WHERE m.organization_id=o.id AND m.auth_user_id=${input.authUserId})
+      AND NOT EXISTS(SELECT 1 FROM organization_members m WHERE m.organization_id=o.id AND m.auth_user_id<>${input.authUserId})`);
+    await database.execute(sql`DELETE FROM neon_auth.session WHERE "userId"=${input.authUserId}`);
+    if(claimed.rows[0].phase==='requested') {
+      await eraseAppData(database, input.authUserId, input.email);
+      await database.execute(sql`UPDATE erasure_requests SET phase='app_erased' WHERE auth_user_id=${input.authUserId} AND attempt_id=${attemptId}::uuid`);
+    }
+    await eraseNeonAuthUser(database, input.authUserId, input.email);
+    await database.execute(sql`UPDATE erasure_requests SET phase='completed',email=NULL,lease_until=NULL,completed_at=now()
+      WHERE auth_user_id=${input.authUserId} AND attempt_id=${attemptId}::uuid`);
+  } catch(error) {
+    await database.execute(sql`UPDATE erasure_requests SET lease_until=NULL WHERE auth_user_id=${input.authUserId} AND attempt_id=${attemptId}::uuid`);
+    throw error;
+  }
+
   logger.info("account erasure completed", {
     userHash: createHash("sha256")
       .update(input.authUserId)
@@ -150,6 +181,7 @@ export async function deleteAccount(
       .slice(0, 16),
     erasedAt: new Date().toISOString(),
   });
+  return {status:"completed"};
 }
 
 export const accountDeletionInternals = { successor };

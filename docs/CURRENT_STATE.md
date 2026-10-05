@@ -87,3 +87,6 @@ E2E_AUTH_EMAIL=e2e@example.test E2E_AUTH_PASSWORD='test-only-password' npm run t
 Never use production credentials or a production database for browser automation.
 
 Urgent security remediation and rollout evidence: [SECURITY_HARDENING.md](./SECURITY_HARDENING.md).
+
+
+Production readiness candidate: see [implementation and rollout](PRODUCTION_READINESS_IMPLEMENTATION.md) and [detailed plan](PRODUCTION_READINESS_PLAN.md). Candidate changes are on `test,ci`. Apply pending migrations before deploying the candidate; builds no longer apply migrations or seeds. Live provider acceptance is outstanding.

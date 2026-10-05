@@ -37,21 +37,22 @@ export async function confirmAccountDeletion(formData: FormData): Promise<void> 
   const verified = readEmailToken(token, "delete-account");
   if (!verified.ok || !verified.subject) redirect("/account/delete?invalid=1");
 
+  const currentUserId=(await auth.getSession()).data?.user.id;
+  let deletionStatus:"completed"|"pending"="pending";
   try {
-    await deleteAccount({
+    deletionStatus=(await deleteAccount({
       authUserId: verified.subject,
       email: verified.email,
-    });
+    })).status;
   } catch (error) {
     logger.error("account erasure failed", {
-      reason: error instanceof Error ? error.message : "unknown",
+      errorType: error instanceof Error ? error.name : "UnknownError",
     });
     redirect(`/account/delete?token=${encodeURIComponent(token)}&error=1`);
   }
 
-  const { data: session } = await auth.getSession();
-  if (session?.user.id === verified.subject) {
+  if (currentUserId === verified.subject) {
     await auth.signOut().catch(() => undefined);
   }
-  redirect("/account/deleted");
+  redirect(deletionStatus==="completed"?"/account/deleted":"/account/deletion-pending");
 }

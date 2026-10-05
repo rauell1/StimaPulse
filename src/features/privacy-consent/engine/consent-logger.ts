@@ -14,7 +14,7 @@ export class ConsentLoggerEngine {
     const record: ConsentLogRecord = {
       id: typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `log-${Date.now()}-${Math.random().toString(36).substr(2, 6)}`,
       timestamp: new Date().toISOString(),
-      anonymizedIp: "192.168.x.x (Anonymized)",
+      anonymizedIp: "Not collected",
       region,
       categories: { ...categories },
       language,
@@ -49,32 +49,7 @@ export class ConsentLoggerEngine {
       // Parse error
     }
 
-    return [
-      {
-        id: "demo-log-001",
-        timestamp: new Date(Date.now() - 3600000).toISOString(),
-        anonymizedIp: "197.232.x.x (Anonymized)",
-        region: "EU",
-        categories: { necessary: true, functional: true, analytics: true, marketing: false, uncategorized: false },
-        language: "en",
-        gcmV2State: { ad_storage: "denied", analytics_storage: "granted", ad_user_data: "denied", ad_personalization: "denied", functionality_storage: "granted", personalization_storage: "granted", security_storage: "granted" },
-        tcf23TcString: "CPx1a2b3c.B1110_A_EN",
-        ccpaOptOut: false,
-        userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
-      },
-      {
-        id: "demo-log-002",
-        timestamp: new Date(Date.now() - 7200000).toISOString(),
-        anonymizedIp: "104.28.x.x (Anonymized)",
-        region: "US-CA",
-        categories: { necessary: true, functional: true, analytics: false, marketing: false, uncategorized: false },
-        language: "en",
-        gcmV2State: { ad_storage: "denied", analytics_storage: "denied", ad_user_data: "denied", ad_personalization: "denied", functionality_storage: "granted", personalization_storage: "granted", security_storage: "granted" },
-        tcf23TcString: "CPx1a2b3d.B1100_A_EN",
-        ccpaOptOut: true,
-        userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)",
-      },
-    ];
+    return [];
   }
 
   public static exportToJSON(logs: ConsentLogRecord[] = ConsentLoggerEngine.getLogs()): string {

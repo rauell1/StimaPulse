@@ -82,6 +82,7 @@ export const tariffProfiles = pgTable(
       .defaultNow(),
   },
   (t) => [
+    uniqueIndex("tariff_profiles_org_version_unique").on(t.organizationId,t.name,t.version),
     index("tariff_profiles_preset_idx").on(t.regionalPresetId),
     index("tariff_profiles_org_idx").on(t.organizationId),
     check(

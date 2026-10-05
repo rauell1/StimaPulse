@@ -64,3 +64,19 @@ test("a corrupted backup copy is reported, not restored", async () => {
     assert.deepEqual((await verify(dir)).corrupt, ["uploads/x.pdf"]);
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
+
+test("malformed manifests are rejected without replacing backup history", async()=>{
+  const dir=await mkdtemp(join(tmpdir(),"blob-backup-"));
+  try { await writeFile(join(dir,"manifest.json"),"{corrupt"); await assert.rejects(backup(memoryStore({}),dir)); }
+  finally { await rm(dir,{recursive:true,force:true}); }
+});
+
+test("restore rejects an existing object with different bytes",async()=>{
+  const dir=await mkdtemp(join(tmpdir(),"blob-backup-"));
+  try {
+    const store=memoryStore({"uploads/x.pdf":"original"}); await backup(store,dir);
+    store.objects.get("uploads/x.pdf").bytes=Buffer.from("changed");
+    const result=await restore(store,dir,new Set(["uploads/x.pdf"]));
+    assert.equal(result.present,0); assert.equal(result.failed[0].reason,"existing_object_mismatch");
+  } finally {await rm(dir,{recursive:true,force:true});}
+});

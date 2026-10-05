@@ -1,3 +1,5 @@
+import { reserveAiBudget,settleAiBudget } from "@/lib/security/ai-budget";
+import { quotaFailure, QuotaExceeded } from "@/lib/security/reservations";
 import { convertToModelMessages, streamText, type UIMessage } from "ai";
 import { z } from "zod";
 import { getWorkspaceContext } from "@/features/workspace/queries";
@@ -88,6 +90,9 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   try {
+    const inputBytes=new TextEncoder().encode(JSON.stringify(parsed.data.messages)+selectedRun).byteLength;
+    if(inputBytes>100_000) return Response.json({error:"Selected context is too large"},{status:413});
+    const reservation=await reserveAiBudget(context.organization.id,inputBytes,1500);
     const result = streamText({
       // Resilient NVIDIA client: falls back across models, and degrades to the 
       // gateway model when NVIDIA is unconfigured. SDK handles transient retries.
@@ -98,12 +103,14 @@ export async function POST(request: Request): Promise<Response> {
       system: `You are the StimaPulse energy assistant for solar, battery storage and electric mobility. Today's date is ${new Date().toISOString().slice(0, 10)}. Be practical, calm and concise: answer in a few short sentences or tight bullet points, and never use em or en dashes, only plain hyphens. Answer the question directly. Do not narrate your plan or reasoning process before answering (no "I'll structure my answer as...\" or similar); just give the final answer. Never invent tariffs, weather, emissions factors, equipment specifications, standards or calculation results. The validated StimaPulse engine and persisted runs are the only authority for numbers. Explain the supplied run faithfully and call out preview authority, warnings and assumptions. For questions requiring current regulations, manufacturer data or local standards, say that a sourced document is required. Do not claim to be a licensed engineer and recommend professional design review before procurement or installation. Selected run context: ${selectedRun}`,
       messages: await convertToModelMessages(parsed.data.messages as UIMessage[]),
       maxOutputTokens: 1_500,
+      maxRetries: 0,
       abortSignal: request.signal,
       onFinish: async ({ finishReason, usage }) => {
         if (finishReason !== "stop") {
           logger.warn("assistant generation ended early", { finishReason, outputTokens: usage.outputTokens });
         }
         try {
+          await settleAiBudget(reservation,usage);
           const { db } = await import("@/db");
           const { apiUsage } = await import("@/db/schema");
           
@@ -120,6 +127,7 @@ export async function POST(request: Request): Promise<Response> {
     });
     return result.toUIMessageStreamResponse();
   } catch (error) {
+    if(quotaFailure(error) || error instanceof QuotaExceeded) return Response.json({error:"Daily AI budget reached"},{status:429});
     const errorMessage = error instanceof Error ? error.message : String(error);
     logger.error("assistant generation failed", { errorType: error instanceof Error ? error.name : "UnknownError" });
 

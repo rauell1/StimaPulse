@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { usePrivacyConsent } from "@/features/privacy-consent/context/PrivacyConsentContext";
+import { analyticsAllowed, CONSENT_STORAGE_KEY } from "@/features/privacy-consent/receipt";
 import { Analytics } from "@vercel/analytics/next";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { authClient } from "@/lib/auth-client";
@@ -149,14 +151,11 @@ export function SessionManager() {
   return <section className="ws-card account-sessions"><h2>Active sessions</h2><p>Review devices with access to your account and revoke anything you do not recognize.</p><p role="status" aria-live="polite">{status}</p><ul>{sessions.map((session) => <li key={session.id}><div><strong>{session.userAgent || "Unknown browser"}</strong><span>{session.ipAddress || "IP unavailable"} | expires {new Date(session.expiresAt).toLocaleDateString()}</span></div><button type="button" onClick={() => revoke(session.token)}>Revoke</button></li>)}</ul><div className="account-actions"><button type="button" onClick={revokeOthers}>Sign out other sessions</button><button type="button" onClick={revokeAll}>Sign out everywhere</button></div></section>;
 }
 
-type Consent = "accepted" | "rejected" | null;
-const CONSENT_KEY = "StimaPulse-analytics-consent-v1";
 export function ConsentAnalytics() {
-  const [consent, setConsent] = useState<Consent>(null); const [ready, setReady] = useState(false);
-  // Consent is client-only browser state and cannot be read during SSR.
-  // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => { setConsent(localStorage.getItem(CONSENT_KEY) as Consent); setReady(true); }, []);
-  function choose(value: Exclude<Consent, null>) { localStorage.setItem(CONSENT_KEY, value); setConsent(value); }
-  if (!ready) return null;
-  return <>{consent === "accepted" && <Analytics />}{consent === null && <aside className="consent-banner" aria-labelledby="simple-consent-title" aria-describedby="simple-consent-description"><div className="consent-banner-copy"><strong id="simple-consent-title">Your privacy choices</strong><p id="simple-consent-description">We use essential cookies to keep accounts secure. With your permission, we also use analytics to understand and improve StimaPulse. You can refuse optional analytics without affecting the service. See our <Link href="/privacy">privacy notice</Link> and <Link href="/cookie-policy">cookie policy</Link>.</p></div><div className="consent-banner-actions"><button className="consent-secondary" type="button" onClick={() => choose("rejected")}>Essential only</button><button className="primary-button" type="button" onClick={() => choose("accepted")}>Allow analytics</button></div></aside>}</>;
+  const { categories, hasConsented } = usePrivacyConsent();
+  if (!hasConsented || !categories.analytics) return null;
+  return <Analytics beforeSend={(event) => {
+    try { return analyticsAllowed(localStorage.getItem(CONSENT_STORAGE_KEY)) ? event : null; }
+    catch { return null; }
+  }} />;
 }

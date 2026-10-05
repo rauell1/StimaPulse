@@ -1,3 +1,5 @@
+import { db } from "@/db";
+import { reserveUsage, quotaFailure, QuotaExceeded } from "@/lib/security/reservations";
 import { ownsUploadPath } from "@/lib/uploads/ownership";
 import { createInMemoryRateLimiter } from "@/lib/security/rate-limit";
 import { type NextRequest, NextResponse } from "next/server";
@@ -48,6 +50,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
           throw new Error("Invalid file metadata or unapproved MIME type.");
         }
 
+        await db().batch([reserveUsage(ctx.organization.id,crypto.randomUUID(),"upload-token",1,100),
+          reserveUsage(ctx.organization.id,crypto.randomUUID(),"upload-transfer-bytes",MAX_UPLOAD_SIZE,512*1024*1024)]);
         return {
           allowedContentTypes: [parsed.data.contentType],
           maximumSizeInBytes: MAX_UPLOAD_SIZE,
@@ -62,7 +66,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     logger.error("upload failed", { error: error instanceof Error ? error.message : "unknown" });
     return NextResponse.json(
       { error: "Upload request could not be completed" },
-      { status: 400 }
+      { status: quotaFailure(error) || error instanceof QuotaExceeded ? 429 : 503 }
     );
   }
 }

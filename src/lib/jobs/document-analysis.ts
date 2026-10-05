@@ -59,7 +59,7 @@ export async function executeDocumentAnalysis(asset: typeof uploadedAssets.$infe
   if (!isVerifiedClean(asset) || !asset.scanSha256 || asset.aiDataUse !== AI_DATA_USE_ATTESTATION) return;
   const currentAttempt = and(eq(uploadedAssets.id, asset.id), eq(uploadedAssets.analysisAttemptId, asset.analysisAttemptId!), isNull(uploadedAssets.deletedAt), sql`exists (select 1 from ${organizations} where ${organizations.id} = ${uploadedAssets.organizationId} and ${organizations.deletedAt} is null)`);
   try {
-    const result = await analyzeDocument(asset.objectKey, asset.scanSha256);
+    const result = await analyzeDocument(asset.objectKey, asset.scanSha256, asset.organizationId);
     await db().update(uploadedAssets).set({ analysisStatus: "completed", analysisResult: result, analysisError: null }).where(currentAttempt);
     logger.info("document-analysis-completed", { assetId: asset.id });
   } catch (error) {

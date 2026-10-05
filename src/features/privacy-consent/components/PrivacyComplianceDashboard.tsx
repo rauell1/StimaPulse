@@ -30,7 +30,7 @@ export function PrivacyComplianceDashboard() {
               GDPR &amp; CCPA Compliance Center
             </h1>
             <p className="text-slate-300 text-sm max-w-2xl leading-relaxed">
-              Manage consent logs, run real-time cookie &amp; script auto-blocking scans, generate legal policies, and inspect Google Consent Mode v2 &amp; IAB TCF 2.3 signals.
+              Inspect this browser’s consent choices and visible storage. HttpOnly cookies and cookie attributes are not observable here. Policy templates require review. IAB TCF is unavailable without a validated CMP.
             </p>
           </div>
 

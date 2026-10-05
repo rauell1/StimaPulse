@@ -13,9 +13,6 @@ export function FloatingConsentTrigger() {
     return () => window.clearTimeout(timer);
   }, [hasConsented, isBannerVisible]);
 
-  // Hide floating badge completely as requested by user
-  return null;
-
   return (
     <button
       type="button"

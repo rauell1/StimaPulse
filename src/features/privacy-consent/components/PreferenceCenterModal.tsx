@@ -195,11 +195,11 @@ export function PreferenceCenterModal() {
           {activeTab === "tcf" && (
             <div className="space-y-4">
               <div className="p-4 bg-slate-900/60 border border-slate-800 rounded-xl">
-                <h3 className="font-semibold text-amber-400 mb-1">{t.tcfTitle}</h3>
-                <p className="text-slate-300 text-xs leading-relaxed">{t.tcfDesc}</p>
+                <h3 className="font-semibold text-amber-400 mb-1">IAB TCF unavailable</h3>
+                <p className="text-slate-300 text-xs leading-relaxed">A registered, validated consent management platform is required before this site can emit TCF signals.</p>
               </div>
               <div className="space-y-2">
-                <h4 className="font-semibold text-slate-200">Registered Purposes (TCF v2.3):</h4>
+                <h4 className="font-semibold text-slate-200">Reference purposes (no vendor consent is emitted):</h4>
                 <ul className="list-disc list-inside text-slate-400 space-y-1">
                   <li>Purpose 1: Store and/or access information on a device</li>
                   <li>Purpose 2: Use limited data to select advertising</li>

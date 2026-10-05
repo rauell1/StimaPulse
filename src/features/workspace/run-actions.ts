@@ -1,5 +1,6 @@
 "use server";
 
+import { reviewedInputs } from "@/domain/decision-evidence";
 import { createHash } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -16,7 +17,11 @@ import {
 } from "@/db/schema";
 import { resolveActor } from "@/lib/authz/membership";
 import { can, type Action } from "@/lib/authz/policy";
-import { checkAuthoritativeRunQuota } from "@/lib/security/quotas";
+import { outboxInsert } from "@/lib/jobs/outbox";
+import { dispatchOutbox } from "@/lib/jobs/outbox";
+import { serverEnv } from "@/lib/config/env";
+import { AUTHORITATIVE_RUNS_PER_DAY } from "@/lib/security/quotas";
+import { reserveUsage, quotaFailure } from "@/lib/security/reservations";
 import {
   SERVER_ENGINE_NAME,
   ENGINE_VERSION,
@@ -32,7 +37,7 @@ import {
 } from "@/lib/solar/google-solar";
 import { getWorkspaceContext } from "./queries";
 import { processAuthoritativeRun } from "./run-worker";
-import { dispatchAuthoritativeRun } from "@/lib/jobs/authoritative-runs";
+
 import { emitTelemetry } from "@/lib/observability/telemetry";
 import type { ActionState } from "./schemas";
 
@@ -45,10 +50,10 @@ import type { ActionState } from "./schemas";
  * assumption set, engine, versions) - identical inputs yield the same run.
  */
 
-function runIdempotencyKey(scenarioId: string, assumptionSetId: string): string {
+function runIdempotencyKey(scenarioId: string, assumptionSetId: string, evidence: string): string {
   return createHash("sha256")
     .update(
-      [scenarioId, assumptionSetId, SERVER_ENGINE_NAME, ENGINE_VERSION, SCHEMA_VERSION].join("|"),
+      [scenarioId, assumptionSetId, SERVER_ENGINE_NAME, ENGINE_VERSION, SCHEMA_VERSION, evidence].join("|"),
     )
     .digest("hex");
 }
@@ -96,7 +101,7 @@ export async function requestAuthoritativeRunAction(
   }
 
   // Idempotency: an identical succeeded run already answers this request.
-  const baseKey = runIdempotencyKey(scenarioId, scenario.assumptionSetId);
+  const baseKey = runIdempotencyKey(scenarioId, scenario.assumptionSetId, JSON.stringify([formData.get("tariffSourceUrl"),formData.get("tariffReviewedAt"),formData.get("tariffEffectiveFrom"),formData.get("tariffEffectiveTo")]));
   const existing = await db()
     .select({ id: calculationRuns.id, status: calculationRuns.status, idempotencyKey: calculationRuns.idempotencyKey })
     .from(calculationRuns)
@@ -115,21 +120,15 @@ export async function requestAuthoritativeRunAction(
   const attempt = attemptMatch ? parseInt(attemptMatch[1], 10) + 1 : (existing.length > 0 ? 1 : 0);
   const key = attempt === 0 ? baseKey : `${baseKey}-${attempt}`;
 
-  const quota = await checkAuthoritativeRunQuota(ctx.organizationId);
-  if (!quota.allowed) {
-    return {
-      error: `Daily authoritative-run quota reached (${quota.used}/${quota.limit}). Try again tomorrow.`,
-    };
-  }
-
   const setRows = await db()
     .select({ data: assumptionSets.data })
     .from(assumptionSets)
     .where(eq(assumptionSets.id, scenario.assumptionSetId))
     .limit(1);
-  const inputs = (setRows[0]?.data as { previewInputs?: PreviewInputs })
+  let inputs = (setRows[0]?.data as { previewInputs?: PreviewInputs })
     ?.previewInputs;
   if (!inputs) return { error: "This scenario has no stored inputs." };
+  try { inputs=reviewedInputs(inputs,formData,ctx.authUserId); } catch { return {error:"Provide current, reviewed tariff evidence with matching currency."}; }
 
   const runId = crypto.randomUUID();
   const database = db();
@@ -137,6 +136,8 @@ export async function requestAuthoritativeRunAction(
   // 1. Record the queued job before any work happens.
   try {
     await database.batch([
+      reserveUsage(ctx.organizationId, runId, "authoritative-run", 1, AUTHORITATIVE_RUNS_PER_DAY),
+      outboxInsert("authoritative-run", runId, ctx.organizationId),
       database.insert(calculationRuns).values({
         id: runId,
         scenarioId,
@@ -164,6 +165,7 @@ export async function requestAuthoritativeRunAction(
       }),
     ]);
   } catch (error: unknown) {
+    if (quotaFailure(error)) return { error: "Daily authoritative-run quota reached. Try again tomorrow." };
     if (
       typeof error === "object" &&
       error !== null &&
@@ -178,28 +180,8 @@ export async function requestAuthoritativeRunAction(
     throw error;
   }
 
-  let dispatch: Awaited<ReturnType<typeof dispatchAuthoritativeRun>>;
-  try {
-    dispatch = await dispatchAuthoritativeRun(runId);
-  } catch {
-    await database.batch([
-      database
-        .update(calculationRuns)
-        .set({
-          status: "failed",
-          failureCode: "dispatch-error",
-          failureMessage: "The calculation job could not be started.",
-          completedAt: new Date(),
-        })
-        .where(eq(calculationRuns.id, runId)),
-      database
-        .insert(calculationRunEvents)
-        .values({ runId, sequence: 2, eventType: "dispatch_failed" })
-        .onConflictDoNothing(),
-    ]);
-    emitTelemetry({ event: "run.authoritative.dispatch_failed", organizationId: ctx.organizationId, runId });
-    return { error: "The run could not be queued. Please try again shortly." };
-  }
+  const dispatch = { mode: serverEnv().BACKGROUND_JOBS_MODE };
+  if (dispatch.mode === "qstash") await dispatchOutbox().catch(() => undefined);
 
   emitTelemetry({
     event: "run.authoritative.requested",

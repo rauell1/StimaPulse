@@ -1,3 +1,5 @@
+import { sql } from "drizzle-orm";
+vi.mock("@/lib/jobs/outbox",()=>({claimJob:vi.fn(async()=>crypto.randomUUID()),finishJob:vi.fn(),jobFence:()=>sql`true`}));
 import { beforeEach, expect, it, vi } from "vitest";
 import { baseFixture } from "@/domain/engine/fixtures";
 import { optimizationProblemSchema } from "@/domain/optimizer";
@@ -9,12 +11,14 @@ vi.mock("@/db", () => ({ db: () => ({
   update: () => ({ set: () => ({ where: () => ({ returning: async () => {
     if (mocks.status !== "queued") return []; mocks.status = "running"; return [{ id: "study" }];
   } }) }) }),
+  execute: async () => ({rows:[{id:"study"}]}),
   insert: () => ({ values: async () => [] }), batch: mocks.batch,
 }) }));
 import { processOptimizationStudy } from "./optimization-worker";
 beforeEach(() => {
   mocks.status = "queued"; mocks.compute.mockClear();
   const inputs = baseFixture(); inputs.pv.dcKwp = 7;
+  inputs.tariff.evidence={sourceUrl:"https://example.test/tariff",reviewedBy:"member",reviewedAt:new Date().toISOString().slice(0,10),effectiveFrom:"2026-01-01",effectiveTo:"2099-01-01"};
   const problem = optimizationProblemSchema.parse({ objective: "balanced", maximumCapexMinor: null, minimumRenewableFrac: null,
     maximumUnservedKwh: null, pvCandidatesKwp: [5], batteryCandidatesKwh: [5], inverterCandidatesKw: [5],
     cost: { pvMinorPerKwp: 100, batteryMinorPerKwh: 100, inverterMinorPerKw: 100, fixedMinor: 0 } });

@@ -20,18 +20,6 @@ import { MAINTENANCE_COMPONENT } from "@/lib/operations/heartbeat";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-// Benchmark FX rates against USD (1 USD = X Local Currency)
-const BENCHMARK_FX_RATES: Record<string, number> = {
-  USD: 1.0,
-  KES: 130.0,
-  TZS: 2600.0,
-  UGX: 3750.0,
-  RWF: 1300.0,
-  EUR: 0.92,
-  GBP: 0.79,
-  ZAR: 18.5,
-};
-
 // Strategic East African project hubs for solar climatology cache warming
 const REGIONAL_SOLAR_HUBS = [
   { name: "Nairobi", country: "Kenya", lat: -1.2864, lng: 36.8172 },
@@ -72,42 +60,27 @@ export async function handleMaintenance(req: Request) {
 
   // Task 1: Foreign Exchange (FX) Rate Sync (KES, UGX, TZS, RWF vs USD/EUR)
   try {
-    let rates = { ...BENCHMARK_FX_RATES };
-    let source = "benchmark-fallback";
-
-    // Attempt live rates refresh from open public feed if reachable within 3 seconds
-    try {
-      const liveRes = await fetch("https://open.er-api.com/v6/latest/USD", {
-        signal: AbortSignal.timeout(3000),
-      });
-      if (liveRes.ok) {
-        const liveJson = (await liveRes.json()) as { rates?: Record<string, number> };
-        if (liveJson.rates) {
-          rates = {
-            USD: 1.0,
-            KES: liveJson.rates.KES ?? BENCHMARK_FX_RATES.KES,
-            TZS: liveJson.rates.TZS ?? BENCHMARK_FX_RATES.TZS,
-            UGX: liveJson.rates.UGX ?? BENCHMARK_FX_RATES.UGX,
-            RWF: liveJson.rates.RWF ?? BENCHMARK_FX_RATES.RWF,
-            EUR: liveJson.rates.EUR ?? BENCHMARK_FX_RATES.EUR,
-            GBP: liveJson.rates.GBP ?? BENCHMARK_FX_RATES.GBP,
-            ZAR: liveJson.rates.ZAR ?? BENCHMARK_FX_RATES.ZAR,
-          };
-          source = "live-api";
-        }
-      }
-    } catch {
-      // Graceful fallback to verified regional benchmarks
-      source = "benchmark-fallback";
-    }
-
+    const liveRes=await fetch("https://open.er-api.com/v6/latest/USD",{signal:AbortSignal.timeout(3000)});
+    if(!liveRes.ok) throw new Error("FX source unavailable; previous cache preserved");
+    const liveJson=await liveRes.json() as {rates?:Record<string,number>;time_last_update_unix?:number};
+    const issuedAt=Number(liveJson.time_last_update_unix)*1000;
+    if(!Number.isFinite(issuedAt) || issuedAt>Date.now()+60_000 || Date.now()-issuedAt>48*3600_000) throw new Error("FX source timestamp is absent or stale");
+    const currencies=['USD','KES','TZS','UGX','RWF','EUR','GBP','ZAR'];
+    const rates=Object.fromEntries(currencies.map(currency=>{
+      const rate=liveJson.rates?.[currency];
+      if(typeof rate!=="number" || !Number.isFinite(rate) || rate<=0) throw new Error("FX feed has incomplete rates");
+      return [currency,rate];
+    }));
+    const source="live-api";
     const fxPayload = {
       base: "USD",
       rates,
       source,
       syncedAt: new Date().toISOString(),
+      sourceUrl:"https://open.er-api.com/v6/latest/USD",
+      effectiveAt:new Date(issuedAt).toISOString(),
     };
-    await cacheSet("fx_rates_usd", fxPayload, 172800); // 48-hour cache TTL
+    await cacheSet("fx_rates_usd", fxPayload, Math.max(1,Math.floor((48*3600_000-(Date.now()-issuedAt))/1000)));
     tasks.fx = {
       status: "ok",
       source,
@@ -204,26 +177,20 @@ export async function handleMaintenance(req: Request) {
       (t) => t.countryCode === "KE" && t.utility.includes("Kenya Power"),
     );
 
-    const surcharges = kplcTariff?.structure.surcharges ?? {
-      fccPerKwhMinor: 382,
-      ferfaPerKwhMinor: 125,
-      infaPerKwhMinor: 48,
-      ercPerKwhMinor: 8,
-      warmaPerKwhMinor: 1.5,
-      repPercent: 5,
-      vatPercent: 16,
-    };
-
+    if(!kplcTariff?.structure.surcharges || Date.now()-Date.parse(kplcTariff.lastReviewed)>90*86400_000 || Date.parse(kplcTariff.lastReviewed)>Date.now()) throw new Error("No current reviewed surcharge evidence; previous cache preserved");
+    const surcharges=kplcTariff.structure.surcharges;
     const tariffPayload = {
       utility: "Kenya Power and Lighting Company (KPLC)",
       country: "Kenya",
       regulatoryBody: "EPRA",
       surcharges,
-      verifiedAt: new Date().toISOString(),
+      verifiedAt: kplcTariff.lastReviewed,
+      sourceUrl:kplcTariff.sourceUrl,
+      sourceVersion:kplcTariff.version,
       activeTariffsCount: APPROVED_REGIONAL_TARIFFS.length,
     };
 
-    await cacheSet("tariff_surcharges_kplc", tariffPayload, 86400 * 7); // 7-day cache TTL
+    await cacheSet("tariff_surcharges_kplc", tariffPayload, Math.max(1,Math.min(86400*7,Math.floor((90*86400_000-(Date.now()-Date.parse(kplcTariff.lastReviewed)))/1000))));
 
     tasks.epraTariffAdjustments = {
       status: "ok",

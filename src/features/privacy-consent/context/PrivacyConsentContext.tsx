@@ -1,6 +1,7 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState } from "react";
+import { CONSENT_POLICY_VERSION,CONSENT_STORAGE_KEY,receiptSchema } from "../receipt";
+import React, { createContext, useContext, useEffect, useState, useRef } from "react";
 import { BannerTheme, ConsentCategories, ConsentRegion, CookieItem, SupportedLanguage } from "../types/consent";
 import { TRANSLATIONS, getTranslation } from "../config/i18n-translations";
 import { detectUserRegion, setSimulatedRegion } from "../engine/geotargeting";
@@ -10,7 +11,7 @@ import { AutoBlockerEngine } from "../engine/auto-blocker";
 import { CookieScannerEngine } from "../engine/cookie-scanner";
 import { ConsentLoggerEngine } from "../engine/consent-logger";
 
-const STORAGE_KEY = "StimaPulse-privacy-consent-v2";
+const STORAGE_KEY = CONSENT_STORAGE_KEY;
 const LANG_STORAGE_KEY = "StimaPulse-privacy-lang-v2";
 const THEME_STORAGE_KEY = "StimaPulse-privacy-theme-v2";
 
@@ -57,6 +58,7 @@ interface PrivacyConsentContextType {
 const PrivacyConsentContext = createContext<PrivacyConsentContextType | undefined>(undefined);
 
 export function PrivacyConsentProvider({ children }: { children: React.ReactNode }) {
+  const pendingReceipt=useRef(false);
   const [categories, setCategories] = useState<ConsentCategories>(DEFAULT_CATEGORIES);
   const [language, setLanguageState] = useState<SupportedLanguage>("en");
   const [region, setRegionState] = useState<ConsentRegion>("GLOBAL");
@@ -102,7 +104,10 @@ export function PrivacyConsentProvider({ children }: { children: React.ReactNode
       const savedConsent = localStorage.getItem(STORAGE_KEY);
       if (savedConsent) {
         try {
-          const parsed = JSON.parse(savedConsent) as { categories: ConsentCategories; ccpaOptOut?: boolean };
+          const raw=JSON.parse(savedConsent) as { categories: ConsentCategories; ccpaOptOut?: boolean;policyVersion?:string;receiptPending?:boolean };
+          const parsed={...raw,...receiptSchema.parse({policyVersion:raw.policyVersion,categories:raw.categories})};
+          if(parsed.policyVersion!==CONSENT_POLICY_VERSION) throw new Error("Consent policy changed");
+          pendingReceipt.current=!!parsed.receiptPending;
           setCategories(parsed.categories);
           setCcpaOptOut(!!parsed.ccpaOptOut);
           setHasConsented(true);
@@ -129,6 +134,40 @@ export function PrivacyConsentProvider({ children }: { children: React.ReactNode
     return () => window.clearTimeout(initializationId);
   }, []);
 
+  // Re-read authenticated receipts so withdrawal in another session takes effect.
+  useEffect(()=>{
+    let active=true;
+    const sync=async()=>{
+      try {
+        if(pendingReceipt.current) {
+          const raw=localStorage.getItem(STORAGE_KEY);
+          if(!raw) return;
+          const choice=JSON.parse(raw) as {policyVersion:string;categories:ConsentCategories;receiptPending?:boolean};
+          const receipt=receiptSchema.parse({policyVersion:choice.policyVersion,categories:choice.categories});
+          const written=await fetch('/api/privacy/consent',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(receipt)});
+          if(active && written.ok && localStorage.getItem(STORAGE_KEY)===raw) {
+            pendingReceipt.current=false;localStorage.setItem(STORAGE_KEY,JSON.stringify({...choice,receiptPending:false}));
+          }
+          return;
+        }
+        const response=await fetch('/api/privacy/consent' ,{cache:'no-store'});
+        if(!active || !response.ok || pendingReceipt.current) return;
+        const {receipt}=await response.json() as {receipt?:{policyVersion:string;categories:ConsentCategories}|null};
+        if(!active || pendingReceipt.current || !receipt) return;
+        const parsed=receiptSchema.safeParse({policyVersion:receipt.policyVersion,categories:receipt.categories});
+        const next=parsed.success?parsed.data.categories:DEFAULT_CATEGORIES;
+        localStorage.setItem(STORAGE_KEY,JSON.stringify({policyVersion:parsed.success?CONSENT_POLICY_VERSION:receipt.policyVersion,categories:next,receiptPending:false}));
+        setCategories(next);updateGoogleConsentModeV2(next);blockerEngine?.updateConsent(next);
+        if(parsed.success) {setHasConsented(true);setIsBannerVisible(false);}
+        if(!parsed.success) {setHasConsented(false);setIsBannerVisible(true);}
+      } catch { /* Unavailable receipts never create new consent. */ }
+    };
+    // First synchronization follows hydration; poll and tab focus cover other sessions.
+    const timer=window.setInterval(()=>void sync(),30_000);
+    const focus=()=>void sync();window.addEventListener('focus',focus);
+    return ()=>{active=false;window.clearInterval(timer);window.removeEventListener('focus',focus);};
+  },[blockerEngine]);
+
   const t = getTranslation(language);
 
   const applyConsentChange = (newCats: ConsentCategories, optOutVal: boolean = ccpaOptOut) => {
@@ -138,7 +177,8 @@ export function PrivacyConsentProvider({ children }: { children: React.ReactNode
     setIsBannerVisible(false);
     setIsPreferenceCenterOpen(false);
 
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ categories: newCats, ccpaOptOut: optOutVal }));
+    pendingReceipt.current=true;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ categories: newCats, ccpaOptOut: optOutVal,policyVersion:CONSENT_POLICY_VERSION,receiptPending:true }));
 
     updateGoogleConsentModeV2(newCats);
     initializeIABTCFStub(newCats, region === "EU");
@@ -149,6 +189,10 @@ export function PrivacyConsentProvider({ children }: { children: React.ReactNode
 
     // Audit Log recording
     ConsentLoggerEngine.logConsent(newCats, region, language, optOutVal);
+    void fetch("/api/privacy/consent",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({policyVersion:CONSENT_POLICY_VERSION,categories:newCats})}).then(response=>{if(response.ok) {
+      const raw=localStorage.getItem(STORAGE_KEY);
+      if(raw && JSON.stringify((JSON.parse(raw) as {categories:ConsentCategories}).categories)===JSON.stringify(newCats)) {pendingReceipt.current=false;localStorage.setItem(STORAGE_KEY,JSON.stringify({...JSON.parse(raw),receiptPending:false}));}
+    }}).catch(()=>undefined);
   };
 
   const acceptAll = () => {

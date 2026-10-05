@@ -41,7 +41,7 @@ export function PolicyGeneratorWizard() {
           <span>📄</span> Legal Policy Generator Wizard
         </h2>
         <p className="text-xs text-slate-400">
-          Customize legal parameters to generate GDPR &amp; CCPA compliant document templates.
+          Customize privacy document templates. Review them against actual processing and applicable requirements before publication.
         </p>
 
         {/* Configuration Form */}

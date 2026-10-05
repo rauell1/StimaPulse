@@ -21,7 +21,10 @@ import { approveMarketData, marketDataRecordSchema, rejectMarketData, submitMark
 import { evaluateFinancingCase } from "@/domain/project-finance";
 import { balancedWeightsError, balancedWeightsFromRatios, optimizationProblemSchema, rerunProblem, type BalancedWeights } from "@/domain/optimizer";
 import { can, type Action } from "@/lib/authz/policy";
-import { dispatchOptimizationStudy } from "@/lib/jobs/optimization";
+import { reviewedInputs, assertTariffEvidence } from "@/domain/decision-evidence";
+import { reserveUsage, quotaFailure } from "@/lib/security/reservations";
+import { outboxInsert, dispatchOutbox } from "@/lib/jobs/outbox";
+import { serverEnv } from "@/lib/config/env";
 import { getWorkspaceContext } from "@/features/workspace/queries";
 import { firstIssueMessage, type ActionState } from "@/features/workspace/schemas";
 import { readOptimizationSnapshot, snapshotOptimization } from "./optimization-snapshot";
@@ -126,7 +129,7 @@ export async function createMarketDataAction(
     revalidatePath("/workspace/decisions");
     return {};
   } catch (error) {
-    return { error: toActionError(error) };
+    return { error: quotaFailure(error) ? "Daily optimization quota reached. Try again tomorrow." : toActionError(error) };
   }
 }
 
@@ -147,7 +150,7 @@ export async function deleteMarketDataAction(
     revalidatePath("/workspace/decisions");
     return {};
   } catch (error) {
-    return { error: toActionError(error) };
+    return { error: quotaFailure(error) ? "Daily optimization quota reached. Try again tomorrow." : toActionError(error) };
   }
 }
 
@@ -205,7 +208,7 @@ export async function resubmitMarketDataAction(
     revalidatePath("/workspace/decisions");
     return {};
   } catch (error) {
-    return { error: toActionError(error) };
+    return { error: quotaFailure(error) ? "Daily optimization quota reached. Try again tomorrow." : toActionError(error) };
   }
 }
 
@@ -232,7 +235,7 @@ export async function approveMarketDataAction(
     revalidatePath("/workspace/decisions");
     return {};
   } catch (error) {
-    return { error: toActionError(error) };
+    return { error: quotaFailure(error) ? "Daily optimization quota reached. Try again tomorrow." : toActionError(error) };
   }
 }
 
@@ -263,7 +266,7 @@ export async function rejectMarketDataAction(
     revalidatePath("/workspace/decisions");
     return {};
   } catch (error) {
-    return { error: toActionError(error) };
+    return { error: quotaFailure(error) ? "Daily optimization quota reached. Try again tomorrow." : toActionError(error) };
   }
 }
 
@@ -281,7 +284,7 @@ export async function requestOptimizationStudyAction(
       .from(scenarios).innerJoin(assumptionSets, eq(scenarios.activeAssumptionSetId, assumptionSets.id))
       .where(eq(scenarios.id, scenarioId)).limit(1);
     const snapshot = snapshots[0];
-    const inputs = previewInputsSchema.parse((snapshot?.data as { previewInputs?: unknown })?.previewInputs);
+    const inputs = reviewedInputs(previewInputsSchema.parse((snapshot?.data as { previewInputs?: unknown })?.previewInputs),formData,actor.authUserId);
     if (formData.get("costReviewed") !== "on") throw new Error("Confirm that the costs were reviewed for this scenario.");
     const objective = String(formData.get("objective"));
     const weights = readBalancedWeights(formData, objective);
@@ -304,15 +307,18 @@ export async function requestOptimizationStudyAction(
       costReviewedBy: actor.authUserId });
     const studyId = crypto.randomUUID();
     await db().batch([
+      reserveUsage(actor.organizationId, studyId, "optimization-study", 1, 20),
+      outboxInsert("optimization-study", studyId, actor.organizationId),
       db().insert(optimizationStudies).values({ id: studyId, organizationId: actor.organizationId, scenarioId, objective: problem.objective, problem, requestedBy: actor.authUserId }),
       db().insert(auditEvents).values({ organizationId: actor.organizationId, authUserId: actor.authUserId, action: "optimization.request", subjectType: "optimization_study", subjectId: studyId, metadata: { actorName: actor.displayName } }),
     ]);
-    const dispatch = await dispatchOptimizationStudy(studyId);
+    const dispatch = { mode: serverEnv().BACKGROUND_JOBS_MODE };
+    if (dispatch.mode === "qstash") await dispatchOutbox().catch(() => undefined);
     if (dispatch.mode === "inline") await processOptimizationStudy(studyId);
     revalidatePath("/workspace/decisions");
     return {};
   } catch (error) {
-    return { error: toActionError(error) };
+    return { error: quotaFailure(error) ? "Daily optimization quota reached. Try again tomorrow." : toActionError(error) };
   }
 }
 
@@ -348,6 +354,7 @@ export async function rerunOptimizationStudyAction(
     const objective = String(formData.get("objective"));
     const weights = readBalancedWeights(formData, objective);
     const original = readOptimizationSnapshot(row.problem);
+    assertTariffEvidence(original.execution.inputs);
     const problem = { ...rerunProblem(
       original,
       objective,
@@ -355,14 +362,17 @@ export async function rerunOptimizationStudyAction(
     ), execution: original.execution };
     const studyId = crypto.randomUUID();
     await db().batch([
+      reserveUsage(actor.organizationId, studyId, "optimization-study", 1, 20),
+      outboxInsert("optimization-study", studyId, actor.organizationId),
       db().insert(optimizationStudies).values({ id: studyId, organizationId: actor.organizationId, scenarioId: row.scenarioId, objective: problem.objective, problem, requestedBy: actor.authUserId }),
       db().insert(auditEvents).values({ organizationId: actor.organizationId, authUserId: actor.authUserId, action: "optimization.request", subjectType: "optimization_study", subjectId: studyId, metadata: { actorName: actor.displayName } }),
     ]);
-    const dispatch = await dispatchOptimizationStudy(studyId);
+    const dispatch = { mode: serverEnv().BACKGROUND_JOBS_MODE };
+    if (dispatch.mode === "qstash") await dispatchOutbox().catch(() => undefined);
     if (dispatch.mode === "inline") await processOptimizationStudy(studyId);
     createdId = studyId;
   } catch (error) {
-    return { error: toActionError(error) };
+    return { error: quotaFailure(error) ? "Daily optimization quota reached. Try again tomorrow." : toActionError(error) };
   }
   if (!createdId) return { error: "The re-run could not be created." };
   revalidatePath("/workspace/decisions");
@@ -386,7 +396,7 @@ export async function createFleetAssetAction(
     revalidatePath("/workspace/decisions");
     return {};
   } catch (error) {
-    return { error: toActionError(error) };
+    return { error: quotaFailure(error) ? "Daily optimization quota reached. Try again tomorrow." : toActionError(error) };
   }
 }
 
@@ -407,7 +417,7 @@ export async function deleteFleetAssetAction(
     revalidatePath("/workspace/decisions");
     return {};
   } catch (error) {
-    return { error: toActionError(error) };
+    return { error: quotaFailure(error) ? "Daily optimization quota reached. Try again tomorrow." : toActionError(error) };
   }
 }
 
@@ -444,7 +454,7 @@ export async function createFinanceCaseAction(
     revalidatePath("/workspace/decisions");
     return {};
   } catch (error) {
-    return { error: toActionError(error) };
+    return { error: quotaFailure(error) ? "Daily optimization quota reached. Try again tomorrow." : toActionError(error) };
   }
 }
 
@@ -465,7 +475,7 @@ export async function deleteFinanceCaseAction(
     revalidatePath("/workspace/decisions");
     return {};
   } catch (error) {
-    return { error: toActionError(error) };
+    return { error: quotaFailure(error) ? "Daily optimization quota reached. Try again tomorrow." : toActionError(error) };
   }
 }
 
@@ -487,7 +497,7 @@ export async function createRfqAction(
     revalidatePath("/workspace/decisions");
     return {};
   } catch (error) {
-    return { error: toActionError(error) };
+    return { error: quotaFailure(error) ? "Daily optimization quota reached. Try again tomorrow." : toActionError(error) };
   }
 }
 
@@ -508,7 +518,7 @@ export async function deleteRfqAction(
     revalidatePath("/workspace/decisions");
     return {};
   } catch (error) {
-    return { error: toActionError(error) };
+    return { error: quotaFailure(error) ? "Daily optimization quota reached. Try again tomorrow." : toActionError(error) };
   }
 }
 
@@ -529,7 +539,7 @@ export async function createTelemetryConnectionAction(
     revalidatePath("/workspace/decisions");
     return {};
   } catch (error) {
-    return { error: toActionError(error) };
+    return { error: quotaFailure(error) ? "Daily optimization quota reached. Try again tomorrow." : toActionError(error) };
   }
 }
 
@@ -550,6 +560,6 @@ export async function deleteTelemetryConnectionAction(
     revalidatePath("/workspace/decisions");
     return {};
   } catch (error) {
-    return { error: toActionError(error) };
+    return { error: quotaFailure(error) ? "Daily optimization quota reached. Try again tomorrow." : toActionError(error) };
   }
 }

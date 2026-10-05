@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { connection } from "next/server";
 import { ConsentAnalytics } from "@/features/authentication/components/recovery-form";
+import { AdvancedPrivacyConsent } from "@/features/privacy-consent/components/AdvancedPrivacyConsent";
 import { PwaRegister } from "@/features/pwa/pwa-register";
 import "./globals.css";
 
@@ -106,8 +107,10 @@ export default async function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         <a href="#main-content" className="skip-link">Skip to main content</a>
-        {children}
-        <ConsentAnalytics />
+        <AdvancedPrivacyConsent>
+          {children}
+          <ConsentAnalytics />
+        </AdvancedPrivacyConsent>
         <PwaRegister />
       </body>
     </html>

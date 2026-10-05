@@ -9,7 +9,7 @@ concurrency:
 
 on:
   push:
-    branches: [main]
+    branches: [main, "test,ci"]
   pull_request:
   workflow_dispatch:
 
@@ -28,6 +28,8 @@ jobs:
       UPSTASH_REDIS_REST_TOKEN: ci-placeholder-redis-token-0123456789abcdef
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-node@v7
         with:
@@ -36,6 +38,11 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Historical migration SQL is immutable
+        run: node scripts/ci/check-migration-history.mjs "$MIGRATION_BASE"
+        env:
+          MIGRATION_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
 
       - name: Lint
         run: npm run lint
@@ -50,12 +57,7 @@ jobs:
         run: npm run test:scripts
 
       - name: Production build
-        # `npm run build` also runs db:migrate/db:seed, which need a real,
-        # reachable database — CI only has the inert placeholder above, so
-        # verifying the app builds is done with `next build` alone. Whether
-        # migrations apply cleanly is checked separately by the "Migration
-        # files are in sync with schema" step below, and against the real
-        # deploy target by db:check/db:schema-check.
+        # Builds never mutate the database. Release migrations run separately.
         run: npm run build:ci
 
       - name: Migration files are in sync with schema
@@ -217,7 +219,7 @@ jobs:
 
   verify-production-deployment:
     runs-on: ubuntu-latest
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
@@ -231,8 +233,8 @@ jobs:
         env:
           EXPECTED_SHA: ${{ github.sha }}
           PRODUCTION_URL: https://energymonitoringdashboard.vercel.app
-      # Vercel applies migrations during deployment. Check after it is serving
-      # this commit, rather than racing its build or comparing PR schema to prod.
+      # Apply migrations through Database release before deploying the application.
+      # Verify the ledger after production is serving this exact commit.
       - name: Production migration ledger and schema
         run: npm run db:check && npm run db:schema-check
         env:
@@ -276,4 +278,4 @@ jobs:
           SQL
       - run: npm run db:migrate
       - name: Supplier atomicity, deadline and tenant role regressions
-        run: npx vitest run src/features/suppliers/persistence.integration.test.ts
+        run: npx vitest run src/features/suppliers/persistence.integration.test.ts src/lib/jobs/reliability.integration.test.ts

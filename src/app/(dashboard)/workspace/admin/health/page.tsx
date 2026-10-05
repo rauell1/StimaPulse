@@ -7,6 +7,7 @@ import { sql, isNull } from "drizzle-orm";
 import { serverEnv } from "@/lib/config/env";
 import { LocalTime } from "@/components/local-time";
 import { evaluateOperations } from "@/lib/operations/heartbeat";
+import { loadOperationsStatus } from "@/lib/operations/jobs";
 import { loadHeartbeats } from "@/lib/operations/heartbeat-store";
 
 export const dynamic = "force-dynamic";
@@ -52,6 +53,10 @@ export default async function HealthPage() {
     // Keep dependency failure visible without leaking database errors.
     checks.push({ name: "Document jobs", status: "error", details: "Queue and heartbeat query unavailable. Check database connectivity and migrations." });
   }
+  try {
+    const jobs=await loadOperationsStatus();
+    checks.push({name:"Background execution",status:jobs.status==='ok'?'ok':'error',details:`Queued: ${jobs.jobs.queued}; exhausted: ${jobs.jobs.failed}; expired leases: ${jobs.jobs.expired}; oldest queued age: ${jobs.jobs.oldest_seconds}s. ${jobs.reasons.join(', ')}`});
+  } catch { checks.push({name:"Background execution",status:"error",details:"Job monitoring unavailable."}); }
   checks.push(
     { name: "Neon PostgreSQL", status: dbStatus, details: dbStatus === "ok" ? `${dbLatency}ms latency` : "Unreachable" },
     { name: "NVIDIA AI API", status: env.NVIDIA_API_KEY ? "configured" : "error", details: env.NVIDIA_API_KEY ? "Configured" : "NOT SET - required for AI" },

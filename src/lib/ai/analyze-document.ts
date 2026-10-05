@@ -1,3 +1,4 @@
+import { reserveAiBudget,settleAiBudget } from "@/lib/security/ai-budget";
 import { createHash } from "node:crypto";
 import { get } from "@vercel/blob";
 import { generateText, tool } from "ai";
@@ -5,7 +6,7 @@ import { resolveDocumentModel } from "./nvidia";
 import { documentSchema } from "./document-schema";
 import { validateDocumentFacts } from "./document-facts";
 
-export async function analyzeDocument(objectKey: string, expectedSha256: string) {
+export async function analyzeDocument(objectKey: string, expectedSha256: string, organizationId: string) {
   const blob = await get(objectKey, { access: "private", useCache: false });
   if (!blob || blob.statusCode !== 200) throw new Error("Document storage unavailable");
   const buffer = Buffer.from(await new Response(blob.stream).arrayBuffer());
@@ -16,6 +17,7 @@ export async function analyzeDocument(objectKey: string, expectedSha256: string)
   if (!pdf.text.trim()) throw new Error("This PDF needs OCR before analysis");
   // Never silently discard pages of an oversized document.
   if (pdf.text.length > 300_000) throw new Error("Document exceeds the analysis text limit; split it into smaller documents");
+  const reservation=await reserveAiBudget(organizationId,new TextEncoder().encode(pdf.text).byteLength,4096);
   const response = await generateText({
     model: resolveDocumentModel(),
     providerOptions: { nvidiaDocument: { reasoningEffort: "low" } },
@@ -27,6 +29,7 @@ export async function analyzeDocument(objectKey: string, expectedSha256: string)
     tools: { submit_analysis: tool({ description: "Return the project document analysis", inputSchema: documentSchema }) },
     toolChoice: { type: "tool", toolName: "submit_analysis" },
   });
+  await settleAiBudget(reservation,response.usage);
   const call = response.toolCalls.find(call => call.toolName === "submit_analysis");
   if (!call) throw new Error("The model did not return a document analysis");
   const result = validateDocumentFacts(documentSchema.parse(call.input), pdf.text, pdf.pages);

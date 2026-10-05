@@ -10,7 +10,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "npm run db:migrate && next build && npm run db:seed",
+    "build": "next build",
     "build:ci": "next build",
     "start": "next start",
     "lint": "eslint --max-warnings=0 . && npm run check:dashes",
@@ -27,7 +27,8 @@
     "db:schema-check": "tsx scripts/check-schema-drift.ts",
     "deploy:verify": "tsx scripts/check-production-deployment.ts",
     "db:seed": "tsx scripts/seed.ts",
-    "catalog:import": "tsx scripts/import-sizing-catalog.ts"
+    "catalog:import": "tsx scripts/import-sizing-catalog.ts",
+    "db:release": "npm run db:migrate && npm run db:check && npm run db:schema-check"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.47",

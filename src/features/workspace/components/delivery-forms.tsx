@@ -1,5 +1,6 @@
 "use client";
 
+import { TariffEvidenceFields } from "./tariff-evidence-fields";
 import { FormWithState } from "@/features/workspace/components/form-with-state";
 import { SelectOptions } from "@/features/workspace/components/select-options";
 import { OptimizationControls } from "@/features/workspace/components/optimization-controls";
@@ -60,6 +61,7 @@ export function OptimizationRequestForm({
             <label>Review date<input name="costReviewedAt" type="date" required /></label>
             <label><input name="costReviewed" type="checkbox" required />I reviewed these prices for this project and currency.</label>
           </fieldset>
+          <TariffEvidenceFields />
           <button className="primary-button" disabled={!hasScenarios || pending} type="submit">{pending ? "Starting…" : "Start optimization"}</button>
         </>
       )}

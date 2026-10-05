@@ -1,5 +1,6 @@
 "use client";
 
+import { TariffEvidenceFields } from "./tariff-evidence-fields";
 import { useActionState } from "react";
 import {
   requestAuthoritativeRunAction,
@@ -16,6 +17,7 @@ export function RequestRunButton({ scenarioId }: { scenarioId: string }) {
   return (
     <form action={action} className="run-request">
       <input type="hidden" name="scenarioId" value={scenarioId} />
+      <TariffEvidenceFields />
       <button className="primary-button" disabled={pending} aria-busy={pending}>
         {pending ? "Running…" : "Run authoritative calculation"}
       </button>

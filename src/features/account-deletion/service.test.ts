@@ -46,7 +46,7 @@ function fakeDatabase(input: {
         where: vi.fn(() => ({ kind: "update", table, values })),
       })),
     })),
-    execute: vi.fn((query: unknown) => ({ kind: "execute", query })),
+    execute: vi.fn((query: unknown) => ({ kind: "execute", query, rows:[{phase:"requested"}] })),
     batch: vi.fn(async (operations: unknown[]) => {
       batches.push(operations);
       return [];
@@ -133,11 +133,21 @@ describe("deleteAccount", () => {
   });
 });
 
-it("preserves database references and authentication when blob erasure fails", async () => {
+it("preserves retryable references while access is fenced when blob erasure fails", async () => {
   const fake = fakeDatabase({ role: "owner", members: [self] });
   dbFactory.mockReturnValue(fake.database);
   vi.mocked(del).mockRejectedValueOnce(new Error("storage unavailable"));
   const { deleteAccount } = await import("./service");
   await expect(deleteAccount({ authUserId: self.authUserId, email: "user@example.com" })).rejects.toThrow("storage unavailable");
   expect(fake.batches).toHaveLength(0);
+});
+
+it("resumes provider cleanup without repeating completed app erasure",async()=>{
+  const fake=fakeDatabase({role:"owner",members:[self]});
+  fake.database.execute.mockImplementation((query:unknown)=>({kind:"execute",query,rows:[{phase:"app_erased"}]}));
+  dbFactory.mockReturnValue(fake.database);
+  const {deleteAccount}=await import("./service");
+  expect(await deleteAccount({authUserId:self.authUserId,email:"user@example.com"})).toEqual({status:"completed"});
+  expect(fake.database.select).not.toHaveBeenCalled();
+  expect(fake.batches).toHaveLength(1);expect(fake.batches[0]).toHaveLength(5);
 });

@@ -1,6 +1,7 @@
 import "server-only";
+import { claimJob, finishJob, jobFence } from "@/lib/jobs/outbox";
 
-import { put } from "@vercel/blob";
+import { put, del } from "@vercel/blob";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import {
@@ -15,6 +16,9 @@ import { serverEnv } from "@/lib/config/env";
 /** Creates a private, immutable JSON reproducibility artifact for a run. */
 export async function processReportArtifact(runId: string): Promise<void> {
   const database = db();
+  const attemptId = await claimJob("report-artifact", runId);
+  if (!attemptId) return;
+  const fence = jobFence("report-artifact", runId, attemptId);
   const owners = await database
     .select({
       organizationId: sites.organizationId,
@@ -31,6 +35,10 @@ export async function processReportArtifact(runId: string): Promise<void> {
     throw new Error("A succeeded calculation run is required");
   }
 
+  const existing = await database.select({ status: generatedReports.status }).from(generatedReports)
+    .where(and(eq(generatedReports.calculationRunId, runId), eq(generatedReports.format, "json"))).limit(1);
+  if (existing[0]?.status === "succeeded") { await finishJob("report-artifact", runId, attemptId, true); return; }
+
   const run = await getRunRecord(owner.organizationId, runId);
   if (!run) throw new Error("Calculation run record not found");
 
@@ -45,11 +53,12 @@ export async function processReportArtifact(runId: string): Promise<void> {
     })
     .onConflictDoUpdate({
       target: [generatedReports.calculationRunId, generatedReports.format],
-      set: { status: "running", objectKey: null, completedAt: null },
+      set: { status: "running", completedAt: null },
+      setWhere: fence,
     });
 
   const env = serverEnv();
-  const pathname = `reports/${owner.organizationId}/${runId}.json`;
+  const pathname = `reports/${owner.organizationId}/${runId}/${attemptId}.json`;
   try {
     const blob = await put(
       pathname,
@@ -61,19 +70,22 @@ export async function processReportArtifact(runId: string): Promise<void> {
       {
         access: "private",
         addRandomSuffix: false,
+        allowOverwrite: false,
         contentType: "application/json",
         token: env.BLOB_READ_WRITE_TOKEN,
       },
     );
-    await database
+    const completed = await database
       .update(generatedReports)
       .set({ status: "succeeded", objectKey: blob.pathname, completedAt: new Date() })
       .where(
         and(
           eq(generatedReports.calculationRunId, runId),
-          eq(generatedReports.format, "json"),
+          eq(generatedReports.format, "json"), fence,
         ),
-      );
+      ).returning({ id: generatedReports.id });
+    if (!completed.length) await del(blob.pathname, { token: env.BLOB_READ_WRITE_TOKEN });
+    await finishJob("report-artifact", runId, attemptId, true);
   } catch (error) {
     await database
       .update(generatedReports)
@@ -81,9 +93,10 @@ export async function processReportArtifact(runId: string): Promise<void> {
       .where(
         and(
           eq(generatedReports.calculationRunId, runId),
-          eq(generatedReports.format, "json"),
+          eq(generatedReports.format, "json"), fence,
         ),
       );
+    await finishJob("report-artifact", runId, attemptId, false);
     throw error;
   }
 }
