@@ -1,9 +1,10 @@
 export function TariffEvidenceFields() {
-  return <fieldset><legend>Reviewed tariff evidence</legend>
-    <label>Utility schedule or invoice source URL<input name="tariffSourceUrl" type="url" required /></label>
-    <label>Reviewed on<input name="tariffReviewedAt" type="date" required /></label>
-    <label>Effective from<input name="tariffEffectiveFrom" type="date" required /></label>
-    <label>Valid through<input name="tariffEffectiveTo" type="date" required /></label>
-    <label><input name="tariffReviewed" type="checkbox" required />I checked this project&apos;s tariff rates, currency and validity against this source.</label>
+  return <fieldset><legend>Confirm your electricity prices</legend>
+    <p>Check these prices against your bill before calculating results. This review is saved with your assessment.</p>
+    <label>Link to your electricity bill or price schedule<input name="tariffSourceUrl" type="url" required /></label>
+    <label>Date you checked the prices<input name="tariffReviewedAt" type="date" required /></label>
+    <label>Prices apply from<input name="tariffEffectiveFrom" type="date" required /></label>
+    <label>Prices valid until<input name="tariffEffectiveTo" type="date" required /></label>
+    <label><input name="tariffReviewed" type="checkbox" required />I checked the prices, currency, and dates against this bill or price schedule.</label>
   </fieldset>;
 }

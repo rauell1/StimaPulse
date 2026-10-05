@@ -412,7 +412,8 @@ export function PlanStepper({
                 ))}
               </select>
             </label>
-            <SeasonalSolarEditor draft={draft} update={update} />
+            <p className="field-hint">Sunlight starts with a regional estimate. Review it if you have measurements for this location.</p>
+            <details className="simple-disclosure"><summary>Adjust sunlight estimates (optional)</summary><SeasonalSolarEditor draft={draft} update={update} /></details>
             <details className="solar-override">
               <summary>Custom or measured solar resource</summary>
               <NumberField
@@ -481,7 +482,7 @@ export function PlanStepper({
         <details className="calc-section" open>
           <summary>Electricity use and backup</summary>
           <div className="calc-section-body">
-            <NumberField label="Daily electricity use" suffix="kWh/day" value={draft.dailyLoadKwh} step={1} onChange={(v) => update("dailyLoadKwh", v)} />
+            <NumberField label="Daily electricity use" hint="Find the kWh used on your electricity bill and divide by the number of days. Starting values are estimates; replace them with your own." suffix="kWh/day" value={draft.dailyLoadKwh} step={1} onChange={(v) => update("dailyLoadKwh", v)} />
             <NumberField label="Highest power needed" suffix="kW" value={draft.peakLoadKw} step={0.5} onChange={(v) => update("peakLoadKw", v)} hint="Maximum simultaneous demand across all connected loads." />
             <NumberField label="Power needed during an outage" suffix="kW" value={draft.essentialLoadKw} step={0.5} max={draft.peakLoadKw} onChange={(v) => update("essentialLoadKw", v)} hint="Critical loads that must remain powered during a grid outage." />
             <NumberField label="How long should backup last?" suffix="hours" value={draft.backupHours} step={0.5} max={168} onChange={(v) => update("backupHours", v)} />

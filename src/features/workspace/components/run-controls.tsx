@@ -19,7 +19,7 @@ export function RequestRunButton({ scenarioId }: { scenarioId: string }) {
       <input type="hidden" name="scenarioId" value={scenarioId} />
       <TariffEvidenceFields />
       <button className="primary-button" disabled={pending} aria-busy={pending}>
-        {pending ? "Running…" : "Run authoritative calculation"}
+        {pending ? "Preparing your results…" : "Calculate results"}
       </button>
       <p className="auth-error" role="alert" aria-live="polite">
         {state.error ?? ""}
@@ -37,7 +37,7 @@ export function CancelRunButton({ runId }: { runId: string }) {
     <form action={action}>
       <input type="hidden" name="runId" value={runId} />
       <button className="danger-button" disabled={pending} aria-busy={pending}>
-        {pending ? "Cancelling…" : "Cancel stuck run"}
+        {pending ? "Cancelling…" : "Stop calculation"}
       </button>
       <p className="auth-error" role="alert" aria-live="polite">
         {state.error ?? ""}
@@ -61,7 +61,7 @@ export function DeleteRunButton({ runId }: { runId: string }) {
         disabled={pending}
         aria-busy={pending}
         onClick={(event) => {
-          if (!window.confirm("Are you sure you want to delete this simulation run?")) {
+          if (!window.confirm("Are you sure you want to delete these saved results?")) {
             event.preventDefault();
           }
         }}

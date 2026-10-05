@@ -1,8 +1,27 @@
 # StimaPulse V2
 
-StimaPulse V2 is a comprehensive planning workspace and AI-assisted decision platform for solar, battery storage, and EV infrastructure across Africa. It accelerates the engineering workflow—moving energy managers from raw site documents to a defensible system decision—without exposing the calculation engine's internal complexity.
+StimaPulse helps teams plan solar, battery storage, and EV charging projects. Start with your location and electricity needs, compare an equipment option, and review estimated costs and savings before making a decision.
 
-Powered by a deterministic calculation engine, PostgreSQL (Neon) with Drizzle ORM, and Next.js 16 (React 19), the platform features intelligent **AI Document Extraction** to instantly parse PDF RFQs, and an integrated **StimaPulse AI Assistant** (powered by Llama 3.1 70B via NVIDIA NIM) to help users interrogate calculation runs, explore scenarios, and understand dispatch profiles interactively.
+The workspace uses plain language and keeps detailed calculations available when needed. AI can help read supported documents and explain results when the required services are configured; extracted information still needs review.
+
+## Using the workspace
+
+1. **Home:** continue your current project or start a new one.
+2. **Projects:** open a saved project, compare options, or review a report.
+3. **New assessment:** work through **Your power needs → Your system → Review and save**. Entries stay in the page as you move between steps. Use the final Save button to keep an assessment; closing or reloading an unsaved page discards changes.
+4. **Manage projects:** choose one task at a time: project costs, supplier quotes, equipment monitoring, equipment comparison, equipment list, or prices and sources.
+
+Enter money in normal currency amounts, as on a bill or quotation. For example, enter `120000.50` for KES 120,000.50. The server converts amounts into the stored format, using the project's currency. Currencies without fractional units, such as UGX, accept whole numbers.
+
+Results start with upfront cost, first-year energy savings, and estimated payback. Savings are before maintenance and replacement costs; actual performance may differ. Important concerns and missing electricity prices remain visible. Open **View details** for charts, equipment checks, and calculations. Confirm electricity prices against a current bill or schedule before calculating saved results.
+
+### UI principles
+
+- Give each page one clear purpose and one primary next action.
+- Use familiar words; keep specialist settings under optional details.
+- Show the currency beside money fields and reuse known project information.
+- Label estimates clearly. Keep review requirements and important warnings visible.
+- Keep controls usable on small screens and with a keyboard. Do not claim a task is complete while it is still being processed.
 
 Product direction and engineering rules live in [V2_BLUEPRINT.md](./V2_BLUEPRINT.md) — read it before adding features or backend services.
 
@@ -14,9 +33,9 @@ For the maintained operational snapshot and current priorities, see [docs/CURREN
 - Marketing landing page with institutional buyer journeys (all figures on it are labeled illustrative demo data).
 - Extended RFQ/assessment request intake flow (file uploads gated).
 - Email/password and Google sign-in via Neon Auth, with schema-validated inputs and safe redirects.
-- Workspace with the four destinations: **Overview** (DB-backed status + next best action), **Projects** (sites, versioned scenarios, duplication, side-by-side comparison from persisted runs, cursor pagination), **New assessment**, **Delivery**.
+- Workspace with the four destinations: **Home** (saved project status + next action), **Projects** (sites, versioned scenarios, duplication, side-by-side comparison from persisted runs, cursor pagination), **New assessment**, **Manage projects**.
 - Organizations with server-enforced RBAC (central `can()` policy, 4 roles), audit events on privileged actions, tenant isolation verified against a live database.
-- PostgreSQL (Neon) via Drizzle with committed migrations; 13 application tables including append-only assumption sets and immutable calculation runs.
+- PostgreSQL (Neon) via Drizzle with committed migrations; 48 application tables through migration `0030_production_reliability` including append-only assumption sets and immutable calculation runs.
 - Calculation engine v1.0.0 (browser preview + authoritative server runs): energy-conserving, deterministic, tariff-aware dispatch with threaded battery SOC, tested financial definitions (NPV/IRR/LCOE), 12-fixture verification suite, zero hardcoded regional values. Per-org daily run quotas; job records with event trails and idempotency.
 - **AI Document Extraction**: Robust background extraction of PDF/document data using an isolated NVIDIA NIM model. Decoupled from Webhook timeouts via background processing (`after()`) and frontend polling (`<AutoFillButton />`) for a responsive UI.
 - **StimaPulse AI Assistant**: An inline floating chat widget inside the workspace, powered by `meta/llama-3.1-70b-instruct` (128k context window). Provides instant, context-aware answers about the active calculation run or preview without blocking or crashing on Vercel timeouts.
@@ -45,7 +64,7 @@ Design documents for the unbuilt parts: [docs/ARCHITECTURE.md](./docs/ARCHITECTU
 Prerequisites: Node.js 20.9+ and npm; CI uses Node.js 24; a Neon project with Auth enabled.
 
 ```bash
-npm install
+npm ci
 cp .env.example .env.local   # then fill in values
 npm run doctor
 npm run dev
@@ -73,6 +92,22 @@ npm run build      # production build
 npm start          # serve the production build
 npm run doctor     # check local runtime, Git, and environment readiness
 ```
+
+## Database setup and releases
+
+Builds compile the app; they do not apply migrations or seed data. Apply migrations to the intended database before deploying application code that depends on them.
+
+For a local `.env.local` file, these commands also work in PowerShell:
+
+```powershell
+node --env-file=.env.local node_modules/drizzle-kit/bin.cjs migrate
+node --env-file=.env.local --import tsx scripts/check-migrations.ts
+node --env-file=.env.local --import tsx scripts/check-schema-drift.ts
+```
+
+With environment variables already configured, `npm run db:release` applies migrations and verifies the ledger and schema. `npm run db:seed` is a separate, explicit operation.
+
+Migration `0030_production_reliability` adds durable jobs, usage budgets, and privacy controls. Database migration success does not establish production readiness. Configure worker, queue, AI budget, monitoring, and consent settings and complete live acceptance using [the rollout guide](./docs/PRODUCTION_READINESS_IMPLEMENTATION.md).
 
 ## Folder structure
 

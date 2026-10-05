@@ -10,6 +10,7 @@ describe("regional formatting", () => {
   it("respects minor unit exponents", () => {
     expect(formatMoneyMinor(123_456, "KES", 2, "KE")).toContain("1,234.56");
     expect(formatMoneyMinor(123_456, "RWF", 0, "RW")).toContain("123,456");
+    expect(formatMoneyMinor(1_234, "LYD", 3, "LY")).toContain("1.234");
   });
 
   it("formats regional numbers deterministically", () => {

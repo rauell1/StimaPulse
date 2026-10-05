@@ -10,7 +10,7 @@ import { OverviewMetrics } from "@/features/workspace/components/overview-metric
 import { SkeletonCards } from "@/features/workspace/components/page-skeleton";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Overview" };
+export const metadata = { title: "Home" };
 
 function HomeSkeleton() {
   return <SkeletonCards label="Loading your projects" />;
@@ -40,11 +40,13 @@ async function HomeContent({ organizationId }: { organizationId: string }) {
         <details className="engineering-details"><summary>See project totals and estimates</summary><OverviewMetrics aggregates={aggregates} /></details>
       )}
 
+      <details className="simple-disclosure"><summary>Project summary</summary>
       <section className="ws-stats" aria-label="Workspace summary">
         <article><strong>{stats.siteCount}</strong><span>{stats.siteCount === 1 ? "project" : "projects"}</span></article>
         <article><strong>{stats.scenarioCount}</strong><span>{stats.scenarioCount === 1 ? "option" : "options"}</span></article>
         <article><strong>{stats.runCount}</strong><span>{stats.runCount === 1 ? "calculation" : "calculations"}</span></article>
       </section>
+      </details>
 
       <div className="ws-section-footer">
         <Link className="secondary-button" href="/workspace/projects">View all projects &rarr;</Link>
@@ -61,7 +63,7 @@ export default async function HomePage() {
       <header className="ws-header">
         <p className="eyebrow"><span /> Your projects</p>
         <h1>Good to see you, {context.displayName}.</h1>
-        <p className="ws-muted">Continue where you left off, or start a new project.</p>
+        <p className="ws-muted">Continue a project or start a new assessment.</p>
       </header>
       <Suspense fallback={<HomeSkeleton />}>
         <HomeContent organizationId={context.organization.id} />

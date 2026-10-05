@@ -63,9 +63,9 @@ export function ProjectJourney({
   }, [isOverviewPage, scenarioId, proposalRunId]);
 
   const stages = [
-    { id: "overview", label: "1. Overview", href: `/workspace/projects/${scenarioId}` },
-    { id: "assessment", label: "2. Site inputs", href: `/workspace/projects/${scenarioId}/assessment` },
-    { id: "recommendation", label: "3. Recommendation", href: `/workspace/projects/${scenarioId}#recommendation` },
+    { id: "overview", label: "1. Project", href: `/workspace/projects/${scenarioId}` },
+    { id: "assessment", label: "2. Assessment", href: `/workspace/projects/${scenarioId}/assessment` },
+    { id: "recommendation", label: "3. Results", href: `/workspace/projects/${scenarioId}#recommendation` },
     {
       id: "proposal",
       label: "4. Proposal",
@@ -73,7 +73,7 @@ export function ProjectJourney({
       // as unavailable rather than silently linking back to site inputs.
       href: proposalRunId ? `/workspace/projects/${scenarioId}/proposal/${proposalRunId}` : null,
     },
-    { id: "delivery", label: "5. Delivery", href: `/workspace/decisions?scenario=${scenarioId}` },
+    { id: "delivery", label: "5. Manage project", href: `/workspace/decisions?scenario=${scenarioId}` },
   ] as const;
   const currentStage = stages.find((item) => item.id === activeStage)?.label.replace(/^\d+\.\s*/, "") ?? "Project";
 

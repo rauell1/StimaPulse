@@ -50,10 +50,11 @@ test("workspace shell exposes task navigation and skip link targets ws-main", as
   const main = page.locator("#ws-main");
   await expect(main).toBeVisible();
   const navigation = page.getByRole("navigation", { name: "Workspace navigation" });
-  if (await navigation.count()) {
+  if (await navigation.isVisible()) {
     await expect(navigation.getByRole("link", { name: /new assessment/i })).toBeVisible();
-    await expect(navigation.getByRole("link", { name: /delivery/i })).toBeVisible();
-    await expect(navigation.getByRole("link", { name: /energy simulator/i })).toBeVisible();
+    await expect(navigation.getByRole("link", { name: /manage projects/i })).toBeVisible();
+    await navigation.locator("summary").filter({ hasText: "More tools" }).click();
+    await expect(navigation.getByRole("link", { name: /try an idea/i })).toBeVisible();
   }
 });
 

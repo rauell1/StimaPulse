@@ -121,7 +121,7 @@ export async function getDecisionPlatformSummary(organizationId: string) {
       .orderBy(desc(supplierQuotes.submittedAt))
       .limit(20),
     database.select({ id: sites.id, name: sites.name }).from(sites).where(eq(sites.organizationId, organizationId)).orderBy(sites.name),
-    database.select({ id: scenarios.id, name: scenarios.name, siteName: sites.name }).from(scenarios)
+    database.select({ id: scenarios.id, name: scenarios.name, siteName: sites.name, countryCode: sites.countryCode }).from(scenarios)
       .innerJoin(sites, eq(scenarios.siteId, sites.id))
       .where(eq(sites.organizationId, organizationId))
       .orderBy(sites.name, scenarios.name),

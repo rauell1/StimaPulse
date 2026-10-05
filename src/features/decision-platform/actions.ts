@@ -29,6 +29,8 @@ import { getWorkspaceContext } from "@/features/workspace/queries";
 import { firstIssueMessage, type ActionState } from "@/features/workspace/schemas";
 import { readOptimizationSnapshot, snapshotOptimization } from "./optimization-snapshot";
 import { previewInputsSchema } from "@/domain/schema";
+import { moneyInputToMinor } from "@/features/workspace/money-input";
+import { SUPPORTED_MARKETS } from "@/features/workspace/schemas";
 import { processOptimizationStudy } from "./optimization-worker";
 
 async function authorize(action: Action) {
@@ -59,7 +61,7 @@ function toActionError(error: unknown): string {
 }
 
 async function ownedScenario(scenarioId: string, organizationId: string) {
-  const rows = await db().select({ id: scenarios.id }).from(scenarios)
+  const rows = await db().select({ id: scenarios.id, countryCode: sites.countryCode }).from(scenarios)
     .innerJoin(sites, eq(scenarios.siteId, sites.id))
     .where(and(eq(scenarios.id, scenarioId), eq(sites.organizationId, organizationId))).limit(1);
   return rows[0] ?? null;
@@ -297,11 +299,10 @@ export async function requestOptimizationStudyAction(
       pvCandidatesKwp: [0, 5, 10, 20],
       batteryCandidatesKwh: [0, 5, 10, 20],
       inverterCandidatesKw: [5, 10, 20],
-      cost: Object.fromEntries(["pvMinorPerKwp", "batteryMinorPerKwh", "inverterMinorPerKw", "fixedMinor"].map(key => {
-        const value = formData.get(key);
-        if (typeof value !== "string" || !value.trim()) throw new Error("Enter all reviewed unit costs.");
-        return [key, Number(value)];
-      })),
+      cost: Object.fromEntries([
+        ["pvMinorPerKwp", "pvCostPerKwp"], ["batteryMinorPerKwh", "batteryCostPerKwh"],
+        ["inverterMinorPerKw", "inverterCostPerKw"], ["fixedMinor", "fixedCost"],
+      ].map(([key, field]) => [key, moneyInputToMinor(formData.get(field), inputs.site.currency)])),
     }), inputs, { assumptionSetId: snapshot.id, costCurrency: String(formData.get("costCurrency")),
       costSource: String(formData.get("costSource") ?? ""), costReviewedAt: String(formData.get("costReviewedAt")),
       costReviewedBy: actor.authUserId });
@@ -428,15 +429,14 @@ export async function createFinanceCaseAction(
   try {
     const actor = await authorize("finance.manage");
     const scenarioId = String(formData.get("scenarioId"));
-    if (!await ownedScenario(scenarioId, actor.organizationId)) {
-      throw new Error("That project option was not found.");
-    }
-    const capexMinor = Number(formData.get("capexMinor"));
-    const annualRevenueMinor = Number(formData.get("annualRevenueMinor"));
-    const annualOperatingCostMinor = Number(formData.get("annualOperatingCostMinor"));
-    if (![capexMinor, annualRevenueMinor, annualOperatingCostMinor].every(Number.isFinite)) {
-      return { error: "Enter numbers for CAPEX, annual revenue and annual operating cost." };
-    }
+    const scenario = await ownedScenario(scenarioId, actor.organizationId);
+    if (!scenario) throw new Error("That project option was not found.");
+    const market = SUPPORTED_MARKETS.find(item => item.countryCode === scenario.countryCode);
+    if (!market) throw new Error("This project needs a supported country before you can enter costs.");
+    const currency = market.currency;
+    const capexMinor = moneyInputToMinor(formData.get("upfrontCost"), currency);
+    const annualRevenueMinor = moneyInputToMinor(formData.get("annualRevenue"), currency);
+    const annualOperatingCostMinor = moneyInputToMinor(formData.get("annualOperatingCost"), currency);
     const assumptions = {
       projectCapexMinor: capexMinor,
       annualRevenueMinor,

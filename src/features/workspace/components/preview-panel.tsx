@@ -1,5 +1,7 @@
 "use client";
 
+import { resultWarning } from "../result-warning";
+import { ResultSummary } from "./result-summary";
 import { useMemo } from "react";
 import { yieldSensitivity } from "@/domain/yield-sensitivity";
 import { runPreview } from "@/domain/engine";
@@ -82,7 +84,7 @@ export function PreviewPanel({ draft }: { draft: PlanDraft }) {
     return (
       <div className="preview-panel">
         <p className="auth-error" role="alert">
-          The preview cannot run with these inputs: {outcome.error}
+          Check your entries to calculate an estimate: {outcome.error}
         </p>
       </div>
     );
@@ -109,15 +111,10 @@ export function PreviewPanel({ draft }: { draft: PlanDraft }) {
 
   return (
     <div className="preview-panel">
-      <p>Check these estimates, then save your assessment. Final equipment and costs need a site review.</p>
-      <dl className="preview-kpis">
-        <div><dt>Estimated upfront cost</dt><dd>{money(previewInputs.financial.capexMinor)}</dd></div>
-        <div><dt>Estimated yearly saving</dt><dd>{noTariff ? "Add electricity price" : money(financial.savingsYear1Minor)}</dd></div>
-        <div><dt>Your requested backup time</dt><dd>{draft.backupHours} hours</dd></div>
-      </dl>
-      <p className="plan-step-note">Savings are before maintenance and replacement costs. Backup time is your target, not a guarantee; check the equipment warnings below.</p>
-      <details className="engineering-details">
-      <summary>See calculation details</summary>
+      <ResultSummary inputs={previewInputs} outputs={outcome.result} />
+      <p className="plan-step-note">Requested backup time: {draft.backupHours} hours. This is a target, not a guarantee. Check equipment warnings before choosing a system.</p>
+      <details className="simple-disclosure">
+        <summary>View energy and calculation details</summary>
       <p className="preview-authority" role="note">
         Planning preview | {metadata.engineName} v{metadata.engineVersion}
       </p>
@@ -220,10 +217,10 @@ export function PreviewPanel({ draft }: { draft: PlanDraft }) {
       />
 
       </details>
+
       {noTariff && (
         <p className="plan-step-note" role="note">
-          Enter your electricity price in step 1 to see financial
-          outcomes. StimaPulse never assumes a price for your market.
+          Add the electricity price from your bill in the first step to estimate savings.
         </p>
       )}
 
@@ -231,7 +228,7 @@ export function PreviewPanel({ draft }: { draft: PlanDraft }) {
         <ul className="preview-warnings" aria-label="Validation warnings">
           {warnings.map((w) => (
             <li key={w.code} className={`sev-${w.severity}`}>
-              {w.message}
+              {resultWarning(w, previewInputs, outcome.result)}
             </li>
           ))}
         </ul>

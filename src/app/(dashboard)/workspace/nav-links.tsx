@@ -14,14 +14,14 @@ type Destination = {
 };
 
 const WORK_DESTINATIONS: readonly Destination[] = [
-  { href: "/workspace", label: "Overview", description: "Portfolio and next actions", exact: true },
+  { href: "/workspace", label: "Home", description: "Your projects and next step", exact: true },
   { href: "/workspace/projects", label: "Projects", description: "Sites, options, and reports" },
   { href: "/workspace/plan", label: "New assessment", description: "Guided steps to a saved recommendation", emphasized: true },
-  { href: "/workspace/decisions", label: "Delivery", description: "Finance, suppliers, and operations" },
+  { href: "/workspace/decisions", label: "Manage projects", description: "Costs, supplier quotes, and equipment" },
 ];
 
 const TOOL_DESTINATIONS: readonly Destination[] = [
-  { href: "/workspace/simulate", label: "Energy simulator", description: "Quick what-if, nothing is saved" },
+  { href: "/workspace/simulate", label: "Try an idea", description: "Explore changes without saving" },
   { href: "/workspace/water", label: "Water and pumping", description: "Plan borehole energy demand" },
   { href: "/workspace/assistant", label: "StimaPulse AI", description: "Understand saved results" },
 ];
@@ -29,7 +29,7 @@ const TOOL_DESTINATIONS: readonly Destination[] = [
 const CATALOG_DESTINATION: Destination = {
   href: "/workspace/admin/catalog",
   label: "Equipment catalog",
-  description: "Govern products and pricing",
+  description: "Manage equipment and prices",
 };
 
 export function WorkspaceNavLinks({ role, isSuperAdmin = false }: { role: OrganizationRole, isSuperAdmin?: boolean }) {
@@ -66,6 +66,9 @@ export function WorkspaceNavLinks({ role, isSuperAdmin = false }: { role: Organi
   const navigation = (mobile = false) => groups.map((group) => (
     <section className="workspace-nav-group" key={group.label} aria-labelledby={`${mobile ? "mobile-" : ""}workspace-${group.label.toLowerCase()}-label`}>
       <h2 id={`${mobile ? "mobile-" : ""}workspace-${group.label.toLowerCase()}-label`}>{group.label}</h2>
+      {group.label === "Tools" && <p className="field-hint">Optional tools for your project.</p>}
+      <details open={group.label !== "Tools" || group.destinations.some(isActive)} className={group.label === "Tools" ? "workspace-tools" : "workspace-main-links"}>
+      <summary>{group.label === "Tools" ? "More tools" : group.label}</summary>
       <ul>
         {group.destinations.map((destination) => (
           <li key={destination.href}>
@@ -81,6 +84,7 @@ export function WorkspaceNavLinks({ role, isSuperAdmin = false }: { role: Organi
           </li>
         ))}
       </ul>
+      </details>
     </section>
   ));
 
