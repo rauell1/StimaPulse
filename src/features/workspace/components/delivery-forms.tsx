@@ -48,6 +48,18 @@ export function OptimizationRequestForm({
         <>
           <label>Project option<select name="scenarioId" defaultValue={selectedScenarioId} required disabled={!hasScenarios}><SelectOptions options={scenarioOptions} /></select></label>
           <OptimizationControls />
+          <fieldset>
+            <legend>Reviewed project costs</legend>
+            <p>Enter integer minor units (for example, cents) in the scenario currency. These inputs and their source are saved with the study.</p>
+            <label>Currency<input name="costCurrency" required pattern="[A-Z]{3}" maxLength={3} placeholder="KES" /></label>
+            <label>Solar cost per kWp<input name="pvMinorPerKwp" type="number" required min="0" step="1" /></label>
+            <label>Battery cost per kWh<input name="batteryMinorPerKwh" type="number" required min="0" step="1" /></label>
+            <label>Inverter cost per kW<input name="inverterMinorPerKw" type="number" required min="0" step="1" /></label>
+            <label>Fixed project costs<input name="fixedMinor" type="number" required min="0" step="1" /></label>
+            <label>Price source or quotation reference<input name="costSource" required minLength={5} maxLength={500} /></label>
+            <label>Review date<input name="costReviewedAt" type="date" required /></label>
+            <label><input name="costReviewed" type="checkbox" required />I reviewed these prices for this project and currency.</label>
+          </fieldset>
           <button className="primary-button" disabled={!hasScenarios || pending} type="submit">{pending ? "Starting…" : "Start optimization"}</button>
         </>
       )}

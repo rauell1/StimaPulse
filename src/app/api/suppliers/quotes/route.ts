@@ -1,7 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { procurementRfqs, supplierInvitations, supplierQuotes } from "@/db/schema";
+import { procurementRfqs, supplierInvitations } from "@/db/schema";
 import { auth } from "@/lib/auth";
 import { logger } from "@/lib/observability/logger";
 import {
@@ -17,6 +17,10 @@ import {
   supplierQuoteSchema,
 } from "@/features/suppliers/security";
 
+import { quotationWrite, isUniqueViolation } from "@/features/suppliers/persistence";
+
+import { readBoundedText, RequestBodyError } from "@/lib/security/request-body";
+
 export const dynamic = "force-dynamic";
 
 const quoteLimiter = createInMemoryRateLimiter({ limit: 10, windowMs: 60 * 60_000 }, "supplier-quote");
@@ -28,9 +32,10 @@ export async function POST(req: NextRequest) {
 
   let formData: FormData;
   try {
-    formData = await req.formData();
-  } catch {
-    return NextResponse.json({ error: "Invalid form payload" }, { status: 400 });
+    const body = await readBoundedText(req, 65536);
+    formData = await new Request(req.url, { method: "POST", headers: { "content-type": req.headers.get("content-type") ?? "" }, body }).formData();
+  } catch (error) {
+    return NextResponse.json({ error: "Invalid or oversized form payload" }, { status: error instanceof RequestBodyError ? error.status : 400 });
   }
   const parsed = supplierQuoteSchema.safeParse({
     rfqId: formData.get("rfqId"),
@@ -82,34 +87,23 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    await db().transaction(async (tx) => {
-      await tx.insert(supplierQuotes).values({
-        organizationId: invite.organizationId,
-        rfqId: invite.rfqId,
-        supplierId: session.user.id,
-        currency: parsed.data.currency,
-        validUntil: parsed.data.validUntil,
-        leadTimeDays: parsed.data.leadTimeDays,
-        warrantyYears: parsed.data.warrantyYears,
-        quote: parsed.data.quoteData,
-        normalized: parsed.data.quoteData,
-      });
-      const updated = await tx.update(supplierInvitations)
-        .set({ status: "submitted" })
-        .where(and(
-          eq(supplierInvitations.id, invite.id),
-          inArray(supplierInvitations.status, ["pending", "viewed"]),
-        ))
-        .returning({ id: supplierInvitations.id });
-      if (updated.length !== 1) throw new Error("Invitation was already consumed");
-    });
+    const result = await db().execute(quotationWrite({
+      invitationId: invite.id, tokenHash: hashInvitationToken(parsed.data.token),
+      supplierEmail: normalizeSupplierEmail(sessionEmail), supplierId: session.user.id,
+      currency: parsed.data.currency, validUntil: parsed.data.validUntil,
+      leadTimeDays: parsed.data.leadTimeDays, warrantyYears: parsed.data.warrantyYears,
+      quote: parsed.data.quoteData,
+    }));
+    if (!result.rows.length) return NextResponse.json({ error: "The invitation or RFQ is no longer accepting quotations" }, { status: 409 });
   } catch (error) {
     logger.warn("supplier quote submission rejected", {
       invitationId: invite.id,
       rfqId: invite.rfqId,
       reason: error instanceof Error ? error.message : "unknown",
     });
-    return NextResponse.json({ error: "A quotation has already been submitted" }, { status: 409 });
+    return NextResponse.json({ error: isUniqueViolation(error)
+      ? "A quotation has already been submitted" : "The quotation could not be saved. Try again later." },
+      { status: isUniqueViolation(error) ? 409 : 503 });
   }
 
   const destination = new URL(`/exchange/rfq/${invite.rfqId}`, req.url);

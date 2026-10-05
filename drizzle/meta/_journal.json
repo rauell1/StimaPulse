@@ -204,6 +204,13 @@
       "when": 1790657790314,
       "tag": "0028_operations_liveness_and_ai_data_use",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1791194919857,
+      "tag": "0029_security_isolation",
+      "breakpoints": true
     }
   ]
 }

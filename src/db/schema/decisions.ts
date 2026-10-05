@@ -1,4 +1,4 @@
-import { authenticatedRole, organizationMembers } from "./tenancy";
+import { tenantPolicies } from "./rls";
 import { sql } from "drizzle-orm";
 import {
   pgTable,
@@ -12,7 +12,6 @@ import {
   check,
   date,
   doublePrecision,
-  pgPolicy,
 } from "drizzle-orm/pg-core";
 import { timestamps } from "./_shared";
 import { organizations } from "./tenancy";
@@ -49,7 +48,7 @@ export const marketDataRecords = pgTable(
   check("market_data_review_status_valid", sql`${t.reviewStatus} IN ('draft','in-review','approved','rejected','superseded')`),
   check("market_data_completeness_valid", sql`${t.completeness} IN ('partial','complete')`),
 
-    pgPolicy("marketDataRecords_isolation", { as: "permissive", for: "all", to: authenticatedRole, using: sql`(select auth_user_id from ${organizationMembers} where organization_id = ${t.organizationId} and auth_user_id = auth.user_id()) is not null` }),
+    ...tenantPolicies("marketDataRecords_isolation", t.organizationId),
   ],
 );
 
@@ -71,7 +70,7 @@ export const optimizationStudies = pgTable(
   index("optimization_studies_org_created_idx").on(t.organizationId, t.createdAt.desc()),
   check("optimization_studies_status_valid", sql`${t.status} IN ('queued','running','succeeded','failed','cancelled')`),
 
-    pgPolicy("optimizationStudies_isolation", { as: "permissive", for: "all", to: authenticatedRole, using: sql`(select auth_user_id from ${organizationMembers} where organization_id = ${t.organizationId} and auth_user_id = auth.user_id()) is not null` }),
+    ...tenantPolicies("optimizationStudies_isolation", t.organizationId),
   ],
 );
 
@@ -92,7 +91,7 @@ export const fleetAssets = pgTable(
   index("fleet_assets_org_site_idx").on(t.organizationId, t.siteId),
   check("fleet_assets_type_valid", sql`${t.assetType} IN ('vehicle','charger','swap-cabinet','transformer')`),
 
-    pgPolicy("fleetAssets_isolation", { as: "permissive", for: "all", to: authenticatedRole, using: sql`(select auth_user_id from ${organizationMembers} where organization_id = ${t.organizationId} and auth_user_id = auth.user_id()) is not null` }),
+    ...tenantPolicies("fleetAssets_isolation", t.organizationId),
   ],
 );
 
@@ -110,7 +109,7 @@ export const financeCases = pgTable(
   ...timestamps,
 },
   (t) => [index("finance_cases_org_scenario_idx").on(t.organizationId, t.scenarioId),
-    pgPolicy("financeCases_isolation", { as: "permissive", for: "all", to: authenticatedRole, using: sql`(select auth_user_id from ${organizationMembers} where organization_id = ${t.organizationId} and auth_user_id = auth.user_id()) is not null` }),
+    ...tenantPolicies("financeCases_isolation", t.organizationId),
   ],
 );
 
@@ -134,7 +133,7 @@ export const procurementRfqs = pgTable(
   index("procurement_rfqs_org_created_idx").on(t.organizationId, t.createdAt.desc()),
   check("procurement_rfqs_status_valid", sql`${t.status} IN ('draft','issued','closed','awarded','cancelled')`),
 
-    pgPolicy("procurementRfqs_isolation", { as: "permissive", for: "all", to: authenticatedRole, using: sql`(select auth_user_id from ${organizationMembers} where organization_id = ${t.organizationId} and auth_user_id = auth.user_id()) is not null` }),
+    ...tenantPolicies("procurementRfqs_isolation", t.organizationId),
   ],
 );
 
@@ -157,13 +156,7 @@ export const supplierInvitations = pgTable(
     index("supplier_invitations_token_idx").on(t.token),
     uniqueIndex("supplier_invitations_rfq_email_unique").on(t.rfqId, t.supplierEmail),
     check("supplier_invitations_status_valid", sql`${t.status} IN ('pending','viewed','submitted','revoked')`),
-    pgPolicy("supplierInvitations_isolation", {
-      as: "permissive",
-      for: "all",
-      to: authenticatedRole,
-      // Clients can see all invites for their org. Suppliers can't query this directly, they use the token.
-      using: sql`(select auth_user_id from ${organizationMembers} where organization_id = ${t.organizationId} and auth_user_id = auth.user_id()) is not null`,
-    }),
+    ...tenantPolicies("supplierInvitations_isolation", t.organizationId),
   ]
 );
 
@@ -185,12 +178,7 @@ export const supplierQuotes = pgTable(
   (t) => [
     index("supplier_quotes_org_rfq_idx").on(t.organizationId, t.rfqId),
     uniqueIndex("supplier_quotes_rfq_supplier_unique").on(t.rfqId, t.supplierId),
-    pgPolicy("supplierQuotes_isolation", { 
-      as: "permissive", 
-      for: "all", 
-      to: authenticatedRole, 
-      using: sql`(select auth_user_id from ${organizationMembers} where organization_id = ${t.organizationId} and auth_user_id = auth.user_id()) is not null OR supplier_id = auth.user_id()` 
-    }),
+    ...tenantPolicies("supplierQuotes_isolation", t.organizationId, sql` supplier_id = auth.user_id() AND stimapulse_private.is_org_active(${t.organizationId})`),
   ],
 );
 
@@ -212,7 +200,7 @@ export const telemetryConnections = pgTable(
   index("telemetry_connections_org_site_idx").on(t.organizationId, t.siteId),
   check("telemetry_connections_status_valid", sql`${t.status} IN ('pending','active','degraded','disabled')`),
 
-    pgPolicy("telemetryConnections_isolation", { as: "permissive", for: "all", to: authenticatedRole, using: sql`(select auth_user_id from ${organizationMembers} where organization_id = ${t.organizationId} and auth_user_id = auth.user_id()) is not null` }),
+    ...tenantPolicies("telemetryConnections_isolation", t.organizationId),
   ],
 );
 
@@ -235,6 +223,6 @@ export const telemetrySamples = pgTable(
   index("telemetry_samples_org_site_time_idx").on(t.organizationId, t.siteId, t.recordedAt.desc()),
   check("telemetry_samples_quality_valid", sql`${t.quality} IN ('measured','estimated','missing','stale')`),
 
-    pgPolicy("telemetrySamples_isolation", { as: "permissive", for: "all", to: authenticatedRole, using: sql`(select auth_user_id from ${organizationMembers} where organization_id = ${t.organizationId} and auth_user_id = auth.user_id()) is not null` }),
+    ...tenantPolicies("telemetrySamples_isolation", t.organizationId),
   ],
 );

@@ -1,63 +1,34 @@
-from fastapi import FastAPI, Request, HTTPException
-from pydantic import BaseModel, Field
-import hashlib
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel, ConfigDict, Field
 import uvicorn
-from typing import Dict, Any, Optional
+from security import ServiceSecurity
 
 app = FastAPI(title="StimaPulse Scientific Models Proxy")
-
-def compute_hash(payload: bytes) -> str:
-    return hashlib.sha256(payload).hexdigest()
+app.add_middleware(ServiceSecurity)
 
 class PVSimulationRequest(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False, extra="forbid")
     latitude: float = Field(..., ge=-90, le=90)
     longitude: float = Field(..., ge=-180, le=180)
-    capacity_kw: float = Field(..., gt=0)
+    capacity_kw: float = Field(..., gt=0, le=1_000_000)
     tilt: float = Field(default=20.0, ge=0, le=90)
     azimuth: float = Field(default=180.0, ge=0, le=360) # 180 is South
 
 @app.post("/api/v1/forecast")
-async def forecast(request: Request):
-    body = await request.body()
-    input_hash = compute_hash(body)
-    
-    return {
-        "status": "success",
-        "provenance": {
-            "input_hash": input_hash,
-            "model_version": "v1.0.0-placeholder"
-        },
-        "results": {
-            "forecast_yield": 1000.0,
-            "confidence": "low"
-        }
-    }
-
 @app.post("/api/v1/optimize")
-async def optimize(request: Request):
-    body = await request.body()
-    input_hash = compute_hash(body)
-    
-    return {
-        "status": "success",
-        "provenance": {
-            "input_hash": input_hash,
-            "model_version": "v1.0.0-placeholder"
-        },
-        "results": {
-            "optimal_size": 50,
-            "npv": 15000.0
-        }
-    }
+@app.post("/api/v1/validate")
+def unavailable():
+    return {"status": "unavailable", "reasonCode": "not-configured",
+            "message": "This versioned decision contract is not implemented."}
 
 @app.post("/api/v1/simulate_yield")
-async def simulate_yield(req: PVSimulationRequest):
+def simulate_yield(req: PVSimulationRequest):
     import pvlib
     from pvlib import pvsystem, iotools, location, irradiance, temperature
 
     try:
         # Fetch TMY from PVGIS
-        weather, metadata = iotools.get_pvgis_tmy(req.latitude, req.longitude, map_variables=True)
+        weather, metadata = iotools.get_pvgis_tmy(req.latitude, req.longitude, map_variables=True, timeout=10)
         # In newer pvlib versions, metadata['inputs'] contains tz, but let's just use 'UTC' or location tz if missing
         tz = metadata.get('inputs', {}).get('location', {}).get('timezone', 'UTC') if isinstance(metadata, dict) else 'UTC'
         if isinstance(metadata, dict) and 'tz' in metadata: # Some wrapper versions might put it at top level
@@ -106,8 +77,8 @@ async def simulate_yield(req: PVSimulationRequest):
                 "monthly_energy_kwh": [round(val, 2) for val in monthly_energy.tolist()]
             }
         }
-    except Exception as e:
-        return {"status": "error", "message": str(e)}
+    except Exception:
+        raise HTTPException(status_code=502, detail="Solar reference calculation could not be completed")
 
 @app.get("/health")
 def health():

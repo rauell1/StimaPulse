@@ -16,20 +16,11 @@ import {
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
-const partSchema = z.object({
-  type: z.string(),
-  text: z.string().optional(),
-}).passthrough();
-
-const messageSchema = z.object({
-  id: z.string().max(200).optional(),
-  role: z.enum(["user", "assistant", "system"]),
-  parts: z.array(partSchema).optional(),
-  content: z.string().optional(),
-}).passthrough();
+import { assistantMessagesSchema } from "@/features/assistant/input";
+import { readBoundedText, RequestBodyError } from "@/lib/security/request-body";
 
 const requestSchema = z.object({
-  messages: z.array(messageSchema).min(1).max(50),
+  messages: assistantMessagesSchema,
   runId: z.string().uuid().optional(),
   preview: z.object({
     authority: z.literal("preview"),
@@ -78,7 +69,10 @@ export async function POST(request: Request): Promise<Response> {
     return tooManyRequestsResponse(decision, "Too many assistant requests. Please wait a moment.");
   }
 
-  const parsed = requestSchema.safeParse(await request.json().catch(() => null));
+  let raw: unknown;
+  try { raw = JSON.parse(await readBoundedText(request, 65536)); }
+  catch (error) { return Response.json({ error: "Invalid or oversized assistant request" }, { status: error instanceof RequestBodyError ? error.status : 400 }); }
+  const parsed = requestSchema.safeParse(raw);
   if (!parsed.success) return Response.json({ error: "Invalid assistant request" }, { status: 400 });
 
   let selectedRun = parsed.data.preview
@@ -104,6 +98,7 @@ export async function POST(request: Request): Promise<Response> {
       system: `You are the StimaPulse energy assistant for solar, battery storage and electric mobility. Today's date is ${new Date().toISOString().slice(0, 10)}. Be practical, calm and concise: answer in a few short sentences or tight bullet points, and never use em or en dashes, only plain hyphens. Answer the question directly. Do not narrate your plan or reasoning process before answering (no "I'll structure my answer as...\" or similar); just give the final answer. Never invent tariffs, weather, emissions factors, equipment specifications, standards or calculation results. The validated StimaPulse engine and persisted runs are the only authority for numbers. Explain the supplied run faithfully and call out preview authority, warnings and assumptions. For questions requiring current regulations, manufacturer data or local standards, say that a sourced document is required. Do not claim to be a licensed engineer and recommend professional design review before procurement or installation. Selected run context: ${selectedRun}`,
       messages: await convertToModelMessages(parsed.data.messages as UIMessage[]),
       maxOutputTokens: 1_500,
+      abortSignal: request.signal,
       onFinish: async ({ finishReason, usage }) => {
         if (finishReason !== "stop") {
           logger.warn("assistant generation ended early", { finishReason, outputTokens: usage.outputTokens });

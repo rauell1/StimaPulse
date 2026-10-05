@@ -1,3 +1,4 @@
+import { readOptimizationSnapshot } from "@/features/decision-platform/optimization-snapshot";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getWorkspaceContext } from "@/features/workspace/queries";
@@ -41,11 +42,14 @@ export default async function OptimizationStudyPage({
 
   const study = result.data;
   const market = marketFor(study.countryCode);
+  const snapshot = (() => { try { return readOptimizationSnapshot(study.problem); } catch { return null; } })();
+  const currency = snapshot?.execution.costCurrency ?? market.currency;
+  const exponent = new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions().maximumFractionDigits ?? market.minorUnitExponent;
   const money = (minor: number) =>
     formatMoneyMinor(
       minor,
-      market.currency,
-      market.minorUnitExponent,
+      currency,
+      exponent,
       market.countryCode,
     );
   const objectiveLabel = OBJECTIVE_LABELS[study.objective] ?? study.objective;
@@ -84,6 +88,8 @@ export default async function OptimizationStudyPage({
         </p>
       </header>
 
+      {snapshot ? <p className="ws-muted">Cost source: {snapshot.execution.costSource}. Reviewed {snapshot.execution.costReviewedAt}. Currency: {currency}. Input reference: {snapshot.execution.inputHash}.</p>
+        : <p role="alert">Historical study without verified input and cost provenance. Create a new study with reviewed costs before using these results for a decision.</p>}
       <p>
         <span className={`run-status run-${study.status}`}>{study.status}</span>
       </p>

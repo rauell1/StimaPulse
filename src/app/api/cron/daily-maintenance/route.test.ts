@@ -7,6 +7,7 @@ import { GET, POST } from "./route";
 
 vi.mock("@/db", () => ({
   db: () => ({
+    execute: () => Promise.resolve({ rows: [{ id: "rfq-1" }] }),
     select: () => ({
       from: () => ({
         where: () => Promise.resolve([{ id: "mock-id-1" }, { id: "mock-id-2" }]),

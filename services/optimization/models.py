@@ -1,6 +1,6 @@
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 IntervalMinutes = Literal[15, 30, 60]
@@ -8,8 +8,8 @@ NonNegativeFinite = Annotated[float, Field(ge=0, allow_inf_nan=False)]
 
 
 class Series(BaseModel):
-    solar_kw: list[NonNegativeFinite] = Field(..., min_length=1, description="Average solar power per interval in kW")
-    load_kw: list[NonNegativeFinite] = Field(..., min_length=1, description="Average load power per interval in kW")
+    solar_kw: list[NonNegativeFinite] = Field(..., min_length=1, max_length=8760, description="Average solar power per interval in kW")
+    load_kw: list[NonNegativeFinite] = Field(..., min_length=1, max_length=8760, description="Average load power per interval in kW")
 
     @model_validator(mode="after")
     def matching_lengths(self):
@@ -19,12 +19,13 @@ class Series(BaseModel):
 
 
 class Tariff(BaseModel):
-    import_price: list[NonNegativeFinite] = Field(..., min_length=1, description="Import price per kWh in minor units")
+    import_price: list[NonNegativeFinite] = Field(..., min_length=1, max_length=8760, description="Import price per kWh in minor units")
     export_price: NonNegativeFinite | None = Field(None, description="Export price per kWh in minor units")
     netting: Literal["feed-in"] = Field(description="Only interval feed-in settlement is currently implemented")
 
 
 class Battery(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False, extra="forbid")
     usable_kwh: float = Field(ge=0)
     max_charge_kw: float = Field(ge=0)
     max_discharge_kw: float = Field(ge=0)
@@ -33,11 +34,13 @@ class Battery(BaseModel):
 
 
 class Grid(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False, extra="forbid")
     import_limit_kw: float | None = Field(None, ge=0)
     export_limit_kw: float | None = Field(None, ge=0)
 
 
 class OptimizationRequest(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False, extra="forbid")
     contract_version: Literal["1"] = "1"
     interval_minutes: IntervalMinutes = 60
     series: Series

@@ -14,6 +14,11 @@ export function SignOutButton() {
     try {
       const result = await authClient.signOut();
       if (result.error) throw new Error("Sign-out failed");
+      // Purge legacy workers' private HTML even before an updated worker activates.
+      if ("caches" in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.filter(key => key.startsWith("stimapulse-")).map(key => caches.delete(key)));
+      }
       // A full navigation discards authenticated router and client caches.
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.assign("/");

@@ -1,3 +1,4 @@
+import { expiredRfqWrite } from "@/features/suppliers/persistence";
 import { del } from "@vercel/blob";
 import { NextResponse } from "next/server";
 import { and, eq, gt, inArray, isNotNull, lt } from "drizzle-orm";
@@ -5,7 +6,6 @@ import { db } from "@/db";
 import {
   auditEvents,
   mpesaAuthTokens,
-  procurementRfqs,
   scenarios,
   supplierInvitations,
   uploadedAssets,
@@ -155,22 +155,8 @@ export async function handleMaintenance(req: Request) {
       );
 
     // Auto-close issued RFQs where all deadlines have passed
-    let closedRfqsCount = 0;
-    try {
-      const closed = await database
-        .update(procurementRfqs)
-        .set({ status: "closed" })
-        .where(
-          and(
-            inArray(procurementRfqs.status, ["issued"]),
-            lt(procurementRfqs.createdAt, new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000)),
-          ),
-        )
-        .returning({ id: procurementRfqs.id });
-      closedRfqsCount = closed.length;
-    } catch {
-      // Soft ignore if RFQ update has pending constraints
-    }
+    const closed = await database.execute(expiredRfqWrite());
+    const closedRfqsCount = closed.rows.length;
 
     tasks.rfqAlerts = {
       status: "ok",
@@ -180,7 +166,7 @@ export async function handleMaintenance(req: Request) {
     };
   } catch (err) {
     tasks.rfqAlerts = {
-      status: "skipped",
+      status: "error",
       reason: err instanceof Error ? err.message : "Database unavailable or query failed",
     };
   }

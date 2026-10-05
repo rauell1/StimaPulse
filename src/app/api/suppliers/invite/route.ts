@@ -2,7 +2,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { Client as QStashClient } from "@upstash/qstash";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { auditEvents, procurementRfqs, supplierInvitations } from "@/db/schema";
+import { procurementRfqs } from "@/db/schema";
 import { getWorkspaceContext } from "@/features/workspace/queries";
 import { can } from "@/lib/authz/policy";
 import { serverEnv } from "@/lib/config/env";
@@ -18,6 +18,10 @@ import {
   hashInvitationToken,
   supplierInviteSchema,
 } from "@/features/suppliers/security";
+
+import { invitationWrite, isUniqueViolation } from "@/features/suppliers/persistence";
+
+import { readBoundedText, RequestBodyError } from "@/lib/security/request-body";
 
 export const dynamic = "force-dynamic";
 
@@ -45,11 +49,11 @@ export async function POST(request: NextRequest) {
 
   let raw: unknown;
   try {
-    const body = await request.text();
+    const body = await readBoundedText(request, 4096);
     if (body.length > 4_096) return NextResponse.json({ error: "Payload too large" }, { status: 413 });
     raw = JSON.parse(body);
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  } catch (error) {
+    return NextResponse.json({ error: "Invalid or oversized JSON" }, { status: error instanceof RequestBodyError ? error.status : 400 });
   }
   const parsed = supplierInviteSchema.safeParse(raw);
   if (!parsed.success) {
@@ -71,32 +75,21 @@ export async function POST(request: NextRequest) {
   const inviteId = crypto.randomUUID();
   const expiresAt = new Date(Date.now() + 14 * 24 * 60 * 60_000);
   try {
-    await db().transaction(async (tx) => {
-      await tx.insert(supplierInvitations).values({
-        id: inviteId,
-        organizationId: actor.organizationId,
-        rfqId: parsed.data.rfqId,
-        supplierEmail: parsed.data.supplierEmail,
-        token: hashInvitationToken(rawToken),
-        expiresAt,
-        invitedBy: actor.authUserId,
-      });
-      await tx.insert(auditEvents).values({
-        organizationId: actor.organizationId,
-        authUserId: actor.authUserId,
-        action: "supplier.invite",
-        subjectType: "supplier_invitation",
-        subjectId: inviteId,
-        metadata: { rfqId: parsed.data.rfqId },
-      });
-    });
+    const result = await db().execute(invitationWrite({
+      id: inviteId, organizationId: actor.organizationId, rfqId: parsed.data.rfqId,
+      supplierEmail: parsed.data.supplierEmail, tokenHash: hashInvitationToken(rawToken),
+      expiresAt, authUserId: actor.authUserId,
+    }));
+    if (!result.rows.length) return NextResponse.json({ error: "This RFQ is not accepting invitations" }, { status: 409 });
   } catch (error) {
     logger.warn("supplier invitation could not be created", {
       organizationId: actor.organizationId,
       rfqId: parsed.data.rfqId,
       reason: error instanceof Error ? error.message : "unknown",
     });
-    return NextResponse.json({ error: "Supplier has already been invited" }, { status: 409 });
+    return NextResponse.json({ error: isUniqueViolation(error)
+      ? "Supplier has already been invited" : "The invitation could not be saved. Try again later." },
+      { status: isUniqueViolation(error) ? 409 : 503 });
   }
 
   const env = serverEnv();

@@ -1,3 +1,4 @@
+import { readOptimizationSnapshot } from "./optimization-snapshot";
 import "server-only";
 
 import { and, count, desc, eq, inArray } from "drizzle-orm";
@@ -7,9 +8,7 @@ import type { OptimizationCandidate, OptimizationProblem } from "@/domain/optimi
 import { evaluateConfiguration, type ConfigurationEvaluation } from "@/domain/optimizer";
 import { annualizePreviewInputs } from "@/domain/annualize-preview";
 import type { AnnualSimulationInputs } from "@/domain/annual-schema";
-import type { PreviewInputs } from "@/domain/schema";
 import {
-  assumptionSets,
   auditEvents,
   financeCases,
   fleetAssets,
@@ -256,22 +255,20 @@ export async function getSavedDesignMetrics(
   const rows = await db()
     .select({
       problem: optimizationStudies.problem,
-      assumptionData: assumptionSets.data,
     })
     .from(optimizationStudies)
     .innerJoin(scenarios, eq(optimizationStudies.scenarioId, scenarios.id))
     .innerJoin(sites, eq(scenarios.siteId, sites.id))
-    .innerJoin(assumptionSets, eq(scenarios.activeAssumptionSetId, assumptionSets.id))
     .where(
       and(eq(optimizationStudies.id, studyId), eq(sites.organizationId, organizationId)),
     )
     .limit(1);
   const row = rows[0];
   if (!row) return null;
-  const problem = row.problem as OptimizationProblem | null;
-  const previewInputs = (row.assumptionData as { previewInputs?: PreviewInputs } | null)
-    ?.previewInputs;
-  if (!problem || !previewInputs) return null;
+  const parsed = (() => { try { return readOptimizationSnapshot(row.problem); } catch { return null; } })();
+  if (!parsed) return null;
+  const problem = parsed;
+  const previewInputs = parsed.execution.inputs;
   const baseInputs = annualizePreviewInputs(previewInputs);
   return {
     evaluation: evaluateConfiguration(

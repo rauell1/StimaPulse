@@ -6,6 +6,7 @@ import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import {
+  assumptionSets,
   auditEvents,
   financeCases,
   fleetAssets,
@@ -23,6 +24,8 @@ import { can, type Action } from "@/lib/authz/policy";
 import { dispatchOptimizationStudy } from "@/lib/jobs/optimization";
 import { getWorkspaceContext } from "@/features/workspace/queries";
 import { firstIssueMessage, type ActionState } from "@/features/workspace/schemas";
+import { readOptimizationSnapshot, snapshotOptimization } from "./optimization-snapshot";
+import { previewInputsSchema } from "@/domain/schema";
 import { processOptimizationStudy } from "./optimization-worker";
 
 async function authorize(action: Action) {
@@ -274,9 +277,15 @@ export async function requestOptimizationStudyAction(
     if (!await ownedScenario(scenarioId, actor.organizationId)) {
       throw new Error("That project option was not found.");
     }
+    const snapshots = await db().select({ id: assumptionSets.id, data: assumptionSets.data })
+      .from(scenarios).innerJoin(assumptionSets, eq(scenarios.activeAssumptionSetId, assumptionSets.id))
+      .where(eq(scenarios.id, scenarioId)).limit(1);
+    const snapshot = snapshots[0];
+    const inputs = previewInputsSchema.parse((snapshot?.data as { previewInputs?: unknown })?.previewInputs);
+    if (formData.get("costReviewed") !== "on") throw new Error("Confirm that the costs were reviewed for this scenario.");
     const objective = String(formData.get("objective"));
     const weights = readBalancedWeights(formData, objective);
-    const problem = optimizationProblemSchema.parse({
+    const problem = snapshotOptimization(optimizationProblemSchema.parse({
       objective,
       weights,
       maximumCapexMinor: null,
@@ -285,8 +294,14 @@ export async function requestOptimizationStudyAction(
       pvCandidatesKwp: [0, 5, 10, 20],
       batteryCandidatesKwh: [0, 5, 10, 20],
       inverterCandidatesKw: [5, 10, 20],
-      cost: { pvMinorPerKwp: 80_000, batteryMinorPerKwh: 60_000, inverterMinorPerKw: 40_000, fixedMinor: 100_000 },
-    });
+      cost: Object.fromEntries(["pvMinorPerKwp", "batteryMinorPerKwh", "inverterMinorPerKw", "fixedMinor"].map(key => {
+        const value = formData.get(key);
+        if (typeof value !== "string" || !value.trim()) throw new Error("Enter all reviewed unit costs.");
+        return [key, Number(value)];
+      })),
+    }), inputs, { assumptionSetId: snapshot.id, costCurrency: String(formData.get("costCurrency")),
+      costSource: String(formData.get("costSource") ?? ""), costReviewedAt: String(formData.get("costReviewedAt")),
+      costReviewedBy: actor.authUserId });
     const studyId = crypto.randomUUID();
     await db().batch([
       db().insert(optimizationStudies).values({ id: studyId, organizationId: actor.organizationId, scenarioId, objective: problem.objective, problem, requestedBy: actor.authUserId }),
@@ -332,11 +347,12 @@ export async function rerunOptimizationStudyAction(
     if (!row) return { error: "That optimization study was not found." };
     const objective = String(formData.get("objective"));
     const weights = readBalancedWeights(formData, objective);
-    const problem = rerunProblem(
-      optimizationProblemSchema.parse(row.problem),
+    const original = readOptimizationSnapshot(row.problem);
+    const problem = { ...rerunProblem(
+      original,
       objective,
       weights,
-    );
+    ), execution: original.execution };
     const studyId = crypto.randomUUID();
     await db().batch([
       db().insert(optimizationStudies).values({ id: studyId, organizationId: actor.organizationId, scenarioId: row.scenarioId, objective: problem.objective, problem, requestedBy: actor.authUserId }),

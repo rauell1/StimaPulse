@@ -15,11 +15,13 @@ export async function switchOrganizationAction(formData: FormData): Promise<void
   if (!actor) return;
 
   const cookieStore = await cookies();
-  cookieStore.set("StimaPulse-org", organizationId, {
+  // Expire the legacy path-scoped preference before installing the API-visible one.
+  cookieStore.set("StimaPulse-org", "", { path: "/workspace", maxAge: 0 });
+  cookieStore.set("StimaPulse-org-v2", organizationId, {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
-    path: "/workspace",
+    path: "/",
     maxAge: 60 * 60 * 24 * 365,
   });
   redirect("/workspace");

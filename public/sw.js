@@ -1,7 +1,7 @@
 // StimaPulse Service Worker
 // Enables offline resilience, asset caching, and standalone PWA functionality.
 
-const CACHE_VERSION = "stimapulse-v1.0.0";
+const CACHE_VERSION = "stimapulse-public-v2.0.0";
 const OFFLINE_URL = "/offline.html";
 
 const PRECACHE_ASSETS = [
@@ -33,7 +33,7 @@ self.addEventListener("activate", (event) => {
       .then((cacheNames) =>
         Promise.all(
           cacheNames.map((name) => {
-            if (name !== CACHE_VERSION) {
+            if (name.startsWith("stimapulse-") && name !== CACHE_VERSION) {
               return caches.delete(name);
             }
             return null;
@@ -60,53 +60,30 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Handle HTML document navigations (Network-first with offline fallback)
+  // Never store document HTML: it can contain session/tenant data and CSP nonces.
   if (request.mode === "navigate") {
-    event.respondWith(
-      fetch(request)
-        .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            const responseClone = networkResponse.clone();
-            caches.open(CACHE_VERSION).then((cache) => {
-              cache.put(request, responseClone);
-            });
-          }
-          return networkResponse;
-        })
-        .catch(async () => {
-          const cachedResponse = await caches.match(request);
-          if (cachedResponse) {
-            return cachedResponse;
-          }
-          const offlineFallback = await caches.match(OFFLINE_URL);
-          return offlineFallback || new Response("Offline", { status: 503, statusText: "Offline" });
-        })
-    );
+    event.respondWith(fetch(request).catch(async () => {
+      return (await caches.match(OFFLINE_URL)) || new Response("Offline", { status: 503 });
+    }));
     return;
   }
 
-  // Handle static build assets: _next/static, images, fonts, icons (Cache-first with network fallback)
-  const isStaticAsset =
-    url.pathname.startsWith("/_next/static/") ||
-    url.pathname.match(/\.(png|jpg|jpeg|svg|webp|ico|woff|woff2|css|js)$/);
-
-  if (isStaticAsset) {
-    event.respondWith(
-      caches.match(request).then((cachedResponse) => {
-        if (cachedResponse) {
-          return cachedResponse;
-        }
-        return fetch(request).then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            const responseClone = networkResponse.clone();
-            caches.open(CACHE_VERSION).then((cache) => {
-              cache.put(request, responseClone);
-            });
-          }
-          return networkResponse;
-        });
-      })
-    );
+  // Only immutable framework assets and explicitly public shell assets are cached.
+  const isPublicAsset = url.origin === self.location.origin && !url.search && (
+    url.pathname.startsWith("/_next/static/") || PRECACHE_ASSETS.includes(url.pathname)
+  );
+  if (isPublicAsset) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_VERSION);
+      const cached = await cache.match(request);
+      if (cached) return cached;
+      const response = await fetch(request);
+      if (response.status === 200 && response.type !== "opaque" &&
+          !/no-store|private/i.test(response.headers.get("cache-control") || "")) {
+        await cache.put(request, response.clone());
+      }
+      return response;
+    })());
     return;
   }
 
@@ -130,13 +107,8 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Default: Network with cache fallback
-  event.respondWith(
-    fetch(request).catch(async () => {
-      const cached = await caches.match(request);
-      return cached || new Response("Offline asset unavailable", { status: 503 });
-    })
-  );
+  // Authenticated data and unknown routes always use the network.
+  event.respondWith(fetch(request).catch(() => new Response("Offline", { status: 503 })));
 });
 
 // Background sync support for queued simulations or offline records

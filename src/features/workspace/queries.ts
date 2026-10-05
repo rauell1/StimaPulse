@@ -88,7 +88,7 @@ export const getWorkspaceContext = cache(
         )
         .orderBy(organizations.createdAt);
       const selectedOrganizationId = (
-        await requestCookies.get("StimaPulse-org")
+        requestCookies.get("StimaPulse-org-v2") ?? requestCookies.get("StimaPulse-org")
       )?.value;
       const organization = selectWorkspaceOrganization(
         rows,

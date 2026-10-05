@@ -1,3 +1,4 @@
+import { membershipCheck } from "./rls";
 import { sql } from "drizzle-orm";
 import {
   pgTable,
@@ -36,7 +37,7 @@ export const organizations = pgTable(
       as: "permissive",
       for: "select",
       to: authenticatedRole,
-      using: sql`(select auth_user_id from organization_members where organization_id = ${t.id} and auth_user_id = auth.user_id()) is not null`,
+      using: membershipCheck(t.id),
     }),
   ],
 );
@@ -72,7 +73,7 @@ export const organizationMembers = pgTable(
       as: "permissive",
       for: "select",
       to: authenticatedRole,
-      using: sql`${t.authUserId} = auth.user_id() OR (select auth_user_id from organization_members m2 where m2.organization_id = ${t.organizationId} and m2.auth_user_id = auth.user_id()) is not null`,
+      using: membershipCheck(t.organizationId),
     }),
   ],
 );
@@ -93,7 +94,7 @@ export const mpesaTransactions = pgTable(
     index("mpesa_transactions_org_idx").on(t.organizationId),
     index("mpesa_transactions_status_idx").on(t.status),
     check("mpesa_transactions_status_valid", sql`${t.status} IN ('pending', 'completed', 'failed')`),
-    pgPolicy("mpesa_transactions_read_access", { as: "permissive", for: "select", to: authenticatedRole, using: sql`(select auth_user_id from ${organizationMembers} where organization_id = ${t.organizationId} and auth_user_id = auth.user_id()) is not null` })
+    pgPolicy("mpesa_transactions_read_access", { as: "permissive", for: "select", to: authenticatedRole, using: membershipCheck(t.organizationId) })
   ]
 );
 
@@ -124,7 +125,7 @@ export const mpesaC2bTransactions = pgTable(
   (t) => [
     index("mpesa_c2b_transactions_org_idx").on(t.organizationId),
     index("mpesa_c2b_transactions_trans_idx").on(t.transId),
-    pgPolicy("mpesa_c2b_transactions_read_access", { as: "permissive", for: "select", to: authenticatedRole, using: sql`(select auth_user_id from ${organizationMembers} where organization_id = ${t.organizationId} and auth_user_id = auth.user_id()) is not null` })
+    pgPolicy("mpesa_c2b_transactions_read_access", { as: "permissive", for: "select", to: authenticatedRole, using: membershipCheck(t.organizationId) })
   ]
 );
 
@@ -163,6 +164,6 @@ export const stripeTransactions = pgTable(
     index("stripe_transactions_org_idx").on(t.organizationId),
     index("stripe_transactions_session_idx").on(t.checkoutSessionId),
     check("stripe_transactions_status_valid", sql`${t.status} IN ('pending', 'completed', 'failed')`),
-    pgPolicy("stripe_transactions_read_access", { as: "permissive", for: "select", to: authenticatedRole, using: sql`(select auth_user_id from ${organizationMembers} where organization_id = ${t.organizationId} and auth_user_id = auth.user_id()) is not null` })
+    pgPolicy("stripe_transactions_read_access", { as: "permissive", for: "select", to: authenticatedRole, using: membershipCheck(t.organizationId) })
   ]
 );
