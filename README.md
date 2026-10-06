@@ -90,6 +90,7 @@ npm run dev        # development server
 npm run lint       # eslint
 npm run typecheck  # tsc --noEmit
 npm test           # vitest unit tests
+npm run audit:release # fail on production high/critical advisories; enforce the dated tooling exception
 npm run build      # production build
 npm start          # serve the production build
 npm run doctor     # check local runtime, Git, and environment readiness
@@ -144,11 +145,11 @@ See [SECURITY.md](./SECURITY.md) and [docs/THREAT_MODEL.md](./docs/THREAT_MODEL.
 
 ## Operational status
 
-- **Database/migrations:** Drizzle ORM with committed migrations (`drizzle/`); 12 application tables (tenancy, scenarios, versioned assumptions, immutable calculation runs, regional presets, audit). `npm run db:generate` / `db:migrate` (uses `DATABASE_URL_UNPOOLED`) / `db:seed`. Central authorization policy in `src/lib/authz/`. Regional preset seeds are flagged `partial` pending tariff source review.
+- **Database/migrations:** Drizzle ORM with committed migrations (`drizzle/`); 49 application tables through `0031_assessment_drafts`. `npm run db:generate` / `db:migrate` (uses `DATABASE_URL_UNPOOLED`) / `db:seed`. Central authorization policy lives in `src/lib/authz/`. Regional preset seeds are flagged `partial` pending tariff source review.
 - **Background jobs:** authoritative runs use signed, retrying QStash delivery when `BACKGROUND_JOBS_MODE=qstash`; local/test environments can execute inline. Successful runs can enqueue private JSON reproducibility artifacts in Vercel Blob.
 - **File storage:** private reproducibility artifacts can use Vercel Blob when queue mode and credentials are configured.
 - **Health checks:** `GET /api/health` (liveness), `GET /api/ready` (readiness).
-- **Deployment:** CI verifies migrations and confirms that the expected commit reaches the configured Vercel production project. See [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md).
+- **Deployment:** CI verifies migrations and confirms that the expected commit reaches the configured Vercel production project. A protected manual redeploy workflow verifies the database, triggers Vercel, and waits for the exact commit. See [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md).
 
 ## Troubleshooting
 

@@ -2,6 +2,7 @@ import "server-only";
 import { db } from "@/db";
 import { sql } from "drizzle-orm";
 import { reserveUsage } from "./reservations";
+import { runtimeConfig } from "@/lib/config/runtime";
 export interface AiReservation {id:string;organizationId:string;inputPrice:number;outputPrice:number;maximum:number}
 export function aiCost(inputTokens:number,outputTokens:number,inputPrice:number,outputPrice:number) {
   if(![inputTokens,outputTokens,inputPrice,outputPrice].every(n=>Number.isSafeInteger(n) && n>=0)) throw new Error('Invalid usage');
@@ -11,10 +12,11 @@ export function aiCost(inputTokens:number,outputTokens:number,inputPrice:number,
 }
 /** Prices must bound every enabled model; interrupted/unknown calls retain their reservation. */
 export async function reserveAiBudget(organizationId: string, maxInputBytes: number, maxOutputTokens: number):Promise<AiReservation> {
-  const inputPrice=Number(process.env.AI_INPUT_MICROUSD_PER_MILLION_TOKENS);
-  const outputPrice=Number(process.env.AI_OUTPUT_MICROUSD_PER_MILLION_TOKENS);
-  const dailyBudget=Number(process.env.AI_DAILY_BUDGET_MICROUSD);
-  if(![inputPrice,outputPrice,dailyBudget].every(n=>Number.isSafeInteger(n) && n>0 && n<=1_000_000_000)) throw new Error("AI budget pricing is not configured");
+  const config=runtimeConfig();
+  const inputPrice=config.AI_INPUT_MICROUSD_PER_MILLION_TOKENS;
+  const outputPrice=config.AI_OUTPUT_MICROUSD_PER_MILLION_TOKENS;
+  const dailyBudget=config.AI_DAILY_BUDGET_MICROUSD;
+  if(inputPrice === undefined || outputPrice === undefined || dailyBudget === undefined) throw new Error("AI budget pricing is not configured");
   // One UTF-8 byte per token conservatively bounds text; reserve extra system/tool framing.
   const maximum=aiCost(maxInputBytes+32_768,maxOutputTokens,inputPrice,outputPrice);
   const id=crypto.randomUUID();

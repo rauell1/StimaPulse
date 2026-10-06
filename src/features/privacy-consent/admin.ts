@@ -1,4 +1,5 @@
 import "server-only";
+import { configuredAdminEmails } from "@/lib/config/runtime";
 
 /**
  * The advanced compliance console is an operational tool, not an end-user
@@ -10,10 +11,5 @@ export function isPrivacyAdminEmail(
 ): boolean {
   if (!email) return false;
 
-  const adminEmails = (process.env.ADMIN_EMAILS ?? "")
-    .split(",")
-    .map((value) => value.trim().toLowerCase())
-    .filter(Boolean);
-
-  return adminEmails.includes(email.trim().toLowerCase());
+  return configuredAdminEmails(process.env, "").includes(email.trim().toLowerCase());
 }

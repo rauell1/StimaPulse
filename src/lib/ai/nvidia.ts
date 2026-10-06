@@ -45,6 +45,14 @@ export function resolveModel(): LanguageModel {
   return provider("meta/llama-3.1-70b-instruct");
 }
 
+/** Stable identifier recorded with assistant usage for the model actually selected. */
+export function assistantModelName(): string {
+  const env = serverEnv();
+  return parseKeys(env.NVIDIA_DOCUMENT_API_KEY).length > 0
+    ? env.NVIDIA_DOCUMENT_MODEL
+    : "meta/llama-3.1-70b-instruct";
+}
+
 /**
  * Resolves the heavier model used for one-time, per-run analysis.
  * Uses NVIDIA_HEAVY_API_KEY when set, falls back to NVIDIA_API_KEY, 

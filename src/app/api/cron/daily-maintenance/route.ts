@@ -16,6 +16,7 @@ import { fetchSolarResource } from "@/lib/solar/nasa-power";
 import { APPROVED_REGIONAL_TARIFFS } from "@/domain/tariffs";
 import { recordHeartbeat } from "@/lib/operations/heartbeat-store";
 import { MAINTENANCE_COMPONENT } from "@/lib/operations/heartbeat";
+import { runtimeConfig } from "@/lib/config/runtime";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -36,10 +37,10 @@ interface MaintenanceTaskResult {
   [key: string]: unknown;
 }
 
-export async function handleMaintenance(req: Request) {
+async function handleMaintenance(req: Request) {
   const startedAt = Date.now();
   const authHeader = req.headers.get("authorization");
-  const cronSecret = process.env.CRON_SECRET;
+  const cronSecret = runtimeConfig().CRON_SECRET;
 
   if (!cronSecret) {
     logger.error("daily-maintenance invoked but CRON_SECRET is not configured on server");
