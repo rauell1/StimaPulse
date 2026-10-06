@@ -74,7 +74,7 @@ export default async function PlanPage({
         <p className="eyebrow"><span /> New assessment</p>
         <h1>Tell us about the project.</h1>
         <p className="ws-muted">
-          Start with your electricity use, review a suggested system, then save your assessment.
+          Start with your electricity use, review a suggested system, then save your assessment. Your work saves automatically as you go.
         </p>
       </header>
       <PlanStepper
