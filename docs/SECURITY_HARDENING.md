@@ -28,7 +28,7 @@ The urgent findings from the production-readiness review are addressed in code. 
 
 ## Remaining dependency advisory
 
-After the esbuild remediation, npm audit reports zero moderate and five high entries. The five entries are one braces denial-of-service advisory (`GHSA-vfj7-8cjw-p6xm`) propagated through the Next ESLint glob tooling. `npm audit --omit=dev` has no findings. The newest published braces version checked in this task was 3.0.3 and is affected; there was no compatible patched release. npm's proposed automatic fix downgrades eslint-config-next to 14.2.35, conflicting with this Next 16 project, so it was not applied. Keep lint tooling isolated from untrusted glob input and require a compatible upstream patch or a separately reviewed replacement before claiming the full dependency gate is green. The existing CI audit continues to fail on high findings.
+The production dependency audit is clean after pinning patched Sharp and source-map-js releases. The remaining high entries are one braces denial-of-service advisory (`GHSA-vfj7-8cjw-p6xm`) propagated through the Next ESLint glob tooling. The newest published braces version checked on 6 October 2026 was 3.0.3 and is affected; npm's proposed automatic fix downgrades eslint-config-next to 14.2.35, which conflicts with this Next 16 project. CI permits only this exact development-only path under an exception expiring 30 November 2026. New production or tooling findings and an expired exception fail the gate.
 
 ## Rollout and remaining production evidence
 

@@ -11,6 +11,7 @@
 import { Ratelimit, type Duration } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
 import { logger } from "@/lib/observability/logger";
+import { runtimeConfig } from "@/lib/config/runtime";
 
 export interface RateLimitPolicy {
   /** Maximum number of allowed requests per window. */
@@ -54,8 +55,9 @@ export function createInMemoryRateLimiter(
   let distributed: Ratelimit | undefined;
 
   function distributedLimiter(): Ratelimit | undefined {
-    const url = process.env.UPSTASH_REDIS_REST_URL;
-    const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+    const config = runtimeConfig();
+    const url = config.UPSTASH_REDIS_REST_URL;
+    const token = config.UPSTASH_REDIS_REST_TOKEN;
     if (!url || !token) return undefined;
     distributed ??= new Ratelimit({
       redis: new Redis({ url, token }),
@@ -71,6 +73,7 @@ export function createInMemoryRateLimiter(
 
   return {
     async check(key: string): Promise<RateLimitDecision> {
+      const config = runtimeConfig();
       const shared = distributedLimiter();
       if (shared) {
         try {
@@ -86,7 +89,7 @@ export function createInMemoryRateLimiter(
             scope,
             reason: error instanceof Error ? error.message : "unknown",
           });
-          if (process.env.NODE_ENV === "production") {
+          if (config.NODE_ENV === "production") {
             return {
               allowed: false,
               remaining: 0,
@@ -95,7 +98,7 @@ export function createInMemoryRateLimiter(
             };
           }
         }
-      } else if (process.env.NODE_ENV === "production") {
+      } else if (runtimeConfig().NODE_ENV === "production") {
         logger.error("distributed rate limit is not configured", { scope });
         return {
           allowed: false,
@@ -199,4 +202,3 @@ export const apiRateLimiter = createInMemoryRateLimiter({
   limit: 60,
   windowMs: 60 * 1000, // 60 requests per 1 minute per IP
 });
-

@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { and, eq } from "drizzle-orm";
-import { z } from "zod";
 import { db } from "@/db";
 import {
   assumptionSets,
@@ -19,73 +18,18 @@ import {
 } from "@/db/schema";
 import { approveMarketData, marketDataRecordSchema, rejectMarketData, submitMarketData } from "@/domain/market-data";
 import { evaluateFinancingCase } from "@/domain/project-finance";
-import { balancedWeightsError, balancedWeightsFromRatios, optimizationProblemSchema, rerunProblem, type BalancedWeights } from "@/domain/optimizer";
-import { can, type Action } from "@/lib/authz/policy";
+import { optimizationProblemSchema, rerunProblem } from "@/domain/optimizer";
 import { reviewedInputs, assertTariffEvidence } from "@/domain/decision-evidence";
 import { reserveUsage, quotaFailure } from "@/lib/security/reservations";
 import { outboxInsert, dispatchOutbox } from "@/lib/jobs/outbox";
 import { serverEnv } from "@/lib/config/env";
-import { getWorkspaceContext } from "@/features/workspace/queries";
-import { firstIssueMessage, type ActionState } from "@/features/workspace/schemas";
+import { type ActionState } from "@/features/workspace/schemas";
 import { readOptimizationSnapshot, snapshotOptimization } from "./optimization-snapshot";
 import { previewInputsSchema } from "@/domain/schema";
 import { formMoneyInput, MoneyFieldError } from "@/features/workspace/money-input";
 import { SUPPORTED_MARKETS } from "@/features/workspace/schemas";
 import { processOptimizationStudy } from "./optimization-worker";
-
-async function authorize(action: Action) {
-  const context = await getWorkspaceContext();
-  const organization = context?.organization;
-  if (!context || !organization) {
-    throw new Error("Sign in and choose an organization first.");
-  }
-  const actor = {
-    authUserId: context.authUserId,
-    organizationId: organization.id,
-    role: organization.role,
-    displayName: context.displayName,
-    planTier: organization.planTier,
-    planExpiresAt: organization.planExpiresAt,
-  };
-  if (!can(actor, action, { organizationId: organization.id })) {
-    throw new Error("You don't have permission for this action.");
-  }
-  return actor;
-}
-
-/** Map an action failure to a message safe to show inline in the form. */
-function toActionError(error: unknown): string {
-  if (error instanceof z.ZodError) return firstIssueMessage(error);
-  if (error instanceof Error && error.message) return error.message;
-  return "Something went wrong. Try again.";
-}
-
-async function ownedScenario(scenarioId: string, organizationId: string) {
-  const rows = await db().select({ id: scenarios.id, countryCode: sites.countryCode }).from(scenarios)
-    .innerJoin(sites, eq(scenarios.siteId, sites.id))
-    .where(and(eq(scenarios.id, scenarioId), eq(sites.organizationId, organizationId))).limit(1);
-  return rows[0] ?? null;
-}
-
-/**
- * Balanced-objective weights from the form, or undefined for any other
- * objective (which ignores weights). The form submits RATIOS to the
- * balanced defaults (1 = default emphasis); they are validated in those
- * units so errors read naturally, then converted to the raw weights the
- * engine scores with. Throws on unusable values so the caller surfaces
- * the message inline.
- */
-function readBalancedWeights(formData: FormData, objective: string): BalancedWeights | undefined {
-  if (objective !== "balanced") return undefined;
-  const ratios: BalancedWeights = {
-    lifecycleCost: Number(formData.get("weightLifecycleCost")),
-    renewableShortfall: Number(formData.get("weightRenewableShortfall")),
-    unserved: Number(formData.get("weightUnserved")),
-  };
-  const error = balancedWeightsError(ratios);
-  if (error) throw new Error(error);
-  return balancedWeightsFromRatios(ratios);
-}
+import { authorizeDecisionAction as authorize, decisionActionError as toActionError, ownedDecisionScenario as ownedScenario, readBalancedWeights } from "./action-context";
 
 export async function createMarketDataAction(
   _previous: ActionState,

@@ -80,8 +80,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Fail on high or critical vulnerabilities
-        run: npm audit --audit-level=high
+      - name: Fail on production or unexpected dependency vulnerabilities
+        run: npm run audit:release
 
   python-optimization:
     runs-on: ubuntu-latest

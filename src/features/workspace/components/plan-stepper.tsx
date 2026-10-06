@@ -13,20 +13,14 @@ import {
   marketFor,
   resolveAutomaticDraft,
   draftToSizingRequest,
-  seasonalProfileFor,
   type PlanDraft,
 } from "@/features/workspace/plan-draft";
 import {
   SIMULATION_SESSION_STORAGE_KEY,
   serializeSimulationSession,
 } from "@/features/workspace/simulation-session";
-import { MONTH_NAMES, solarResourceFor } from "@/domain/solar-resource";
+import { solarResourceFor } from "@/domain/solar-resource";
 import type { ApprovedTariffRate } from "@/domain/market-data";
-import {
-  shadeGridFor,
-  shadingLossFrac,
-  SHADE_PRESETS,
-} from "@/domain/shading";
 import { analyzeSizingSensitivityReport, DEFAULT_SIZING_CATALOG, type SizingCatalog } from "@/domain/sizing";
 import { TariffInspector } from "./tariff-inspector";
 import { EV_FLEET_PRESETS } from "@/domain/mobility";
@@ -38,169 +32,7 @@ import { SolarLookup } from "./solar-lookup";
 import { BomDetails } from "./bom-details";
 import { MeasuredLoadImport } from "./measured-load-import";
 import { MarketFeedbackPrompt } from "./market-feedback";
-
-function NumberField({
-  label,
-  value,
-  onChange,
-  min = 0,
-  max,
-  step = 1,
-  suffix,
-  hint,
-}: {
-  label: string;
-  value: number;
-  onChange: (value: number) => void;
-  min?: number;
-  max?: number;
-  step?: number;
-  suffix?: string;
-  hint?: string;
-}) {
-  return (
-    <label>
-      <span className="field-name">
-        {label}
-        {suffix ? <small> ({suffix})</small> : null}
-      </span>
-      <input
-        type="number"
-        value={Number.isFinite(value) ? value : ""}
-        min={min}
-        max={max}
-        step={step}
-        onChange={(e) => {
-          const next = e.target.valueAsNumber;
-          onChange(Number.isFinite(next) ? next : 0);
-        }}
-      />
-      {hint ? <small className="field-hint">{hint}</small> : null}
-    </label>
-  );
-}
-
-function Toggle({
-  label,
-  checked,
-  onChange,
-}: {
-  label: string;
-  checked: boolean;
-  onChange: (value: boolean) => void;
-}) {
-  return (
-    <label className="toggle-field">
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={(e) => onChange(e.target.checked)}
-      />
-      {label}
-    </label>
-  );
-}
-
-function isFlatOverride(draft: PlanDraft): boolean {
-  const market = solarResourceFor(draft.countryCode);
-  if (!draft.monthlyPeakSunHours) return false;
-  return draft.monthlyPeakSunHours.some(
-    (value, index) => Math.abs(value - market.monthlyPeakSunHours[index]) > 1e-9,
-  );
-}
-
-function SeasonalSolarEditor({
-  draft,
-  update,
-}: {
-  draft: PlanDraft;
-  update: <K extends keyof PlanDraft>(key: K, value: PlanDraft[K]) => void;
-}) {
-  const seasonal = seasonalProfileFor(draft);
-  const max = Math.max(...seasonal.monthlyPeakSunHours, 0.1);
-  const snowMonths = new Set(seasonal.snowMonths);
-  const selected = draft.solarMonth - 1;
-  return (
-    <div className="solar-seasonal">
-      <label>
-        <span className="field-name">Representative Month</span>
-        <select
-          value={draft.solarMonth}
-          onChange={(e) => update("solarMonth", Number(e.target.value))}
-        >
-          {MONTH_NAMES.map((name, index) => (
-            <option key={name} value={index + 1}>{name}</option>
-          ))}
-        </select>
-        <small className="field-hint">
-          The preview simulates this month&apos;s solar resource; the annual
-          assessment uses all 12 months.
-        </small>
-      </label>
-      <div
-        className="solar-seasonal-strip"
-        role="img"
-        aria-label={`Seasonal insolation: ${seasonal.monthlyPeakSunHours.map((v, i) => `${MONTH_NAMES[i]} ${v.toFixed(1)}`).join(", ")}`}
-      >
-        {seasonal.monthlyPeakSunHours.map((value, index) => {
-          const isSelected = index === selected;
-          const isSnow = snowMonths.has(index + 1);
-          return (
-            <div
-              key={MONTH_NAMES[index]}
-              className="solar-seasonal-col"
-              title={`${MONTH_NAMES[index]}: ${value.toFixed(1)} kWh/m2/day${isSnow ? " - snow" : ""}`}
-            >
-              <div
-                className="solar-seasonal-bar"
-                style={{
-                  height: `${Math.max(4, (value / max) * 100)}%`,
-                  background: isSelected ? "var(--accent, #2f7d5b)" : isSnow ? "#9db8d2" : "#c9d2cc",
-                }}
-              />
-              <span className="solar-seasonal-value">{value.toFixed(1)}</span>
-              <span className="solar-seasonal-month">{MONTH_NAMES[index].slice(0, 3)}</span>
-            </div>
-          );
-        })}
-      </div>
-      <small className="field-hint">
-        Monthly plane-of-array insolation (kWh/m2/day) at {seasonal.tiltDeg} deg tilt.
-        {seasonal.snowMonths.length > 0 ? ` Snow derates winter output by ${(seasonal.snowLossFrac * 100).toFixed(0)}%.` : ""}
-      </small>
-    </div>
-  );
-}
-
-function RooftopShadingControl({
-  draft,
-  update,
-}: {
-  draft: PlanDraft;
-  update: <K extends keyof PlanDraft>(key: K, value: PlanDraft[K]) => void;
-}) {
-  const shadeGrid = shadeGridFor(draft.shadePreset);
-  const lossPct = shadeGrid
-    ? Math.round(shadingLossFrac(shadeGrid, seasonalProfileFor(draft).monthlyPeakSunHours) * 100)
-    : 0;
-  return (
-    <label>
-      <span className="field-name">Rooftop Shading</span>
-      <select
-        value={draft.shadePreset}
-        onChange={(e) => update("shadePreset", e.target.value as PlanDraft["shadePreset"])}
-      >
-        {Object.values(SHADE_PRESETS).map((preset) => (
-          <option key={preset.id} value={preset.id}>{preset.label}</option>
-        ))}
-      </select>
-      <small className="field-hint">
-        {SHADE_PRESETS[draft.shadePreset].description}
-        {draft.shadePreset !== "none" ? ` Reduces annual solar yield by approx. ${lossPct}%.` : ""}
-      </small>
-    </label>
-  );
-}
+import { NumberField, RooftopShadingControl, SeasonalSolarEditor, Toggle, isFlatSolarOverride } from "./assessment-controls";
 
 function RecommendationCard({ draft, catalog }: { draft: PlanDraft; catalog: SizingCatalog }) {
   let sizing;
@@ -475,7 +307,7 @@ export function PlanStepper({
                   update("solarDatasetVersion", null);
                 }}
               />
-              {isFlatOverride(draft) && (
+              {isFlatSolarOverride(draft) && (
                 <button
                   type="button"
                   className="link-button"

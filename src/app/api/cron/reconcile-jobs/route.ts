@@ -3,11 +3,13 @@ import { sql } from "drizzle-orm";
 import { deleteAccount } from "@/features/account-deletion/service";
 import { dispatchOutbox } from "@/lib/jobs/outbox";
 import { recordHeartbeat } from "@/lib/operations/heartbeat-store";
+import { runtimeConfig } from "@/lib/config/runtime";
 export const dynamic="force-dynamic";
 export const maxDuration=60;
 export async function GET(request: Request) {
-  if (!process.env.CRON_SECRET) return Response.json({error:"Unavailable"},{status:503});
-  if(request.headers.get("authorization")!==`Bearer ${process.env.CRON_SECRET}`) return Response.json({error:"Unauthorized"},{status:401});
+  const cronSecret=runtimeConfig().CRON_SECRET;
+  if (!cronSecret) return Response.json({error:"Unavailable"},{status:503});
+  if(request.headers.get("authorization")!==`Bearer ${cronSecret}`) return Response.json({error:"Unauthorized"},{status:401});
   try {
     const result=await dispatchOutbox();
     const pending=await db().execute(sql`SELECT auth_user_id,email FROM erasure_requests WHERE phase<>'completed' AND attempts<10 AND (lease_until IS NULL OR lease_until<=now()) ORDER BY created_at LIMIT 1`);

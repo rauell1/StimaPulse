@@ -1,4 +1,5 @@
 import { logger } from "@/lib/observability/logger";
+import { runtimeConfig } from "@/lib/config/runtime";
 
 interface MemoryEntry {
   value: unknown;
@@ -9,8 +10,7 @@ const memoryCache = new Map<string, MemoryEntry>();
 const memoryRateLimit = new Map<string, { count: number; windowStart: number }>();
 
 function getRedisCredentials(): { url?: string; token?: string } {
-  const url = process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  const { UPSTASH_REDIS_REST_URL: url, UPSTASH_REDIS_REST_TOKEN: token } = runtimeConfig();
   if (url && token) return { url, token };
   return {};
 }

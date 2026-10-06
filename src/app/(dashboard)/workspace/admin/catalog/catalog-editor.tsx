@@ -28,9 +28,9 @@ import type {
   BatteryClass,
   DataConfidence,
   CatalogAuditEntry,
-  CatalogItemGovernance,
   CostBook,
 } from "@/domain/sizing/catalog";
+import { BulkPriceBar, SearchBox, blankBattery, blankEvCharger, blankInverter, blankPanel } from "./catalog-editor-controls";
 
 type Tab = "inverters" | "panels" | "batteries" | "ev-chargers" | "costs" | "history";
 
@@ -82,13 +82,6 @@ function toEditableCostBook(book: CostBook): EditableCostBook {
   ) as EditableCostBook;
 }
 
-/** Operator-added products are live; the server applies the same default. */
-const NEW_ITEM_GOVERNANCE: CatalogItemGovernance = {
-  lifecycleStatus: "active",
-  referenceUrl: null,
-  replacedById: null,
-};
-
 /**
  * Parses a numeric field. An empty or malformed entry becomes NaN rather
  * than a silent 0, so the server rejects it with a field-specific message
@@ -97,38 +90,6 @@ const NEW_ITEM_GOVERNANCE: CatalogItemGovernance = {
 function num(value: string): number {
   if (value.trim() === "") return Number.NaN;
   return Number(value);
-}
-
-function SearchBox({
-  value,
-  onChange,
-  shown,
-  total,
-  placeholder,
-}: {
-  value: string;
-  onChange: (next: string) => void;
-  shown: number;
-  total: number;
-  placeholder: string;
-}) {
-  return (
-    <div className="admin-search">
-      <input
-        type="search"
-        value={value}
-        placeholder={placeholder}
-        aria-label={placeholder}
-        onChange={(e) => onChange(e.target.value)}
-      />
-      <span className="admin-search-count">
-        {shown === total ? `${total} items` : `${shown} of ${total}`}
-      </span>
-      {value && (
-        <button className="admin-btn" onClick={() => onChange("")}>Clear</button>
-      )}
-    </div>
-  );
 }
 
 const CONFIDENCE_OPTIONS: DataConfidence[] = ["confirmed", "indicative", "estimated"];
@@ -439,20 +400,6 @@ function BatteryRow({
 
 // ── Cost book editor ─────────────────────────────────────────────────────────
 
-function blankEvCharger(): EvChargerProduct {
-  return {
-    id: "",
-    brand: "",
-    model: "",
-    type: "AC",
-    ratedKw: 0,
-    ports: 1,
-    price: 0,
-    confidence: "indicative",
-    governance: NEW_ITEM_GOVERNANCE,
-  };
-}
-
 function EvChargerRow({
   charger,
   onSaved,
@@ -624,77 +571,6 @@ function CostBookEditor({ costBook }: { costBook: CostBook }) {
           Undo Changes</button>
         
       </div>
-    </div>
-  );
-}
-
-// ── New-item blank helpers ────────────────────────────────────────────────────
-
-function blankInverter(): InverterProduct {
-  return {
-    id: "", brand: "Deye", model: "", architecture: "hybrid", phase: "3P",
-    batteryClass: "HV", ratedAcKw: 10, maxPvKwp: 15, mpptCount: 2,
-    maxBatteryCurrentA: 50, batteryVoltageMinV: 160, batteryVoltageMaxV: 800,
-    maxParallelUnits: 10, efficiencyFrac: 0.98, price: 0, confidence: "indicative",
-    governance: NEW_ITEM_GOVERNANCE,
-  };
-}
-
-function blankPanel(): PanelProduct {
-  return {
-    id: "", brand: "Jinko", model: "", watts: 580, vmpV: 42.59, vocV: 50.11,
-    iscA: 14.37, gammaFracPerC: -0.0029, price: 0, confidence: "indicative",
-    governance: NEW_ITEM_GOVERNANCE,
-  };
-}
-
-function blankBattery(): BatteryProduct {
-  return {
-    id: "", brand: "Dyness", model: "", batteryClass: "HV", moduleKwh: 5.12,
-    moduleVoltageV: 51.2, minModulesPerBank: 3, maxModulesPerBank: 15,
-    maxBanks: 8, maxContinuousC: 1, price: 0, bduPrice: 0, confidence: "indicative",
-    governance: NEW_ITEM_GOVERNANCE,
-  };
-}
-
-function BulkPriceBar({
-  value,
-  onChange,
-  onApply,
-  pending,
-  count,
-  filtered,
-  noun,
-}: {
-  value: string;
-  onChange: (next: string) => void;
-  onApply: () => void;
-  pending: boolean;
-  count: number;
-  filtered: boolean;
-  noun: string;
-}) {
-  return (
-    <div className="admin-bulk">
-      <label>
-        Adjust price of {filtered ? `the ${count} filtered` : `all ${count}`} {noun}
-        {count === 1 ? "" : "s"} by
-        <input
-          type="number"
-          step="0.1"
-          value={value}
-          placeholder="e.g. 8"
-          onChange={(e) => onChange(e.target.value)}
-        />
-        %
-      </label>
-      <button
-        className="admin-btn"
-        onClick={onApply}
-        disabled={pending || count === 0 || value.trim() === ""}
-      >
-        {pending ? "Applying..." : "Apply"}
-      </button>
     </div>
   );
 }

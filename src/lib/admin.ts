@@ -1,13 +1,7 @@
 import "server-only";
+import { configuredAdminEmails } from "@/lib/config/runtime";
 
-const DEFAULT_ADMIN_EMAILS = "royokola3@gmail.com,info@rauell.systems";
-
-export const SUPERADMIN_EMAILS: readonly string[] = (
-  process.env.ADMIN_EMAILS ?? DEFAULT_ADMIN_EMAILS
-)
-  .split(",")
-  .map((entry) => entry.trim().toLowerCase())
-  .filter((entry) => entry.length > 0);
+export const SUPERADMIN_EMAILS: readonly string[] = configuredAdminEmails();
 
 /** True only for an exact, case-insensitive match on the allowlist. */
 export function isSuperAdmin(email: string | null | undefined): boolean {

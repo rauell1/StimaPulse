@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { runPreview } from "@/domain/engine";
 import { energyInsights } from "@/domain/energy-insights";
-import type { HourFlow, PreviewResult } from "@/domain/schema";
+import type { HourFlow } from "@/domain/schema";
 import {
   draftToPreviewInputs,
   marketFor,
@@ -21,6 +21,7 @@ import {
 import { PowerFlowDiagram } from "./power-flow-diagram";
 import { MultiDayTimeline } from "./multi-day-timeline";
 import { EnergyDonut } from "./energy-donut";
+import { SimulationOperationsChart } from "./simulation-operations-chart";
 
 import { runMultiDay } from "@/features/workspace/multi-day";
 import { formatMoneyMinor } from "@/lib/format";
@@ -59,11 +60,6 @@ const SPEEDS = [1, 2, 4] as const;
 type TemporarySessionStatus = "checking" | "inactive" | "active" | "expired";
 
 
-function formatHour(hour: number): string {
-  return `${String(hour).padStart(2, "0")}:00`;
-}
-
-
 function flowExplanation(hour: HourFlow, draft: PlanDraft): string {
   const demand = hour.loadKw + hour.evKw;
   if (hour.unservedKw > 0.01) {
@@ -89,50 +85,6 @@ function flowExplanation(hour: HourFlow, draft: PlanDraft): string {
     return `The grid is supplying ${hour.gridImportKw.toFixed(1)} kW while the battery is idle or being protected at its reserve.`;
   }
   return "Demand is balanced with no material grid, battery, or generator flow in this interval.";
-}
-
-function OperationsChart({ result, cursor, dayNumber, onPick }: { result: PreviewResult; cursor: number; dayNumber: number; onPick: (hour: number) => void }) {
-  const width = 920;
-  const height = 260;
-  const pad = { left: 38, right: 12, top: 18, bottom: 34 };
-  const innerWidth = width - pad.left - pad.right;
-  const innerHeight = height - pad.top - pad.bottom;
-  const maxKw = Math.max(1, ...result.hours.flatMap((point) => [point.solarAcKw, point.loadKw + point.evKw, point.gridImportKw]));
-  const x = (index: number) => pad.left + (index / 23) * innerWidth;
-  const yPower = (value: number) => pad.top + innerHeight - (value / maxKw) * innerHeight;
-  const ySoc = (value: number) => pad.top + innerHeight - value * innerHeight;
-  // Progressive reveal: each line is drawn only up to the red time cursor
-  // and ends at the interpolated value there, so the lines "follow" the
-  // cursor as the day plays out. Clamped to 23 to avoid the midnight wrap.
-  const c = Math.min(cursor, 23);
-  const tip = interpolatedFlow(result.hours, c);
-  const points = (read: (point: HourFlow) => number, y: (value: number) => number) =>
-    [
-      ...result.hours.filter((point) => point.hour <= c).map((point) => `${x(point.hour)},${y(read(point))}`),
-      `${x(c)},${y(read(tip))}`,
-    ].join(" ");
-
-  return (
-    <figure className="sim-chart">
-      <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`Calculated 24-hour state for day ${dayNumber}`}>
-        <text x={pad.left + 16} y={pad.top + 20} className="sim-axis-label" style={{ fontSize: "16px", fontWeight: 700, fill: "var(--ink)", opacity: 0.3 }}>
-          DAY {dayNumber}
-        </text>
-        {[0, 0.25, 0.5, 0.75, 1].map((ratio) => <line key={ratio} x1={pad.left} x2={width - pad.right} y1={pad.top + innerHeight * ratio} y2={pad.top + innerHeight * ratio} className="sim-gridline" />)}
-        <polyline className="sim-line sim-line-solar" points={points((point) => point.solarAcKw, yPower)} />
-        <polyline className="sim-line sim-line-load" points={points((point) => point.loadKw + point.evKw, yPower)} />
-        <polyline className="sim-line sim-line-grid" points={points((point) => point.gridImportKw, yPower)} />
-        <polyline className="sim-line sim-line-soc" points={points((point) => point.socFrac, ySoc)} />
-        <line className="sim-cursor" x1={x(c)} x2={x(c)} y1={pad.top} y2={pad.top + innerHeight} />
-        {[0, 6, 12, 18, 23].map((tick) => <text key={tick} x={x(tick)} y={height - 10} className="sim-axis-label">{formatHour(tick)}</text>)}
-        <text x={pad.left} y={12} className="sim-axis-label">{maxKw.toFixed(1)} kW max</text>
-      </svg>
-      <div className="sim-chart-hit" aria-label="Select simulation hour">
-        {result.hours.map((point) => <button key={point.hour} type="button" onClick={() => onPick(point.hour)} aria-label={`View ${formatHour(point.hour)}`} />)}
-      </div>
-      <figcaption><span className="sim-key solar">Solar</span><span className="sim-key load">Demand</span><span className="sim-key grid">Grid import</span><span className="sim-key soc">Battery SOC</span></figcaption>
-    </figure>
-  );
 }
 
 export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, siteName, scenarios, catalog = DEFAULT_SIZING_CATALOG }: SimulationCockpitProps) {
@@ -460,7 +412,7 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
 
       <section className="sim-surface sim-timeline-card">
         <div className="sim-section-head"><div><p>Simulation day {dayNumber}</p><h2>Solar, demand, storage, and grid</h2></div><div className="sim-playback"><button type="button" className="primary-button" onClick={nextDay}>Generate next day &rarr;</button><button type="button" onClick={() => setRunning((value) => !value)}>{running ? "Pause" : "Play"}</button>{SPEEDS.map((value) => <button key={value} type="button" className={speed === value ? "active" : ""} onClick={() => setSpeed(value)}>{value}x</button>)}</div></div>
-        <OperationsChart result={result} cursor={clock} dayNumber={dayNumber} onPick={(value) => { setTickFromHour(value); setRunning(false); }} />
+        <SimulationOperationsChart result={result} cursor={clock} dayNumber={dayNumber} onPick={(value) => { setTickFromHour(value); setRunning(false); }} />
         <div className="sim-scrubber"><input type="range" min="0" max={TICKS_PER_DAY - 1} value={tick} aria-label="Simulation time" aria-valuetext={formatClock(clock)} onChange={(event) => { setTick(Number(event.target.value)); setRunning(false); }} /><div><span>00:00</span><strong>{formatClock(clock)}</strong><span>23:59</span></div></div>
       </section>
 

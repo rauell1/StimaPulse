@@ -1,25 +1,28 @@
 # Deployment: StimaPulse V2
 
-Reviewed 2026-09-14. Live origin: https://energymonitoringdashboard.vercel.app.
+Reviewed 2026-10-06. Live origin: https://energymonitoringdashboard.vercel.app.
 The Vercel project is `energymonitoringdashboard`; `main` is the production branch.
-Next.js 16.3.5 and Node 24 run the application. See `.env.example` for application configuration and `CURRENT_STATE.md` for feature boundaries.
+Next.js 16.3.8 and Node 24 run the application. See `.env.example` for application configuration and `CURRENT_STATE.md` for feature boundaries.
 
 ## Release checks
 
 - `verify`: locked npm install, lint, TypeScript, unit tests, scan-worker and Blob-backup script tests (`npm run test:scripts`), production build and committed migration drift.
-- `dependency-audit`: independently fails on high or critical vulnerabilities, including development tooling. It does not suppress findings or prevent other jobs reporting their results.
+- `dependency-audit`: fails on every production high or critical vulnerability and on unexpected tooling findings. The single published-but-unpatched Next lint-tooling advisory has a narrow exception that expires on 30 November 2026.
 - `python-optimization`: installs from `uv.lock` with `uv sync --locked`, then runs solver tests.
 - `browser-smoke`: runs all public desktop/mobile tests against a production build on every PR, including Dependabot and forks. It uses inert configuration and requires no secrets or shared database.
 - `authenticated-browser`: on trusted same-repository PRs, main pushes and maintainer dispatches, validates database isolation, applies migrations and seeds reference data, checks schema, signs in the test member, and runs the complete browser suite. The shared database queue uses `queue: max` so separate pending PRs do not cancel each other. Missing credentials fail. Both browser jobs retain failure screenshots/error context for seven days; authentication state is never uploaded.
 - `verify-production-deployment`: on a push to main, polls the public `/api/health` endpoint for the exact full Git commit. It then verifies production's migration ledger and schema. This runs after deployment identity is established, so schema checks do not race Vercel's migration step.
 
-Vercel's build command (`npm run build`) applies migrations, builds Next.js, then seeds. Rehearse migrations on an isolated branch before merging. CI's `build:ci` only builds code and does not mutate production. See `MIGRATIONS.md` for migration history and rollback constraints.
+All builds compile application code only. They never migrate or seed a database. Rehearse migrations on an isolated branch, then run the protected **Database release** workflow on `main` before deploying application code that needs them. Seeding remains a separate explicit operation. See `MIGRATIONS.md` for migration history and rollback constraints.
+
+Normal production deployment comes from Vercel's `main` integration. If that integration stops receiving Git events, reconnect it and run **Production redeploy** from GitHub Actions on `main`. That protected workflow verifies the production migration ledger and schema, calls the configured `VERCEL_DEPLOY_HOOK_URL`, then waits for `/api/health` to report the exact commit. Store the hook only as a secret in the `production-deployment` GitHub environment and require reviewers there. A successful hook response alone is not deployment evidence.
 
 ## GitHub Actions secrets
 
 | Secret | Purpose |
 |---|---|
 | `DATABASE_URL_UNPOOLED` | Production direct Neon URL for read-only checks and to reject E2E endpoint aliases of production |
+| `VERCEL_DEPLOY_HOOK_URL` | Vercel production deploy hook used only by the protected `production-deployment` environment |
 | `E2E_DATABASE_URL` | Dedicated non-production Neon endpoint; CI derives its direct connection for migrations |
 | `NEON_AUTH_BASE_URL` / `NEON_AUTH_COOKIE_SECRET` | Authentication for the dedicated E2E member |
 | `E2E_AUTH_EMAIL` / `E2E_AUTH_PASSWORD` | Non-production member credentials |
@@ -32,7 +35,7 @@ The deployment verifier no longer needs `VERCEL_TOKEN`. `APP_BUILD_SHA` is embed
 
 Dependabot opens weekly npm, GitHub Actions and Python uv update PRs. Review updates and require green checks; no workflow can guarantee that new vulnerabilities, service outages or expired credentials will never cause a failure. Do not merge a failing change merely to keep moving.
 
-Security overrides must preserve dependency API compatibility. The `brace-expansion@^1.1.7` override patches legacy consumers within major version 1; modern minimatch consumers must retain their own compatible major version. A global version-1 override breaks ESLint 10's named `expand` import.
+Security overrides must preserve dependency API compatibility. Patched Sharp and source-map-js releases are pinned until their parents adopt them. The `brace-expansion@^1.1.7` override patches legacy consumers within major version 1; modern minimatch consumers must retain their own compatible major version. A global version-1 override breaks ESLint 10's named `expand` import.
 
 React, React DOM and their type packages are grouped so the runtime pair stays aligned. ESLint major updates are temporarily excluded: the current `eslint-plugin-react`, `eslint-plugin-import` and `eslint-plugin-jsx-a11y` peer ranges stop at ESLint 9. Keep ESLint 9 until those plugins support the next major; security and minor/patch updates remain enabled.
 
