@@ -19,7 +19,14 @@ Run/study creation and outbox intent are in the same Neon HTTP batch transaction
 
 Engine/input failures are terminal; database/publication interruptions can retry. Exhausted runs/studies are marked failed. Report object names include attempt IDs so stale attempts cannot overwrite a newer private artifact; failed publication is fenced and stale objects are deleted where possible. A process crash between Blob upload and database publication can still leave an orphan object. Audit/prune orphan storage during the recovery drill; it is not proof of exactly-once external execution.
 
-The reconciliation route also resumes pending erasures and expires completed erasure markers after 30 days. Vercel cron configuration schedules only daily maintenance at 02:00 UTC, which supports the Hobby plan. Configure job reconciliation separately in cron-job.org: send a GET request to `https://energymonitoringdashboard.vercel.app/api/cron/reconcile-jobs` every minute (`* * * * *`) with the header `Authorization: Bearer <CRON_SECRET>`. Use the same secret as the production Vercel environment variable and redeploy after setting it. Enable failure notifications. Before enabling the external schedule, test the deployed endpoint and confirm an HTTP 200 JSON response; an HTML page, even with HTTP 200, does not confirm reconciliation. Do not also schedule reconciliation in Vercel. Configure monitoring for missed scheduler heartbeats, not merely successful HTTP calls.
+The reconciliation route also resumes pending erasures and expires completed erasure markers after 30 days. Both schedules are managed in cron-job.org; `vercel.json` contains no Vercel cron jobs. Configure these external jobs with GET requests and the header `Authorization: Bearer <CRON_SECRET>` (the same secret as the production Vercel environment variable):
+
+| Job | URL | Schedule |
+| --- | --- | --- |
+| Job reconciliation | `https://energymonitoringdashboard.vercel.app/api/cron/reconcile-jobs` | Every minute (`* * * * *`) |
+| Daily maintenance | `https://energymonitoringdashboard.vercel.app/api/cron/daily-maintenance` | Daily at 02:00 UTC / 05:00 Africa/Nairobi |
+
+Set the daily job timezone explicitly in cron-job.org. Redeploy after setting `CRON_SECRET`. Enable failure notifications. Before enabling each schedule, test the deployed endpoint and confirm an HTTP 200 JSON response; an HTML page, even with HTTP 200, does not confirm execution. Do not also schedule these jobs in Vercel. Configure monitoring for missed scheduler heartbeats, not merely successful HTTP calls.
 
 ## 3. Monitoring and operations
 
