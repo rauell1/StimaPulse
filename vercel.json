@@ -1,6 +1,5 @@
 {
   "crons": [
-    { "path": "/api/cron/daily-maintenance", "schedule": "0 2 * * *" },
-    { "path": "/api/cron/reconcile-jobs", "schedule": "* * * * *" }
+    { "path": "/api/cron/daily-maintenance", "schedule": "0 2 * * *" }
   ]
 }
