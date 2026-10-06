@@ -2,6 +2,8 @@
 
 Last reviewed: 2026-09-27. This document is the current operational snapshot. Migration plans, continuation briefs, and audits are historical records unless this page links to them for an active constraint.
 
+Draft-protection candidate: the assessment editor now includes personal autosave/recovery, conflict and retry feedback, inline form errors, and automatic refresh while calculations run. Deployment requires migration `0031_assessment_drafts` and staging acceptance; see [ASSESSMENT_DRAFT_ROLLOUT.md](./ASSESSMENT_DRAFT_ROLLOUT.md). This records implementation, not live rollout completion.
+
 ## Product capabilities
 
 - The authenticated workspace covers planning, versioned scenarios, deterministic previews, authoritative persisted runs, engineering reports, proposals, decisions, procurement, water assets, and telemetry reconciliation.

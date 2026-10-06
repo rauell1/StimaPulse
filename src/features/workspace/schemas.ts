@@ -127,6 +127,7 @@ export type SiteInput = z.infer<typeof siteInputSchema>;
 /** Shared result shape for form-backed server actions (useActionState). */
 export interface ActionState {
   error?: string;
+  fieldErrors?: Record<string, string>;
 }
 
 export function firstIssueMessage(error: z.ZodError): string {

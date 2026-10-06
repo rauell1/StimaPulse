@@ -12,6 +12,7 @@ export async function GET(request: Request) {
     const result=await dispatchOutbox();
     const pending=await db().execute(sql`SELECT auth_user_id,email FROM erasure_requests WHERE phase<>'completed' AND attempts<10 AND (lease_until IS NULL OR lease_until<=now()) ORDER BY created_at LIMIT 1`);
     if(pending.rows[0]?.email) await deleteAccount({authUserId:String(pending.rows[0].auth_user_id),email:String(pending.rows[0].email)});
+    await db().execute(sql`DELETE FROM assessment_drafts WHERE updated_at<now()-interval '90 days'`);
     await db().execute(sql`DELETE FROM usage_reservations WHERE created_at<now()-interval '90 days'`);
     await db().execute(sql`DELETE FROM usage_counters WHERE "window"<to_char(now()-interval '90 days','YYYY-MM-DD')`);
     await db().execute(sql`DELETE FROM erasure_requests WHERE phase='completed' AND completed_at<now()-interval '30 days'`);

@@ -1363,3 +1363,10 @@ details.engineering-details {
 .guided-assessment .calc-section-body { padding: 20px; gap: 16px; }
 .guided-assessment .calc-section > summary { padding: 16px 20px; font-size: 15px; }
 @media (max-width: 600px) { .assessment-steps button { text-align: left; } .guided-assessment .calc-col-header { flex-wrap: wrap; gap: 8px; } }
+
+.assessment-editor { min-width: 0; margin: 0; padding: 0; border: 0; }
+.draft-save-status { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 12px 16px; background: var(--soft); border-radius: 8px; margin-block: 16px; font-size: 14px; }
+.field-error { display: block; color: #9f2020; font-size: 13px; line-height: 1.5; margin-top: 6px; }
+[aria-invalid="true"] { border-color: #9f2020; }
+
+.field-error:empty { display: none; }

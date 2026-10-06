@@ -29,7 +29,7 @@ import { getWorkspaceContext } from "@/features/workspace/queries";
 import { firstIssueMessage, type ActionState } from "@/features/workspace/schemas";
 import { readOptimizationSnapshot, snapshotOptimization } from "./optimization-snapshot";
 import { previewInputsSchema } from "@/domain/schema";
-import { moneyInputToMinor } from "@/features/workspace/money-input";
+import { formMoneyInput, MoneyFieldError } from "@/features/workspace/money-input";
 import { SUPPORTED_MARKETS } from "@/features/workspace/schemas";
 import { processOptimizationStudy } from "./optimization-worker";
 
@@ -302,7 +302,7 @@ export async function requestOptimizationStudyAction(
       cost: Object.fromEntries([
         ["pvMinorPerKwp", "pvCostPerKwp"], ["batteryMinorPerKwh", "batteryCostPerKwh"],
         ["inverterMinorPerKw", "inverterCostPerKw"], ["fixedMinor", "fixedCost"],
-      ].map(([key, field]) => [key, moneyInputToMinor(formData.get(field), inputs.site.currency)])),
+      ].map(([key, field]) => [key, formMoneyInput(formData, field, inputs.site.currency)])),
     }), inputs, { assumptionSetId: snapshot.id, costCurrency: String(formData.get("costCurrency")),
       costSource: String(formData.get("costSource") ?? ""), costReviewedAt: String(formData.get("costReviewedAt")),
       costReviewedBy: actor.authUserId });
@@ -319,6 +319,7 @@ export async function requestOptimizationStudyAction(
     revalidatePath("/workspace/decisions");
     return {};
   } catch (error) {
+    if (error instanceof MoneyFieldError) return { error: "Check the highlighted amount.", fieldErrors: {[error.field]:error.message} };
     return { error: quotaFailure(error) ? "Daily optimization quota reached. Try again tomorrow." : toActionError(error) };
   }
 }
@@ -434,9 +435,9 @@ export async function createFinanceCaseAction(
     const market = SUPPORTED_MARKETS.find(item => item.countryCode === scenario.countryCode);
     if (!market) throw new Error("This project needs a supported country before you can enter costs.");
     const currency = market.currency;
-    const capexMinor = moneyInputToMinor(formData.get("upfrontCost"), currency);
-    const annualRevenueMinor = moneyInputToMinor(formData.get("annualRevenue"), currency);
-    const annualOperatingCostMinor = moneyInputToMinor(formData.get("annualOperatingCost"), currency);
+    const capexMinor = formMoneyInput(formData, "upfrontCost", currency);
+    const annualRevenueMinor = formMoneyInput(formData, "annualRevenue", currency);
+    const annualOperatingCostMinor = formMoneyInput(formData, "annualOperatingCost", currency);
     const assumptions = {
       projectCapexMinor: capexMinor,
       annualRevenueMinor,
@@ -454,6 +455,7 @@ export async function createFinanceCaseAction(
     revalidatePath("/workspace/decisions");
     return {};
   } catch (error) {
+    if (error instanceof MoneyFieldError) return { error: "Check the highlighted amount.", fieldErrors: {[error.field]:error.message} };
     return { error: quotaFailure(error) ? "Daily optimization quota reached. Try again tomorrow." : toActionError(error) };
   }
 }

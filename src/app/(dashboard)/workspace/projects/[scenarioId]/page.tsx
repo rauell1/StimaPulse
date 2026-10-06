@@ -1,3 +1,4 @@
+import { ResultProgress } from "@/features/workspace/components/result-progress";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getWorkspaceContext } from "@/features/workspace/queries";
@@ -110,6 +111,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ scenar
         </div>
       </header>
 
+      <ResultProgress active={hasInFlightRun} />
       <ProjectJourney
         scenarioId={scenario.id}
         projectName={scenario.name}

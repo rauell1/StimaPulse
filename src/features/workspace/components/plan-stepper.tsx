@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useAssessmentDraft } from "./use-assessment-draft";
 import { useRouter } from "next/navigation";
 import type { ProjectDocumentExtraction } from "@/features/uploads/components/auto-fill-button";
 import { SecureUploadZone } from "@/features/uploads/components/secure-upload-zone";
@@ -321,6 +322,15 @@ export function PlanStepper({
   const router = useRouter();
   const [draft, setDraft] = useState<PlanDraft>(() => initialDraft ?? defaultDraft());
   const [showEv, setShowEv] = useState(() => (initialDraft?.evChargerCount ?? 0) > 0);
+  const [assessmentName, setAssessmentName] = useState(scenarioName ?? "");
+  const initialProjectId = sites.some(site => site.id === initialSiteId) ? initialSiteId! : sites[0]?.id ?? "";
+  const [selectedSiteId, setSelectedSiteId] = useState(initialProjectId);
+  const [publishing, setPublishing] = useState(false);
+  const draftKey = scenarioId ? `scenario:${scenarioId}` : `new:${initialProjectId}`;
+  const autosave = useAssessmentDraft(draftKey, {draft, name: assessmentName, siteId: selectedSiteId, step}, restored => {
+    setDraft(restored.draft); setAssessmentName(restored.name); setSelectedSiteId(restored.siteId);
+    setStep(restored.step); setShowEv(restored.draft.evChargerCount > 0);
+  }, publishing);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [documentSummary, setDocumentSummary] = useState<string | null>(null);
 
@@ -363,6 +373,12 @@ export function PlanStepper({
 
   return (
     <>
+      <div className="draft-save-status" role="status" aria-live="polite">
+        <span>{publishing ? "Saving your assessment…" : autosave.label}</span>
+        {autosave.hasError && <button type="button" className="text-link" onClick={() => void autosave.retry()}>Retry saving</button>}
+        {autosave.conflict && <button type="button" className="text-link" onClick={autosave.reload}>Reload latest draft</button>}
+      </div>
+      <fieldset className="assessment-editor" disabled={!autosave.ready || autosave.conflict} inert={publishing}>
       <nav className="assessment-steps" aria-label="Assessment steps">
         {stepNames.map((name, index) => (
           <button key={name} type="button" aria-current={step === index ? "step" : undefined} onClick={() => goToStep(index)}>
@@ -370,7 +386,7 @@ export function PlanStepper({
           </button>
         ))}
       </nav>
-      <p className="ws-muted">Step {step + 1} of 3. You can go back to change your answers. Save your assessment in the final step before leaving.</p>
+      <p className="ws-muted">Step {step + 1} of 3. Your draft saves automatically. Use the final Save button when the assessment is ready.</p>
       <div className="plan-calculator guided-assessment">
       {/* Column A: Inputs */}
       <div className="calc-col calc-col-inputs" hidden={step !== 0}>
@@ -814,8 +830,12 @@ export function PlanStepper({
               sites={sites}
               draft={draft}
               scenarioId={scenarioId}
-              initialName={scenarioName}
-              initialSiteId={initialSiteId}
+              name={assessmentName}
+              onNameChange={setAssessmentName}
+              siteId={selectedSiteId}
+              onSiteChange={setSelectedSiteId}
+              draftKey={draftKey}
+              onPublishingChange={setPublishing}
             />
           </div>
       </div>
@@ -830,6 +850,7 @@ export function PlanStepper({
         <BomDetails sizing={topLevelSizing} />
       </details>
     )}
+    </fieldset>
     </>
   );
 }

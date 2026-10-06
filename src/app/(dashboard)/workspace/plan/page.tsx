@@ -40,6 +40,7 @@ export default async function PlanPage({
   if (!planData.ok) return <DegradedNotice />;
   const [allSites, approvedTariffs, catalog] = planData.data;
   const energySites = allSites.filter(hasEnergySystems);
+  const initialSiteId = energySites.find(site => site.id === params.site)?.id ?? energySites[0]?.id;
 
   const orgAssets = await db().select().from(uploadedAssets)
     .where(eq(uploadedAssets.organizationId, context.organization!.id))
@@ -77,6 +78,7 @@ export default async function PlanPage({
         </p>
       </header>
       <PlanStepper
+        key={`${context.authUserId}:${organization.id}:${initialSiteId}`}
         sites={energySites.map((site) => ({
           id: site.id,
           name: site.name,
@@ -90,7 +92,7 @@ export default async function PlanPage({
         eeaRestricted={solarProviderCapabilities().eeaRestricted}
         catalog={catalog}
         orgAssets={orgAssets}
-        initialSiteId={params.site}
+        initialSiteId={initialSiteId}
       />
     </main>
   );

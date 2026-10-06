@@ -1,5 +1,6 @@
 "use client";
 
+import { FieldError } from "./field-feedback";
 import { useState } from "react";
 import { SUPPORTED_MARKETS } from "@/features/workspace/schemas";
 import { currencyExponent } from "@/features/workspace/money-input";
@@ -26,15 +27,15 @@ export function MarketDataForm() {
     <FormWithState action={createMarketDataAction} successMessage="Submitted for review. These prices are not active yet." className="settings-form">
       {(pending) => (
         <>
-          <label>Type<select name="type" required><option value="tariff">Tariff</option><option value="fuel-price">Fuel price</option><option value="grid-emissions">Grid emissions</option><option value="outage-profile">Outage profile</option></select></label>
-          <label>Country<select name="countryCode" required defaultValue="KE">{SUPPORTED_MARKETS.map(market => <option key={market.countryCode} value={market.countryCode}>{market.label}</option>)}</select></label>
-          <label>Utility<input name="utility" placeholder="Utility or regulator" /></label>
-          <label>Currency<select name="currency" defaultValue="KES"><CurrencyOptions /></select></label>
-          <label>Version<input name="version" required placeholder="2026-08" /></label>
-          <label>Effective from<input name="effectiveFrom" type="date" required /></label>
-          <label>Source title<input name="sourceTitle" required /></label>
-          <label>Source URL<input name="sourceUrl" type="url" required /></label>
-          <label>Value<input name="value" required /></label>
+          <label>Type<select name="type" required><option value="tariff">Tariff</option><option value="fuel-price">Fuel price</option><option value="grid-emissions">Grid emissions</option><option value="outage-profile">Outage profile</option></select><FieldError name="type" /></label>
+          <label>Country<select name="countryCode" required defaultValue="KE">{SUPPORTED_MARKETS.map(market => <option key={market.countryCode} value={market.countryCode}>{market.label}</option>)}</select><FieldError name="countryCode" /></label>
+          <label>Utility<input name="utility" placeholder="Utility or regulator" /><FieldError name="utility" /></label>
+          <label>Currency<select name="currency" defaultValue="KES"><CurrencyOptions /></select><FieldError name="currency" /></label>
+          <label>Version<input name="version" required placeholder="2026-08" /><FieldError name="version" /></label>
+          <label>Effective from<input name="effectiveFrom" type="date" required /><FieldError name="effectiveFrom" /></label>
+          <label>Source title<input name="sourceTitle" required /><FieldError name="sourceTitle" /></label>
+          <label>Source URL<input name="sourceUrl" type="url" required /><FieldError name="sourceUrl" /></label>
+          <label>Value<input name="value" required /><FieldError name="value" /></label>
           <button className="primary-button" type="submit" disabled={pending}>{pending ? "Submitting…" : "Submit for review"}</button>
         </>
       )}
@@ -62,19 +63,19 @@ export function OptimizationRequestForm({
             setSelectedProject(event.target.value);
             const market = SUPPORTED_MARKETS.find(item => item.countryCode === scenarioOptions.find(option => option.id === event.target.value)?.countryCode);
             if (market) setCostCurrency(market.currency);
-          }} required disabled={!hasScenarios}><SelectOptions options={scenarioOptions} /></select></label>
+          }} required disabled={!hasScenarios}><SelectOptions options={scenarioOptions} /></select><FieldError name="scenarioId" /></label>
           <OptimizationControls />
           <fieldset key={`${selectedProject}-${costCurrency}`}>
             <legend>Confirm your equipment prices</legend>
             <p>Enter normal amounts in the project currency, as shown on your quotation.</p>
-            <label>Currency<select name="costCurrency" value={costCurrency} onChange={event => setCostCurrency(event.target.value)}><CurrencyOptions /></select></label>
-            <label>Solar cost per kWp<input name="pvCostPerKwp" type="number" required min="0" step={step} /></label>
-            <label>Battery cost per kWh<input name="batteryCostPerKwh" type="number" required min="0" step={step} /></label>
-            <label>Inverter cost per kW<input name="inverterCostPerKw" type="number" required min="0" step={step} /></label>
-            <label>Other upfront costs<input name="fixedCost" type="number" required min="0" step={step} /></label>
-            <label>Price source or quotation reference<input name="costSource" required minLength={5} maxLength={500} /></label>
-            <label>Review date<input name="costReviewedAt" type="date" required /></label>
-            <label><input name="costReviewed" type="checkbox" required />I reviewed these prices for this project and currency.</label>
+            <label>Currency<select name="costCurrency" value={costCurrency} onChange={event => setCostCurrency(event.target.value)}><CurrencyOptions /></select><FieldError name="costCurrency" /></label>
+            <label>Solar cost per kWp<input name="pvCostPerKwp" type="number" required min="0" step={step} /><FieldError name="pvCostPerKwp" /></label>
+            <label>Battery cost per kWh<input name="batteryCostPerKwh" type="number" required min="0" step={step} /><FieldError name="batteryCostPerKwh" /></label>
+            <label>Inverter cost per kW<input name="inverterCostPerKw" type="number" required min="0" step={step} /><FieldError name="inverterCostPerKw" /></label>
+            <label>Other upfront costs<input name="fixedCost" type="number" required min="0" step={step} /><FieldError name="fixedCost" /></label>
+            <label>Price source or quotation reference<input name="costSource" required minLength={5} maxLength={500} /><FieldError name="costSource" /></label>
+            <label>Review date<input name="costReviewedAt" type="date" required /><FieldError name="costReviewedAt" /></label>
+            <label><input name="costReviewed" type="checkbox" required />I reviewed these prices for this project and currency.<FieldError name="costReviewed" /></label>
           </fieldset>
           <TariffEvidenceFields key={selectedProject} />
           <button className="primary-button" disabled={!hasScenarios || pending} type="submit">{pending ? "Starting…" : "Compare equipment options"}</button>
@@ -95,9 +96,9 @@ export function FleetAssetForm({
     <FormWithState action={createFleetAssetAction} successMessage="Equipment added." className="settings-form">
       {(pending) => (
         <>
-          <label>Site<select name="siteId" required disabled={!hasSites}><SelectOptions options={siteOptions} /></select></label>
-          <label>Asset type<select name="assetType"><option value="vehicle">Vehicle</option><option value="charger">Charger</option><option value="swap-cabinet">Swap cabinet</option><option value="transformer">Transformer</option></select></label>
-          <label>Name<input name="name" required /></label>
+          <label>Site<select name="siteId" required disabled={!hasSites}><SelectOptions options={siteOptions} /></select><FieldError name="siteId" /></label>
+          <label>Asset type<select name="assetType"><option value="vehicle">Vehicle</option><option value="charger">Charger</option><option value="swap-cabinet">Swap cabinet</option><option value="transformer">Transformer</option></select><FieldError name="assetType" /></label>
+          <label>Name<input name="name" required /><FieldError name="name" /></label>
           <button className="primary-button" disabled={!hasSites || pending} type="submit">{pending ? "Adding…" : "Add equipment"}</button>
         </>
       )}
@@ -122,12 +123,12 @@ export function FinanceCaseForm({
     <FormWithState action={createFinanceCaseAction} successMessage="Project cost check saved." className="settings-form">
       {(pending) => (
         <>
-          <label>Project option<select name="scenarioId" value={scenarioId} onChange={event => setScenarioId(event.target.value)} required disabled={!hasScenarios}><SelectOptions options={scenarioOptions} /></select></label>
-          <label>Name<input name="name" required /></label>
+          <label>Project option<select name="scenarioId" value={scenarioId} onChange={event => setScenarioId(event.target.value)} required disabled={!hasScenarios}><SelectOptions options={scenarioOptions} /></select><FieldError name="scenarioId" /></label>
+          <label>Name<input name="name" required /><FieldError name="name" /></label>
           <p className="field-hint">Enter normal amounts{currency ? ` in ${currency}` : " after choosing a supported project"}. For example, enter 120000 for a cost of 120,000.</p>
-          <label>Upfront cost ({currency ?? "choose a project"})<input key={`${scenarioId}-upfront`} name="upfrontCost" type="number" inputMode="decimal" min="0" step={amountStep} required /></label>
-          <label>Yearly income ({currency ?? "choose a project"})<input key={`${scenarioId}-income`} name="annualRevenue" type="number" inputMode="decimal" min="0" step={amountStep} required /></label>
-          <label>Yearly running costs ({currency ?? "choose a project"})<input key={`${scenarioId}-running`} name="annualOperatingCost" type="number" inputMode="decimal" min="0" step={amountStep} required /></label>
+          <label>Upfront cost ({currency ?? "choose a project"})<input key={`${scenarioId}-upfront`} name="upfrontCost" type="number" inputMode="decimal" min="0" step={amountStep} required /><FieldError name="upfrontCost" /></label>
+          <label>Yearly income ({currency ?? "choose a project"})<input key={`${scenarioId}-income`} name="annualRevenue" type="number" inputMode="decimal" min="0" step={amountStep} required /><FieldError name="annualRevenue" /></label>
+          <label>Yearly running costs ({currency ?? "choose a project"})<input key={`${scenarioId}-running`} name="annualOperatingCost" type="number" inputMode="decimal" min="0" step={amountStep} required /><FieldError name="annualOperatingCost" /></label>
           <button className="primary-button" disabled={!hasScenarios || !currency || pending} type="submit">{pending ? "Evaluating…" : "Check project costs"}</button>
         </>
       )}
@@ -148,9 +149,9 @@ export function RfqForm({
     <FormWithState action={createRfqAction} successMessage="Supplier request saved as a draft." className="settings-form">
       {(pending) => (
         <>
-          <label>Project option<select name="scenarioId" defaultValue={selectedScenarioId} required disabled={!hasScenarios}><SelectOptions options={scenarioOptions} /></select></label>
-          <label>Request title<input name="title" required /></label>
-          <label>Quote currency<select name="currency" required defaultValue="KES"><CurrencyOptions /></select></label>
+          <label>Project option<select name="scenarioId" defaultValue={selectedScenarioId} required disabled={!hasScenarios}><SelectOptions options={scenarioOptions} /></select><FieldError name="scenarioId" /></label>
+          <label>Request title<input name="title" required /><FieldError name="title" /></label>
+          <label>Quote currency<select name="currency" required defaultValue="KES"><CurrencyOptions /></select><FieldError name="currency" /></label>
           <button className="primary-button" disabled={!hasScenarios || pending} type="submit">{pending ? "Creating…" : "Prepare supplier request"}</button>
         </>
       )}
@@ -169,9 +170,9 @@ export function TelemetryConnectionForm({
     <FormWithState action={createTelemetryConnectionAction} successMessage="Connection saved. It still needs setup before monitoring starts." className="settings-form">
       {(pending) => (
         <>
-          <label>Site<select name="siteId" required disabled={!hasSites}><SelectOptions options={siteOptions} /></select></label>
-          <label>Provider<select name="provider"><option value="victron-vrm">Victron VRM</option><option value="generic-csv">Generic interval CSV</option><option value="ocpp">OCPP provider</option></select></label>
-          <label>Site reference from your provider<input name="externalSiteId" required /></label>
+          <label>Site<select name="siteId" required disabled={!hasSites}><SelectOptions options={siteOptions} /></select><FieldError name="siteId" /></label>
+          <label>Provider<select name="provider"><option value="victron-vrm">Victron VRM</option><option value="generic-csv">Generic interval CSV</option><option value="ocpp">OCPP provider</option></select><FieldError name="provider" /></label>
+          <label>Site reference from your provider<input name="externalSiteId" required /><FieldError name="externalSiteId" /></label>
           <button className="primary-button" disabled={!hasSites || pending} type="submit">{pending ? "Creating…" : "Connect equipment"}</button>
         </>
       )}

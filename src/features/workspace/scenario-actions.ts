@@ -28,6 +28,8 @@ import { getWorkspaceContext } from "./queries";
 import type { ActionState } from "./schemas";
 import { hasEnergySystems } from "./systems";
 import { persistMultiDayOutlook, runMultiDay } from "./multi-day";
+import { draftKeySchema } from "./assessment-draft";
+import { finishDraftQuery } from "./draft-persistence";
 import { DEFAULT_SIZING_CATALOG } from "@/domain/sizing/catalog";
 
 /**
@@ -40,9 +42,10 @@ import { DEFAULT_SIZING_CATALOG } from "@/domain/sizing/catalog";
 
 const saveScenarioSchema = z.object({
   siteId: z.string().uuid(),
-  name: z.string().trim().min(1, "Name the scenario.").max(200),
+  name: z.string().trim().min(1, "Give this assessment a name.").max(200, "Use a shorter assessment name."),
   scenarioId: z.string().uuid().optional(), // present = new version
   draft: planDraftSchema,
+  draftKey: draftKeySchema.optional(),
 });
 
 interface AuthorizedScenarioContext {
@@ -121,13 +124,15 @@ export async function saveScenarioAction(
   let payload: z.infer<typeof saveScenarioSchema>;
   try {
     payload = saveScenarioSchema.parse({
+      draftKey: formData.get("draftKey") || undefined,
       siteId: formData.get("siteId"),
       name: formData.get("name"),
       scenarioId: formData.get("scenarioId") || undefined,
       draft: JSON.parse(String(formData.get("draft"))),
     });
-  } catch {
-    return { error: "Check the scenario name and inputs, then try again." };
+  } catch (error) {
+    const nameIssue = error instanceof z.ZodError ? error.issues.find(issue => issue.path[0] === "name") : undefined;
+    return { error: "Check the assessment name and entries, then try again.", ...(nameIssue ? {fieldErrors: {name: nameIssue.message}} : {}) };
   }
 
   const site = await siteInOrg(payload.siteId, ctx.organizationId);
@@ -138,8 +143,11 @@ export async function saveScenarioAction(
 
   if (payload.scenarioId) {
     const existing = await scenarioInOrg(payload.scenarioId, ctx.organizationId);
-    if (!existing) return { error: "That scenario was not found." };
+    if (!existing || existing.siteId !== payload.siteId) return { error: "That assessment was not found in this project." };
   }
+
+  if (payload.draftKey && payload.scenarioId && payload.draftKey !== `scenario:${payload.scenarioId}`) return { error: "Reload the assessment and try again." };
+  if (payload.draftKey && !payload.scenarioId && !payload.draftKey.startsWith("new:")) return { error: "Reload the assessment and try again." };
 
   // Server-side authoritative-for-preview computation from validated inputs.
   const inputs = draftToPreviewInputs(payload.draft);
@@ -200,6 +208,7 @@ export async function saveScenarioAction(
       metadata: { assumptionVersion: version },
     });
 
+    const draftFinished = payload.draftKey ? [database.execute(finishDraftQuery(ctx.organizationId,ctx.authUserId,payload.draftKey))] : [];
     if (payload.scenarioId) {
       await database.batch([
         assumptionInsert,
@@ -213,6 +222,7 @@ export async function saveScenarioAction(
           .where(eq(scenarios.id, scenarioId)),
         runInsert,
         auditInsert,
+        ...draftFinished,
       ]);
     } else {
       await database.batch([
@@ -226,12 +236,13 @@ export async function saveScenarioAction(
         assumptionInsert,
         runInsert,
         auditInsert,
+        ...draftFinished,
       ]);
     }
   } catch (error) {
     const cause = (error as Error)?.cause as { constraint?: string } | undefined;
     if (cause?.constraint === "scenarios_site_name_unique") {
-      return { error: "A scenario with that name already exists on this site." };
+      return { error: "Choose a different assessment name.", fieldErrors: {name: "This project already has an assessment with that name."} };
     }
     logger.error("scenario save failed", {
       reason: error instanceof Error ? error.message : "unknown",

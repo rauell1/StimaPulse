@@ -4,6 +4,7 @@ import { and, asc, eq, or, sql } from "drizzle-orm";
 import { db, type Database } from "@/db";
 import {
   consentReceipts,
+  assessmentDrafts,
   uploadedAssets,
   generatedReports,
   waterAssetDocuments,
@@ -111,6 +112,7 @@ async function eraseAppData(
   }
 
   operations.push(
+    database.delete(assessmentDrafts).where(eq(assessmentDrafts.authUserId, authUserId)),
     database.delete(consentReceipts).where(eq(consentReceipts.authUserId, authUserId)),
     database.delete(platformAuditEvents).where(eq(platformAuditEvents.authUserId, authUserId)),
     database

@@ -1,0 +1,22 @@
+import { beforeEach, expect, it, vi } from "vitest";
+import { defaultDraft } from "@/features/workspace/plan-draft";
+const siteId="11111111-1111-4111-8111-111111111111",org="22222222-2222-4222-8222-222222222222";
+const mocks=vi.hoisted(()=>({signedIn:true,allowed:true,rows:[] as unknown[],execute:vi.fn(),auth:vi.fn()}));
+vi.mock("@/lib/auth",()=>({auth:{getSession:mocks.auth}}));
+vi.mock("@/features/workspace/queries",()=>({getWorkspaceContext:async()=>({organization:{id:"22222222-2222-4222-8222-222222222222"}})}));
+vi.mock("@/lib/authz/membership",()=>({resolveActor:async()=>mocks.allowed?{organizationId:"22222222-2222-4222-8222-222222222222",authUserId:'current-user',role:'member'}:null}));
+vi.mock("@/lib/security/rate-limit",()=>({apiRateLimiter:{check:async()=>({allowed:true,available:true})},rateLimitUnavailableResponse:vi.fn(),tooManyRequestsResponse:vi.fn()}));
+vi.mock("@/db",()=>({db:()=>({select:()=>{
+  const chain={from:()=>chain,innerJoin:()=>chain,where:()=>chain,limit:async()=>mocks.rows};return chain;
+},execute:mocks.execute})}));
+import { GET,PUT } from "./route";
+const body=()=>({key:`new:${siteId}`,revision:0,value:{draft:defaultDraft(),siteId,name:'Draft',step:0}});
+const request=(value:unknown=body(),origin='https://example.test')=>new Request('https://example.test/api/assessment-drafts',{method:'PUT',headers:{origin,'Content-Type':'application/json'},body:JSON.stringify(value)});
+beforeEach(()=>{mocks.signedIn=true;mocks.allowed=true;mocks.rows=[{siteId,id:siteId}];mocks.execute.mockReset().mockResolvedValue({rows:[{revision:1}]});mocks.auth.mockReset().mockImplementation(async()=>({data:mocks.signedIn?{user:{id:'current-user'}}:null}));});
+it('rejects cross-origin writes before authentication or database work',async()=>{expect((await PUT(request(body(),'https://other.test'))).status).toBe(403);expect(mocks.auth).not.toHaveBeenCalled();expect(mocks.execute).not.toHaveBeenCalled();});
+it('requires a session and editing permission',async()=>{mocks.signedIn=false;expect((await PUT(request())).status).toBe(401);mocks.signedIn=true;mocks.allowed=false;expect((await PUT(request())).status).toBe(403);expect(mocks.execute).not.toHaveBeenCalled();});
+it('refuses foreign targets and identity injection',async()=>{mocks.rows=[];expect((await PUT(request())).status).toBe(404);mocks.rows=[{siteId}];expect((await PUT(request({...body(),organizationId:org}))).status).toBe(400);expect(mocks.execute).not.toHaveBeenCalled();});
+it('acknowledges only a committed revision and returns no-store',async()=>{const response=await PUT(request());expect(response.status).toBe(200);expect(response.headers.get('cache-control')).toContain('no-store');expect(await response.json()).toEqual({revision:1});});
+it('reports a conflict without falsely confirming saved work',async()=>{mocks.execute.mockResolvedValue({rows:[]});const response=await PUT(request());expect(response.status).toBe(409);expect((await response.json()).error).toContain('another tab');});
+it('bounds request bodies before database writes',async()=>{const response=await PUT(request({...body(),value:{...body().value,name:'x'.repeat(400000)}}));expect(response.status).toBe(413);expect(mocks.execute).not.toHaveBeenCalled();});
+it('keeps private draft reads out of caches and refuses invalid keys',async()=>{const response=await GET(new Request(`https://example.test/api/assessment-drafts?key=new:${siteId}`));expect(response.status).toBe(200);expect(response.headers.get('cache-control')).toBe('private, no-store');expect((await GET(new Request('https://example.test/api/assessment-drafts?key=other'))).status).toBe(404);});

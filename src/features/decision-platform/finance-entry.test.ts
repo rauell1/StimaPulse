@@ -31,7 +31,7 @@ it("keeps whole-unit currencies unscaled", async () => {
 });
 it("rejects invalid amounts before any write", async () => {
   const data = form(); data.set("upfrontCost", "");
-  expect((await createFinanceCaseAction({}, data)).error).toContain("amount");
+  expect((await createFinanceCaseAction({}, data)).fieldErrors?.upfrontCost).toContain("amount");
   expect(mocks.batch).not.toHaveBeenCalled();
 });
 it("retains the server permission gate", async () => {

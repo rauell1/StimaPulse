@@ -20,3 +20,11 @@ export function moneyInputToMinor(value: unknown, currency: string): number {
   if (minor > BigInt(Number.MAX_SAFE_INTEGER)) throw new Error("That amount is too large. Enter a smaller amount.");
   return Number(minor);
 }
+
+export class MoneyFieldError extends Error {
+  constructor(message: string, readonly field: string) { super(message); }
+}
+export function formMoneyInput(data: FormData, field: string, currency: string): number {
+  try { return moneyInputToMinor(data.get(field),currency); }
+  catch(error) { throw new MoneyFieldError(error instanceof Error ? error.message : "Check this amount.",field); }
+}

@@ -8,10 +8,12 @@ The workspace uses plain language and keeps detailed calculations available when
 
 1. **Home:** continue your current project or start a new one.
 2. **Projects:** open a saved project, compare options, or review a report.
-3. **New assessment:** work through **Your power needs → Your system → Review and save**. Entries stay in the page as you move between steps. Use the final Save button to keep an assessment; closing or reloading an unsaved page discards changes.
+3. **New assessment:** work through **Your power needs → Your system → Review and save**. Your personal draft saves as you work. Wait for **Saved** before closing the page. Return to the same assessment to continue, then use the final Save button to create a finished assessment version.
 4. **Manage projects:** choose one task at a time: project costs, supplier quotes, equipment monitoring, equipment comparison, equipment list, or prices and sources.
 
 Enter money in normal currency amounts, as on a bill or quotation. For example, enter `120000.50` for KES 120,000.50. The server converts amounts into the stored format, using the project's currency. Currencies without fractional units, such as UGX, accept whole numbers.
+
+If draft saving fails, keep the page open and select **Retry**. If another tab saved newer work, choose **Reload latest draft** to review it; this replaces this page's unsaved changes after confirmation. Drafts belong to your account and organization, are stored on the server, and expire after 90 days without updates. Draft saving does not calculate or publish a new assessment version. Forms show entry errors beside the affected fields, and active calculations update their results page automatically.
 
 Results start with upfront cost, first-year energy savings, and estimated payback. Savings are before maintenance and replacement costs; actual performance may differ. Important concerns and missing electricity prices remain visible. Open **View details** for charts, equipment checks, and calculations. Confirm electricity prices against a current bill or schedule before calculating saved results.
 
@@ -35,7 +37,7 @@ For the maintained operational snapshot and current priorities, see [docs/CURREN
 - Email/password and Google sign-in via Neon Auth, with schema-validated inputs and safe redirects.
 - Workspace with the four destinations: **Home** (saved project status + next action), **Projects** (sites, versioned scenarios, duplication, side-by-side comparison from persisted runs, cursor pagination), **New assessment**, **Manage projects**.
 - Organizations with server-enforced RBAC (central `can()` policy, 4 roles), audit events on privileged actions, tenant isolation verified against a live database.
-- PostgreSQL (Neon) via Drizzle with committed migrations; 48 application tables through migration `0030_production_reliability` including append-only assumption sets and immutable calculation runs.
+- PostgreSQL (Neon) via Drizzle with committed migrations; 49 application tables through migration `0031_assessment_drafts` including personal working drafts, append-only assumption sets and immutable calculation runs.
 - Calculation engine v1.0.0 (browser preview + authoritative server runs): energy-conserving, deterministic, tariff-aware dispatch with threaded battery SOC, tested financial definitions (NPV/IRR/LCOE), 12-fixture verification suite, zero hardcoded regional values. Per-org daily run quotas; job records with event trails and idempotency.
 - **AI Document Extraction**: Robust background extraction of PDF/document data using an isolated NVIDIA NIM model. Decoupled from Webhook timeouts via background processing (`after()`) and frontend polling (`<AutoFillButton />`) for a responsive UI.
 - **StimaPulse AI Assistant**: An inline floating chat widget inside the workspace, powered by `meta/llama-3.1-70b-instruct` (128k context window). Provides instant, context-aware answers about the active calculation run or preview without blocking or crashing on Vercel timeouts.
@@ -108,6 +110,8 @@ node --env-file=.env.local --import tsx scripts/check-schema-drift.ts
 With environment variables already configured, `npm run db:release` applies migrations and verifies the ledger and schema. `npm run db:seed` is a separate, explicit operation.
 
 Migration `0030_production_reliability` adds durable jobs, usage budgets, and privacy controls. Database migration success does not establish production readiness. Configure worker, queue, AI budget, monitoring, and consent settings and complete live acceptance using [the rollout guide](./docs/PRODUCTION_READINESS_IMPLEMENTATION.md).
+
+Apply `0031_assessment_drafts` before deploying the draft-saving changes. The ledger check should report all **32 migrations** applied, and the schema check should match **49 tables**. See [draft protection rollout and verification](./docs/ASSESSMENT_DRAFT_ROLLOUT.md). Do not remove the draft table to roll back the app; it holds unfinished user work.
 
 ## Folder structure
 

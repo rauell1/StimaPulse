@@ -1,8 +1,8 @@
 "use client";
 
-import { useActionState } from "react";
+import { FormWithState } from "./form-with-state";
+import { FieldError } from "./field-feedback";
 import { saveScenarioAction } from "@/features/workspace/scenario-actions";
-import type { ActionState } from "@/features/workspace/schemas";
 import type { PlanDraft } from "@/features/workspace/plan-draft";
 
 export interface SiteOption {
@@ -15,21 +15,18 @@ export function SaveScenarioForm({
   sites,
   draft,
   scenarioId,
-  initialName,
-  initialSiteId,
+  name, onNameChange, siteId, onSiteChange, draftKey, onPublishingChange,
 }: {
   sites: SiteOption[];
   draft: PlanDraft;
   scenarioId?: string;
-  initialName?: string;
-  /** Preselects the project the user started this assessment from. */
-  initialSiteId?: string;
+  name: string;
+  onNameChange: (name: string) => void;
+  siteId: string;
+  onSiteChange: (siteId: string) => void;
+  draftKey: string;
+  onPublishingChange: (publishing: boolean) => void;
 }) {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(
-    saveScenarioAction,
-    {},
-  );
-
   if (sites.length === 0) {
     return (
       <p className="ws-muted">
@@ -39,16 +36,23 @@ export function SaveScenarioForm({
   }
 
   return (
-    <form action={formAction} className="ws-form">
+    <FormWithState action={async (previous, data) => {
+      try { return await saveScenarioAction(previous,data); }
+      finally { onPublishingChange(false); }
+    }} className="ws-form" onSubmit={() => onPublishingChange(true)}>
+      {pending => <>
       {/* The draft rides along as JSON; the server re-validates it and
           recomputes the preview snapshot itself. */}
       <input type="hidden" name="draft" value={JSON.stringify(draft)} />
+      <input type="hidden" name="draftKey" value={draftKey} />
       {scenarioId && <input type="hidden" name="scenarioId" value={scenarioId} />}
       <label>
         Project
         <select
           name="siteId"
-          defaultValue={sites.some((s) => s.id === initialSiteId) ? initialSiteId : sites[0]?.id}
+          value={siteId}
+          onChange={event => onSiteChange(event.target.value)}
+          disabled={!!scenarioId}
         >
           {sites.map((s) => (
             <option key={s.id} value={s.id}>
@@ -56,20 +60,22 @@ export function SaveScenarioForm({
             </option>
           ))}
         </select>
+        <FieldError name="siteId" />
       </label>
+      {scenarioId && <input type="hidden" name="siteId" value={siteId} />}
       <label>
         Assessment name
         <input
           name="name"
           required
           maxLength={200}
-          defaultValue={initialName ?? ""}
+          value={name}
+          onChange={event => onNameChange(event.target.value)}
           placeholder="e.g. Main building backup plan"
         />
+        <FieldError name="name" />
       </label>
-      <p className="auth-error" role="alert" aria-live="polite">
-        {state.error ?? ""}
-      </p>
+
       <button className="primary-button" disabled={pending} aria-busy={pending}>
         {pending
           ? "Saving…"
@@ -82,6 +88,7 @@ export function SaveScenarioForm({
           Saving creates the next option version. Earlier assessments remain available.
         </small>
       )}
-    </form>
+      </>}
+    </FormWithState>
   );
 }

@@ -62,6 +62,8 @@ export default async function ProjectAssessmentPage({
       </header>
       <ProjectJourney scenarioId={scenario.id} projectName={scenario.name} siteName={scenario.siteName} stage="assessment" proposalRunId={scenario.latestRun?.id} />
       <PlanStepper
+        key={`${context.authUserId}:${context.organization.id}:${scenario.id}`}
+        initialSiteId={scenario.siteId}
         sites={energySites.map((site) => ({
           id: site.id,
           name: site.name,
