@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import styles from "./auto-fill-button.module.css";
 
 export interface ProjectDocumentExtraction extends Record<string, unknown> {
   projectSummary?: string;
@@ -95,45 +96,24 @@ export function AutoFillButton({ assetId, onExtracted }: { assetId: string, onEx
   };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "8px", alignItems: "flex-end" }}>
+    <div className={styles.wrapper}>
       <button
+        className={styles.action}
         type="button"
         onClick={handleExtract}
         disabled={!retryable || loading || (status === "completed" && !reviewed) || ["loading", "processing", "scanning", "blocked"].includes(status)}
-        style={{
-          padding: "4px 12px",
-          fontSize: "12px",
-          borderRadius: "4px",
-          border: "1px solid var(--line)",
-          background: "#fff",
-          cursor: loading || ["loading", "processing", "scanning", "blocked"].includes(status) ? "not-allowed" : "pointer",
-          display: "flex",
-          alignItems: "center",
-          gap: "6px",
-        }}
       >
         {loading || status === "loading" ? "Checking your document..." : status === "scanning" ? "Checking file safety..." : status === "blocked" ? "File unavailable for safety" : status === "processing" ? "Reading your document..." : status === "not_permitted" ? "AI analysis not permitted" : status === "failed" ? (retryable ? "Retry analysis" : "Analysis limit reached") : status === "idle" ? "Analyze document" : "Use these details"}
       </button>
 
-      {error && <p role="alert" style={{ margin: 0, maxWidth: "320px", color: "#b91c1c", fontSize: "12px" }}>{error}</p>}
+      {error && <p role="alert" className={styles.error}>{error}</p>}
 
       {result && (
-        <div style={{ 
-          background: "var(--moss, #ecfdf5)", 
-          border: "1px solid #a7f3d0", 
-          borderRadius: "6px", 
-          padding: "12px", 
-          fontSize: "12px",
-          color: "#065f46",
-          textAlign: "left",
-          width: "100%",
-          maxWidth: "420px",
-          overflowWrap: "anywhere"
-        }}>
-          <p style={{ margin: "0 0 8px 0", fontWeight: 600 }}>{applied ? "Applied to assessment" : "Ready to review"}</p>
-          <p>Check these values against the original document before calculation. Missing values are not confirmed facts.</p>
-          <p>Existing equipment and proposed additions are different inputs. A proposal deadline is not a completion date.</p>
-          <ul style={{ margin: 0, paddingLeft: "16px", maxHeight: "280px", overflowY: "auto" }}>
+        <div className={styles.review}>
+          <p className={styles.reviewTitle}>{applied ? "Applied to assessment" : "Ready to review"}</p>
+          <p className={styles.reviewNote}>Check these values against the original document before calculation. Missing values are not confirmed facts.</p>
+          <p className={styles.reviewNote}>Existing equipment and proposed additions are different inputs. A proposal deadline is not a completion date.</p>
+          <ul className={styles.details}>
             {Object.entries(result).map(([key, value]) => {
               if (value === undefined || value === null || key === "sourceEvidence") return null;
               const display = Array.isArray(value) ? value.join("; ") : String(value);
@@ -142,8 +122,8 @@ export function AutoFillButton({ assetId, onExtracted }: { assetId: string, onEx
           </ul>
           {Array.isArray(result.sourceEvidence) && result.sourceEvidence.length > 0 && (
             <>
-              <p style={{ margin: "8px 0 4px", fontWeight: 600 }}>Where these details came from</p>
-              <ul style={{ margin: 0, paddingLeft: "16px", maxHeight: "200px", overflowY: "auto" }}>
+              <p className={styles.evidenceTitle}>Where these details came from</p>
+              <ul className={styles.evidence}>
                 {(result.sourceEvidence as { field: string; quote: string; page: number | null }[]).map(item => (
                   <li key={item.field}><strong>{documentFieldLabel(item.field)}</strong>{item.page ? ` (page ${item.page})` : ""}: &ldquo;{item.quote}&rdquo;</li>
                 ))}
@@ -151,7 +131,7 @@ export function AutoFillButton({ assetId, onExtracted }: { assetId: string, onEx
             </>
           )}
           {!Array.isArray(result.sourceEvidence) && <p>This saved analysis predates source-evidence checks. Verify every value against the document.</p>}
-          <label style={{ display: "flex", gap: "8px", marginTop: "12px", alignItems: "flex-start" }}>
+          <label className={styles.confirmation}>
             <input type="checkbox" checked={reviewed} onChange={event => setReviewed(event.target.checked)} />
             I checked the values and units against the source. I will correct any differences in the assessment before calculating.
           </label>

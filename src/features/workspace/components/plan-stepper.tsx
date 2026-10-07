@@ -231,6 +231,8 @@ export function PlanStepper({
         </div>
         <ProjectDocuments assets={orgAssets} onExtracted={applyDocumentAnalysis} />
 
+        <div className="assessment-section-grid">
+
         {/* Section: Site & Solar */}
         <details className="calc-section" open>
           <summary>Location and sunshine</summary>
@@ -403,7 +405,7 @@ export function PlanStepper({
         </details>
 
         {/* Section: Grid & Tariff */}
-        <details className="calc-section" open>
+        <details className="calc-section">
           <summary>Electricity supply and price</summary>
           <MarketFeedbackPrompt market={market} />
           <div className="calc-section-body">
@@ -518,7 +520,7 @@ export function PlanStepper({
           </div>
         </details>
 
-        <div className="calc-section" style={{ borderTop: "1px solid var(--line)", padding: "16px" }}>
+        <div className="calc-section assessment-upload-section">
           <h3 style={{ fontSize: "14px", fontWeight: "600", marginBottom: "12px" }}>Add a document (optional)</h3>
           <p style={{ fontSize: "13px", color: "var(--text-muted)", marginBottom: "12px" }}>
             Upload a document to help fill in your answers. Check the details before using them.
@@ -538,6 +540,7 @@ export function PlanStepper({
               <p style={{ margin: "6px 0 0" }}>{documentSummary}</p>
             </div>
           )}
+        </div>
         </div>
       </div>
 

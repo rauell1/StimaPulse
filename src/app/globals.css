@@ -1334,10 +1334,13 @@ details.engineering-details {
 .assessment-steps button { padding: 12px 16px; min-height: 44px; border: 1px solid var(--line); border-radius: 8px; background: white; color: var(--ink); cursor: pointer; }
 .assessment-steps button[aria-current="step"] { background: var(--moss); color: white; }
 .assessment-step-title { margin-bottom: 8px; }
-.guided-assessment { display: block; max-width: 800px; margin: 20px auto; }
+.guided-assessment { display: block; width: 100%; max-width: 1180px; margin: 20px auto; }
 .guided-assessment .calc-col { min-height: 0; max-height: none; }
 .guided-assessment .calc-col[hidden] { display: none; }
-.assessment-step-actions { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; max-width: 800px; margin: 20px auto; }
+.assessment-section-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 16px; padding: 16px; }
+.assessment-section-grid > .calc-section { min-width: 0; margin: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; }
+.assessment-section-grid > .assessment-upload-section { grid-column: 1 / -1; padding: 20px; }
+.assessment-step-actions { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; max-width: 1180px; margin: 20px auto; }
 .simple-task-grid { grid-template-columns: minmax(0, 1fr); max-width: 900px; }
 .delivery-toc { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 20px; }
 .delivery-toc a { min-height: 44px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 8px; text-decoration: none; }
@@ -1353,6 +1356,10 @@ details.engineering-details {
   .assessment-steps { display: grid; grid-template-columns: 1fr; }
   .assessment-step-actions > button { flex: 1; }
   .simple-task-grid .settings-record-row { flex-wrap: wrap; }
+}
+@media (max-width: 900px) {
+  .assessment-section-grid { grid-template-columns: 1fr; padding: 12px; }
+  .assessment-section-grid > .assessment-upload-section { grid-column: auto; }
 }
 @media print {
   .simple-disclosure::details-content { content-visibility: visible; display: block; }
