@@ -212,7 +212,7 @@ export const EPRA_KPLC_EMOBILITY_STATION: ReviewedTariffProfile = {
  */
 export const EPRA_KPLC_CI1_TOU: ReviewedTariffProfile = {
   slug: "kplc-ci1-tou",
-  version: 2,
+  version: 3,
   countryCode: "KE",
   utility: "Kenya Power (KPLC)",
   customerClass: "Commercial 1 (CI1, 415 V)",
@@ -221,7 +221,7 @@ export const EPRA_KPLC_CI1_TOU: ReviewedTariffProfile = {
   effectiveTo: null,
   sourceTitle: "EPRA Retail Electricity Tariff Schedule - CI1 415V (StimaTracker)",
   sourceUrl: "https://www.stimatracker.com/",
-  lastReviewed: "2026-09-14",
+  lastReviewed: "2026-10-07",
   approvalStatus: "reviewed",
   structure: {
     energyWindows: [
@@ -243,7 +243,7 @@ export const EPRA_KPLC_CI1_TOU: ReviewedTariffProfile = {
  */
 export const EPRA_KPLC_CI2_TOU: ReviewedTariffProfile = {
   slug: "kplc-ci2-tou",
-  version: 1,
+  version: 2,
   countryCode: "KE",
   utility: "Kenya Power (KPLC)",
   customerClass: "Commercial 2 (CI2, 11 kV)",
@@ -252,7 +252,7 @@ export const EPRA_KPLC_CI2_TOU: ReviewedTariffProfile = {
   effectiveTo: null,
   sourceTitle: "EPRA Retail Electricity Tariff Schedule - CI2 11kV (StimaTracker)",
   sourceUrl: "https://www.stimatracker.com/",
-  lastReviewed: "2026-09-14",
+  lastReviewed: "2026-10-07",
   approvalStatus: "reviewed",
   structure: {
     energyWindows: [
@@ -268,13 +268,137 @@ export const EPRA_KPLC_CI2_TOU: ReviewedTariffProfile = {
   },
 };
 
+/** Commercial & Industrial 3 (CI3, 33 kV): 11.68 regular, 5.84 TOU, 370 KES/kVA. */
+export const EPRA_KPLC_CI3_TOU: ReviewedTariffProfile = {
+  slug: "kplc-ci3-tou",
+  version: 1,
+  countryCode: "KE",
+  utility: "Kenya Power (KPLC)",
+  customerClass: "Commercial 3 (CI3, 33 kV)",
+  currency: "KES",
+  effectiveFrom: "2025-07-01",
+  effectiveTo: null,
+  sourceTitle: "StimaTracker current KPLC tariff schedule - CI3 33kV",
+  sourceUrl: "https://www.stimatracker.com/",
+  lastReviewed: "2026-10-07",
+  approvalStatus: "reviewed",
+  structure: {
+    energyWindows: [
+      { startHour: 0, endHour: 6, pricePerKwhMinor: 584 },
+      { startHour: 6, endHour: 22, pricePerKwhMinor: 1168 },
+      { startHour: 22, endHour: 24, pricePerKwhMinor: 584 },
+    ],
+    fixedChargeMinorPerMonth: 0,
+    demandChargeMinorPerKwMonth: 37000,
+    taxFrac: 0.16,
+    exportPricePerKwhMinor: null,
+    surcharges: KPLC_STANDARD_SURCHARGES,
+  },
+};
+
+/** Domestic lifeline tariff for average monthly consumption from 0 to 30 kWh. */
+export const EPRA_KPLC_DC_LIFELINE: ReviewedTariffProfile = {
+  slug: "kplc-dc-lifeline",
+  version: 1,
+  countryCode: "KE",
+  utility: "Kenya Power (KPLC)",
+  customerClass: "Domestic Lifeline (DC, 0-30 kWh, 240 V)",
+  currency: "KES",
+  effectiveFrom: "2025-07-01",
+  effectiveTo: null,
+  sourceTitle: "StimaTracker current KPLC tariff schedule - DC Lifeline",
+  sourceUrl: "https://www.stimatracker.com/",
+  lastReviewed: "2026-10-07",
+  approvalStatus: "reviewed",
+  structure: {
+    energyWindows: [{ startHour: 0, endHour: 24, pricePerKwhMinor: 1214 }],
+    fixedChargeMinorPerMonth: 0,
+    demandChargeMinorPerKwMonth: 0,
+    taxFrac: 0.16,
+    exportPricePerKwhMinor: null,
+    surcharges: KPLC_STANDARD_SURCHARGES,
+  },
+};
+
+/** Domestic lifeline tariff for average monthly consumption from 31 to 100 kWh. */
+export const EPRA_KPLC_DC1: ReviewedTariffProfile = {
+  slug: "kplc-dc1",
+  version: 1,
+  countryCode: "KE",
+  utility: "Kenya Power (KPLC)",
+  customerClass: "Domestic Lifeline (DC1, 31-100 kWh, 240 V)",
+  currency: "KES",
+  effectiveFrom: "2025-07-01",
+  effectiveTo: null,
+  sourceTitle: "StimaTracker current KPLC tariff schedule - DC1",
+  sourceUrl: "https://www.stimatracker.com/",
+  lastReviewed: "2026-10-07",
+  approvalStatus: "reviewed",
+  structure: {
+    energyWindows: [{ startHour: 0, endHour: 24, pricePerKwhMinor: 1650 }],
+    fixedChargeMinorPerMonth: 0,
+    demandChargeMinorPerKwMonth: 0,
+    taxFrac: 0.16,
+    exportPricePerKwhMinor: null,
+    surcharges: KPLC_STANDARD_SURCHARGES,
+  },
+};
+
+/** Small Commercial 1 tariff for average monthly consumption from 0 to 30 kWh. */
+export const EPRA_KPLC_SC1: ReviewedTariffProfile = {
+  slug: "kplc-sc1",
+  version: 1,
+  countryCode: "KE",
+  utility: "Kenya Power (KPLC)",
+  customerClass: "Small Commercial 1 (SC1, 0-30 kWh, 240 V)",
+  currency: "KES",
+  effectiveFrom: "2025-07-01",
+  effectiveTo: null,
+  sourceTitle: "StimaTracker current KPLC tariff schedule - SC1",
+  sourceUrl: "https://www.stimatracker.com/",
+  lastReviewed: "2026-10-07",
+  approvalStatus: "reviewed",
+  structure: {
+    energyWindows: [{ startHour: 0, endHour: 24, pricePerKwhMinor: 1228 }],
+    fixedChargeMinorPerMonth: 0,
+    demandChargeMinorPerKwMonth: 0,
+    taxFrac: 0.16,
+    exportPricePerKwhMinor: null,
+    surcharges: KPLC_STANDARD_SURCHARGES,
+  },
+};
+
+/** Small Commercial 2 tariff for average monthly consumption from 31 to 100 kWh. */
+export const EPRA_KPLC_SC2: ReviewedTariffProfile = {
+  slug: "kplc-sc2",
+  version: 1,
+  countryCode: "KE",
+  utility: "Kenya Power (KPLC)",
+  customerClass: "Small Commercial 2 (SC2, 31-100 kWh, 240 V)",
+  currency: "KES",
+  effectiveFrom: "2025-07-01",
+  effectiveTo: null,
+  sourceTitle: "StimaTracker current KPLC tariff schedule - SC2",
+  sourceUrl: "https://www.stimatracker.com/",
+  lastReviewed: "2026-10-07",
+  approvalStatus: "reviewed",
+  structure: {
+    energyWindows: [{ startHour: 0, endHour: 24, pricePerKwhMinor: 1630 }],
+    fixedChargeMinorPerMonth: 0,
+    demandChargeMinorPerKwMonth: 0,
+    taxFrac: 0.16,
+    exportPricePerKwhMinor: null,
+    surcharges: KPLC_STANDARD_SURCHARGES,
+  },
+};
+
 /**
  * Small Commercial 3 (SC3, 240 V, >100 kWh) - Sourced from StimaTracker & EPRA Gazetted Tariff
  * Regular: 19.00 KES/kWh, TOU Off-Peak: 9.50 KES/kWh, Demand Charge: 0
  */
 export const EPRA_KPLC_SC3_TOU: ReviewedTariffProfile = {
   slug: "kplc-sc3-tou",
-  version: 1,
+  version: 2,
   countryCode: "KE",
   utility: "Kenya Power (KPLC)",
   customerClass: "Small Commercial 3 (SC3, 240 V)",
@@ -283,7 +407,7 @@ export const EPRA_KPLC_SC3_TOU: ReviewedTariffProfile = {
   effectiveTo: null,
   sourceTitle: "EPRA Retail Electricity Tariff Schedule - SC3 (StimaTracker)",
   sourceUrl: "https://www.stimatracker.com/",
-  lastReviewed: "2026-09-14",
+  lastReviewed: "2026-10-07",
   approvalStatus: "reviewed",
   structure: {
     energyWindows: [
@@ -305,16 +429,16 @@ export const EPRA_KPLC_SC3_TOU: ReviewedTariffProfile = {
  */
 export const EPRA_KPLC_DC2: ReviewedTariffProfile = {
   slug: "kplc-dc2",
-  version: 1,
+  version: 2,
   countryCode: "KE",
   utility: "Kenya Power (KPLC)",
-  customerClass: "Domestic (DC2, >100 kWh)",
+  customerClass: "Domestic & Water Heating (DC2 / IT, >100 kWh)",
   currency: "KES",
   effectiveFrom: "2025-07-01",
   effectiveTo: null,
   sourceTitle: "EPRA Retail Electricity Tariff Schedule - DC2 (StimaTracker)",
   sourceUrl: "https://www.stimatracker.com/",
-  lastReviewed: "2026-09-14",
+  lastReviewed: "2026-10-07",
   approvalStatus: "reviewed",
   structure: {
     energyWindows: [
@@ -353,19 +477,25 @@ export const EPRA_KPLC_SMALL_COMMERCIAL: ReviewedTariffProfile = {
 };
 
 export const APPROVED_REGIONAL_TARIFFS: readonly ReviewedTariffProfile[] = [
-  EPRA_KPLC_EMOBILITY_TOU,
-  EPRA_KPLC_EMOBILITY_ALL_IN,
+  EPRA_KPLC_DC_LIFELINE,
+  EPRA_KPLC_DC1,
+  EPRA_KPLC_DC2,
+  EPRA_KPLC_SC1,
+  EPRA_KPLC_SC2,
+  EPRA_KPLC_SC3_TOU,
   EPRA_KPLC_CI1_TOU,
   EPRA_KPLC_CI2_TOU,
-  EPRA_KPLC_SC3_TOU,
-  EPRA_KPLC_DC2,
-  EPRA_KPLC_SMALL_COMMERCIAL,
-  EPRA_KPLC_EMOBILITY_STATION,
+  EPRA_KPLC_CI3_TOU,
 ] as const;
 
 export function getApprovedTariffBySlug(slug: string): ReviewedTariffProfile | undefined {
   if (slug === "kplc-emobility-special") return EPRA_KPLC_EMOBILITY_TOU;
-  return APPROVED_REGIONAL_TARIFFS.find((t) => t.slug === slug);
+  return APPROVED_REGIONAL_TARIFFS.find((t) => t.slug === slug) ?? [
+    EPRA_KPLC_EMOBILITY_TOU,
+    EPRA_KPLC_EMOBILITY_ALL_IN,
+    EPRA_KPLC_EMOBILITY_STATION,
+    EPRA_KPLC_SMALL_COMMERCIAL,
+  ].find((t) => t.slug === slug);
 }
 
 export function getApprovedTariffsForCountry(countryCode: string): readonly ReviewedTariffProfile[] {

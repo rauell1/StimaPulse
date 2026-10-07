@@ -38,7 +38,7 @@ export function TariffInspector({
   onApplyTariff,
 }: TariffInspectorProps) {
   const [rateMode, setRateMode] = useState<"base" | "all-in">("base");
-  const [selectedSlug, setSelectedSlug] = useState<string>("kplc-emobility-tou");
+  const [selectedSlug, setSelectedSlug] = useState<string>("kplc-dc-lifeline");
 
   const tariffs = useMemo(() => {
     return APPROVED_REGIONAL_TARIFFS.filter((t) => t.countryCode === countryCode);
@@ -141,7 +141,7 @@ export function TariffInspector({
         <div className={styles.titleGroup}>
           <h3>Electricity Tariffs &amp; Pass-Through Surcharges ({countryCode})</h3>
           <p>
-            Official Kenya Power (KPLC) and EPRA schedules. Rates verified against commercial e-mobility utility invoices and StimaTracker.
+            Current Kenya Power (KPLC) customer classes from StimaTracker. Base tariffs are effective from July 2025; monthly bill surcharges are shown separately.
           </p>
         </div>
         <div className={styles.modeSwitch} role="group" aria-label="Rate calculation mode">
@@ -157,9 +157,9 @@ export function TariffInspector({
             type="button"
             className={`${styles.modeButton} ${rateMode === "all-in" ? styles.modeButtonActive : ""}`}
             onClick={() => handleToggleMode("all-in")}
-            title="All-in effective rate including FCC (3.51), FERFA, INFA, REP, and 16% VAT"
+            title="Estimated bill rate using the August 2026 FCC, FERFA, inflation adjustment, levies, and VAT"
           >
-            All-In Billed (with Levies &amp; VAT)
+            Estimated Bill (Aug 2026)
           </button>
         </div>
       </div>
@@ -182,9 +182,6 @@ export function TariffInspector({
           const pPeak = rateMode === "all-in" ? tAllInPeak : tBasePeak;
           const hasTou = t.structure.energyWindows.length > 1;
 
-          const isEmobility = t.slug.includes("emobility");
-          const isCi1 = t.slug.includes("ci1");
-
           return (
             <div
               key={t.slug}
@@ -202,13 +199,7 @@ export function TariffInspector({
               <div>
                 <div className={styles.cardHeader}>
                   <span className={styles.cardTitle}>{t.customerClass}</span>
-                  {isEmobility ? (
-                    <span className={`${styles.badge} ${styles.badgeVerified}`}>Verified Bill</span>
-                  ) : isCi1 ? (
-                    <span className={styles.badge}>Large C&amp;I</span>
-                  ) : (
-                    <span className={styles.badge}>EPRA</span>
-                  )}
+                  <span className={`${styles.badge} ${styles.badgeVerified}`}>KPLC</span>
                 </div>
                 <div className={styles.cardRates}>
                   {hasTou ? (
@@ -353,10 +344,10 @@ export function TariffInspector({
 
       <div className={styles.sourceFooter}>
         <span>
-          Data sources: <a href="https://www.stimatracker.com/" target="_blank" rel="noopener noreferrer">StimaTracker (EPRA Gazetted Schedule)</a> and Kenya Power E-Mobility Utility Invoices (Aug 2026).
+          Source: <a href="https://www.stimatracker.com/" target="_blank" rel="noopener noreferrer">StimaTracker current KPLC schedule</a>, reviewed 7 October 2026. Base tariffs effective July 2025.
         </span>
         <span>
-          Status: <strong style={{ color: "var(--moss, #275d4a)" }}>Official Tariff Applied</strong>
+          Status: <strong style={{ color: "var(--moss, #275d4a)" }}>KPLC tariff schedule applied</strong>
         </span>
       </div>
     </div>
