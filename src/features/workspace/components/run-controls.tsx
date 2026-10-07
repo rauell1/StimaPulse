@@ -1,6 +1,6 @@
 "use client";
 
-import { TariffEvidenceFields } from "./tariff-evidence-fields";
+import { TariffEvidenceFields, type TariffEvidencePreset } from "./tariff-evidence-fields";
 import { useActionState } from "react";
 import {
   requestAuthoritativeRunAction,
@@ -9,7 +9,7 @@ import {
 } from "@/features/workspace/run-actions";
 import type { ActionState } from "@/features/workspace/schemas";
 
-export function RequestRunButton({ scenarioId }: { scenarioId: string }) {
+export function RequestRunButton({ scenarioId, tariffPreset }: { scenarioId: string; tariffPreset?: TariffEvidencePreset | null }) {
   const [state, action, pending] = useActionState<ActionState, FormData>(
     requestAuthoritativeRunAction,
     {},
@@ -17,7 +17,7 @@ export function RequestRunButton({ scenarioId }: { scenarioId: string }) {
   return (
     <form action={action} className="run-request">
       <input type="hidden" name="scenarioId" value={scenarioId} />
-      <TariffEvidenceFields />
+      <TariffEvidenceFields preset={tariffPreset} changeTariffHref={`/workspace/projects/${scenarioId}/assessment`} />
       <button className="primary-button" disabled={pending} aria-busy={pending}>
         {pending ? "Preparing your results…" : "Calculate results"}
       </button>

@@ -5,6 +5,7 @@ const now=new Date('2026-10-05T12:00:00Z');
 const fixture=()=>{const inputs=baseFixture();inputs.tariff.evidence={sourceUrl:'https://example.test/invoice',reviewedBy:'reviewer',reviewedAt:'2026-10-01',effectiveFrom:'2026-10-01',effectiveTo:'2026-10-31'};return inputs;};
 it('requires sourced, current evidence without changing frozen input',()=>{
   const inputs=fixture(),before=structuredClone(inputs);expect(assertTariffEvidence(inputs,now).reviewedBy).toBe('reviewer');expect(inputs).toEqual(before);
+  inputs.tariff.evidence!.effectiveTo=null;expect(assertTariffEvidence(inputs,now).effectiveTo).toBeNull();
   delete inputs.tariff.evidence;expect(()=>assertTariffEvidence(inputs,now)).toThrow();
 });
 it('rejects expired, future and stale reviews and mismatched currencies',()=>{

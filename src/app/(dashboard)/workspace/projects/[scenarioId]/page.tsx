@@ -13,6 +13,7 @@ import { safeQuery } from "@/features/workspace/safe-query";
 import { DegradedNotice } from "@/features/workspace/components/degraded-notice";
 import { formatMoneyMinor } from "@/lib/format";
 import { LocalTime } from "@/components/local-time";
+import { computeAllInRate, getApprovedTariffsForCountry } from "@/domain/tariffs";
 
 const RUN_STATUS_LABELS: Record<string, string> = {
   queued: "Waiting to start",
@@ -73,6 +74,32 @@ export default async function ProjectPage({ params }: { params: Promise<{ scenar
   }[nextStep.kind];
   const market = scenario.draft ? marketFor(scenario.draft.countryCode) : null;
   const resolvedDraft = scenario.draft ? resolveAutomaticDraft(scenario.draft).draft : null;
+  const tariffProfile = resolvedDraft ? getApprovedTariffsForCountry(resolvedDraft.countryCode).find((profile) => {
+    const offPeak = profile.structure.energyWindows[0]?.pricePerKwhMinor ?? 0;
+    const peakWindow = profile.structure.energyWindows.find((window) => window.startHour >= 6 && window.startHour < 22);
+    const peak = peakWindow?.pricePerKwhMinor ?? 0;
+    const demand = profile.structure.demandChargeMinorPerKwMonth / 100 || null;
+    const baseRatesMatch = Math.abs(resolvedDraft.offPeakPriceMajor - offPeak / 100) < 0.01
+      && Math.abs(resolvedDraft.peakPriceMajor - peak / 100) < 0.01;
+    const billedRatesMatch = Math.abs(resolvedDraft.offPeakPriceMajor - computeAllInRate(offPeak, profile.structure.surcharges) / 100) < 0.01
+      && Math.abs(resolvedDraft.peakPriceMajor - (peak > 0 ? computeAllInRate(peak, profile.structure.surcharges) / 100 : 0)) < 0.01;
+    return (baseRatesMatch || billedRatesMatch) && (resolvedDraft.demandChargePerKwMajor ?? null) === demand;
+  }) : undefined;
+  const tariffPreset = tariffProfile ? (() => {
+    const peakWindow = tariffProfile.structure.energyWindows.find((window) => window.startHour >= 6 && window.startHour < 22);
+    const demand = tariffProfile.structure.demandChargeMinorPerKwMonth;
+    const rateText = peakWindow
+      ? `Day ${market?.currency} ${resolvedDraft!.peakPriceMajor.toFixed(2)}/kWh · Night ${market?.currency} ${resolvedDraft!.offPeakPriceMajor.toFixed(2)}/kWh`
+      : `${market?.currency} ${resolvedDraft!.offPeakPriceMajor.toFixed(2)}/kWh`;
+    return {
+      label: tariffProfile.customerClass,
+      priceSummary: demand > 0 ? `${rateText} · Demand ${market?.currency} ${(demand / 100).toLocaleString()}/kVA` : rateText,
+      sourceUrl: tariffProfile.sourceUrl,
+      reviewedAt: tariffProfile.lastReviewed,
+      effectiveFrom: tariffProfile.effectiveFrom,
+      effectiveTo: tariffProfile.effectiveTo,
+    };
+  })() : null;
   const money = (minor: number) => market
     ? formatMoneyMinor(minor, market.currency, market.minorUnitExponent, market.countryCode)
     : String(minor);
@@ -239,7 +266,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ scenar
             <p className="eyebrow">Calculations and reports</p>
             <h2>Calculation history</h2>
           </div>
-          <RequestRunButton scenarioId={scenario.id} />
+          <RequestRunButton scenarioId={scenario.id} tariffPreset={tariffPreset} />
         </div>
 
         {runs.length === 0 ? (
