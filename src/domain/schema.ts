@@ -119,7 +119,7 @@ export const tariffWindowSchema = z.object({
 });
 
 export const tariffSchema = z.object({
-  evidence: z.object({sourceUrl:z.url(),reviewedAt:z.iso.date(),reviewedBy:z.string().min(1),effectiveFrom:z.iso.date(),effectiveTo:z.iso.date()}).optional(),
+  evidence: z.object({sourceUrl:z.url(),reviewedAt:z.iso.date(),reviewedBy:z.string().min(1),effectiveFrom:z.iso.date(),effectiveTo:z.iso.date().nullable()}).optional(),
   currency: currencyCodeSchema,
   /** Windows must cover all 24 hours (validated by the engine). */
   windows: z.array(tariffWindowSchema).min(1),

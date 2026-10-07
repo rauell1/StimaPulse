@@ -56,12 +56,24 @@ describe("computeAllInRate", () => {
 });
 
 describe("APPROVED_REGIONAL_TARIFFS", () => {
-  it("validates all built-in EPRA Kenya tariffs without gaps", () => {
-    expect(APPROVED_REGIONAL_TARIFFS.length).toBeGreaterThanOrEqual(7);
+  it("contains exactly the current StimaTracker KPLC customer classes", () => {
+    expect(APPROVED_REGIONAL_TARIFFS.map((tariff) => tariff.slug)).toEqual([
+      "kplc-dc-lifeline",
+      "kplc-dc1",
+      "kplc-dc2",
+      "kplc-sc1",
+      "kplc-sc2",
+      "kplc-sc3-tou",
+      "kplc-ci1-tou",
+      "kplc-ci2-tou",
+      "kplc-ci3-tou",
+    ]);
     for (const tariff of APPROVED_REGIONAL_TARIFFS) {
       const validated = validateReviewedTariffImport(tariff);
       expect(validated.countryCode).toBe("KE");
       expect(validated.approvalStatus).toBe("reviewed");
+      expect(validated.effectiveFrom).toBe("2025-07-01");
+      expect(validated.lastReviewed).toBe("2026-10-07");
     }
   });
 
@@ -88,19 +100,18 @@ describe("APPROVED_REGIONAL_TARIFFS", () => {
     expect(dc2).toBeDefined();
     expect(dc2?.structure.energyWindows[0]?.pricePerKwhMinor).toBe(1857);
 
-    const emTou = getApprovedTariffBySlug("kplc-emobility-tou");
-    expect(emTou).toBeDefined();
-    expect(emTou?.structure.energyWindows[0]?.pricePerKwhMinor).toBe(800);
-    expect(emTou?.structure.energyWindows[1]?.pricePerKwhMinor).toBe(1600);
+    expect(getApprovedTariffBySlug("kplc-dc-lifeline")?.structure.energyWindows[0]?.pricePerKwhMinor).toBe(1214);
+    expect(getApprovedTariffBySlug("kplc-dc1")?.structure.energyWindows[0]?.pricePerKwhMinor).toBe(1650);
+    expect(getApprovedTariffBySlug("kplc-sc1")?.structure.energyWindows[0]?.pricePerKwhMinor).toBe(1228);
+    expect(getApprovedTariffBySlug("kplc-sc2")?.structure.energyWindows[0]?.pricePerKwhMinor).toBe(1630);
 
-    const emAllIn = getApprovedTariffBySlug("kplc-emobility-all-in");
-    expect(emAllIn).toBeDefined();
-    expect(emAllIn?.structure.energyWindows[0]?.pricePerKwhMinor).toBe(1551);
-    expect(emAllIn?.structure.energyWindows[1]?.pricePerKwhMinor).toBe(2519);
+    const ci3 = getApprovedTariffBySlug("kplc-ci3-tou");
+    expect(ci3?.structure.energyWindows[0]?.pricePerKwhMinor).toBe(584);
+    expect(ci3?.structure.energyWindows[1]?.pricePerKwhMinor).toBe(1168);
+    expect(ci3?.structure.demandChargeMinorPerKwMonth).toBe(37000);
 
-    const station = getApprovedTariffBySlug("kplc-emobility-station");
-    expect(station).toBeDefined();
-    expect(station?.structure.energyWindows[0]?.pricePerKwhMinor).toBe(1700);
+    // Legacy slugs remain resolvable for existing saved assessments but are not advertised.
+    expect(getApprovedTariffBySlug("kplc-emobility-tou")).toBeDefined();
 
     const unknown = getApprovedTariffBySlug("non-existent");
     expect(unknown).toBeUndefined();
@@ -108,7 +119,7 @@ describe("APPROVED_REGIONAL_TARIFFS", () => {
 
   it("filters approved tariffs by country", () => {
     const keTariffs = getApprovedTariffsForCountry("KE");
-    expect(keTariffs.length).toBeGreaterThanOrEqual(7);
+    expect(keTariffs).toHaveLength(9);
     expect(getApprovedTariffsForCountry("UG")).toHaveLength(0);
   });
 });
