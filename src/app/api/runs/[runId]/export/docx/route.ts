@@ -164,8 +164,7 @@ export async function GET(
     }],
   });
 
-  const b64string = await Packer.toBase64String(doc);
-  const buffer = Buffer.from(b64string, "base64");
+  const blob = await Packer.toBlob(doc);
   
   // Safe filename
   const safeOrgName = orgBrand.name.replace(/[^a-z0-9]/gi, "-");
@@ -173,7 +172,7 @@ export async function GET(
   const dateStr = new Date().toISOString().slice(0, 10);
   const filename = `${safeOrgName}_${safeSiteName}_Proposal_${dateStr}.docx`;
 
-  return new NextResponse(buffer, {
+  return new NextResponse(blob, {
     headers: {
       "Content-Type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
       "Content-Disposition": `attachment; filename="${filename}"`,
