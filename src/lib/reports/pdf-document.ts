@@ -31,7 +31,7 @@ export async function renderPdfDocument(model: RunDocument): Promise<Uint8Array>
   const font = await pdf.embedFont(await fontBytes, { subset: true, customName: "NotoSans" });
   const date = new Date(model.date);
   pdf.setTitle(model.title); pdf.setAuthor(model.issuer); pdf.setCreator(model.issuer);
-  pdf.setProducer("Proposal export template v2"); pdf.setCreationDate(date); pdf.setModificationDate(date);
+  pdf.setProducer("Proposal export template v3"); pdf.setCreationDate(date); pdf.setModificationDate(date);
   const brand = rgb(...([0, 2, 4].map(i => parseInt(model.color.slice(i, i + 2), 16) / 255) as [number, number, number]));
   const pngs = renderDocumentFigures(model), images = new Map<string, Awaited<ReturnType<typeof pdf.embedPng>>>();
   for (const [id, bytes] of pngs) images.set(id, await pdf.embedPng(bytes));
