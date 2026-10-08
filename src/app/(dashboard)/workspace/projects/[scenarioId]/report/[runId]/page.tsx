@@ -17,6 +17,8 @@ import { SolarProvenanceBadge } from "@/features/workspace/components/solar-prov
 import { formatMoneyMinor } from "@/lib/format";
 import { loadSizingCatalog } from "@/features/workspace/sizing-catalog-source";
 import { ResultsDashboard } from "@/features/workspace/components/results-dashboard";
+import { SolarScienceSummary } from "@/features/workspace/components/solar-science-summary";
+import { SolarMonitoringUpload } from "@/features/workspace/components/solar-monitoring-upload";
 
 export const dynamic = "force-dynamic";
 
@@ -143,6 +145,8 @@ export default async function ReportPage({
       </header>
 
       <ResultsDashboard inputs={inputs} outputs={outputs} />
+      <SolarScienceSummary outputs={outputs} />
+      <SolarMonitoringUpload runId={runId} />
 
       <section>
         <h2>Executive Summary</h2>

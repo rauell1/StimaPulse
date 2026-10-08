@@ -1,0 +1,9 @@
+.section { margin-block: 2rem; padding: clamp(1rem, 3vw, 2rem); border: 1px solid #d8e3df; border-radius: 1rem; background: #fff; }
+.section dl { margin-block: 1.5rem; }
+.section dl > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 1rem; padding-block: .7rem; border-bottom: 1px solid #d8e3df; }
+.section dt { font-weight: 700; }
+.section dd { margin: 0; overflow-wrap: anywhere; }
+.section th, .section td { padding: .8rem 1rem; text-align: left; }
+.section figcaption { margin-block: 1rem; }
+@media (max-width: 600px) { .section dl > div { grid-template-columns: 1fr; gap: .3rem; } }
+@media print { .section { padding: 0; border: 0; } }

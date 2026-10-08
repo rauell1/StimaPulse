@@ -8,6 +8,9 @@ import {
 } from "@/features/workspace/run-actions";
 
 export interface SolarLookupResult {
+  latitude: number;
+  longitude: number;
+  irradianceBasis: "horizontal" | "panel-plane";
   peakSunHours: number;
   source: string;
   datasetVersion: string;
@@ -44,6 +47,9 @@ export function SolarLookup({
         result.monthlyPeakSunHours
       ) {
         onResult({
+          latitude: Number(formData.get("latitude")),
+          longitude: Number(formData.get("longitude")),
+          irradianceBasis: result.provider === "google" ? "panel-plane" : "horizontal",
           peakSunHours: result.peakSunHours,
           source: result.source,
           datasetVersion: result.datasetVersion ?? "",
@@ -111,7 +117,7 @@ export function SolarLookup({
       )}
       {state.peakSunHours !== undefined && !state.error && (
         <p className="plan-step-note" role="status">
-          Applied the measured seasonal profile
+          Applied the location-based seasonal estimate
           {range ? ` (${range} kWh/m²/day across the year)` : ""} from
           {state.source}.
           {state.panelCount ? ` Roof supports about ${state.panelCount} panels.` : ""}

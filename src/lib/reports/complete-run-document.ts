@@ -1,4 +1,5 @@
 import type { RunRecord } from "@/features/workspace/run-queries";
+import { solarScienceSections } from "./solar-science-sections";
 import { projectCashflows } from "@/domain/project-cashflows";
 import { energyInsights } from "@/domain/energy-insights";
 import { formatCurrencyAmount, formatMoneyMinor } from "@/lib/format";
@@ -108,6 +109,7 @@ export function completeRunDocument(model: RunDocument, run: RunRecord, exponent
   if (run.aiAnalysis) sections.push({ title: "Saved assessment commentary", rows: [], paragraphs: run.aiAnalysis.split(/\n\s*\n/).filter(Boolean), note: "This is saved AI-generated commentary. It has not been independently verified and does not replace the saved calculation values or an engineer's review." });
   sections.push({ title: "Delivery plan and next steps", rows: [], paragraphs: ["1. Confirm measured loads, usable roof or land area, switchgear, cable routes and the electricity bill.", "2. Validate equipment compatibility, protection, export permission and applicable local standards.", "3. Agree an engineer-approved design, final bill of quantities, supplier pricing, contract scope and installation programme.", "4. Install and commission the system, train the operating team and agree performance monitoring.", "Recommended next step: arrange a technical site survey and resolve every design warning before procurement."], note: "This is a software-modelled proposal, not an engineering certification or construction drawing." });
   sections.push({ ...find("Assessment"), title: "Assessment record and calculation provenance", tables: [{ title: "Regional data versions", columns: ["Dataset", "Version"], rows: Object.entries(run.regionalDataVersions).sort(([a], [b]) => a.localeCompare(b)) }], paragraphs: ["Results are deterministic for this saved run. The representative-day, chronological annual and multi-day outlook sections have different scopes and must not be mistaken for measured performance or a live forecast."] });
+  sections.push(...solarScienceSections(o));
   const record = sections.find(s => s.title === "Assessment record and calculation provenance")!;
   record.paragraphs!.push("Alternative solar-resource sensitivity calculations are not stored in this run and are excluded from this proposal. No additional simulation has been run when viewing or downloading it.");
   if (!o.annual) record.paragraphs!.push("No chronological annual result is saved for this run. Annual totals have not been invented.");

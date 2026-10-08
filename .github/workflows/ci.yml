@@ -86,24 +86,46 @@ jobs:
   python-optimization:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      UV_PYTHON_PREFERENCE: only-system
     defaults:
       run:
         working-directory: services/optimization
     steps:
       - uses: actions/checkout@v7
 
-      - uses: astral-sh/setup-uv@v7
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+      - uses: astral-sh/setup-uv@v7
 
       - name: Install dependencies
         run: uv sync --locked
 
       - name: Run solver and service security tests
         run: uv run --frozen pytest
-      - name: Scientific service authentication and disabled-contract tests
+      - name: Install locked scientific models and optional study engines
         working-directory: services/scientific-models
-        run: uv run --frozen --project ../optimization pytest test_security.py
+        run: uv sync --locked --all-extras
+      - name: Install Radiance package runtime library
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libtk8.6
+      - name: Scientific physics, quality, 3D and service security tests
+        working-directory: services/scientific-models
+        run: |
+          if uv run --frozen --all-extras pytest --junitxml=/tmp/solar-science-tests.xml; then
+            exit 0
+          fi
+          uv run --frozen --all-extras python - <<'PY'
+          import xml.etree.ElementTree as ET
+          for case in ET.parse('/tmp/solar-science-tests.xml').iter('testcase'):
+              for failure in case.findall('failure'):
+                  message = (case.get('name') + ': ' + (failure.get('message') or 'Scientific test failed'))[:8000]
+                  message = message.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+                  print('::error::' + message)
+          PY
+          exit 1
+        env:
+          MPLCONFIGDIR: /tmp/solar-matplotlib
 
   browser-smoke:
     runs-on: ubuntu-latest

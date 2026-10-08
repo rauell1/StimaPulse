@@ -8,7 +8,8 @@ export interface DocumentFigure {
   id: string;
   title: string;
   caption: string;
-  kind: "line" | "bars" | "donut" | "diagram";
+  kind: "line" | "bars" | "donut" | "diagram" | "layout";
+  points?: { x: number; y: number }[];
   labels: string[];
   unit: string;
   series: { label: string; color: string; values: number[] }[];
@@ -98,7 +99,7 @@ export function buildRunDocument(run: RunRecord, brand: DocumentBrand): RunDocum
         ["Analysis period", `${i.financial.analysisYears} years`],
         ["Discount rate", `${(i.financial.discountRateFrac * 100).toFixed(1)}%`],
         ["Peak sun hours", String(i.solarResource.peakSunHours)],
-        ["Solar resource", `${i.solarResource.source} (${i.solarResource.datasetVersion})`],
+        ["Solar resource", o.solarScience?.status === "available" ? `${o.solarScience.weather.source} (${o.solarScience.weather.datasetVersion})` : `${i.solarResource.source} (${i.solarResource.datasetVersion})`],
         ["Engine", `${run.engineName} ${run.engineVersion}`],
       ], note: "Procurement, tariffs, financing, installation conditions, and measured demand should be confirmed before investment approval. Figures use this saved run; exporting does not recalculate the system." },
       ...([brand.contactEmail, brand.websiteUrl, brand.address].some(Boolean) ? [{ title: "Contact", rows: [
