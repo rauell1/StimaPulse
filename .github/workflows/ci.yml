@@ -106,7 +106,18 @@ jobs:
         run: uv sync --locked --all-extras
       - name: Scientific physics, quality, 3D and service security tests
         working-directory: services/scientific-models
-        run: uv run --frozen --all-extras pytest
+        run: |
+          if uv run --frozen --all-extras pytest --junitxml=/tmp/solar-science-tests.xml; then
+            exit 0
+          fi
+          uv run --frozen --all-extras python - <<'PY'
+          import xml.etree.ElementTree as ET
+          for failure in ET.parse('/tmp/solar-science-tests.xml').iter('failure'):
+              message = (failure.get('message') or 'Scientific test failed')[:1500]
+              message = message.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+              print('::error::' + message)
+          PY
+          exit 1
         env:
           MPLCONFIGDIR: /tmp/solar-matplotlib
 

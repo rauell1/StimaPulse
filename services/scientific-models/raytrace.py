@@ -32,7 +32,9 @@ if __name__ == "__main__":
     with open(sys.argv[1]) as file:
         g = json.load(file)
     with contextlib.redirect_stdout(sys.stderr):
-        project = bifacial_radiance.RadianceObj("carport", path=os.path.dirname(sys.argv[1]))
+        # HPC mode keeps generated module definitions in this isolated study,
+        # avoiding mutations of the installed package's shared registry.
+        project = bifacial_radiance.RadianceObj("carport", path=os.path.dirname(sys.argv[1]), hpc=True)
         project.setGround(g["albedo"])
         module = project.makeModule(name="study-panel", x=1, y=g["rowWidthM"], xgap=0.1, ygap=0.1)
         scene = project.makeScene(module=module, sceneDict={"tilt":g["tiltDeg"],"pitch":g["rowPitchM"],
