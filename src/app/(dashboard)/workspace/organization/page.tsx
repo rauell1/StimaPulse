@@ -30,7 +30,7 @@ export default async function OrganizationSettingsPage() {
       <header>
         <p className="eyebrow"><span /> Settings</p>
         <h1>Organization details</h1>
-        <p className="ws-muted">Manage your organization's brand and contact information used on proposals and reports.</p>
+        <p className="ws-muted">Manage your organization&apos;s brand and contact information used on proposals and reports.</p>
       </header>
       
       <section className="ws-card">
@@ -43,7 +43,7 @@ export default async function OrganizationSettingsPage() {
           <div className="ws-field">
             <label htmlFor="logoUrl">Logo URL (optional)</label>
             <input id="logoUrl" name="logoUrl" type="url" defaultValue={org.logoUrl || ""} placeholder="https://example.com/logo.png" />
-            <p className="field-hint">A public URL to your organization's logo.</p>
+            <p className="field-hint">A public URL to your organization&apos;s logo.</p>
           </div>
           
           <div className="ws-field">

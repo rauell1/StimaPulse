@@ -7,7 +7,6 @@ import { can } from "@/lib/authz/policy";
 import { apiError } from "@/lib/api/responses";
 import { getWorkspaceContext } from "@/features/workspace/queries";
 import { getRunRecord } from "@/features/workspace/run-queries";
-import { energyInsights } from "@/domain/energy-insights";
 import { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType, Header, Footer } from "docx";
 import { eq } from "drizzle-orm";
 
@@ -48,7 +47,6 @@ export async function GET(
 
   const { inputs, outputs } = run;
   const { dispatch, financial } = outputs;
-  const renewable = dispatch.renewableFrac === null ? null : dispatch.renewableFrac * 100;
 
   try {
     const doc = new Document({
