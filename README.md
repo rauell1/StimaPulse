@@ -186,7 +186,7 @@ See [SECURITY.md](./SECURITY.md) and [docs/THREAT_MODEL.md](./docs/THREAT_MODEL.
 ## Operational status
 
 - **Database/migrations:** Drizzle ORM with committed migrations (`drizzle/`); 49 application tables through `0031_assessment_drafts`. `npm run db:generate` / `db:migrate` (uses `DATABASE_URL_UNPOOLED`) / `db:seed`. Central authorization policy lives in `src/lib/authz/`. Regional preset seeds are flagged `partial` pending tariff source review.
-- **Background jobs:** authoritative runs use signed, retrying QStash delivery when `BACKGROUND_JOBS_MODE=qstash`; local/test environments can execute inline. Successful runs can enqueue private JSON reproducibility artifacts in Vercel Blob.
+- **Background jobs:** authoritative runs use signed, retrying QStash delivery when `BACKGROUND_JOBS_MODE=qstash`, with a post-response local fallback for the already-authorized run if delivery is unavailable. Project refreshes can resume interrupted active runs. The same atomic worker lease, tenant fence and cancellation checks apply to both paths. Local/test environments can execute inline. Successful runs can enqueue private JSON reproducibility artifacts in Vercel Blob.
 - **File storage:** private reproducibility artifacts can use Vercel Blob when queue mode and credentials are configured.
 - **Health checks:** `GET /api/health` (liveness), `GET /api/ready` (readiness).
 - **Deployment:** CI verifies migrations and confirms that the expected commit reaches the configured Vercel production project. A protected manual redeploy workflow verifies the database, triggers Vercel, and waits for the exact commit. See [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md).

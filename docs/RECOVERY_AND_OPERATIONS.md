@@ -84,6 +84,18 @@ Interrupted inline executions are marked failed immediately when the request
 can still write to the database; killed requests are recovered on the next
 project refresh or reconciliation. Saved inputs and completed reports are kept.
 
+In QStash mode, the authorized calculation request also registers a Next.js
+post-response execution callback. Local execution and queue publication start
+independently after the response, so a slow publisher cannot delay local work.
+Both execution paths use the same atomic worker lease, so only one attempt can calculate and
+commit results. The organization-scoped project page schedules the newest
+active run for the same recovery on refresh. Its serverless duration is 60
+seconds. No additional run or quota reservation is created by recovery.
+Publication failures emit `run.authoritative.dispatch_failed`; transient local
+recovery failures emit `authoritative run recovery failed` and leave durable
+intent available for retry. Refresh a waiting project after deploying this
+change. A run already expired after the 15-minute deadline needs a new request.
+
 If a retry also fails, check the deployed execution configuration rather than
 repeatedly creating runs. For QStash, verify `BACKGROUND_JOBS_MODE=qstash`, the
 production `APP_BASE_URL`, QStash publish/signing credentials, and worker delivery
