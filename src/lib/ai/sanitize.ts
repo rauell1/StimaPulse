@@ -8,15 +8,17 @@ import type { StreamTextTransform, TextStreamPart, ToolSet } from "ai";
  * displayed as product copy, or streamed to a user (chat included) must pass
  * through here first.
  *
- * The dash characters are derived from their code points (0x2013 en, 0x2014 em)
+ * The dash characters are derived from their code points (0x2013 en, 0x2014 em, 0x00AD soft hyphen)
  * so this source file never contains the prohibited literals.
  */
 const EN_DASH = String.fromCharCode(0x2013);
 const EM_DASH = String.fromCharCode(0x2014);
+const SOFT_HYPHEN = String.fromCharCode(0x00AD);
 
 export function stripProhibitedDashes(text: string): string {
   let out = "";
   for (const character of text) {
+    if (character === SOFT_HYPHEN) continue;
     out += character === EN_DASH || character === EM_DASH ? "-" : character;
   }
   return out;

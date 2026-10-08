@@ -24,6 +24,11 @@ export const organizations = pgTable(
     emailDomain: text("email_domain"), // e.g. "rauellsystems.com"
     planTier: text("plan_tier").notNull().default("free"),
     planExpiresAt: timestamp("plan_expires_at", { withTimezone: true }),
+    logoUrl: text("logo_url"),
+    brandColor: text("brand_color"),
+    contactEmail: text("contact_email"),
+    websiteUrl: text("website_url"),
+    address: text("address"),
     ...timestamps,
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
   },
