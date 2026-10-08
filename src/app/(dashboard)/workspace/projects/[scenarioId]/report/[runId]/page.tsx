@@ -87,6 +87,8 @@ export default async function ReportPage({
   return (
     <main className="report">
       <div className="report-toolbar no-print">
+        <a className="oauth-button" href={`/api/runs/${run.id}/export/docx`}>Download Word</a>
+        <a className="oauth-button" href={`/api/runs/${run.id}/export/pdf`}>Download PDF</a>
         <Link className="text-link" href={`/workspace/projects/${scenarioId}`}>
           ← Back to scenario
         </Link>

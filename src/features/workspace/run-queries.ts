@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, isNull } from "drizzle-orm";
 import { db } from "@/db";
 import {
   calculationRuns,
@@ -130,6 +130,9 @@ export async function getRunRecord(
       and(
         eq(calculationRuns.id, runId),
         eq(sites.organizationId, organizationId),
+        isNull(organizations.deletedAt),
+        isNull(sites.deletedAt),
+        isNull(scenarios.deletedAt),
       ),
     )
     .limit(1);
