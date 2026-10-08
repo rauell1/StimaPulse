@@ -37,6 +37,7 @@ import {
 } from "@/lib/solar/google-solar";
 import { getWorkspaceContext } from "./queries";
 import { processAuthoritativeRun } from "./run-worker";
+import { scheduleAuthoritativeRunRecovery } from "./run-kickoff";
 import { expireStalledRuns, terminateRun } from "@/lib/jobs/run-recovery";
 
 import { emitTelemetry } from "@/lib/observability/telemetry";
@@ -183,7 +184,18 @@ export async function requestAuthoritativeRunAction(
   }
 
   const dispatch = { mode: serverEnv().BACKGROUND_JOBS_MODE };
-  if (dispatch.mode === "qstash") await dispatchOutbox().catch(() => undefined);
+  if (dispatch.mode === "qstash") {
+    // Register before publication: failed callbacks must not leave a new run
+    // waiting for a separately configured reconciliation cron.
+    scheduleAuthoritativeRunRecovery(runId, async () => {
+      try {
+        const result = await dispatchOutbox();
+        if (result.failed) emitTelemetry({ event: "jobs.dispatch_failed", failed: result.failed });
+      } catch {
+        emitTelemetry({ event: "jobs.dispatch_failed" });
+      }
+    });
+  }
 
   emitTelemetry({
     event: "run.authoritative.requested",

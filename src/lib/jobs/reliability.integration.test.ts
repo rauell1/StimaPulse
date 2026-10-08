@@ -73,6 +73,23 @@ describe.skipIf(!local)('durable jobs and atomic budgets on real PostgreSQL',()=
     expect((await database`SELECT state FROM job_outbox WHERE entity_id=${id}`)[0].state).toBe('running');
     await finishJob('optimization-study',id,second,true);
   });
+  it('preserves execution retry backoff under repeated refresh or callback delivery',async()=>{
+    const id=crypto.randomUUID();await outboxInsert('optimization-study',id,org);
+    const first=(await claimJob('optimization-study',id))!;
+    await finishJob('optimization-study',id,first,false);
+    const early=await Promise.all(Array.from({length:10},()=>claimJob('optimization-study',id)));
+    expect(early.every(attempt=>attempt===null)).toBe(true);
+    expect((await database`SELECT attempts FROM job_outbox WHERE entity_id=${id}`)[0].attempts).toBe(1);
+    await database`UPDATE job_outbox SET next_attempt_at=now()-interval '1 second' WHERE entity_id=${id}`;
+    const retry=(await claimJob('optimization-study',id))!;expect(retry).toBeTruthy();
+    await finishJob('optimization-study',id,retry,true);
+  });
+  it('allows first execution after publication schedules its delivery watchdog',async()=>{
+    const id=crypto.randomUUID();await outboxInsert('optimization-study',id,org);
+    await database`UPDATE job_outbox SET state='dispatched',next_attempt_at=now()+interval '5 minutes' WHERE entity_id=${id}`;
+    const first=(await claimJob('optimization-study',id))!;expect(first).toBeTruthy();
+    await finishJob('optimization-study',id,first,true);
+  });
   it('keeps failed publication recoverable and records later acknowledgement',async()=>{
     const id=crypto.randomUUID();await outboxInsert('authoritative-run',id,org);
     mocks.publish.mockRejectedValue(new Error('provider unavailable'));

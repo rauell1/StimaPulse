@@ -16,6 +16,7 @@ import { LocalTime } from "@/components/local-time";
 import { computeAllInRate } from "@/domain/tariffs";
 import { loadKplcCatalog } from "@/lib/tariffs/kplc-store";
 import { expireStalledRuns } from "@/lib/jobs/run-recovery";
+import { scheduleAuthoritativeRunRecovery } from "@/features/workspace/run-kickoff";
 
 const RUN_STATUS_LABELS: Record<string, string> = {
   queued: "Waiting to start",
@@ -26,6 +27,8 @@ const RUN_STATUS_LABELS: Record<string, string> = {
 };
 
 export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+export const maxDuration = 60;
 export const metadata = { title: "Project" };
 
 export default async function ProjectPage({ params }: { params: Promise<{ scenarioId: string }> }) {
@@ -52,6 +55,11 @@ export default async function ProjectPage({ params }: { params: Promise<{ scenar
       (r.status === "queued" || r.status === "running") &&
       r.authority === "authoritative",
   );
+  // Refreshing the organization-scoped project can resume interrupted delivery.
+  // Only the newest active run is considered, and its atomic lease prevents
+  // overlapping refreshes or a queued callback from doing duplicate work.
+  const pendingRun = runs.find(r => r.authority === "authoritative" && (r.status === "queued" || r.status === "running"));
+  if (pendingRun) scheduleAuthoritativeRunRecovery(pendingRun.id);
   const nextStep = nextStepFor({
     id: scenario.id,
     latestRun: run ? { id: run.id, hasOutputs: Boolean(run.outputs) } : null,
