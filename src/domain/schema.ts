@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { BuildableSystem } from "./sizing";
 import type { AnnualSimulationResult } from "./annual-schema";
+import { solarStudySchema, type SolarScience, type MonitoringAnalysis } from "./solar-science";
 
 /**
  * Versioned domain contract (docs/DOMAIN_CONTRACT.md) as executable schemas.
@@ -53,6 +54,9 @@ export const solarResourceSchema = z.object({
   monthlyAmbientTempC: z.array(z.number().min(-30).max(55)).length(12).optional(),
   /** Assumed fixed-tilt plane angle behind the insolation values. */
   tiltDeg: z.number().min(0).max(90).optional(),
+  /** Horizontal radiation must be transposed before panel-plane use. */
+  irradianceBasis: z.enum(["horizontal", "panel-plane"]).optional(),
+  study: solarStudySchema.optional(),
   /**
    * Hourly shade factor per calendar month (12 rows x 24 hours), 1 = fully
    * unshaded. Multiplies plane-of-array irradiance before the cell model, so
@@ -300,6 +304,8 @@ export interface PreviewResult {
   /** Decision-grade chronological summary. Full interval series is kept out of
    * the database JSON row and belongs in the immutable report artifact. */
   annual?: Omit<AnnualSimulationResult, "intervals">;
+  solarScience?: SolarScience;
+  monitoring?: MonitoringAnalysis;
 }
 
 export interface PersistedMultiDayPoint {

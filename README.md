@@ -17,6 +17,12 @@ If draft saving fails, keep the page open and select **Retry**. If another tab s
 
 Results start with upfront cost, first-year energy savings, and estimated payback. Savings are before maintenance and replacement costs; actual performance may differ. Important concerns and missing electricity prices remain visible. Open **View details** for charts, equipment checks, and calculations. Confirm electricity prices against a current bill or schedule before calculating saved results.
 
+### Solar assessments and actual performance
+
+Location settings now include optional hourly weather assessments, panels that collect sunlight on both sides, and an illustrative carport shading study. You can also estimate electricity demand from an equipment list. On a completed engineering report, **Check actual solar readings** accepts an inverter or meter CSV and saves data-quality checks, performance comparisons, and optional long-term loss estimates.
+
+These checks share saved evidence with the proposal, Word, and PDF. They require the separately hosted Python solar service; unavailable services remain clearly labelled and the simpler planning assessment stays usable. Typical weather is an estimate, and a carport illustration is not a site survey. See [Solar service setup and modelling scope](docs/SOLAR_SCIENCE.md) for configuration, verification, and sources. No database migration is required for these optional run snapshots.
+
 ### UI principles
 
 - Give each page one clear purpose and one primary next action.

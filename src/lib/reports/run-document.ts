@@ -8,7 +8,8 @@ export interface DocumentFigure {
   id: string;
   title: string;
   caption: string;
-  kind: "line" | "bars" | "donut" | "diagram";
+  kind: "line" | "bars" | "donut" | "diagram" | "layout";
+  points?: { x: number; y: number }[];
   labels: string[];
   unit: string;
   series: { label: string; color: string; values: number[] }[];

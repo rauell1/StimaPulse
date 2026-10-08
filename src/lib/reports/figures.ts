@@ -43,6 +43,23 @@ export function renderFigure(figure: DocumentFigure, color: string): Uint8Array 
   const canvas = createCanvas(width, height), ctx = canvas.getContext("2d");
   ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0, 0, width, height); font(ctx); ctx.fillStyle = "#314B3E";
   if (figure.kind === "diagram") diagram(ctx, figure, color);
+  else if (figure.kind === "layout") {
+    const points = figure.points ?? [];
+    if (points.length !== 6 || points.some(p => !Number.isFinite(p.x) || !Number.isFinite(p.y))) throw new Error("Invalid saved layout");
+    const minX = Math.min(...points.map(p => p.x)) - 1, maxX = Math.max(...points.map(p => p.x)) + 1;
+    const maxY = Math.max(...points.map(p => p.y)) + 1;
+    const xx = (x: number) => 120 + (x - minX) / (maxX - minX) * 1150;
+    const yy = (y: number) => 610 - y / maxY * 480;
+    ctx.strokeStyle = "#718A7D"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(100, yy(0)); ctx.lineTo(1300, yy(0)); ctx.stroke();
+    for (let row = 0; row < 3; row++) {
+      const a = points[row*2], b = points[row*2+1];
+      ctx.strokeStyle = color; ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(xx(a.x), yy(a.y)); ctx.lineTo(xx(b.x), yy(b.y)); ctx.stroke();
+      const centre = { x:(a.x+b.x)/2, y:(a.y+b.y)/2 };
+      ctx.strokeStyle = "#78958B"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(xx(centre.x), yy(centre.y)); ctx.lineTo(xx(centre.x), yy(0)); ctx.stroke();
+      ctx.fillStyle = "#314B3E"; font(ctx, 24); ctx.fillText(`Row ${row+1}`, xx(centre.x)-35, yy(centre.y)-35);
+    }
+    font(ctx, 26); ctx.fillText("Illustrative cross-section from the saved panel layout", 120, 720);
+  }
   else if (figure.kind === "donut") {
     if (!figure.series.every(s => Number.isFinite(s.values[0]) && s.values[0] >= 0)) throw new Error("Invalid saved chart values");
     const total = figure.series.reduce((sum, s) => sum + s.values[0], 0);

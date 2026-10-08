@@ -15,6 +15,7 @@ const eslintConfig = defineConfig([
     // Agent skill scaffolding dropped in the repo; not project source.
     ".agents/**",
     "work/**",
+    "services/**/.venv/**",
   ]),
 ]);
 

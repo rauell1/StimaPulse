@@ -101,9 +101,14 @@ jobs:
 
       - name: Run solver and service security tests
         run: uv run --frozen pytest
-      - name: Scientific service authentication and disabled-contract tests
+      - name: Install locked scientific models and optional study engines
         working-directory: services/scientific-models
-        run: uv run --frozen --project ../optimization pytest test_security.py
+        run: uv sync --locked --all-extras
+      - name: Scientific physics, quality, 3D and service security tests
+        working-directory: services/scientific-models
+        run: uv run --frozen --all-extras pytest
+        env:
+          MPLCONFIGDIR: /tmp/solar-matplotlib
 
   browser-smoke:
     runs-on: ubuntu-latest

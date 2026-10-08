@@ -349,8 +349,10 @@ export async function lookupSolarResourceAction(
   const { data: session } = await auth.getSession();
   if (!session?.user) redirect("/auth/sign-in");
 
-  const latitude = Number(formData.get("latitude"));
-  const longitude = Number(formData.get("longitude"));
+  const latitudeText = String(formData.get("latitude") ?? "").trim();
+  const longitudeText = String(formData.get("longitude") ?? "").trim();
+  const latitude = latitudeText ? Number(latitudeText) : Number.NaN;
+  const longitude = longitudeText ? Number(longitudeText) : Number.NaN;
   const requestedProvider = String(formData.get("provider") ?? "nasa");
   const capabilities = solarProviderCapabilities();
   const google = requestedProvider === "google" && capabilities.googleAvailable;

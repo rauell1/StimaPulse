@@ -15,6 +15,7 @@ import { renderPdfDocument } from "./pdf-document";
 import { renderFigure } from "./figures";
 import { createElement, isValidElement, type ReactNode } from "react";
 import { ProposalDocument } from "@/features/workspace/components/proposal-document";
+import { scienceFixture } from "@/domain/solar-science-fixture";
 vi.mock("next/image", () => ({ default: ({ src, alt, width, height, className }: { src: string; alt: string; width: number; height: number; className: string }) => createElement("img", { src, alt, width, height, className }) }));
 
 export function documentFixture(): RunRecord {
@@ -33,6 +34,12 @@ describe("saved run document exports", () => {
     const run = documentFixture();
     run.inputs.engineeringSizing = sizeSystem(DEFAULT_SIZING_REQUEST);
     run.regionalDataVersions = { tariffs: "saved-version" };
+    run.outputs!.solarScience = scienceFixture();
+    const science = run.outputs!.solarScience;
+    if (science.status === "available") {
+      science.study.mode = "bifacial";
+      science.study.illustration = [{x:0,y:2},{x:2,y:2.5},{x:5,y:2},{x:7,y:2.5},{x:10,y:2},{x:12,y:2.5}];
+    }
     const model = buildRunDocument(run, { name: "Issuing organization", contactEmail: "contact@example.test" });
     const imageSources: string[] = [];
     const read = (node: ReactNode): string[] => {

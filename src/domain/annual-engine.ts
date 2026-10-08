@@ -129,7 +129,9 @@ export function runAnnualSimulation(rawInputs: unknown): AnnualSimulationResult 
       (1 - inputs.pv.soilingLossFrac) *
       (1 - inputs.pv.otherLossFrac) *
       inputs.pv.availabilityFrac;
-    const solarAcKw = Math.min(inputs.inverter.acKw, dcKw * inputs.inverter.efficiencyFrac);
+    const solarAcKw = Math.min(inputs.inverter.acKw, inputs.series.solarAcKw
+      ? inputs.series.solarAcKw[index] * pvCapacityFactor
+      : dcKw * inputs.inverter.efficiencyFrac);
     const loadKw = inputs.series.loadKw[index];
     const evKw = inputs.series.evKw[index];
     const demandKw = loadKw + evKw;
