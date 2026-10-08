@@ -156,3 +156,15 @@ See [SECURITY.md](./SECURITY.md) and [docs/THREAT_MODEL.md](./docs/THREAT_MODEL.
 - **"Invalid server environment: …" at startup** — a required variable in `.env.local` is missing or malformed; the error names the variable and rule.
 - **Redirect loop on /workspace** — session cookie missing/expired; check `NEON_AUTH_BASE_URL` matches your Neon project and the cookie secret is stable across restarts.
 - **`/api/ready` returns 503** — required configuration failed validation; check server logs (values are never printed).
+
+## KPLC tariff monitoring
+
+The authenticated `/api/cron/scan-kplc-tariffs` endpoint automatically publishes
+validated StimaTracker base-price schedules. Configure
+cron-job.org to run it on the 1st and 16th each month at 06:00 Nairobi time.
+See [setup and verification instructions](docs/KPLC_TARIFF_SCANS.md). Check the
+last successful run and current prices at `/workspace/electricity-prices`, or run
+`npm run cron:kplc:verify`. Monthly adjustments retain their previous dated values
+unless a complete dated source table is available; live monthly-source support
+is not verified yet. Saved reports keep their original prices. The external job
+must be activated separately after deployment.

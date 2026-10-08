@@ -1,10 +1,9 @@
 import { NextResponse } from "next/server";
 import { apiError, apiOk } from "@/lib/api/responses";
 import {
-  APPROVED_REGIONAL_TARIFFS,
   getApprovedTariffBySlug,
-  getApprovedTariffsForCountry,
 } from "@/domain/tariffs";
+import { loadKplcCatalog } from "@/lib/tariffs/kplc-store";
 
 export const dynamic = "force-dynamic";
 
@@ -13,9 +12,10 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const slug = searchParams.get("slug");
     const country = searchParams.get("country")?.toUpperCase();
+    const catalog = await loadKplcCatalog();
 
     if (slug) {
-      const tariff = getApprovedTariffBySlug(slug);
+      const tariff = catalog.profiles.find(profile => profile.slug === slug) ?? getApprovedTariffBySlug(slug);
       if (!tariff) {
         return apiError(404, "tariff_not_found", `Tariff profile '${slug}' was not found.`);
       }
@@ -26,14 +26,17 @@ export async function GET(request: Request) {
     }
 
     const tariffs = country
-      ? getApprovedTariffsForCountry(country)
-      : APPROVED_REGIONAL_TARIFFS;
+      ? catalog.profiles.filter(profile => profile.countryCode === country)
+      : catalog.profiles;
 
     const res = apiOk({
       data: tariffs,
       meta: {
         total: tariffs.length,
-        countries: Array.from(new Set(APPROVED_REGIONAL_TARIFFS.map((t) => t.countryCode))),
+        countries: Array.from(new Set(catalog.profiles.map((t) => t.countryCode))),
+        source: catalog.source,
+        updatedAt: catalog.updatedAt,
+        surchargesEffectiveFrom: catalog.surchargesEffectiveFrom,
       },
     });
     res.headers.set("access-control-allow-origin", "*");

@@ -82,6 +82,14 @@ export function evaluateOperations(counts: QueueCounts, heartbeats: HeartbeatRow
   if (maintenanceState === "failed") reasons.push("maintenance_failed");
   if (maintenanceState === "overdue") reasons.push("maintenance_overdue");
 
+  const tariffScan = heartbeats.find(row => row.component === "kplc-tariff-scan");
+  if (tariffScan) {
+    const lastSuccessful = typeof tariffScan.details.lastSuccessfulAt === "string"
+      ? Date.parse(tariffScan.details.lastSuccessfulAt) : Number.NaN;
+    if (tariffScan.status === "failed" || (tariffScan.status === "running" && now - tariffScan.lastSeenAt.getTime() > 120_000)) reasons.push("kplc_tariff_scan_failed");
+    if (!Number.isFinite(lastSuccessful) || now - lastSuccessful > 18 * 86_400_000) reasons.push("kplc_tariff_scan_overdue");
+  }
+
   return {
     status: reasons.length ? "attention_required" : "ok",
     reasons,

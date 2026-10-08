@@ -13,7 +13,7 @@ import {
 import { cacheSet } from "@/lib/cache/redis";
 import { logger } from "@/lib/observability/logger";
 import { fetchSolarResource } from "@/lib/solar/nasa-power";
-import { APPROVED_REGIONAL_TARIFFS } from "@/domain/tariffs";
+import { loadKplcCatalog } from "@/lib/tariffs/kplc-store";
 import { recordHeartbeat } from "@/lib/operations/heartbeat-store";
 import { MAINTENANCE_COMPONENT } from "@/lib/operations/heartbeat";
 import { runtimeConfig } from "@/lib/config/runtime";
@@ -174,29 +174,32 @@ async function handleMaintenance(req: Request) {
 
   // Task 4: EPRA / Utility Tariff Adjustments & Surcharge Verification
   try {
-    const kplcTariff = APPROVED_REGIONAL_TARIFFS.find(
+    const tariffCatalog = await loadKplcCatalog();
+    const activeTariffs = tariffCatalog.profiles;
+    const kplcTariff = activeTariffs.find(
       (t) => t.countryCode === "KE" && t.utility.includes("Kenya Power"),
     );
 
-    if(!kplcTariff?.structure.surcharges || Date.now()-Date.parse(kplcTariff.lastReviewed)>90*86400_000 || Date.parse(kplcTariff.lastReviewed)>Date.now()) throw new Error("No current reviewed surcharge evidence; previous cache preserved");
+    const surchargeDate = tariffCatalog.surchargesEffectiveFrom;
+    if(!kplcTariff?.structure.surcharges || Date.now()-Date.parse(surchargeDate)>90*86400_000 || Date.parse(surchargeDate)>Date.now()) throw new Error("No current dated surcharge evidence; previous cache preserved");
     const surcharges=kplcTariff.structure.surcharges;
     const tariffPayload = {
       utility: "Kenya Power and Lighting Company (KPLC)",
       country: "Kenya",
       regulatoryBody: "EPRA",
       surcharges,
-      verifiedAt: kplcTariff.lastReviewed,
+      verifiedAt: surchargeDate,
       sourceUrl:kplcTariff.sourceUrl,
       sourceVersion:kplcTariff.version,
-      activeTariffsCount: APPROVED_REGIONAL_TARIFFS.length,
+      activeTariffsCount: activeTariffs.length,
     };
 
-    await cacheSet("tariff_surcharges_kplc", tariffPayload, Math.max(1,Math.min(86400*7,Math.floor((90*86400_000-(Date.now()-Date.parse(kplcTariff.lastReviewed)))/1000))));
+    await cacheSet("tariff_surcharges_kplc", tariffPayload, Math.max(1,Math.min(86400*7,Math.floor((90*86400_000-(Date.now()-Date.parse(surchargeDate)))/1000))));
 
     tasks.epraTariffAdjustments = {
       status: "ok",
       regulatoryBody: "EPRA Kenya",
-      activeTariffProfilesCount: APPROVED_REGIONAL_TARIFFS.length,
+      activeTariffProfilesCount: activeTariffs.length,
       verifiedAt: tariffPayload.verifiedAt,
       passThroughCharges: {
         fuelEnergyCostMinor: surcharges.fccPerKwhMinor,

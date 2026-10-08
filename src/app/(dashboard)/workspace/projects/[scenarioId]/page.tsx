@@ -13,7 +13,8 @@ import { safeQuery } from "@/features/workspace/safe-query";
 import { DegradedNotice } from "@/features/workspace/components/degraded-notice";
 import { formatMoneyMinor } from "@/lib/format";
 import { LocalTime } from "@/components/local-time";
-import { computeAllInRate, getApprovedTariffsForCountry } from "@/domain/tariffs";
+import { computeAllInRate } from "@/domain/tariffs";
+import { loadKplcCatalog } from "@/lib/tariffs/kplc-store";
 
 const RUN_STATUS_LABELS: Record<string, string> = {
   queued: "Waiting to start",
@@ -74,7 +75,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ scenar
   }[nextStep.kind];
   const market = scenario.draft ? marketFor(scenario.draft.countryCode) : null;
   const resolvedDraft = scenario.draft ? resolveAutomaticDraft(scenario.draft).draft : null;
-  const tariffProfile = resolvedDraft ? getApprovedTariffsForCountry(resolvedDraft.countryCode).find((profile) => {
+  const tariffCatalog = await loadKplcCatalog();
+  const tariffProfile = resolvedDraft ? tariffCatalog.profiles.filter(profile => profile.countryCode === resolvedDraft.countryCode).find((profile) => {
     const offPeak = profile.structure.energyWindows[0]?.pricePerKwhMinor ?? 0;
     const peakWindow = profile.structure.energyWindows.find((window) => window.startHour >= 6 && window.startHour < 22);
     const peak = peakWindow?.pricePerKwhMinor ?? 0;

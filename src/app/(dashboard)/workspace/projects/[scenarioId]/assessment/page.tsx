@@ -16,6 +16,7 @@ import { loadSizingCatalog } from "@/features/workspace/sizing-catalog-source";
 import { db } from "@/db";
 import { uploadedAssets } from "@/db/schema/operations";
 import { eq, desc } from "drizzle-orm";
+import { loadKplcCatalog } from "@/lib/tariffs/kplc-store";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Project assessment | StimaPulse" };
@@ -33,8 +34,8 @@ export default async function ProjectAssessmentPage({
       getScenario(context.organization!.id, scenarioId),
       listSites(context.organization!.id),
     ]);
-    const catalog = await loadSizingCatalog(context.organization!.id, scenario?.draft?.countryCode);
-    return { scenario, sites, catalog };
+    const [catalog, tariffCatalog] = await Promise.all([loadSizingCatalog(context.organization!.id, scenario?.draft?.countryCode), loadKplcCatalog()]);
+    return { scenario, sites, catalog, tariffCatalog };
   });
   if (!result.ok) return <DegradedNotice />;
   if (!result.data.scenario) notFound();
@@ -76,6 +77,10 @@ export default async function ProjectAssessmentPage({
         scenarioName={scenario.name}
         initialDraft={scenario.draft}
         catalog={catalog}
+        regionalTariffs={result.data.tariffCatalog.profiles}
+        tariffUpdatedAt={result.data.tariffCatalog.updatedAt}
+        surchargesEffectiveFrom={result.data.tariffCatalog.surchargesEffectiveFrom}
+        tariffSourceUnavailable={result.data.tariffCatalog.source === "unavailable"}
         orgAssets={orgAssets}
       />
     </main>

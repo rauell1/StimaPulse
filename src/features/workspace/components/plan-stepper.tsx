@@ -21,6 +21,7 @@ import {
 } from "@/features/workspace/simulation-session";
 import { solarResourceFor } from "@/domain/solar-resource";
 import type { ApprovedTariffRate } from "@/domain/market-data";
+import type { ReviewedTariffProfile } from "@/domain/tariffs";
 import { analyzeSizingSensitivityReport, DEFAULT_SIZING_CATALOG, type SizingCatalog } from "@/domain/sizing";
 import { TariffInspector } from "./tariff-inspector";
 import { EV_FLEET_PRESETS } from "@/domain/mobility";
@@ -127,6 +128,10 @@ export function PlanStepper({
   scenarioName,
   initialDraft,
   approvedTariffs,
+  regionalTariffs,
+  tariffUpdatedAt,
+  surchargesEffectiveFrom,
+  tariffSourceUnavailable,
   googleAvailable = false,
   eeaRestricted = false,
   catalog = DEFAULT_SIZING_CATALOG,
@@ -139,6 +144,10 @@ export function PlanStepper({
   scenarioName?: string;
   initialDraft?: PlanDraft | null;
   approvedTariffs?: Record<string, ApprovedTariffRate>;
+  regionalTariffs?: readonly ReviewedTariffProfile[];
+  tariffUpdatedAt?: string | null;
+  surchargesEffectiveFrom?: string;
+  tariffSourceUnavailable?: boolean;
   googleAvailable?: boolean;
   eeaRestricted?: boolean;
   catalog?: SizingCatalog;
@@ -432,6 +441,10 @@ export function PlanStepper({
                   </summary>
                   <div className="calc-tariff-inspector-body">
                     <TariffInspector
+                      profiles={regionalTariffs}
+                      updatedAt={tariffUpdatedAt}
+                      surchargesEffectiveFrom={surchargesEffectiveFrom}
+                      sourceUnavailable={tariffSourceUnavailable}
                       countryCode={market.countryCode}
                       currency={market.currency}
                       offPeakPriceMajor={draft.offPeakPriceMajor}

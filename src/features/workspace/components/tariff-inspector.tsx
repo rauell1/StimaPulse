@@ -10,6 +10,10 @@ import {
 import styles from "./tariff-inspector.module.css";
 
 export interface TariffInspectorProps {
+  profiles?: readonly ReviewedTariffProfile[];
+  updatedAt?: string | null;
+  surchargesEffectiveFrom?: string;
+  sourceUnavailable?: boolean;
   countryCode: string;
   currency: string;
   offPeakPriceMajor: number;
@@ -28,6 +32,10 @@ export interface TariffInspectorProps {
 }
 
 export function TariffInspector({
+  profiles = APPROVED_REGIONAL_TARIFFS,
+  updatedAt = null,
+  surchargesEffectiveFrom = "2026-08-01",
+  sourceUnavailable = false,
   countryCode,
   currency,
   offPeakPriceMajor,
@@ -41,8 +49,8 @@ export function TariffInspector({
   const [selectedSlug, setSelectedSlug] = useState<string>("kplc-dc-lifeline");
 
   const tariffs = useMemo(() => {
-    return APPROVED_REGIONAL_TARIFFS.filter((t) => t.countryCode === countryCode);
-  }, [countryCode]);
+    return profiles.filter((t) => t.countryCode === countryCode);
+  }, [countryCode, profiles]);
 
   if (tariffs.length === 0) return null;
 
@@ -134,6 +142,8 @@ export function TariffInspector({
   const displayOffPeak = rateMode === "all-in" ? allInOffPeak : baseOffPeak;
   const displayPeak = rateMode === "all-in" ? allInPeak : basePeak;
   const demandKva = activeProfile.structure.demandChargeMinorPerKwMonth / 100;
+  const surcharges = activeProfile.structure.surcharges ?? KPLC_STANDARD_SURCHARGES;
+  const billMonth = new Intl.DateTimeFormat("en-GB", { month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${surchargesEffectiveFrom}T00:00:00Z`));
 
   return (
     <div className={styles.container} aria-label="Tariff Inspector and Schedule Selector">
@@ -141,8 +151,9 @@ export function TariffInspector({
         <div className={styles.titleGroup}>
           <h3>Electricity Tariffs &amp; Pass-Through Surcharges ({countryCode})</h3>
           <p>
-            Current Kenya Power (KPLC) customer classes from StimaTracker. Base tariffs are effective from July 2025; monthly bill surcharges are shown separately.
+            Kenya Power prices from StimaTracker. Base prices apply from {activeProfile.effectiveFrom}; monthly bill adjustments are dated separately.
           </p>
+          <p>{sourceUnavailable ? "Live prices are unavailable. Showing previously bundled prices." : updatedAt ? `Base prices updated ${updatedAt.slice(0, 10)}.` : "Using bundled prices. No automatic update has been published yet."} <a href="/workspace/electricity-prices">Check price updates</a></p>
         </div>
         <div className={styles.modeSwitch} role="group" aria-label="Rate calculation mode">
           <button
@@ -157,9 +168,9 @@ export function TariffInspector({
             type="button"
             className={`${styles.modeButton} ${rateMode === "all-in" ? styles.modeButtonActive : ""}`}
             onClick={() => handleToggleMode("all-in")}
-            title="Estimated bill rate using the August 2026 FCC, FERFA, inflation adjustment, levies, and VAT"
+            title={`Estimated bill rate using monthly adjustments from ${billMonth}`}
           >
-            Estimated Bill (Aug 2026)
+            Estimated Bill ({billMonth})
           </button>
         </div>
       </div>
@@ -317,19 +328,19 @@ export function TariffInspector({
           </tr>
           <tr>
             <th>Fuel Energy Cost (FCC)</th>
-            <td>3.51 {currency}/kWh</td>
+            <td>{(surcharges.fccPerKwhMinor / 100).toFixed(2)} {currency}/kWh</td>
           </tr>
           <tr>
             <th>Forex &amp; Inflation (FERFA + INFA)</th>
-            <td>1.66 {currency}/kWh</td>
+            <td>{((surcharges.ferfaPerKwhMinor + surcharges.infaPerKwhMinor) / 100).toFixed(2)} {currency}/kWh</td>
           </tr>
           <tr>
             <th>Regulatory &amp; Rural Levies (ERC + REP + WARMA)</th>
-            <td>0.08 KES + 5% REP + 0.015 KES</td>
+            <td>{surcharges.ercPerKwhMinor / 100} {currency} + {surcharges.repPercent}% REP + {surcharges.warmaPerKwhMinor / 100} {currency}</td>
           </tr>
           <tr>
             <th>Value Added Tax (VAT)</th>
-            <td>16% on energy &amp; fuel</td>
+            <td>{surcharges.vatPercent}% on energy &amp; fuel</td>
           </tr>
           <tr>
             <th>Effective All-In Rate Applied</th>
@@ -344,7 +355,7 @@ export function TariffInspector({
 
       <div className={styles.sourceFooter}>
         <span>
-          Source: <a href="https://www.stimatracker.com/" target="_blank" rel="noopener noreferrer">StimaTracker current KPLC schedule</a>, reviewed 7 October 2026. Base tariffs effective July 2025.
+          Source: <a href="https://www.stimatracker.com/" target="_blank" rel="noopener noreferrer">StimaTracker</a>. Base schedule checked {activeProfile.lastReviewed}. Bill adjustments: {billMonth}.
         </span>
         <span>
           Status: <strong style={{ color: "var(--moss, #275d4a)" }}>KPLC tariff schedule applied</strong>

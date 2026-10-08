@@ -16,6 +16,7 @@ import { loadSizingCatalog } from "@/features/workspace/sizing-catalog-source";
 import { db } from "@/db";
 import { uploadedAssets } from "@/db/schema/operations";
 import { eq, desc } from "drizzle-orm";
+import { loadKplcCatalog } from "@/lib/tariffs/kplc-store";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "New assessment" };
@@ -35,10 +36,10 @@ export default async function PlanPage({
   }
 
   const planData = await safeQuery("assessment plan", () =>
-    Promise.all([listSites(organization.id), listApprovedTariffs(organization.id), loadSizingCatalog(organization.id)]),
+    Promise.all([listSites(organization.id), listApprovedTariffs(organization.id), loadSizingCatalog(organization.id), loadKplcCatalog()]),
   );
   if (!planData.ok) return <DegradedNotice />;
-  const [allSites, approvedTariffs, catalog] = planData.data;
+  const [allSites, approvedTariffs, catalog, tariffCatalog] = planData.data;
   const energySites = allSites.filter(hasEnergySystems);
   const initialSiteId = energySites.find(site => site.id === params.site)?.id ?? energySites[0]?.id;
 
@@ -88,6 +89,10 @@ export default async function PlanPage({
         }))}
         initialDraft={null}
         approvedTariffs={approvedTariffs}
+        regionalTariffs={tariffCatalog.profiles}
+        tariffUpdatedAt={tariffCatalog.updatedAt}
+        surchargesEffectiveFrom={tariffCatalog.surchargesEffectiveFrom}
+        tariffSourceUnavailable={tariffCatalog.source === "unavailable"}
         googleAvailable={solarProviderCapabilities().googleAvailable}
         eeaRestricted={solarProviderCapabilities().eeaRestricted}
         catalog={catalog}
