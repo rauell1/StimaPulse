@@ -163,8 +163,8 @@ export async function GET(
       }],
     });
 
-    const b64string = await Packer.toBase64String(doc);
-    const buffer = Buffer.from(b64string, "base64");
+    const buffer = await Packer.toBuffer(doc);
+    const arrayBuffer = buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength);
     
     // Safe filename
     const safeOrgName = (orgBrand.name || "Proposal").replace(/[^a-z0-9]/gi, "-");
@@ -172,10 +172,11 @@ export async function GET(
     const dateStr = new Date().toISOString().slice(0, 10);
     const filename = `${safeOrgName}_${safeSiteName}_Proposal_${dateStr}.docx`;
 
-    return new NextResponse(buffer, {
+    return new Response(arrayBuffer, {
       headers: {
         "Content-Type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         "Content-Disposition": `attachment; filename="${filename}"`,
+        "Content-Length": arrayBuffer.byteLength.toString(),
       },
     });
   } catch (error) {
