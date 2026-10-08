@@ -83,7 +83,7 @@ def test_carport_runs_actual_radiance_binaries_and_keeps_snapshot_scope(monkeypa
     pytest.importorskip("pyradiance")
     monkeypatch.setenv("SOLAR_RADIANCE_ANALYSIS","true")
     result = run_carport(Geometry(latitude=-4,longitude=39,mode="carport"))
-    assert result["status"] == "available", (result,child_diagnostics)
+    assert result["status"] == "available", json.dumps(result) + "\n" + "\n".join(child_diagnostics)
     assert result["frontWm2"] > 0 and result["rearWm2"] > 0
     assert "Not annual energy" in result["scope"]
 
@@ -103,7 +103,7 @@ def test_actual_historical_pipeline_keeps_decline_and_loss_signs(monkeypatch,chi
     power *= 1+0.15*np.sin(dates.dayofyear.to_numpy()*np.pi/182.5)
     power *= 1-0.01*np.arange(len(dates))/len(dates)
     result = analyse_history(pd.Series(power,index=dates),5)
-    assert result["status"] == "available", (result,child_diagnostics)
+    assert result["status"] == "available", json.dumps(result) + "\n" + "\n".join(child_diagnostics)
     assert 0 <= result["soilingLossFrac"] <= 1
     assert 0 < result["degradationFracPerYear"] < 0.05
 

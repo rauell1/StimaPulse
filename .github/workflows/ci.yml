@@ -86,15 +86,18 @@ jobs:
   python-optimization:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      UV_PYTHON_PREFERENCE: only-system
     defaults:
       run:
         working-directory: services/optimization
     steps:
       - uses: actions/checkout@v7
 
-      - uses: astral-sh/setup-uv@v7
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+      - uses: astral-sh/setup-uv@v7
 
       - name: Install dependencies
         run: uv sync --locked
