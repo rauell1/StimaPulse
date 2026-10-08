@@ -190,9 +190,9 @@ export async function requestAuthoritativeRunAction(
     scheduleAuthoritativeRunRecovery(runId, async () => {
       try {
         const result = await dispatchOutbox();
-        if (result.failed) emitTelemetry({ event: "run.authoritative.dispatch_failed", organizationId: ctx.organizationId, runId });
+        if (result.failed) emitTelemetry({ event: "jobs.dispatch_failed", failed: result.failed });
       } catch {
-        emitTelemetry({ event: "run.authoritative.dispatch_failed", organizationId: ctx.organizationId, runId });
+        emitTelemetry({ event: "jobs.dispatch_failed" });
       }
     });
   }

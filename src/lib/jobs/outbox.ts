@@ -13,12 +13,16 @@ export function outboxInsert(kind: JobKind, entityId: string, organizationId: st
 export function jobFence(kind: JobKind, entityId: string, attemptId: string): SQL {
   return sql`EXISTS (SELECT 1 FROM job_outbox j JOIN organizations o ON o.id=j.organization_id WHERE j.kind=${kind} AND j.entity_id=${entityId}::uuid AND j.attempt_id=${attemptId}::uuid AND j.state='running' AND j.lease_until>now() AND o.deleted_at IS NULL)`;
 }
-/** Atomic claim; a 5 minute lease exceeds the bounded worker request lifetime. */
+/** Atomic claim; a 5 minute lease exceeds the bounded worker request lifetime.
+ * Retry attempts respect backoff even under direct page recovery or callbacks.
+ * A first delivery may start immediately: publication sets a future watchdog.
+ */
 export async function claimJob(kind: JobKind, entityId: string) {
   const attemptId = crypto.randomUUID();
   const rows = await db().execute(sql`UPDATE job_outbox j SET state='running', attempt_id=${attemptId}::uuid,
     attempts=attempts+1, lease_until=now()+interval '5 minutes', updated_at=now()
     WHERE kind=${kind} AND entity_id=${entityId}::uuid AND attempts<5
+      AND (attempts=0 OR next_attempt_at<=now())
       AND (state IN ('pending','dispatched') OR (state='running' AND lease_until<=now()))
       AND EXISTS(SELECT 1 FROM organizations o WHERE o.id=j.organization_id AND o.deleted_at IS NULL)
     RETURNING id`);

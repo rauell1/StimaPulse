@@ -41,7 +41,11 @@ describe("QStash calculation request delivery recovery", () => {
     expect(mocks.batch.mock.invocationCallOrder[0]).toBeLessThan(mocks.kickoff.mock.invocationCallOrder[0]);
     expect(mocks.kickoff.mock.invocationCallOrder[0]).toBeLessThan(mocks.dispatch.mock.invocationCallOrder[0]);
     expect(mocks.inline).not.toHaveBeenCalled();
-    if (outcome !== "published") expect(mocks.telemetry).toHaveBeenCalledWith(expect.objectContaining({ event: "run.authoritative.dispatch_failed" }));
+    if (outcome !== "published") {
+      expect(mocks.telemetry).toHaveBeenCalledWith(outcome === "failed"
+        ? { event: "jobs.dispatch_failed", failed: 1 }
+        : { event: "jobs.dispatch_failed" });
+    }
   });
   it("does not schedule work if authorization or durable storage fails", async () => {
     mocks.can.mockReturnValueOnce(false);

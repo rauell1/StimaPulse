@@ -91,7 +91,9 @@ Both execution paths use the same atomic worker lease, so only one attempt can c
 commit results. The organization-scoped project page schedules the newest
 active run for the same recovery on refresh. Its serverless duration is 60
 seconds. No additional run or quota reservation is created by recovery.
-Publication failures emit `run.authoritative.dispatch_failed`; transient local
+Recovery respects the persisted retry deadline, including during five-second
+page polling. Publication failures emit the batch-level `jobs.dispatch_failed`
+event without attributing unrelated jobs to the current run; transient local
 recovery failures emit `authoritative run recovery failed` and leave durable
 intent available for retry. Refresh a waiting project after deploying this
 change. A run already expired after the 15-minute deadline needs a new request.
