@@ -26,7 +26,7 @@ export async function processAuthoritativeRun(runId:string):Promise<RunWorkerRes
       .where(and(eq(calculationRuns.id,runId),inArray(calculationRuns.status,['queued','running']),fence)).returning({id:calculationRuns.id});
     if(!started.length) return {status:'cancelled'};
     await database.execute(sql`INSERT INTO calculation_run_events(run_id,sequence,event_type)
-      SELECT ${runId}::uuid,2,'running' WHERE ${fence} ON CONFLICT DO NOTHING`);
+      SELECT ${runId}::uuid,GREATEST(2,COALESCE((SELECT max(sequence) FROM calculation_run_events WHERE run_id=${runId}::uuid),0)+1),'running' WHERE ${fence} ON CONFLICT DO NOTHING`);
     let result: ReturnType<typeof runAuthoritativeServer> & {annual:unknown;outlook?:PreviewResult['outlook']};
     // Validation/engine errors are permanent; database/publication errors remain recoverable.
     try {
@@ -37,7 +37,7 @@ export async function processAuthoritativeRun(runId:string):Promise<RunWorkerRes
     } catch {
       await database.execute(sql`WITH done AS (UPDATE calculation_runs SET status='failed',completed_at=now(),failure_code='engine-error',failure_message='Review the inputs and current tariff evidence before retrying.'
         WHERE id=${runId}::uuid AND status='running' AND ${fence} RETURNING id)
-        INSERT INTO calculation_run_events(run_id,sequence,event_type) SELECT id,3,'failed' FROM done ON CONFLICT DO NOTHING`);
+        INSERT INTO calculation_run_events(run_id,sequence,event_type) SELECT d.id,GREATEST(3,COALESCE((SELECT max(e.sequence) FROM calculation_run_events e WHERE e.run_id=d.id),0)+1),'failed' FROM done d ON CONFLICT DO NOTHING`);
       await finishJob('authoritative-run',runId,attemptId,true);
       emitTelemetry({event:'run.authoritative.failed',runId});
       return {status:'already-terminal'};
@@ -49,7 +49,7 @@ export async function processAuthoritativeRun(runId:string):Promise<RunWorkerRes
     const completed=await database.execute(sql`WITH done AS (UPDATE calculation_runs SET status='succeeded',outputs=${JSON.stringify(result)}::jsonb,
       warnings=${JSON.stringify(result.warnings)}::jsonb,completed_at=now(),failure_code=NULL,failure_message=NULL
       WHERE id=${runId}::uuid AND status='running' AND ${fence} RETURNING id,scenario_id),
-      event AS (INSERT INTO calculation_run_events(run_id,sequence,event_type) SELECT id,3,'succeeded' FROM done ON CONFLICT DO NOTHING),
+      event AS (INSERT INTO calculation_run_events(run_id,sequence,event_type) SELECT d.id,GREATEST(3,COALESCE((SELECT max(e.sequence) FROM calculation_run_events e WHERE e.run_id=d.id),0)+1),'succeeded' FROM done d ON CONFLICT DO NOTHING),
       report AS (INSERT INTO job_outbox(kind,entity_id,organization_id)
         SELECT 'report-artifact',d.id,s.organization_id FROM done d JOIN scenarios c ON c.id=d.scenario_id JOIN sites s ON s.id=c.site_id
         WHERE ${serverEnv().REPORT_ARTIFACTS_MODE==='blob'} ON CONFLICT(kind,entity_id) DO NOTHING)

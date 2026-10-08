@@ -15,7 +15,10 @@ export async function POST(request: Request) {
     WHERE j.id=${id}::uuid AND j.state='failed' AND EXISTS(SELECT 1 FROM organizations o WHERE o.id=j.organization_id AND o.deleted_at IS NULL)
     RETURNING entity_id,kind
   ), runs AS (UPDATE calculation_runs r SET status='queued',completed_at=NULL,failure_code=NULL,failure_message=NULL
-    FROM retried t WHERE t.kind='authoritative-run' AND r.id=t.entity_id AND r.status='failed'),
+    FROM retried t WHERE t.kind='authoritative-run' AND r.id=t.entity_id AND r.status='failed' RETURNING r.id),
+  run_events AS (INSERT INTO calculation_run_events(run_id,sequence,event_type)
+    SELECT r.id,GREATEST(100,COALESCE((SELECT max(e.sequence) FROM calculation_run_events e WHERE e.run_id=r.id),0)+1),'retry-requested'
+    FROM runs r),
   studies AS (UPDATE optimization_studies s SET status='queued',completed_at=NULL FROM retried t WHERE t.kind='optimization-study' AND s.id=t.entity_id AND s.status='failed'),
   audit AS (INSERT INTO platform_audit_events(auth_user_id,action,metadata)
     SELECT ${session.user.id},'job.retry',jsonb_build_object('jobId',${id}::text) FROM retried RETURNING id)

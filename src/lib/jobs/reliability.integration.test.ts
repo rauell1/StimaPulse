@@ -13,6 +13,7 @@ import { processAuthoritativeRun } from '@/features/workspace/run-worker';
 import { baseFixture } from '@/domain/engine/fixtures';
 import { assumptionSets,calculationRuns,sites,scenarios } from '@/db/schema';
 import { claimJob,finishJob,jobFence,outboxInsert,dispatchOutbox } from './outbox';
+import { expireStalledRuns, terminateRun } from './run-recovery';
 import { reserveAiBudget,settleAiBudget } from '@/lib/security/ai-budget';
 import { usageReservationQuery } from '@/lib/security/reservations';
 describe.skipIf(!local)('durable jobs and atomic budgets on real PostgreSQL',()=>{
@@ -107,6 +108,57 @@ describe.skipIf(!local)('durable jobs and atomic budgets on real PostgreSQL',()=
       expect(await tx`SELECT * FROM erasure_requests`).toHaveLength(0);
     });
     await expect(database.begin(async tx=>{await tx.unsafe('SET LOCAL ROLE authenticated');await tx`INSERT INTO usage_counters(organization_id,resource,"window",used) VALUES (${org},'forged','2026-10-05',0)`;})).rejects.toThrow();
+  });
+  async function queuedRun(owner = org, ageMinutes = 20, withJob = true) {
+    const site=crypto.randomUUID(),scenario=crypto.randomUUID(),assumption=crypto.randomUUID(),run=crypto.randomUUID();
+    const orm=drizzle(database),inputs=baseFixture();
+    await orm.insert(sites).values({id:site,organizationId:owner,name:`Recovery site ${site}`,countryCode:'KE',timezone:'Africa/Nairobi'});
+    await orm.insert(scenarios).values({id:scenario,siteId:site,name:'Recovery scenario'});
+    await orm.insert(assumptionSets).values({id:assumption,scenarioId:scenario,version:1,schemaVersion:inputs.schemaVersion,data:{previewInputs:inputs},createdBy:'fixture'});
+    await orm.insert(calculationRuns).values({id:run,scenarioId:scenario,assumptionSetId:assumption,engineName:'fixture',engineVersion:'fixture',schemaVersion:inputs.schemaVersion,authority:'authoritative',inputs,requestedBy:'fixture',createdAt:new Date(Date.now()-ageMinutes*60_000)});
+    if(withJob) { await outboxInsert('authoritative-run',run,owner); await database`UPDATE job_outbox SET created_at=now()-${ageMinutes}*interval '1 minute' WHERE entity_id=${run}`; }
+    return {run,scenario};
+  }
+  it('expires never-started jobs while preserving fresh, leased and other-tenant runs',async()=>{
+    const expired=await queuedRun(),fresh=await queuedRun(org,1),active=await queuedRun(),foreign=await queuedRun(other);
+    await claimJob('authoritative-run',active.run);
+    expect(await expireStalledRuns(org,expired.scenario)).toBe(1);
+    expect((await database`SELECT status FROM calculation_runs WHERE id=${expired.run}`)[0].status).toBe('failed');
+    for(const fixture of [fresh,active,foreign]) expect((await database`SELECT status FROM calculation_runs WHERE id=${fixture.run}`)[0].status).toBe('queued');
+    expect(await expireStalledRuns(org,active.scenario)).toBe(0);
+    expect(await expireStalledRuns(org,foreign.scenario)).toBe(0);
+    expect((await database`SELECT state FROM job_outbox WHERE entity_id=${expired.run}`)[0].state).toBe('failed');
+  });
+  it('recovers old orphan runs but gives an explicitly retried run a fresh deadline',async()=>{
+    const orphan=await queuedRun(org,20,false),retry=await queuedRun();
+    await database`INSERT INTO calculation_run_events(run_id,sequence,event_type) VALUES(${retry.run},100,'retry-requested')`;
+    expect(await expireStalledRuns(org,orphan.scenario)).toBe(1);
+    expect(await expireStalledRuns(org,retry.scenario)).toBe(0);
+    expect((await database`SELECT status FROM calculation_runs WHERE id=${retry.run}`)[0].status).toBe('queued');
+  });
+  it('atomically cancels and audits a leased run and fences its old worker',async()=>{
+    const fixture=await queuedRun(org,1),attempt=(await claimJob('authoritative-run',fixture.run))!;
+    expect(await terminateRun(other,fixture.run,'cancelled','fixture-user')).toBe(false);
+    expect(await terminateRun(org,fixture.run,'cancelled','fixture-user')).toBe(true);
+    expect((await execute(sql`SELECT ${jobFence('authoritative-run',fixture.run,attempt)} AS owns`))[0].owns).toBe(false);
+    await finishJob('authoritative-run',fixture.run,attempt,false);
+    expect((await database`SELECT state FROM job_outbox WHERE entity_id=${fixture.run}`)[0].state).toBe('succeeded');
+    expect((await database`SELECT status FROM calculation_runs WHERE id=${fixture.run}`)[0].status).toBe('cancelled');
+    expect((await database`SELECT count(*)::int AS n FROM audit_events WHERE subject_id=${fixture.run} AND action='run.cancel'`)[0].n).toBe(1);
+  });
+  it('appends running and success events after a recovered run is retried',async()=>{
+    const fixture=await queuedRun();
+    const inputs=baseFixture();
+    inputs.tariff.evidence={sourceUrl:'https://example.test/invoice',reviewedBy:'fixture',reviewedAt:new Date().toISOString().slice(0,10),effectiveFrom:'2026-01-01',effectiveTo:'2099-01-01'};
+    await drizzle(database).update(calculationRuns).set({inputs}).where(sql`id=${fixture.run}::uuid`);
+    await expireStalledRuns(org,fixture.scenario);
+    await database`UPDATE job_outbox SET state='pending',attempts=0 WHERE entity_id=${fixture.run}`;
+    await database`UPDATE calculation_runs SET status='queued',completed_at=NULL WHERE id=${fixture.run}`;
+    await database`INSERT INTO calculation_run_events(run_id,sequence,event_type) VALUES(${fixture.run},101,'retry-requested')`;
+    expect((await processAuthoritativeRun(fixture.run)).status).toBe('succeeded');
+    const events=await database`SELECT sequence,event_type FROM calculation_run_events WHERE run_id=${fixture.run} ORDER BY sequence`;
+    expect(events.map(e=>e.event_type)).toEqual(['failed','retry-requested','running','succeeded']);
+    expect(events.map(e=>e.sequence)).toEqual([100,101,102,103]);
   });
   it('refuses claims when the organization is fenced for erasure',async()=>{
     const id=crypto.randomUUID();await outboxInsert('optimization-study',id,other);

@@ -4,7 +4,7 @@ import { reviewedInputs } from "@/domain/decision-evidence";
 import { createHash } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { and, eq, inArray, like, desc } from "drizzle-orm";
+import { and, eq, like, desc } from "drizzle-orm";
 import { auth } from "@/lib/auth";
 import { db } from "@/db";
 import {
@@ -37,6 +37,7 @@ import {
 } from "@/lib/solar/google-solar";
 import { getWorkspaceContext } from "./queries";
 import { processAuthoritativeRun } from "./run-worker";
+import { expireStalledRuns, terminateRun } from "@/lib/jobs/run-recovery";
 
 import { emitTelemetry } from "@/lib/observability/telemetry";
 import type { ActionState } from "./schemas";
@@ -102,6 +103,7 @@ export async function requestAuthoritativeRunAction(
 
   // Idempotency: an identical succeeded run already answers this request.
   const baseKey = runIdempotencyKey(scenarioId, scenario.assumptionSetId, JSON.stringify([formData.get("tariffSourceUrl"),formData.get("tariffReviewedAt"),formData.get("tariffEffectiveFrom"),formData.get("tariffEffectiveTo")]));
+  await expireStalledRuns(ctx.organizationId, scenarioId);
   const existing = await db()
     .select({ id: calculationRuns.id, status: calculationRuns.status, idempotencyKey: calculationRuns.idempotencyKey })
     .from(calculationRuns)
@@ -195,6 +197,8 @@ export async function requestAuthoritativeRunAction(
     try {
       await processAuthoritativeRun(runId);
     } catch {
+      await terminateRun(ctx.organizationId, runId, "failed");
+      revalidatePath(`/workspace/projects/${scenarioId}`);
       return { error: "The run failed - see the run history for details." };
     }
   }
@@ -225,30 +229,7 @@ export async function cancelRunAction(
     return { error: "Only stuck queued or running runs can be cancelled." };
   }
 
-  const database = db();
-  await database.batch([
-    database
-      .update(calculationRuns)
-      .set({ status: "cancelled", completedAt: new Date() })
-      .where(
-        and(
-          eq(calculationRuns.id, runId),
-          inArray(calculationRuns.status, ["queued", "running"]),
-        ),
-      ),
-    database.insert(calculationRunEvents).values({
-      runId,
-      sequence: 99,
-      eventType: "cancelled",
-    }),
-    database.insert(auditEvents).values({
-      organizationId: ctx.organizationId,
-      authUserId: ctx.authUserId,
-      action: "run.cancel",
-      subjectType: "calculation_run",
-      subjectId: runId,
-    }),
-  ]);
+  await terminateRun(ctx.organizationId, runId, "cancelled", ctx.authUserId);
 
   revalidatePath(`/workspace/projects/${run.scenarioId}`);
   return {};

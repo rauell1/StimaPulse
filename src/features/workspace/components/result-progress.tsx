@@ -11,5 +11,5 @@ export function ResultProgress({ active }: { active: boolean }) {
     document.addEventListener("visibilitychange",refresh);
     return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange",refresh); };
   }, [active,router]);
-  return active ? <p role="status">We’re preparing your results. This page updates automatically. You can leave and return later.</p> : null;
+  return active ? <p role="status">We’re preparing your results. This page updates automatically. If the calculation is interrupted, we’ll show a retry message rather than leave it waiting.</p> : null;
 }
