@@ -164,7 +164,7 @@ export async function GET(
     });
 
     const buffer = await Packer.toBuffer(doc);
-    const arrayBuffer = buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength);
+    const arrayBuffer = buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength) as ArrayBuffer;
     
     // Safe filename
     const safeOrgName = (orgBrand.name || "Proposal").replace(/[^a-z0-9]/gi, "-");
