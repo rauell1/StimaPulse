@@ -5,11 +5,16 @@ import { renderDocumentFigures } from "@/lib/reports/figures";
 
 function DataTable({ table }: { table: DocumentTable }) {
   if (!table.rows.length) return <div><h3>{table.title}</h3><p>No entries recorded in this assessment.</p></div>;
-  return <div className="data-table-wrap" tabIndex={0} role="region" aria-label={table.title}>
-    <table className="report-table proposal-document-table">
+  const numbers = table.columns.map((column, n) => column === "Saved value" || table.rows.every(row => /^(?:-?\s*[A-Z]{3}\s*)?-?\d/.test(row[n].trim())));
+  const weights = table.widths ?? table.columns.map((_, n) => table.columns.length === 2 ? (n === 0 ? 1.3 : 1) : 1);
+  const total = weights.reduce((sum, weight) => sum + weight, 0);
+  const wide = table.columns.length > 4;
+  return <div className="data-table-wrap proposal-document-table-wrap" tabIndex={0} role="region" aria-label={table.title}>
+    <table className={`report-table proposal-document-table${wide ? " proposal-document-table--wide" : ""}`} style={wide ? { "--proposal-table-min-width": `${table.columns.length * 155}px` } as CSSProperties : undefined}>
       <caption>{table.title}</caption>
-      <thead><tr>{table.columns.map((column, n) => <th scope="col" key={n}>{column}</th>)}</tr></thead>
-      <tbody>{table.rows.map((row, n) => <tr key={n}>{row.map((cell, k) => k === 0 ? <th scope="row" key={k}>{cell}</th> : <td key={k}>{cell}</td>)}</tr>)}</tbody>
+      <colgroup>{weights.map((weight, n) => <col key={n} style={{ width: `${weight / total * 100}%` }} />)}</colgroup>
+      <thead><tr>{table.columns.map((column, n) => <th scope="col" className={numbers[n] ? "proposal-number" : undefined} key={n}>{column}</th>)}</tr></thead>
+      <tbody>{table.rows.map((row, n) => <tr key={n}>{row.map((cell, k) => k === 0 ? <th scope="row" className={numbers[k] ? "proposal-number" : undefined} key={k}>{cell}</th> : <td className={numbers[k] ? "proposal-number" : undefined} key={k}>{cell}</td>)}</tr>)}</tbody>
     </table>
   </div>;
 }
