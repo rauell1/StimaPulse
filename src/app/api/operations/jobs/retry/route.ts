@@ -11,7 +11,7 @@ export async function POST(request: Request) {
   try { id=z.object({id:z.string().uuid()}).parse(JSON.parse(await readBoundedText(request,1024))).id; }
   catch { return Response.json({error:'Invalid request'},{status:400}); }
   const result=await db().execute(sql`WITH retried AS (
-    UPDATE job_outbox j SET state='pending',attempts=0,dispatch_attempts=0,attempt_id=NULL,lease_until=NULL,dispatch_lease_until=NULL,next_attempt_at=now(),updated_at=now()
+    UPDATE job_outbox j SET state='pending',attempts=0,attempt_id=NULL,lease_until=NULL,dispatch_lease_until=NULL,next_attempt_at=now(),updated_at=now()
     WHERE j.id=${id}::uuid AND j.state='failed' AND EXISTS(SELECT 1 FROM organizations o WHERE o.id=j.organization_id AND o.deleted_at IS NULL)
     RETURNING entity_id,kind
   ), runs AS (UPDATE calculation_runs r SET status='queued',completed_at=NULL,failure_code=NULL,failure_message=NULL

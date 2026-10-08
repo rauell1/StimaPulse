@@ -146,6 +146,20 @@ describe.skipIf(!local)('durable jobs and atomic budgets on real PostgreSQL',()=
     expect((await database`SELECT status FROM calculation_runs WHERE id=${fixture.run}`)[0].status).toBe('cancelled');
     expect((await database`SELECT count(*)::int AS n FROM audit_events WHERE subject_id=${fixture.run} AND action='run.cancel'`)[0].n).toBe(1);
   });
+  it('appends running and success events after a recovered run is retried',async()=>{
+    const fixture=await queuedRun();
+    const inputs=baseFixture();
+    inputs.tariff.evidence={sourceUrl:'https://example.test/invoice',reviewedBy:'fixture',reviewedAt:new Date().toISOString().slice(0,10),effectiveFrom:'2026-01-01',effectiveTo:'2099-01-01'};
+    await drizzle(database).update(calculationRuns).set({inputs}).where(sql`id=${fixture.run}::uuid`);
+    await expireStalledRuns(org,fixture.scenario);
+    await database`UPDATE job_outbox SET state='pending',attempts=0 WHERE entity_id=${fixture.run}`;
+    await database`UPDATE calculation_runs SET status='queued',completed_at=NULL WHERE id=${fixture.run}`;
+    await database`INSERT INTO calculation_run_events(run_id,sequence,event_type) VALUES(${fixture.run},101,'retry-requested')`;
+    expect((await processAuthoritativeRun(fixture.run)).status).toBe('succeeded');
+    const events=await database`SELECT sequence,event_type FROM calculation_run_events WHERE run_id=${fixture.run} ORDER BY sequence`;
+    expect(events.map(e=>e.event_type)).toEqual(['failed','retry-requested','running','succeeded']);
+    expect(events.map(e=>e.sequence)).toEqual([100,101,102,103]);
+  });
   it('refuses claims when the organization is fenced for erasure',async()=>{
     const id=crypto.randomUUID();await outboxInsert('optimization-study',id,other);
     await database`UPDATE organizations SET deleted_at=now() WHERE id=${other}`;

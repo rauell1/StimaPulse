@@ -73,7 +73,7 @@ export async function terminateRun(organizationId: string, runId: string, status
       RETURNING r.id,r.scenario_id
     ), events AS (
       INSERT INTO calculation_run_events(run_id,sequence,event_type)
-      SELECT d.id,${status === "cancelled" ? sql`99` : sql`GREATEST(100,COALESCE((SELECT max(e.sequence) FROM calculation_run_events e WHERE e.run_id=d.id),0)+1)`},${status}
+      SELECT d.id,GREATEST(${status === "cancelled" ? 99 : 100},COALESCE((SELECT max(e.sequence) FROM calculation_run_events e WHERE e.run_id=d.id),0)+1),${status}
       FROM done d ON CONFLICT DO NOTHING
     ), audit AS (
       INSERT INTO audit_events(organization_id,auth_user_id,action,subject_type,subject_id)
