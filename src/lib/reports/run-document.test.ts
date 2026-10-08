@@ -5,7 +5,8 @@ import { PDFParse } from "pdf-parse";
 import { baseFixture } from "@/domain/engine/fixtures";
 import { runAuthoritativeServer } from "@/domain/engine";
 import type { RunRecord } from "@/features/workspace/run-queries";
-import { formatMoneyMinor } from "@/lib/format";
+import { formatMoneyMinor, formatCurrencyAmount } from "@/lib/format";
+import { sizeSystem, DEFAULT_SIZING_REQUEST } from "@/domain/sizing";
 import { buildRunDocument } from "./run-document";
 import { renderWordDocument } from "./word-document";
 import { renderPdfDocument } from "./pdf-document";
@@ -39,6 +40,16 @@ describe("saved run document exports", () => {
     const rows = Object.fromEntries(buildRunDocument(run, { name: run.organizationName }).sections.flatMap(s => s.rows));
     expect(rows["Modelled first-year saving"]).toBe(formatMoneyMinor(123456789, "UGX", 0, "UG"));
     expect(rows["Internal rate of return"]).toBe("Not available from this run");
+  });
+  it("omits catalog quotations in a different currency instead of relabelling them", () => {
+    const run = documentFixture();
+    run.inputs.engineeringSizing = sizeSystem(DEFAULT_SIZING_REQUEST);
+    run.inputs.site.currency = "UGX";
+    const foreign = Object.fromEntries(buildRunDocument(run, { name: run.organizationName }).sections.flatMap(s => s.rows));
+    expect(foreign).not.toHaveProperty("Indicative turnkey cost including VAT");
+    run.inputs.site.currency = "KES";
+    const domestic = Object.fromEntries(buildRunDocument(run, { name: run.organizationName }).sections.flatMap(s => s.rows));
+    expect(domestic["Indicative turnkey cost including VAT"]).toBe(formatCurrencyAmount(run.inputs.engineeringSizing.cost.total, "KES", "KE", 2));
   });
   it("generates identical real OOXML packages with escaped content and page fields", () => {
     const run = documentFixture(); run.siteName = 'A & B <Client>';

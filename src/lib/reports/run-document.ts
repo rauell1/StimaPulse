@@ -39,7 +39,7 @@ export function buildRunDocument(run: RunRecord, brand: DocumentBrand): RunDocum
     ["Renewable energy share", o.dispatch.renewableFrac === null ? "Not available from this run" : `${(o.dispatch.renewableFrac * 100).toFixed(0)}%`],
   ];
   if (i.generator) sizing.push(["Generator", `${i.generator.ratedKw.toFixed(1)} kW`]);
-  if (i.engineeringSizing) sizing.push(["Indicative turnkey cost including VAT", formatCurrencyAmount(i.engineeringSizing.cost.total, currency, market?.countryCode, 2)]);
+  if (i.engineeringSizing?.cost.currency === currency) sizing.push(["Indicative turnkey cost including VAT", formatCurrencyAmount(i.engineeringSizing.cost.total, currency, market?.countryCode, 2)]);
   return {
     issuer: brand.name,
     title: `Solar and storage proposal for ${run.siteName}`,
