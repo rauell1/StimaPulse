@@ -27,6 +27,7 @@
     "db:check": "tsx scripts/check-migrations.ts",
     "db:schema-check": "tsx scripts/check-schema-drift.ts",
     "deploy:verify": "tsx scripts/check-production-deployment.ts",
+    "cron:kplc:verify": "tsx scripts/check-kplc-cron.ts",
     "db:seed": "tsx scripts/seed.ts",
     "catalog:import": "tsx scripts/import-sizing-catalog.ts",
     "db:release": "npm run db:migrate && npm run db:check && npm run db:schema-check"

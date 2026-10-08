@@ -30,7 +30,7 @@ export const reviewedTariffProfileSchema = z.object({
   sourceTitle: z.string().min(1),
   sourceUrl: z.url(),
   lastReviewed: z.iso.date(),
-  approvalStatus: z.literal("reviewed"),
+  approvalStatus: z.enum(["reviewed", "trusted_source"]),
   structure: z.object({
     energyWindows: z.array(windowSchema).min(1),
     fixedChargeMinorPerMonth: z.number().int().min(0).default(0),

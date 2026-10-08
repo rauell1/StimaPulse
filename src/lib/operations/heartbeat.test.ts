@@ -8,6 +8,17 @@ const scanner = (ageMs: number, details: Record<string, unknown> = { definitions
 const maintenance = (ageMs: number, status = "ok"): HeartbeatRow =>
   ({ component: "daily-maintenance", lastSeenAt: new Date(now - ageMs), status, details: {} });
 
+it("flags a failed tariff scan without discarding its prior success proof", () => {
+  const tariff: HeartbeatRow = { component: "kplc-tariff-scan", status: "failed", lastSeenAt: new Date(now),
+    details: { lastSuccessfulAt: new Date(now - 86_400_000).toISOString() } };
+  expect(evaluateOperations(empty, [tariff, maintenance(0)], now).reasons).toEqual(["kplc_tariff_scan_failed"]);
+});
+it("flags an overdue tariff scan and an abandoned scan lease", () => {
+  const tariff: HeartbeatRow = { component: "kplc-tariff-scan", status: "running", lastSeenAt: new Date(now - 130_000),
+    details: { lastSuccessfulAt: new Date(now - 19 * 86_400_000).toISOString() } };
+  expect(evaluateOperations(empty, [tariff, maintenance(0)], now).reasons).toEqual(["kplc_tariff_scan_failed", "kplc_tariff_scan_overdue"]);
+});
+
 it("treats an offline local scanner with no waiting files as expected, not healthy-by-empty-queue", () => {
   const report = evaluateOperations(empty, [scanner(10 * 60_000), maintenance(60_000)], now);
   expect(report.status).toBe("ok");
