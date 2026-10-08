@@ -46,7 +46,7 @@ describe("organization-fenced document routes", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("cache-control")).toBe("private, no-store");
     expect(response.headers.get("content-disposition")).toContain(`.${format}`);
-    expect(mocks.values).toHaveBeenCalledWith(expect.objectContaining({ organizationId: "org", subjectId: runId, metadata: { format, templateVersion: 1 } }));
+    expect(mocks.values).toHaveBeenCalledWith(expect.objectContaining({ organizationId: "org", subjectId: runId, metadata: { format, templateVersion: 2 } }));
   });
   it("does not leak generation errors or send a file if audit fails", async () => {
     mocks.values.mockRejectedValueOnce(new Error("secret database detail"));

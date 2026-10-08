@@ -41,7 +41,7 @@ For the maintained operational snapshot and current priorities, see [docs/CURREN
 - Calculation engine v1.0.0 (browser preview + authoritative server runs): energy-conserving, deterministic, tariff-aware dispatch with threaded battery SOC, tested financial definitions (NPV/IRR/LCOE), 12-fixture verification suite, zero hardcoded regional values. Per-org daily run quotas; job records with event trails and idempotency.
 - **AI Document Extraction**: Robust background extraction of PDF/document data using an isolated NVIDIA NIM model. Decoupled from Webhook timeouts via background processing (`after()`) and frontend polling (`<AutoFillButton />`) for a responsive UI.
 - **StimaPulse AI Assistant**: An inline floating chat widget inside the workspace, powered by `meta/llama-3.1-70b-instruct` (128k context window). Provides instant, context-aware answers about the active calculation run or preview without blocking or crashing on Vercel timeouts.
-- Engineering reports rendered from persisted runs, JSON exports, and editable Word/PDF proposal summaries; validation scope in [docs/VALIDATION.md](./docs/VALIDATION.md).
+- Engineering reports rendered from persisted runs, JSON exports, and complete illustrated Word/PDF proposals; validation scope in [docs/VALIDATION.md](./docs/VALIDATION.md).
 
 ### Word and PDF proposal downloads
 
@@ -51,20 +51,30 @@ Authenticated routes are `GET /api/runs/{runId}/export/docx` and
 retrieve the run through the organization-fenced Drizzle query. Incomplete runs
 return 409; missing or foreign runs return 404.
 
-Both files contain system sizing and financial estimates from the saved run,
-including its preview/authoritative status. They use the web UI's currency
+Both files include a branded cover and contents, executive recommendation,
+system diagram, daily power and battery charts, energy breakdowns, financial
+projections and cash-flow charts, itemized quotations, cable checks, electricity
+price evidence, warnings, delivery steps and detailed hourly schedules.
+Saved chronological annual results add seasonal charts and monthly tables;
+saved multi-day results add 7-, 14-, 30- and 60-day energy charts and daily tables.
+Missing historical snapshots are explicitly labelled rather than regenerated.
+Saved AI commentary, when present, is identified as unverified commentary.
+Preview/authoritative status remains visible. Both files use the web UI's currency
 formatters and proposal cash-flow helper without rerunning the simulation. The
 Word file is real Office Open XML built directly with `fflate`; no `docx` library
-is used. PDF generation uses `pdf-lib` and the bundled, licensed Noto Sans font.
+is used. PDF generation uses `pdf-lib`. Figures are embedded PNGs rendered locally
+with `@napi-rs/canvas` and the bundled, licensed Noto Sans font. Word text and tables
+remain editable, with repeated table headers, chapter bookmarks and page fields.
 
 Files use the issuing organization's name, colour and configured contact details,
-with the site as the recipient. These exports are formatted summaries, rather
-than replicas of every interactive report chart. Identical run data, organization
+with the site as the recipient. The PDF has numbered chapters, an accurate contents
+page and running headers/footers. Charts have labels, units, legends and captions;
+their saved data is also provided in tables. Identical run data, organization
 branding, template version and locked dependencies produce identical bytes;
 changing organization branding intentionally changes the document. Metadata and
 filenames use the saved assessment timestamp, never the download time. Generation
 requires no external service or browser. Downloads are audited and never cached.
-- Organization-branded, editable Word (`.docx`) proposal downloads with indicative quotations and system specifications. Branding (logo, colors, contact details) is managed by organization administrators in **Workspace > Administration > Organization settings**.
+- Organization-branded, editable Word (`.docx`) proposals with indicative quotations and system specifications. Exported names, colours and contact details are managed by organization administrators in **Workspace > Administration > Organization settings**.
 - V1 data-migration machinery (rehearsed; production cutover was a verified no-op — V1 held no user data).
 - Typed startup environment validation, structured JSON logging with redaction, security headers, error boundaries, `/api/health` + `/api/ready` (with DB check), CI (lint/typecheck/tests/audit/build/migration-drift).
 - A broad Vitest suite, env-gated database integration tests, and Playwright coverage for public and optional authenticated journeys.

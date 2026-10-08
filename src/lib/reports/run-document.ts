@@ -2,6 +2,31 @@ import type { RunRecord } from "@/features/workspace/run-queries";
 import { SUPPORTED_MARKETS } from "@/features/workspace/schemas";
 import { formatCurrencyAmount, formatMoneyMinor } from "@/lib/format";
 import { projectCashflows } from "@/domain/project-cashflows";
+import { completeRunDocument } from "./complete-run-document";
+
+export interface DocumentFigure {
+  id: string;
+  title: string;
+  caption: string;
+  kind: "line" | "bars" | "donut" | "diagram";
+  labels: string[];
+  unit: string;
+  series: { label: string; color: string; values: number[] }[];
+}
+export interface DocumentTable {
+  title: string;
+  columns: string[];
+  rows: string[][];
+  widths?: number[];
+}
+export interface DocumentSection {
+  title: string;
+  rows: [string, string][];
+  note?: string;
+  paragraphs?: string[];
+  tables?: DocumentTable[];
+  figures?: DocumentFigure[];
+}
 
 export interface DocumentBrand {
   name: string;
@@ -16,7 +41,10 @@ export interface RunDocument {
   date: string;
   color: string;
   filename: string;
-  sections: { title: string; rows: [string, string][]; note?: string }[];
+  recipient?: string;
+  preview?: boolean;
+  highlights?: { label: string; value: string }[];
+  sections: DocumentSection[];
 }
 
 /** A presentation model only: never rerun simulation or substitute annual results. */
@@ -40,7 +68,7 @@ export function buildRunDocument(run: RunRecord, brand: DocumentBrand): RunDocum
   ];
   if (i.generator) sizing.push(["Generator", `${i.generator.ratedKw.toFixed(1)} kW`]);
   if (i.engineeringSizing?.cost.currency === currency) sizing.push(["Indicative turnkey cost including VAT", formatCurrencyAmount(i.engineeringSizing.cost.total, currency, market?.countryCode, 2)]);
-  return {
+  const model: RunDocument = {
     issuer: brand.name,
     title: `Solar and storage proposal for ${run.siteName}`,
     date,
@@ -78,4 +106,5 @@ export function buildRunDocument(run: RunRecord, brand: DocumentBrand): RunDocum
       ] }] : []),
     ],
   };
+  return completeRunDocument(model, run, exponent);
 }
