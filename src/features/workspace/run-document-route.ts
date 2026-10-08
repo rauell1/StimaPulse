@@ -32,7 +32,7 @@ export async function exportRunDocument(params: Promise<{ runId: string }>, form
   try {
     const model = buildRunDocument(run, brand);
     const bytes = format === "docx" ? renderWordDocument(model) : await renderPdfDocument(model);
-    await db().insert(auditEvents).values({ organizationId, authUserId: session.user.id, action: "report.generate", subjectType: "calculation_run", subjectId: run.id, metadata: { format, templateVersion: 1 } });
+    await db().insert(auditEvents).values({ organizationId, authUserId: session.user.id, action: "report.generate", subjectType: "calculation_run", subjectId: run.id, metadata: { format, templateVersion: 2 } });
     return new Response(new Uint8Array(bytes), { headers: {
       "Content-Type": format === "docx" ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document" : "application/pdf",
       "Content-Disposition": `attachment; filename="${model.filename}.${format}"`,

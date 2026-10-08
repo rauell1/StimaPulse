@@ -7,9 +7,12 @@ import { runAuthoritativeServer } from "@/domain/engine";
 import type { RunRecord } from "@/features/workspace/run-queries";
 import { formatMoneyMinor, formatCurrencyAmount } from "@/lib/format";
 import { sizeSystem, DEFAULT_SIZING_REQUEST } from "@/domain/sizing";
+import { runAnnualSimulation } from "@/domain/annual-engine";
+import { annualizePreviewInputs } from "@/domain/annualize-preview";
 import { buildRunDocument } from "./run-document";
 import { renderWordDocument } from "./word-document";
 import { renderPdfDocument } from "./pdf-document";
+import { renderFigure } from "./figures";
 
 export function documentFixture(): RunRecord {
   const inputs = baseFixture();
@@ -23,6 +26,11 @@ export function documentFixture(): RunRecord {
 }
 
 describe("saved run document exports", () => {
+  it("renders empty energy charts and rejects invalid slice values", () => {
+    const figure = { id: "empty", title: "No energy", caption: "", kind: "donut" as const, labels: [], unit: "kWh", series: [{ label: "Grid", color: "#275D4A", values: [0] }] };
+    expect(Array.from(renderFigure(figure, "275D4A").slice(0, 8))).toEqual([137, 80, 78, 71, 13, 10, 26, 10]);
+    expect(() => renderFigure({ ...figure, series: [{ ...figure.series[0], values: [NaN] }] }, "275D4A")).toThrow("Invalid saved chart values");
+  });
   it("uses saved values, web currency formatting, zero metrics and preview status", () => {
     const run = documentFixture();
     const model = buildRunDocument(run, { name: run.organizationName });
@@ -64,6 +72,35 @@ describe("saved run document exports", () => {
     expect(document).not.toContain("StimaPulse");
     expect(strFromU8(parts["word/footer1.xml"])).toContain('w:instr="PAGE"');
     expect(strFromU8(parts["word/settings.xml"])).toContain('w:autoHyphenation w:val="false"');
+    const images = Object.keys(parts).filter(p => p.startsWith("word/media/"));
+    expect(images.length).toBeGreaterThanOrEqual(7);
+    expect(document).toContain("<w:drawing>");
+    expect(document).toContain("<w:tblHeader/>");
+    expect(document).toContain("Hourly dispatch and charging schedules");
+    expect(document).toContain('w:anchor="chapter0"');
+    for (const name of images) expect(Array.from(parts[name].slice(0, 8))).toEqual([137, 80, 78, 71, 13, 10, 26, 10]);
+  });
+  it("includes persisted annual, outlook, BOM and engineering details with exact chart points", () => {
+    const run = documentFixture();
+    run.inputs.engineeringSizing = sizeSystem(DEFAULT_SIZING_REQUEST);
+    const annualResult = runAnnualSimulation(annualizePreviewInputs(run.inputs));
+    const annual = { months: annualResult.months, annual: annualResult.annual, financial: annualResult.financial, metadata: annualResult.metadata };
+    run.outputs!.annual = annual;
+    run.outputs!.outlook = { version: "1", days: 60, points: [], daily: Array.from({ length: 60 }, (_, n) => ({ day: n + 1, dayType: "weekday", weather: "clear", cloudinessFrac: 0, solarKwh: 100 + n, demandKwh: 200 + n, gridImportKwh: 50 + n, minSocFrac: .2, maxSocFrac: .9 })), totalSolarKwh: 1, totalDemandKwh: 2, totalGridImportKwh: 3, minSocFrac: .2, maxSocFrac: .9 };
+    const model = buildRunDocument(run, { name: "Rauell Systems" });
+    const figures = model.sections.flatMap(s => s.figures ?? []);
+    expect(figures.find(f => f.id === "daily-power")!.series[0].values).toEqual(run.outputs!.hours.map(h => h.solarAcKw));
+    expect(figures.find(f => f.id === "monthly-energy")!.series[0].values).toEqual(annual.months.map(m => m.solarKwh));
+    for (const days of [7, 14, 30, 60]) {
+      const figure = figures.find(f => f.id === `outlook-${days}`)!;
+      expect(figure.labels).toHaveLength(days);
+      expect(figure.labels[0]).toBe("1"); expect(figure.labels.at(-1)).toBe(String(days));
+      expect(figure.series[0].values.at(-1)).toBe(99 + days);
+    }
+    const quote = model.sections.find(s => s.title === "Itemized quotation and scope")!;
+    expect(quote.tables![0].rows).toHaveLength(run.inputs.engineeringSizing.bom.lineItems.length);
+    expect(model.sections.find(s => s.title === "Hourly dispatch and charging schedules")!.tables![0].rows).toHaveLength(24);
+    expect(model.sections.find(s => s.title === "Equipment and engineering schedule")!.tables![0].rows.length).toBeGreaterThan(0);
   });
   it("generates byte-identical PDFs with run metadata and embedded fonts", async () => {
     const model = buildRunDocument(documentFixture(), { name: "Rauell Systems" });
@@ -72,14 +109,19 @@ describe("saved run document exports", () => {
     const pdf = await PDFDocument.load(first);
     expect(pdf.getAuthor()).toBe("Rauell Systems");
     expect(pdf.getCreationDate()?.toISOString()).toBe(model.date);
-    expect(pdf.getPageCount()).toBeGreaterThan(0);
+    expect(pdf.getPageCount()).toBeGreaterThan(5);
     expect(strFromU8(first)).toContain("/FontFile2");
+    expect(strFromU8(first)).toContain("/Subtype /Image");
     const parser = new PDFParse({ data: first });
     try {
       const { text } = await parser.getText();
       expect(text).toContain("PLANNING PREVIEW");
       expect(text.replace(/\s+/g, " ")).toContain(formatMoneyMinor(123456789, "KES", 2, "KE").replace(/\s+/g, " "));
       expect(text).toContain("0.0 years");
+      expect(text).toContain("Inside this proposal");
+      expect(text).toContain("Daily energy and resilience");
+      expect(text).toContain("No chronological annual result is saved");
+      expect(text).toContain("No multi-day series is saved");
     } finally { await parser.destroy(); }
   });
 });
