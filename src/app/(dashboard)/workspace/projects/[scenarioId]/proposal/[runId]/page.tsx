@@ -57,6 +57,7 @@ export default async function ProposalPage({ params }: { params: Promise<{ scena
       <div className="report-toolbar no-print">
         <Link className="text-link" href={`/workspace/projects/${scenarioId}`}>Back to project</Link>
         <PrintReportButton />
+        <a className="primary-button" href={`/api/runs/${run.id}/export/docx`}>Download Word</a>
         <Link className="oauth-button" href={`/workspace/projects/${scenarioId}/report/${run.id}`}>Full engineering report</Link>
         <Link className="oauth-button" href={`?run=${run.id}`} scroll={false}>Ask about this proposal</Link>
       </div>
@@ -67,9 +68,9 @@ export default async function ProposalPage({ params }: { params: Promise<{ scena
         </p>
       )}
       <header className="proposal-cover">
-        <p className="eyebrow"><span /> StimaPulse proposal</p>
+        <p className="eyebrow"><span /> {run.organizationName} proposal</p>
         <h1>Solar and storage proposal for {run.siteName}</h1>
-        <p>Prepared for {run.organizationName} using the {run.scenarioName} project option.</p>
+        <p>Prepared for {run.siteName} using the {run.scenarioName} project option.</p>
         <div className="proposal-hero-kpis">
           <strong>{inputs.pv.dcKwp.toFixed(1)} kWp solar</strong>
           <strong>{inputs.battery.usableKwh.toFixed(1)} kWh storage</strong>

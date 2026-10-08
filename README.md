@@ -42,6 +42,7 @@ For the maintained operational snapshot and current priorities, see [docs/CURREN
 - **AI Document Extraction**: Robust background extraction of PDF/document data using an isolated NVIDIA NIM model. Decoupled from Webhook timeouts via background processing (`after()`) and frontend polling (`<AutoFillButton />`) for a responsive UI.
 - **StimaPulse AI Assistant**: An inline floating chat widget inside the workspace, powered by `meta/llama-3.1-70b-instruct` (128k context window). Provides instant, context-aware answers about the active calculation run or preview without blocking or crashing on Vercel timeouts.
 - Engineering reports rendered from persisted runs (print-to-PDF) and JSON run exports; validation scope in [docs/VALIDATION.md](./docs/VALIDATION.md).
+- Organization-branded, editable Word (`.docx`) proposal downloads with indicative quotations and system specifications. Branding (logo, colors, contact details) is managed by organization administrators in **Workspace > Administration > Organization settings**.
 - V1 data-migration machinery (rehearsed; production cutover was a verified no-op — V1 held no user data).
 - Typed startup environment validation, structured JSON logging with redaction, security headers, error boundaries, `/api/health` + `/api/ready` (with DB check), CI (lint/typecheck/tests/audit/build/migration-drift).
 - A broad Vitest suite, env-gated database integration tests, and Playwright coverage for public and optional authenticated journeys.

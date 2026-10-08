@@ -41,6 +41,11 @@ export function WorkspaceNavLinks({ role, isSuperAdmin = false }: { role: Organi
   // spares other roles a destination that would refuse them.
   if (role === "owner" || role === "admin") {
     adminDestinations.push(CATALOG_DESTINATION);
+    adminDestinations.push({
+      href: "/workspace/organization",
+      label: "Organization settings",
+      description: "Manage branding and workspace details",
+    });
   }
 
   if (isSuperAdmin) {
