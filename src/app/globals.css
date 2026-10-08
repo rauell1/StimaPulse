@@ -356,6 +356,31 @@ body > main { flex:1 0 auto; }
 .proposal-cover h1 { max-width:700px; margin:16px 0; }
 .proposal-cover p { color:rgba(255,255,255,.85); }
 .proposal-cover .eyebrow { color:#d7e9a5; }
+.proposal-document .proposal-cover { background:var(--proposal-brand); }
+.proposal-document-contents ol { columns:2; column-gap:32px; }
+.proposal-document-contents li { break-inside:avoid; padding:5px 0; text-align:left; }
+.proposal-document-chapter { padding:24px 0; }
+.proposal-document-figure { width:100%; max-width:900px; height:auto; display:block; margin:0 auto; }
+.proposal-document figure { margin:24px 0; break-inside:avoid; }
+.proposal-document figcaption { color:var(--muted); margin-top:12px; }
+.proposal-document-details { border-top:1px solid #d5ded8; padding:16px 0; }
+.proposal-document-details > summary { font-weight:700; cursor:pointer; }
+.proposal-document-table td, .proposal-document-table th { white-space:pre-line; overflow-wrap:anywhere; }
+.proposal-document-table caption { text-align:left; font-weight:700; padding:12px 0; }
+@media (max-width:700px) { .proposal-document-contents ol { columns:1; } }
+@media print {
+  .proposal-document .proposal-cover { break-after:page; }
+  .workspace-topbar, .workspace-mobile-menu, .workspace-switcher { display:none !important; }
+  .workspace-frame { display:block; }
+  .workspace-main-column, .workspace-standalone { padding:0; }
+  .proposal-document-contents { break-after:page; }
+  .proposal-document-chapter { break-before:page; }
+  .proposal-document-details > summary { display:none; }
+  .proposal-document .data-table-wrap { overflow:visible; }
+  .proposal-document-table { width:100%; table-layout:fixed; font-size:9pt; }
+  .proposal-document-table thead { display:table-header-group; }
+  .proposal-document-table tr { break-inside:avoid; }
+}
 .proposal-hero-kpis { display:flex; flex-wrap:wrap; gap:10px; margin-top:24px; }
 .proposal-hero-kpis strong { border:1px solid rgba(255,255,255,.25); border-radius:999px; padding:9px 14px; font-size:13px; }
 .proposal-next { margin-top:38px; padding:28px; border-radius:14px; background:#eef3e7; }

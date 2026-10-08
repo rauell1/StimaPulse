@@ -6,6 +6,7 @@ vi.mock("./run-queries", () => ({ getRunRecord: mocks.run }));
 vi.mock("@/lib/authz/membership", () => ({ resolveActor: mocks.actor }));
 vi.mock("@/lib/authz/policy", () => ({ can: mocks.can }));
 vi.mock("@/db", () => ({ db: () => ({ select: mocks.select, insert: () => ({ values: mocks.values }) }) }));
+vi.mock("./document-brand", () => ({ getDocumentBrand: async () => (await mocks.limit())[0] ?? null }));
 vi.mock("@/lib/reports/run-document", () => ({ buildRunDocument: mocks.build }));
 vi.mock("@/lib/reports/word-document", () => ({ renderWordDocument: mocks.word }));
 vi.mock("@/lib/reports/pdf-document", () => ({ renderPdfDocument: mocks.pdf }));
@@ -46,7 +47,7 @@ describe("organization-fenced document routes", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("cache-control")).toBe("private, no-store");
     expect(response.headers.get("content-disposition")).toContain(`.${format}`);
-    expect(mocks.values).toHaveBeenCalledWith(expect.objectContaining({ organizationId: "org", subjectId: runId, metadata: { format, templateVersion: 2 } }));
+    expect(mocks.values).toHaveBeenCalledWith(expect.objectContaining({ organizationId: "org", subjectId: runId, metadata: { format, templateVersion: 3 } }));
   });
   it("does not leak generation errors or send a file if audit fails", async () => {
     mocks.values.mockRejectedValueOnce(new Error("secret database detail"));

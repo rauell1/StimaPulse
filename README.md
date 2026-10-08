@@ -46,6 +46,13 @@ For the maintained operational snapshot and current priorities, see [docs/CURREN
 ### Word and PDF proposal downloads
 
 The results and proposal pages offer **Download Word** and **Download PDF**.
+Word is the primary proposal download for editing; PDF is the fixed document for
+sharing. **Print page** opens the browser's print dialog, rather than a second PDF
+download. The proposal page, Word and PDF all render the same saved-run content
+model, including financial definitions, organization branding, tables and figures.
+Detailed chapters collapse on screen and expand automatically for browser printing.
+Unstored solar sensitivity cases are excluded from every proposal format; viewing
+or downloading a proposal never launches additional simulations.
 Authenticated routes are `GET /api/runs/{runId}/export/docx` and
 `GET /api/runs/{runId}/export/pdf`. They require `report.generate` permission and
 retrieve the run through the organization-fenced Drizzle query. Incomplete runs
