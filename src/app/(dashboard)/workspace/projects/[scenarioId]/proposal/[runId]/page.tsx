@@ -58,6 +58,7 @@ export default async function ProposalPage({ params }: { params: Promise<{ scena
         <Link className="text-link" href={`/workspace/projects/${scenarioId}`}>Back to project</Link>
         <PrintReportButton />
         <a className="primary-button" href={`/api/runs/${run.id}/export/docx`}>Download Word</a>
+        <a className="oauth-button" href={`/api/runs/${run.id}/export/pdf`}>Download PDF</a>
         <Link className="oauth-button" href={`/workspace/projects/${scenarioId}/report/${run.id}`}>Full engineering report</Link>
         <Link className="oauth-button" href={`?run=${run.id}`} scroll={false}>Ask about this proposal</Link>
       </div>
