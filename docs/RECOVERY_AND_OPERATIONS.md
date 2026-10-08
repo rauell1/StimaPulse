@@ -69,6 +69,30 @@ section 5 once from the owner's PC.
 
 ## 4. Operational signals and notification
 
+### Calculations stuck waiting to start
+
+Queued/interrupted authoritative calculations have a 15-minute deadline when
+no worker holds a live lease. Recovery runs before job dispatch in both inline
+and QStash modes, on the signed-in project page and before requesting another
+calculation. It marks the run failed with a plain retry message and closes its
+outbox entry atomically. Active leased workers, completed runs and cancelled
+runs are preserved. An explicit administrator retry records a new deadline.
+
+Stop calculation atomically cancels the run and closes delivery intent, revoking
+the worker's attempt token so a late result cannot overwrite cancellation.
+Interrupted inline executions are marked failed immediately when the request
+can still write to the database; killed requests are recovered on the next
+project refresh or reconciliation. Saved inputs and completed reports are kept.
+
+If a retry also fails, check the deployed execution configuration rather than
+repeatedly creating runs. For QStash, verify `BACKGROUND_JOBS_MODE=qstash`, the
+production `APP_BASE_URL`, QStash publish/signing credentials, and worker delivery
+logs. Keep `/api/cron/reconcile-jobs` scheduled **every minute** in cron-job.org
+with the bearer `CRON_SECRET`. The twice-monthly tariff scan is a separate job and
+does not dispatch calculations. Never paste credentials into support messages.
+
+No database migration is required for this recovery behavior.
+
 - `/api/health`: process liveness and deployed commit only.
 - `/api/ready`: configuration and database readiness.
 - `/api/operations/status` (Bearer CRON_SECRET, no-store): HTTP 503 with `reasons` when

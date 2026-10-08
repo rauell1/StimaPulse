@@ -4,6 +4,7 @@ import { Client } from "@upstash/qstash";
 import { db } from "@/db";
 import { jobOutbox } from "@/db/schema";
 import { serverEnv } from "@/lib/config/env";
+import { expireStalledRuns } from "./run-recovery";
 export type JobKind = "authoritative-run" | "optimization-study" | "report-artifact";
 const routes: Record<JobKind, string> = { "authoritative-run": "authoritative-runs", "optimization-study": "optimization", "report-artifact": "report-artifacts" };
 export function outboxInsert(kind: JobKind, entityId: string, organizationId: string) {
@@ -31,6 +32,8 @@ export async function finishJob(kind: JobKind, entityId: string, attemptId: stri
 /** Persisted publication intent survives failed publish and ambiguous acknowledgements. */
 export async function dispatchOutbox(limit = 20) {
   const env = serverEnv();
+  // Applies in inline mode too: killed requests must not leave runs queued forever.
+  await expireStalledRuns();
   if (env.BACKGROUND_JOBS_MODE !== "qstash" && env.REPORT_ARTIFACTS_MODE !== "blob") return { published: 0, failed: 0 };
   await db().execute(sql`UPDATE job_outbox SET state='failed', updated_at=now() WHERE attempts>=5 AND state NOT IN ('succeeded','failed') AND (lease_until IS NULL OR lease_until<=now())`);
   await db().execute(sql`UPDATE calculation_runs r SET status='failed',completed_at=now(),failure_code='retry-exhausted',failure_message='Background execution was interrupted too often. Contact support.'

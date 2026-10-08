@@ -15,6 +15,7 @@ import { formatMoneyMinor } from "@/lib/format";
 import { LocalTime } from "@/components/local-time";
 import { computeAllInRate } from "@/domain/tariffs";
 import { loadKplcCatalog } from "@/lib/tariffs/kplc-store";
+import { expireStalledRuns } from "@/lib/jobs/run-recovery";
 
 const RUN_STATUS_LABELS: Record<string, string> = {
   queued: "Waiting to start",
@@ -32,6 +33,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ scenar
   if (!context?.organization) redirect("/auth/sign-in");
   const { scenarioId } = await params;
   const detail = await safeQuery("project detail", async () => {
+    await expireStalledRuns(context.organization!.id, scenarioId);
     const [scenario, runs] = await Promise.all([
       getScenario(context.organization!.id, scenarioId),
       listRuns(context.organization!.id, scenarioId),
@@ -282,6 +284,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ scenar
                   <p className="ws-muted">
                     <LocalTime date={item.createdAt} /> · {item.engineName} v{item.engineVersion}
                   </p>
+                  {item.status === "failed" && <p role="status">{item.failureMessage ?? "The calculation could not finish. Please try again."}</p>}
                 </div>
                 {item.status === "queued" || item.status === "running" ? <CancelRunButton runId={item.id} /> : null}
                 <span className="run-links">
