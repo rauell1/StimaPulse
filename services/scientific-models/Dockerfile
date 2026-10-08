@@ -9,6 +9,7 @@ RUN --mount=type=secret,id=proxy_ca \
     if [ -f /run/secrets/proxy_ca ]; then export SSL_CERT_FILE=/run/secrets/proxy_ca; fi; \
     uv sync --frozen --all-extras --no-dev
 COPY . .
+RUN chmod -R a+rX /app
 ENV PATH="/app/.venv/bin:$PATH" MPLCONFIGDIR=/tmp/matplotlib
 USER 10001:10001
 EXPOSE 8000
