@@ -313,7 +313,7 @@ body > main { flex:1 0 auto; }
 .report section:last-of-type { border-bottom:none; }
 .report h2 { font:700 22px var(--font-display); letter-spacing:-.02em; padding-bottom:10px; margin:0 0 16px; color:var(--ink); }
 .report p,.report li {
-  max-width:76ch;
+  max-width:100%;
   font-size:15px;
   line-height:1.75;
   color:#2c3531;
@@ -325,6 +325,7 @@ body > main { flex:1 0 auto; }
   font-kerning:normal;
   font-variant-ligatures:common-ligatures;
 }
+.report p { width:100%; }
 .report-meta,.report-table { width:100%; border-collapse:collapse; font-size:14px; max-width:100%; margin-top:16px; }
 .report-meta th,.report-table th { text-align:left; color:var(--ink); font-weight:700; padding:12px 16px 12px 0; width:220px; vertical-align:top; white-space:nowrap; }
 .report-meta td,.report-table td { padding:12px 0; word-break:break-word; line-height:1.6; color:#222; }
