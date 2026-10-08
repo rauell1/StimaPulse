@@ -9,7 +9,7 @@ dependencies = [
 
 [project.optional-dependencies]
 historical = ["solar-data-tools>=2.0,<3"]
-raytrace = ["bifacial-radiance>=0.5,<1"]
+raytrace = ["bifacial-radiance>=0.5.4,<1"]
 
 [dependency-groups]
 dev = ["pytest>=9.1.1", "httpx>=0.28,<1"]
