@@ -104,6 +104,8 @@ jobs:
       - name: Install locked scientific models and optional study engines
         working-directory: services/scientific-models
         run: uv sync --locked --all-extras
+      - name: Install Radiance package runtime library
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libtk8.6
       - name: Scientific physics, quality, 3D and service security tests
         working-directory: services/scientific-models
         run: |
@@ -112,10 +114,11 @@ jobs:
           fi
           uv run --frozen --all-extras python - <<'PY'
           import xml.etree.ElementTree as ET
-          for failure in ET.parse('/tmp/solar-science-tests.xml').iter('failure'):
-              message = (failure.get('message') or 'Scientific test failed')[:1500]
-              message = message.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
-              print('::error::' + message)
+          for case in ET.parse('/tmp/solar-science-tests.xml').iter('testcase'):
+              for failure in case.findall('failure'):
+                  message = (case.get('name') + ': ' + (failure.get('message') or 'Scientific test failed'))[:8000]
+                  message = message.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+                  print('::error::' + message)
           PY
           exit 1
         env:

@@ -30,6 +30,15 @@ it("rejects incomplete weather and capacity violations",()=>{
   expect(()=>weatherAnnualInputs(baseFixture(),science)).toThrow("inverter capacity");
   expect(solarStudySchema.safeParse({latitude:0,longitude:0,rowWidthM:5,rowPitchM:2}).success).toBe(false);
 });
+it("buckets weather-modelled generation into the site's local calendar month",()=>{
+  const annual=weatherAnnualInputs(baseFixture(),scienceFixture());
+  annual.startAt="2025-01-31T20:00:00Z";
+  annual.pv.degradationFracPerYear=0;
+  annual.series.solarAcKw!.fill(0);annual.series.solarAcKw![0]=1;annual.series.solarAcKw![1]=1;
+  annual.grid.outageIndices=[];
+  const result=runAnnualSimulation(annual);
+  expect(result.months[0].solarKwh).toBe(1);expect(result.months[1].solarKwh).toBe(1);
+});
 it("preserves missing readings, requires time zones and parses optional measured weather",()=>{
   const rows=parseSolarReadings('timestamp,solar_kw,poa_wm2,ambient_temp_c,wind_mps\n2026-01-01T10:00:00+03:00,,500,25,2\n2026-01-01T11:00:00+03:00,3,600,26,2');
   expect(rows[0].solarKw).toBeNull();expect(rows[1].solarKw).toBe(3);expect(rows[0].poaWm2).toBe(500);

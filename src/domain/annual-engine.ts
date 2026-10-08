@@ -76,6 +76,7 @@ export function runAnnualSimulation(rawInputs: unknown): AnnualSimulationResult 
   const inputs = annualSimulationInputsSchema.parse(rawInputs);
   const durationHours = inputs.resolutionMinutes / 60;
   const startMs = Date.parse(inputs.startAt);
+  const localMonth = inputs.series.solarAcKw ? new Intl.DateTimeFormat("en-GB", { timeZone:inputs.timezone,month:"numeric" }) : null;
   const outageIndices = new Set(inputs.grid.outageIndices);
   const etaHalf = Math.sqrt(inputs.battery.roundTripEffFrac);
   const reserveKwh = inputs.battery.usableKwh * inputs.battery.reserveFrac;
@@ -100,7 +101,7 @@ export function runAnnualSimulation(rawInputs: unknown): AnnualSimulationResult 
   for (let index = 0; index < inputs.series.loadKw.length; index++) {
     const timestampMs = startMs + index * inputs.resolutionMinutes * 60_000;
     const timestamp = new Date(timestampMs).toISOString();
-    const monthIndex = new Date(timestampMs).getUTCMonth();
+    const monthIndex = localMonth ? Number(localMonth.format(new Date(timestampMs)))-1 : new Date(timestampMs).getUTCMonth();
     const elapsedYears = index / ((365 * 24 * 60) / inputs.resolutionMinutes);
     const pvCapacityFactor = Math.max(
       0,

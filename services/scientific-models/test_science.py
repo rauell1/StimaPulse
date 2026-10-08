@@ -7,6 +7,20 @@ from monitoring import MonitoringRequest, analyse
 from raytrace import run_carport
 
 @pytest.fixture
+def child_diagnostics(monkeypatch):
+    import subprocess
+    messages = []
+    original = subprocess.Popen
+    class DiagnosticProcess(original):
+        def communicate(self, *args, **kwargs):
+            output = super().communicate(*args, **kwargs)
+            if self.returncode and output[1]:
+                messages.append(output[1][-6000:])
+            return output
+    monkeypatch.setattr("isolated.subprocess.Popen",DiagnosticProcess)
+    return messages
+
+@pytest.fixture
 def inputs():
     return {"site":{"timezone":"Africa/Nairobi"},"solarResource":{"study":Geometry(latitude=-4,longitude=39,locationConfirmed=True).model_dump()},
             "pv":{"dcKwp":10,"gammaFracPerC":-0.004,"soilingLossFrac":0.03,"otherLossFrac":0.08},
@@ -65,11 +79,11 @@ def test_measured_weather_is_required_for_weather_corrected_performance(inputs):
     assert result["comparisonBasis"] == "matched-weather"
     assert result["expectedKwh"] > 0 and result["performanceRatio"] is not None
 
-def test_carport_runs_actual_radiance_binaries_and_keeps_snapshot_scope(monkeypatch):
+def test_carport_runs_actual_radiance_binaries_and_keeps_snapshot_scope(monkeypatch,child_diagnostics):
     pytest.importorskip("pyradiance")
     monkeypatch.setenv("SOLAR_RADIANCE_ANALYSIS","true")
     result = run_carport(Geometry(latitude=-4,longitude=39,mode="carport"))
-    assert result["status"] == "available", result
+    assert result["status"] == "available", (result,child_diagnostics)
     assert result["frontWm2"] > 0 and result["rearWm2"] > 0
     assert "Not annual energy" in result["scope"]
 
@@ -80,7 +94,7 @@ def test_carport_and_long_term_analysis_fail_explicitly_when_disabled(monkeypatc
     assert run_carport(Geometry(latitude=0,longitude=0))["reasonCode"] == "not-configured"
     assert analyse_history(None,5)["reasonCode"] == "not-configured"
 
-def test_actual_historical_pipeline_keeps_decline_and_loss_signs(monkeypatch):
+def test_actual_historical_pipeline_keeps_decline_and_loss_signs(monkeypatch,child_diagnostics):
     pytest.importorskip("solardatatools")
     from history import analyse_history
     monkeypatch.setenv("SOLAR_HISTORICAL_ANALYSIS","true")
@@ -89,7 +103,7 @@ def test_actual_historical_pipeline_keeps_decline_and_loss_signs(monkeypatch):
     power *= 1+0.15*np.sin(dates.dayofyear.to_numpy()*np.pi/182.5)
     power *= 1-0.01*np.arange(len(dates))/len(dates)
     result = analyse_history(pd.Series(power,index=dates),5)
-    assert result["status"] == "available", result
+    assert result["status"] == "available", (result,child_diagnostics)
     assert 0 <= result["soilingLossFrac"] <= 1
     assert 0 < result["degradationFracPerYear"] < 0.05
 

@@ -115,7 +115,7 @@ def run_solar(inputs, input_hash):
         raise ValueError("Confirm the site location before requesting weather")
     weather, dataset_hash, meta = weather_for(geometry.latitude, geometry.longitude)
     poa, ac, losses, rear_gain, clipped = calculate(inputs, weather, geometry)
-    monthly = ac.groupby(ac.index.month).sum()
+    monthly = ac.groupby(ac.index.tz_convert(inputs["site"]["timezone"]).month).sum()
     radiance = unavailable("not-configured", "A detailed 3D study was not requested.")
     if geometry.mode == "carport":
         from raytrace import run_carport
