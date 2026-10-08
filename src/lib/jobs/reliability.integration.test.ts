@@ -112,7 +112,7 @@ describe.skipIf(!local)('durable jobs and atomic budgets on real PostgreSQL',()=
   async function queuedRun(owner = org, ageMinutes = 20, withJob = true) {
     const site=crypto.randomUUID(),scenario=crypto.randomUUID(),assumption=crypto.randomUUID(),run=crypto.randomUUID();
     const orm=drizzle(database),inputs=baseFixture();
-    await orm.insert(sites).values({id:site,organizationId:owner,name:'Recovery site',countryCode:'KE',timezone:'Africa/Nairobi'});
+    await orm.insert(sites).values({id:site,organizationId:owner,name:`Recovery site ${site}`,countryCode:'KE',timezone:'Africa/Nairobi'});
     await orm.insert(scenarios).values({id:scenario,siteId:site,name:'Recovery scenario'});
     await orm.insert(assumptionSets).values({id:assumption,scenarioId:scenario,version:1,schemaVersion:inputs.schemaVersion,data:{previewInputs:inputs},createdBy:'fixture'});
     await orm.insert(calculationRuns).values({id:run,scenarioId:scenario,assumptionSetId:assumption,engineName:'fixture',engineVersion:'fixture',schemaVersion:inputs.schemaVersion,authority:'authoritative',inputs,requestedBy:'fixture',createdAt:new Date(Date.now()-ageMinutes*60_000)});
