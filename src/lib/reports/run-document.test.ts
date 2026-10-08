@@ -102,6 +102,28 @@ describe("saved run document exports", () => {
     expect(model.sections.find(s => s.title === "Hourly dispatch and charging schedules")!.tables![0].rows).toHaveLength(24);
     expect(model.sections.find(s => s.title === "Equipment and engineering schedule")!.tables![0].rows.length).toBeGreaterThan(0);
   });
+  it("keeps long cover continuations ahead of paginated contents and accurate chapter numbers", async () => {
+    const run = documentFixture();
+    run.siteName = "Long project name ".repeat(11).slice(0, 200);
+    const model = buildRunDocument(run, { name: "Long organization name ".repeat(10).slice(0, 200) });
+    const diagram = model.sections.find(s => s.figures?.some(f => f.id === "system-diagram"))!;
+    model.sections = Array.from({ length: 20 }, (_, n) => ({ title: `Assessment chapter ${n + 1}`, rows: [], figures: n === 0 ? diagram.figures : [] }));
+    const parser = new PDFParse({ data: await renderPdfDocument(model) });
+    try {
+      const { pages } = await parser.getText();
+      const contentsStart = pages.findIndex(p => p.text.includes("Inside this proposal"));
+      const chapterStart = pages.findIndex(p => p.text.includes("CHAPTER 01"));
+      expect(contentsStart).toBeGreaterThan(0);
+      expect(pages.slice(0, contentsStart).map(p => p.text).join(" ")).toContain("PLANNING PREVIEW");
+      const contents = pages.slice(contentsStart, chapterStart).map(p => p.text).join(" ");
+      expect(contents).toContain("Contents continued");
+      for (let n = 1; n <= 20; n++) {
+        const chapterPage = pages.findIndex(p => p.text.includes(`CHAPTER ${String(n).padStart(2, "0")}`));
+        expect(contents).toMatch(new RegExp(`Assessment chapter ${n}\\s+${chapterPage + 1}(?:\\s|$)`));
+      }
+      expect(pages.slice(chapterStart).every(p => !p.text.includes("Inside this proposal"))).toBe(true);
+    } finally { await parser.destroy(); }
+  }, 30_000);
   it("generates byte-identical PDFs with run metadata and embedded fonts", async () => {
     const model = buildRunDocument(documentFixture(), { name: "Rauell Systems" });
     const first = await renderPdfDocument(model);

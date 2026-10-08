@@ -35,7 +35,7 @@ export async function renderPdfDocument(model: RunDocument): Promise<Uint8Array>
   const brand = rgb(...([0, 2, 4].map(i => parseInt(model.color.slice(i, i + 2), 16) / 255) as [number, number, number]));
   const pngs = renderDocumentFigures(model), images = new Map<string, Awaited<ReturnType<typeof pdf.embedPng>>>();
   for (const [id, bytes] of pngs) images.set(id, await pdf.embedPng(bytes));
-  const cover = pdf.addPage([W, H]), contents = pdf.addPage([W, H]);
+  const cover = pdf.addPage([W, H]);
   let page = cover, y = H - 80, chapter = "Proposal";
   const text = (value: string, x: number, at: number, size = 10, color = ink) => page.drawText(clean(value), { x, y: at, font, size, color });
   const newPage = () => { page = pdf.addPage([W, H]); y = H - 100; };
@@ -98,6 +98,19 @@ export async function renderPdfDocument(model: RunDocument): Promise<Uint8Array>
   const diagram = images.get("system-diagram");
   if (diagram) { const imageHeight = CW * 780 / 1400; ensure(imageHeight + 30); page.drawImage(diagram, { x: M, y: y - imageHeight, width: CW, height: imageHeight }); y -= imageHeight + 25; }
   draw(model.preview ? "PLANNING PREVIEW. Confirm an authoritative run before using this proposal for a purchasing decision." : "AUTHORITATIVE ASSESSMENT. Confirm site conditions, equipment availability and commercial terms before procurement.", 10);
+  // Reserve contents pages only after the complete cover, using the same row
+  // heights as the final rendering. This keeps all chapter page numbers stable.
+  const contentsGroups: { index: number; lines: string[] }[][] = [[]];
+  let contentsY = H - 100 - 26 * 1.6 - 16;
+  model.sections.forEach((section, index) => {
+    const lines = wrap(`${String(index + 1).padStart(2, "0")}   ${section.title}`, font, 11, CW - 35);
+    const height = lines.length * 18 + 32;
+    if (contentsY - height < 65 && contentsGroups.at(-1)!.length) {
+      contentsGroups.push([]); contentsY = H - 100 - 26 * 1.6 - 16;
+    }
+    contentsGroups.at(-1)!.push({ index, lines }); contentsY -= height;
+  });
+  const contentsPages = contentsGroups.map(() => pdf.addPage([W, H]));
   const sectionPages: number[] = [], running = new Map<number, string>();
   for (const [index, section] of model.sections.entries()) {
     chapter = section.title; newPage(); sectionPages.push(pdf.getPageCount());
@@ -119,16 +132,18 @@ export async function renderPdfDocument(model: RunDocument): Promise<Uint8Array>
     for (let n = firstPage; n <= pdf.getPageCount(); n++) running.set(n, chapter);
   }
   // Contents populated from actual pagination, rather than guessed page numbers.
-  page = contents; y = H - 100; draw("Inside this proposal", 26, true);
-  for (const [index, section] of model.sections.entries()) {
-    const lines = wrap(`${String(index + 1).padStart(2, "0")}   ${section.title}`, font, 11, CW - 35);
-    for (const line of lines) { text(line, M, y, 11); y -= 18; }
-    text(String(sectionPages[index]), W - M - 18, y + 18, 11, brand);
-    y -= 13; page.drawLine({ start: { x: M, y }, end: { x: W - M, y }, thickness: .5, color: pale }); y -= 19;
+  for (const [groupIndex, entries] of contentsGroups.entries()) {
+    page = contentsPages[groupIndex]; y = H - 100;
+    draw(groupIndex ? "Contents continued" : "Inside this proposal", 26, true);
+    for (const { index, lines } of entries) {
+      for (const line of lines) { text(line, M, y, 11); y -= 18; }
+      text(String(sectionPages[index]), W - M - 18, y + 18, 11, brand);
+      y -= 13; page.drawLine({ start: { x: M, y }, end: { x: W - M, y }, thickness: .5, color: pale }); y -= 19;
+    }
   }
   for (const [index, p] of pdf.getPages().entries()) {
     page = p;
-    if (index > 1) {
+    if (running.has(index + 1)) {
       text(wrap(model.issuer, font, 8, 235)[0] ?? model.issuer, M, H - 40, 8, muted);
       const label = running.get(index + 1) ?? "Proposal";
       const shortened = wrap(label, font, 8, 235)[0] ?? label;
