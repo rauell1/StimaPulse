@@ -1,8 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%" height="100%">
-  <g transform="translate(50, 50)">
-    <!-- Ink Loop -->
-    <rect x="-30" y="-17" width="60" height="34" rx="17" ry="17" transform="rotate(-35)" fill="none" stroke="#13241F" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <!-- Moss Green Loop -->
-    <rect x="-30" y="-17" width="60" height="34" rx="17" ry="17" transform="rotate(35)" fill="none" stroke="#275D4A" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <path d="M74 18H43C15 18 14 53 35 53L44 42L69 61C89 77 73 82 60 82H24" stroke="#275D4A" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
