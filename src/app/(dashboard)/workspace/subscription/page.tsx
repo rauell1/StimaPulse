@@ -33,12 +33,12 @@ export default async function SubscriptionPage() {
     <header><h1>Plan and usage</h1><p>Your organization shares one plan and calculation allowance.</p></header>
     <section className="subscription-summary" aria-label="Current plan">
       <div><h2>{allowance.name}</h2><p>{org.name}</p><p>{expired ? "Paid access expired. Free allowances now apply." : plan === "free" ? "No subscription payment is required." : org.planExpiresAt ? `Valid through ${date(new Date(org.planExpiresAt.getTime() - 1))}. Contact us to renew.` : "Existing paid access has no recorded expiry. Contact an administrator to confirm its renewal date."}</p></div>
-      <div><strong>{Math.max(0, allowance.calculationsPerMonth - used)} of {allowance.calculationsPerMonth}</strong><p>Server calculations remaining this month</p><p>{Math.max(0, allowance.calculationsPerDay - daily)} remaining today. Monthly allowance resets {date(nextMonth())} at 3:00 AM Nairobi time.</p></div>
+      <div><strong>{Math.max(0, allowance.calculationsPerMonth - used)} of {allowance.calculationsPerMonth}</strong><p>Calculations remaining this month</p><p>{Math.max(0, allowance.calculationsPerDay - daily)} remaining today. Monthly allowance resets {date(nextMonth())} at 3:00 AM Nairobi time.</p></div>
     </section>
-    <p>Planning previews and saved results remain available on every plan. The calculation method is the same for everyone. Submitted server calculations use your allowance even if you later cancel or delete them; failed saves do not. Opening an existing result does not use another calculation.</p>
+    <p>Your draft and planning preview do not use your calculation allowance. Choosing Calculate results uses one calculation, even if you later cancel it or it does not finish. Opening saved results does not use another calculation. Everyone uses the same calculation method.</p>
     {pending && <section className="subscription-summary"><div><h2>Request pending</h2><p>We are reviewing your request for {PLANS[pending.requested_plan as "pro" | "enterprise"].name}. We will arrange payment with you directly.</p></div>{manage && <PlanForm action={cancelPlanRequestAction} label="Cancel request"><input type="hidden" name="requestId" value={String(pending.id)} /></PlanForm>}</section>}
     <div className="subscription-plans">{Object.entries(PLANS).map(([tier, item]) => <section className="subscription-card" key={tier}>
-      <h2>{item.name}</h2><p>{item.description}</p><p><strong>{item.calculationsPerMonth} server calculations per month</strong></p>
+      <h2>{item.name}</h2><p>{item.description}</p><p><strong>{item.calculationsPerMonth} calculations per month</strong></p>
       {tier === "free" ? <p>Planning previews, saved results and data exports.</p> : <p>Word and PDF proposals, custom tariffs, optimization, procurement, fleet and financial tools.</p>}
       {tier === plan && <p><strong>Current plan</strong></p>}
       {tier !== "free" && manage && !pending && <PlanForm action={requestPlanAction} label={tier === plan ? "Request renewal" : "Request this plan"}><input type="hidden" name="requestedPlan" value={tier} /></PlanForm>}
