@@ -64,6 +64,23 @@ describe("inline email branding", () => {
       .rejects.toThrow("Email send failed with status 422");
   });
 
+  it("retries an invitation on a transient failure with an identical idempotency key and body", async () => {
+    fetchMock.mockRejectedValueOnce(new Error("network timeout"));
+    await sendEmail({ to: "test@example.com", ...renderWaitlistConfirm({ confirmUrl: "https://example.com/confirm" }), idempotencyKey: "access-invitation/test" });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const first = fetchMock.mock.calls[0][1];
+    const second = fetchMock.mock.calls[1][1];
+    expect(first.headers["Idempotency-Key"]).toBe("access-invitation/test");
+    expect(second.headers).toEqual(first.headers);
+    expect(second.body).toBe(first.body);
+  });
+
+  it("honors a short provider retry delay for idempotent invitations", async () => {
+    fetchMock.mockResolvedValueOnce(new Response("rate limited", { status: 429, headers: { "Retry-After": "1" } }));
+    await sendEmail({ to: "test@example.com", subject: "Invite", html: "<p>Invite</p>", text: "Invite", idempotencyKey: "invite/test" });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
   it("does not attempt delivery when production credentials are missing", async () => {
     mocks.env.RESEND_API_KEY = "";
     await expect(sendEmail({ to: "test@example.com", ...renderWaitlistConfirm({ confirmUrl: "https://example.com/confirm" }) }))

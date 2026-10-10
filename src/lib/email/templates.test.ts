@@ -6,6 +6,7 @@ import {
   renderWaitlistWelcome,
   renderWelcome,
   renderAccessInvitation,
+  renderOrganizationSetup,
   renderQuotationReminder,
   renderAnnouncement,
 } from "./templates";
@@ -22,6 +23,7 @@ describe("email templates", () => {
       renderConfirmSubscription({ confirmUrl: "https://energy.example/newsletter/confirm?token=x" }),
       renderWaitlistConfirm({ confirmUrl: "https://energy.example/waitlist/confirm?token=x" }),
       renderWaitlistWelcome({}), renderQuotationReminder(),
+      renderOrganizationSetup({ signInUrl: "https://energy.example/auth/sign-in?next=%2Fworkspace" }),
       renderAccessInvitation({ signInUrl: "https://energy.example/auth/sign-in" }),
       renderWelcome({ categories: [], unsubscribeUrl: "https://energy.example/u", preferencesUrl: "https://energy.example/p" }),
       renderAnnouncement({ subject: "News", body: "Saved improvements.", baseUrl: "https://energy.example" }),

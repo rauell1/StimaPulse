@@ -21,6 +21,8 @@ export interface SendEmailInput {
   text: string;
   /** Extra headers, e.g. List-Unsubscribe for one-click unsubscribe. */
   headers?: Record<string, string>;
+  /** Provider deduplication for a specific notification attempt. */
+  idempotencyKey?: string;
 }
 
 export type SendEmailResult =
@@ -49,11 +51,12 @@ export async function sendEmail(
     return { status: "skipped", reason };
   }
 
-  const response = await fetch(RESEND_ENDPOINT, {
+  const options = {
     method: "POST",
     headers: {
       Authorization: `Bearer ${env.RESEND_API_KEY}`,
       "Content-Type": "application/json",
+      ...(input.idempotencyKey ? { "Idempotency-Key": input.idempotencyKey } : {}),
     },
     body: JSON.stringify({
       from: brandedSender(env.EMAIL_FROM),
@@ -73,7 +76,25 @@ export async function sendEmail(
         }],
       } : {}),
     }),
-  });
+  };
+  const attempts = input.idempotencyKey ? 3 : 1;
+  let response: Response | undefined;
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    try {
+      response = await fetch(RESEND_ENDPOINT, { ...options, signal: AbortSignal.timeout(15_000) });
+    } catch {
+      if (attempt === attempts - 1) throw new Error("Email delivery could not be confirmed.");
+      await new Promise(resolve => setTimeout(resolve, 1_000));
+      continue;
+    }
+    if (response.ok || attempt === attempts - 1 || (response.status !== 429 && response.status < 500)) break;
+    const retryAfter = response.headers.get("retry-after");
+    const seconds = retryAfter === null ? 1 : /^\d+$/.test(retryAfter) ? Number(retryAfter) : Math.max(0, (Date.parse(retryAfter) - Date.now()) / 1000);
+    if (seconds > 5) break; // Surface long provider backoff instead of exceeding the serverless request budget.
+    await response.body?.cancel();
+    await new Promise(resolve => setTimeout(resolve, Number.isFinite(seconds) ? Math.max(1, seconds) * 1000 : 1_000));
+  }
+  if (!response) throw new Error("Email delivery could not be confirmed.");
 
   if (!response.ok) {
     // Resend returns a JSON error body; never log the recipient's content.

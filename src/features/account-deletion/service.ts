@@ -11,6 +11,8 @@ import {
   platformAuditEvents,
   auditEvents,
   emailSubscribers,
+  waitlistEntries,
+  accessInvitations,
   organizationMembers,
   organizations,
   type OrganizationRole,
@@ -112,6 +114,8 @@ async function eraseAppData(
   }
 
   operations.push(
+    database.delete(accessInvitations).where(eq(accessInvitations.email, email.toLowerCase())),
+    database.delete(waitlistEntries).where(eq(waitlistEntries.email, email.toLowerCase())),
     database.delete(assessmentDrafts).where(eq(assessmentDrafts.authUserId, authUserId)),
     database.delete(consentReceipts).where(eq(consentReceipts.authUserId, authUserId)),
     database.delete(platformAuditEvents).where(eq(platformAuditEvents.authUserId, authUserId)),

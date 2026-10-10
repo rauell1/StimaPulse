@@ -1,15 +1,13 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { isSuperAdmin } from "@/lib/admin";
-import { db } from "@/db";
-import { waitlistEntries } from "@/db/schema";
-import { desc } from "drizzle-orm";
-import { sendInviteAction } from "./actions";
+import { listAccessRecipients, type AccessOverview } from "@/features/access-invitations/service";
+import { NotificationForm, RevokeForm } from "./notification-form";
 import { LocalTime } from "@/components/local-time";
-import { serverEnv } from "@/lib/config/env";
-import { INVITES_UNAVAILABLE_MESSAGE } from "./messages";
+
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 300;
 
 export default async function InvitesPage() {
   const { data: session } = await auth.getSession();
@@ -17,15 +15,11 @@ export default async function InvitesPage() {
     redirect("/workspace");
   }
 
-  const invitesAvailable = serverEnv().PUBLIC_REGISTRATIONS_ENABLED;
-  let entries: (typeof waitlistEntries.$inferSelect)[] = [];
+  let entries: AccessOverview[] = [];
   let fetchError: string | null = null;
 
   try {
-    entries = await db()
-      .select()
-      .from(waitlistEntries)
-      .orderBy(desc(waitlistEntries.confirmedAt));
+    entries = await listAccessRecipients();
   } catch (err) {
     console.error("[admin/invites] Failed to fetch waitlist entries:", err);
     fetchError = "Could not load waitlist entries. Please try again.";
@@ -34,17 +28,22 @@ export default async function InvitesPage() {
   return (
     <div style={{ padding: "2rem", maxWidth: 900, margin: "0 auto" }}>
       <h1 style={{ fontSize: "1.5rem", fontWeight: 700, marginBottom: "0.5rem", color: "var(--fg)" }}>
-        Waitlist - Send Invites
+        Invitations and setup
       </h1>
       <p style={{ color: "var(--muted)", marginBottom: "1.5rem", fontSize: "0.9rem" }}>
-        Confirmed entries have verified their email. Send them a signup invite to create their StimaPulse account.
+        Send confirmed users a private account invitation or a link to finish their organization and first system. Users with an organization are skipped. Public registration can stay closed.
       </p>
 
-      {!invitesAvailable && (
-        <p role="status" style={{ border: "1px solid var(--warning)", borderRadius: 12, padding: "1rem", marginBottom: "1.5rem", color: "var(--fg)" }}>
-          {INVITES_UNAVAILABLE_MESSAGE}
-        </p>
-      )}
+      <section className="ws-card">
+        <h2>Help confirmed users get started</h2>
+        <p>Each eligible user receives one setup notification. Previously notified users are skipped when you run this again.</p>
+        <NotificationForm />
+      </section>
+      <section className="ws-card">
+        <h2>Invite someone directly</h2>
+        <p>Send a private invitation to one email address.</p>
+        <NotificationForm direct />
+      </section>
 
       {fetchError && (
         <div
@@ -62,7 +61,7 @@ export default async function InvitesPage() {
       )}
 
       {!fetchError && entries.length === 0 && (
-        <p style={{ color: "var(--muted)" }}>No waitlist entries found.</p>
+        <p style={{ color: "var(--muted)" }}>No invitations or waitlist entries yet.</p>
       )}
 
       {entries.length > 0 && (
@@ -70,14 +69,14 @@ export default async function InvitesPage() {
           style={{
             border: "1px solid var(--line)",
             borderRadius: "var(--radius-lg, 12px)",
-            overflow: "hidden",
+            overflowX: "auto",
             background: "var(--surface)",
           }}
         >
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.875rem" }}>
             <thead>
               <tr style={{ borderBottom: "1px solid var(--line)", background: "var(--surface-muted)" }}>
-                {["Email", "Status", "Joined", "Confirmed", "Actions"].map((col) => (
+                {["Email", "Access", "Last notification", "Actions"].map((col) => (
                   <th
                     key={col}
                     style={{
@@ -95,10 +94,11 @@ export default async function InvitesPage() {
             </thead>
             <tbody>
               {entries.map((entry, idx) => {
-                const isConfirmed = entry.status === "confirmed";
+                const isConfirmed = entry.status === "confirmed" || entry.status === "direct";
+                const accessStatus = entry.hasOrganization ? "Ready" : entry.hasAccount ? "Account created" : entry.revokedAt ? "Revoked" : entry.usedAt ? "Link used - resend" : entry.notifiedAt && entry.expired ? "Expired" : entry.notifiedAt ? "Invited" : entry.deliveryPending ? "Pending delivery" : entry.status === "pending" ? "Awaiting confirmation" : "Not invited";
                 return (
                   <tr
-                    key={entry.id}
+                    key={entry.email}
                     style={{
                       borderBottom: idx < entries.length - 1 ? "1px solid var(--line)" : "none",
                     }}
@@ -119,48 +119,15 @@ export default async function InvitesPage() {
                           border: `1px solid ${isConfirmed ? "var(--moss)" : "var(--line)"}`,
                         }}
                       >
-                        {entry.status}
+                        {accessStatus}
                       </span>
                     </td>
-                    <td style={{ padding: "0.75rem 1rem", color: "var(--muted)" }}>
-                      {entry.createdAt ? <LocalTime date={entry.createdAt} showTime={false} /> : "-"}
-                    </td>
-                    <td style={{ padding: "0.75rem 1rem", color: "var(--muted)" }}>
-                      {entry.confirmedAt ? <LocalTime date={entry.confirmedAt} showTime={false} /> : "-"}
+                    <td style={{ padding: "0.75rem 1rem" }}>
+                      {entry.notifiedAt ? <LocalTime date={entry.notifiedAt} /> : "Not sent"}
                     </td>
                     <td style={{ padding: "0.75rem 1rem" }}>
-                      <form
-                        action={async () => {
-                          "use server";
-                          await sendInviteAction(entry.email);
-                        }}
-                      >
-                        <button
-                          type="submit"
-                          disabled={!isConfirmed || !invitesAvailable}
-                          style={{
-                            padding: "6px 14px",
-                            borderRadius: 6,
-                            border: "none",
-                            cursor: isConfirmed && invitesAvailable ? "pointer" : "not-allowed",
-                            fontWeight: 600,
-                            fontSize: "0.8rem",
-                            background: isConfirmed ? "var(--moss)" : "var(--surface-muted)",
-                            color: isConfirmed ? "#fff" : "var(--muted)",
-                            opacity: isConfirmed ? 1 : 0.6,
-                            transition: "opacity 0.15s",
-                          }}
-                          title={
-                            !invitesAvailable
-                              ? "Unavailable while public registration is closed"
-                              : isConfirmed
-                              ? `Send invite to ${entry.email}`
-                              : "Email not confirmed yet - cannot invite"
-                          }
-                        >
-                          Send Invite
-                        </button>
-                      </form>
+                      {entry.hasOrganization ? <span className="field-hint">Already set up</span> : isConfirmed ? <NotificationForm email={entry.email} sent={Boolean(entry.notifiedAt) || entry.deliveryPending} /> : <span className="field-hint">Awaiting email confirmation</span>}
+                      {!entry.hasAccount && !entry.usedAt && !entry.revokedAt && entry.notifiedAt && <RevokeForm email={entry.email} />}
                     </td>
                   </tr>
                 );

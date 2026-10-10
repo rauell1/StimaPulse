@@ -247,12 +247,12 @@ export function renderWaitlistWelcome(input: {
 /** Access invitation: describe the sign-in destination without implying provisioning. */
 export function renderAccessInvitation(input: { signInUrl: string }): BrandedEmail {
   const heading = "You are invited to StimaPulse";
-  const copy = "Your early access has been approved. Open StimaPulse to sign in or create an account when registration is available.";
+  const copy = "Your early access has been approved. Use your private invitation to choose a password and create your account, even while public registration is closed. This link is for your email address only and expires in 7 days. After signing in, name your organization and start your first system assessment.";
   return {
     subject: "Your invitation to StimaPulse",
     html: layout({ previewText: "Your StimaPulse early-access invitation", heading,
       bodyHtml: `<tr><td style="padding-bottom:14px">${copy}</td></tr><tr><td style="padding-bottom:14px">If you were not expecting this invitation, you can ignore it.</td></tr>`,
-      cta: { label: "Open StimaPulse", url: input.signInUrl }, footerLinks: [] }),
+      cta: { label: "Set up my account", url: input.signInUrl }, footerLinks: [] }),
     text: `${heading}\n\n${copy}\n\n${webUrl(input.signInUrl)}\n\nIf you were not expecting this invitation, you can ignore it.${textFooter([], input.signInUrl)}`,
   };
 }
@@ -284,5 +284,18 @@ export function renderAnnouncement(input: {
     html: layout({ heading: subject, previewText: input.body.trim().slice(0, 120),
       bodyHtml: paragraphs, footerLinks: links, baseUrl: input.baseUrl }),
     text: `${subject}\n\n${input.body.trim()}${textFooter(links, input.baseUrl)}`,
+  };
+}
+
+
+export function renderOrganizationSetup(input: { signInUrl: string }): BrandedEmail {
+  const heading = "Finish setting up your StimaPulse workspace";
+  const copy = "Your StimaPulse account is ready, but you have not set up an organization yet. Sign in with your existing account, name your organization, then choose New assessment to enter your site and energy needs and plan your system. You do not need a second account.";
+  return {
+    subject: "Set up your organization and first system on StimaPulse",
+    html: layout({ previewText: heading, heading,
+      bodyHtml: `<tr><td style="padding-bottom:14px">${copy}</td></tr>`,
+      cta: { label: "Set up my workspace", url: input.signInUrl }, footerLinks: [] }),
+    text: `${heading}\n\n${copy}\n\n${webUrl(input.signInUrl)}${textFooter([], input.signInUrl)}`,
   };
 }
