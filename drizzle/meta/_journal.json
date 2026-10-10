@@ -239,6 +239,13 @@
       "when": 1791638580890,
       "tag": "0033_private_access_invitations",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1791642471237,
+      "tag": "0034_manual_plan_upgrades",
+      "breakpoints": true
     }
   ]
 }

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  renderPlanNotification,
   renderAccountDeletion,
   renderConfirmSubscription,
   renderWaitlistConfirm,
@@ -130,4 +131,20 @@ describe("email templates", () => {
     expect(email.html).not.toMatch(/number <strong>/);
     expect(email.subject).toMatch(/early.access/i);
   });
+});
+
+it("brands and escapes plan requests with a canonical administrator destination", () => {
+  vi.stubEnv("APP_BASE_URL", "https://example.test");
+  const result = renderPlanNotification({ kind: "upgrade-request", organizationName: '<img src=x onerror=evil>', plan: "pro", requesterEmail: "owner@example.test", baseUrl: "https://example.test" });
+  expect(result.html).toContain("cid:stimapulse");
+  expect(result.html).toContain("&lt;img");
+  expect(result.html).not.toContain("<img src=x");
+  expect(result.text).toContain("https://example.test/workspace/admin/plan-requests");
+  expect(result.text).toContain("does not activate paid access");
+});
+it("formats confirmation expiry as an inclusive Nairobi date", () => {
+  const result = renderPlanNotification({ kind: "plan-confirmed", organizationName: "Rauell Systems", plan: "enterprise", expiresAt: "2026-10-11T21:00:00Z", baseUrl: "https://example.test" });
+  expect(result.text).toContain("11 October 2026");
+  expect(result.text).toContain("Free allowances apply");
+  expect(result.text).toContain("/workspace/subscription");
 });

@@ -35,7 +35,7 @@ const CATALOG_DESTINATION: Destination = {
 export function WorkspaceNavLinks({ role, isSuperAdmin = false }: { role: OrganizationRole, isSuperAdmin?: boolean }) {
   const pathname = usePathname();
   const mobileMenuRef = useRef<HTMLDetailsElement>(null);
-  const adminDestinations: Destination[] = [];
+  const adminDestinations: Destination[] = [{ href: "/workspace/subscription", label: "Plan and usage", description: "Allowance, upgrades and renewal" }];
 
   // The catalog page re-checks this on the server; hiding the link only
   // spares other roles a destination that would refuse them.

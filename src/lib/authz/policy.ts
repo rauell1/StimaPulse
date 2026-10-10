@@ -1,4 +1,5 @@
 import type { OrganizationRole } from "@/db/schema";
+import { effectivePlan } from "@/lib/billing/plans";
 
 /**
  * Central authorization policy.
@@ -143,8 +144,7 @@ export function can(
   ]);
 
   if (PREMIUM_ACTIONS.has(action)) {
-    if (actor.planTier !== "premium") return false;
-    if (actor.planExpiresAt && actor.planExpiresAt < new Date()) return false;
+    if (effectivePlan(actor) === "free") return false;
   }
 
   return true;

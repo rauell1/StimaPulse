@@ -4,7 +4,12 @@ import { isSuperAdmin } from "@/lib/admin";
 import { db } from "@/db";
 import { organizations, organizationMembers } from "@/db/schema";
 import { desc, eq, sql } from "drizzle-orm";
-import { updatePlanAction, suspendOrgAction, reinstateOrgAction } from "./actions";
+import Link from "next/link";
+import { effectivePlan } from "@/lib/billing/plans";
+import { PlanForm } from "@/features/billing/plan-form";
+import { PaymentFields } from "@/features/billing/payment-fields";
+import { confirmPlanPaymentAction } from "@/features/billing/actions";
+import { suspendOrgAction, reinstateOrgAction } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +21,7 @@ interface OrgRow {
   id: string;
   name: string;
   domain: string | null;
-  planTier: string | null;
+  planTier: string;
   planExpiresAt: Date | null;
   createdAt: Date | null;
   deletedAt: Date | null;
@@ -84,7 +89,7 @@ function StatusBadge({ deletedAt }: { deletedAt: Date | null }) {
           : "1px solid color-mix(in srgb, #22c55e 40%, transparent)",
       }}
     >
-      {suspended ? "Suspended" : "Active"}
+      {suspended ? "Suspended" : "Workspace active"}
     </span>
   );
 }
@@ -142,10 +147,11 @@ export default async function OrganizationsAdminPage() {
           Organization Management
         </h1>
         <p style={{ color: "var(--muted)", fontSize: "0.95rem" }}>
-          Manage plan tiers, trial expiry, and workspace status for all organizations.
+          Manage plans, confirmed external payments, expiry and workspace status for all organizations.
         </p>
       </div>
 
+      <Link href="/workspace/admin/plan-requests">Review plan requests and payment history</Link>
       {/* Summary strip */}
       <div
         style={{
@@ -159,7 +165,7 @@ export default async function OrganizationsAdminPage() {
           { label: "Total Orgs", value: orgs.length },
           { label: "Active", value: orgs.filter((o) => !o.deletedAt).length },
           { label: "Suspended", value: orgs.filter((o) => !!o.deletedAt).length },
-          { label: "Pro / Enterprise", value: orgs.filter((o) => o.planTier === "pro" || o.planTier === "enterprise").length },
+          { label: "Pro / Enterprise", value: orgs.filter((o) => effectivePlan(o) !== "free" && !o.deletedAt).length },
         ].map((stat) => (
           <div
             key={stat.label}
@@ -272,12 +278,13 @@ export default async function OrganizationsAdminPage() {
 
                     {/* Plan */}
                     <td style={{ padding: "0.875rem 1rem" }}>
-                      <PlanBadge tier={org.planTier} />
+                      <PlanBadge tier={effectivePlan(org)} />
+                      {org.planExpiresAt && org.planExpiresAt <= new Date() && <small>Paid access expired</small>}
                     </td>
 
                     {/* Expires */}
                     <td style={{ padding: "0.875rem 1rem", fontSize: "0.85rem", color: "var(--muted)", whiteSpace: "nowrap" }}>
-                      {formatDate(org.planExpiresAt)}
+                      {org.planExpiresAt ? formatDate(new Date(org.planExpiresAt.getTime() - 1)) : "-"}
                     </td>
 
                     {/* Status */}
@@ -319,55 +326,13 @@ export default async function OrganizationsAdminPage() {
                             zIndex: 10,
                           }}
                         >
-                          {/* Plan form */}
-                          <form action={updatePlanAction} style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+                          <PlanForm action={confirmPlanPaymentAction} label="Save plan">
                             <input type="hidden" name="orgId" value={org.id} />
-
-                            <label style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--muted)" }}>
-                              Plan Tier
-                            </label>
-                            <select
-                              name="planTier"
-                              defaultValue={org.planTier ?? "free"}
-                              style={{
-                                padding: "0.4rem 0.6rem",
-                                borderRadius: 6,
-                                border: "1px solid var(--line)",
-                                background: "var(--surface)",
-                                color: "var(--fg)",
-                                fontSize: "0.85rem",
-                              }}
-                            >
-                              <option value="free">Free</option>
-                              <option value="pro">Pro</option>
-                              <option value="enterprise">Enterprise</option>
-                            </select>
-
-                            <label style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--muted)" }}>
-                              Plan Expires At
-                            </label>
-                            <input
-                              type="date"
-                              name="expiresAt"
-                              defaultValue={toDateInputValue(org.planExpiresAt)}
-                              style={{
-                                padding: "0.4rem 0.6rem",
-                                borderRadius: 6,
-                                border: "1px solid var(--line)",
-                                background: "var(--surface)",
-                                color: "var(--fg)",
-                                fontSize: "0.85rem",
-                              }}
-                            />
-
-                            <button
-                              type="submit"
-                              className="primary-button"
-                              style={{ fontSize: "0.8rem", padding: "0.4rem 0.9rem", alignSelf: "flex-start" }}
-                            >
-                              Save Plan
-                            </button>
-                          </form>
+                            <label>Plan<select name="planTier" defaultValue={effectivePlan(org)}>
+                              <option value="free">Free</option><option value="pro">Pro</option><option value="enterprise">Enterprise</option>
+                            </select></label>
+                            <PaymentFields expiry={toDateInputValue(org.planExpiresAt)} />
+                          </PlanForm>
 
                           <hr style={{ border: "none", borderTop: "1px solid var(--line)", margin: "0.25rem 0" }} />
 

@@ -1474,3 +1474,18 @@ p, li, dd, blockquote {
   }
 }
 
+
+/* Plans use compact cards and simple, readable form fields. */
+.subscription-page { max-width: 1200px; display: grid; gap: 1.5rem; }
+.subscription-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 1.5rem; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 1.5rem; }
+.subscription-plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 1rem; }
+.subscription-card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 1.25rem; overflow-wrap: anywhere; }
+.subscription-page p { text-align: start; hyphens: none; }
+.plan-form fieldset { display: grid; gap: .8rem; border: 0; padding: 0; margin: 1rem 0 0; min-width: 0; }
+.plan-form label { display: grid; gap: .35rem; font-weight: 600; }
+.plan-form input:not([type="hidden"]):not([type="checkbox"]), .plan-form select { width: 100%; min-width: 0; box-sizing: border-box; padding: .7rem; border: 1px solid var(--line); border-radius: 7px; background: var(--surface-muted); color: var(--fg); }
+.plan-form .plan-confirm-checkbox { display: flex; align-items: flex-start; gap: .6rem; }
+.plan-form button { justify-self: start; }
+.subscription-table-wrap { overflow-x: auto; }
+.subscription-table-wrap table { width: 100%; border-collapse: collapse; }
+.subscription-table-wrap th, .subscription-table-wrap td { text-align: start; padding: .75rem; border-bottom: 1px solid var(--line); vertical-align: top; }

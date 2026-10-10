@@ -1,0 +1,23 @@
+import { beforeEach, expect, it, vi } from "vitest";
+const mocks = vi.hoisted(() => ({ secret: "at-least-sixteen-secret", dispatch: vi.fn() }));
+vi.mock("@/lib/config/runtime", () => ({ runtimeConfig: () => ({ CRON_SECRET: mocks.secret }) }));
+vi.mock("@/lib/billing/notifications", () => ({ dispatchPlanNotifications: mocks.dispatch }));
+import { GET, POST } from "./route";
+const request = (authorization = `Bearer ${mocks.secret}`) => new Request("https://example.test/api/cron/plan-notifications", { headers: { authorization } });
+beforeEach(() => { vi.resetAllMocks(); mocks.secret = "at-least-sixteen-secret"; mocks.dispatch.mockResolvedValue({ sent: 2, failed: 0, needsAttention: 0 }); });
+it("requires configured cron credentials and the exact bearer scheme", async () => {
+  expect((await GET(request("wrong"))).status).toBe(401);
+  expect((await GET(request(mocks.secret))).status).toBe(401);
+  expect(mocks.dispatch).not.toHaveBeenCalled();
+  mocks.secret = ""; expect((await GET(request())).status).toBe(503);
+});
+it("processes scheduled GET and POST calls", async () => {
+  expect((await GET(request())).status).toBe(200);
+  expect((await POST(request())).status).toBe(200);
+});
+it("surfaces failed delivery without exposing provider or database errors", async () => {
+  mocks.dispatch.mockResolvedValue({ failed: 1, needsAttention: 0 }); expect((await GET(request())).status).toBe(503);
+  mocks.dispatch.mockResolvedValue({ failed: 0, needsAttention: 2 }); expect((await GET(request())).status).toBe(503);
+  mocks.dispatch.mockRejectedValue(new Error("private provider content"));
+  const response = await GET(request()); expect(response.status).toBe(503); expect(await response.text()).not.toContain("private provider");
+});
