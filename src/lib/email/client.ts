@@ -1,5 +1,6 @@
 import { serverEnv } from "@/lib/config/env";
 import { logger } from "@/lib/observability/logger";
+import { brandedSender } from "./sender";
 
 /**
  * Minimal Resend client over the REST API (no SDK dependency).
@@ -54,7 +55,7 @@ export async function sendEmail(
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      from: env.EMAIL_FROM,
+      from: brandedSender(env.EMAIL_FROM),
       to: input.to,
       subject: input.subject,
       html: input.html,

@@ -21,7 +21,7 @@ export function LogoMark({ size = 28, className = "", ...props }: LogoMarkProps)
     >
       <path
         d="M74 18H43C15 18 14 53 35 53L44 42L69 61C89 77 73 82 60 82H24"
-        stroke="var(--moss, #275D4A)"
+        stroke={props.stroke ?? "var(--moss, #275D4A)"}
         strokeWidth="14"
         strokeLinecap="round"
         strokeLinejoin="round"

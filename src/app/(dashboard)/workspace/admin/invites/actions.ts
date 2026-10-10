@@ -8,6 +8,9 @@ import { INVITES_UNAVAILABLE_MESSAGE } from "./messages";
 import { sendEmail } from "@/lib/email/client";
 import { serverEnv } from "@/lib/config/env";
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
+import { baseUrlFromHeaders } from "@/lib/http/base-url";
+import { renderAccessInvitation } from "@/lib/email/templates";
 
 export async function sendInviteAction(email: string): Promise<void> {
   // 1. Auth check - superadmin only
@@ -31,23 +34,13 @@ export async function sendInviteAction(email: string): Promise<void> {
     await recordPrivilegedDenial(session, "admin.invite", "failed");
     throw new Error(INVITES_UNAVAILABLE_MESSAGE);
   }
-  const signupUrl = `${env.APP_BASE_URL ?? ""}/auth/sign-in`;
-
-  const html = `
-<div style="font-family: sans-serif; max-width: 600px; margin: 0 auto">
-  <h2>You're invited to StimaPulse</h2>
-  <p>Your early access has been approved. Click below to create your account.</p>
-  <a href="${signupUrl}" style="background:#2d6a4f;color:#fff;padding:12px 24px;border-radius:6px;text-decoration:none;display:inline-block">Create your account</a>
-  <p style="color:#666;font-size:0.875rem">If you didn't request this, ignore this email.</p>
-</div>
-`.trim();
+  const signupUrl = new URL("/auth/sign-in", baseUrlFromHeaders(await headers())).toString();
+  const message = renderAccessInvitation({ signInUrl: signupUrl });
 
   await recordPlatformAction(session.user.id, "admin.invite.requested");
   const delivery = await sendEmail({
     to: email,
-    subject: "You're invited to StimaPulse - Create your account",
-    html,
-    text: `You're invited to StimaPulse. Your early access has been approved.\n\nCreate your account here: ${signupUrl}\n\nIf you didn't request this, ignore this email.`,
+    ...message,
   });
 
   if (delivery.status !== "sent") throw new Error("Invitation was not delivered.");
