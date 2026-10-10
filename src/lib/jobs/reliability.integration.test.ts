@@ -146,6 +146,38 @@ describe.skipIf(!local)('durable jobs and atomic budgets on real PostgreSQL',()=
     expect(await expireStalledRuns(org,foreign.scenario)).toBe(0);
     expect((await database`SELECT state FROM job_outbox WHERE entity_id=${expired.run}`)[0].state).toBe('failed');
   });
+  it('closes terminal delivery intent without republishing completed runs or interrupting live leases',async()=>{
+    const completed=await queuedRun(org,1),cancelled=await queuedRun(org,1),failed=await queuedRun(org,1),leased=await queuedRun(org,1);
+    await claimJob('authoritative-run',leased.run);
+    await database`UPDATE calculation_runs SET status='succeeded' WHERE id IN (${completed.run},${leased.run})`;
+    await database`UPDATE calculation_runs SET status='cancelled' WHERE id=${cancelled.run}`;
+    await database`UPDATE calculation_runs SET status='failed' WHERE id=${failed.run}`;
+    const orphan=crypto.randomUUID(); await outboxInsert('optimization-study',orphan,org);
+    await database`UPDATE job_outbox SET created_at=now()-interval '1 day' WHERE entity_id=${orphan}`;
+    const calls=mocks.publish.mock.calls.length;
+    await dispatchOutbox();
+    for(const fixture of [completed,cancelled]) expect((await database`SELECT state FROM job_outbox WHERE entity_id=${fixture.run}`)[0].state).toBe('succeeded');
+    for(const id of [failed.run,orphan]) expect((await database`SELECT state FROM job_outbox WHERE entity_id=${id}`)[0].state).toBe('failed');
+    expect((await database`SELECT state FROM job_outbox WHERE entity_id=${leased.run}`)[0].state).toBe('running');
+    const republished=mocks.publish.mock.calls.slice(calls).map(call=>call[0].body.runId ?? call[0].body.studyId);
+    for(const id of [completed.run,cancelled.run,failed.run,leased.run,orphan]) expect(republished).not.toContain(id);
+  });
+  it('expires abandoned studies while preserving recently retried studies and active leases',async()=>{
+    const fixture=await queuedRun(org,1);
+    const ids=[crypto.randomUUID(),crypto.randomUUID(),crypto.randomUUID()];
+    for(const id of ids) {
+      await database`INSERT INTO optimization_studies(id,organization_id,scenario_id,objective,problem,requested_by,updated_at)
+        VALUES(${id},${org},${fixture.scenario},'cost','{}','fixture',now()-interval '1 day')`;
+      await outboxInsert('optimization-study',id,org);
+      await database`UPDATE job_outbox SET created_at=now()-interval '1 day' WHERE entity_id=${id}`;
+    }
+    await claimJob('optimization-study',ids[1]);
+    await database`UPDATE optimization_studies SET updated_at=now() WHERE id=${ids[2]}`;
+    await dispatchOutbox();
+    expect((await database`SELECT status FROM optimization_studies WHERE id=${ids[0]}`)[0].status).toBe('failed');
+    expect((await database`SELECT state FROM job_outbox WHERE entity_id=${ids[0]}`)[0].state).toBe('failed');
+    for(const id of ids.slice(1)) expect((await database`SELECT status FROM optimization_studies WHERE id=${id}`)[0].status).toBe('queued');
+  });
   it('recovers old orphan runs but gives an explicitly retried run a fresh deadline',async()=>{
     const orphan=await queuedRun(org,20,false),retry=await queuedRun();
     await database`INSERT INTO calculation_run_events(run_id,sequence,event_type) VALUES(${retry.run},100,'retry-requested')`;

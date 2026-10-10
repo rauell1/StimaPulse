@@ -34,7 +34,7 @@ it("does not flag a pending file while the worker is polling", () => {
 it("flags stale or unknown definitions and repeated worker errors", () => {
   const stale = scanner(5_000, { definitionsAt: new Date(now - 49 * 3_600_000).toISOString() });
   expect(evaluateOperations(empty, [stale, maintenance(0)], now).reasons).toEqual(["scanner_definitions_stale"]);
-  expect(evaluateOperations(empty, [scanner(5_000, {}), maintenance(0)], now).reasons).toEqual(["scanner_definitions_stale"]);
+  expect(evaluateOperations(empty, [scanner(5_000, {}), maintenance(0)], now).reasons).toEqual(["scanner_health_details_missing"]);
   const erroring = scanner(5_000, { definitionsAt: new Date(now).toISOString(), lastError: "clamd_unavailable", consecutiveErrors: 3 });
   expect(evaluateOperations(empty, [erroring, maintenance(0)], now).reasons).toEqual(["scanner_reporting_errors"]);
 });
