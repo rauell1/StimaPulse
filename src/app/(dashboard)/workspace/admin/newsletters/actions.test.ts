@@ -29,7 +29,7 @@ it("renders branded emails with each subscriber's unsubscribe link and headers",
   await sendNewsletterAction(data);
   for (const [index, token] of ["token-one", "token-two"].entries()) {
     const message = mocks.send.mock.calls[index][0];
-    expect(message.html).toContain("logo.png?v=s-pulse");
+    expect(message.html).toContain('src="cid:stimapulse-s-logo"');
     expect(message.html).toContain("&lt;script&gt;unsafe&lt;/script&gt;");
     expect(message.html).not.toContain("<script>");
     expect(message.text).toContain(`/newsletter/unsubscribe?token=${token}`);
