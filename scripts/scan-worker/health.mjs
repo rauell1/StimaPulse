@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { writeFile } from "node:fs/promises";
+import { writeFile, rename, unlink } from "node:fs/promises";
 
 export const DEFINITIONS_STALE_MS = 48 * 60 * 60 * 1000;
 export const ERROR_THRESHOLD = 3;
@@ -51,7 +51,10 @@ export class WorkerHealth {
     }
     if (this.statusFile) {
       const snapshot = { at: new Date(this.now()).toISOString(), healthy: !reason, reason, ...this.report() };
-      await writeFile(this.statusFile, JSON.stringify(snapshot, null, 2)).catch(() => {});
+      const temporary = `${this.statusFile}.${process.pid}.tmp`;
+      await writeFile(temporary, JSON.stringify(snapshot, null, 2))
+        .then(() => rename(temporary, this.statusFile))
+        .catch(() => unlink(temporary).catch(() => {}));
     }
     return reason;
   }
