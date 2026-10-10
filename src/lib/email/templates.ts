@@ -2,6 +2,7 @@ import {
   EMAIL_CATEGORY_LABELS,
   type EmailCategory,
 } from "@/lib/email/categories";
+import { publicAppOrigin } from "@/lib/config/public-origin";
 
 /**
  * Branded email templates for StimaPulse.
@@ -17,11 +18,11 @@ import {
 
 const BRAND = {
   name: "StimaPulse",
-  tagline: "Built for African energy decisions",
-  ink: "#172a22",
-  accent: "#8aa915",
-  soft: "#f4f6f0",
-  muted: "#5b6b62",
+  tagline: "Energy decisions, made clear.",
+  ink: "#13241F",
+  accent: "#D9F95F",
+  soft: "#F5F4ED",
+  muted: "#4F5E58",
 } as const;
 
 export interface BrandedEmail {
@@ -46,7 +47,7 @@ export function renderAccountDeletion(input: {
     cta: { label: "Review account deletion", url: input.confirmUrl },
     footerLinks: [],
   });
-  const text = `Confirm account deletion\n\nThis permanently deletes your StimaPulse account and associated application data. The confirmation link expires in 1 hour. Opening it does not delete anything; you must explicitly confirm on the next page.\n\n${input.confirmUrl}\n\nIf you did not request this, ignore this email and consider changing your password.${textFooter([])}`;
+  const text = `Confirm account deletion\n\nThis permanently deletes your StimaPulse account and associated application data. The confirmation link expires in 1 hour. Opening it does not delete anything; you must explicitly confirm on the next page.\n\n${input.confirmUrl}\n\nIf you did not request this, ignore this email and consider changing your password.${textFooter([], input.confirmUrl)}`;
   return { subject: "Confirm deletion of your StimaPulse account", html, text };
 }
 
@@ -63,20 +64,42 @@ interface LayoutInput {
   /** Optional call-to-action button. */
   cta?: { label: string; url: string };
   footerLinks: FooterLink[];
+  baseUrl?: string;
+}
+
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]!);
+}
+
+function webUrl(value: string): string {
+  const url = new URL(value);
+  if (!["https:", "http:"].includes(url.protocol) || url.username || url.password) {
+    throw new Error("Email links must use an absolute HTTP or HTTPS URL without credentials.");
+  }
+  return url.toString();
+}
+
+function emailOrigin(contextUrl?: string): string {
+  return publicAppOrigin(contextUrl);
 }
 
 function button(label: string, url: string): string {
-  return `<a href="${url}" style="display:inline-block;background:${BRAND.accent};color:${BRAND.ink};font-weight:700;text-decoration:none;padding:12px 22px;border-radius:8px;font-size:15px">${label}</a>`;
+  return `<a href="${escapeHtml(webUrl(url))}" style="display:inline-block;background:${BRAND.accent};color:${BRAND.ink};font-weight:700;text-decoration:none;padding:12px 22px;border-radius:8px;font-size:15px;line-height:1.4">${escapeHtml(label)}</a>`;
 }
 
 function layout(input: LayoutInput): string {
+  const origin = emailOrigin(input.baseUrl ?? input.cta?.url ?? input.footerLinks[0]?.url);
+  const links = [...input.footerLinks,
+    { label: "Open StimaPulse", url: origin },
+    { label: "Privacy", url: `${origin}/privacy` },
+  ];
   const cta = input.cta
     ? `<tr><td style="padding:8px 0 4px">${button(input.cta.label, input.cta.url)}</td></tr>`
     : "";
-  const footer = input.footerLinks
+  const footer = links
     .map(
       (link) =>
-        `<a href="${link.url}" style="color:${BRAND.muted};text-decoration:underline">${link.label}</a>`,
+        `<a href="${escapeHtml(webUrl(link.url))}" style="color:${BRAND.muted};text-decoration:underline">${escapeHtml(link.label)}</a>`,
     )
     .join(" &nbsp;·&nbsp; ");
 
@@ -84,7 +107,7 @@ function layout(input: LayoutInput): string {
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
 <body style="margin:0;background:${BRAND.soft};font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:${BRAND.ink}">
-<span style="display:none;max-height:0;overflow:hidden;opacity:0">${input.previewText}</span>
+<span style="display:none;max-height:0;overflow:hidden;opacity:0">${escapeHtml(input.previewText)}</span>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${BRAND.soft};padding:24px 12px">
   <tr><td align="center">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:14px;overflow:hidden;border:1px solid #e6ebe2">
@@ -92,18 +115,17 @@ function layout(input: LayoutInput): string {
         <table role="presentation" cellpadding="0" cellspacing="0" style="display:inline-table">
           <tr>
             <td style="vertical-align:middle;padding-right:10px">
-              <img src="${process.env.APP_BASE_URL || 'https://StimaPulse.app'}/logo-transparent.png" width="26" height="26" alt="StimaPulse Logo" style="display:block;border:0" />
+              <a href="${escapeHtml(origin)}" aria-label="StimaPulse home"><img src="${escapeHtml(origin)}/logo.png?v=s-pulse" width="36" height="36" alt="StimaPulse S logo" style="display:block;border:0;border-radius:8px" /></a>
             </td>
             <td style="vertical-align:middle">
               <span style="color:#ffffff;font-size:18px;font-weight:800;letter-spacing:.2px">${BRAND.name}</span>
-              <span style="color:${BRAND.accent};font-size:12px;font-weight:700;margin-left:6px">V2</span>
             </td>
           </tr>
         </table>
       </td></tr>
       <tr><td style="padding:28px">
-        <h1 style="margin:0 0 14px;font-size:22px;line-height:1.25;color:${BRAND.ink}">${input.heading}</h1>
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:15px;line-height:1.6;color:#28372f">
+        <h1 style="margin:0 0 14px;font-size:22px;line-height:1.25;color:${BRAND.ink}">${escapeHtml(input.heading)}</h1>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:15px;line-height:1.6;overflow-wrap:break-word;color:#13241F">
           ${input.bodyHtml}
           ${cta}
         </table>
@@ -118,8 +140,10 @@ function layout(input: LayoutInput): string {
 </body></html>`;
 }
 
-function textFooter(links: FooterLink[]): string {
-  const rendered = links.map((link) => `${link.label}: ${link.url}`).join("\n");
+function textFooter(links: FooterLink[], contextUrl?: string): string {
+  const origin = emailOrigin(contextUrl ?? links[0]?.url);
+  const rendered = [...links, { label: "Open StimaPulse", url: origin }, { label: "Privacy", url: `${origin}/privacy` }]
+    .map(link => `${link.label}: ${webUrl(link.url)}`).join("\n");
   return `\n\n--\n${BRAND.name} - ${BRAND.tagline}\n${rendered}`;
 }
 
@@ -137,7 +161,7 @@ export function renderConfirmSubscription(input: {
     cta: { label: "Confirm subscription", url: input.confirmUrl },
     footerLinks: [],
   });
-  const text = `Confirm your subscription\n\nThanks for signing up for ${BRAND.name} emails. Open this link to confirm this address:\n${input.confirmUrl}\n\nIf you did not request this, ignore this message - nothing is sent until you confirm.${textFooter([])}`;
+  const text = `Confirm your subscription\n\nThanks for signing up for ${BRAND.name} emails. Open this link to confirm this address:\n${input.confirmUrl}\n\nIf you did not request this, ignore this message - nothing is sent until you confirm.${textFooter([], input.confirmUrl)}`;
   return { subject: "Confirm your StimaPulse subscription", html, text };
 }
 
@@ -187,13 +211,14 @@ export function renderWaitlistConfirm(input: {
     cta: { label: "Confirm my spot", url: input.confirmUrl },
     footerLinks: [],
   });
-  const text = `Confirm your spot on the waitlist\n\nThanks for your interest in early access to ${BRAND.name}. Open this link to confirm this address and secure your place:\n${input.confirmUrl}\n\nIf you did not request this, ignore this message - your place is not held until you confirm.${textFooter([])}`;
+  const text = `Confirm your spot on the waitlist\n\nThanks for your interest in early access to ${BRAND.name}. Open this link to confirm this address and secure your place:\n${input.confirmUrl}\n\nIf you did not request this, ignore this message - your place is not held until you confirm.${textFooter([], input.confirmUrl)}`;
   return { subject: "Confirm your StimaPulse early-access spot", html, text };
 }
 
 /** Welcome: sent once a waitlist entry is confirmed. Position is optional. */
 export function renderWaitlistWelcome(input: {
   position?: number;
+  baseUrl?: string;
 }): BrandedEmail {
   const heading = "You are on the early-access list";
   const place =
@@ -209,10 +234,54 @@ export function renderWaitlistWelcome(input: {
     <tr><td style="padding-bottom:14px">We will email you the moment your access is ready. In the meantime we keep it quiet - no marketing, just the invite when it is your turn.</td></tr>`;
   const html = layout({
     previewText: "You are on the StimaPulse early-access list",
+    baseUrl: input.baseUrl,
     heading,
     bodyHtml,
     footerLinks: [],
   });
-  const text = `You are on the early-access list\n\nYou are confirmed for early access to ${BRAND.name}.${placeText}\n\nWe will email you the moment your access is ready. No marketing in between, just the invite when it is your turn.${textFooter([])}`;
+  const text = `You are on the early-access list\n\nYou are confirmed for early access to ${BRAND.name}.${placeText}\n\nWe will email you the moment your access is ready. No marketing in between, just the invite when it is your turn.${textFooter([], input.baseUrl)}`;
   return { subject: "You are on the StimaPulse early-access list", html, text };
+}
+
+/** Access invitation: describe the sign-in destination without implying provisioning. */
+export function renderAccessInvitation(input: { signInUrl: string }): BrandedEmail {
+  const heading = "You are invited to StimaPulse";
+  const copy = "Your early access has been approved. Open StimaPulse to sign in or create an account when registration is available.";
+  return {
+    subject: "Your invitation to StimaPulse",
+    html: layout({ previewText: "Your StimaPulse early-access invitation", heading,
+      bodyHtml: `<tr><td style="padding-bottom:14px">${copy}</td></tr><tr><td style="padding-bottom:14px">If you were not expecting this invitation, you can ignore it.</td></tr>`,
+      cta: { label: "Open StimaPulse", url: input.signInUrl }, footerLinks: [] }),
+    text: `${heading}\n\n${copy}\n\n${webUrl(input.signInUrl)}\n\nIf you were not expecting this invitation, you can ignore it.${textFooter([], input.signInUrl)}`,
+  };
+}
+
+/** Reminder keeps the original buyer-issued secure link authoritative. */
+export function renderQuotationReminder(): BrandedEmail {
+  const heading = "A quotation request is waiting for you";
+  const copy = "A buyer has invited you to submit a quotation through StimaPulse. Open the secure link in the original invitation to review the request and respond. If you cannot find it, ask the buyer for a replacement link.";
+  return {
+    subject: "Reminder: your quotation invitation on StimaPulse",
+    html: layout({ previewText: heading, heading,
+      bodyHtml: `<tr><td style="padding-bottom:14px">${copy}</td></tr>`, footerLinks: [] }),
+    text: `${heading}\n\n${copy}${textFooter([])}`,
+  };
+}
+
+/** Admin-written content is plain text, never executable email HTML. */
+export function renderAnnouncement(input: {
+  subject: string; body: string; baseUrl: string;
+  unsubscribeUrl?: string; preferencesUrl?: string;
+}): BrandedEmail {
+  const subject = input.subject.trim().replace(/[\r\n]+/g, " ");
+  const links: FooterLink[] = [];
+  if (input.preferencesUrl) links.push({ label: "Manage preferences", url: input.preferencesUrl });
+  if (input.unsubscribeUrl) links.push({ label: "Unsubscribe", url: input.unsubscribeUrl });
+  const paragraphs = input.body.trim().split(/\n\s*\n/).map(p =>
+    `<tr><td style="padding-bottom:14px">${escapeHtml(p).replace(/\n/g, "<br>")}</td></tr>`).join("");
+  return { subject,
+    html: layout({ heading: subject, previewText: input.body.trim().slice(0, 120),
+      bodyHtml: paragraphs, footerLinks: links, baseUrl: input.baseUrl }),
+    text: `${subject}\n\n${input.body.trim()}${textFooter(links, input.baseUrl)}`,
+  };
 }

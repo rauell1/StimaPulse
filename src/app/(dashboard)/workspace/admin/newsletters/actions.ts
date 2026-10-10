@@ -6,9 +6,12 @@ import { assertPrivileged, PrivilegedAccessError } from "@/lib/privileged-access
 import { db } from "@/db";
 import { waitlistEntries, emailSubscribers } from "@/db/schema";
 import { eq } from "drizzle-orm";
-// Assume sendEmail exists in "@/lib/email/client"
 import { sendEmail } from "@/lib/email/client";
 import { logger } from "@/lib/observability/logger";
+import { headers } from "next/headers";
+import { baseUrlFromHeaders } from "@/lib/http/base-url";
+import { renderAnnouncement } from "@/lib/email/templates";
+import { listUnsubscribeHeaders, unsubscribeUrl } from "@/features/newsletter/service";
 
 export async function sendNewsletterAction(formData: FormData) {
   const { data } = await auth.getSession();
@@ -26,6 +29,8 @@ export async function sendNewsletterAction(formData: FormData) {
 
   await recordPlatformAction(session.user.id, "admin.newsletter.requested", { target });
   const recipients = new Set<string>();
+  const unsubscribeTokens = new Map<string, string>();
+  const baseUrl = baseUrlFromHeaders(await headers());
 
   if (target === "waitlist" || target === "both") {
     const waitlist = await db()
@@ -37,10 +42,13 @@ export async function sendNewsletterAction(formData: FormData) {
 
   if (target === "newsletter" || target === "both") {
     const subscribers = await db()
-      .select({ email: emailSubscribers.email })
+      .select({ email: emailSubscribers.email, unsubscribeToken: emailSubscribers.unsubscribeToken })
       .from(emailSubscribers)
       .where(eq(emailSubscribers.status, "subscribed"));
-    subscribers.forEach((r) => recipients.add(r.email));
+    subscribers.forEach((r) => {
+      recipients.add(r.email);
+      unsubscribeTokens.set(r.email, r.unsubscribeToken);
+    });
   }
 
   const emails = Array.from(recipients);
@@ -49,16 +57,17 @@ export async function sendNewsletterAction(formData: FormData) {
   }
 
   try {
-    // Note: In a real production environment, you would queue these or use a batch API.
-    // For this prototype, we'll dispatch them concurrently using the existing email client.
-    const deliveries = await Promise.allSettled(emails.map(email =>
-      sendEmail({
+    const deliveries = await Promise.allSettled(emails.map(email => {
+      const token = unsubscribeTokens.get(email);
+      const message = renderAnnouncement({ subject, body, baseUrl,
+        unsubscribeUrl: token ? unsubscribeUrl(baseUrl, token) : undefined,
+        preferencesUrl: token ? `${baseUrl}/workspace/account` : undefined });
+      return sendEmail({
         to: email,
-        subject,
-        html: `<div>${body.replace(/\n/g, "<br />")}</div><br/><br/><small>Sent via StimaPulse</small>`,
-        text: body,
-      })
-    ));
+        ...message,
+        headers: token ? listUnsubscribeHeaders(baseUrl, token) : undefined,
+      });
+    }));
     const count = deliveries.filter(result => result.status === "fulfilled" && result.value.status === "sent").length;
     const failed = emails.length - count;
     await recordPlatformAction(session.user.id, "admin.newsletter.delivery", { sent: count, failed });

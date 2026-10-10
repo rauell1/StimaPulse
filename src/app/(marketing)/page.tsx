@@ -1,3 +1,4 @@
+import { publicAppOrigin } from "@/lib/config/public-origin";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { headers } from "next/headers";
@@ -27,7 +28,7 @@ const sectors = [
 
 export default async function Home() {
   const nonce = (await headers()).get("x-nonce") ?? undefined;
-  const appUrl = process.env.APP_BASE_URL || "https://StimaPulse.app";
+  const appUrl = publicAppOrigin();
   return <PublicShell>
     <section className={`${styles.hero} shell`}>
       <div><p className="eyebrow"><span /> Solar, backup power and EV charging</p><h1>Plan reliable power<br /><em>for your facility.</em></h1><p className={styles.lede}>Compare solar panels, batteries and EV charging for your school, business or fleet. Understand the estimated cost, savings and next steps.</p><div className={styles.actions}><Link className="primary-button" href="/contact">Request an assessment <span aria-hidden="true">→</span></Link><Link className="text-link" href="/auth/sign-in">Open your workspace <span aria-hidden="true">→</span></Link></div><p className={styles.note}>Planning support, not a substitute for a licensed site survey or final engineering design.</p></div>

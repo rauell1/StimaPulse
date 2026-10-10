@@ -48,7 +48,7 @@ const social = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630
   <text x="100" y="325" font-family="Arial, Helvetica, sans-serif" font-size="56" font-weight="700" letter-spacing="-1" fill="#13241F">Energy decisions, made clear.</text>
   <text x="100" y="405" font-family="Arial, Helvetica, sans-serif" font-size="27" fill="#4F5E58">Plan solar, storage, and EV infrastructure</text>
   <text x="100" y="448" font-family="Arial, Helvetica, sans-serif" font-size="27" fill="#4F5E58">with confidence across African markets.</text>
-  <text x="100" y="545" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#275D4A">stimapulse.com</text>
+  <text x="100" y="545" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#275D4A">Solar, storage and EV charging</text>
 </svg>`;
 const socialPng = await sharp(Buffer.from(social)).png().toBuffer();
 await writeFile("public/og-image.png", socialPng);

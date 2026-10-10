@@ -360,7 +360,7 @@ export default async function ReportPage({
       <section>
         <h2>Calculation provenance</h2>
         <p>
-          This assessment report was produced for {run.siteName} using StimaPulse V2.1 computational energy dispatch algorithms.
+          This assessment for {run.siteName} was prepared using StimaPulse.
           All calculations enforce energy conservation principles. Authoritative runs include a chronological annual assessment; representative-day-derived annual inputs are labeled in their provenance and must not be mistaken for measured weather. This report is recorded under Data Record ID <strong>{run.id}</strong>. It is a software-modeled assessment, not an engineering certification or sign-off; a qualified engineer must review the design, site survey and equipment data before procurement or construction.
         </p>
       </section>
