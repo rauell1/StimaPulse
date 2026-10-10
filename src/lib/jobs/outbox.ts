@@ -46,11 +46,13 @@ export async function dispatchOutbox(limit = 20) {
       THEN 'succeeded' ELSE 'failed' END,
     lease_until=NULL,dispatch_lease_until=NULL,attempt_id=NULL,updated_at=now()
     WHERE j.state IN ('pending','dispatched','running') AND (j.lease_until IS NULL OR j.lease_until<=now())
+    AND (j.dispatch_lease_until IS NULL OR j.dispatch_lease_until<=now())
     AND ((j.kind='authoritative-run' AND EXISTS(SELECT 1 FROM calculation_runs r WHERE r.id=j.entity_id AND r.status IN ('succeeded','cancelled','failed')))
       OR (j.kind='optimization-study' AND EXISTS(SELECT 1 FROM optimization_studies s WHERE s.id=j.entity_id AND s.status IN ('succeeded','cancelled','failed'))))`);
   await db().execute(sql`WITH stale AS (
     SELECT j.id,j.entity_id,j.kind FROM job_outbox j
     WHERE j.state IN ('pending','dispatched','running') AND (j.lease_until IS NULL OR j.lease_until<=now())
+      AND (j.dispatch_lease_until IS NULL OR j.dispatch_lease_until<=now())
       AND j.created_at<now()-interval '15 minutes'
       AND ((j.kind='optimization-study' AND EXISTS(SELECT 1 FROM optimization_studies s WHERE s.id=j.entity_id
         AND s.status IN ('queued','running') AND s.updated_at<now()-interval '15 minutes'))

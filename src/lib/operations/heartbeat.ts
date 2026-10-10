@@ -69,7 +69,7 @@ export function evaluateOperations(counts: QueueCounts, heartbeats: HeartbeatRow
   if (counts.recent_failed_scans > 0) reasons.push("recent_failed_scans");
   if (counts.interrupted_analyses > 0) reasons.push("interrupted_analyses");
   if (counts.recent_failed_analyses > 0) reasons.push("recent_failed_analyses");
-  if (scannerState === "online" && !Number.isFinite(definitionsTime)) reasons.push("scanner_health_details_missing");
+  if (scannerState === "online" && (!Number.isFinite(definitionsTime) || !str(scan?.details.engine))) reasons.push("scanner_health_details_missing");
   else if (scannerState === "online" && definitionsStale) reasons.push("scanner_definitions_stale");
   if (scannerState === "online" && scan?.status === "engine_unavailable") reasons.push("scanner_engine_unavailable");
   else if (scannerState === "online" && consecutiveErrors >= 3) reasons.push("scanner_reporting_errors");

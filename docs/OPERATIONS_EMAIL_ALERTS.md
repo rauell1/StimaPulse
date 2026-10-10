@@ -94,7 +94,8 @@ exhausted jobs. Existing calculation recovery remains bounded to 15 minutes.
 **Exhausted jobs:** inspect the original failure, fix it, then explicitly retry
 the intended job through the protected admin API. This requires a verified
 platform administrator with a recent sign-in and a same-origin request. A retry
-resets publication backoff and records an audit event. Failure history remains
+makes publication due immediately and records an audit event. Publication IDs
+remain monotonic so QStash does not suppress the retry as an old delivery. Failure history remains
 visible; it is not erased to make the dashboard green.
 
 No new schema migration is required by this operations change. Its parent
