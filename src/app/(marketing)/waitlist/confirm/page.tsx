@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LogoMark } from "@/features/brand/logo";
 import { confirmWaitlist } from "@/features/waitlist/service";
 
 export const metadata = {
@@ -28,6 +29,7 @@ export default async function WaitlistConfirmPage({
     <main className="auth-page auth-page-single">
       <section className="auth-panel">
         <Link className="brand" href="/" aria-label="StimaPulse home">
+          <LogoMark size={28} />
           <span>StimaPulse</span>
         </Link>
         {confirmed ? (

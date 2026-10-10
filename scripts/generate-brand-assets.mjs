@@ -38,3 +38,18 @@ frames.forEach((frame, index) => {
 const ico = Buffer.concat([header, ...frames]);
 await writeFile("public/favicon.ico", ico);
 await writeFile("src/app/favicon.ico", ico);
+
+// Social previews use the same canonical vector mark as app icons.
+const mark = transparent.toString().replace(/<svg[^>]*>/, "").replace(/<\/svg>/, "");
+const social = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#F5F4ED"/>
+  <g transform="translate(92 80) scale(1.4)" fill="none">${mark}</g>
+  <text x="265" y="177" font-family="Arial, Helvetica, sans-serif" font-size="64" font-weight="700" letter-spacing="-2" fill="#13241F">StimaPulse</text>
+  <text x="100" y="325" font-family="Arial, Helvetica, sans-serif" font-size="56" font-weight="700" letter-spacing="-1" fill="#13241F">Energy decisions, made clear.</text>
+  <text x="100" y="405" font-family="Arial, Helvetica, sans-serif" font-size="27" fill="#4F5E58">Plan solar, storage, and EV infrastructure</text>
+  <text x="100" y="448" font-family="Arial, Helvetica, sans-serif" font-size="27" fill="#4F5E58">with confidence across African markets.</text>
+  <text x="100" y="545" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#275D4A">stimapulse.com</text>
+</svg>`;
+const socialPng = await sharp(Buffer.from(social)).png().toBuffer();
+await writeFile("public/og-image.png", socialPng);
+await writeFile("src/app/opengraph-image.png", socialPng);
