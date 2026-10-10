@@ -1,6 +1,6 @@
 "use server";
 import { createHash } from "node:crypto";
-import { redirect } from "next/navigation";
+import { redirect, unstable_rethrow } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
 import { privilegedDenial, recordPrivilegedDenial, PrivilegedAccessError } from "@/lib/privileged-access";
@@ -45,6 +45,7 @@ export async function notifyAccessAction(_previous: NotificationState, formData:
     revalidatePath("/workspace/admin/invites");
     return { message: `${result.sent} notification(s) sent. ${result.skipped} already notified or set up. ${result.failed} need attention. Check notification status before resending.` };
   } catch (error) {
+    unstable_rethrow(error);
     return { error: error instanceof PrivilegedAccessError ? error.message : "The request could not be completed. Check notification status and email settings before trying again." };
   }
 }
@@ -59,6 +60,7 @@ export async function revokeAccessAction(_previous: NotificationState, formData:
     revalidatePath("/workspace/admin/invites");
     return { message: revoked ? "Invitation revoked. Its link can no longer create an account." : "This invitation has already been used or revoked." };
   } catch (error) {
+    unstable_rethrow(error);
     return { error: error instanceof PrivilegedAccessError ? error.message : "We could not confirm revocation. Refresh the invitation status before trying again." };
   }
 }

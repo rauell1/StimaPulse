@@ -5,7 +5,12 @@ vi.mock("@/lib/platform-audit", () => ({ recordPlatformAction: mocks.audit }));
 vi.mock("@/lib/privileged-access", async importOriginal => ({ ...await importOriginal<typeof import("@/lib/privileged-access")>(), recordPrivilegedDenial: mocks.denial }));
 vi.mock("@/features/access-invitations/service", () => ({ notifyRecipient: mocks.notify, notifyConfirmedUsers: mocks.bulk, revokeInvitation: mocks.revoke }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
-vi.mock("next/navigation", () => ({ redirect: () => { throw new Error("redirect"); } }));
+vi.mock("next/navigation", () => ({
+  redirect: () => { throw new Error("NEXT_REDIRECT"); },
+  unstable_rethrow: (error: unknown) => {
+    if (error instanceof Error && error.message === "NEXT_REDIRECT") throw error;
+  },
+}));
 import { notifyAccessAction, revokeAccessAction } from "./actions";
 function form(scope: string, email?: string) { const data = new FormData(); data.set("scope", scope); if (email !== undefined) data.set("email", email); return data; }
 beforeEach(() => {
@@ -42,8 +47,13 @@ it("revokes without sending email and reports whether the link was invalidated",
 });
 it.each([null, { user: { id: "ordinary", email: "ordinary@example.com", emailVerified: true }, session: { createdAt: new Date() } }, { user: { id: "admin", email: "royokola3@gmail.com", emailVerified: false }, session: { createdAt: new Date() } }, { user: { id: "admin", email: "royokola3@gmail.com", emailVerified: true }, session: { createdAt: new Date(0) } }])("blocks untrusted or stale sessions before notifications or revocation (%j)", async session => {
   mocks.session.mockResolvedValue({ data: session });
-  expect((await notifyAccessAction({}, form("bulk"))).error).toBeTruthy();
-  expect((await revokeAccessAction({}, form("single", "person@example.com"))).error).toBeTruthy();
+  if (session?.user.emailVerified && session.user.id === "admin") {
+    expect((await notifyAccessAction({}, form("bulk"))).error).toContain("Sign out and sign in again");
+    expect((await revokeAccessAction({}, form("single", "person@example.com"))).error).toContain("Sign out and sign in again");
+  } else {
+    await expect(notifyAccessAction({}, form("bulk"))).rejects.toThrow("NEXT_REDIRECT");
+    await expect(revokeAccessAction({}, form("single", "person@example.com"))).rejects.toThrow("NEXT_REDIRECT");
+  }
   expect(mocks.notify).not.toHaveBeenCalled();
   expect(mocks.bulk).not.toHaveBeenCalled();
   expect(mocks.revoke).not.toHaveBeenCalled();
