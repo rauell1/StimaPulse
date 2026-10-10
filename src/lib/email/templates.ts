@@ -3,6 +3,7 @@ import {
   type EmailCategory,
 } from "@/lib/email/categories";
 import { publicAppOrigin } from "@/lib/config/public-origin";
+import { EMAIL_LOGO_CONTENT_ID } from "./logo.generated";
 
 /**
  * Branded email templates for StimaPulse.
@@ -115,7 +116,7 @@ function layout(input: LayoutInput): string {
         <table role="presentation" cellpadding="0" cellspacing="0" style="display:inline-table">
           <tr>
             <td style="vertical-align:middle;padding-right:10px">
-              <a href="${escapeHtml(origin)}" aria-label="StimaPulse home"><img src="${escapeHtml(origin)}/logo.png?v=s-pulse" width="36" height="36" alt="StimaPulse S logo" style="display:block;border:0;border-radius:8px" /></a>
+              <a href="${escapeHtml(origin)}" aria-label="StimaPulse home"><img src="cid:${EMAIL_LOGO_CONTENT_ID}" width="36" height="36" alt="S" style="display:block;border:0;border-radius:8px" /></a>
             </td>
             <td style="vertical-align:middle">
               <span style="color:#ffffff;font-size:18px;font-weight:800;letter-spacing:.2px">${BRAND.name}</span>
