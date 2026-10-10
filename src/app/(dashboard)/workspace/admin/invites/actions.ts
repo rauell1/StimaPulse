@@ -30,17 +30,18 @@ export type NotificationState = { message?: string; error?: string };
 export async function notifyAccessAction(_previous: NotificationState, formData: FormData): Promise<NotificationState> {
   try {
     const actor = await requireAdmin();
-    await recordPlatformAction(actor, "admin.access-notifications.requested");
     const email = formData.get("email");
     const scope = formData.get("scope");
     if (scope !== "single" && scope !== "bulk") return { error: "Choose an invitation action and try again." };
     if (scope === "single" && (typeof email !== "string" || !email.trim())) return { error: "Enter the email address to invite." };
+    const target = scope === "single" ? { recipientHash: recipientHash(String(email)) } : {};
+    await recordPlatformAction(actor, "admin.access-notifications.requested", { audience: scope, ...target });
     let result;
     if (scope === "single") {
       const outcome = await notifyRecipient(String(email), true);
       result = { sent: outcome === "sent" ? 1 : 0, skipped: outcome === "skipped" ? 1 : 0, failed: 0 };
     } else result = await notifyConfirmedUsers();
-    await recordPlatformAction(actor, "admin.access-notifications.completed", result);
+    await recordPlatformAction(actor, "admin.access-notifications.completed", { ...result, ...target });
     revalidatePath("/workspace/admin/invites");
     return { message: `${result.sent} notification(s) sent. ${result.skipped} already notified or set up. ${result.failed} need attention. Check notification status before resending.` };
   } catch (error) {

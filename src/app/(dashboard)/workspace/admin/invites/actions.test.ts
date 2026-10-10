@@ -18,6 +18,9 @@ it("sends one selected email without broadening the audience", async () => {
   expect((await notifyAccessAction({}, form("single", "person@example.com"))).message).toContain("1 notification");
   expect(mocks.notify).toHaveBeenCalledWith("person@example.com", true);
   expect(mocks.bulk).not.toHaveBeenCalled();
+  const metadata = mocks.audit.mock.calls[0][2];
+  expect(metadata.recipientHash).toMatch(/^[a-f0-9]{64}$/);
+  expect(JSON.stringify(metadata)).not.toContain("person@example.com");
 });
 it("does not interpret a blank or malformed direct invitation as a bulk send", async () => {
   expect((await notifyAccessAction({}, form("single", ""))).error).toContain("email");
