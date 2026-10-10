@@ -8,8 +8,7 @@ import { waitlistEntries, emailSubscribers } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { sendEmail } from "@/lib/email/client";
 import { logger } from "@/lib/observability/logger";
-import { headers } from "next/headers";
-import { baseUrlFromHeaders } from "@/lib/http/base-url";
+import { publicAppOrigin } from "@/lib/config/public-origin";
 import { renderAnnouncement } from "@/lib/email/templates";
 import { listUnsubscribeHeaders, unsubscribeUrl } from "@/features/newsletter/service";
 
@@ -30,7 +29,7 @@ export async function sendNewsletterAction(formData: FormData) {
   await recordPlatformAction(session.user.id, "admin.newsletter.requested", { target });
   const recipients = new Set<string>();
   const unsubscribeTokens = new Map<string, string>();
-  const baseUrl = baseUrlFromHeaders(await headers());
+  const baseUrl = publicAppOrigin();
 
   if (target === "waitlist" || target === "both") {
     const waitlist = await db()
