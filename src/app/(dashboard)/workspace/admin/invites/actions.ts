@@ -34,7 +34,7 @@ export async function notifyAccessAction(_previous: NotificationState, formData:
     const scope = formData.get("scope");
     if (scope !== "single" && scope !== "bulk") return { error: "Choose an invitation action and try again." };
     if (scope === "single" && (typeof email !== "string" || !email.trim())) return { error: "Enter the email address to invite." };
-    const target = scope === "single" ? { recipientHash: recipientHash(String(email)) } : {};
+    const target: Record<string, string> = scope === "single" ? { recipientHash: recipientHash(String(email)) } : {};
     await recordPlatformAction(actor, "admin.access-notifications.requested", { audience: scope, ...target });
     let result;
     if (scope === "single") {
