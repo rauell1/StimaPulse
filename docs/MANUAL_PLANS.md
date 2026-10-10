@@ -56,6 +56,8 @@ require an explicit confirmation, positive amount, unique reference and future
 expiry. Use a provider prefix in references, e.g. `M-PESA:TRANSACTION123`, to
 distinguish transaction systems. Currency amounts use the same exact parser as
 project money fields, including whole-unit currencies such as UGX.
+Renewing the same active paid plan must extend its existing expiry; an unchanged
+or shorter period cannot record another renewal payment or approve its request.
 
 Only a verified platform administrator with a sign-in within the previous 30
 minutes can activate plans, decline requests or retry emails. The actions use

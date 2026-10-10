@@ -84,6 +84,20 @@ describe.skipIf(!local)("manual plans on disposable PostgreSQL", () => {
       expect(await database`SELECT id FROM plan_email_outbox WHERE organization_id=${org} AND kind='plan-confirmed'`).toHaveLength(0);
     } finally { await database.unsafe('DROP TRIGGER plan_test_audit_failure ON audit_events; DROP FUNCTION plan_test_audit_failure()'); }
   });
+  it("requires a renewal to extend the paid period without prematurely approving its request", async () => {
+    await activatePlan(payment(), "verified-admin");
+    const id = await requestUpgrade(principal(), org, "pro");
+    await expect(activatePlan(payment(id), "verified-admin")).rejects.toThrow("renewal");
+    expect((await database`SELECT status FROM plan_upgrade_requests WHERE id=${id}`)[0].status).toBe("pending");
+    expect(await database`SELECT id FROM manual_plan_payments WHERE organization_id=${org}`).toHaveLength(1);
+    await activatePlan({ ...payment(id), expiresAt: "2100-01-31", expiresAtDate: new Date("2100-01-31T21:00:00Z") }, "verified-admin");
+    expect((await database`SELECT status FROM plan_upgrade_requests WHERE id=${id}`)[0].status).toBe("approved");
+    expect(await database`SELECT id FROM manual_plan_payments WHERE organization_id=${org}`).toHaveLength(2);
+    await dispatchPlanNotifications();
+    const confirmation = mocks.send.mock.calls.find(([input]) => input.to === principal().email);
+    expect(confirmation?.[0].text).toContain("Nairobi time");
+    expect(confirmation?.[0].html).toContain("cid:stimapulse");
+  });
   it("rolls back duplicate payment references and does not approve a request with a different plan", async () => {
     const reference = crypto.randomUUID(); await activatePlan(payment("", reference), "verified-admin");
     const id = await requestUpgrade(principal(), org, "pro");

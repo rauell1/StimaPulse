@@ -64,7 +64,11 @@ export async function activatePlan(input: ReturnType<typeof paymentInput>, admin
   }
   const result = await db().execute(sql`
     WITH target AS (
-      SELECT id,name FROM organizations WHERE id=${input.orgId}::uuid AND deleted_at IS NULL FOR UPDATE
+      SELECT id,name FROM organizations WHERE id=${input.orgId}::uuid AND deleted_at IS NULL
+        AND (CASE WHEN plan_tier='premium' THEN 'pro' ELSE plan_tier END<>${input.planTier}
+          OR plan_expires_at IS NULL OR plan_expires_at<=now()
+          OR plan_expires_at<${input.expiresAtDate?.toISOString()}::timestamptz)
+      FOR UPDATE
     ), approved AS (
       UPDATE plan_upgrade_requests SET status='approved',reviewed_by=${adminId},reviewed_at=now()
       WHERE id=${input.requestId || null}::uuid AND organization_id IN (SELECT id FROM target)
@@ -92,7 +96,7 @@ export async function activatePlan(input: ReturnType<typeof paymentInput>, admin
       FROM changed c JOIN receipt r ON r.organization_id=c.id CROSS JOIN recipients u
       ON CONFLICT (event_id,recipient) DO NOTHING
     ) SELECT id FROM receipt`);
-  if (!result.rows[0]) throw new PlanInputError("The request was already reviewed, does not match this plan, or the organization is unavailable. Refresh before trying again.");
+  if (!result.rows[0]) throw new PlanInputError("The request was already reviewed, does not match this plan, or the organization is unavailable. A renewal must extend the current paid expiry. Refresh before trying again.");
   return eventId;
 }
 

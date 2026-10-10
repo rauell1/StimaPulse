@@ -8,13 +8,14 @@ import { PlanForm } from "@/features/billing/plan-form";
 import { PaymentFields } from "@/features/billing/payment-fields";
 import { confirmPlanPaymentAction, declinePlanRequestAction, retryPlanEmailAction } from "@/features/billing/actions";
 import { privilegedDenial } from "@/lib/privileged-access";
+import { effectivePlan, PLANS } from "@/lib/billing/plans";
 
 export const dynamic = "force-dynamic";
 export default async function PlanRequestsPage() {
   const { data } = await auth.getSession();
   if (!data?.user?.emailVerified || !isSuperAdmin(data.user.email)) redirect("/auth/sign-in");
   const [requests, payments, notifications] = await Promise.all([
-    db().execute(sql`SELECT r.*,o.name FROM plan_upgrade_requests r JOIN organizations o ON o.id=r.organization_id ORDER BY (r.status='pending') DESC,r.created_at DESC LIMIT 100`),
+    db().execute(sql`SELECT r.*,o.name,o.plan_tier,o.plan_expires_at FROM plan_upgrade_requests r JOIN organizations o ON o.id=r.organization_id ORDER BY (r.status='pending') DESC,r.created_at DESC LIMIT 100`),
     db().execute(sql`SELECT p.*,o.name,coalesce(to_jsonb(a)->>'name',a.email,'Former administrator') AS confirmed_by_label
       FROM manual_plan_payments p JOIN organizations o ON o.id=p.organization_id LEFT JOIN neon_auth."user" a ON a.id=p.confirmed_by
       ORDER BY p.confirmed_at DESC LIMIT 50`),
@@ -26,6 +27,8 @@ export default async function PlanRequestsPage() {
     <section><h2>Requests</h2>{!requests.rows.length && <p>No plan requests yet.</p>}
       <div className="subscription-plans">{requests.rows.map(row => <section className="subscription-card" key={String(row.id)}>
         <h3>{String(row.name)}</h3><p>{String(row.requester_email)} requested {String(row.requested_plan)}.</p><p>Status: <strong>{String(row.status)}</strong></p>
+        <p>Current plan: {PLANS[effectivePlan({ planTier: String(row.plan_tier), planExpiresAt: row.plan_expires_at ? new Date(String(row.plan_expires_at)) : null })].name}.
+          {row.plan_expires_at ? ` Recorded paid access through ${new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "Africa/Nairobi" }).format(new Date(new Date(String(row.plan_expires_at)).getTime() - 1))}.` : ""}</p>
         {row.status === "pending" && <>
           <details><summary>Record payment and activate</summary><PlanForm action={confirmPlanPaymentAction} label="Confirm payment and activate"><input type="hidden" name="orgId" value={String(row.organization_id)} /><input type="hidden" name="requestId" value={String(row.id)} /><input type="hidden" name="planTier" value={String(row.requested_plan)} /><PaymentFields /></PlanForm></details>
           <PlanForm action={declinePlanRequestAction} label="Decline request"><input type="hidden" name="requestId" value={String(row.id)} /></PlanForm>
