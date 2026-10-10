@@ -35,7 +35,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 body > main { flex:1 0 auto; }
 .shell { width:min(1440px,calc(100% - 48px)); margin-inline:auto; }
 .site-nav { position:sticky; top:0; z-index:50; height:72px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); background:color-mix(in srgb,var(--paper) 94%,transparent); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); }
-.brand { display:flex; align-items:center; gap:10px; font-family:var(--font-display),serif; font-size:20px; font-weight:700; letter-spacing:-.04em; }
+.brand { display:flex; align-items:center; gap:10px; font-family:var(--font-body),sans-serif; font-size:20px; font-weight:700; letter-spacing:-.04em; }
+.logo-mark { flex-shrink:0; }
 .brand small { font:800 9px var(--font-body); letter-spacing:.12em; background:var(--ink); color:white; border-radius:99px; padding:4px 7px; }
 .mark { position:relative; width:28px; height:28px; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
 .mark i { position:absolute; inset:5px 0; border:2.5px solid var(--ink); border-radius:12px; transform:rotate(-35deg); }
