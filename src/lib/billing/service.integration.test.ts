@@ -23,9 +23,9 @@ describe.skipIf(!local)("manual plans on disposable PostgreSQL", () => {
   };
   let org: string, other: string, owner: string, member: string;
   const principal = () => ({ id: owner, email: `${owner}@example.test` });
-  const payment = (requestId = "", reference = crypto.randomUUID()) => {
+  const payment = (requestId = "", reference = crypto.randomUUID(), expiresAt = "2099-12-31") => {
     const form = new FormData();
-    for (const [key, value] of Object.entries({ orgId: org, requestId, planTier: "pro", expiresAt: "2099-12-31", paymentReference: reference, amount: "5000.25", currency: "KES", paymentConfirmed: "on" })) form.set(key, value);
+    for (const [key, value] of Object.entries({ orgId: org, requestId, planTier: "pro", expiresAt, paymentReference: reference, amount: "5000.25", currency: "KES", paymentConfirmed: "on" })) form.set(key, value);
     return paymentInput(form);
   };
   beforeAll(async () => {
@@ -90,7 +90,7 @@ describe.skipIf(!local)("manual plans on disposable PostgreSQL", () => {
     await expect(activatePlan(payment(id), "verified-admin")).rejects.toThrow("renewal");
     expect((await database`SELECT status FROM plan_upgrade_requests WHERE id=${id}`)[0].status).toBe("pending");
     expect(await database`SELECT id FROM manual_plan_payments WHERE organization_id=${org}`).toHaveLength(1);
-    await activatePlan({ ...payment(id), expiresAt: "2100-01-31", expiresAtDate: new Date("2100-01-31T21:00:00Z") }, "verified-admin");
+    await activatePlan(payment(id, crypto.randomUUID(), "2100-01-31"), "verified-admin");
     expect((await database`SELECT status FROM plan_upgrade_requests WHERE id=${id}`)[0].status).toBe("approved");
     expect(await database`SELECT id FROM manual_plan_payments WHERE organization_id=${org}`).toHaveLength(2);
     await dispatchPlanNotifications();
