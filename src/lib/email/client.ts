@@ -1,6 +1,7 @@
 import { serverEnv } from "@/lib/config/env";
 import { logger } from "@/lib/observability/logger";
 import { brandedSender } from "./sender";
+import { EMAIL_LOGO_CONTENT_ID, EMAIL_LOGO_PNG_BASE64 } from "./logo.generated";
 
 /**
  * Minimal Resend client over the REST API (no SDK dependency).
@@ -61,6 +62,16 @@ export async function sendEmail(
       html: input.html,
       text: input.text,
       headers: input.headers,
+      // Resend emits a MIME inline attachment linked by Content-ID. The image
+      // travels with the email, including on private/protected deployments.
+      ...(input.html.includes(`src="cid:${EMAIL_LOGO_CONTENT_ID}"`) ? {
+        attachments: [{
+          filename: "stimapulse-logo.png",
+          content: EMAIL_LOGO_PNG_BASE64,
+          content_type: "image/png",
+          content_id: EMAIL_LOGO_CONTENT_ID,
+        }],
+      } : {}),
     }),
   });
 

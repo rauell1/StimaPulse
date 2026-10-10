@@ -15,7 +15,7 @@ import { publicAppOrigin } from "@/lib/config/public-origin";
 afterEach(() => vi.unstubAllEnvs());
 
 describe("email templates", () => {
-  it("keeps logo and footer links on the configured deployment", () => {
+  it("embeds the logo and keeps footer links on the configured deployment", () => {
     vi.stubEnv("APP_BASE_URL", "https://energy.example/");
     const emails = [
       renderAccountDeletion({ confirmUrl: "https://energy.example/account/delete?token=x" }),
@@ -27,7 +27,8 @@ describe("email templates", () => {
       renderAnnouncement({ subject: "News", body: "Saved improvements.", baseUrl: "https://energy.example" }),
     ];
     for (const email of emails) {
-      expect(email.html).toContain('src="https://energy.example/logo.png?v=s-pulse"');
+      expect(email.html).toContain('src="cid:stimapulse-s-logo"');
+      expect(email.html).not.toContain('/logo.png');
       expect(email.html).toContain('href="https://energy.example/privacy"');
       expect(email.text).toContain("Privacy: https://energy.example/privacy");
       expect(email.html).not.toContain(">V2<");

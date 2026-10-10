@@ -23,8 +23,11 @@ changes, update this file and the templates it points to in the same change.**
 - Ink green (`#13241F`), forest green (`#275D4A`), lime (`#D9F95F`), and
   warm paper (`#F5F4ED`) match the website. Use the S pulse mark and the
   StimaPulse wordmark without a version badge. The tagline is "Energy decisions,
-  made clear." Logo images use an absolute deployment URL and a versioned PNG
-  that email clients can display without SVG support.
+  made clear." The logo is a PNG attached inline using a MIME Content-ID, so mail clients
+  do not need to fetch it from a website or protected deployment.
+  `scripts/generate-brand-assets.mjs` generates its bundled bytes from the same
+  canonical `public/logo-paper.svg` used for website icons. The shared Resend
+  client includes that attachment for every branded template.
 
 ## Content categories
 
@@ -137,3 +140,13 @@ redirect URLs for `/auth/reset-password` and `/auth/verify-email` as required by
 the provider. Verify a real reset and verification email in a controlled inbox
 after configuration. No provider changes or live sends are performed by the
 local branding checks; those checks validate generated outputs only.
+
+## Email logo verification
+
+Run `npx vitest run src/lib/email/templates.test.ts src/lib/email/client.test.ts`
+to verify all shared templates use the inline logo and the Resend request carries
+the matching PNG Content-ID. These checks mock delivery and send no email. After
+deployment, confirm the logo in a new confirmation email in Gmail and Outlook.
+Previously delivered messages retain their original remote image URL; this
+change applies to new sends. Email clients may still hide images by user policy,
+so the StimaPulse wordmark remains readable text and the icon has short alt text.
