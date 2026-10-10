@@ -5,6 +5,8 @@ import { db } from "@/db";
 import { uploadedAssets } from "@/db/schema/operations";
 import { sql, isNull } from "drizzle-orm";
 import { serverEnv } from "@/lib/config/env";
+import { assistantBudgetHealth } from "@/lib/ai/budget-health";
+import { assistantModelName } from "@/lib/ai/nvidia";
 import { LocalTime } from "@/components/local-time";
 import { evaluateOperations } from "@/lib/operations/heartbeat";
 import { loadOperationsStatus } from "@/lib/operations/jobs";
@@ -59,7 +61,8 @@ export default async function HealthPage() {
   } catch { checks.push({name:"Background execution",status:"error",details:"Job monitoring unavailable."}); }
   checks.push(
     { name: "Neon PostgreSQL", status: dbStatus, details: dbStatus === "ok" ? `${dbLatency}ms latency` : "Unreachable" },
-    { name: "NVIDIA AI API", status: env.NVIDIA_API_KEY ? "configured" : "error", details: env.NVIDIA_API_KEY ? "Configured" : "NOT SET - required for AI" },
+    { name: "NVIDIA AI assistant", status: env.NVIDIA_DOCUMENT_API_KEY || env.NVIDIA_API_KEY ? "configured" : "error", details: env.NVIDIA_DOCUMENT_API_KEY || env.NVIDIA_API_KEY ? `Selected model: ${assistantModelName()}. Uses the ${env.NVIDIA_DOCUMENT_API_KEY ? "document" : "chat"} credential. Provider access has not been verified.` : "NOT SET - required for AI" },
+    assistantBudgetHealth(),
     { name: "Resend Email", status: env.RESEND_API_KEY ? "configured" : "warning", details: env.RESEND_API_KEY ? "Configured" : "NOT SET - emails will skip" },
     { name: "Redis (Upstash)", status: env.UPSTASH_REDIS_REST_URL ? "configured" : "error", details: env.UPSTASH_REDIS_REST_URL ? "Configured" : "NOT SET - required for rate limits" },
     { name: "QStash (Jobs)", status: env.QSTASH_TOKEN ? "configured" : "warning", details: env.QSTASH_TOKEN ? "Configured" : "NOT SET - fallback to inline jobs" },
