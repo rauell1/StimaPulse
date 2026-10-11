@@ -8,7 +8,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-historical = ["solar-data-tools>=2.0,<3"]
+historical = ["solar-data-tools>=2.1.5,<3"]
 raytrace = ["bifacial-radiance>=0.5,<1"]
 
 [dependency-groups]

@@ -3317,7 +3317,7 @@ requires-dist = [
     { name = "pvanalytics", specifier = "==0.2.2" },
     { name = "pvlib", specifier = "==0.13.1" },
     { name = "pydantic", specifier = "==2.12.5" },
-    { name = "solar-data-tools", marker = "extra == 'historical'", specifier = ">=2.0,<3" },
+    { name = "solar-data-tools", marker = "extra == 'historical'", specifier = ">=2.1.5,<3" },
     { name = "uvicorn", specifier = "==0.41.0" },
 ]
 provides-extras = ["historical", "raytrace"]
