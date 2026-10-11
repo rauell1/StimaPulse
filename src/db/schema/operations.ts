@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   pgTable,
+  pgPolicy,
   uuid,
   text,
   bigint,
@@ -48,11 +49,12 @@ export const uploadedAssets = pgTable(
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
   },
   (t) => [
+    pgPolicy("uploadedAssets_read", { for: "select", to: "authenticated", using: sql`stimapulse_private.is_org_member(${t.organizationId}, false)` }),
     uniqueIndex("uploaded_assets_object_key_unique").on(t.objectKey),
     index("uploaded_assets_org_idx").on(t.organizationId),
     check("uploaded_assets_byte_size_positive", sql`${t.byteSize} > 0`),
   ],
-);
+).enableRLS();
 
 export const generatedReports = pgTable(
   "generated_reports",
@@ -74,6 +76,7 @@ export const generatedReports = pgTable(
     completedAt: timestamp("completed_at", { withTimezone: true }),
   },
   (t) => [
+    pgPolicy("generatedReports_read", { for: "select", to: "authenticated", using: sql`stimapulse_private.is_org_member(${t.organizationId}, false)` }),
     uniqueIndex("generated_reports_run_format_unique").on(
       t.calculationRunId,
       t.format,
@@ -83,7 +86,7 @@ export const generatedReports = pgTable(
       t.createdAt.desc(),
     ),
   ],
-);
+).enableRLS();
 
 export const auditEvents = pgTable(
   "audit_events",
@@ -102,12 +105,13 @@ export const auditEvents = pgTable(
       .defaultNow(),
   },
   (t) => [
+    pgPolicy("auditEvents_read", { for: "select", to: "authenticated", using: sql`stimapulse_private.is_org_member(${t.organizationId}, false)` }),
     index("audit_events_org_created_idx").on(
       t.organizationId,
       t.createdAt.desc(),
     ),
   ],
-);
+).enableRLS();
 
 /**
  * Restricted V1→V2 identity mapping (docs/DATA_MIGRATION_PLAN.md §3).
@@ -142,14 +146,14 @@ export const v1IdentityMap = pgTable(
       sql`${t.claimStatus} IN ('unclaimed','claimed','quarantined')`,
     ),
   ],
-);
+).enableRLS();
 
 export const systemAlerts = pgTable("system_alerts", {
   id: uuid("id").primaryKey().defaultRandom(),
   message: text("message").notNull(),
   isActive: boolean("is_active").notNull().default(true),
   ...timestamps
-});
+}).enableRLS();
 
 export const apiUsage = pgTable("api_usage", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -158,7 +162,7 @@ export const apiUsage = pgTable("api_usage", {
   completionTokens: text("completion_tokens").notNull(),
   totalTokens: text("total_tokens").notNull(),
   ...timestamps
-});
+}).enableRLS();
 
 /** Platform actions have no required tenant (for example global alerts). */
 export const platformAuditEvents = pgTable("platform_audit_events", {
@@ -167,7 +171,7 @@ export const platformAuditEvents = pgTable("platform_audit_events", {
   action: text("action").notNull(),
   metadata: jsonb("metadata").notNull().default({}),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}).enableRLS();
 
 /**
  * Last-reported state of background components that are not request-driven
@@ -180,4 +184,4 @@ export const operationalHeartbeats = pgTable("operational_heartbeats", {
   lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
   status: text("status").notNull(),
   details: jsonb("details").notNull().default({}),
-});
+}).enableRLS();

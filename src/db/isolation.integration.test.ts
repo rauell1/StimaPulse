@@ -1,3 +1,4 @@
+import { e2eMigrationUrl } from "../../scripts/e2e-database";
 import { describe, expect, it } from "vitest";
 import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
@@ -21,7 +22,9 @@ import {
  * queries use and proves a foreign-org scenario id resolves to nothing.
  */
 
-const url = process.env.TEST_DATABASE_URL;
+const url = process.env.TEST_DATABASE_URL
+  ? e2eMigrationUrl(process.env.TEST_DATABASE_URL, process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL)
+  : undefined;
 
 describe.skipIf(!url)("tenant isolation (integration)", () => {
   it("scenario reads never cross organizations", async () => {

@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   pgTable,
+  pgPolicy,
   uuid,
   text,
   integer,
@@ -30,6 +31,7 @@ export const scenarios = pgTable(
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
   },
   (t) => [
+    pgPolicy("scenarios_read", { for: "select", to: "authenticated", using: sql`EXISTS (SELECT 1 FROM sites s WHERE s.id=${t.siteId} AND s.deleted_at IS NULL AND stimapulse_private.is_org_member(s.organization_id, false))` }),
     uniqueIndex("scenarios_site_name_unique").on(t.siteId, t.name),
     index("scenarios_site_idx").on(t.siteId),
     index("scenarios_site_created_idx").on(t.siteId, t.createdAt.desc()),
@@ -38,7 +40,7 @@ export const scenarios = pgTable(
       sql`${t.status} IN ('draft','active','archived')`,
     ),
   ],
-);
+).enableRLS();
 
 // Append-only: a scenario's assumptions are never edited in place - each
 // change writes the next version. Engine runs reference an exact version.
@@ -61,13 +63,14 @@ export const assumptionSets = pgTable(
       .defaultNow(),
   },
   (t) => [
+    pgPolicy("assumptionSets_read", { for: "select", to: "authenticated", using: sql`EXISTS (SELECT 1 FROM scenarios c JOIN sites s ON s.id=c.site_id WHERE c.id=${t.scenarioId} AND c.deleted_at IS NULL AND s.deleted_at IS NULL AND stimapulse_private.is_org_member(s.organization_id, false))` }),
     uniqueIndex("assumption_sets_scenario_version_unique").on(
       t.scenarioId,
       t.version,
     ),
     check("assumption_sets_version_positive", sql`${t.version} >= 1`),
   ],
-);
+).enableRLS();
 
 export const RUN_STATUSES = [
   "queued",
@@ -122,6 +125,7 @@ export const calculationRuns = pgTable(
     aiAnalyzedAt: timestamp("ai_analyzed_at", { withTimezone: true }),
   },
   (t) => [
+    pgPolicy("calculationRuns_read", { for: "select", to: "authenticated", using: sql`EXISTS (SELECT 1 FROM scenarios c JOIN sites s ON s.id=c.site_id WHERE c.id=${t.scenarioId} AND c.deleted_at IS NULL AND s.deleted_at IS NULL AND stimapulse_private.is_org_member(s.organization_id, false))` }),
     index("calculation_runs_scenario_created_idx").on(
       t.scenarioId,
       t.createdAt.desc(),
@@ -141,7 +145,7 @@ export const calculationRuns = pgTable(
       sql`${t.authority} IN ('illustrative','preview','authoritative')`,
     ),
   ],
-);
+).enableRLS();
 
 // Progress/audit trail for a run: queued → running → progress → terminal.
 export const calculationRunEvents = pgTable(
@@ -159,9 +163,10 @@ export const calculationRunEvents = pgTable(
       .defaultNow(),
   },
   (t) => [
+    pgPolicy("calculationRunEvents_read", { for: "select", to: "authenticated", using: sql`EXISTS (SELECT 1 FROM calculation_runs r WHERE r.id=${t.runId})` }),
     uniqueIndex("calculation_run_events_run_seq_unique").on(
       t.runId,
       t.sequence,
     ),
   ],
-);
+).enableRLS();

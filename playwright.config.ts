@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 import { existsSync } from "node:fs";
-import { hasAuthCredentials } from "./e2e/auth-state";
+import { hasAuthCredentials, requireAuth } from "./e2e/auth-state";
 
 const baseURL = process.env.E2E_BASE_URL ?? "http://127.0.0.1:3000";
 
@@ -24,17 +24,17 @@ export default defineConfig({
     ...(executablePath ? { launchOptions: { executablePath } } : {}),
   },
   projects: [
-    ...(hasAuthCredentials ? [{ name: "auth-setup", testMatch: /auth\.setup\.ts/ }] : []),
+    ...((hasAuthCredentials || requireAuth) ? [{ name: "auth-setup", testMatch: /auth\.setup\.ts/ }] : []),
     {
       name: "chromium",
       testIgnore: /auth\.setup\.ts/,
-      dependencies: hasAuthCredentials ? ["auth-setup"] : [],
+      dependencies: (hasAuthCredentials || requireAuth) ? ["auth-setup"] : [],
       use: { ...devices["Desktop Chrome"] },
     },
     {
       name: "mobile-chromium",
       testIgnore: /auth\.setup\.ts/,
-      dependencies: hasAuthCredentials ? ["auth-setup"] : [],
+      dependencies: (hasAuthCredentials || requireAuth) ? ["auth-setup"] : [],
       use: { ...devices["Pixel 7"] },
     },
   ],

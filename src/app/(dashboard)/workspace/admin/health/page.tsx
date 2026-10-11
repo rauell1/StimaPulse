@@ -116,7 +116,7 @@ export default async function HealthPage() {
         <p>Review the recorded failure and Vercel or QStash delivery logs before retrying. A retry requires a verified administrator who signed in within the last 30 minutes. Up to 50 recent failures are shown.</p>
         {failedJobsUnavailable ? <p role="alert">Failed-job details are unavailable. Check database connectivity.</p> : !failedJobs.length ? <p>No failed background jobs.</p> :
           <div style={{ display: "grid", gap: "1rem" }}>{failedJobs.map(job => <article key={job.id} style={{ border: "1px solid var(--line)", borderRadius: 12, padding: "1rem", overflowWrap: "anywhere" }}>
-            <h3>{job.organization} — {job.kind}</h3>
+            <h3>{job.organization} - {job.kind}</h3>
             <p>Job: {job.id}<br />Record: {job.entityId}<br />Execution attempts: {job.attempts}; delivery attempts: {job.dispatchAttempts}. Record status: {job.entityStatus ?? "missing"}.</p>
             <p>Failure: {job.failureCode ?? "No detailed failure code was saved. Inspect provider and application logs using the record ID."}</p>
             <p>Last changed: <LocalTime date={job.updatedAt} /></p>

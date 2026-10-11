@@ -1,3 +1,4 @@
+import { e2eMigrationUrl } from "../../../scripts/e2e-database";
 import { describe, expect, it } from "vitest";
 import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
@@ -20,7 +21,9 @@ import { mostActionableScenario } from "./scenario-queries";
  * scenarios are never picked.
  */
 
-const url = process.env.TEST_DATABASE_URL;
+const url = process.env.TEST_DATABASE_URL
+  ? e2eMigrationUrl(process.env.TEST_DATABASE_URL, process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL)
+  : undefined;
 
 describe.skipIf(!url)("mostActionableScenario (integration)", () => {
   const db = () => drizzle({ client: neon(url!), schema });

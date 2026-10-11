@@ -68,7 +68,7 @@ export const emailSubscribers = pgTable(
       sql`${t.email} = lower(${t.email})`,
     ),
   ],
-);
+).enableRLS();
 
 export const WAITLIST_STATUSES = ["pending", "confirmed"] as const;
 export type WaitlistStatus = (typeof WAITLIST_STATUSES)[number];
@@ -103,7 +103,7 @@ export const waitlistEntries = pgTable(
       sql`${t.email} = lower(${t.email})`,
     ),
   ],
-);
+).enableRLS();
 
 export const contactRequests = pgTable(
   "contact_requests",
@@ -120,7 +120,7 @@ export const contactRequests = pgTable(
     preferredFollowUp: text("preferred_follow_up"),
     ...timestamps,
   }
-);
+).enableRLS();
 
 /** Private signup tokens and one-time setup notification delivery records. */
 export const accessInvitations = pgTable("access_invitations", {
