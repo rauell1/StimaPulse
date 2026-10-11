@@ -2,7 +2,7 @@ import { CookieItem, PolicyConfig } from "../types/consent";
 import { PRIVACY_CONTACT_EMAIL } from "@/lib/constants/app";
 
 export const DEFAULT_POLICY_CONFIG: PolicyConfig = {
-  companyName: "StimaPulse V2",
+  companyName: "StimaPulse",
   websiteDomain: "energymonitoringdashboard.vercel.app",
   contactEmail: PRIVACY_CONTACT_EMAIL,
   dpoEmail: PRIVACY_CONTACT_EMAIL,

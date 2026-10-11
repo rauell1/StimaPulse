@@ -5,10 +5,11 @@ import { PgDialect } from "drizzle-orm/pg-core";
 import { sql, type SQL } from "drizzle-orm";
 const url=process.env.LOCAL_POSTGRES_URL;
 const local=Boolean(url && /@(127\.0\.0\.1|localhost)(:\d+)?\//.test(url));
-const mocks=vi.hoisted(()=>({execute:vi.fn(),insert:vi.fn(),select:vi.fn(),update:vi.fn(),publish:vi.fn(),env:{BACKGROUND_JOBS_MODE:'qstash',REPORT_ARTIFACTS_MODE:'off',QSTASH_TOKEN:'test',APP_BASE_URL:'https://example.test'}}));
+const mocks=vi.hoisted(()=>({execute:vi.fn(),insert:vi.fn(),select:vi.fn(),update:vi.fn(),publish:vi.fn(),session:vi.fn(),env:{BACKGROUND_JOBS_MODE:'qstash',REPORT_ARTIFACTS_MODE:'off',QSTASH_TOKEN:'test',APP_BASE_URL:'https://example.test'}}));
 vi.mock('@/db',()=>({db:()=>({execute:mocks.execute,insert:mocks.insert,select:mocks.select,update:mocks.update})}));
 vi.mock('@/lib/config/env',()=>({serverEnv:()=>mocks.env}));
 vi.mock('@upstash/qstash',()=>({Client:class {publishJSON=mocks.publish}}));
+vi.mock('@/lib/auth',()=>({auth:{getSession:mocks.session}}));
 import { processAuthoritativeRun } from '@/features/workspace/run-worker';
 import { baseFixture } from '@/domain/engine/fixtures';
 import { assumptionSets,calculationRuns,sites,scenarios } from '@/db/schema';
@@ -16,6 +17,7 @@ import { claimJob,finishJob,jobFence,outboxInsert,dispatchOutbox } from './outbo
 import { expireStalledRuns, terminateRun } from './run-recovery';
 import { reserveAiBudget,settleAiBudget } from '@/lib/security/ai-budget';
 import { usageReservationQuery } from '@/lib/security/reservations';
+import { POST as retryJob } from '@/app/api/operations/jobs/retry/route';
 describe.skipIf(!local)('durable jobs and atomic budgets on real PostgreSQL',()=>{
   const database=postgres(local?url!:'postgresql://unused:unused@localhost/unused',{max:25});
   const dialect=new PgDialect();
@@ -29,6 +31,7 @@ describe.skipIf(!local)('durable jobs and atomic budgets on real PostgreSQL',()=
     mocks.insert.mockImplementation((table:Parameters<ReturnType<typeof drizzle>['insert']>[0])=>drizzle(database).insert(table));
     const orm=drizzle(database);mocks.select.mockImplementation(orm.select.bind(orm));mocks.update.mockImplementation(orm.update.bind(orm));
     mocks.publish.mockResolvedValue({messageId:'fixture'});
+    mocks.session.mockResolvedValue({data:{user:{id:'fixture-admin',email:'royokola3@gmail.com',emailVerified:true},session:{createdAt:new Date()}}});
   });
   afterAll(async()=>{await database`DELETE FROM organizations WHERE id IN (${org},${other})`;await database.end();});
   it('admits only one of twenty concurrent requests with one unit left',async()=>{
@@ -145,6 +148,68 @@ describe.skipIf(!local)('durable jobs and atomic budgets on real PostgreSQL',()=
     expect(await expireStalledRuns(org,active.scenario)).toBe(0);
     expect(await expireStalledRuns(org,foreign.scenario)).toBe(0);
     expect((await database`SELECT state FROM job_outbox WHERE entity_id=${expired.run}`)[0].state).toBe('failed');
+  });
+  it('closes terminal delivery intent without republishing completed runs or interrupting live leases',async()=>{
+    const completed=await queuedRun(org,1),cancelled=await queuedRun(org,1),failed=await queuedRun(org,1),leased=await queuedRun(org,1);
+    await claimJob('authoritative-run',leased.run);
+    await database`UPDATE calculation_runs SET status='succeeded' WHERE id IN (${completed.run},${leased.run})`;
+    await database`UPDATE calculation_runs SET status='cancelled' WHERE id=${cancelled.run}`;
+    await database`UPDATE calculation_runs SET status='failed' WHERE id=${failed.run}`;
+    const orphan=crypto.randomUUID(); await outboxInsert('optimization-study',orphan,org);
+    await database`UPDATE job_outbox SET created_at=now()-interval '1 day' WHERE entity_id=${orphan}`;
+    const calls=mocks.publish.mock.calls.length;
+    await dispatchOutbox();
+    for(const fixture of [completed,cancelled]) expect((await database`SELECT state FROM job_outbox WHERE entity_id=${fixture.run}`)[0].state).toBe('succeeded');
+    for(const id of [failed.run,orphan]) expect((await database`SELECT state FROM job_outbox WHERE entity_id=${id}`)[0].state).toBe('failed');
+    expect((await database`SELECT state FROM job_outbox WHERE entity_id=${leased.run}`)[0].state).toBe('running');
+    const republished=mocks.publish.mock.calls.slice(calls).map(call=>call[0].body.runId ?? call[0].body.studyId);
+    for(const id of [completed.run,cancelled.run,failed.run,leased.run,orphan]) expect(republished).not.toContain(id);
+  });
+  it('expires abandoned studies while preserving recently retried studies and active leases',async()=>{
+    const fixture=await queuedRun(org,1);
+    const ids=[crypto.randomUUID(),crypto.randomUUID(),crypto.randomUUID()];
+    for(const id of ids) {
+      await database`INSERT INTO optimization_studies(id,organization_id,scenario_id,objective,problem,requested_by,updated_at)
+        VALUES(${id},${org},${fixture.scenario},'cost','{}','fixture',now()-interval '1 day')`;
+      await outboxInsert('optimization-study',id,org);
+      await database`UPDATE job_outbox SET created_at=now()-interval '1 day' WHERE entity_id=${id}`;
+    }
+    await claimJob('optimization-study',ids[1]);
+    await database`UPDATE optimization_studies SET updated_at=now() WHERE id=${ids[2]}`;
+    await dispatchOutbox();
+    expect((await database`SELECT status FROM optimization_studies WHERE id=${ids[0]}`)[0].status).toBe('failed');
+    expect((await database`SELECT state FROM job_outbox WHERE entity_id=${ids[0]}`)[0].state).toBe('failed');
+    for(const id of ids.slice(1)) expect((await database`SELECT status FROM optimization_studies WHERE id=${id}`)[0].status).toBe('queued');
+  });
+  it('preserves in-flight publication leases during stale recovery',async()=>{
+    const run=await queuedRun();
+    await database`UPDATE job_outbox SET dispatch_lease_until=now()+interval '1 minute' WHERE entity_id=${run.run}`;
+    expect(await expireStalledRuns(org,run.scenario)).toBe(0);
+    const study=crypto.randomUUID();
+    await database`INSERT INTO optimization_studies(id,organization_id,scenario_id,objective,problem,requested_by,updated_at)
+      VALUES(${study},${org},${run.scenario},'cost','{}','fixture',now()-interval '1 day')`;
+    await outboxInsert('optimization-study',study,org);
+    await database`UPDATE job_outbox SET created_at=now()-interval '1 day',dispatch_lease_until=now()+interval '1 minute' WHERE entity_id=${study}`;
+    await dispatchOutbox();
+    for(const id of [run.run,study]) expect((await database`SELECT state FROM job_outbox WHERE entity_id=${id}`)[0].state).toBe('pending');
+    expect((await database`SELECT status FROM optimization_studies WHERE id=${study}`)[0].status).toBe('queued');
+  });
+  it('publishes an explicit admin retry with a fresh QStash deduplication ID',async()=>{
+    const fixture=await queuedRun(org,1);
+    await database`UPDATE job_outbox SET next_attempt_at=now()-interval '1 day' WHERE entity_id=${fixture.run}`;
+    await dispatchOutbox();
+    const job=(await database`SELECT id,dispatch_attempts FROM job_outbox WHERE entity_id=${fixture.run}`)[0];
+    expect(job.dispatch_attempts).toBeGreaterThan(0);
+    const oldId=`${job.id}-${job.dispatch_attempts}`;
+    await database`UPDATE job_outbox SET state='failed' WHERE id=${job.id}`;
+    await database`UPDATE calculation_runs SET status='failed' WHERE id=${fixture.run}`;
+    const response=await retryJob(new Request('https://example.test/api/operations/jobs/retry',{method:'POST',headers:{Origin:'https://example.test','Content-Type':'application/json'},body:JSON.stringify({id:job.id})}));
+    expect(response.status).toBe(200);
+    const calls=mocks.publish.mock.calls.length;
+    await dispatchOutbox();
+    const publication=mocks.publish.mock.calls.slice(calls).find(call=>call[0].body.runId===fixture.run);
+    expect(publication).toBeTruthy();
+    expect(publication![0].deduplicationId).not.toBe(oldId);
   });
   it('recovers old orphan runs but gives an explicitly retried run a fresh deadline',async()=>{
     const orphan=await queuedRun(org,20,false),retry=await queuedRun();

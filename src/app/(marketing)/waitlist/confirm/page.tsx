@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { LogoMark } from "@/features/brand/logo";
+import { headers } from "next/headers";
+import { baseUrlFromHeaders } from "@/lib/http/base-url";
 import { confirmWaitlist } from "@/features/waitlist/service";
 
 export const metadata = {
@@ -18,7 +21,7 @@ export default async function WaitlistConfirmPage({
 }) {
   const { token } = await searchParams;
   const result = token
-    ? await confirmWaitlist(token)
+    ? await confirmWaitlist(token, baseUrlFromHeaders(await headers()))
     : ({ status: "invalid" } as const);
 
   const confirmed =
@@ -28,6 +31,7 @@ export default async function WaitlistConfirmPage({
     <main className="auth-page auth-page-single">
       <section className="auth-panel">
         <Link className="brand" href="/" aria-label="StimaPulse home">
+          <LogoMark size={28} />
           <span>StimaPulse</span>
         </Link>
         {confirmed ? (

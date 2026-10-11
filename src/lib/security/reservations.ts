@@ -4,9 +4,8 @@ import { db } from "@/db";
 import { utcDayStart } from "./quota-window";
 export class QuotaExceeded extends Error {}
 /** Runs in the same HTTP batch transaction as the business record/outbox. */
-export function usageReservationQuery(organizationId: string, id: string, resource: string, units: number, limit: number) {
+export function usageReservationQuery(organizationId: string, id: string, resource: string, units: number, limit: number, window = utcDayStart().toISOString().slice(0,10)) {
   if (!Number.isSafeInteger(units) || units<1 || !Number.isSafeInteger(limit) || limit<units) throw new QuotaExceeded("Usage limit reached or not configured.");
-  const window = utcDayStart().toISOString().slice(0,10);
   return sql`WITH reservation AS (
     INSERT INTO usage_reservations (id,organization_id,resource,"window",units)
     VALUES (${id}::uuid,${organizationId}::uuid,${resource},${window},${units})
@@ -20,8 +19,8 @@ export function usageReservationQuery(organizationId: string, id: string, resour
     OR EXISTS(SELECT 1 FROM usage_reservations WHERE id=${id}::uuid AND (organization_id<>${organizationId}::uuid OR resource<>${resource} OR units<>${units}))
     THEN 0 ELSE 1 END AS admitted`;
 }
-export function reserveUsage(organizationId:string,id:string,resource:string,units:number,limit:number) {
-  return db().execute(usageReservationQuery(organizationId,id,resource,units,limit));
+export function reserveUsage(organizationId:string,id:string,resource:string,units:number,limit:number,window?:string) {
+  return db().execute(usageReservationQuery(organizationId,id,resource,units,limit,window));
 }
 export function quotaFailure(error: unknown): boolean {
   for(let i=0; error && typeof error==='object' && i<8; i++) {

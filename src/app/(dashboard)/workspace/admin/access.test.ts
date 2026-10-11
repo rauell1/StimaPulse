@@ -1,6 +1,6 @@
 vi.mock("@/lib/platform-audit", () => ({ recordPlatformAction: vi.fn().mockResolvedValue(undefined) }));
 import { beforeEach, expect, it, vi } from "vitest";
-const mocks = vi.hoisted(() => ({ session: vi.fn(), db: vi.fn(), cookies: vi.fn(), email: vi.fn() }));
+const mocks = vi.hoisted(() => ({ session: vi.fn(), db: vi.fn(), cookies: vi.fn(), email: vi.fn(), notify: vi.fn() }));
 vi.mock("@/lib/auth", () => ({ auth: { getSession: mocks.session } }));
 vi.mock("@/db", () => ({ db: mocks.db }));
 vi.mock("next/headers", () => ({ cookies: mocks.cookies }));
@@ -8,6 +8,7 @@ vi.mock("next/navigation", () => ({ redirect: () => { throw new Error("redirect"
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/email/client", () => ({ sendEmail: mocks.email }));
 vi.mock("@/lib/config/env", () => ({ serverEnv: () => ({ PUBLIC_REGISTRATIONS_ENABLED: false, APP_BASE_URL: "https://app.example" }) }));
+vi.mock("@/features/access-invitations/service", () => ({ notifyRecipient: mocks.notify, notifyConfirmedUsers: vi.fn() }));
 import { updatePlanAction, suspendOrgAction, reinstateOrgAction } from "./organizations/actions";
 import { impersonateOrgAction, exitImpersonationAction } from "./directory/actions";
 import { sendNewsletterAction } from "./newsletters/actions";
@@ -25,6 +26,7 @@ it.each([null, { user: { email: "ordinary@example.com" } }])("blocks unauthentic
   expect(mocks.db).not.toHaveBeenCalled();
   expect(mocks.cookies).not.toHaveBeenCalled();
   expect(mocks.email).not.toHaveBeenCalled();
+  expect(mocks.notify).not.toHaveBeenCalled();
 });
 
 it("disables impersonation even for a recently signed-in verified superadmin and audits the refusal", async () => {
@@ -36,13 +38,15 @@ it("disables impersonation even for a recently signed-in verified superadmin and
   expect(values).toHaveBeenCalledWith({ authUserId: "admin", action: "admin.impersonation.failed", metadata: { reason: "failed" } });
 });
 
-it("refuses signup invitations while public registration is closed, without sending email", async () => {
+it("permits an authorized private invitation while public registration stays closed", async () => {
   const values = vi.fn();
   mocks.db.mockReturnValue({ insert: () => ({ values }) });
   mocks.session.mockResolvedValue({ data: { user: { id: "admin", email: "royokola3@gmail.com", emailVerified: true }, session: { createdAt: new Date() } } });
-  await expect(sendInviteAction("recipient@example.com")).rejects.toThrow("public registration is closed");
+  mocks.notify.mockResolvedValue("sent");
+  await sendInviteAction("recipient@example.com");
+  expect(mocks.notify).toHaveBeenCalledWith("recipient@example.com", true);
   expect(mocks.email).not.toHaveBeenCalled();
-  expect(values).toHaveBeenCalledWith({ authUserId: "admin", action: "admin.invite.failed", metadata: { reason: "failed" } });
+
 });
 
 it("audits a signed-in non-admin privileged attempt", async () => {
