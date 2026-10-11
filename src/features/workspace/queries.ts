@@ -1,3 +1,4 @@
+import { hasPermanentEnterpriseAccess } from "@/lib/billing/plans";
 import "server-only";
 import { cache } from "react";
 import { cookies } from "next/headers";
@@ -25,8 +26,8 @@ import { selectWorkspaceOrganization } from "./workspace-context";
 export interface WorkspaceContext {
   authUserId: string;
   displayName: string;
-  organization: { id: string; name: string; role: OrganizationRole; planTier: string; planExpiresAt: Date | null } | null;
-  organizations: { id: string; name: string; role: OrganizationRole; planTier: string; planExpiresAt: Date | null }[];
+  organization: { id: string; name: string; role: OrganizationRole; planTier: string; planExpiresAt: Date | null; permanentEnterpriseAccess?: boolean } | null;
+  organizations: { id: string; name: string; role: OrganizationRole; planTier: string; planExpiresAt: Date | null; permanentEnterpriseAccess?: boolean }[];
   /** True when the database was unreachable - UI must show a degraded state. */
   degraded: boolean;
 }
@@ -87,14 +88,15 @@ export const getWorkspaceContext = cache(
           ),
         )
         .orderBy(organizations.createdAt);
+      const entitledRows = rows.map(row => ({ ...row, permanentEnterpriseAccess: hasPermanentEnterpriseAccess(user) }));
       const selectedOrganizationId = (
         requestCookies.get("StimaPulse-org-v2") ?? requestCookies.get("StimaPulse-org")
       )?.value;
       const organization = selectWorkspaceOrganization(
-        rows,
+        entitledRows,
         selectedOrganizationId,
       );
-      return { ...base, organization, organizations: rows, degraded: false };
+      return { ...base, organization, organizations: entitledRows, degraded: false };
     } catch (error) {
       logger.error("workspace: context query failed", {
         reason: error instanceof Error ? error.stack || error.message : String(error),

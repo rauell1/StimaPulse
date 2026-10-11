@@ -12,6 +12,8 @@ import { requestUpgrade, activatePlan, reviewRequest } from "./service";
 import { paymentInput } from "./input";
 import { dispatchPlanNotifications } from "./notifications";
 import { usageReservationQuery } from "@/lib/security/reservations";
+import { effectivePlan } from "./plans";
+import { resolveActor } from "@/lib/authz/membership";
 import { monthWindow } from "./plans";
 
 describe.skipIf(!local)("manual plans on disposable PostgreSQL", () => {
@@ -83,6 +85,17 @@ describe.skipIf(!local)("manual plans on disposable PostgreSQL", () => {
       expect(await database`SELECT id FROM manual_plan_payments WHERE organization_id=${org}`).toHaveLength(0);
       expect(await database`SELECT id FROM plan_email_outbox WHERE organization_id=${org} AND kind='plan-confirmed'`).toHaveLength(0);
     } finally { await database.unsafe('DROP TRIGGER plan_test_audit_failure ON audit_events; DROP FUNCTION plan_test_audit_failure()'); }
+  });
+  it("resolves permanent Enterprise only for verified administrator members", async () => {
+    for (const email of ["royokola3@gmail.com", "info@rauell.systems"]) {
+      await database`UPDATE neon_auth."user" SET email=${email},"emailVerified"=true WHERE id=${owner}`;
+      const actor = await resolveActor(owner, org);
+      expect(actor?.permanentEnterpriseAccess).toBe(true);
+      expect(effectivePlan(actor!)).toBe("enterprise");
+      expect(await resolveActor(owner, other)).toBeNull();
+      await database`UPDATE neon_auth."user" SET "emailVerified"=false WHERE id=${owner}`;
+      expect((await resolveActor(owner, org))?.permanentEnterpriseAccess).toBe(false);
+    }
   });
   it("requires a renewal to extend the paid period without prematurely approving its request", async () => {
     await activatePlan(payment(), "verified-admin");

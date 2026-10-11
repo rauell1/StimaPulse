@@ -64,6 +64,8 @@ export interface Actor {
   role: OrganizationRole;
   planTier: string;
   planExpiresAt: Date | null;
+  /** Server-resolved verified platform account entitlement, never client input. */
+  permanentEnterpriseAccess?: boolean;
 }
 
 const VIEWER_ACTIONS: ReadonlySet<Action> = new Set<Action>([

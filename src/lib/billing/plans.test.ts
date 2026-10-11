@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, afterEach } from "vitest";
-import { effectivePlan, PLANS, monthWindow, nextMonth, planExpiry } from "./plans";
+import { effectivePlan, hasPermanentEnterpriseAccess, PLANS, monthWindow, nextMonth, planExpiry } from "./plans";
 import { can, type Actor } from "@/lib/authz/policy";
 import { paymentInput } from "./input";
 const now = new Date("2026-10-10T12:00:00Z");
@@ -48,4 +48,24 @@ it("does not require payment to return an organization to Free", () => {
   const form = paidForm(); form.set("planTier", "free"); form.set("expiresAt", ""); form.delete("paymentConfirmed");
   expect(paymentInput(form).amountMinor).toBeNull();
   expect(paymentInput(form).expiresAtDate).toBeNull();
+});
+
+
+describe("permanent platform administrator Enterprise access", () => {
+  it.each(["royokola3@gmail.com", "info@rauell.systems"])("grants verified %s access without payment or expiry", email => {
+    const permanentEnterpriseAccess = hasPermanentEnterpriseAccess({ email, emailVerified: true });
+    const actor: Actor = { authUserId: "admin", organizationId: "org", role: "owner", planTier: "free", planExpiresAt: new Date(0), permanentEnterpriseAccess };
+    expect(effectivePlan(actor)).toBe("enterprise");
+    expect(PLANS[effectivePlan(actor)].calculationsPerMonth).toBe(1000);
+    expect(can(actor, "optimization.request", { organizationId: "org" })).toBe(true);
+    expect(can(actor, "report.generate", { organizationId: "org" })).toBe(true);
+    expect(can(actor, "optimization.request", { organizationId: "other" })).toBe(false);
+    expect(can({ ...actor, role: "viewer" }, "optimization.request", { organizationId: "org" })).toBe(false);
+  });
+  it("rejects unverified, lookalike and unrelated accounts", () => {
+    for (const user of [null, { email: "royokola3@gmail.com", emailVerified: false }, { email: "info@rauell.systems" }, { email: "info@rauell.systems.attacker.test", emailVerified: true }, { email: "customer@example.com", emailVerified: true }]) {
+      expect(hasPermanentEnterpriseAccess(user)).toBe(false);
+    }
+    expect(hasPermanentEnterpriseAccess({ email: " INFO@RAUELL.SYSTEMS ", emailVerified: true })).toBe(true);
+  });
 });

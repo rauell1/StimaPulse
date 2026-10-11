@@ -148,3 +148,18 @@ then set the organization back to Free. Check that saved results remain visible
 and protected downloads/advanced writes are blocked. Do not use invented payment
 records in a real customer's organization. Code tests do not prove live email
 delivery, production auth/database alignment or cron-job.org scheduling.
+
+## Permanent platform administrator access
+
+Verified accounts `royokola3@gmail.com` and `info@rauell.systems` receive permanent
+Enterprise features and Enterprise calculation allowances in workspaces where
+those accounts are members. No payment reference, receipt or expiry is required
+for this account entitlement. The server verifies the identity and email status;
+client-supplied email addresses cannot grant access.
+
+Organization subscriptions remain separate. Other members retain their workspace's
+purchased plan, and administrator access does not grant membership, override viewer
+permissions, restore suspended workspaces or erase usage. Plan and usage shows
+permanent Enterprise access and hides unnecessary upgrade/renewal requests. The
+organization administration table shows both the subscription and the signed-in
+administrator's access. Enterprise's normal daily/monthly limits still apply.

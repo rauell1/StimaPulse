@@ -17,7 +17,10 @@ export async function resolveActor(
   organizationId: string,
 ): Promise<Actor | null> {
   const rows = await db()
-    .select({ role: organizationMembers.role, planTier: organizations.planTier, planExpiresAt: organizations.planExpiresAt })
+    .select({ role: organizationMembers.role, planTier: organizations.planTier, planExpiresAt: organizations.planExpiresAt,
+      permanentEnterpriseAccess: sql<boolean>`EXISTS (SELECT 1 FROM neon_auth."user" u
+        WHERE u.id::text=${authUserId} AND lower(u.email) IN ('royokola3@gmail.com','info@rauell.systems')
+          AND coalesce(to_jsonb(u)->>'emailVerified',to_jsonb(u)->>'email_verified')='true')` })
     .from(organizationMembers)
     .innerJoin(organizations, eq(organizations.id, organizationMembers.organizationId))
     .where(
@@ -32,5 +35,5 @@ export async function resolveActor(
 
   const membership = rows[0];
   if (!membership) return null;
-  return { authUserId, organizationId, role: membership.role, planTier: membership.planTier, planExpiresAt: membership.planExpiresAt };
+  return { authUserId, organizationId, role: membership.role, planTier: membership.planTier, planExpiresAt: membership.planExpiresAt, permanentEnterpriseAccess: membership.permanentEnterpriseAccess === true };
 }
