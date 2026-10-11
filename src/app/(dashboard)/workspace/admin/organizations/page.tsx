@@ -21,7 +21,7 @@ type PlanTier = "free" | "pro" | "enterprise";
 interface OrgRow {
   id: string;
   name: string;
-  domain: string | null;
+  ownerEmails: string[];
   planTier: string;
   planExpiresAt: Date | null;
   createdAt: Date | null;
@@ -123,7 +123,11 @@ export default async function OrganizationsAdminPage() {
       .select({
         id: organizations.id,
         name: organizations.name,
-        domain: organizations.emailDomain,
+        ownerEmails: sql<string[]>`coalesce((
+          SELECT array_agg(DISTINCT lower(u.email) ORDER BY lower(u.email))
+          FROM organization_members owner_member JOIN neon_auth."user" u ON u.id::text=owner_member.auth_user_id
+          WHERE owner_member.organization_id=${organizations.id} AND owner_member.role='owner'
+        ), ARRAY[]::text[])`,
         planTier: organizations.planTier,
         planExpiresAt: organizations.planExpiresAt,
         createdAt: organizations.createdAt,
@@ -219,7 +223,7 @@ export default async function OrganizationsAdminPage() {
             <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 780 }}>
               <thead>
                 <tr style={{ background: "var(--surface-muted)", borderBottom: "1px solid var(--line)" }}>
-                  {["Workspace", "Domain", "Members", "Plan", "Expires", "Status", "Actions"].map((h) => (
+                  {["Workspace", "Owner emails", "Members", "Plan", "Expires", "Status", "Actions"].map((h) => (
                     <th
                       key={h}
                       style={{
@@ -270,9 +274,9 @@ export default async function OrganizationsAdminPage() {
                       </div>
                     </td>
 
-                    {/* Domain */}
+                    {/* Workspace owner contacts */}
                     <td style={{ padding: "0.875rem 1rem", fontSize: "0.85rem", color: "var(--muted)" }}>
-                      {org.domain ?? "-"}
+                      {org.ownerEmails.length ? org.ownerEmails.map(email => <div key={email} style={{ overflowWrap: "anywhere" }}>{email}</div>) : "No owner email available"}
                     </td>
 
                     {/* Members */}
