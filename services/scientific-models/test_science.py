@@ -97,6 +97,10 @@ def test_carport_and_long_term_analysis_fail_explicitly_when_disabled(monkeypatc
 def test_actual_historical_pipeline_keeps_decline_and_loss_signs(monkeypatch,child_diagnostics):
     pytest.importorskip("solardatatools")
     from history import analyse_history
+    from isolated import run_isolated
+    # Exercise the real solver with a CI budget independent of the production
+    # request deadline. Process termination is covered by the isolation tests.
+    monkeypatch.setattr("history.run_isolated", lambda script, path, timeout: run_isolated(script, path, 120))
     monkeypatch.setenv("SOLAR_HISTORICAL_ANALYSIS","true")
     dates = pd.date_range("2023-01-01",periods=24*731,freq="h",tz="UTC")
     power = np.maximum(0,np.sin((dates.hour.to_numpy()-6)*np.pi/12))*5
