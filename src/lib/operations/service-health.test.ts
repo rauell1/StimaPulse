@@ -14,6 +14,14 @@ describe("live service checks", () => {
       expect(options.signal).toBeDefined();
     }
   });
+  it("uses the configured regional endpoint without publishing jobs", async () => {
+    const fetcher = vi.fn(async (url: string) => Response.json(url.includes("resend") ? { data: [{ name: "example.com", status: "verified" }] } : url.includes("/ping") ? { result: "PONG" } : []));
+    vi.stubGlobal("fetch", fetcher);
+    const results = await checkDeliveryServices({ ...env, QSTASH_URL: "https://qstash-us-east-1.upstash.io/" });
+    expect(results[2].status).toBe("ok");
+    expect(fetcher.mock.calls.map(([url]) => url)).toContain("https://qstash-us-east-1.upstash.io/v2/schedules");
+    expect(fetcher.mock.calls.map(([url]) => url)).not.toContain("https://qstash.upstash.io/v2/schedules");
+  });
   it("does not mark rejected credentials, unverified domains or malformed responses OK", async () => {
     vi.stubGlobal("fetch", vi.fn(async (url: string) => url.includes("resend") ? Response.json({ data: [{ name: "example.com", status: "pending" }] }) : url.includes("/ping") ? Response.json({ error: "bad token" }, { status: 401 }) : Response.json({ unexpected: true })));
     const results = await checkDeliveryServices(env);

@@ -2,7 +2,7 @@
 type Config = {
   RESEND_API_KEY?: string; EMAIL_FROM?: string;
   UPSTASH_REDIS_REST_URL?: string; UPSTASH_REDIS_REST_TOKEN?: string;
-  QSTASH_TOKEN?: string; QSTASH_CURRENT_SIGNING_KEY?: string; QSTASH_NEXT_SIGNING_KEY?: string;
+  QSTASH_URL?: string; QSTASH_TOKEN?: string; QSTASH_CURRENT_SIGNING_KEY?: string; QSTASH_NEXT_SIGNING_KEY?: string;
 };
 export type ServiceHealth = { name: string; status: "ok" | "error" | "warning"; details: string };
 
@@ -36,7 +36,7 @@ export async function checkDeliveryServices(env: Config): Promise<ServiceHealth[
         return "Authenticated Redis PING succeeded";
       }) : Promise.resolve(missing("Redis (Upstash)", "Missing Redis REST URL or token.")),
     env.QSTASH_TOKEN && env.QSTASH_CURRENT_SIGNING_KEY && env.QSTASH_NEXT_SIGNING_KEY
-      ? probe("QStash (Jobs)", "https://qstash.upstash.io/v2/schedules", env.QSTASH_TOKEN, body => {
+      ? probe("QStash (Jobs)", `${(env.QSTASH_URL || "https://qstash.upstash.io").replace(/\/+$/, "")}/v2/schedules`, env.QSTASH_TOKEN, body => {
         if (!Array.isArray(body)) throw new Error("Invalid QStash response");
         return "API authenticated; signing keys configured. Job execution is checked under Background execution";
       }) : Promise.resolve(missing("QStash (Jobs)", "Missing QStash token or signing keys.")),

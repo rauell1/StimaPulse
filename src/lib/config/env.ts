@@ -58,6 +58,7 @@ const serverEnvSchema = z.object({
   // Background jobs run inline for local development/tests and through signed
   // QStash delivery in production. Production deployments should set qstash.
   BACKGROUND_JOBS_MODE: z.enum(["inline", "qstash"]).default("inline"),
+  QSTASH_URL: z.string().url().optional(),
   QSTASH_TOKEN: z.string().min(1).optional(),
   QSTASH_CURRENT_SIGNING_KEY: z.string().min(1).optional(),
   QSTASH_NEXT_SIGNING_KEY: z.string().min(1).optional(),
