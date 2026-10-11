@@ -1,3 +1,5 @@
+import { loadFailedJobs, type FailedJob } from "@/lib/operations/failed-jobs";
+import { JobRetry } from "@/features/operations/job-retry";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { isSuperAdmin } from "@/lib/admin";
@@ -32,6 +34,9 @@ export default async function HealthPage() {
   if (!session.user.emailVerified || !isSuperAdmin(session.user.email)) redirect("/workspace");
 
   const env = serverEnv();
+  let failedJobs: FailedJob[] = [];
+  let failedJobsUnavailable = false;
+  try { failedJobs = await loadFailedJobs(); } catch { failedJobsUnavailable = true; }
   
   const { status: dbStatus, latencyMs: dbLatency } = await checkDatabase();
 
@@ -59,7 +64,7 @@ export default async function HealthPage() {
   }
   try {
     const jobs=await loadOperationsStatus();
-    checks.push({name:"Background execution",status:jobs.background.status==='ok'?'ok':'error',details:`Queued: ${jobs.jobs.queued}; exhausted: ${jobs.jobs.failed}; expired leases: ${jobs.jobs.expired}; oldest queued age: ${jobs.jobs.oldest_seconds}s. ${jobs.background.reasons.join(', ')}`});
+    checks.push({name:"Background execution",status:jobs.background.status==='ok'?'ok':'error',details:`Queued: ${jobs.jobs.queued}; failed: ${jobs.jobs.failed}; expired leases: ${jobs.jobs.expired}; oldest queued age: ${jobs.jobs.oldest_seconds}s. ${jobs.background.reasons.join(', ')}`});
   } catch { checks.push({name:"Background execution",status:"error",details:"Job monitoring unavailable."}); }
   checks.push(
     { name: "Neon PostgreSQL", status: dbStatus, details: dbStatus === "ok" ? `${dbLatency}ms latency` : "Unreachable" },
@@ -106,6 +111,18 @@ export default async function HealthPage() {
           );
         })}
       </div>
+      <section style={{ marginTop: "2rem" }} aria-labelledby="failed-jobs-heading">
+        <h2 id="failed-jobs-heading">Failed background jobs</h2>
+        <p>Review the recorded failure and Vercel or QStash delivery logs before retrying. A retry requires a verified administrator who signed in within the last 30 minutes. Up to 50 recent failures are shown.</p>
+        {failedJobsUnavailable ? <p role="alert">Failed-job details are unavailable. Check database connectivity.</p> : !failedJobs.length ? <p>No failed background jobs.</p> :
+          <div style={{ display: "grid", gap: "1rem" }}>{failedJobs.map(job => <article key={job.id} style={{ border: "1px solid var(--line)", borderRadius: 12, padding: "1rem", overflowWrap: "anywhere" }}>
+            <h3>{job.organization} — {job.kind}</h3>
+            <p>Job: {job.id}<br />Record: {job.entityId}<br />Execution attempts: {job.attempts}; delivery attempts: {job.dispatchAttempts}. Record status: {job.entityStatus ?? "missing"}.</p>
+            <p>Failure: {job.failureCode ?? "No detailed failure code was saved. Inspect provider and application logs using the record ID."}</p>
+            <p>Last changed: <LocalTime date={job.updatedAt} /></p>
+            {job.retryable ? <JobRetry id={job.id} /> : <p>This job cannot be retried because its record is missing, completed, deleted or no longer eligible.</p>}
+          </article>)}</div>}
+      </section>
     </div>
   );
 }

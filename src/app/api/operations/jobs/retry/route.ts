@@ -1,3 +1,4 @@
+import { retryableJob } from "@/lib/jobs/retry-eligibility";
 import { sql } from "drizzle-orm";
 import { auth } from "@/lib/auth";
 import { assertPrivileged, PrivilegedAccessError } from "@/lib/privileged-access";
@@ -14,7 +15,7 @@ export async function POST(request: Request) {
   catch { return Response.json({error:'Invalid request'},{status:400}); }
   const result=await db().execute(sql`WITH retried AS (
     UPDATE job_outbox j SET state='pending',attempts=0,attempt_id=NULL,lease_until=NULL,dispatch_lease_until=NULL,next_attempt_at=now(),updated_at=now()
-    WHERE j.id=${id}::uuid AND j.state='failed' AND EXISTS(SELECT 1 FROM organizations o WHERE o.id=j.organization_id AND o.deleted_at IS NULL)
+    WHERE j.id=${id}::uuid AND j.state='failed' AND ${retryableJob()} AND EXISTS(SELECT 1 FROM organizations o WHERE o.id=j.organization_id AND o.deleted_at IS NULL)
     RETURNING entity_id,kind
   ), runs AS (UPDATE calculation_runs r SET status='queued',completed_at=NULL,failure_code=NULL,failure_message=NULL
     FROM retried t WHERE t.kind='authoritative-run' AND r.id=t.entity_id AND r.status='failed' RETURNING r.id),

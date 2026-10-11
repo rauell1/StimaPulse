@@ -17,6 +17,7 @@ import { claimJob,finishJob,jobFence,outboxInsert,dispatchOutbox } from './outbo
 import { expireStalledRuns, terminateRun } from './run-recovery';
 import { reserveAiBudget,settleAiBudget } from '@/lib/security/ai-budget';
 import { usageReservationQuery } from '@/lib/security/reservations';
+import { loadFailedJobs } from '@/lib/operations/failed-jobs';
 import { POST as retryJob } from '@/app/api/operations/jobs/retry/route';
 describe.skipIf(!local)('durable jobs and atomic budgets on real PostgreSQL',()=>{
   const database=postgres(local?url!:'postgresql://unused:unused@localhost/unused',{max:25});
@@ -224,6 +225,42 @@ describe.skipIf(!local)('durable jobs and atomic budgets on real PostgreSQL',()=
     const publication=mocks.publish.mock.calls.slice(calls).find(call=>call[0].body.runId===fixture.run);
     expect(publication).toBeTruthy();
     expect(publication![0].deduplicationId).not.toBe(oldId);
+  });
+  it('closes stale failed deliveries only when their record is independently completed',async()=>{
+    const completed=await queuedRun(org,1),cancelled=await queuedRun(org,1),failed=await queuedRun(org,1);
+    for(const fixture of [completed,cancelled,failed]) await database`UPDATE job_outbox SET state='failed' WHERE entity_id=${fixture.run}`;
+    await database`UPDATE calculation_runs SET status='succeeded' WHERE id=${completed.run}`;
+    await database`UPDATE calculation_runs SET status='cancelled' WHERE id=${cancelled.run}`;
+    await database`UPDATE calculation_runs SET status='failed' WHERE id=${failed.run}`;
+    await dispatchOutbox();
+    for(const fixture of [completed,cancelled]) expect((await database`SELECT state FROM job_outbox WHERE entity_id=${fixture.run}`)[0].state).toBe('succeeded');
+    expect((await database`SELECT state FROM job_outbox WHERE entity_id=${failed.run}`)[0].state).toBe('failed');
+  });
+  it('lists a failed run and permits an audited retry with a fresh deadline',async()=>{
+    const fixture=await queuedRun();
+    await database`UPDATE job_outbox SET state='failed',attempts=5 WHERE entity_id=${fixture.run}`;
+    await database`UPDATE calculation_runs SET status='failed',failure_code='execution-interrupted' WHERE id=${fixture.run}`;
+    const detail=(await loadFailedJobs()).find(job=>job.entityId===fixture.run);
+    expect(detail).toMatchObject({retryable:true,failureCode:'execution-interrupted',attempts:5});
+    const response=await retryJob(new Request('https://example.test/api/operations/jobs/retry',{method:'POST',headers:{Origin:'https://example.test','Content-Type':'application/json'},body:JSON.stringify({id:detail!.id})}));
+    expect(response.status).toBe(200);
+    expect(await expireStalledRuns(org,fixture.scenario)).toBe(0);
+    expect((await database`SELECT state,attempts FROM job_outbox WHERE id=${detail!.id}`)[0]).toMatchObject({state:'pending',attempts:0});
+    expect((await database`SELECT action FROM platform_audit_events WHERE metadata->>'jobId'=${detail!.id} ORDER BY created_at DESC LIMIT 1`)[0].action).toBe('job.retry');
+  });
+  it('refuses retries of completed runs, deleted projects and orphan records',async()=>{
+    for(const mode of ['completed','deleted','orphan']) {
+      const fixture=await queuedRun(org,1);
+      await database`UPDATE job_outbox SET state='failed' WHERE entity_id=${fixture.run}`;
+      await database`UPDATE calculation_runs SET status=${mode==='completed'?'succeeded':'failed'} WHERE id=${fixture.run}`;
+      if(mode==='deleted') await database`UPDATE scenarios SET deleted_at=now() WHERE id=${fixture.scenario}`;
+      if(mode==='orphan') await database`DELETE FROM calculation_runs WHERE id=${fixture.run}`;
+      const detail=(await loadFailedJobs()).find(job=>job.entityId===fixture.run)!;
+      expect(detail.retryable).toBe(false);
+      const response=await retryJob(new Request('https://example.test/api/operations/jobs/retry',{method:'POST',headers:{Origin:'https://example.test','Content-Type':'application/json'},body:JSON.stringify({id:detail.id})}));
+      expect(response.status).toBe(409);
+      expect((await database`SELECT state FROM job_outbox WHERE id=${detail.id}`)[0].state).toBe('failed');
+    }
   });
   it('recovers old orphan runs but gives an explicitly retried run a fresh deadline',async()=>{
     const orphan=await queuedRun(org,20,false),retry=await queuedRun();

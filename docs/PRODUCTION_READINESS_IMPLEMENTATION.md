@@ -86,3 +86,21 @@ This candidate has not applied live migrations, deployed infrastructure, deliver
 ## Local validation evidence
 
 The candidate passed 884 unit tests (29 optional/provider integration cases skipped), 15 real local PostgreSQL integration tests, and 18 script tests. PostgreSQL cases exercise concurrent quota admission, duplicate settlement, lease recovery, publication recovery, result persistence and end-user RLS/erasure denial. The local database is disposable; these results do not establish Neon provider acceptance. Lint, type checking, production build and schema-generation drift checks also passed locally. See rollout order above for the remaining live gates.
+
+## Failed background job recovery
+
+Environment Health lists up to 50 failed jobs, including the workspace, operation,
+record ID, execution/delivery attempt counts and the saved calculation failure code.
+Some historical failures have no detailed code: use the record ID in Vercel and
+QStash logs; do not infer that every failure is a provider outage.
+
+After correcting the cause, confirm the checkbox and select **Retry job**. The
+server requires the verified allowlisted administrator and a sign-in within 30
+minutes, validates same-origin requests, checks the underlying record is eligible,
+and resets the job with an audit event. The one-minute reconciliation cron delivers
+it; queued status does not mean execution succeeded. Missing/deleted or completed
+records cannot be retried, and successful artifacts are not recreated.
+
+Reconciliation closes a stale failed delivery only when a successful or cancelled
+underlying operation (or completed JSON artifact) is independently stored. Actual
+failed operations remain visible. No bulk reset or health-status bypass is used.
