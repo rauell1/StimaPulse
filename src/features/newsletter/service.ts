@@ -40,7 +40,7 @@ function confirmUrl(baseUrl: string, email: string): string {
   return `${baseUrl}/newsletter/confirm?token=${encodeURIComponent(token)}`;
 }
 
-function unsubscribeUrl(baseUrl: string, token: string): string {
+export function unsubscribeUrl(baseUrl: string, token: string): string {
   return `${baseUrl}/newsletter/unsubscribe?token=${encodeURIComponent(token)}`;
 }
 
@@ -53,7 +53,7 @@ function preferencesUrl(baseUrl: string): string {
 }
 
 /** RFC 8058 one-click unsubscribe headers, pointing at the POST endpoint. */
-function listUnsubscribeHeaders(
+export function listUnsubscribeHeaders(
   baseUrl: string,
   token: string,
 ): Record<string, string> {

@@ -38,6 +38,8 @@ export function ProposalDocument({ model }: { model: RunDocument }) {
   </section>;
   return <article className="proposal-document" style={{ "--proposal-brand": `#${model.color}` } as CSSProperties}>
     <header className="proposal-cover">
+      {model.logo && <Image src={model.logo.dataUrl} alt={`${model.issuer} logo`} width={model.logo.width} height={model.logo.height}
+        unoptimized style={{ maxWidth: 180, maxHeight: 80, width: "auto", height: "auto", objectFit: "contain", background: "#fff", borderRadius: 8, padding: 8 }} />}
       <p className="eyebrow">{model.issuer} proposal</p>
       <h1>{model.title}</h1>
       <p>Prepared for {model.recipient}</p>

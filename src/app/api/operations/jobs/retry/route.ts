@@ -1,12 +1,14 @@
 import { sql } from "drizzle-orm";
 import { auth } from "@/lib/auth";
-import { isSuperAdmin } from "@/lib/admin";
+import { assertPrivileged, PrivilegedAccessError } from "@/lib/privileged-access";
 import { db } from "@/db";
 import { z } from "zod";
 import { readBoundedText } from "@/lib/security/request-body";
 export async function POST(request: Request) {
+  if (request.headers.get('origin') !== new URL(request.url).origin) return Response.json({error:'Invalid request origin'},{status:403});
   const {data:session}=await auth.getSession();
-  if(!session?.user.emailVerified || !isSuperAdmin(session.user.email)) return Response.json({error:'Not found'},{status:404});
+  try { await assertPrivileged(session,'job.retry'); }
+  catch(error) { return Response.json({error:error instanceof PrivilegedAccessError && error.reason==='reauthentication_required' ? error.message : 'Not found'},{status:403}); }
   let id: string;
   try { id=z.object({id:z.string().uuid()}).parse(JSON.parse(await readBoundedText(request,1024))).id; }
   catch { return Response.json({error:'Invalid request'},{status:400}); }
@@ -19,9 +21,9 @@ export async function POST(request: Request) {
   run_events AS (INSERT INTO calculation_run_events(run_id,sequence,event_type)
     SELECT r.id,GREATEST(100,COALESCE((SELECT max(e.sequence) FROM calculation_run_events e WHERE e.run_id=r.id),0)+1),'retry-requested'
     FROM runs r),
-  studies AS (UPDATE optimization_studies s SET status='queued',completed_at=NULL FROM retried t WHERE t.kind='optimization-study' AND s.id=t.entity_id AND s.status='failed'),
+  studies AS (UPDATE optimization_studies s SET status='queued',completed_at=NULL,updated_at=now() FROM retried t WHERE t.kind='optimization-study' AND s.id=t.entity_id AND s.status='failed'),
   audit AS (INSERT INTO platform_audit_events(auth_user_id,action,metadata)
-    SELECT ${session.user.id},'job.retry',jsonb_build_object('jobId',${id}::text) FROM retried RETURNING id)
+    SELECT ${session!.user.id},'job.retry',jsonb_build_object('jobId',${id}::text) FROM retried RETURNING id)
   SELECT id FROM audit`);
   return Response.json({retried:result.rows.length>0},{status:result.rows.length?200:409});
 }

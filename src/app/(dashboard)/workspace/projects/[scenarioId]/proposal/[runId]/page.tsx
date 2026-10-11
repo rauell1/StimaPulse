@@ -1,3 +1,4 @@
+import { effectivePlan } from "@/lib/billing/plans";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ProposalDocument } from "@/features/workspace/components/proposal-document";
@@ -28,8 +29,10 @@ export default async function ProposalPage({ params }: { params: Promise<{ scena
   return <main className="report proposal-report">
     <div className="report-toolbar no-print">
       <Link className="text-link" href={`/workspace/projects/${scenarioId}`}>Back to project</Link>
+      {effectivePlan(organization) !== "free" ? <>
       <a className="primary-button" href={`/api/runs/${run.id}/export/docx`}>Download Word</a>
       <a className="oauth-button" href={`/api/runs/${run.id}/export/pdf`}>Download PDF</a>
+      </> : <Link className="oauth-button" href="/workspace/subscription">Upgrade for Word and PDF proposals</Link>}
       <PrintReportButton />
       <Link className="oauth-button" href={`/workspace/projects/${scenarioId}/report/${run.id}`}>Full engineering report</Link>
       <Link className="oauth-button" href={`?run=${run.id}`} scroll={false}>Ask about this proposal</Link>

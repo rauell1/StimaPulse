@@ -301,3 +301,18 @@ jobs:
       - run: npm run db:migrate
       - name: Supplier atomicity, deadline and tenant role regressions
         run: npx vitest run src/features/suppliers/persistence.integration.test.ts src/lib/jobs/reliability.integration.test.ts src/features/workspace/draft-persistence.integration.test.ts
+      - name: Manual payment, plan allowance and notification concurrency regressions
+        run: npx vitest run src/lib/billing/service.integration.test.ts
+      - name: Private signup invitation and notification delivery regressions
+        run: |
+          psql "$LOCAL_POSTGRES_URL" -v ON_ERROR_STOP=1 -c 'CREATE DATABASE stima_private_invites'
+          ACCESS_INVITES_TEST_DATABASE_URL=postgresql://postgres:ci-disposable@127.0.0.1:5432/stima_private_invites npx vitest run src/features/access-invitations/service.integration.test.ts
+      - name: Operational email lease, deduplication and recovery regressions
+        run: |
+          docker run -d --name stimapulse-ops-alert-tests --tmpfs /data redis:7-alpine redis-server --save '' --appendonly no
+          trap 'docker rm -f stimapulse-ops-alert-tests' EXIT
+          for attempt in $(seq 1 30); do
+            if docker exec stimapulse-ops-alert-tests redis-cli ping | rg -q PONG; then break; fi
+            sleep 1
+          done
+          OPERATIONS_TEST_REDIS_CONTAINER=stimapulse-ops-alert-tests npx vitest run src/lib/operations/alert-store.integration.test.ts

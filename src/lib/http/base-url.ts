@@ -9,7 +9,7 @@ import { serverEnv } from "@/lib/config/env";
  */
 export function baseUrlFromHeaders(headers: Headers): string {
   const configured = serverEnv().APP_BASE_URL;
-  if (configured) return configured.replace(/\/+$/, "");
+  if (configured) return new URL(configured).origin;
   const proto = headers.get("x-forwarded-proto") ?? "https";
   const host =
     headers.get("x-forwarded-host") ?? headers.get("host") ?? "localhost:3000";
