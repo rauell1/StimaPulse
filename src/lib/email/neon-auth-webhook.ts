@@ -16,23 +16,38 @@ const keySchema = z.object({ kid: z.string(), kty: z.literal("OKP"), crv: z.lite
 const keysSchema = z.object({ keys: z.array(z.unknown()) });
 let cached: { url: string; until: number; keys: z.infer<typeof keySchema>[] } | undefined;
 
+let refreshing: { url: string; promise: Promise<z.infer<typeof keySchema>[]> } | undefined;
+let refreshUrl = "";
+let refreshNotBefore = 0;
+
 async function signingKey(url: string, kid: string) {
   if (cached?.url === url && cached.until > Date.now()) {
     const key = cached.keys.find(key => key.kid === kid);
     if (key) return key;
   }
+  let pending = refreshing?.url === url ? refreshing.promise : undefined;
+  if (!pending) {
+    // Unknown attacker-supplied kids cannot force a fresh lookup on every call.
+    if (refreshUrl === url && Date.now() < refreshNotBefore) throw new AuthWebhookError(503, "Signing key refresh is temporarily deferred.");
+    refreshUrl = url; refreshNotBefore = Date.now() + 5_000;
+    pending = (async () => {
+      try {
+        const response = await fetch(url, { signal: AbortSignal.timeout(3_000), redirect: "error", cache: "no-store" });
+        if (!response.ok) throw new Error();
+        const data = keysSchema.parse(await response.json());
+        const keys = data.keys.flatMap(key => { const parsed = keySchema.safeParse(key); return parsed.success ? [parsed.data] : []; });
+        cached = { url, until: Date.now() + 300_000, keys };
+        return keys;
+      } catch { throw new AuthWebhookError(503, "Authentication email verification is unavailable."); }
+    })();
+    refreshing = { url, promise: pending };
+  }
   try {
-    const response = await fetch(url, { signal: AbortSignal.timeout(3_000), redirect: "error", cache: "no-store" });
-    if (!response.ok) throw new Error();
-    const data = keysSchema.parse(await response.json());
-    cached = { url, until: Date.now() + 300_000, keys: data.keys.flatMap(key => { const parsed = keySchema.safeParse(key); return parsed.success ? [parsed.data] : []; }) };
-    const key = cached.keys.find(key => key.kid === kid);
+    const keys = await pending;
+    const key = keys.find(key => key.kid === kid);
     if (!key) throw new AuthWebhookError(401, "Unrecognized signing key.");
     return key;
-  } catch (error) {
-    if (error instanceof AuthWebhookError) throw error;
-    throw new AuthWebhookError(503, "Authentication email verification is unavailable.");
-  }
+  } finally { if (refreshing?.promise === pending) refreshing = undefined; }
 }
 
 /** Verify Neon's documented detached Ed25519 JWS over the exact raw body. */

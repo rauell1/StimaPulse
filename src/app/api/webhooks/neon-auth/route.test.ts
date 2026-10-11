@@ -7,6 +7,7 @@ vi.mock("@/lib/observability/logger", () => ({ logger: { error: mocks.error } })
 import { POST } from "./route";
 let keys: ReturnType<typeof generateKeyPairSync>;
 let kid: string;
+let clockTick = 0;
 let fetchMock: ReturnType<typeof vi.fn>;
 function event(kind = "send.otp", type = "email-verification") {
   return { event_id: crypto.randomUUID(), event_type: kind, context: { project_name: "energymonitoringdashboard" }, user: { email: "member@example.com" }, event_data: { expires_at: new Date(Date.now() + 600_000).toISOString(), ...(kind === "send.otp" ? { otp_code: "123456", otp_type: type } : { link_type: type, link_url: "https://auth.example/neondb/auth/reset?token=private" }) } };
@@ -19,12 +20,13 @@ function request(payload = event()) {
   return new Request("https://app.example/api/webhooks/neon-auth", { method: "POST", body, headers: { "x-neon-signature": `${header}..${signature}`, "x-neon-signature-kid": kid, "x-neon-timestamp": timestamp, "x-neon-event-id": payload.event_id, "x-neon-event-type": payload.event_type } });
 }
 beforeEach(() => {
+  vi.useFakeTimers(); vi.setSystemTime(new Date(1_791_684_000_000 + ++clockTick * 60_000));
   vi.stubEnv("APP_BASE_URL", "https://app.example");
   keys = generateKeyPairSync("ed25519"); kid = crypto.randomUUID();
   fetchMock = vi.fn().mockImplementation(() => Response.json({ keys: [{ kty: "RSA", kid: "other" }, { ...keys.publicKey.export({ format: "jwk" }), kid }] }));
   vi.stubGlobal("fetch", fetchMock); mocks.send.mockReset().mockResolvedValue({ status: "sent", id: "provider-id" }); mocks.error.mockReset();
 });
-afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
+afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 describe("signed StimaPulse authentication email webhook", () => {
   it.each(["sign-in", "email-verification", "forget-password"])("delivers branded %s OTP messages", async type => {
     expect((await POST(request(event("send.otp", type)))).status).toBe(200);
@@ -85,6 +87,18 @@ it("rejects future timestamps and unsupported signing algorithms", async () => {
 it("reports trusted-key retrieval failures and never accepts another key", async () => {
   fetchMock.mockRejectedValue(new Error("offline"));
   expect((await POST(request())).status).toBe(503);
+  vi.advanceTimersByTime(5_001);
   fetchMock.mockImplementation(() => Response.json({ keys: [] }));
   expect((await POST(request())).status).toBe(401); expect(mocks.send).not.toHaveBeenCalled();
+});
+
+
+it("coalesces concurrent JWKS lookups and throttles unknown key refreshes", async () => {
+  const payload = event(); await Promise.all([POST(request(payload)), POST(request(payload))]);
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+  for (let attempt = 0; attempt < 5; attempt++) {
+    kid = crypto.randomUUID();
+    expect((await POST(request())).status).toBe(503);
+  }
+  expect(fetchMock).toHaveBeenCalledTimes(1);
 });
