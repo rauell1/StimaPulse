@@ -59,7 +59,7 @@ export default async function HealthPage() {
   }
   try {
     const jobs=await loadOperationsStatus();
-    checks.push({name:"Background execution",status:jobs.status==='ok'?'ok':'error',details:`Queued: ${jobs.jobs.queued}; exhausted: ${jobs.jobs.failed}; expired leases: ${jobs.jobs.expired}; oldest queued age: ${jobs.jobs.oldest_seconds}s. ${jobs.reasons.join(', ')}`});
+    checks.push({name:"Background execution",status:jobs.background.status==='ok'?'ok':'error',details:`Queued: ${jobs.jobs.queued}; exhausted: ${jobs.jobs.failed}; expired leases: ${jobs.jobs.expired}; oldest queued age: ${jobs.jobs.oldest_seconds}s. ${jobs.background.reasons.join(', ')}`});
   } catch { checks.push({name:"Background execution",status:"error",details:"Job monitoring unavailable."}); }
   checks.push(
     { name: "Neon PostgreSQL", status: dbStatus, details: dbStatus === "ok" ? `${dbLatency}ms latency` : "Unreachable" },
@@ -88,7 +88,7 @@ export default async function HealthPage() {
         <p style={{ margin: 0, color: "var(--muted)" }}>Live database, Redis and delivery-provider checks. Each card describes the capability verified; refresh to check again.</p>
         <p style={{ fontSize: "0.8rem", color: "var(--muted)", marginTop: "0.5rem" }}>Last checked: <LocalTime date={new Date().toISOString()} /></p>
         <p style={{ fontSize: "0.875rem", color: "var(--muted)" }}>Scheduled error alerts go to info@rauell.systems and royokola3@gmail.com. The monitor must be scheduled in cron-job.org; opening this page does not send email.</p>
-        <p style={{ fontSize: "0.875rem", color: "var(--muted)" }}>Missing scanner details: update and restart the worker on the scanner PC. Waiting calculations: check the one-minute job reconciliation schedule and QStash delivery logs. Failed jobs need their underlying error fixed before retrying.</p>
+        <p style={{ fontSize: "0.875rem", color: "var(--muted)" }}>Missing scanner details: update the Windows worker or start the Docker Desktop scanner using scripts/scan-worker/docker/windows.ps1. Keep the PC awake and Docker Desktop running. Waiting calculations: check the one-minute job reconciliation schedule and QStash delivery logs. Failed jobs need their underlying error fixed before retrying.</p>
       </header>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%,260px), 1fr))", gap: "1rem" }}>
         {checks.map(check => {

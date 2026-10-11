@@ -1,7 +1,13 @@
+name: stimapulse-scanner
 services:
   clamav:
     image: clamav/clamav:1.4
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"
     volumes:
       - definitions:/var/lib/clamav
     # No host port: the unauthenticated scanner stays inside this namespace.
@@ -16,6 +22,11 @@ services:
       context: ../../..
       dockerfile: scripts/scan-worker/docker/Dockerfile
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"
     network_mode: service:clamav
     depends_on:
       clamav:

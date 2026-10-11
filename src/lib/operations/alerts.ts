@@ -9,7 +9,7 @@ import { serverEnv } from "@/lib/config/env";
 
 export const OPERATIONS_ALERT_RECIPIENTS = ["info@rauell.systems", "royokola3@gmail.com"] as const;
 export const OPERATIONS_GUIDANCE: Record<string, string> = {
-  scanner_health_details_missing: "Scanner health details are missing. Update the worker on the scanner PC using setup-windows.ps1, then restart its scheduled task.",
+  scanner_health_details_missing: "Scanner health details are missing. Update the local worker: use scripts/scan-worker/docker/windows.ps1 -Action Update for Docker Desktop, or rerun setup-windows.ps1 and restart the Windows task.",
   scanner_definitions_stale: "Virus definitions are stale. Run freshclam on the scanner PC and confirm its daily update task succeeds.",
   scanner_engine_unavailable: "The scanner cannot reach ClamAV. Start clamd on the scanner PC and check its local configuration.",
   scanner_offline_with_pending_files: "Files are waiting while the scanner is offline. Wake/sign in to the scanner PC and start its worker.",

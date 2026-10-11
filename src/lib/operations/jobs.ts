@@ -20,11 +20,13 @@ export async function loadOperationsStatus() {
   const queue=jobs.rows[0];
   const report=evaluateOperations(scans.rows[0] as Parameters<typeof evaluateOperations>[0],heartbeats);
   const dispatcher=heartbeats.find(h=>h.component==='job-dispatcher');
+  const backgroundReasons: string[]=[];
   const reasons=[...report.reasons];
-  if(Number(queue.oldest_seconds)>300) reasons.push('job_backlog_over_5_minutes');
-  if(Number(queue.expired)>0) reasons.push('expired_job_leases');
-  if(Number(queue.failed)>0) reasons.push('exhausted_jobs');
-  if(Number(queue.queued)>0 && (!dispatcher || Date.now()-dispatcher.lastSeenAt.getTime()>300_000)) reasons.push('dispatcher_offline');
-  if(dispatcher?.status==='failed') reasons.push('dispatcher_failed');
-  return {status:reasons.length?'attention_required':'ok',reasons,jobs:queue,scanner:report.scanner,maintenance:report.maintenance};
+  if(Number(queue.oldest_seconds)>300) backgroundReasons.push('job_backlog_over_5_minutes');
+  if(Number(queue.expired)>0) backgroundReasons.push('expired_job_leases');
+  if(Number(queue.failed)>0) backgroundReasons.push('exhausted_jobs');
+  if(Number(queue.queued)>0 && (!dispatcher || Date.now()-dispatcher.lastSeenAt.getTime()>300_000)) backgroundReasons.push('dispatcher_offline');
+  if(dispatcher?.status==='failed') backgroundReasons.push('dispatcher_failed');
+  reasons.push(...backgroundReasons);
+  return {background:{status:backgroundReasons.length?'attention_required':'ok',reasons:backgroundReasons},status:reasons.length?'attention_required':'ok',reasons,jobs:queue,scanner:report.scanner,maintenance:report.maintenance};
 }
