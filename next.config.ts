@@ -34,12 +34,14 @@ const staticCacheHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  experimental: { serverActions: { bodySizeLimit: "3mb" } },
   env: {
     APP_BUILD_SHA: process.env.VERCEL_GIT_COMMIT_SHA ?? process.env.GITHUB_SHA ?? "",
   },
   // PDF.js needs its native canvas polyfills and worker in the serverless bundle.
   serverExternalPackages: ["pdf-parse", "pdfjs-dist", "@napi-rs/canvas"],
   outputFileTracingIncludes: {
+    "/workspace/projects/*/proposal/*": ["./src/lib/reports/fonts/NotoSans-Regular.ttf", "./node_modules/@napi-rs/canvas*/**/*"],
     "/api/runs/*/export/*": ["./src/lib/reports/fonts/NotoSans-Regular.ttf", "./node_modules/@napi-rs/canvas*/**/*"],
     "/api/scan-worker": [
       "./node_modules/@napi-rs/canvas*/**/*",

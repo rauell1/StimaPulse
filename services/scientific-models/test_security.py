@@ -37,7 +37,7 @@ def test_authentication_is_required_and_fails_closed(monkeypatch):
 
 def test_chunked_size_is_bounded_without_content_length(monkeypatch):
     monkeypatch.setenv("DECISION_SERVICE_TOKEN", "test-service-token-long-enough")
-    assert request("/api/v1/optimize", b"x" * 2000001, "test-service-token-long-enough")[0] == 413
+    assert request("/api/v1/optimize", b"x" * 8000001, "test-service-token-long-enough")[0] == 413
 
 
 def test_unimplemented_contract_is_explicitly_unavailable(monkeypatch):

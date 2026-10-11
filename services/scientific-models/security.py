@@ -3,7 +3,7 @@ import hmac
 import os
 from starlette.responses import JSONResponse
 
-MAX_BODY_BYTES = 2_000_000
+MAX_BODY_BYTES = 8_000_000
 
 class ServiceSecurity:
     """Authenticate, bound bytes/read time, and limit in-flight work per process."""

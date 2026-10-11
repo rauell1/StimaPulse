@@ -33,6 +33,7 @@ export const SOLAR_RESOURCE_VERSION = "StimaPulse-solar-v1";
 
 export type SolarProvenanceKind =
   | "measured"
+  | "modelled"
   | "market-default"
   | "user-input"
   | "legacy";
@@ -55,10 +56,11 @@ export interface SolarProvenance {
  */
 export function solarProvenance(source: string | undefined): SolarProvenance {
   const value = source?.toLowerCase() ?? "";
-  if (/nasa power|solar api|pvgis|measured/.test(value)) {
+  if (/nasa power|solar api|pvgis/.test(value)) return { kind:"modelled",label:"Location-based estimate",detail:source ?? "Modelled weather data" };
+  if (/measured/.test(value)) {
     return {
       kind: "measured",
-      label: "Measured climatology",
+      label: "Site measurements",
       detail: source ?? "Measured site data",
     };
   }

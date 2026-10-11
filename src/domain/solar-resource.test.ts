@@ -75,11 +75,11 @@ describe("solar-resource market data", () => {
 });
 
 describe("solarProvenance", () => {
-  it("classifies measured climatology sources", () => {
+  it("classifies location-based climatology as modelled rather than site measurements", () => {
     expect(solarProvenance("NASA POWER climatology (ALLSKY_SFC_SW_DWN, T2M)").kind).toBe(
-      "measured",
+      "modelled",
     );
-    expect(solarProvenance("Solar API building insights").kind).toBe("measured");
+    expect(solarProvenance("Solar API building insights").kind).toBe("modelled");
   });
 
   it("classifies the synthetic market default", () => {

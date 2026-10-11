@@ -20,7 +20,7 @@ import { can, type Action } from "@/lib/authz/policy";
 import { outboxInsert } from "@/lib/jobs/outbox";
 import { dispatchOutbox } from "@/lib/jobs/outbox";
 import { serverEnv } from "@/lib/config/env";
-import { AUTHORITATIVE_RUNS_PER_DAY } from "@/lib/security/quotas";
+import { effectivePlan, PLANS, monthWindow } from "@/lib/billing/plans";
 import { reserveUsage, quotaFailure } from "@/lib/security/reservations";
 import {
   SERVER_ENGINE_NAME,
@@ -37,6 +37,7 @@ import {
 } from "@/lib/solar/google-solar";
 import { getWorkspaceContext } from "./queries";
 import { processAuthoritativeRun } from "./run-worker";
+import { scheduleAuthoritativeRunRecovery } from "./run-kickoff";
 import { expireStalledRuns, terminateRun } from "@/lib/jobs/run-recovery";
 
 import { emitTelemetry } from "@/lib/observability/telemetry";
@@ -69,7 +70,7 @@ async function authorize(action: Action) {
   if (!actor || !can(actor, action, { organizationId })) {
     return { error: "You don't have permission for this action." } as const;
   }
-  return { authUserId: session.user.id, organizationId } as const;
+  return { authUserId: session.user.id, organizationId, plan: effectivePlan(actor) } as const;
 }
 
 async function scenarioWithAssumptions(scenarioId: string, organizationId: string) {
@@ -138,7 +139,8 @@ export async function requestAuthoritativeRunAction(
   // 1. Record the queued job before any work happens.
   try {
     await database.batch([
-      reserveUsage(ctx.organizationId, runId, "authoritative-run", 1, AUTHORITATIVE_RUNS_PER_DAY),
+      reserveUsage(ctx.organizationId, runId, "authoritative-run", 1, PLANS[ctx.plan].calculationsPerDay),
+      reserveUsage(ctx.organizationId, crypto.randomUUID(), "plan-run", 1, PLANS[ctx.plan].calculationsPerMonth, monthWindow()),
       outboxInsert("authoritative-run", runId, ctx.organizationId),
       database.insert(calculationRuns).values({
         id: runId,
@@ -167,7 +169,7 @@ export async function requestAuthoritativeRunAction(
       }),
     ]);
   } catch (error: unknown) {
-    if (quotaFailure(error)) return { error: "Daily authoritative-run quota reached. Try again tomorrow." };
+    if (quotaFailure(error)) return { error: "Your calculation allowance has been reached. Check Plan and usage for your remaining allowance or request an upgrade." };
     if (
       typeof error === "object" &&
       error !== null &&
@@ -183,7 +185,18 @@ export async function requestAuthoritativeRunAction(
   }
 
   const dispatch = { mode: serverEnv().BACKGROUND_JOBS_MODE };
-  if (dispatch.mode === "qstash") await dispatchOutbox().catch(() => undefined);
+  if (dispatch.mode === "qstash") {
+    // Register before publication: failed callbacks must not leave a new run
+    // waiting for a separately configured reconciliation cron.
+    scheduleAuthoritativeRunRecovery(runId, async () => {
+      try {
+        const result = await dispatchOutbox();
+        if (result.failed) emitTelemetry({ event: "jobs.dispatch_failed", failed: result.failed });
+      } catch {
+        emitTelemetry({ event: "jobs.dispatch_failed" });
+      }
+    });
+  }
 
   emitTelemetry({
     event: "run.authoritative.requested",
@@ -337,8 +350,10 @@ export async function lookupSolarResourceAction(
   const { data: session } = await auth.getSession();
   if (!session?.user) redirect("/auth/sign-in");
 
-  const latitude = Number(formData.get("latitude"));
-  const longitude = Number(formData.get("longitude"));
+  const latitudeText = String(formData.get("latitude") ?? "").trim();
+  const longitudeText = String(formData.get("longitude") ?? "").trim();
+  const latitude = latitudeText ? Number(latitudeText) : Number.NaN;
+  const longitude = longitudeText ? Number(longitudeText) : Number.NaN;
   const requestedProvider = String(formData.get("provider") ?? "nasa");
   const capabilities = solarProviderCapabilities();
   const google = requestedProvider === "google" && capabilities.googleAvailable;

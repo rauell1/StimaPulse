@@ -6,6 +6,12 @@ The workspace uses plain language and keeps detailed calculations available when
 
 ## Using the workspace
 
+Organization owners and administrators can open **Plan and usage** to see their
+allowance and request an upgrade or renewal. Payments are confirmed externally;
+platform administrators record the payment reference and expiry before paid
+access starts. Expired plans use Free allowances while keeping saved results.
+See [Manual plans and payments](docs/MANUAL_PLANS.md) for limits and email scheduling.
+
 1. **Home:** continue your current project or start a new one.
 2. **Projects:** open a saved project, compare options, or review a report.
 3. **New assessment:** work through **Your power needs → Your system → Review and save**. Your personal draft saves as you work. Wait for **Saved** before closing the page. Return to the same assessment to continue, then use the final Save button to create a finished assessment version.
@@ -16,6 +22,12 @@ Enter money in normal currency amounts, as on a bill or quotation. For example, 
 If draft saving fails, keep the page open and select **Retry**. If another tab saved newer work, choose **Reload latest draft** to review it; this replaces this page's unsaved changes after confirmation. Drafts belong to your account and organization, are stored on the server, and expire after 90 days without updates. Draft saving does not calculate or publish a new assessment version. Forms show entry errors beside the affected fields, and active calculations update their results page automatically.
 
 Results start with upfront cost, first-year energy savings, and estimated payback. Savings are before maintenance and replacement costs; actual performance may differ. Important concerns and missing electricity prices remain visible. Open **View details** for charts, equipment checks, and calculations. Confirm electricity prices against a current bill or schedule before calculating saved results.
+
+### Solar assessments and actual performance
+
+Location settings now include optional hourly weather assessments, panels that collect sunlight on both sides, and an illustrative carport shading study. You can also estimate electricity demand from an equipment list. On a completed engineering report, **Check actual solar readings** accepts an inverter or meter CSV and saves data-quality checks, performance comparisons, and optional long-term loss estimates.
+
+These checks share saved evidence with the proposal, Word, and PDF. They require the separately hosted Python solar service; unavailable services remain clearly labelled and the simpler planning assessment stays usable. Typical weather is an estimate, and a carport illustration is not a site survey. See [Solar service setup and modelling scope](docs/SOLAR_SCIENCE.md) for configuration, verification, and sources. No database migration is required for these optional run snapshots.
 
 ### UI principles
 
@@ -46,6 +58,13 @@ For the maintained operational snapshot and current priorities, see [docs/CURREN
 ### Word and PDF proposal downloads
 
 The results and proposal pages offer **Download Word** and **Download PDF**.
+Word is the primary proposal download for editing; PDF is the fixed document for
+sharing. **Print page** opens the browser's print dialog, rather than a second PDF
+download. The proposal page, Word and PDF all render the same saved-run content
+model, including financial definitions, organization branding, tables and figures.
+Detailed chapters collapse on screen and expand automatically for browser printing.
+Unstored solar sensitivity cases are excluded from every proposal format; viewing
+or downloading a proposal never launches additional simulations.
 Authenticated routes are `GET /api/runs/{runId}/export/docx` and
 `GET /api/runs/{runId}/export/pdf`. They require `report.generate` permission and
 retrieve the run through the organization-fenced Drizzle query. Incomplete runs
@@ -179,7 +198,7 @@ See [SECURITY.md](./SECURITY.md) and [docs/THREAT_MODEL.md](./docs/THREAT_MODEL.
 ## Operational status
 
 - **Database/migrations:** Drizzle ORM with committed migrations (`drizzle/`); 49 application tables through `0031_assessment_drafts`. `npm run db:generate` / `db:migrate` (uses `DATABASE_URL_UNPOOLED`) / `db:seed`. Central authorization policy lives in `src/lib/authz/`. Regional preset seeds are flagged `partial` pending tariff source review.
-- **Background jobs:** authoritative runs use signed, retrying QStash delivery when `BACKGROUND_JOBS_MODE=qstash`; local/test environments can execute inline. Successful runs can enqueue private JSON reproducibility artifacts in Vercel Blob.
+- **Background jobs:** authoritative runs use signed, retrying QStash delivery when `BACKGROUND_JOBS_MODE=qstash`, with a post-response local fallback for the already-authorized run if delivery is unavailable. Project refreshes can resume interrupted active runs. The same atomic worker lease, tenant fence and cancellation checks apply to both paths. Local/test environments can execute inline. Successful runs can enqueue private JSON reproducibility artifacts in Vercel Blob.
 - **File storage:** private reproducibility artifacts can use Vercel Blob when queue mode and credentials are configured.
 - **Health checks:** `GET /api/health` (liveness), `GET /api/ready` (readiness).
 - **Deployment:** CI verifies migrations and confirms that the expected commit reaches the configured Vercel production project. A protected manual redeploy workflow verifies the database, triggers Vercel, and waits for the exact commit. See [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md).

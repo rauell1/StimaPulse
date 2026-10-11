@@ -13,12 +13,16 @@ export function outboxInsert(kind: JobKind, entityId: string, organizationId: st
 export function jobFence(kind: JobKind, entityId: string, attemptId: string): SQL {
   return sql`EXISTS (SELECT 1 FROM job_outbox j JOIN organizations o ON o.id=j.organization_id WHERE j.kind=${kind} AND j.entity_id=${entityId}::uuid AND j.attempt_id=${attemptId}::uuid AND j.state='running' AND j.lease_until>now() AND o.deleted_at IS NULL)`;
 }
-/** Atomic claim; a 5 minute lease exceeds the bounded worker request lifetime. */
+/** Atomic claim; a 5 minute lease exceeds the bounded worker request lifetime.
+ * Retry attempts respect backoff even under direct page recovery or callbacks.
+ * A first delivery may start immediately: publication sets a future watchdog.
+ */
 export async function claimJob(kind: JobKind, entityId: string) {
   const attemptId = crypto.randomUUID();
   const rows = await db().execute(sql`UPDATE job_outbox j SET state='running', attempt_id=${attemptId}::uuid,
     attempts=attempts+1, lease_until=now()+interval '5 minutes', updated_at=now()
     WHERE kind=${kind} AND entity_id=${entityId}::uuid AND attempts<5
+      AND (attempts=0 OR next_attempt_at<=now())
       AND (state IN ('pending','dispatched') OR (state='running' AND lease_until<=now()))
       AND EXISTS(SELECT 1 FROM organizations o WHERE o.id=j.organization_id AND o.deleted_at IS NULL)
     RETURNING id`);
@@ -34,7 +38,34 @@ export async function dispatchOutbox(limit = 20) {
   const env = serverEnv();
   // Applies in inline mode too: killed requests must not leave runs queued forever.
   await expireStalledRuns();
+  // Terminal entities can outlive an interrupted finishJob call. Reconcile
+  // their delivery intent before republishing so the queue cannot grow forever.
+  await db().execute(sql`UPDATE job_outbox j SET
+    state=CASE WHEN (j.kind='authoritative-run' AND EXISTS(SELECT 1 FROM calculation_runs r WHERE r.id=j.entity_id AND r.status IN ('succeeded','cancelled')))
+      OR (j.kind='optimization-study' AND EXISTS(SELECT 1 FROM optimization_studies s WHERE s.id=j.entity_id AND s.status IN ('succeeded','cancelled')))
+      THEN 'succeeded' ELSE 'failed' END,
+    lease_until=NULL,dispatch_lease_until=NULL,attempt_id=NULL,updated_at=now()
+    WHERE j.state IN ('pending','dispatched','running') AND (j.lease_until IS NULL OR j.lease_until<=now())
+    AND (j.dispatch_lease_until IS NULL OR j.dispatch_lease_until<=now())
+    AND ((j.kind='authoritative-run' AND EXISTS(SELECT 1 FROM calculation_runs r WHERE r.id=j.entity_id AND r.status IN ('succeeded','cancelled','failed')))
+      OR (j.kind='optimization-study' AND EXISTS(SELECT 1 FROM optimization_studies s WHERE s.id=j.entity_id AND s.status IN ('succeeded','cancelled','failed'))))`);
+  await db().execute(sql`WITH stale AS (
+    SELECT j.id,j.entity_id,j.kind FROM job_outbox j
+    WHERE j.state IN ('pending','dispatched','running') AND (j.lease_until IS NULL OR j.lease_until<=now())
+      AND (j.dispatch_lease_until IS NULL OR j.dispatch_lease_until<=now())
+      AND j.created_at<now()-interval '15 minutes'
+      AND ((j.kind='optimization-study' AND EXISTS(SELECT 1 FROM optimization_studies s WHERE s.id=j.entity_id
+        AND s.status IN ('queued','running') AND s.updated_at<now()-interval '15 minutes'))
+        OR (j.kind IN ('authoritative-run','report-artifact') AND NOT EXISTS(SELECT 1 FROM calculation_runs r WHERE r.id=j.entity_id))
+        OR (j.kind='optimization-study' AND NOT EXISTS(SELECT 1 FROM optimization_studies s WHERE s.id=j.entity_id)))
+    FOR UPDATE OF j SKIP LOCKED
+  ), closed AS (
+    UPDATE job_outbox j SET state='failed',lease_until=NULL,dispatch_lease_until=NULL,attempt_id=NULL,updated_at=now()
+    FROM stale t WHERE j.id=t.id RETURNING j.kind,j.entity_id
+  ) UPDATE optimization_studies s SET status='failed',completed_at=now(),updated_at=now()
+    FROM closed j WHERE j.kind='optimization-study' AND s.id=j.entity_id AND s.status IN ('queued','running')`);
   if (env.BACKGROUND_JOBS_MODE !== "qstash" && env.REPORT_ARTIFACTS_MODE !== "blob") return { published: 0, failed: 0 };
+  if (!env.QSTASH_TOKEN || !env.APP_BASE_URL) throw new Error("Background delivery requires QStash and the application base URL.");
   await db().execute(sql`UPDATE job_outbox SET state='failed', updated_at=now() WHERE attempts>=5 AND state NOT IN ('succeeded','failed') AND (lease_until IS NULL OR lease_until<=now())`);
   await db().execute(sql`UPDATE calculation_runs r SET status='failed',completed_at=now(),failure_code='retry-exhausted',failure_message='Background execution was interrupted too often. Contact support.'
     FROM job_outbox j WHERE j.kind='authoritative-run' AND j.entity_id=r.id AND j.state='failed' AND r.status IN ('queued','running')`);

@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { neon } from "@neondatabase/serverless";
+import { foreignKeyAction } from "./migration/foreign-key-action";
 
 /**
  * Baseline check: verifies the TARGET database's schema structurally matches
@@ -265,8 +266,8 @@ async function main() {
         continue;
       }
       const [, from, tableTo, to, tail] = m;
-      const del = (tail.match(/ON DELETE (\w+)/i)?.[1] ?? "no action").toLowerCase();
-      const upd = (tail.match(/ON UPDATE (\w+)/i)?.[1] ?? "no action").toLowerCase();
+      const del = foreignKeyAction(tail, "DELETE");
+      const upd = foreignKeyAction(tail, "UPDATE");
       const fromCols = from.split(",").map((c) => c.trim().replace(/"/g, ""));
       const toCols = to.split(",").map((c) => c.trim().replace(/"/g, ""));
       const key = fkKey(tableTo.trim().replace(/"/g, ""), fromCols, toCols, del, upd);

@@ -16,6 +16,7 @@ import {
 import { SUPPORTED_MARKETS, type SupportedMarket } from "./schemas";
 import { solarResourceFor, SOLAR_RESOURCE_VERSION } from "@/domain/solar-resource";
 import { shadeGridFor, type ShadePresetId } from "@/domain/shading";
+import { solarStudySchema, type SolarStudy } from "@/domain/solar-science";
 
 /**
  * The Plan stepper's editable draft, and its mapping onto the versioned
@@ -55,6 +56,8 @@ export const planDraftSchema = z.object({
    */
   solarSource: z.string().max(300).nullable().default(null),
   solarDatasetVersion: z.string().max(200).nullable().default(null),
+  solarIrradianceBasis: z.enum(["horizontal", "panel-plane"]).default("panel-plane"),
+  solarStudy: solarStudySchema.nullable().default(null),
   /** Rooftop shading preset; maps to an hourly shade grid on the inputs. */
   shadePreset: z.enum(["none", "morning", "afternoon", "heavy"]).default("none"),
   dailyLoadKwh: z.number().min(0).max(1_000_000),
@@ -144,6 +147,8 @@ export interface PlanDraft {
   monthlyAmbientTempC: number[] | null;
   solarSource: string | null;
   solarDatasetVersion: string | null;
+  solarIrradianceBasis: "horizontal" | "panel-plane";
+  solarStudy: SolarStudy | null;
   shadePreset: ShadePresetId;
   dailyLoadKwh: number;
   loadShape: LoadShapeId;
@@ -223,6 +228,8 @@ export function defaultDraft(): PlanDraft {
     monthlyAmbientTempC: null,
     solarSource: null,
     solarDatasetVersion: null,
+    solarIrradianceBasis: "panel-plane",
+    solarStudy: null,
     shadePreset: "none",
     dailyLoadKwh: 30,
     loadShape: "residential",
@@ -476,6 +483,8 @@ export function draftToPreviewInputs(
       monthlyPeakSunHours: seasonal.monthlyPeakSunHours,
       monthlyAmbientTempC: seasonal.monthlyAmbientTempC,
       tiltDeg: seasonal.tiltDeg,
+      irradianceBasis: draft.solarIrradianceBasis ?? "panel-plane",
+      study: draft.solarStudy ?? undefined,
       shadeFactorByMonthHour: shadeGridFor(draft.shadePreset),
       source: draft.solarSource ?? "StimaPulse-solar-v1",
       datasetVersion: draft.solarDatasetVersion ?? SOLAR_RESOURCE_VERSION,

@@ -15,9 +15,9 @@ export function parseKeys(raw: string | undefined): string[] {
 }
 
 /**
- * Resolves the language model used for all AI roles.
+ * Resolves the assistant model, preferring the configured document workload.
  *
- * Fails closed if NVIDIA_API_KEY is not configured.
+ * Fails closed if neither NVIDIA credential is configured; no automatic failover.
  */
 export function resolveModel(): LanguageModel {
   const env = serverEnv();

@@ -80,9 +80,9 @@ const serverEnvSchema = z.object({
   // the platform-injected OIDC token instead.
   AI_GATEWAY_API_KEY: z.string().min(1).optional(),
   AI_MODEL: z.string().regex(/^openai\//).default("openai/gpt-4o"),
-  // Comma-separated NVIDIA API keys (build.nvidia.com). When present, AI runs on
-  // NVIDIA with key rotation and model fallback; when absent, it falls back to
-  // the gateway AI_MODEL above. Optional so the app never fails to boot on it.
+  // NVIDIA API keys (build.nvidia.com); the first parsed key is used.
+  // No automatic rotation, model fallback or paid gateway fallback is enabled.
+  // Optional so the app can boot without AI configured.
   NVIDIA_API_KEY: z.string().min(1).optional(),
   // Optional separate NVIDIA API key dedicated to the heavier per-run analysis
   // model (see src/lib/ai/nvidia.ts resolveHeavyModel), kept apart from
@@ -106,6 +106,7 @@ const serverEnvSchema = z.object({
   FORECAST_SERVICE_URL: z.string().url().optional(),
   OPTIMIZATION_SERVICE_URL: z.string().url().optional(),
   SCIENTIFIC_VALIDATION_SERVICE_URL: z.string().url().optional(),
+  SOLAR_SCIENCE_SERVICE_URL: z.string().url().optional(),
   DECISION_SERVICE_TOKEN: z.string().min(16).optional(),
   CRON_SECRET: z.string().min(16).optional(),
 }).superRefine((value, context) => {

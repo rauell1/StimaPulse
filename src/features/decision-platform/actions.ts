@@ -1,5 +1,6 @@
 "use server";
 
+import { effectivePlan, PLANS } from "@/lib/billing/plans";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { and, eq } from "drizzle-orm";
@@ -252,7 +253,7 @@ export async function requestOptimizationStudyAction(
       costReviewedBy: actor.authUserId });
     const studyId = crypto.randomUUID();
     await db().batch([
-      reserveUsage(actor.organizationId, studyId, "optimization-study", 1, 20),
+      reserveUsage(actor.organizationId, studyId, "optimization-study", 1, PLANS[effectivePlan(actor)].optimizationPerDay),
       outboxInsert("optimization-study", studyId, actor.organizationId),
       db().insert(optimizationStudies).values({ id: studyId, organizationId: actor.organizationId, scenarioId, objective: problem.objective, problem, requestedBy: actor.authUserId }),
       db().insert(auditEvents).values({ organizationId: actor.organizationId, authUserId: actor.authUserId, action: "optimization.request", subjectType: "optimization_study", subjectId: studyId, metadata: { actorName: actor.displayName } }),
@@ -308,7 +309,7 @@ export async function rerunOptimizationStudyAction(
     ), execution: original.execution };
     const studyId = crypto.randomUUID();
     await db().batch([
-      reserveUsage(actor.organizationId, studyId, "optimization-study", 1, 20),
+      reserveUsage(actor.organizationId, studyId, "optimization-study", 1, PLANS[effectivePlan(actor)].optimizationPerDay),
       outboxInsert("optimization-study", studyId, actor.organizationId),
       db().insert(optimizationStudies).values({ id: studyId, organizationId: actor.organizationId, scenarioId: row.scenarioId, objective: problem.objective, problem, requestedBy: actor.authUserId }),
       db().insert(auditEvents).values({ organizationId: actor.organizationId, authUserId: actor.authUserId, action: "optimization.request", subjectType: "optimization_study", subjectId: studyId, metadata: { actorName: actor.displayName } }),
