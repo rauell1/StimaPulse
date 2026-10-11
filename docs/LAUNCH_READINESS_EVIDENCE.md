@@ -7,6 +7,30 @@ run), **BLOCKED** (an acceptance criterion needs access, an owner action or an e
 arrangement that this work could not supply). A mocked test is not a live integration; a
 skipped test is not a pass; a configured credential is not a working service.
 
+## 11 October 2026 customer workflow update
+
+Current code baseline: main `14c24d2fe1f22f1cad6f06d04e8b5f71e27f4abb`.
+The following update supersedes older statements that team management, tracked support,
+renewal notices or payment acknowledgements are unavailable. See
+[EXTERNAL_USER_LAUNCH.md](EXTERNAL_USER_LAUNCH.md) for deployment and acceptance.
+
+Implemented: protected team invitations/roles, last-owner concurrency control, tracked
+support with durable admin/recipient notifications, expiry/renewal notices, tenant-scoped
+PDF payment acknowledgements, first-assessment checklist, portable scanner hosting
+configuration and a strictly disposable Blob restoration drill.
+
+Local evidence: all 36 migrations applied on disposable PostgreSQL 17; 55 tables.
+Twelve real database integration cases passed, including UUID identities, wrong-email
+and single-use invitation checks, role/tenant authorization, concurrent owner changes,
+RLS visibility, support quotas/outbox atomicity, receipt access and renewal deduplication.
+All 1,089 unit tests and all 25 scanner/backup script tests passed. Four new mobile
+and desktop browser checks passed, including fragment removal, local token retention
+and expired-invitation refusal. Typecheck, lint, migration history, ledger and structural
+schema checks passed on the local fixture. Focused receipt/email/cron tests also passed. New tests are also part of CI. Production provider
+checks, MFA, continuous scanner hosting and real recovery exercises remain unverified.
+Record final CI and production deployment evidence in the PR; do not treat this ledger
+as a live-service certification. Historical entries below retain their original dates.
+
 ## Release under verification
 
 - Baseline: production and origin/main were both `b077447168b1a1eab1a2c343a97d2ca0f068809f`

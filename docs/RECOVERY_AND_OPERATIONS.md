@@ -43,6 +43,13 @@ schedules it.
 
 ## 3. Object storage (Vercel Blob) backup and recovery
 
+A strictly disposable round-trip probe is now available:
+`node scripts/blob-backup/restore-drill.mjs --confirm-disposable-only`.
+See EXTERNAL_USER_LAUNCH.md for scope and evidence requirements. It selects only its own
+randomly generated key; it does not restore or delete customer objects. Provider-backed
+execution remains separate from the passing local tool tests.
+
+
 Vercel Blob offers no versioning or point-in-time restore, and deleted objects are gone.
 `scripts/blob-backup/blob-backup.mjs` provides an owner-controlled, content-addressed
 copy on the owner's machine:

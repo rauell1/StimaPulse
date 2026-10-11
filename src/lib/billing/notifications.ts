@@ -4,11 +4,11 @@ import { sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import { sendEmail } from "@/lib/email/client";
-import { renderPlanNotification } from "@/lib/email/templates";
+import { renderPlanNotification, renderCustomerNotice } from "@/lib/email/templates";
 import { publicAppOrigin } from "@/lib/config/public-origin";
 import { logger } from "@/lib/observability/logger";
 
-const payloadSchema = z.object({ organizationName: z.string().min(1).max(200), plan: z.enum(["free", "pro", "enterprise"]), requesterEmail: z.email().optional(), expiresAt: z.string().datetime({ offset: true }).optional() });
+const payloadSchema = z.object({ organizationName: z.string().min(1).max(200), plan: z.enum(["free", "pro", "enterprise"]), supportId: z.uuid().optional(), subject: z.string().min(3).max(160).optional(), requesterEmail: z.email().optional(), expiresAt: z.string().datetime({ offset: true }).optional() });
 
 export async function dispatchPlanNotifications() {
   // Drop unsent personal notices when membership/address verification changes.
@@ -19,6 +19,14 @@ export async function dispatchPlanNotifications() {
       WHERE u.id::text=n.recipient_user_id AND m.organization_id=n.organization_id AND lower(u.email)=n.recipient
         AND coalesce(to_jsonb(u)->>'emailVerified',to_jsonb(u)->>'email_verified')='true'
     )`);
+  // Cancel obsolete notices after renewal/downgrade, before claiming delivery.
+  await db().execute(sql`DELETE FROM plan_email_outbox n USING organizations o
+    WHERE n.organization_id=o.id AND n.status<>'sent' AND n.kind IN ('plan-renewal','plan-expired')
+      AND (n.lease_until IS NULL OR n.lease_until<=now())
+      AND (o.plan_tier NOT IN ('pro','enterprise','premium') OR o.plan_expires_at IS NULL
+        OR o.plan_expires_at IS DISTINCT FROM (n.payload->>'expiresAt')::timestamptz
+        OR (n.kind='plan-renewal' AND o.plan_expires_at<=now())
+        OR (n.kind='plan-expired' AND o.plan_expires_at>now()))`);
   // Finite provider idempotency: stop automatic retry within Resend's 24h window.
   await db().execute(sql`UPDATE plan_email_outbox SET status='failed',lease_until=NULL,attempt_id=NULL
     WHERE status IN ('pending','processing') AND (lease_until IS NULL OR lease_until<=now())
@@ -40,9 +48,13 @@ export async function dispatchPlanNotifications() {
   let failed = 0;
   await Promise.all(claimed.rows.map(async row => {
     try {
-      const kind = z.enum(["upgrade-request", "plan-confirmed", "request-declined"]).parse(row.kind);
+      const kind = z.enum(["upgrade-request", "plan-confirmed", "request-declined", "plan-renewal", "plan-expired", "support-request", "support-confirmed"]).parse(row.kind);
       const payload = payloadSchema.parse(row.payload);
-      const email = renderPlanNotification({ ...payload, kind, baseUrl: publicAppOrigin() });
+      if ((kind === "support-request" || kind === "support-confirmed") && (!payload.supportId || !payload.subject)) throw new Error("invalid_support_notice");
+      if ((kind === "plan-renewal" || kind === "plan-expired") && !payload.expiresAt) throw new Error("invalid_renewal_notice");
+      const email = kind === "plan-renewal" || kind === "plan-expired" || kind === "support-request" || kind === "support-confirmed"
+        ? renderCustomerNotice({ ...payload, kind, baseUrl: publicAppOrigin() })
+        : renderPlanNotification({ ...payload, kind, baseUrl: publicAppOrigin() });
       const result = await sendEmail({ to: String(row.recipient), ...email, idempotencyKey: `plan-notification/${row.id}` });
       if (result.status !== "sent") throw new Error("Notification was not delivered");
       await db().execute(sql`UPDATE plan_email_outbox SET status='sent',sent_at=now(),provider_id=${result.id},lease_until=NULL,attempt_id=NULL

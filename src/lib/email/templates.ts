@@ -345,3 +345,19 @@ export function renderAuthenticationEmail(input: { type: "sign-in" | "email-veri
     text: `${heading}\n\n${instruction}\n\n${input.code ? `Code: ${input.code}\n\n` : ""}${url}\n\nExpires ${expiry} (Nairobi time). If you did not request this, ignore this email.${textFooter([], input.baseUrl)}`,
   };
 }
+
+export function renderTeamInvitation(input: { organizationName: string; role: string; url: string }): BrandedEmail {
+  const heading = "You have been invited to a StimaPulse team";
+  const lines = [`An organization manager invited you to ${input.organizationName} as ${input.role}.`, "Sign in with the verified email this invitation was sent to. Accepting adds this workspace to your account. The invitation expires in seven days and can only be used once.", "If you were not expecting this invitation, ignore it. Your existing workspaces are unchanged."];
+  const origin = new URL(input.url).origin;
+  return { subject: "StimaPulse team invitation", html: layout({ heading, previewText: heading, baseUrl: origin, footerLinks: [], bodyHtml: lines.map(line => `<tr><td style="padding-bottom:14px">${escapeHtml(line)}</td></tr>`).join(""), cta: { label: "Review invitation", url: input.url } }), text: `${heading}\n\n${lines.join("\n\n")}\n\n${input.url}${textFooter([], origin)}` };
+}
+export function renderCustomerNotice(input: { kind: "plan-renewal" | "plan-expired" | "support-request" | "support-confirmed"; organizationName: string; supportId?: string; subject?: string; expiresAt?: string; baseUrl: string }): BrandedEmail {
+  const support = input.kind.startsWith("support-");
+  const admin = input.kind === "support-request";
+  const heading = support ? (admin ? "A customer needs assistance" : "Your support request is saved") : input.kind === "plan-expired" ? "Your Pro subscription has expired" : "Your Pro subscription is due for renewal";
+  const expiry = input.expiresAt ? new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Nairobi", dateStyle: "long" }).format(new Date(new Date(input.expiresAt).getTime() - 1)) : "";
+  const lines = support ? [`Reference: ${input.supportId}.`, `Subject: ${input.subject}.`, `Organization: ${input.organizationName}.`, "Open the dashboard to view the request. Do not send passwords or API keys."] : [`The Pro subscription for ${input.organizationName} is valid through ${expiry} (Nairobi time).`, input.kind === "plan-expired" ? "Free allowances now apply. Your projects and saved results remain available." : "Request renewal in Plan and usage. Payments are arranged externally; no automatic charge will occur."];
+  const url = `${publicAppOrigin(input.baseUrl)}${admin ? "/workspace/admin/support" : support ? "/workspace/support" : "/workspace/subscription"}`;
+  return { subject: `StimaPulse: ${heading}`, html: layout({ heading, previewText: heading, baseUrl: input.baseUrl, footerLinks: [], bodyHtml: lines.map(line => `<tr><td style="padding-bottom:14px">${escapeHtml(line)}</td></tr>`).join(""), cta: { label: support ? "View support request" : "View plan and usage", url } }), text: `${heading}\n\n${lines.join("\n\n")}\n\n${url}${textFooter([], input.baseUrl)}` };
+}

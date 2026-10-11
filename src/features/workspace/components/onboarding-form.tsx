@@ -18,8 +18,7 @@ export function OnboardingForm() {
       <h1>Name your organization.</h1>
       <p className="ws-muted">
         Your client projects, recommendations and proposals will live here.
-        Each account currently works in its own workspace; adding teammates to a
-        workspace is not yet available.
+        You can invite verified teammates from Your team after creating the workspace.
       </p>
       <form action={formAction} className="ws-form">
         <label>

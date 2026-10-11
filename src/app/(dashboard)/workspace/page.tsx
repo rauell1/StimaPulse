@@ -1,3 +1,5 @@
+import { db } from "@/db";
+import { sql } from "drizzle-orm";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -22,10 +24,11 @@ async function HomeContent({ organizationId }: { organizationId: string }) {
       getOverviewStats(organizationId),
       mostActionableScenario(organizationId),
       getPortfolioAggregates(organizationId),
+      db().execute(sql`SELECT EXISTS (SELECT 1 FROM calculation_runs r JOIN scenarios c ON c.id=r.scenario_id JOIN sites s ON s.id=c.site_id WHERE s.organization_id=${organizationId}::uuid AND s.deleted_at IS NULL AND c.deleted_at IS NULL AND r.status='succeeded' AND r.outputs IS NOT NULL) AS done`),
     ]),
   );
   if (!result.ok) return <DegradedNotice />;
-  const [stats, heroScenario, aggregates] = result.data;
+  const [stats, heroScenario, aggregates, completed] = result.data;
   const fallback = heroScenario
     ? undefined
     : stats.siteCount === 0
@@ -34,6 +37,7 @@ async function HomeContent({ organizationId }: { organizationId: string }) {
 
   return (
     <>
+      {completed.rows[0]?.done !== true && <section className="subscription-card" aria-label="Getting started"><h2>Your first assessment</h2><p>Complete these steps to understand your site&apos;s energy options.</p><ol><li>{stats.siteCount > 0 ? "Project created" : <Link href="/workspace/projects?new=1">Create a project with its location</Link>}</li><li>{stats.scenarioCount > 0 ? "Assessment option saved" : <Link href="/workspace/plan">Enter demand, electricity price and equipment</Link>}</li><li><Link href={heroScenario ? `/workspace/projects/${heroScenario.id}` : "/workspace/projects"}>Calculate results and review the saved recommendation</Link></li></ol><p><Link href="/workspace/subscription">View your Free or Pro allowance</Link> · <Link href="/workspace/support">Get help</Link></p></section>}
       <ContinueHero scenario={heroScenario} fallback={fallback} />
 
       {stats.siteCount > 0 && (

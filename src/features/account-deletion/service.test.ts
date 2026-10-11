@@ -5,11 +5,14 @@ import {
   emailSubscribers,
   waitlistEntries,
   accessInvitations,
+  supportTickets,
+  teamInvitations,
   organizationMembers,
   organizations,
 } from "@/db/schema";
 
 const dbFactory = vi.fn();
+vi.mock("@/features/customer-success/availability", () => ({ customerWorkflowsAvailable: async () => true }));
 vi.mock("@/db", () => ({ db: dbFactory }));
 vi.mock("@/lib/observability/logger", () => ({
   logger: { info: vi.fn(), error: vi.fn(), warn: vi.fn(), debug: vi.fn() },
@@ -134,6 +137,8 @@ describe("deleteAccount", () => {
     expect(fake.batches[0]).toContainEqual({ kind: "delete", table: emailSubscribers });
     expect(fake.batches[0]).toContainEqual({ kind: "delete", table: waitlistEntries });
     expect(fake.batches[0]).toContainEqual({ kind: "delete", table: accessInvitations });
+    expect(fake.batches[0]).toContainEqual({ kind: "delete", table: supportTickets });
+    expect(fake.batches[0]).toContainEqual({ kind: "delete", table: teamInvitations });
   });
 });
 
