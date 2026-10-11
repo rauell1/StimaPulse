@@ -17,6 +17,7 @@ import { claimJob,finishJob,jobFence,outboxInsert,dispatchOutbox } from './outbo
 import { expireStalledRuns, terminateRun } from './run-recovery';
 import { reserveAiBudget,settleAiBudget } from '@/lib/security/ai-budget';
 import { usageReservationQuery } from '@/lib/security/reservations';
+import { loadOperationsStatus } from '@/lib/operations/jobs';
 import { loadFailedJobs } from '@/lib/operations/failed-jobs';
 import { POST as retryJob } from '@/app/api/operations/jobs/retry/route';
 describe.skipIf(!local)('durable jobs and atomic budgets on real PostgreSQL',()=>{
@@ -235,6 +236,23 @@ describe.skipIf(!local)('durable jobs and atomic budgets on real PostgreSQL',()=
     await dispatchOutbox();
     for(const fixture of [completed,cancelled]) expect((await database`SELECT state FROM job_outbox WHERE entity_id=${fixture.run}`)[0].state).toBe('succeeded');
     expect((await database`SELECT state FROM job_outbox WHERE entity_id=${failed.run}`)[0].state).toBe('failed');
+  });
+  it('measures queued age from an explicit retry, without refreshing other stalled jobs',async()=>{
+    const fresh=await queuedRun();
+    await database`UPDATE job_outbox SET state='failed' WHERE entity_id=${fresh.run}`;
+    await database`UPDATE calculation_runs SET status='failed' WHERE id=${fresh.run}`;
+    const job=(await database`SELECT id FROM job_outbox WHERE entity_id=${fresh.run}`)[0];
+    const response=await retryJob(new Request('https://example.test/api/operations/jobs/retry',{method:'POST',headers:{Origin:'https://example.test','Content-Type':'application/json'},body:JSON.stringify({id:job.id})}));
+    expect(response.status).toBe(200);
+    // Isolate this fixture's monitoring query from earlier test jobs.
+    await database`UPDATE job_outbox SET state='succeeded' WHERE organization_id IN (${org},${other}) AND id<>${job.id}`;
+    expect(Number((await loadOperationsStatus()).jobs.oldest_seconds)).toBeLessThan(5);
+    const stalled=await queuedRun();
+    expect(Number((await loadOperationsStatus()).jobs.oldest_seconds)).toBeGreaterThanOrEqual(1199);
+    await database`UPDATE job_outbox SET state='succeeded' WHERE entity_id=${stalled.run}`;
+    await database`UPDATE platform_audit_events SET created_at=now()-interval '10 minutes' WHERE metadata->>'jobId'=${job.id}`;
+    await database`UPDATE job_outbox SET updated_at=now(),next_attempt_at=now()+interval '1 minute' WHERE id=${job.id}`;
+    expect(Number((await loadOperationsStatus()).jobs.oldest_seconds)).toBeGreaterThanOrEqual(599);
   });
   it('lists a failed run and permits an audited retry with a fresh deadline',async()=>{
     const fixture=await queuedRun();

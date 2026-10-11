@@ -8,7 +8,8 @@ export async function loadOperationsStatus() {
     db().execute(sql`SELECT count(*) FILTER (WHERE j.state IN ('pending','dispatched'))::int AS queued,
       count(*) FILTER (WHERE j.state='failed')::int AS failed,
       count(*) FILTER (WHERE j.state='running' AND j.lease_until<=now())::int AS expired,
-      COALESCE(max(extract(epoch FROM now()-j.created_at)) FILTER (WHERE j.state IN ('pending','dispatched')),0)::int AS oldest_seconds
+      COALESCE(max(extract(epoch FROM now()-COALESCE((SELECT max(a.created_at) FROM platform_audit_events a
+        WHERE a.action='job.retry' AND a.metadata->>'jobId'=j.id::text),j.created_at))) FILTER (WHERE j.state IN ('pending','dispatched')),0)::int AS oldest_seconds
       FROM job_outbox j JOIN organizations o ON o.id=j.organization_id WHERE o.deleted_at IS NULL`),
     db().execute(sql`SELECT count(*) FILTER(WHERE a.scan_status IN ('pending','scanning'))::int AS pending_scans,
       count(*) FILTER(WHERE a.scan_status IN ('pending','scanning') AND a.created_at<now()-interval '10 minutes')::int AS overdue_scans,
