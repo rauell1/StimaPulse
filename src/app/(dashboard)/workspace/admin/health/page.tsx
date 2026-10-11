@@ -44,7 +44,7 @@ export default async function HealthPage() {
     const scanner = report.scanner;
     checks.push({ name: "Local scan worker", status: scanner.state === "online" && !report.reasons.some(r => r.startsWith("scanner")) ? "ok" : report.reasons.some(r => r.startsWith("scanner")) ? "error" : "warning",
       details: scanner.state === "never_reported" ? "No heartbeat received yet. Start the worker on the scanner PC."
-        : `${scanner.state === "online" ? "Online" : "Offline (expected while the scanner PC is off or signed out)"}; last seen ${scanner.lastSeenAt}; ${scanner.engine ?? "engine unknown"}; definitions ${scanner.definitionsAt ?? "unknown"}${scanner.definitionsStale ? " (STALE)" : ""}${scanner.lastError ? `; last error ${scanner.lastError}` : ""}. Pending files: ${queue.pending_scans}.` });
+        : `${scanner.state === "online" ? "Online" : "Offline (expected while the scanner PC is off or signed out)"}; last seen ${scanner.lastSeenAt}; ${scanner.engine ?? "engine not reported"}; definitions ${scanner.definitionsAt ?? "not reported; update the worker"}${scanner.definitionsAt && scanner.definitionsStale ? " (STALE)" : ""}${scanner.lastError ? `; last error ${scanner.lastError}` : ""}. Pending files: ${queue.pending_scans}.` });
     checks.push({ name: "Document jobs", status: report.reasons.some(r => !r.startsWith("scanner") && !r.startsWith("maintenance")) ? "warning" : "ok",
       details: `Overdue scans: ${queue.overdue_scans}; failed scans (24 h): ${queue.recent_failed_scans}; interrupted analyses: ${queue.interrupted_analyses}; failed analyses (24 h): ${queue.recent_failed_analyses}.` });
     checks.push({ name: "Daily maintenance", status: report.maintenance.state === "ok" ? "ok" : report.maintenance.state === "never_reported" ? "warning" : "error",
@@ -72,6 +72,8 @@ export default async function HealthPage() {
         <h1 style={{ margin: "0 0 0.5rem", fontSize: "1.5rem", color: "var(--fg)" }}>Environment Health</h1>
         <p style={{ margin: 0, color: "var(--muted)" }}>Database connectivity and configuration presence. Configured credentials do not prove service availability.</p>
         <p style={{ fontSize: "0.8rem", color: "var(--muted)", marginTop: "0.5rem" }}>Last checked: <LocalTime date={new Date().toISOString()} /></p>
+        <p style={{ fontSize: "0.875rem", color: "var(--muted)" }}>Scheduled error alerts go to info@rauell.systems and royokola3@gmail.com. The monitor must be scheduled in cron-job.org; opening this page does not send email.</p>
+        <p style={{ fontSize: "0.875rem", color: "var(--muted)" }}>Missing scanner details: update and restart the worker on the scanner PC. Waiting calculations: check the one-minute job reconciliation schedule and QStash delivery logs. Failed jobs need their underlying error fixed before retrying.</p>
       </header>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: "1rem" }}>
         {checks.map(check => {

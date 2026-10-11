@@ -32,6 +32,19 @@ export interface BrandedEmail {
   text: string;
 }
 
+export function renderOperationsAlert(input: { test?: boolean; recovered: boolean; checkedAt: string; lines: string[]; baseUrl: string }): BrandedEmail {
+  const heading = input.test ? "StimaPulse notification test" : input.recovered ? "StimaPulse operations recovered" : "StimaPulse needs attention";
+  const lines = input.recovered ? ["The monitored operational checks have returned to normal."] : input.lines;
+  const url = `${publicAppOrigin(input.baseUrl)}/workspace/admin/health`;
+  return {
+    subject: `${input.test ? "[Test]" : input.recovered ? "[Recovered]" : "[Action required]"} StimaPulse operations`,
+    html: layout({ heading, previewText: heading, baseUrl: input.baseUrl, footerLinks: [],
+      bodyHtml: `<tr><td style="padding-bottom:12px">Checked at ${escapeHtml(input.checkedAt)} (UTC).</td></tr>${lines.map(line => `<tr><td style="padding-bottom:14px">${escapeHtml(line)}</td></tr>`).join("")}`,
+      cta: { label: "Open environment health", url } }),
+    text: `${heading}\n\nChecked at ${input.checkedAt} (UTC).\n\n${lines.join("\n\n")}\n\n${url}${textFooter([], input.baseUrl)}`,
+  };
+}
+
 /** Permanent account deletion confirmation, valid for one hour. */
 export function renderAccountDeletion(input: {
   confirmUrl: string;
