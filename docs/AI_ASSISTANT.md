@@ -16,29 +16,27 @@ equipment values itself.
 ## Model and authentication
 
 The application calls NVIDIA's hosted API directly via `@ai-sdk/openai-compatible`
-(see `src/lib/ai/nvidia.ts`), authenticated with `NVIDIA_API_KEY`. The model is
-pinned to `nvidia/nemotron-3.5-lightning-30b-a3b`, chosen for low latency on
-NVIDIA's free endpoint tier. Output streams through a sanitizer that strips any
-em or en dashes the model emits, matching the project's no-dash rule. Without a
-configured key, the assistant fails closed while simulations and reports remain
-available.
+at `https://integrate.api.nvidia.com/v1`. Chat uses `NVIDIA_API_KEY` and
+`NVIDIA_CHAT_MODEL`, defaulting to `meta/llama-3.2-11b-vision-instruct`.
+Document-only installations retain their document configuration for chat.
+There is no paid gateway fallback or automatic key/model rotation.
 
-## Per-run deep analysis
+## Heavy analysis
 
-Live chat always uses the fast Lightning model above. Separately, a heavier
-model (`meta/llama-3.2-90b-vision-instruct`, via `resolveHeavyModel()`) can
-produce a one-time deep-dive analysis of a calculation run's inputs, dispatch
-and financial outputs. It authenticates with `NVIDIA_HEAVY_API_KEY` when set
-(falling back to `NVIDIA_API_KEY` otherwise), so its key/quota can be managed
-separately from the chat model's.
+`resolveHeavyModel()` selects `NVIDIA_HEAVY_MODEL`, defaulting to
+`meta/llama-3.2-90b-vision-instruct`, with `NVIDIA_HEAVY_API_KEY` or the chat key.
+This helper is retained for separate analysis workloads; ordinary chat does not
+start an extra heavy-model request. Document extraction uses its dedicated key,
+model and endpoint.
 
-This runs at most once per run: `getOrCreateRunAnalysis()`
-(`src/features/workspace/run-analysis.ts`) checks the run's cached
-`ai_analysis` column first, and only invokes the heavy model when it's empty,
-persisting the result immediately after. The assistant route reads this
-cached text into the light model's context as `priorDeepAnalysis`, so only
-the first assistant message on a given run pays the heavy model's latency -
-every later message about that run stays on the fast model alone.
+## Usage controls
+
+Use `AI_BILLING_MODE=nvidia-free` for free NVIDIA hosted calls. A database-backed
+`AI_DAILY_REQUEST_LIMIT` (default 100 per organization per UTC day) bounds attempts,
+including failures. Metered mode remains the default and requires monetary price
+and daily budget settings. Both modes keep Redis rate limits, bounded inputs,
+1500-token chat output limits and a 45-second provider timeout.
+See [Assistant troubleshooting](ASSISTANT_TROUBLESHOOTING.md) for setup and live checks.
 
 ## Report automation boundary
 

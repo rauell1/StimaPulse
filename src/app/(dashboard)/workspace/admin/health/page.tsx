@@ -62,7 +62,7 @@ export default async function HealthPage() {
   } catch { checks.push({name:"Background execution",status:"error",details:"Job monitoring unavailable."}); }
   checks.push(
     { name: "Neon PostgreSQL", status: dbStatus, details: dbStatus === "ok" ? `${dbLatency}ms latency` : "Unreachable" },
-    { name: "NVIDIA AI assistant", status: env.NVIDIA_DOCUMENT_API_KEY || env.NVIDIA_API_KEY ? "configured" : "error", details: env.NVIDIA_DOCUMENT_API_KEY || env.NVIDIA_API_KEY ? `Selected model: ${assistantModelName()}. Uses the ${env.NVIDIA_DOCUMENT_API_KEY ? "document" : "chat"} credential. Provider access has not been verified.` : "NOT SET - required for AI" },
+    { name: "NVIDIA AI assistant", status: env.NVIDIA_DOCUMENT_API_KEY || env.NVIDIA_API_KEY ? "configured" : "error", details: env.NVIDIA_DOCUMENT_API_KEY || env.NVIDIA_API_KEY ? `Selected model: ${assistantModelName()}. Uses the ${env.NVIDIA_API_KEY ? "chat" : "document"} credential. Provider access has not been verified.` : "NOT SET - required for AI" },
     assistantBudgetHealth(),
     ...await checkDeliveryServices(env),
     { name: "App Base URL", status: env.APP_BASE_URL ? "ok" : "warning", details: env.APP_BASE_URL ? "Configured" : "NOT SET - email links may break" },

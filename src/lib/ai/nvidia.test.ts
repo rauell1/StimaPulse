@@ -18,9 +18,9 @@ describe("parseKeys", () => {
 });
 
 describe("resolveModel", () => {
-  it("resolves to the pinned meta/llama-3.1-70b-instruct model via NVIDIA", () => {
+  it("resolves to the pinned meta/llama-3.2-11b-vision-instruct model via NVIDIA", () => {
     const model = resolveModel();
     expect(typeof model).toBe("object");
-    expect((model as { modelId: string }).modelId).toBe("meta/llama-3.1-70b-instruct");
+    expect((model as { modelId: string }).modelId).toBe("meta/llama-3.2-11b-vision-instruct");
   });
 });

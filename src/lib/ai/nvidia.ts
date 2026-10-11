@@ -15,16 +15,16 @@ export function parseKeys(raw: string | undefined): string[] {
 }
 
 /**
- * Resolves the assistant model, preferring the configured document workload.
+ * Resolves the assistant model, using the chat workload when configured.
  *
  * Fails closed if neither NVIDIA credential is configured; no automatic failover.
  */
 export function resolveModel(): LanguageModel {
   const env = serverEnv();
   
-  // The user requested to use the document AI model for the assistant because it is verified working.
+  // Preserve document-only installations without overriding a dedicated chat key.
   const docKeys = parseKeys(env.NVIDIA_DOCUMENT_API_KEY);
-  if (docKeys.length > 0 && env.NVIDIA_DOCUMENT_BASE_URL && env.NVIDIA_DOCUMENT_MODEL) {
+  if (parseKeys(env.NVIDIA_API_KEY).length === 0 && docKeys.length > 0 && env.NVIDIA_DOCUMENT_BASE_URL && env.NVIDIA_DOCUMENT_MODEL) {
     const provider = createOpenAICompatible({
       name: "nvidia-assistant",
       baseURL: env.NVIDIA_DOCUMENT_BASE_URL,
@@ -42,15 +42,15 @@ export function resolveModel(): LanguageModel {
     baseURL: NVIDIA_BASE_URL,
     apiKey: keys[0],
   });
-  return provider("meta/llama-3.1-70b-instruct");
+  return provider(env.NVIDIA_CHAT_MODEL ?? "meta/llama-3.2-11b-vision-instruct");
 }
 
 /** Stable identifier recorded with assistant usage for the model actually selected. */
 export function assistantModelName(): string {
   const env = serverEnv();
-  return parseKeys(env.NVIDIA_DOCUMENT_API_KEY).length > 0
+  return parseKeys(env.NVIDIA_API_KEY).length === 0 && parseKeys(env.NVIDIA_DOCUMENT_API_KEY).length > 0
     ? env.NVIDIA_DOCUMENT_MODEL
-    : "meta/llama-3.1-70b-instruct";
+    : (env.NVIDIA_CHAT_MODEL ?? "meta/llama-3.2-11b-vision-instruct");
 }
 
 /**
@@ -69,7 +69,7 @@ export function resolveHeavyModel(): LanguageModel {
     baseURL: NVIDIA_BASE_URL,
     apiKey: keys[0],
   });
-  return provider("meta/llama-3.2-90b-vision-instruct");
+  return provider(env.NVIDIA_HEAVY_MODEL ?? "meta/llama-3.2-90b-vision-instruct");
 }
 
 /** Uses only the document workload's dedicated NVIDIA configuration. */

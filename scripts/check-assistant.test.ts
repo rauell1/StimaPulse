@@ -17,3 +17,14 @@ it("checks the selected credential after budget validation", () => {
   expect(result.status).toBe(1);
   expect(result.stderr).toContain("credentials_missing");
 });
+it("free mode reaches credential validation without monetary pricing", () => {
+  const result = run({ AI_BILLING_MODE: "nvidia-free" });
+  expect(result.status).toBe(1);
+  expect(result.stderr).toContain("credentials_missing");
+  expect(result.stderr).not.toContain("AI_DAILY_BUDGET_MICROUSD");
+});
+it("invalid free request limits block before provider access", () => {
+  const result = run({ AI_BILLING_MODE: "nvidia-free", AI_DAILY_REQUEST_LIMIT: "0" });
+  expect(result.status).toBe(1);
+  expect(result.stderr).toContain("AI_DAILY_REQUEST_LIMIT");
+});

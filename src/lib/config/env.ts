@@ -83,6 +83,8 @@ const serverEnvSchema = z.object({
   // NVIDIA API keys (build.nvidia.com); the first parsed key is used.
   // No automatic rotation, model fallback or paid gateway fallback is enabled.
   // Optional so the app can boot without AI configured.
+  NVIDIA_CHAT_MODEL: z.string().trim().min(1).default("meta/llama-3.2-11b-vision-instruct"),
+  NVIDIA_HEAVY_MODEL: z.string().trim().min(1).default("meta/llama-3.2-90b-vision-instruct"),
   NVIDIA_API_KEY: z.string().min(1).optional(),
   // Optional separate NVIDIA API key dedicated to the heavier per-run analysis
   // model (see src/lib/ai/nvidia.ts resolveHeavyModel), kept apart from

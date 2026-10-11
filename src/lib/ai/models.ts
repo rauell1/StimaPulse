@@ -5,15 +5,8 @@
  * purpose, a note on when it operates, and an ORDERED list of NVIDIA model ids
  * (primary first, then fallbacks).
  *
- * NOTE: nvidia.ts's resolveModel() currently ignores this registry and
- * pins every role to meta/llama-3.3-70b-instruct via Vercel AI Gateway
- * (NVIDIA account access for this key could not serve any of the models
- * below). This registry stays as the intended per-role model plan for
- * when NVIDIA routing is restored.
- *
- * Model ids are the NVIDIA build.nvidia.com / NIM catalog slugs. Confirm exact
- * ids against the NVIDIA API if a model is renamed or retired; an unknown id
- * simply falls through to the next entry.
+ * This registry describes optional roles; actual active bindings are selected
+ * by nvidia.ts and server-side model settings. It does not enable fallbacks.
  */
 
 export type AiRole = "assistant" | "reasoning" | "fast" | "draft" | "safety";
