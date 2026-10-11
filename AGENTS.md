@@ -7,3 +7,14 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Platform communication branding
+
+All StimaPulse platform email communications, including authentication,
+verification, password recovery, invitations and operational notifications,
+must use StimaPulse branding and the current canonical S pulse logo. Use the
+shared email templates and sender; provider/project names must not replace the
+platform name. Neon Auth delivery requires the documented branded webhook setup.
+Keep the embedded email logo synchronized with the canonical website asset and
+verify the logo regression test after brand changes. Customer proposals and
+reports retain the customer's organization branding as separately required.

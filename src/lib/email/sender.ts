@@ -10,3 +10,11 @@ export function brandedSender(configured: string): string {
   }
   return `StimaPulse <${mailbox}>`;
 }
+
+
+/** Brand every subject, including admin-authored communications. */
+export function brandedSubject(subject: string): string {
+  const clean = subject.trim().replace(/[\r\n]+/g, " ");
+  if (!clean) throw new Error("Email subject is required.");
+  return /\bStimaPulse\b/i.test(clean) ? clean : `StimaPulse | ${clean}`;
+}
