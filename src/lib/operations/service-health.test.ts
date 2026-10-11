@@ -1,0 +1,32 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { checkDeliveryServices } from "./service-health";
+const env = { RESEND_API_KEY: "email-secret", EMAIL_FROM: "StimaPulse <hello@example.com>", UPSTASH_REDIS_REST_URL: "https://redis.example.test", UPSTASH_REDIS_REST_TOKEN: "redis-secret", QSTASH_TOKEN: "queue-secret", QSTASH_CURRENT_SIGNING_KEY: "current", QSTASH_NEXT_SIGNING_KEY: "next" };
+afterEach(() => vi.unstubAllGlobals());
+describe("live service checks", () => {
+  it("checks authenticated read-only APIs and reports success", async () => {
+    const fetcher = vi.fn(async (url: string) => Response.json(url.includes("resend") ? { data: [{ name: "example.com", status: "verified" }] } : url.includes("/ping") ? { result: "PONG" } : []));
+    vi.stubGlobal("fetch", fetcher);
+    expect((await checkDeliveryServices(env)).map(c => c.status)).toEqual(["ok", "ok", "ok"]);
+    expect(fetcher).toHaveBeenCalledTimes(3);
+    for (const [, options] of fetcher.mock.calls as unknown as [string, RequestInit][]) {
+      expect(options.cache).toBe("no-store");
+      expect(options.method).toBeUndefined();
+      expect(options.signal).toBeDefined();
+    }
+  });
+  it("does not mark rejected credentials, unverified domains or malformed responses OK", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => url.includes("resend") ? Response.json({ data: [{ name: "example.com", status: "pending" }] }) : url.includes("/ping") ? Response.json({ error: "bad token" }, { status: 401 }) : Response.json({ unexpected: true })));
+    const results = await checkDeliveryServices(env);
+    expect(results.every(c => c.status === "error")).toBe(true);
+    expect(JSON.stringify(results)).not.toContain("secret");
+  });
+  it("handles unavailable providers without throwing or leaking their errors", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("secret")));
+    expect((await checkDeliveryServices(env)).every(c => c.status === "error")).toBe(true);
+  });
+  it("reports missing settings without making requests", async () => {
+    const fetcher = vi.fn(); vi.stubGlobal("fetch", fetcher);
+    expect((await checkDeliveryServices({})).every(c => c.status === "error")).toBe(true);
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+});
