@@ -11,7 +11,7 @@ import { assertPrivileged, auditPrivilegedFailure, PrivilegedAccessError } from 
 import { schedulePlanNotifications } from "@/lib/billing/notifications";
 import { quotaFailure } from "@/lib/security/reservations";
 import { logger } from "@/lib/observability/logger";
-import { CustomerInputError, createSupportTicket, inviteTeammate, revokeTeamInvite, changeTeammate, acceptTeamInvite } from "./service";
+import { CustomerInputError, createSupportTicket, inviteTeammate, revokeTeamInvite, resendTeamInvite, changeTeammate, acceptTeamInvite } from "./service";
 import { customerWorkflowsAvailable } from "./availability";
 export type CustomerState = { error?: string; success?: string };
 function failure(error: unknown): CustomerState {
@@ -39,10 +39,7 @@ export async function revokeTeamAction(_state: CustomerState, form: FormData): P
 export async function resendTeamAction(_state: CustomerState, form: FormData): Promise<CustomerState> {
   try {
     const actor = await requester(); const id = z.uuid().parse(form.get("invitationId"));
-    const result = await db().execute(sql`SELECT email,role FROM team_invitations WHERE id=${id}::uuid AND organization_id=${actor.organizationId}::uuid AND status='pending'`);
-    const row = result.rows[0]; if (!row) throw new CustomerInputError("This invitation is no longer pending.");
-    await revokeTeamInvite(actor.userId, actor.organizationId, id);
-    await inviteTeammate(actor.userId, actor.organizationId, row.email, row.role);
+    await resendTeamInvite(actor.userId, actor.organizationId, id);
     refreshTeam(); return { success: "A new invitation was sent. The previous link no longer works." };
   } catch (error) { refreshTeam(); return failure(error); }
 }

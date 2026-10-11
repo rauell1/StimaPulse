@@ -12,7 +12,8 @@ Updated 11 October 2026. Code completion is separate from production acceptance.
    allowance and request-upgrade workflow remain available under Plan and usage.
 4. Workspace owners and administrators can invite existing verified accounts under
    Your team. Links expire after seven days and work once, only for the verified
-   recipient email. Resend revokes the previous link; revoke prevents acceptance.
+   recipient email. Resend atomically replaces the previous link; a rejected replacement preserves it.
+   Revoke prevents acceptance. Only owners can resend/revoke administrator invitations.
    New accounts still require a private invitation from a platform administrator;
    request one through Support. There is no public-registration bypass.
 5. Owners can manage owners/admins; admins can manage members/viewers. Self-demotion

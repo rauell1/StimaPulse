@@ -34,14 +34,13 @@ async function locked(organizationId: string, query: SQL, quota?: SQL) {
   return results[results.length - 1];
 }
 
-export async function inviteTeammate(userId: string, organizationId: string, rawEmail: unknown, rawRole: unknown) {
-  uuid(organizationId);
+export async function inviteTeammate(userId: string, organizationId: string, rawEmail: unknown, rawRole: unknown, replaces?: string) {
+  uuid(organizationId); if (replaces) uuid(replaces);
   const email = z.string().trim().pipe(z.email()).parse(rawEmail).toLowerCase();
   const role = inviteRole.parse(rawRole);
   const id = crypto.randomUUID(); const token = randomBytes(32).toString("hex");
-  const result = await locked(organizationId, sql`WITH invitation AS (
-    INSERT INTO team_invitations (id,organization_id,email,role,token_hash,invited_by,expires_at)
-    SELECT ${id}::uuid,o.id,${email},${role}::text,${tokenHash(token)},${userId},now()+interval '7 days'
+  const result = await locked(organizationId, sql`WITH eligible AS (
+    SELECT o.id
     FROM organizations o WHERE o.id=${organizationId}::uuid AND ${guard(userId, organizationId, true)}
       AND (${role}::text<>'admin' OR EXISTS (SELECT 1 FROM organization_members m WHERE m.organization_id=o.id AND m.auth_user_id=${userId} AND m.role='owner'))
       AND EXISTS (SELECT 1 FROM neon_auth."user" u WHERE lower(u.email)=${email}
@@ -49,8 +48,21 @@ export async function inviteTeammate(userId: string, organizationId: string, raw
         AND NOT EXISTS (SELECT 1 FROM erasure_requests e WHERE e.auth_user_id=u.id::text))
       AND NOT EXISTS (SELECT 1 FROM organization_members m JOIN neon_auth."user" u ON u.id::text=m.auth_user_id WHERE m.organization_id=o.id AND lower(u.email)=${email})
       AND (SELECT count(*) FROM organization_members m WHERE m.organization_id=o.id)<100
+      AND (${replaces ?? null}::uuid IS NULL OR EXISTS (SELECT 1 FROM team_invitations old
+        WHERE old.id=${replaces ?? null}::uuid AND old.organization_id=o.id AND old.status='pending'
+          AND old.email=${email} AND old.role=${role}::text))
+  ), revoked AS (
+    UPDATE team_invitations SET status='revoked' WHERE id=${replaces ?? null}::uuid
+      AND organization_id=${organizationId}::uuid AND status='pending' AND EXISTS (SELECT 1 FROM eligible)
+    RETURNING id,organization_id
+  ), invitation AS (
+    INSERT INTO team_invitations (id,organization_id,email,role,token_hash,invited_by,expires_at)
+    SELECT ${id}::uuid,e.id,${email},${role}::text,${tokenHash(token)},${userId},now()+interval '7 days'
+    FROM eligible e WHERE ${replaces ?? null}::uuid IS NULL OR EXISTS (SELECT 1 FROM revoked)
     RETURNING *
-  ), audit AS (INSERT INTO audit_events (organization_id,auth_user_id,action,subject_type,subject_id,metadata)
+  ), revoke_audit AS (INSERT INTO audit_events (organization_id,auth_user_id,action,subject_type,subject_id)
+    SELECT organization_id,${userId},'team.invite.revoke','team_invitation',id FROM revoked),
+  audit AS (INSERT INTO audit_events (organization_id,auth_user_id,action,subject_type,subject_id,metadata)
     SELECT organization_id,${userId},'team.invite','team_invitation',id,jsonb_build_object('role',role) FROM invitation)
   SELECT i.id,o.name FROM invitation i JOIN organizations o ON o.id=i.organization_id`, usageReservationQuery(organizationId, id, `team-invite:${userId}`, 1, 50));
   if (!result.rows[0]) throw new CustomerInputError("An owner or administrator can invite an existing verified StimaPulse account that is not already a teammate. Only owners can invite administrators.");
@@ -70,11 +82,20 @@ export async function revokeTeamInvite(userId: string, organizationId: string, i
   uuid(organizationId); uuid(invitationId);
   const result = await locked(organizationId, sql`WITH revoked AS (
     UPDATE team_invitations SET status='revoked' WHERE id=${invitationId}::uuid AND organization_id=${organizationId}::uuid
-      AND status='pending' AND ${guard(userId, organizationId, true)} RETURNING id,organization_id
+      AND status='pending' AND ${guard(userId, organizationId, true)}
+      AND (role<>'admin' OR EXISTS (SELECT 1 FROM organization_members m WHERE m.organization_id=${organizationId}::uuid AND m.auth_user_id=${userId} AND m.role='owner')) RETURNING id,organization_id
   ), audit AS (INSERT INTO audit_events (organization_id,auth_user_id,action,subject_type,subject_id)
     SELECT organization_id,${userId},'team.invite.revoke','team_invitation',id FROM revoked)
   SELECT id FROM revoked`);
   if (!result.rows.length) throw new CustomerInputError("This invitation is unavailable or your access changed.");
+}
+/** Replacing and revoking share the quota/audit transaction; invalid replacements preserve the old link. */
+export async function resendTeamInvite(userId: string, organizationId: string, invitationId: string) {
+  uuid(organizationId); uuid(invitationId);
+  const found=await db().execute(sql`SELECT email,role FROM team_invitations WHERE id=${invitationId}::uuid
+    AND organization_id=${organizationId}::uuid AND status='pending' AND ${guard(userId,organizationId,true)}`);
+  const previous=found.rows[0]; if(!previous) throw new CustomerInputError("This invitation is unavailable or your access changed.");
+  return inviteTeammate(userId,organizationId,previous.email,previous.role,invitationId);
 }
 export async function acceptTeamInvite(userId: string, rawToken: string) {
   const hash = tokenHash(rawToken); if (!hash) throw new CustomerInputError("This invitation is invalid.");

@@ -6,7 +6,7 @@ const url=process.env.LOCAL_POSTGRES_URL; const local=Boolean(url && /@(127\.0\.
 const mocks=vi.hoisted(()=>({execute:vi.fn(),batch:vi.fn(),send:vi.fn()}));
 vi.mock("@/db",()=>({db:()=>({execute:mocks.execute,batch:mocks.batch})}));
 vi.mock("@/lib/email/client",()=>({sendEmail:mocks.send}));
-import {inviteTeammate,acceptTeamInvite,revokeTeamInvite,changeTeammate,createSupportTicket} from "./service";
+import {inviteTeammate,resendTeamInvite,acceptTeamInvite,revokeTeamInvite,changeTeammate,createSupportTicket} from "./service";
 import {paymentReceiptForUser} from "@/lib/billing/receipt";
 import {queuePlanRenewals} from "@/lib/billing/renewals";
 import {dispatchPlanNotifications} from "@/lib/billing/notifications";
@@ -56,6 +56,22 @@ describe.skipIf(!local)("customer workflows on disposable PostgreSQL",()=>{
   await inviteTeammate(owner,org,email(recipient),"member");const t2=String(mocks.send.mock.calls[1][0].text).match(/team-invitation#([a-f0-9]{64})/)![1];
   await database`UPDATE team_invitations SET expires_at=now()-interval '1 second' WHERE status='pending' AND organization_id=${org}`;
   await expect(acceptTeamInvite(recipient,t2)).rejects.toThrow("expired");
+ });
+ it("only owners can revoke or resend administrator invitations",async()=>{
+  const id=await inviteTeammate(owner,org,email(recipient),"admin");const t=token();
+  await expect(revokeTeamInvite(admin,org,id)).rejects.toThrow("access changed");await expect(resendTeamInvite(admin,org,id)).rejects.toThrow("Only owners");
+  expect((await database`SELECT status FROM team_invitations WHERE id=${id}`)[0].status).toBe("pending");expect(await acceptTeamInvite(recipient,t)).toBe(org);
+ });
+ it("resends atomically and leaves the original pending on quota or validation failure",async()=>{
+  const id=await inviteTeammate(owner,org,email(recipient),"member");const t=token();
+  await database`UPDATE usage_counters SET used=50 WHERE organization_id=${org} AND resource=${`team-invite:${owner}`}`;
+  await expect(resendTeamInvite(owner,org,id)).rejects.toThrow();expect((await database`SELECT status FROM team_invitations WHERE id=${id}`)[0].status).toBe("pending");
+  await database`UPDATE usage_counters SET used=1 WHERE organization_id=${org} AND resource=${`team-invite:${owner}`}`;
+  await database`UPDATE neon_auth."user" SET "emailVerified"=false WHERE id=${recipient}`;
+  await expect(resendTeamInvite(owner,org,id)).rejects.toThrow("existing verified");expect((await database`SELECT status FROM team_invitations WHERE id=${id}`)[0].status).toBe("pending");
+  await database`UPDATE neon_auth."user" SET "emailVerified"=true WHERE id=${recipient}`;
+  const replacement=await resendTeamInvite(owner,org,id);expect(replacement).not.toBe(id);expect((await database`SELECT status FROM team_invitations WHERE id=${id}`)[0].status).toBe("revoked");
+  await expect(acceptTeamInvite(recipient,t)).rejects.toThrow("revoked");const t2=String(mocks.send.mock.calls[1][0].text).match(/team-invitation#([a-f0-9]{64})/)![1];expect(await acceptTeamInvite(recipient,t2)).toBe(org);
  });
  it("does not claim delivery when the provider skips an email",async()=>{
   mocks.send.mockResolvedValue({status:"skipped"});await expect(inviteTeammate(owner,org,email(recipient),"viewer")).rejects.toThrow("delivery could not be confirmed");
