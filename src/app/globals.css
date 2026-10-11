@@ -1517,3 +1517,10 @@ p, li, dd, blockquote {
 @media screen and (max-width:700px) {
   p, li, dd, blockquote { text-align:start; }
 }
+
+.api-reference :is(h2,a) { overflow-wrap:anywhere; }
+.api-reference-layout > * { min-width:0; }
+@media screen and (max-width:700px) {
+  .api-reference-layout { grid-template-columns:minmax(0,1fr) !important; }
+  .api-reference-layout > aside { border-right:0 !important; border-bottom:1px solid var(--line); }
+}

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const routes = ["/", "/solutions", "/solutions/schools", "/deliverables", "/how-it-works", "/methodology", "/trust", "/company", "/contact", "/privacy", "/terms", "/cookie-policy", "/auth/sign-in", "/auth/invite", "/team-invitation"];
+const routes = ["/", "/solutions", "/solutions/schools", "/deliverables", "/how-it-works", "/methodology", "/trust", "/company", "/contact", "/privacy", "/terms", "/cookie-policy", "/auth/sign-in", "/auth/invite", "/team-invitation", "/auth/forgot-password", "/auth/reset-password", "/auth/verify-email", "/api/docs", "/api/redoc", "/newsletter/confirm", "/newsletter/unsubscribe", "/waitlist/confirm"];
 for (const width of [320, 375, 768]) {
   test(`public pages and forms fit a ${width}px screen`, async ({ page }) => {
     test.setTimeout(120000);
