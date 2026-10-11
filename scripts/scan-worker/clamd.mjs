@@ -53,7 +53,8 @@ export function clamdVersion({ port = 3310, timeoutMs = 5_000 } = {}) {
       reply = Buffer.concat([reply, chunk]);
       if (reply.length > 1024) return finish(new Error("clamd_unavailable"));
       const end = reply.indexOf(0); if (end < 0) return;
-      finish(null, parseVersion(reply.subarray(0, end).toString("utf8")));
+      try { finish(null, parseVersion(reply.subarray(0, end).toString("utf8"))); }
+      catch { finish(new Error("clamd_unavailable")); }
     });
     socket.on("connect", () => socket.write("zVERSION\0"));
   });

@@ -47,13 +47,13 @@ describe("Privacy & Cookie Compliance Engine", () => {
   it("generates Privacy Policy, Cookie Statement, and Terms of Service", () => {
     const generator = new PolicyGeneratorEngine();
     const privacy = generator.generatePrivacyPolicy(DEFAULT_POLICY_CONFIG);
-    expect(privacy).toContain("Privacy Policy for StimaPulse V2");
+    expect(privacy).toContain("Privacy Policy for StimaPulse");
     expect(privacy).toContain("GDPR Article 6");
     expect(privacy).toContain("California Privacy Rights");
 
     const terms = generator.generateTermsOfService(DEFAULT_POLICY_CONFIG);
     expect(terms).toContain("Terms of Service");
-    expect(terms).toContain("StimaPulse V2");
+    expect(terms).toContain("StimaPulse");
 
     const cookies = generator.generateCookiePolicy([], DEFAULT_POLICY_CONFIG);
     expect(cookies).toContain("Cookie Statement");

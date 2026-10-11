@@ -5,7 +5,7 @@ import { cacheGet, cacheSet } from "@/lib/cache/redis";
  * NASA POWER climatology integration (port of V1's nasa-power-api.ts).
  *
  * Fetches long-term average all-sky surface shortwave irradiance
- * (kWh/m²/day) and 2 m air temperature for a coordinate - the measured
+ * (kWh/m²/day) and 2 m air temperature for a coordinate - the modelled
  * seasonal profile the engine consumes (monthly insolation and ambient
  * temperature, plus the annual-average "peak sun hours" figure). Responses
  * are cached by the framework fetch cache for a week (climatology changes
@@ -26,12 +26,13 @@ export interface SolarResourceLookup {
   ok: true;
   /** Annual-average daily insolation, kWh/m²/day. */
   peakSunHours: number;
-  /** Measured monthly plane-of-array insolation, kWh/m²/day, Jan-Dec. */
+  /** Modelled monthly horizontal insolation, kWh/m²/day, Jan-Dec. */
   monthlyPeakSunHours: number[];
-  /** Measured monthly mean 2 m air temperature, °C, Jan-Dec. */
+  /** Modelled monthly mean 2 m air temperature, °C, Jan-Dec. */
   monthlyAmbientTempC: number[];
   source: string;
   datasetVersion: string;
+  irradianceBasis: "horizontal";
 }
 
 export interface SolarResourceFailure {
@@ -70,7 +71,7 @@ export function parseClimatologyResponse(
     Number.isFinite(value) &&
     value >= min &&
     value <= max;
-  // A measured seasonal profile must be complete: any month missing or a
+  // A modelled seasonal profile must be complete: any month missing or a
   // fill value makes the whole lookup unusable rather than silently partial.
   if (
     !monthlyInPlane.every((value) => plausible(value, 0, 14)) ||
@@ -86,6 +87,7 @@ export function parseClimatologyResponse(
     monthlyAmbientTempC: monthlyTemp as number[],
     source: `NASA POWER climatology (${INSOLATION_PARAMETER}, ${TEMPERATURE_PARAMETER})`,
     datasetVersion: `nasa-power-climatology-${INSOLATION_PARAMETER}-${TEMPERATURE_PARAMETER}`,
+    irradianceBasis: "horizontal",
   };
 }
 

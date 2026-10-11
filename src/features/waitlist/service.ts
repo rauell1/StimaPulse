@@ -101,7 +101,7 @@ async function positionOf(confirmedAt: Date): Promise<number> {
 }
 
 /** Completes double opt-in from a signed confirmation token. */
-export async function confirmWaitlist(token: string): Promise<ConfirmResult> {
+export async function confirmWaitlist(token: string, baseUrl?: string): Promise<ConfirmResult> {
   const parsed = readEmailToken(token, "confirm-waitlist");
   if (!parsed.ok) return { status: "invalid" };
   const email = parsed.email;
@@ -129,7 +129,7 @@ export async function confirmWaitlist(token: string): Promise<ConfirmResult> {
     .where(eq(waitlistEntries.email, email));
 
   const position = await positionOf(confirmedAt);
-  const message = renderWaitlistWelcome({ position });
+  const message = renderWaitlistWelcome({ position, baseUrl });
   await sendEmail({
     to: email,
     subject: message.subject,

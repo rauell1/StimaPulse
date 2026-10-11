@@ -1,5 +1,7 @@
 "use client";
 
+import { assistantErrorText } from "./error-text";
+
 import { Fragment, useId, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
@@ -119,7 +121,7 @@ export function AssistantChat({ runId, preview, compact = false, suggestions = [
           );
         })}
         {busy && <p className="ws-muted" role="status">Reviewing the available information...</p>}
-        {error && <p className="auth-error" role="alert">Error: {error.message || "The assistant could not respond."}</p>}
+        {error && <p className="auth-error" role="alert">{assistantErrorText(error.message)}</p>}
       </div>
       <form className="assistant-form" onSubmit={submit}>
         <label htmlFor={questionId}>Your question</label>

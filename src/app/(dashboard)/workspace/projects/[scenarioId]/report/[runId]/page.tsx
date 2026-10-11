@@ -1,3 +1,4 @@
+import { effectivePlan } from "@/lib/billing/plans";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getWorkspaceContext } from "@/features/workspace/queries";
@@ -17,6 +18,8 @@ import { SolarProvenanceBadge } from "@/features/workspace/components/solar-prov
 import { formatMoneyMinor } from "@/lib/format";
 import { loadSizingCatalog } from "@/features/workspace/sizing-catalog-source";
 import { ResultsDashboard } from "@/features/workspace/components/results-dashboard";
+import { SolarScienceSummary } from "@/features/workspace/components/solar-science-summary";
+import { SolarMonitoringUpload } from "@/features/workspace/components/solar-monitoring-upload";
 
 export const dynamic = "force-dynamic";
 
@@ -87,8 +90,10 @@ export default async function ReportPage({
   return (
     <main className="report">
       <div className="report-toolbar no-print">
+      {effectivePlan(organization) !== "free" ? <>
         <a className="oauth-button" href={`/api/runs/${run.id}/export/docx`}>Download Word</a>
         <a className="oauth-button" href={`/api/runs/${run.id}/export/pdf`}>Download PDF</a>
+      </> : <Link className="oauth-button" href="/workspace/subscription">Upgrade for Word and PDF proposals</Link>}
         <Link className="text-link" href={`/workspace/projects/${scenarioId}`}>
           ← Back to scenario
         </Link>
@@ -143,6 +148,8 @@ export default async function ReportPage({
       </header>
 
       <ResultsDashboard inputs={inputs} outputs={outputs} />
+      <SolarScienceSummary outputs={outputs} />
+      <SolarMonitoringUpload runId={runId} />
 
       <section>
         <h2>Executive Summary</h2>
@@ -356,7 +363,7 @@ export default async function ReportPage({
       <section>
         <h2>Calculation provenance</h2>
         <p>
-          This assessment report was produced for {run.siteName} using StimaPulse V2.1 computational energy dispatch algorithms.
+          This assessment for {run.siteName} was prepared using StimaPulse.
           All calculations enforce energy conservation principles. Authoritative runs include a chronological annual assessment; representative-day-derived annual inputs are labeled in their provenance and must not be mistaken for measured weather. This report is recorded under Data Record ID <strong>{run.id}</strong>. It is a software-modeled assessment, not an engineering certification or sign-off; a qualified engineer must review the design, site survey and equipment data before procurement or construction.
         </p>
       </section>
