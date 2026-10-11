@@ -119,15 +119,19 @@ export default async function OrganizationsAdminPage() {
   let fetchError = false;
 
   try {
+    const ownerContacts = db().select({
+      organizationId: organizationMembers.organizationId,
+      ownerEmails: sql<string[]>`array_agg(DISTINCT lower(u.email) ORDER BY lower(u.email))`.as("owner_emails"),
+    }).from(organizationMembers)
+      .innerJoin(sql`neon_auth."user" u`, sql`u.id::text=${organizationMembers.authUserId}`)
+      .where(eq(organizationMembers.role, "owner"))
+      .groupBy(organizationMembers.organizationId)
+      .as("owner_contacts");
     const rows = await db()
       .select({
         id: organizations.id,
         name: organizations.name,
-        ownerEmails: sql<string[]>`coalesce((
-          SELECT array_agg(DISTINCT lower(u.email) ORDER BY lower(u.email))
-          FROM organization_members owner_member JOIN neon_auth."user" u ON u.id::text=owner_member.auth_user_id
-          WHERE owner_member.organization_id=${organizations.id} AND owner_member.role='owner'
-        ), ARRAY[]::text[])`,
+        ownerEmails: sql<string[]>`coalesce(${ownerContacts.ownerEmails}, ARRAY[]::text[])`,
         planTier: organizations.planTier,
         planExpiresAt: organizations.planExpiresAt,
         createdAt: organizations.createdAt,
@@ -137,7 +141,8 @@ export default async function OrganizationsAdminPage() {
       })
       .from(organizations)
       .leftJoin(organizationMembers, eq(organizations.id, organizationMembers.organizationId))
-      .groupBy(organizations.id)
+      .leftJoin(ownerContacts, eq(ownerContacts.organizationId, organizations.id))
+      .groupBy(organizations.id, ownerContacts.ownerEmails)
       .orderBy(desc(organizations.createdAt));
 
     orgs = rows as OrgRow[];
