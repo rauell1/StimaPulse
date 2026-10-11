@@ -33,7 +33,7 @@ export interface BrandedEmail {
 }
 
 export function renderPlanNotification(input: { kind: "upgrade-request" | "plan-confirmed" | "request-declined"; organizationName: string; plan: string; requesterEmail?: string; expiresAt?: string; baseUrl: string }): BrandedEmail {
-  const label = input.plan === "enterprise" ? "Enterprise" : input.plan === "pro" ? "Pro" : "Free";
+  const label = ["enterprise", "premium", "pro"].includes(input.plan) ? "Pro" : "Free";
   const admin = input.kind === "upgrade-request";
   const heading = admin ? "A plan change needs your review" : input.kind === "request-declined" ? "Your plan request was declined" : "Your organization plan has been updated";
   const expiry = input.expiresAt ? new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Nairobi", dateStyle: "long" }).format(new Date(new Date(input.expiresAt).getTime() - 1)) : null;

@@ -51,7 +51,7 @@ describe.skipIf(!local)("manual plans on disposable PostgreSQL", () => {
   afterAll(() => database.end());
 
   it("saves one concurrent request and queues both administrator notifications once", async () => {
-    const results = await Promise.allSettled([requestUpgrade(principal(), org, "pro"), requestUpgrade(principal(), org, "enterprise")]);
+    const results = await Promise.allSettled([requestUpgrade(principal(), org, "pro"), requestUpgrade(principal(), org, "pro")]);
     expect(results.filter(result => result.status === "fulfilled")).toHaveLength(1);
     expect(await database`SELECT id FROM plan_upgrade_requests WHERE organization_id=${org}`).toHaveLength(1);
     const emails = await database`SELECT recipient FROM plan_email_outbox WHERE organization_id=${org} ORDER BY recipient`;
@@ -86,14 +86,14 @@ describe.skipIf(!local)("manual plans on disposable PostgreSQL", () => {
       expect(await database`SELECT id FROM plan_email_outbox WHERE organization_id=${org} AND kind='plan-confirmed'`).toHaveLength(0);
     } finally { await database.unsafe('DROP TRIGGER plan_test_audit_failure ON audit_events; DROP FUNCTION plan_test_audit_failure()'); }
   });
-  it("resolves permanent Enterprise only for verified administrator members", async () => {
+  it("resolves permanent Pro only for verified administrator members", async () => {
     vi.stubEnv("ADMIN_ENTERPRISE_USER_IDS", owner);
     vi.stubEnv("ADMIN_EMAILS", "royokola3@gmail.com,info@rauell.systems");
     for (const email of ["royokola3@gmail.com", "info@rauell.systems"]) {
       await database`UPDATE neon_auth."user" SET email=${email},"emailVerified"=true WHERE id=${owner}`;
       const actor = await resolveActor(owner, org);
       expect(actor?.permanentEnterpriseAccess).toBe(true);
-      expect(effectivePlan(actor!)).toBe("enterprise");
+      expect(effectivePlan(actor!)).toBe("pro");
       expect(await resolveActor(owner, other)).toBeNull();
       await database`UPDATE neon_auth."user" SET "emailVerified"=false WHERE id=${owner}`;
       expect((await resolveActor(owner, org))?.permanentEnterpriseAccess).toBe(false);
@@ -119,14 +119,16 @@ describe.skipIf(!local)("manual plans on disposable PostgreSQL", () => {
     expect(confirmation?.[0].text).toContain("Nairobi time");
     expect(confirmation?.[0].html).toContain("cid:stimapulse");
   });
-  it("rolls back duplicate payment references and does not approve a request with a different plan", async () => {
+  it("rolls back duplicate payment references and can fulfill a legacy Enterprise request as Pro", async () => {
     const reference = crypto.randomUUID(); await activatePlan(payment("", reference), "verified-admin");
     const id = await requestUpgrade(principal(), org, "pro");
     await expect(activatePlan(payment(id, reference), "verified-admin")).rejects.toThrow();
     expect((await database`SELECT status FROM plan_upgrade_requests WHERE id=${id}`)[0].status).toBe("pending");
     await database`UPDATE plan_upgrade_requests SET requested_plan='enterprise' WHERE id=${id}`;
-    await expect(activatePlan(payment(id), "verified-admin")).rejects.toThrow("does not match");
-    expect(await database`SELECT id FROM manual_plan_payments WHERE organization_id=${org}`).toHaveLength(1);
+    await database`UPDATE organizations SET plan_expires_at=now()-interval '1 day' WHERE id=${org}`;
+    await activatePlan(payment(id), "verified-admin");
+    expect((await database`SELECT status FROM plan_upgrade_requests WHERE id=${id}`)[0].status).toBe("approved");
+    expect(await database`SELECT id FROM manual_plan_payments WHERE organization_id=${org}`).toHaveLength(2);
   });
   it("arbitrates concurrent approval and decline without two decisions", async () => {
     const id = await requestUpgrade(principal(), org, "pro");
