@@ -30,13 +30,13 @@ describe.skipIf(!local)("manual plans on disposable PostgreSQL", () => {
   };
   beforeAll(async () => {
     // This fixture is local-only. Production auth tables are never modified.
-    await database.unsafe('CREATE SCHEMA IF NOT EXISTS neon_auth; CREATE TABLE IF NOT EXISTS neon_auth."user" (id text PRIMARY KEY,email text NOT NULL,"emailVerified" boolean NOT NULL DEFAULT false)');
+    await database.unsafe('CREATE SCHEMA IF NOT EXISTS neon_auth; CREATE TABLE IF NOT EXISTS neon_auth."user" (id uuid PRIMARY KEY,email text NOT NULL,"emailVerified" boolean NOT NULL DEFAULT false)');
     const orm = drizzle(database);
     mocks.select.mockImplementation(orm.select.bind(orm));
     mocks.execute.mockImplementation(async (query: SQL) => ({ rows: await execute(query) }));
   });
   beforeEach(async () => {
-    org = crypto.randomUUID(); other = crypto.randomUUID(); owner = `plan-owner-${crypto.randomUUID()}`; member = `plan-member-${crypto.randomUUID()}`;
+    org = crypto.randomUUID(); other = crypto.randomUUID(); owner = crypto.randomUUID(); member = crypto.randomUUID();
     await database`INSERT INTO organizations(id,name) VALUES (${org},'Plan test'),(${other},'Foreign plan test')`;
     await database`INSERT INTO organization_members(organization_id,auth_user_id,role) VALUES (${org},${owner},'owner'),(${org},${member},'member')`;
     await database`INSERT INTO neon_auth."user"(id,email,"emailVerified") VALUES (${owner},${principal().email},true),(${member},${member + '@example.test'},true)`;

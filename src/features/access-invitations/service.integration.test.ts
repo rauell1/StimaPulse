@@ -18,7 +18,7 @@ suite("private invitations against isolated PostgreSQL", () => {
     if (!client) return;
     // This is an explicitly isolated test database, never a production schema.
     await client.unsafe(`CREATE SCHEMA neon_auth;
-      CREATE TABLE neon_auth."user" (id text PRIMARY KEY, email text NOT NULL);
+      CREATE TABLE neon_auth."user" (id uuid PRIMARY KEY, email text NOT NULL);
       CREATE TABLE organizations (id text PRIMARY KEY, deleted_at timestamptz);
       CREATE TABLE organization_members (organization_id text, auth_user_id text);
       CREATE TABLE erasure_requests (auth_user_id text);
@@ -33,10 +33,10 @@ suite("private invitations against isolated PostgreSQL", () => {
     if (!client) return;
     mocks.send.mockReset().mockResolvedValue({ status: "sent", id: "test-delivery" });
     await client.unsafe(`TRUNCATE access_invitations,waitlist_entries,organization_members,organizations,erasure_requests,neon_auth."user";
-      INSERT INTO neon_auth."user" VALUES ('existing','existing@example.com'),('ready','ready@example.com'),('blocked','blocked@example.com');
+      INSERT INTO neon_auth."user" VALUES ('00000000-0000-4000-8000-000000000001','existing@example.com'),('00000000-0000-4000-8000-000000000002','ready@example.com'),('00000000-0000-4000-8000-000000000003','blocked@example.com');
       INSERT INTO organizations VALUES ('organization',NULL);
-      INSERT INTO organization_members VALUES ('organization','ready');
-      INSERT INTO erasure_requests VALUES ('blocked');
+      INSERT INTO organization_members VALUES ('organization','00000000-0000-4000-8000-000000000002');
+      INSERT INTO erasure_requests VALUES ('00000000-0000-4000-8000-000000000003');
       INSERT INTO waitlist_entries(email,status) VALUES ('new@example.com','confirmed'),('existing@example.com','confirmed'),('ready@example.com','confirmed'),('blocked@example.com','confirmed'),('pending@example.com','pending');`);
   });
   afterAll(async () => { await client?.end(); });

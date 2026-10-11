@@ -15,8 +15,8 @@ export async function dispatchPlanNotifications() {
   // Previously sent records remain delivery history until account erasure.
   await db().execute(sql`DELETE FROM plan_email_outbox n WHERE n.status<>'sent' AND n.recipient_user_id IS NOT NULL
     AND (n.lease_until IS NULL OR n.lease_until<=now()) AND NOT EXISTS (
-      SELECT 1 FROM neon_auth."user" u JOIN organization_members m ON m.auth_user_id=u.id
-      WHERE u.id=n.recipient_user_id AND m.organization_id=n.organization_id AND lower(u.email)=n.recipient
+      SELECT 1 FROM neon_auth."user" u JOIN organization_members m ON m.auth_user_id=u.id::text
+      WHERE u.id::text=n.recipient_user_id AND m.organization_id=n.organization_id AND lower(u.email)=n.recipient
         AND coalesce(to_jsonb(u)->>'emailVerified',to_jsonb(u)->>'email_verified')='true'
     )`);
   // Finite provider idempotency: stop automatic retry within Resend's 24h window.
@@ -29,8 +29,8 @@ export async function dispatchPlanNotifications() {
       WHERE o.deleted_at IS NULL AND n.status IN ('pending','processing') AND n.attempts<5
         AND n.next_attempt_at<=now() AND (n.lease_until IS NULL OR n.lease_until<=now())
         AND n.created_at>now()-interval '23 hours'
-        AND (n.recipient_user_id IS NULL OR EXISTS (SELECT 1 FROM neon_auth."user" u JOIN organization_members m ON m.auth_user_id=u.id
-          WHERE u.id=n.recipient_user_id AND m.organization_id=n.organization_id AND lower(u.email)=n.recipient
+        AND (n.recipient_user_id IS NULL OR EXISTS (SELECT 1 FROM neon_auth."user" u JOIN organization_members m ON m.auth_user_id=u.id::text
+          WHERE u.id::text=n.recipient_user_id AND m.organization_id=n.organization_id AND lower(u.email)=n.recipient
             AND coalesce(to_jsonb(u)->>'emailVerified',to_jsonb(u)->>'email_verified')='true'))
         AND NOT EXISTS (SELECT 1 FROM erasure_requests e WHERE e.auth_user_id=n.recipient_user_id OR lower(e.email)=n.recipient)
       ORDER BY n.created_at,n.id LIMIT 2 FOR UPDATE OF n SKIP LOCKED)
