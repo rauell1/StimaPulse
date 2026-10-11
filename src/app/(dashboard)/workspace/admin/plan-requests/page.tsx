@@ -17,7 +17,7 @@ export default async function PlanRequestsPage() {
   const [requests, payments, notifications] = await Promise.all([
     db().execute(sql`SELECT r.*,o.name,o.plan_tier,o.plan_expires_at FROM plan_upgrade_requests r JOIN organizations o ON o.id=r.organization_id ORDER BY (r.status='pending') DESC,r.created_at DESC LIMIT 100`),
     db().execute(sql`SELECT p.*,o.name,coalesce(to_jsonb(a)->>'name',a.email,'Former administrator') AS confirmed_by_label
-      FROM manual_plan_payments p JOIN organizations o ON o.id=p.organization_id LEFT JOIN neon_auth."user" a ON a.id=p.confirmed_by
+      FROM manual_plan_payments p JOIN organizations o ON o.id=p.organization_id LEFT JOIN neon_auth."user" a ON a.id::text=p.confirmed_by
       ORDER BY p.confirmed_at DESC LIMIT 50`),
     db().execute(sql`SELECT n.id,n.recipient,n.status,n.kind,n.attempts,o.name FROM plan_email_outbox n JOIN organizations o ON o.id=n.organization_id WHERE n.status<>'sent' ORDER BY n.created_at DESC LIMIT 50`),
   ]);

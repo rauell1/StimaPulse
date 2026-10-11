@@ -53,10 +53,10 @@ export async function activatePlan(input: ReturnType<typeof paymentInput>, admin
         SELECT id,${adminId},'admin.organization.plan','organization',id,jsonb_build_object('plan','free') FROM changed
       ), notices AS (
         INSERT INTO plan_email_outbox (organization_id,event_id,recipient,recipient_user_id,kind,payload)
-        SELECT c.id,${eventId}::uuid,lower(u.email),u.id,'plan-confirmed',jsonb_build_object('organizationName',c.name,'plan','free')
-        FROM changed c JOIN organization_members m ON m.organization_id=c.id JOIN neon_auth."user" u ON u.id=m.auth_user_id
+        SELECT c.id,${eventId}::uuid,lower(u.email),u.id::text,'plan-confirmed',jsonb_build_object('organizationName',c.name,'plan','free')
+        FROM changed c JOIN organization_members m ON m.organization_id=c.id JOIN neon_auth."user" u ON u.id::text=m.auth_user_id
         WHERE m.role IN ('owner','admin') AND coalesce(to_jsonb(u)->>'emailVerified',to_jsonb(u)->>'email_verified')='true'
-          AND NOT EXISTS (SELECT 1 FROM erasure_requests e WHERE e.auth_user_id=u.id)
+          AND NOT EXISTS (SELECT 1 FROM erasure_requests e WHERE e.auth_user_id=u.id::text)
         ON CONFLICT (event_id,recipient) DO NOTHING
       ) SELECT id FROM changed`);
     if (!result.rows[0]) throw new PlanInputError("The organization is unavailable or suspended.");
@@ -85,10 +85,10 @@ export async function activatePlan(input: ReturnType<typeof paymentInput>, admin
       SELECT organization_id,${adminId},'admin.organization.plan','manual_plan_payment',id,
         jsonb_build_object('plan',plan_tier,'paymentId',id,'expiresAt',expires_at) FROM receipt
     ), recipients AS (
-      SELECT DISTINCT lower(u.email) AS email,u.id AS user_id
-      FROM changed c JOIN organization_members m ON m.organization_id=c.id JOIN neon_auth."user" u ON u.id=m.auth_user_id
-      WHERE (m.role IN ('owner','admin') OR u.id IN (SELECT requested_by FROM plan_upgrade_requests WHERE id=${input.requestId || null}::uuid))
-        AND coalesce(to_jsonb(u)->>'emailVerified',to_jsonb(u)->>'email_verified')='true' AND NOT EXISTS (SELECT 1 FROM erasure_requests e WHERE e.auth_user_id=u.id)
+      SELECT DISTINCT lower(u.email) AS email,u.id::text AS user_id
+      FROM changed c JOIN organization_members m ON m.organization_id=c.id JOIN neon_auth."user" u ON u.id::text=m.auth_user_id
+      WHERE (m.role IN ('owner','admin') OR u.id::text IN (SELECT requested_by FROM plan_upgrade_requests WHERE id=${input.requestId || null}::uuid))
+        AND coalesce(to_jsonb(u)->>'emailVerified',to_jsonb(u)->>'email_verified')='true' AND NOT EXISTS (SELECT 1 FROM erasure_requests e WHERE e.auth_user_id=u.id::text)
     ), notices AS (
       INSERT INTO plan_email_outbox (organization_id,request_id,event_id,recipient,recipient_user_id,kind,payload)
       SELECT c.id,${input.requestId || null}::uuid,r.id,u.email,u.user_id,'plan-confirmed',

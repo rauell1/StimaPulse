@@ -17,10 +17,10 @@ export type AccessRecipient = { email: string; account_id: string | null; has_or
 /** Fail closed if the account and organization lookup is unavailable. */
 export async function recipientFor(email: string): Promise<AccessRecipient> {
   const result = await db().execute(sql`
-    SELECT ${email}::text AS email, u.id AS account_id,
+    SELECT ${email}::text AS email, u.id::text AS account_id,
       EXISTS (SELECT 1 FROM organization_members m JOIN organizations o ON o.id=m.organization_id
-        WHERE m.auth_user_id=u.id AND o.deleted_at IS NULL) AS has_organization,
-      EXISTS (SELECT 1 FROM erasure_requests e WHERE e.auth_user_id=u.id) AS blocked
+        WHERE m.auth_user_id=u.id::text AND o.deleted_at IS NULL) AS has_organization,
+      EXISTS (SELECT 1 FROM erasure_requests e WHERE e.auth_user_id=u.id::text) AS blocked
     FROM (SELECT 1) seed LEFT JOIN neon_auth."user" u ON lower(u.email)=${email} LIMIT 1`);
   const recipient = result.rows[0] as AccessRecipient | undefined;
   if (!recipient) throw new Error("Could not check account access.");
@@ -111,7 +111,7 @@ export async function listAccessRecipients(): Promise<AccessOverview[]> {
       coalesce(a.expires_at <= now(),false) AS expired,
       (a.id IS NOT NULL AND a.sent_at IS NULL AND a.token_hash IS NOT NULL) AS "deliveryPending",
       EXISTS (SELECT 1 FROM organization_members m JOIN organizations o ON o.id=m.organization_id
-        WHERE m.auth_user_id=u.id AND o.deleted_at IS NULL) AS "hasOrganization"
+        WHERE m.auth_user_id=u.id::text AND o.deleted_at IS NULL) AS "hasOrganization"
     FROM recipients r LEFT JOIN waitlist_entries w ON w.email=r.email
     LEFT JOIN access_invitations a ON a.email=r.email
     LEFT JOIN neon_auth."user" u ON lower(u.email)=r.email
