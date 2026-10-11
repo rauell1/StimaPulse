@@ -87,6 +87,8 @@ describe.skipIf(!local)("manual plans on disposable PostgreSQL", () => {
     } finally { await database.unsafe('DROP TRIGGER plan_test_audit_failure ON audit_events; DROP FUNCTION plan_test_audit_failure()'); }
   });
   it("resolves permanent Enterprise only for verified administrator members", async () => {
+    vi.stubEnv("ADMIN_ENTERPRISE_USER_IDS", owner);
+    vi.stubEnv("ADMIN_EMAILS", "royokola3@gmail.com,info@rauell.systems");
     for (const email of ["royokola3@gmail.com", "info@rauell.systems"]) {
       await database`UPDATE neon_auth."user" SET email=${email},"emailVerified"=true WHERE id=${owner}`;
       const actor = await resolveActor(owner, org);
@@ -96,6 +98,12 @@ describe.skipIf(!local)("manual plans on disposable PostgreSQL", () => {
       await database`UPDATE neon_auth."user" SET "emailVerified"=false WHERE id=${owner}`;
       expect((await resolveActor(owner, org))?.permanentEnterpriseAccess).toBe(false);
     }
+    await database`UPDATE neon_auth."user" SET "emailVerified"=true WHERE id=${owner}`;
+    vi.stubEnv("ADMIN_ENTERPRISE_USER_IDS", member);
+    expect((await resolveActor(owner, org))?.permanentEnterpriseAccess).toBe(false);
+    vi.stubEnv("ADMIN_ENTERPRISE_USER_IDS", "");
+    expect((await resolveActor(owner, org))?.permanentEnterpriseAccess).toBe(false);
+    vi.unstubAllEnvs();
   });
   it("requires a renewal to extend the paid period without prematurely approving its request", async () => {
     await activatePlan(payment(), "verified-admin");

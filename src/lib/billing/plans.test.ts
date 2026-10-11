@@ -1,9 +1,10 @@
+import { hasPermanentEnterpriseAccess } from "./admin-entitlement";
 import { describe, expect, it, vi, afterEach } from "vitest";
-import { effectivePlan, hasPermanentEnterpriseAccess, PLANS, monthWindow, nextMonth, planExpiry } from "./plans";
+import { effectivePlan, PLANS, monthWindow, nextMonth, planExpiry } from "./plans";
 import { can, type Actor } from "@/lib/authz/policy";
 import { paymentInput } from "./input";
 const now = new Date("2026-10-10T12:00:00Z");
-afterEach(() => vi.useRealTimers());
+afterEach(() => { vi.useRealTimers(); vi.unstubAllEnvs(); });
 describe("plan access and expiry", () => {
   it.each(["pro", "enterprise", "premium"])("recognizes paid %s access and expires at the boundary", tier => {
     vi.useFakeTimers(); vi.setSystemTime(now);
@@ -53,7 +54,9 @@ it("does not require payment to return an organization to Free", () => {
 
 describe("permanent platform administrator Enterprise access", () => {
   it.each(["royokola3@gmail.com", "info@rauell.systems"])("grants verified %s access without payment or expiry", email => {
-    const permanentEnterpriseAccess = hasPermanentEnterpriseAccess({ email, emailVerified: true });
+    const id = "00000000-0000-4000-8000-000000000001";
+    vi.stubEnv("ADMIN_EMAILS", email); vi.stubEnv("ADMIN_ENTERPRISE_USER_IDS", id);
+    const permanentEnterpriseAccess = hasPermanentEnterpriseAccess({ id, email, emailVerified: true });
     const actor: Actor = { authUserId: "admin", organizationId: "org", role: "owner", planTier: "free", planExpiresAt: new Date(0), permanentEnterpriseAccess };
     expect(effectivePlan(actor)).toBe("enterprise");
     expect(PLANS[effectivePlan(actor)].calculationsPerMonth).toBe(1000);
@@ -66,6 +69,13 @@ describe("permanent platform administrator Enterprise access", () => {
     for (const user of [null, { email: "royokola3@gmail.com", emailVerified: false }, { email: "info@rauell.systems" }, { email: "info@rauell.systems.attacker.test", emailVerified: true }, { email: "customer@example.com", emailVerified: true }]) {
       expect(hasPermanentEnterpriseAccess(user)).toBe(false);
     }
-    expect(hasPermanentEnterpriseAccess({ email: " INFO@RAUELL.SYSTEMS ", emailVerified: true })).toBe(true);
+    const id = "00000000-0000-4000-8000-000000000001";
+    vi.stubEnv("ADMIN_EMAILS", "info@rauell.systems"); vi.stubEnv("ADMIN_ENTERPRISE_USER_IDS", id);
+    expect(hasPermanentEnterpriseAccess({ id, email: " INFO@RAUELL.SYSTEMS ", emailVerified: true })).toBe(true);
+    expect(hasPermanentEnterpriseAccess({ id: "00000000-0000-4000-8000-000000000002", email: "info@rauell.systems", emailVerified: true })).toBe(false);
+    vi.stubEnv("ADMIN_ENTERPRISE_USER_IDS", "");
+    expect(hasPermanentEnterpriseAccess({ id, email: "info@rauell.systems", emailVerified: true })).toBe(false);
+    vi.stubEnv("ADMIN_ENTERPRISE_USER_IDS", "invalid");
+    expect(hasPermanentEnterpriseAccess({ id, email: "info@rauell.systems", emailVerified: true })).toBe(false);
   });
 });

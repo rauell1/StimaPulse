@@ -1,4 +1,4 @@
-import { hasPermanentEnterpriseAccess } from "@/lib/billing/plans";
+import { hasPermanentEnterpriseAccess } from "@/lib/billing/admin-entitlement";
 import "server-only";
 import { cache } from "react";
 import { cookies } from "next/headers";
