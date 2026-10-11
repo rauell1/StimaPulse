@@ -32,6 +32,24 @@ export interface BrandedEmail {
   text: string;
 }
 
+export function renderPlanNotification(input: { kind: "upgrade-request" | "plan-confirmed" | "request-declined"; organizationName: string; plan: string; requesterEmail?: string; expiresAt?: string; baseUrl: string }): BrandedEmail {
+  const label = input.plan === "enterprise" ? "Enterprise" : input.plan === "pro" ? "Pro" : "Free";
+  const admin = input.kind === "upgrade-request";
+  const heading = admin ? "A plan change needs your review" : input.kind === "request-declined" ? "Your plan request was declined" : "Your organization plan has been updated";
+  const expiry = input.expiresAt ? new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Nairobi", dateStyle: "long" }).format(new Date(new Date(input.expiresAt).getTime() - 1)) : null;
+  const lines = admin
+    ? [`${input.organizationName} requested ${label}.`, `Requested by ${input.requesterEmail ?? "an organization administrator"}.`, "Confirm payment externally, then record the reference, amount and expiry in the dashboard. Requesting a plan does not activate paid access."]
+    : input.kind === "request-declined"
+      ? [`The ${label} request for ${input.organizationName} was declined. Your current plan remains unchanged. Contact the administrator if you need help.`]
+      : [`A ${label} plan update was recorded for ${input.organizationName}.`, ...(expiry ? [`This paid access is valid through ${expiry} (Nairobi time).`] : []), "On expiry, Free allowances apply. Your saved projects and results remain available. Open the dashboard to see your current plan."];
+  const url = `${publicAppOrigin(input.baseUrl)}${admin ? "/workspace/admin/plan-requests" : "/workspace/subscription"}`;
+  return {
+    subject: `${admin ? "[Plan request]" : "[Plan update]"} ${input.organizationName}`,
+    html: layout({ heading, previewText: heading, baseUrl: input.baseUrl, footerLinks: [], bodyHtml: lines.map(line => `<tr><td style="padding-bottom:14px">${escapeHtml(line)}</td></tr>`).join(""), cta: { label: admin ? "Review request" : "View plan and usage", url } }),
+    text: `${heading}\n\n${lines.join("\n\n")}\n\n${url}${textFooter([], input.baseUrl)}`,
+  };
+}
+
 export function renderOperationsAlert(input: { test?: boolean; recovered: boolean; checkedAt: string; lines: string[]; baseUrl: string }): BrandedEmail {
   const heading = input.test ? "StimaPulse notification test" : input.recovered ? "StimaPulse operations recovered" : "StimaPulse needs attention";
   const lines = input.recovered ? ["The monitored operational checks have returned to normal."] : input.lines;

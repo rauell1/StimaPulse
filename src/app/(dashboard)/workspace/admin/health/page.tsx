@@ -68,6 +68,14 @@ export default async function HealthPage() {
     { name: "QStash (Jobs)", status: env.QSTASH_TOKEN ? "configured" : "warning", details: env.QSTASH_TOKEN ? "Configured" : "NOT SET - fallback to inline jobs" },
     { name: "App Base URL", status: env.APP_BASE_URL ? "ok" : "warning", details: env.APP_BASE_URL ? "Configured" : "NOT SET - email links may break" },
   );
+  try {
+    const result = await db().execute(sql`SELECT count(*) FILTER (WHERE status='failed')::int AS failed,
+      count(*) FILTER (WHERE status IN ('pending','processing') AND created_at<now()-interval '10 minutes')::int AS overdue
+      FROM plan_email_outbox`);
+    const row = result.rows[0];
+    const failed = Number(row?.failed ?? 0), overdue = Number(row?.overdue ?? 0);
+    checks.push({ name: "Plan emails", status: failed || overdue ? "error" : "ok", details: `Failed: ${failed}; waiting over 10 minutes: ${overdue}. Check Plan Requests & Payments and the one-minute notification schedule.` });
+  } catch { checks.push({ name: "Plan emails", status: "error", details: "Plan notification status is unavailable. Check the billing migration and database connectivity." }); }
 
   return (
     <div style={{ maxWidth: 1000, display: "flex", flexDirection: "column", gap: "2rem" }}>

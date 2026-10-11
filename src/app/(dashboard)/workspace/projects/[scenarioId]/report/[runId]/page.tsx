@@ -1,3 +1,4 @@
+import { effectivePlan } from "@/lib/billing/plans";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getWorkspaceContext } from "@/features/workspace/queries";
@@ -89,8 +90,10 @@ export default async function ReportPage({
   return (
     <main className="report">
       <div className="report-toolbar no-print">
+      {effectivePlan(organization) !== "free" ? <>
         <a className="oauth-button" href={`/api/runs/${run.id}/export/docx`}>Download Word</a>
         <a className="oauth-button" href={`/api/runs/${run.id}/export/pdf`}>Download PDF</a>
+      </> : <Link className="oauth-button" href="/workspace/subscription">Upgrade for Word and PDF proposals</Link>}
         <Link className="text-link" href={`/workspace/projects/${scenarioId}`}>
           ← Back to scenario
         </Link>
