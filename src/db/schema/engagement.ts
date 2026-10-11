@@ -121,3 +121,22 @@ export const contactRequests = pgTable(
     ...timestamps,
   }
 );
+
+/** Private signup tokens and one-time setup notification delivery records. */
+export const accessInvitations = pgTable("access_invitations", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  email: text("email").notNull(),
+  kind: text("kind").$type<"account" | "organization">().notNull(),
+  tokenHash: text("token_hash"),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  usedAt: timestamp("used_at", { withTimezone: true }),
+  revokedAt: timestamp("revoked_at", { withTimezone: true }),
+  sentAt: timestamp("sent_at", { withTimezone: true }),
+  deliveryId: text("delivery_id"),
+  ...timestamps,
+}, t => [
+  uniqueIndex("access_invitations_email_unique").on(t.email),
+  uniqueIndex("access_invitations_token_unique").on(t.tokenHash),
+  check("access_invitations_kind_valid", sql`${t.kind} IN ('account','organization')`),
+  check("access_invitations_email_lowercase", sql`${t.email} = lower(${t.email})`),
+]).enableRLS();
