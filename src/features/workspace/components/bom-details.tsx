@@ -1,5 +1,6 @@
 "use client";
 
+import { BatteryPerformanceSummary } from "./battery-performance";
 import type { BuildableSystem } from "@/domain/sizing";
 import { formatCurrencyAmount, formatNumber } from "@/lib/format";
 
@@ -29,6 +30,7 @@ export function BomDetails({ sizing }: { sizing: BuildableSystem }) {
 
   return (
     <div className="bom-details-container">
+      <BatteryPerformanceSummary sizing={sizing} />
       <section className="bom-section" aria-labelledby="bom-items-title">
         <h4 id="bom-items-title">1. Versioned installer bill of materials</h4>
         <p className="bom-provenance">
@@ -44,6 +46,7 @@ export function BomDetails({ sizing }: { sizing: BuildableSystem }) {
                 <th scope="col" className="num">Quantity</th>
                 <th scope="col" className="num">Unit price</th>
                 <th scope="col" className="num">Total ({cost.currency})</th>
+                <th scope="col">Pricing evidence</th>
               </tr>
             </thead>
             <tbody>
@@ -57,10 +60,11 @@ export function BomDetails({ sizing }: { sizing: BuildableSystem }) {
                   <td className="num">{formatNumber(item.quantity)} {item.unit}</td>
                   <td className="num">{formatCurrency(item.unitPrice, "")}</td>
                   <td className="num"><strong>{formatCurrency(item.total, "")}</strong></td>
+                  <td>{item.confidence}<br /><small>{item.source}<br />Effective: {item.effectiveFrom ?? bom.effectiveFrom ?? "Not recorded"}</small></td>
                 </tr>
               ))}
               <tr className="table-total">
-                <th scope="row" colSpan={3}>BOM subtotal before VAT</th>
+                <th scope="row" colSpan={4}>BOM subtotal before VAT</th>
                 <td className="num">{formatCurrency(bom.subtotal, cost.currency)}</td>
               </tr>
             </tbody>

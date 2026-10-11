@@ -117,6 +117,19 @@ export const planDraftSchema = z.object({
   dcMainRunM: z.number().min(1).max(10_000).default(8),
   acRunM: z.number().min(1).max(10_000).default(20),
   batteryRunM: z.number().min(1).max(1000).default(3),
+  daytimeLoadKw: z.number().finite().min(0).max(100_000).nullable().optional(),
+  batteryCyclesPerDay: z.number().finite().min(0).max(10).optional(),
+  batteryRatedCycles: z.number().finite().min(1).max(100_000).optional(),
+  batteryCalendarYears: z.number().finite().min(1).max(50).optional(),
+  includeCivilWorks: z.boolean().optional(),
+  siteEnvironment: z.enum(["inland", "coastal"]).optional(),
+  quotationVatPct: z.number().finite().min(0).max(100).optional(),
+  quotationExtras: z.array(z.object({
+    id: z.string().trim().min(1).max(100), description: z.string().trim().min(1).max(240),
+    quantity: z.number().finite().min(0).max(1_000_000), unit: z.string().trim().min(1).max(30),
+    unitPrice: z.number().finite().min(0).max(1_000_000_000), source: z.string().trim().min(1).max(500),
+    confidence: z.enum(["confirmed", "indicative", "estimated"]), effectiveFrom: z.iso.date().optional(),
+  })).max(30).refine(items => new Set(items.map(item => item.id)).size === items.length, "Quotation IDs must be unique").optional(),
   pvKwp: z.number().min(0).max(100_000),
   inverterAcKw: z.number().min(0).max(100_000),
   batteryKwh: z.number().min(0).max(1_000_000),
@@ -197,6 +210,14 @@ export interface PlanDraft {
   dcMainRunM: number;
   acRunM: number;
   batteryRunM: number;
+  daytimeLoadKw?: number | null;
+  batteryCyclesPerDay?: number;
+  batteryRatedCycles?: number;
+  batteryCalendarYears?: number;
+  includeCivilWorks?: boolean;
+  siteEnvironment?: "inland" | "coastal";
+  quotationVatPct?: number;
+  quotationExtras?: SizingRequest["quotationExtras"];
   pvKwp: number;
   inverterAcKw: number;
   batteryKwh: number;
@@ -362,6 +383,16 @@ export function draftToSizingRequest(draft: PlanDraft): SizingRequest {
     dcMainRunM: draft.dcMainRunM,
     acRunM: draft.acRunM,
     batteryRunM: draft.batteryRunM,
+    solarHours: Math.min(...seasonalProfileFor(draft).monthlyPeakSunHours),
+    daytimeLoadKw: draft.daytimeLoadKw ?? undefined,
+    batteryCyclesPerDay: draft.batteryCyclesPerDay,
+    batteryRatedCycles: draft.batteryRatedCycles,
+    batteryCalendarYears: draft.batteryCalendarYears,
+    includeGeneratorIntegration: draft.hasGenerator,
+    includeCivilWorks: draft.includeCivilWorks,
+    siteEnvironment: draft.siteEnvironment,
+    quotationVatFrac: draft.quotationVatPct === undefined ? undefined : draft.quotationVatPct / 100,
+    quotationExtras: draft.quotationExtras,
   };
 }
 

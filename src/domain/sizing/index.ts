@@ -36,6 +36,40 @@ export interface SizingRequest {
   dcMainRunM: number;
   acRunM: number;
   batteryRunM: number;
+  solarHours?: number;
+  daytimeLoadKw?: number;
+  pvOutputFrac?: number;
+  batteryCyclesPerDay?: number;
+  batteryRatedCycles?: number;
+  batteryCalendarYears?: number;
+  includeGeneratorIntegration?: boolean;
+  includeCivilWorks?: boolean;
+  siteEnvironment?: "inland" | "coastal";
+  quotationVatFrac?: number;
+  quotationExtras?: QuotationExtra[];
+}
+
+export interface QuotationExtra {
+  id: string;
+  description: string;
+  quantity: number;
+  unit: string;
+  unitPrice: number;
+  source: string;
+  confidence: "confirmed" | "indicative" | "estimated";
+  effectiveFrom?: string;
+}
+
+export interface BatteryPerformance {
+  powerSufficient: boolean;
+  autonomySufficient: boolean;
+  solarHours: number | null;
+  daytimeLoadKw: number | null;
+  availableChargingKw: number | null;
+  rechargeHours: number | null;
+  rechargeStatus: "not-applicable" | "not-assessed" | "no-surplus" | "insufficient" | "sufficient";
+  serviceLifeYears: number | null;
+  replacementYear: number | null;
 }
 
 export interface CableResult {
@@ -64,9 +98,11 @@ export interface BomLineItem {
   total: number;
   source: string;
   confidence: "confirmed" | "indicative" | "estimated";
+  effectiveFrom?: string;
 }
 
 export interface BuildableSystem {
+  batteryPerformance?: BatteryPerformance;
   catalogVersion: string;
   catalogSource: string;
   currency: string;
@@ -358,8 +394,8 @@ function configureBattery(
   const inverterBatteryPowerKw =
     (bankVoltageV * inverter.maxBatteryCurrentA * inverterUnits) / 1000;
   const maxPowerKw = Math.min(
-    nameplateKwh * product.maxContinuousC,
-    inverterBatteryPowerKw,
+    nameplateKwh * product.maxContinuousC * dischargeEfficiency,
+    inverterBatteryPowerKw * dischargeEfficiency,
     inverter.ratedAcKw * inverterUnits,
   );
   const backupHoursAtEndOfLife = request.essentialLoadKw > 0
@@ -446,23 +482,71 @@ function sizeCable(
   };
 }
 
-function pvWindow(inverter: InverterProduct): { min: number; max: number; generic: boolean } {
+function pvWindow(inverter: InverterProduct): { min: number; max: number; absoluteMax?: number; generic: boolean } {
+  if (inverter.pvElectricalSpecs) return { min: inverter.pvElectricalSpecs.mpptMinV, max: inverter.pvElectricalSpecs.mpptMaxV, absoluteMax: inverter.pvElectricalSpecs.maxDcVoltageV, generic: false };
   if (inverter.brand === "Deye") {
     return inverter.batteryClass === "LV"
-      ? { min: 150, max: 425, generic: false }
-      : { min: 150, max: 850, generic: false };
+      ? { min: 150, max: 425, generic: true }
+      : { min: 150, max: 850, generic: true };
   }
   if (inverter.architecture === "grid-tied") return { min: 80, max: 1000, generic: true };
   return inverter.batteryClass === "LV"
-    ? { min: 90, max: 435, generic: false }
-    : { min: 150, max: 850, generic: false };
+    ? { min: 90, max: 435, generic: true }
+    : { min: 150, max: 850, generic: true };
+}
+
+export function assessBatteryPerformance(request: SizingRequest, battery: BuildableSystem["battery"], pvKwp: number): BatteryPerformance {
+  const installed = battery.product !== null && battery.nameplateKwh > 0;
+  const powerSufficient = request.essentialLoadKw <= 0 || (installed && battery.maxPowerKw + 0.001 >= request.essentialLoadKw);
+  const autonomySufficient = request.backupHours <= 0 || request.essentialLoadKw <= 0 || (installed && (battery.backupHoursAtEndOfLife ?? 0) + 0.001 >= request.backupHours);
+  const assessed = request.solarHours !== undefined && request.daytimeLoadKw !== undefined;
+  const solarSurplus = assessed ? Math.max(0, pvKwp * (request.pvOutputFrac ?? 0.8) - request.daytimeLoadKw!) : null;
+  const availableChargingKw = installed && solarSurplus !== null ? Math.min(solarSurplus, battery.maxPowerKw) : null;
+  const rechargeHours = availableChargingKw !== null && availableChargingKw > 0 ? battery.usableKwh / Math.sqrt(SIZING_ROUND_TRIP_EFF) / availableChargingKw : null;
+  const ratedCycles = request.batteryRatedCycles;
+  const calendarYears = request.batteryCalendarYears;
+  const cyclesPerDay = request.batteryCyclesPerDay;
+  const serviceLifeYears = installed && ratedCycles !== undefined && calendarYears !== undefined && cyclesPerDay !== undefined
+    ? Math.min(calendarYears, cyclesPerDay === 0 ? calendarYears : ratedCycles / (365 * cyclesPerDay)) : null;
+  return {
+    powerSufficient, autonomySufficient,
+    solarHours: request.solarHours ?? null, daytimeLoadKw: request.daytimeLoadKw ?? null,
+    availableChargingKw: availableChargingKw === null ? null : round(availableChargingKw),
+    rechargeHours: rechargeHours === null ? null : round(rechargeHours),
+    rechargeStatus: !installed ? "not-applicable" : !assessed ? "not-assessed" : !availableChargingKw ? "no-surplus" : rechargeHours! > request.solarHours! ? "insufficient" : "sufficient",
+    serviceLifeYears: serviceLifeYears === null ? null : round(serviceLifeYears),
+    replacementYear: serviceLifeYears === null ? null : Math.max(1, Math.ceil(serviceLifeYears)),
+  };
 }
 
 export function sizeSystem(
   request: SizingRequest,
   catalog: SizingCatalog = DEFAULT_SIZING_CATALOG,
 ): BuildableSystem {
-  const bos: CostBook = catalog.costBook;
+  for (const [name, value, min, max] of [
+    ["solarHours", request.solarHours, 0, 24],
+    ["daytimeLoadKw", request.daytimeLoadKw, 0, 100_000],
+    ["pvOutputFrac", request.pvOutputFrac, 0.01, 1],
+    ["batteryCyclesPerDay", request.batteryCyclesPerDay, 0, 10],
+    ["batteryRatedCycles", request.batteryRatedCycles, 1, 100_000],
+    ["batteryCalendarYears", request.batteryCalendarYears, 1, 50],
+    ["quotationVatFrac", request.quotationVatFrac, 0, 1],
+  ] as const) {
+    if (value !== undefined && (!Number.isFinite(value) || value < min || value > max)) throw new Error(`Invalid ${name}.`);
+  }
+  const extras = request.quotationExtras ?? [];
+  if (extras.length > 30 || new Set(extras.map(e => e.id)).size !== extras.length) throw new Error("Quotation items must have unique IDs, up to 30 items.");
+  for (const extra of extras) {
+    if (!extra.id.trim() || !extra.description.trim() || !extra.unit.trim() || !extra.source.trim() ||
+        !Number.isFinite(extra.quantity) || extra.quantity < 0 || extra.quantity > 1_000_000 ||
+        !Number.isFinite(extra.unitPrice) || extra.unitPrice < 0 || extra.unitPrice > 1_000_000_000 ||
+        !["confirmed", "indicative", "estimated"].includes(extra.confidence)) throw new Error("Invalid quotation item.");
+  }
+  const bos: CostBook = { ...catalog.costBook,
+    generatorIntegrationPerSystem: request.includeGeneratorIntegration === false ? 0 : catalog.costBook.generatorIntegrationPerSystem,
+    civilWorksPerSystem: request.includeCivilWorks === false ? 0 : catalog.costBook.civilWorksPerSystem,
+    vatFrac: request.quotationVatFrac ?? catalog.costBook.vatFrac,
+  };
   const architecture = selectArchitecture(request);
   const selected = selectInverter(catalog.inverters, request, architecture);
   const { product: inverter, units } = selected;
@@ -479,8 +563,8 @@ export function sizeSystem(
   const actualKwp = (panelCount * panel.watts) / 1000;
 
   const window = pvWindow(inverter);
-  const coldVoc = panel.vocV * (1 + Math.max(0, 25 - request.minimumAmbientC) * 0.0029);
-  const maxPanelsPerString = Math.max(1, Math.floor(window.max / coldVoc));
+  const coldVoc = panel.vocV * (1 + Math.max(0, 25 - request.minimumAmbientC) * -(panel.vocTemperatureCoeffFracPerC ?? -0.0029));
+  const maxPanelsPerString = Math.max(1, Math.min(Math.floor((window.absoluteMax ?? window.max) / coldVoc), Math.floor(window.max / panel.vmpV)));
   const minPanelsPerString = Math.max(1, Math.ceil(window.min / panel.vmpV));
   const panelsPerString = Math.max(
     minPanelsPerString,
@@ -531,6 +615,7 @@ export function sizeSystem(
     }
   }
 
+  const extrasCost = extras.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0);
   const equipment = panelCost + inverterCost + batteryCost + evChargerCost;
   const batteryCableCost = cables.battery
     ? battery.banks * request.batteryRunM * 2 * cables.battery.parallelRuns * cables.battery.pricePerMeter
@@ -561,8 +646,8 @@ export function sizeSystem(
     bos.civilWorksPerSystem +
     bos.generatorIntegrationPerSystem +
     bos.commissioningPerSystem +
-    cableCost;
-  const installation = (equipment + bosCost) * bos.installationFrac;
+    cableCost + extrasCost;
+  const installation = (equipment + bosCost - extrasCost) * bos.installationFrac;
   const preVat = equipment + bosCost + installation;
   const vat = preVat * bos.vatFrac;
 
@@ -605,6 +690,14 @@ export function sizeSystem(
     { category: "service", itemId: "installation", description: "Installation and labour", specification: `${round(bos.installationFrac * 100, 0)}% of equipment and BOS`, quantity: 1, unit: "lot", unitPrice: installation, total: installation, source: bos.source, confidence: "indicative" },
   ];
 
+  for (const item of bomLineItems) item.effectiveFrom = catalog.governance.effectiveFrom;
+  bomLineItems.push(...extras.filter(e => e.quantity > 0).map(e => ({
+    category: "service" as const, itemId: `extra-${e.id}`, description: e.description,
+    specification: "Additional scope; confirm it is not already covered by an allowance",
+    quantity: e.quantity, unit: e.unit, unitPrice: e.unitPrice, total: e.quantity * e.unitPrice,
+    source: e.source, confidence: e.confidence, effectiveFrom: e.effectiveFrom,
+  })));
+  const batteryPerformance = assessBatteryPerformance(request, battery, actualKwp);
   const constraints = [
     `Inverter capacity includes a 25% margin above ${round(request.peakLoadKw + request.evConcurrentKw)} kW peak demand.`,
     request.backupHours > 0 && battery.product
@@ -616,6 +709,12 @@ export function sizeSystem(
       : `At least one cable circuit fails ampacity or voltage-drop checks after a ${round(derating * 100, 0)}% derating factor.`,
   ];
   const warnings: string[] = [];
+  if (!batteryPerformance.powerSufficient) warnings.push("Battery/inverter discharge power cannot meet the essential load. Add compatible battery power, change equipment or reduce the backup load.");
+  if (!batteryPerformance.autonomySufficient) warnings.push("Installed battery cannot meet the requested backup duration at design end of life.");
+  if (["no-surplus", "insufficient"].includes(batteryPerformance.rechargeStatus)) warnings.push("Solar remaining after daytime loads cannot refill the usable battery within the assessed sun hours. Review PV capacity, load timing or grid/generator charging.");
+  if (battery.product && battery.modules > 0 && batteryPerformance.rechargeStatus === "not-assessed") warnings.push("Battery solar recharge has not been assessed; supply site sun hours and daytime load.");
+  if (request.siteEnvironment === "coastal") warnings.push("Coastal site: confirm corrosion-rated mounting, marine-grade fasteners and suitable enclosures. No corrosion premium is included without a supplier quote.");
+  if (extras.length) warnings.push("Additional quotation scope must be checked against existing BOS allowances to avoid double-counting.");
   if (requestedPvKwp > maxPvKwp) {
     warnings.push(`PV was limited to ${round(maxPvKwp)} kWp by the selected inverter input rating.`);
   }
@@ -623,8 +722,9 @@ export function sizeSystem(
     warnings.push(`The ${inverter.model} price is ${inverter.confidence} and needs a supplier quote.`);
   }
   if (window.generic) {
-    warnings.push("The selected grid-tied PV voltage window is generic and requires datasheet confirmation.");
+    warnings.push("The PV voltage window is a family-level estimate; exact model MPPT and absolute DC limits require datasheet confirmation.");
   }
+  if (panel.vocTemperatureCoeffFracPerC === undefined) warnings.push("Cold panel voltage uses an assumed temperature coefficient; confirm the exact panel datasheet coefficient.");
   if (panelsPerString > maxPanelsPerString) {
     warnings.push("The selected panel count cannot fit the available cold-voltage window.");
   }
@@ -650,6 +750,7 @@ export function sizeSystem(
   }
 
   return {
+    batteryPerformance,
     catalogVersion: catalog.version,
     catalogSource: catalog.source,
     currency: bos.currency,
