@@ -3297,7 +3297,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "bifacial-radiance", marker = "extra == 'raytrace'", specifier = ">=0.5,<1" },
+    { name = "bifacial-radiance", marker = "extra == 'raytrace'", specifier = ">=0.5.4,<1" },
     { name = "fastapi", specifier = "==0.135.1" },
     { name = "numpy", specifier = "==2.2.6" },
     { name = "pandas", specifier = "==2.3.3" },
