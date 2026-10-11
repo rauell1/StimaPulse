@@ -100,3 +100,26 @@ test("projects page has a heading and no horizontal overflow", async ({ page }) 
   );
   expect(overflow).toBe(false);
 });
+
+for (const width of [320, 768]) {
+  test(`workspace pages keep controls accessible at ${width}px`, async ({ page }) => {
+    test.setTimeout(120000);
+    await page.setViewportSize({ width, height: 800 });
+    for (const route of ["/workspace", "/workspace/projects", "/workspace/plan", "/workspace/water", "/workspace/account", "/workspace/organization", "/workspace/support"]) {
+      await page.goto(route);
+      await expect(page).not.toHaveURL(/\/auth\/sign-in/);
+      await expect(page.locator("#ws-main")).toBeVisible();
+      const clipped = await page.locator("#ws-main").evaluate(main => Array.from(main.querySelectorAll("input,select,textarea,button,h1")).filter(element => {
+        const r = element.getBoundingClientRect();
+        // Controls inside intentional horizontal table scrollers remain reachable.
+        let ancestor = element.parentElement;
+        while (ancestor && ancestor !== main) {
+          if (["auto", "scroll"].includes(getComputedStyle(ancestor).overflowX)) return false;
+          ancestor = ancestor.parentElement;
+        }
+        return r.width > 0 && r.height > 0 && (r.left < -1 || r.right > window.innerWidth + 1);
+      }).map(element => element.tagName));
+      expect(clipped, route).toEqual([]);
+    }
+  });
+}

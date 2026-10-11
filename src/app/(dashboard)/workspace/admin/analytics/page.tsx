@@ -119,7 +119,7 @@ export default async function AnalyticsPage() {
       )}
 
       {/* Primary KPI Grid */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: "1rem" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%,240px), 1fr))", gap: "1rem" }}>
         <div style={{ background: "var(--surface)", padding: "1.5rem", borderRadius: "8px", border: "1px solid var(--line)" }}>
           <div style={{ color: "var(--muted)", fontWeight: 500, fontSize: "0.85rem", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.5rem" }}>Workspaces</div>
           <div style={{ fontSize: "2rem", fontWeight: 600, color: "var(--fg)" }}>{stats.totalOrgs ?? "Unavailable"}</div>
@@ -145,7 +145,7 @@ export default async function AnalyticsPage() {
         </div>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 2fr) minmax(0, 1fr)", gap: "1.5rem" }}>
+      <div className="admin-analytics-grid" style={{ display: "grid", gridTemplateColumns: "minmax(0, 2fr) minmax(0, 1fr)", gap: "1.5rem" }}>
         {/* Activity Chart */}
         <div style={{ background: "var(--surface)", padding: "1.5rem", borderRadius: "8px", border: "1px solid var(--line)" }}>
           <h3 style={{ margin: "0 0 1.5rem", fontSize: "0.95rem", fontWeight: 600, color: "var(--fg)" }}>Activity (Last 7 Days)</h3>

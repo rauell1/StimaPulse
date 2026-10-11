@@ -90,7 +90,7 @@ export default async function AuditPage({
             background: "var(--surface)",
             color: "var(--fg)",
             fontSize: "0.875rem",
-            width: 320,
+            width: "min(320px, 100%)",
             outline: "none",
           }}
         />
@@ -133,11 +133,11 @@ export default async function AuditPage({
       )}
 
       {events.length > 0 && (
-        <div
+        <div className="admin-table-scroll"
           style={{
             border: "1px solid var(--line)",
             borderRadius: "var(--radius-lg, 12px)",
-            overflow: "hidden",
+            overflowX: "auto",
             background: "var(--surface)",
           }}
         >
