@@ -35,12 +35,13 @@ const CATALOG_DESTINATION: Destination = {
 export function WorkspaceNavLinks({ role, isSuperAdmin = false }: { role: OrganizationRole, isSuperAdmin?: boolean }) {
   const pathname = usePathname();
   const mobileMenuRef = useRef<HTMLDetailsElement>(null);
-  const adminDestinations: Destination[] = [{ href: "/workspace/subscription", label: "Plan and usage", description: "Allowance, upgrades and renewal" }];
+  const adminDestinations: Destination[] = [{ href: "/workspace/support", label: "Support", description: "Report a problem and track requests" }, { href: "/workspace/subscription", label: "Plan and usage", description: "Allowance, upgrades and renewal" }];
 
   // The catalog page re-checks this on the server; hiding the link only
   // spares other roles a destination that would refuse them.
   if (role === "owner" || role === "admin") {
     adminDestinations.push(CATALOG_DESTINATION);
+    adminDestinations.push({ href: "/workspace/team", label: "Your team", description: "Invitations, roles and access" });
     adminDestinations.push({
       href: "/workspace/organization",
       label: "Organization settings",

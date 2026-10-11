@@ -28,6 +28,7 @@ export default async function SubscriptionPage() {
   const pending = requests.rows.find(row => row.status === "pending");
   const permanent = org.permanentEnterpriseAccess === true;
   const manage = org.role === "owner" || org.role === "admin";
+  const payments = manage ? await db().execute(sql`SELECT id,currency,amount_minor,confirmed_at FROM manual_plan_payments WHERE organization_id=${org.id}::uuid ORDER BY confirmed_at DESC LIMIT 20`) : null;
   const expired = !!org.planExpiresAt && org.planExpiresAt <= new Date();
   const date = (value: string | Date) => new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "Africa/Nairobi" }).format(new Date(value));
   return <main className="subscription-page">
@@ -47,6 +48,7 @@ export default async function SubscriptionPage() {
     {!manage && !permanent && <p>Ask your organization owner or administrator to request an upgrade.</p>}
     <p>Payments are handled externally. Requesting a plan does not charge you or activate paid access. Once payment is confirmed, an administrator records it and your organization receives an email. After expiry, you keep your projects and results with Free allowances.</p>
     {requests.rows.length > 0 && <section><h2>Recent requests</h2><ul>{requests.rows.map(row => <li key={String(row.id)}>{date(String(row.created_at))}: {PLANS.pro.name} - {String(row.status)}</li>)}</ul></section>}
+    {payments && payments.rows.length > 0 && <section><h2>Payment confirmations</h2><p>External payments confirmed by a StimaPulse administrator. These acknowledgements are not tax invoices.</p><ul>{payments.rows.map(row => <li key={String(row.id)}>{date(String(row.confirmed_at))}: <a href={`/api/billing/receipts/${row.id}`}>Download payment confirmation (PDF)</a></li>)}</ul></section>}
     <Link href="/workspace/projects">Back to projects</Link>
   </main>;
 }

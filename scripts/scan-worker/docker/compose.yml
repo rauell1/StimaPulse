@@ -1,0 +1,39 @@
+services:
+  clamav:
+    image: clamav/clamav:1.4
+    restart: unless-stopped
+    volumes:
+      - definitions:/var/lib/clamav
+    # No host port: the unauthenticated scanner stays inside this namespace.
+    healthcheck:
+      test: ["CMD", "clamdscan", "--ping", "3"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+  worker:
+    build:
+      context: ../../..
+      dockerfile: scripts/scan-worker/docker/Dockerfile
+    restart: unless-stopped
+    network_mode: service:clamav
+    depends_on:
+      clamav:
+        condition: service_healthy
+    environment:
+      STIMAPULSE_SCAN_URL: ${STIMAPULSE_SCAN_URL:?Set the production HTTPS application origin}
+      MALWARE_SCAN_WORKER_TOKEN: ${MALWARE_SCAN_WORKER_TOKEN:?Set the private scanner token}
+      STIMAPULSE_CLAMD_PORT: "3310"
+      STIMAPULSE_STATUS_FILE: /tmp/worker-status.json
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: ["CMD", "node", "healthcheck.mjs"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+volumes:
+  definitions:

@@ -1,14 +1,15 @@
 import { beforeEach, expect, it, vi } from "vitest";
-const mocks = vi.hoisted(() => ({ secret: "at-least-sixteen-secret", dispatch: vi.fn() }));
+const mocks = vi.hoisted(() => ({ secret: "at-least-sixteen-secret", dispatch: vi.fn(), queue: vi.fn() }));
 vi.mock("@/lib/config/runtime", () => ({ runtimeConfig: () => ({ CRON_SECRET: mocks.secret }) }));
 vi.mock("@/lib/billing/notifications", () => ({ dispatchPlanNotifications: mocks.dispatch }));
+vi.mock("@/lib/billing/renewals", () => ({ queuePlanRenewals: mocks.queue }));
 import { GET, POST } from "./route";
 const request = (authorization = `Bearer ${mocks.secret}`) => new Request("https://example.test/api/cron/plan-notifications", { headers: { authorization } });
 beforeEach(() => { vi.resetAllMocks(); mocks.secret = "at-least-sixteen-secret"; mocks.dispatch.mockResolvedValue({ sent: 2, failed: 0, needsAttention: 0 }); });
 it("requires configured cron credentials and the exact bearer scheme", async () => {
   expect((await GET(request("wrong"))).status).toBe(401);
   expect((await GET(request(mocks.secret))).status).toBe(401);
-  expect(mocks.dispatch).not.toHaveBeenCalled();
+  expect(mocks.dispatch).not.toHaveBeenCalled(); expect(mocks.queue).not.toHaveBeenCalled();
   mocks.secret = ""; expect((await GET(request())).status).toBe(503);
 });
 it("processes scheduled GET and POST calls", async () => {

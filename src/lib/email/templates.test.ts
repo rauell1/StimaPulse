@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  renderTeamInvitation,
+  renderCustomerNotice,
   renderPlanNotification,
   renderAccountDeletion,
   renderConfirmSubscription,
@@ -20,6 +22,8 @@ describe("email templates", () => {
   it("embeds the logo and keeps footer links on the configured deployment", () => {
     vi.stubEnv("APP_BASE_URL", "https://energy.example/");
     const emails = [
+      renderTeamInvitation({ organizationName: "Example", role: "viewer", url: "https://energy.example/team-invitation#private-token" }),
+      ...(["plan-renewal","plan-expired","support-request","support-confirmed"] as const).map(kind => renderCustomerNotice({kind,organizationName:"<script>bad</script>",supportId:"disposable-reference",subject:"<unsafe>",expiresAt:"2027-01-01T21:00:00Z",baseUrl:"https://energy.example"})),
       renderAccountDeletion({ confirmUrl: "https://energy.example/account/delete?token=x" }),
       renderConfirmSubscription({ confirmUrl: "https://energy.example/newsletter/confirm?token=x" }),
       renderWaitlistConfirm({ confirmUrl: "https://energy.example/waitlist/confirm?token=x" }),

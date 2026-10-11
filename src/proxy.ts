@@ -47,7 +47,8 @@ export default async function proxy(request: NextRequest) {
   }
 
   // Auth guard: protect app domain and workspace routes
-  const isProtectedRoute = isAppDomain || pathname.startsWith("/workspace") || pathname.startsWith("/account");
+  const publicEntry = pathname === "/team-invitation" || pathname.startsWith("/auth/");
+  const isProtectedRoute = !publicEntry && (isAppDomain || pathname.startsWith("/workspace") || pathname.startsWith("/account"));
   
   if (!isProtectedRoute) {
     const response = NextResponse.next({ request: { headers: requestHeaders } });

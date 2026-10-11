@@ -60,6 +60,7 @@ export default function RouteError({
           <button className="primary-button" type="button" onClick={reset}>
             Try again
           </button>
+          <Link className="text-link" href={`/workspace/support${error.digest && /^[a-zA-Z0-9_-]{1,100}$/.test(error.digest) ? `?reference=${encodeURIComponent(error.digest)}` : ""}`}>Report a problem</Link>
           <Link className="text-link" href="/">
             Back to home
           </Link>

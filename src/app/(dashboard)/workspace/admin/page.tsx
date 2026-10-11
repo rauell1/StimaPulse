@@ -23,6 +23,8 @@ const ADMIN_CARDS: AdminCard[] = [
   { href: "/workspace/admin/health", title: "System Health", description: "Live status for DB, AI, email, and Redis", category: "launch-critical", badge: "Critical" },
   
   // Management
+
+  { href: "/workspace/admin/support", title: "Customer Support", description: "Track customer requests and resolve issues", category: "management" },
   { href: "/workspace/admin/plan-requests", title: "Plan Requests & Payments", description: "Review upgrades, confirm external payments and check notification delivery", category: "management" },
   { href: "/workspace/admin/organizations", title: "Organization Management", description: "Manage plan tiers, trials, and suspend workspaces", category: "management" },
   { href: "/workspace/admin/directory", title: "Directory & Impersonation", description: "Browse any workspace as that tenant to debug", category: "management" },

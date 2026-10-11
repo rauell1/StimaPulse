@@ -1,3 +1,4 @@
+import { customerWorkflowsAvailable } from "@/features/customer-success/availability";
 import { del } from "@vercel/blob";
 import { createHash } from "node:crypto";
 import { and, asc, eq, or, sql } from "drizzle-orm";
@@ -15,6 +16,8 @@ import {
   accessInvitations,
   planUpgradeRequests,
   planEmailOutbox,
+  supportTickets,
+  teamInvitations,
   organizationMembers,
   organizations,
   type OrganizationRole,
@@ -115,6 +118,11 @@ async function eraseAppData(
     );
   }
 
+  if (await customerWorkflowsAvailable()) operations.push(
+    database.delete(planEmailOutbox).where(sql`payload->>'supportId' IN (SELECT id::text FROM support_tickets WHERE auth_user_id=${authUserId})`),
+    database.delete(supportTickets).where(eq(supportTickets.authUserId, authUserId)),
+    database.delete(teamInvitations).where(or(eq(teamInvitations.invitedBy, authUserId), eq(teamInvitations.acceptedBy, authUserId), eq(teamInvitations.email, email.toLowerCase()))),
+  );
   operations.push(
     database.delete(planEmailOutbox).where(or(eq(planEmailOutbox.recipientUserId, authUserId), eq(planEmailOutbox.recipient, email.toLowerCase()))),
     database.delete(planUpgradeRequests).where(eq(planUpgradeRequests.requestedBy, authUserId)),

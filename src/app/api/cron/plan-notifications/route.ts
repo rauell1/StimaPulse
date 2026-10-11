@@ -1,3 +1,4 @@
+import { queuePlanRenewals } from "@/lib/billing/renewals";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { runtimeConfig } from "@/lib/config/runtime";
 import { dispatchPlanNotifications } from "@/lib/billing/notifications";
@@ -12,6 +13,7 @@ export async function GET(request: Request) {
   const hash = (value: string) => createHash("sha256").update(value).digest();
   if (!token || !timingSafeEqual(hash(token), hash(secret))) return Response.json({ error: "Unauthorized" }, { status: 401 });
   try {
+    await queuePlanRenewals();
     const report = await dispatchPlanNotifications();
     return Response.json(report, { status: report.failed || report.needsAttention ? 503 : 200, headers: { "Cache-Control": "no-store" } });
   } catch { return Response.json({ error: "Plan email delivery is unavailable." }, { status: 503 }); }

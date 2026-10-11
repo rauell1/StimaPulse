@@ -62,7 +62,7 @@ export const planEmailOutbox = pgTable("plan_email_outbox", {
 }, t => [
   uniqueIndex("plan_email_outbox_event_recipient_unique").on(t.eventId, t.recipient),
   index("plan_email_outbox_due_idx").on(t.status, t.nextAttemptAt),
-  check("plan_email_outbox_kind_valid", sql`${t.kind} IN ('upgrade-request','plan-confirmed','request-declined')`),
+  check("plan_email_outbox_kind_valid", sql`${t.kind} IN ('upgrade-request','plan-confirmed','request-declined','plan-renewal','plan-expired','support-request','support-confirmed')`),
   check("plan_email_outbox_status_valid", sql`${t.status} IN ('pending','processing','sent','failed')`),
   check("plan_email_outbox_attempts_valid", sql`${t.attempts} BETWEEN 0 AND 5`),
 ]).enableRLS();
