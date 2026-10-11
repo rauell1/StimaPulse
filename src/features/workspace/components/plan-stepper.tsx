@@ -33,6 +33,8 @@ import { PreviewPanel } from "./preview-panel";
 import { SaveScenarioForm, type SiteOption } from "./save-scenario-form";
 import { ProjectDocuments, type ProjectDocumentAsset } from "./project-documents";
 import { SolarLookup } from "./solar-lookup";
+import { BatteryPerformanceSummary } from "./battery-performance";
+import { WorkbookSizingOptions } from "./workbook-sizing-options";
 import { BomDetails } from "./bom-details";
 import { MeasuredLoadImport } from "./measured-load-import";
 import { MarketFeedbackPrompt } from "./market-feedback";
@@ -69,8 +71,9 @@ function RecommendationCard({ draft, catalog }: { draft: PlanDraft; catalog: Siz
         <div><dt>Solar</dt><dd>{sizing.pv.panelCount} x {sizing.pv.panel.model}</dd><small>{sizing.pv.actualKwp.toFixed(1)} kWp</small></div>
         <div><dt>Inverter</dt><dd>{sizing.inverter.units} x {sizing.inverter.product.model}</dd><small>{sizing.inverter.acKw.toFixed(1)} kW AC</small></div>
         <div><dt>Battery</dt><dd>{battery}</dd><small>{sizing.battery.usableKwh.toFixed(1)} kWh usable</small></div>
-        <div><dt>Backup target</dt><dd>{sizing.battery.backupHoursAtEndOfLife === null ? "Not requested" : `${sizing.battery.backupHoursAtEndOfLife.toFixed(1)} hours`}</dd><small>At end-of-life capacity</small></div>
+        <div><dt>Available backup</dt><dd>{sizing.battery.backupHoursAtEndOfLife === null ? "Not requested" : `${sizing.battery.backupHoursAtEndOfLife.toFixed(1)} hours`}</dd><small>At end-of-life capacity</small></div>
       </dl>
+      <BatteryPerformanceSummary sizing={sizing} />
       {draft.autoCost && sizing.cost.total > 0 ? (
         <p className="sizing-cost">Budget cost: <strong>{sizing.cost.currency} {sizing.cost.total.toLocaleString(locale, { maximumFractionDigits: 0 })}</strong>, incl. VAT</p>
       ) : !draft.autoCost && draft.capexMajor > 0 ? (
@@ -606,6 +609,7 @@ export function PlanStepper({
               <NumberField label="Battery Reserve" suffix="%" value={draft.reservePct} max={80} onChange={(v) => update("reservePct", v)} />
             </div>
           )}
+          <WorkbookSizingOptions draft={draft} onChange={(patch) => setDraft({ ...draft, ...patch })} />
           <RecommendationCard draft={draft} catalog={catalog} />
 
           <details className="engineering-details" style={{ marginTop: 8 }}>

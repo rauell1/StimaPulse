@@ -58,6 +58,7 @@ export interface PanelProduct {
   vocV: number;
   iscA: number;
   gammaFracPerC: number;
+  vocTemperatureCoeffFracPerC?: number;
   /** Unit price, in the catalog cost book's currency. */
   price: number;
   confidence: DataConfidence;
@@ -73,6 +74,7 @@ export interface InverterProduct {
   batteryClass: BatteryClass;
   ratedAcKw: number;
   maxPvKwp: number;
+  pvElectricalSpecs?: { mpptMinV: number; mpptMaxV: number; maxDcVoltageV: number; sourceUrl: string };
   mpptCount: number;
   maxBatteryCurrentA: number;
   batteryVoltageMinV: number | null;
