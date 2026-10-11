@@ -1,6 +1,6 @@
 import { serverEnv } from "@/lib/config/env";
 import { logger } from "@/lib/observability/logger";
-import { brandedSender } from "./sender";
+import { brandedSender, brandedSubject } from "./sender";
 import { EMAIL_LOGO_CONTENT_ID, EMAIL_LOGO_PNG_BASE64 } from "./logo.generated";
 
 /**
@@ -23,6 +23,8 @@ export interface SendEmailInput {
   headers?: Record<string, string>;
   /** Provider deduplication for a specific notification attempt. */
   idempotencyKey?: string;
+  /** Neon blocking webhooks have a 15-second global delivery deadline. */
+  deliveryMode?: "auth-webhook";
 }
 
 export type SendEmailResult =
@@ -61,7 +63,7 @@ export async function sendEmail(
     body: JSON.stringify({
       from: brandedSender(env.EMAIL_FROM),
       to: input.to,
-      subject: input.subject,
+      subject: brandedSubject(input.subject),
       html: input.html,
       text: input.text,
       headers: input.headers,
@@ -77,11 +79,11 @@ export async function sendEmail(
       } : {}),
     }),
   };
-  const attempts = input.idempotencyKey ? 3 : 1;
+  const attempts = input.deliveryMode === "auth-webhook" ? 1 : input.idempotencyKey ? 3 : 1;
   let response: Response | undefined;
   for (let attempt = 0; attempt < attempts; attempt++) {
     try {
-      response = await fetch(RESEND_ENDPOINT, { ...options, signal: AbortSignal.timeout(15_000) });
+      response = await fetch(RESEND_ENDPOINT, { ...options, signal: AbortSignal.timeout(input.deliveryMode === "auth-webhook" ? 5_000 : 15_000) });
     } catch {
       if (attempt === attempts - 1) throw new Error("Email delivery could not be confirmed.");
       await new Promise(resolve => setTimeout(resolve, 1_000));
@@ -98,10 +100,9 @@ export async function sendEmail(
 
   if (!response.ok) {
     // Resend returns a JSON error body; never log the recipient's content.
-    const detail = await response.text().catch(() => "");
+    await response.body?.cancel();
     logger.error("email send failed", {
       status: response.status,
-      detail: detail.slice(0, 500),
     });
     throw new Error(`Email send failed with status ${response.status}.`);
   }

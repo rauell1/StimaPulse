@@ -330,3 +330,18 @@ export function renderOrganizationSetup(input: { signInUrl: string }): BrandedEm
     text: `${heading}\n\n${copy}\n\n${webUrl(input.signInUrl)}${textFooter([], input.signInUrl)}`,
   };
 }
+
+
+/** Provider-generated authentication messages always use the platform brand. */
+export function renderAuthenticationEmail(input: { type: "sign-in" | "email-verification" | "forget-password"; code?: string; link?: string; expiresAt: string; baseUrl: string }): BrandedEmail {
+  const heading = input.type === "email-verification" ? "Verify your StimaPulse email" : input.type === "forget-password" ? "Reset your StimaPulse password" : "Sign in to StimaPulse";
+  const expiry = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Nairobi" }).format(new Date(input.expiresAt));
+  const code = input.code ? `<tr><td style="padding:20px 0;font-size:32px;font-weight:700;letter-spacing:6px;text-align:center">${escapeHtml(input.code)}</td></tr>` : "";
+  const instruction = input.code ? "Enter this code on the StimaPulse screen that requested it. Never share it with anyone." : "Use the secure button below to continue. Never share this link with anyone.";
+  const path = input.type === "email-verification" ? "/auth/verify-email" : input.type === "forget-password" ? "/auth/forgot-password" : "/auth/sign-in";
+  const url = input.link ?? `${publicAppOrigin(input.baseUrl)}${path}`;
+  return { subject: heading,
+    html: layout({ heading, previewText: heading, baseUrl: input.baseUrl, footerLinks: [], bodyHtml: `<tr><td>${instruction}</td></tr>${code}<tr><td style="padding:14px 0">Expires ${escapeHtml(expiry)} (Nairobi time). If you did not request this, ignore this email.</td></tr>`, cta: { label: input.code ? "Open StimaPulse" : "Continue securely", url } }),
+    text: `${heading}\n\n${instruction}\n\n${input.code ? `Code: ${input.code}\n\n` : ""}${url}\n\nExpires ${expiry} (Nairobi time). If you did not request this, ignore this email.${textFooter([], input.baseUrl)}`,
+  };
+}

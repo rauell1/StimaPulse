@@ -150,3 +150,55 @@ deployment, confirm the logo in a new confirmation email in Gmail and Outlook.
 Previously delivered messages retain their original remote image URL; this
 change applies to new sends. Email clients may still hide images by user policy,
 so the StimaPulse wordmark remains readable text and the icon has short alt text.
+
+## Strict platform branding, including authentication
+
+Every platform email must identify **StimaPulse** in its sender, subject and body
+and use the current S pulse mark. Customer organization branding belongs in their
+client deliverables, not platform verification, password reset or service messages.
+The shared sender enforces the StimaPulse display name and branded subject. The
+canonical website icon and embedded email PNG are checked for byte equality by
+`src/lib/email/client.test.ts`.
+
+Neon Auth's default mail bypasses the application sender. Changing `EMAIL_FROM`
+in Vercel alone cannot change those messages. Neon currently supports custom
+email delivery through signed webhooks, documented at:
+
+- https://neon.com/docs/auth/guides/customize-emails
+- https://neon.com/docs/auth/guides/webhooks
+
+### Production setup
+
+1. Merge and deploy the StimaPulse authentication webhook code first. The route
+   is `/api/webhooks/neon-auth`, accepts POST only and must be publicly reachable
+   over HTTPS without Vercel deployment-protection challenges or redirects.
+2. In Vercel Production, verify `NEON_AUTH_BASE_URL` refers to the intended Neon
+   Auth branch; configure `RESEND_API_KEY`, `EMAIL_FROM` on a verified sending
+   domain, and `APP_BASE_URL` for the public application. Redeploy changes.
+3. In that Neon branch's **Auth → Configuration**, set **Application Name** to
+   `StimaPulse`. This fixes the fallback project-name text but does not by itself
+   replace the Neon sender or template.
+4. In **Auth → Configuration → Webhooks**, configure:
+   `https://energymonitoringdashboard.vercel.app/api/webhooks/neon-auth`.
+   Subscribe to **send.otp** and **send.magic_link**, enable delivery and set
+   timeout to **10 seconds**. These subscriptions replace Neon's default email
+   delivery; do not enable them before the deployed handler is ready.
+5. Request verification for a mailbox you control, verify that its code works,
+   and test password recovery. Confirm sender display name, subject, body and S
+   logo all show StimaPulse, with no Neon/project-name branding. Images may still
+   be hidden by a user's email-client policy; the wordmark remains readable text.
+6. Check Neon webhook delivery and Resend logs. A failure must not be reported as
+   successful delivery. Previously received messages cannot be changed.
+
+The webhook validates Ed25519 detached JWS signatures using only the configured
+Neon Auth branch's JWKS. It binds the raw body and timestamp, rejects stale/future
+or mismatched events, caps payload size and validates link origins. Codes/tokens
+are not logged. Auth emails use a single five-second provider attempt so Neon's
+blocking flow can retry within its 15-second global deadline. Event UUIDs provide
+stable Resend idempotency across concurrent/retried webhook deliveries. Expired
+credentials are acknowledged without sending. No separate webhook secret,
+database migration or cron job is needed.
+
+Until Neon webhook subscriptions are enabled, the default Neon-branded messages
+will continue. This setup requires a Neon account operator; application CI cannot
+prove that provider setting or live email delivery has been configured.

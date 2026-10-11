@@ -88,3 +88,15 @@ describe("inline email branding", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });
+
+it("brands arbitrary communication subjects without allowing header newlines", async () => {
+  await sendEmail({ to: "test@example.com", subject: "Plan update\r\nToday", html: "<p>StimaPulse</p>", text: "StimaPulse" });
+  const payload = JSON.parse(fetchMock.mock.calls[0][1].body);
+  expect(payload.subject).toBe("StimaPulse | Plan update Today");
+});
+
+it("leaves authentication retries to Neon and never logs provider response content", async () => {
+  fetchMock.mockResolvedValue(new Response("private OTP 123456", { status: 429 }));
+  await expect(sendEmail({ to: "test@example.com", subject: "Verify StimaPulse email", html: "<p>Code</p>", text: "Code", idempotencyKey: "auth-test", deliveryMode: "auth-webhook" })).rejects.toThrow("429");
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+});
