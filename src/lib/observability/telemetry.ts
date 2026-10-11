@@ -13,7 +13,7 @@ import { logger } from "./logger";
 export type TelemetryEvent =
   | { event: "plan.save.completed"; organizationId: string; scenarioId: string; isNew: boolean; assumptionVersion: number }
   | { event: "run.authoritative.requested"; organizationId: string; runId: string; scenarioId: string; mode: "inline" | "qstash" }
-  | { event: "run.authoritative.dispatch_failed"; organizationId: string; runId: string }
+  | { event: "jobs.dispatch_failed"; failed?: number }
   | { event: "run.authoritative.succeeded"; runId: string }
   | { event: "run.authoritative.failed"; runId: string }
   | { event: "report.accessed"; organizationId: string; reportId: string; runId: string }

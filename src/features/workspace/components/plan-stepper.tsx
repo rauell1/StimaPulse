@@ -1,6 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { SolarStudyControls } from "./solar-study-controls";
+import { ApplianceLoadBuilder } from "./appliance-load-builder";
+import { solarStudySchema } from "@/domain/solar-science";
 import { useAssessmentDraft } from "./use-assessment-draft";
 import { useRouter } from "next/navigation";
 import type { ProjectDocumentExtraction } from "@/features/uploads/components/auto-fill-button";
@@ -258,6 +261,8 @@ export function PlanStepper({
                   update("monthlyAmbientTempC", seasonal.monthlyAmbientTempC);
                   update("solarSource", null);
                   update("solarDatasetVersion", null);
+                  update("solarStudy", null);
+                  update("solarIrradianceBasis", "panel-plane");
                   const approved = approvedTariffs?.[next];
                   if (approved && draft.offPeakPriceMajor === 0) {
                     update("offPeakPriceMajor", approved.rateMajor);
@@ -272,6 +277,7 @@ export function PlanStepper({
               </select>
             </label>
             <p className="field-hint">Sunlight starts with a regional estimate. Review it if you have measurements for this location.</p>
+            <SolarStudyControls draft={draft} update={update} />
             <details className="simple-disclosure"><summary>Adjust sunlight estimates (optional)</summary><SeasonalSolarEditor draft={draft} update={update} /></details>
             <details className="solar-override">
               <summary>Custom or measured solar resource</summary>
@@ -302,6 +308,8 @@ export function PlanStepper({
                   update("monthlyPeakSunHours", result.monthlyPeakSunHours);
                   update("solarSource", result.source);
                   update("solarDatasetVersion", result.datasetVersion);
+                  update("solarIrradianceBasis", result.irradianceBasis);
+                  update("solarStudy", solarStudySchema.parse({ ...draft.solarStudy, latitude: result.latitude, longitude: result.longitude, locationConfirmed:true }));
                 }}
               />
               <RooftopShadingControl draft={draft} update={update} />
@@ -342,6 +350,7 @@ export function PlanStepper({
           <summary>Electricity use and backup</summary>
           <div className="calc-section-body">
             <NumberField label="Daily electricity use" hint="Find the kWh used on your electricity bill and divide by the number of days. Starting values are estimates; replace them with your own." suffix="kWh/day" value={draft.dailyLoadKwh} step={1} onChange={(v) => update("dailyLoadKwh", v)} />
+            <ApplianceLoadBuilder onApply={profile=>{ update("measuredLoadKwByHour",profile.hourlyKw);update("measuredLoadSource",profile.source);update("dailyLoadKwh",profile.dailyKwh);update("peakLoadKw",profile.peakKw); }} />
             <NumberField label="Highest power needed" suffix="kW" value={draft.peakLoadKw} step={0.5} onChange={(v) => update("peakLoadKw", v)} hint="Maximum simultaneous demand across all connected loads." />
             <NumberField label="Power needed during an outage" suffix="kW" value={draft.essentialLoadKw} step={0.5} max={draft.peakLoadKw} onChange={(v) => update("essentialLoadKw", v)} hint="Critical loads that must remain powered during a grid outage." />
             <NumberField label="How long should backup last?" suffix="hours" value={draft.backupHours} step={0.5} max={168} onChange={(v) => update("backupHours", v)} />
@@ -360,7 +369,7 @@ export function PlanStepper({
               update("dailyLoadKwh", profile.dailyKwh);
               update("peakLoadKw", profile.peakKw);
             }} />
-            {draft.measuredLoadSource ? <p className="report-note">Using measured profile from {draft.measuredLoadSource}.</p> : null}
+            {draft.measuredLoadSource ? <p className="report-note">Using load profile from {draft.measuredLoadSource}.</p> : null}
 
             {/* EV Charging - optional toggle */}
             <div className="calc-ev-toggle">

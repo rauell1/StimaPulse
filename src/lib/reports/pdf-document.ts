@@ -31,10 +31,11 @@ export async function renderPdfDocument(model: RunDocument): Promise<Uint8Array>
   const font = await pdf.embedFont(await fontBytes, { subset: true, customName: "NotoSans" });
   const date = new Date(model.date);
   pdf.setTitle(model.title); pdf.setAuthor(model.issuer); pdf.setCreator(model.issuer);
-  pdf.setProducer("Proposal export template v2"); pdf.setCreationDate(date); pdf.setModificationDate(date);
+  pdf.setProducer("Proposal export template v3"); pdf.setCreationDate(date); pdf.setModificationDate(date);
   const brand = rgb(...([0, 2, 4].map(i => parseInt(model.color.slice(i, i + 2), 16) / 255) as [number, number, number]));
   const pngs = renderDocumentFigures(model), images = new Map<string, Awaited<ReturnType<typeof pdf.embedPng>>>();
   for (const [id, bytes] of pngs) images.set(id, await pdf.embedPng(bytes));
+  const organizationLogo = model.logo ? await pdf.embedPng(Buffer.from(model.logo.dataUrl.split(",")[1], "base64")) : null;
   const cover = pdf.addPage([W, H]);
   let page = cover, y = H - 80, chapter = "Proposal";
   const text = (value: string, x: number, at: number, size = 10, color = ink) => page.drawText(clean(value), { x, y: at, font, size, color });
@@ -80,7 +81,13 @@ export async function renderPdfDocument(model: RunDocument): Promise<Uint8Array>
   };
   // A white editorial cover: generous hierarchy, branded rule, KPI cards and a schematic.
   cover.drawRectangle({ x: 0, y: 0, width: 15, height: H, color: brand });
-  y = H - 62; draw(model.issuer.toUpperCase(), 14, true);
+  y = H - 62;
+  if (organizationLogo) {
+    const size = organizationLogo.scale(Math.min(180 / organizationLogo.width, 65 / organizationLogo.height));
+    page.drawImage(organizationLogo, { x: M, y: y - size.height, width: size.width, height: size.height });
+    y -= size.height + 20;
+  }
+  draw(model.issuer.toUpperCase(), 14, true);
   y -= 20; draw("ENERGY & INVESTMENT PROPOSAL", 10, true);
   draw(model.title, 30, true);
   draw(`Prepared for ${model.recipient ?? "your project"}`, 13);
@@ -97,7 +104,7 @@ export async function renderPdfDocument(model: RunDocument): Promise<Uint8Array>
   y -= 100;
   const diagram = images.get("system-diagram");
   if (diagram) { const imageHeight = CW * 780 / 1400; ensure(imageHeight + 30); page.drawImage(diagram, { x: M, y: y - imageHeight, width: CW, height: imageHeight }); y -= imageHeight + 25; }
-  draw(model.preview ? "PLANNING PREVIEW. Confirm an authoritative run before using this proposal for a purchasing decision." : "AUTHORITATIVE ASSESSMENT. Confirm site conditions, equipment availability and commercial terms before procurement.", 10);
+  draw(model.statusMessage, 10);
   // Reserve contents pages only after the complete cover, using the same row
   // heights as the final rendering. This keeps all chapter page numbers stable.
   const contentsGroups: { index: number; lines: string[] }[][] = [[]];

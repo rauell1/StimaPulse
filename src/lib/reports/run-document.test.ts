@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { unzipSync, strFromU8 } from "fflate";
 import { PDFDocument } from "pdf-lib";
 import { PDFParse } from "pdf-parse";
@@ -13,6 +13,10 @@ import { buildRunDocument } from "./run-document";
 import { renderWordDocument } from "./word-document";
 import { renderPdfDocument } from "./pdf-document";
 import { renderFigure } from "./figures";
+import { createElement, isValidElement, type ReactNode } from "react";
+import { ProposalDocument } from "@/features/workspace/components/proposal-document";
+import { scienceFixture } from "@/domain/solar-science-fixture";
+vi.mock("next/image", () => ({ default: ({ src, alt, width, height, className }: { src: string; alt: string; width: number; height: number; className: string }) => createElement("img", { src, alt, width, height, className }) }));
 
 export function documentFixture(): RunRecord {
   const inputs = baseFixture();
@@ -26,6 +30,46 @@ export function documentFixture(): RunRecord {
 }
 
 describe("saved run document exports", () => {
+  it("preserves the same message, chapters, prose, figures and table cells in Word and the web proposal", async () => {
+    const run = documentFixture();
+    run.inputs.engineeringSizing = sizeSystem(DEFAULT_SIZING_REQUEST);
+    run.regionalDataVersions = { tariffs: "saved-version" };
+    run.outputs!.solarScience = scienceFixture();
+    const science = run.outputs!.solarScience;
+    if (science.status === "available") {
+      science.study.mode = "bifacial";
+      science.study.illustration = [{x:0,y:2},{x:2,y:2.5},{x:5,y:2},{x:7,y:2.5},{x:10,y:2},{x:12,y:2.5}];
+    }
+    const model = buildRunDocument(run, { name: "Issuing organization", contactEmail: "contact@example.test" });
+    const imageSources: string[] = [];
+    const read = (node: ReactNode): string[] => {
+      if (typeof node === "string" || typeof node === "number") return [String(node)];
+      if (Array.isArray(node)) return node.flatMap(read);
+      if (!isValidElement<{ children?: ReactNode; src?: string }>(node)) return [];
+      if (typeof node.type === "function") return read((node.type as (props: unknown) => ReactNode)(node.props));
+      if (node.props.src?.startsWith("data:image/png;base64")) imageSources.push(node.props.src);
+      return read(node.props.children);
+    };
+    const web = read(ProposalDocument({ model })).join(" ");
+    const word = strFromU8(unzipSync(renderWordDocument(model))["word/document.xml"]);
+    const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;");
+    const fragments = [model.statusMessage, model.issuer, ...model.sections.flatMap(s => [s.title, ...(s.paragraphs ?? []), ...(s.note ? [s.note] : []), ...s.rows.flat(), ...(s.tables ?? []).flatMap(t => [t.title, ...(t.rows.length ? t.columns : []), ...t.rows.flat()]), ...(s.figures ?? []).flatMap(f => [f.title, f.caption])])];
+    for (const fragment of fragments) {
+      for (const line of fragment.split("\n")) {
+        expect(web.includes(line), `Web proposal missing: ${line}`).toBe(true);
+        expect(word.includes(escape(line).replace(/&#x27;/g, "&apos;")), `Word proposal missing: ${line}`).toBe(true);
+      }
+    }
+    expect(imageSources).toHaveLength(model.sections.flatMap(s => s.figures ?? []).length + 1);
+    const parser = new PDFParse({ data: await renderPdfDocument(model) });
+    try {
+      const { text } = await parser.getText();
+      const compact = (s: string) => s.replace(/\s+/g, " ");
+      expect(compact(text)).toContain(model.statusMessage);
+      for (const section of model.sections) expect(compact(text)).toContain(section.title);
+      expect(compact(text)).toContain("contact@example.test");
+    } finally { await parser.destroy(); }
+  }, 30_000);
   it("renders empty energy charts and rejects invalid slice values", () => {
     const figure = { id: "empty", title: "No energy", caption: "", kind: "donut" as const, labels: [], unit: "kWh", series: [{ label: "Grid", color: "#275D4A", values: [0] }] };
     expect(Array.from(renderFigure(figure, "275D4A").slice(0, 8))).toEqual([137, 80, 78, 71, 13, 10, 26, 10]);

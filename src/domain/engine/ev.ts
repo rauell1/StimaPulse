@@ -31,6 +31,7 @@ function sessionHours(session: EvSession): number[] {
 export function scheduleEv(
   ev: PreviewInputs["ev"],
   solarSurplusByHour: number[],
+  availableHours?: boolean[],
 ): EvSchedule {
   const evKwByHour = new Array<number>(24).fill(0);
   const fleetCapKw = ev.chargers.count * ev.chargers.powerKw;
@@ -44,7 +45,7 @@ export function scheduleEv(
   ];
 
   for (const session of ordered) {
-    const window = sessionHours(session);
+    const window = sessionHours(session).filter(hour => availableHours?.[hour] !== false);
     const hoursByPreference = session.flexible
       ? [...window].sort(
           (a, b) =>
