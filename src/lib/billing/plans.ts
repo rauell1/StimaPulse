@@ -5,7 +5,8 @@ export const PLANS = {
   enterprise: { name: "Enterprise", calculationsPerMonth: 1000, calculationsPerDay: 200, optimizationPerDay: 100, description: "Everything in Pro with more capacity for a busy organization." },
 } as const;
 
-export function effectivePlan(org: { planTier: string; planExpiresAt: Date | null }, now = new Date()): PlanTier {
+export function effectivePlan(org: { planTier: string; planExpiresAt: Date | null; permanentEnterpriseAccess?: boolean }, now = new Date()): PlanTier {
+  if (org.permanentEnterpriseAccess === true) return "enterprise";
   if (org.planExpiresAt && org.planExpiresAt.getTime() <= now.getTime()) return "free";
   // Retain access for legacy paid rows until migration normalizes their name.
   if (org.planTier === "premium") return "pro";

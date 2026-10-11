@@ -148,3 +148,35 @@ then set the organization back to Free. Check that saved results remain visible
 and protected downloads/advanced writes are blocked. Do not use invented payment
 records in a real customer's organization. Code tests do not prove live email
 delivery, production auth/database alignment or cron-job.org scheduling.
+
+## Permanent platform administrator access
+
+Accounts explicitly configured in private server settings receive permanent
+Enterprise features and Enterprise calculation allowances in their existing
+workspaces. No account identifiers or privileged email defaults are embedded in
+the entitlement logic. No payment reference, receipt or expiry is required
+for this account entitlement. The server verifies the identity and email status;
+client-supplied email addresses cannot grant access.
+
+Organization subscriptions remain separate. Other members retain their workspace's
+purchased plan, and administrator access does not grant membership, override viewer
+permissions, restore suspended workspaces or erase usage. Plan and usage shows
+permanent Enterprise access and hides unnecessary upgrade/renewal requests. The
+organization administration table shows both the subscription and the signed-in
+administrator's access. Enterprise's normal daily/monthly limits still apply.
+
+Configure both of these private Vercel Production environment variables:
+
+- `ADMIN_EMAILS`: the approved administrator email addresses, separated by commas.
+- `ADMIN_ENTERPRISE_USER_IDS`: the corresponding existing Neon Auth user UUIDs,
+  separated by commas. Obtain these from the trusted Neon Auth administration
+  interface or a read-only query of `neon_auth."user"`; do not accept customer IDs
+  from a signup form or profile field as entitlement configuration.
+
+For the requested setup, configure the existing verified accounts for
+`royokola3@gmail.com` and `info@rauell.systems`. Each account must match both lists
+and have verified email. Missing or malformed ID configuration grants no override.
+Do not prefix either setting with `NEXT_PUBLIC_`. Redeploy after changing settings.
+Removing an ID revokes the override after deployment while retaining normal paid
+organization access. A deleted and recreated account gets a different UUID and
+must be explicitly reapproved by the operator.

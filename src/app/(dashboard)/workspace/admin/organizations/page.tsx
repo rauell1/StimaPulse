@@ -6,6 +6,7 @@ import { organizations, organizationMembers } from "@/db/schema";
 import { desc, eq, sql } from "drizzle-orm";
 import Link from "next/link";
 import { effectivePlan } from "@/lib/billing/plans";
+import { hasPermanentEnterpriseAccess } from "@/lib/billing/admin-entitlement";
 import { PlanForm } from "@/features/billing/plan-form";
 import { PaymentFields } from "@/features/billing/payment-fields";
 import { confirmPlanPaymentAction } from "@/features/billing/actions";
@@ -26,6 +27,7 @@ interface OrgRow {
   createdAt: Date | null;
   deletedAt: Date | null;
   members: number;
+  currentUserMember: boolean;
 }
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -127,6 +129,7 @@ export default async function OrganizationsAdminPage() {
         createdAt: organizations.createdAt,
         deletedAt: organizations.deletedAt,
         members: sql<number>`count(${organizationMembers.authUserId})`,
+        currentUserMember: sql<boolean>`coalesce(bool_or(${organizationMembers.authUserId}=${session.user.id}),false)`,
       })
       .from(organizations)
       .leftJoin(organizationMembers, eq(organizations.id, organizationMembers.organizationId))
@@ -151,6 +154,7 @@ export default async function OrganizationsAdminPage() {
         </p>
       </div>
 
+      {hasPermanentEnterpriseAccess(session.user) && <p>Your account has permanent Enterprise access with no payment or expiry. Organization subscriptions below apply to other workspace users.</p>}
       <Link href="/workspace/admin/plan-requests">Review plan requests and payment history</Link>
       {/* Summary strip */}
       <div
@@ -279,6 +283,7 @@ export default async function OrganizationsAdminPage() {
                     {/* Plan */}
                     <td style={{ padding: "0.875rem 1rem" }}>
                       <PlanBadge tier={effectivePlan(org)} />
+                      {org.currentUserMember && hasPermanentEnterpriseAccess(session.user) && <p>Your access: <strong>Enterprise</strong><br /><small>Permanent administrator access</small></p>}
                       {org.planExpiresAt && org.planExpiresAt <= new Date() && <small>Paid access expired</small>}
                     </td>
 
