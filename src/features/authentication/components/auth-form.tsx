@@ -14,6 +14,7 @@ import { WaitlistForm } from "@/features/waitlist/components/waitlist-form";
 export function AuthForm() {
   const [view, setView] = useState<"signin" | "waitlist">("signin");
   const [error, setError] = useState("");
+  const [verificationRequired, setVerificationRequired] = useState(false);
   const [pending, setPending] = useState(false);
   const inFlight = useRef(false);
   const searchParams = useSearchParams();
@@ -37,6 +38,7 @@ export function AuthForm() {
     inFlight.current = true;
     setPending(true);
     setError("");
+    setVerificationRequired(false);
 
     try {
       const response = await fetch("/api/auth/sign-in/email", {
@@ -48,7 +50,9 @@ export function AuthForm() {
       });
 
       if (!response.ok) {
-        setError(authFailureMessage(response.status, await readAuthFailure(response)));
+        const failure = await readAuthFailure(response);
+        setVerificationRequired(failure.code === "EMAIL_NOT_VERIFIED" || failure.code === "EMAIL_NOT_CONFIRMED");
+        setError(authFailureMessage(response.status, failure));
         return;
       }
 
@@ -109,6 +113,7 @@ export function AuthForm() {
             />
           </label>
           <p className="auth-error" role="alert" aria-live="polite">{error}</p>
+          {verificationRequired && <Link className="secondary-button auth-switch" href="/auth/verify-email">Verify email or enter code</Link>}
           <button
             className="primary-button auth-submit"
             type="submit"
@@ -127,8 +132,8 @@ export function AuthForm() {
             </button>
           </p>
           <p className="auth-help-line">
-            Didn&apos;t receive your verification email?{" "}
-            <Link href="/auth/verify-email">Resend it</Link>
+            Need to verify your email?{" "}
+            <Link href="/auth/verify-email">Verify email or enter code</Link>
           </p>
         </form>)}
       </section>

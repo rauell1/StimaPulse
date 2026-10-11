@@ -6,6 +6,12 @@ The workspace uses plain language and keeps detailed calculations available when
 
 ## Using the workspace
 
+Organization owners and administrators can open **Plan and usage** to see their
+allowance and request an upgrade or renewal. Payments are confirmed externally;
+platform administrators record the payment reference and expiry before paid
+access starts. Expired plans use Free allowances while keeping saved results.
+See [Manual plans and payments](docs/MANUAL_PLANS.md) for limits and email scheduling.
+
 1. **Home:** continue your current project or start a new one.
 2. **Projects:** open a saved project, compare options, or review a report.
 3. **New assessment:** work through **Your power needs → Your system → Review and save**. Your personal draft saves as you work. Wait for **Saved** before closing the page. Return to the same assessment to continue, then use the final Save button to create a finished assessment version.

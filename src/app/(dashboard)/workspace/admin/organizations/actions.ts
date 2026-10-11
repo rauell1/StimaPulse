@@ -7,13 +7,11 @@ import { auth } from "@/lib/auth";
 import { assertPrivileged, auditPrivilegedFailure } from "@/lib/privileged-access";
 import { db } from "@/db";
 import { organizations, auditEvents } from "@/db/schema";
+import { activatePlan } from "@/lib/billing/service";
+import { paymentInput } from "@/lib/billing/input";
+import { schedulePlanNotifications } from "@/lib/billing/notifications";
 
 const orgIdSchema = z.string().uuid();
-const planSchema = z.object({
-  orgId: orgIdSchema,
-  planTier: z.enum(["free", "pro", "enterprise"]),
-  expiresAt: z.union([z.literal(""), z.string().date()]).nullable(),
-});
 async function mutateOrganization(orgId: string, values: Partial<typeof organizations.$inferInsert>, action: string) {
   const { data } = await auth.getSession();
   const session = await assertPrivileged(data, action);
@@ -29,9 +27,13 @@ async function mutateOrganization(orgId: string, values: Partial<typeof organiza
   revalidatePath("/workspace/admin/organizations");
 }
 export async function updatePlanAction(formData: FormData) {
-  const input = planSchema.parse(Object.fromEntries(formData));
-  await mutateOrganization(input.orgId, { planTier: input.planTier,
-    planExpiresAt: input.expiresAt ? new Date(input.expiresAt) : null }, "admin.organization.plan");
+  const { data } = await auth.getSession();
+  const session = await assertPrivileged(data, "admin.organization.plan");
+  const input = paymentInput(formData);
+  await auditPrivilegedFailure(session, "admin.organization.plan", () => activatePlan(input, session.user.id));
+  revalidatePath("/workspace/admin/organizations");
+  revalidatePath("/workspace/subscription");
+  schedulePlanNotifications();
 }
 export async function suspendOrgAction(formData: FormData) {
   await mutateOrganization(orgIdSchema.parse(formData.get("orgId")), { deletedAt: new Date() }, "admin.organization.suspend");

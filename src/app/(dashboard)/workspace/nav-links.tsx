@@ -16,8 +16,8 @@ type Destination = {
 const WORK_DESTINATIONS: readonly Destination[] = [
   { href: "/workspace", label: "Home", description: "Your projects and next step", exact: true },
   { href: "/workspace/projects", label: "Projects", description: "Sites, options, and reports" },
-  { href: "/workspace/plan", label: "New assessment", description: "Guided steps to a saved recommendation", emphasized: true },
-  { href: "/workspace/decisions", label: "Manage projects", description: "Costs, supplier quotes, and equipment" },
+  { href: "/workspace/plan", label: "New assessment", description: "Step-by-step project planning", emphasized: true },
+  { href: "/workspace/decisions", label: "Manage projects", description: "Quotes, costs, and equipment" },
 ];
 
 const TOOL_DESTINATIONS: readonly Destination[] = [
@@ -35,7 +35,7 @@ const CATALOG_DESTINATION: Destination = {
 export function WorkspaceNavLinks({ role, isSuperAdmin = false }: { role: OrganizationRole, isSuperAdmin?: boolean }) {
   const pathname = usePathname();
   const mobileMenuRef = useRef<HTMLDetailsElement>(null);
-  const adminDestinations: Destination[] = [];
+  const adminDestinations: Destination[] = [{ href: "/workspace/subscription", label: "Plan and usage", description: "Allowance, upgrades and renewal" }];
 
   // The catalog page re-checks this on the server; hiding the link only
   // spares other roles a destination that would refuse them.
@@ -48,12 +48,10 @@ export function WorkspaceNavLinks({ role, isSuperAdmin = false }: { role: Organi
     });
   }
 
-  if (isSuperAdmin) {
-    adminDestinations.push(
-      { href: "/workspace/admin", label: "Admin Hub", description: "Platform management", exact: true },
-    );
-  }
-  const allDestinations = [...WORK_DESTINATIONS, ...TOOL_DESTINATIONS, ...adminDestinations];
+  const platformDestinations: Destination[] = isSuperAdmin
+    ? [{ href: "/workspace/admin", label: "Admin hub", description: "Platform management", exact: true }]
+    : [];
+  const allDestinations = [...WORK_DESTINATIONS, ...TOOL_DESTINATIONS, ...adminDestinations, ...platformDestinations];
 
   const isActive = (destination: Destination) =>
     destination.exact
@@ -61,19 +59,19 @@ export function WorkspaceNavLinks({ role, isSuperAdmin = false }: { role: Organi
       : pathname === destination.href || pathname.startsWith(`${destination.href}/`);
   const currentLabel = allDestinations.find(isActive)?.label ?? "Workspace";
   const groups = [
-    { label: "Work", destinations: WORK_DESTINATIONS },
-    { label: "Tools", destinations: TOOL_DESTINATIONS },
+    { id: "work", label: "Your work", destinations: WORK_DESTINATIONS },
+    { id: "tools", label: "Project tools", destinations: TOOL_DESTINATIONS },
     ...(adminDestinations.length > 0
-      ? [{ label: "Administration", destinations: adminDestinations }]
+      ? [{ id: "organization", label: "Organization", destinations: adminDestinations }]
+      : []),
+    ...(platformDestinations.length > 0
+      ? [{ id: "platform", label: "Platform", destinations: platformDestinations }]
       : []),
   ];
 
   const navigation = (mobile = false) => groups.map((group) => (
-    <section className="workspace-nav-group" key={group.label} aria-labelledby={`${mobile ? "mobile-" : ""}workspace-${group.label.toLowerCase()}-label`}>
-      <h2 id={`${mobile ? "mobile-" : ""}workspace-${group.label.toLowerCase()}-label`}>{group.label}</h2>
-      {group.label === "Tools" && <p className="field-hint">Optional tools for your project.</p>}
-      <details open={group.label !== "Tools" || group.destinations.some(isActive)} className={group.label === "Tools" ? "workspace-tools" : "workspace-main-links"}>
-      <summary>{group.label === "Tools" ? "More tools" : group.label}</summary>
+    <section className="workspace-nav-group" key={group.label} aria-labelledby={`${mobile ? "mobile-" : ""}workspace-${group.id}-label`}>
+      <h2 id={`${mobile ? "mobile-" : ""}workspace-${group.id}-label`}>{group.label}</h2>
       <ul>
         {group.destinations.map((destination) => (
           <li key={destination.href}>
@@ -89,7 +87,6 @@ export function WorkspaceNavLinks({ role, isSuperAdmin = false }: { role: Organi
           </li>
         ))}
       </ul>
-      </details>
     </section>
   ));
 
