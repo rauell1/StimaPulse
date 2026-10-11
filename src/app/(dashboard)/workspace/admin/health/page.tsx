@@ -10,6 +10,7 @@ import { assistantModelName } from "@/lib/ai/nvidia";
 import { LocalTime } from "@/components/local-time";
 import { evaluateOperations } from "@/lib/operations/heartbeat";
 import { loadOperationsStatus } from "@/lib/operations/jobs";
+import { checkDeliveryServices } from "@/lib/operations/service-health";
 import { loadHeartbeats } from "@/lib/operations/heartbeat-store";
 
 export const dynamic = "force-dynamic";
@@ -63,9 +64,7 @@ export default async function HealthPage() {
     { name: "Neon PostgreSQL", status: dbStatus, details: dbStatus === "ok" ? `${dbLatency}ms latency` : "Unreachable" },
     { name: "NVIDIA AI assistant", status: env.NVIDIA_DOCUMENT_API_KEY || env.NVIDIA_API_KEY ? "configured" : "error", details: env.NVIDIA_DOCUMENT_API_KEY || env.NVIDIA_API_KEY ? `Selected model: ${assistantModelName()}. Uses the ${env.NVIDIA_DOCUMENT_API_KEY ? "document" : "chat"} credential. Provider access has not been verified.` : "NOT SET - required for AI" },
     assistantBudgetHealth(),
-    { name: "Resend Email", status: env.RESEND_API_KEY ? "configured" : "warning", details: env.RESEND_API_KEY ? "Configured" : "NOT SET - emails will skip" },
-    { name: "Redis (Upstash)", status: env.UPSTASH_REDIS_REST_URL ? "configured" : "error", details: env.UPSTASH_REDIS_REST_URL ? "Configured" : "NOT SET - required for rate limits" },
-    { name: "QStash (Jobs)", status: env.QSTASH_TOKEN ? "configured" : "warning", details: env.QSTASH_TOKEN ? "Configured" : "NOT SET - fallback to inline jobs" },
+    ...await checkDeliveryServices(env),
     { name: "App Base URL", status: env.APP_BASE_URL ? "ok" : "warning", details: env.APP_BASE_URL ? "Configured" : "NOT SET - email links may break" },
   );
   try {
@@ -81,7 +80,7 @@ export default async function HealthPage() {
     <div style={{ maxWidth: 1000, display: "flex", flexDirection: "column", gap: "2rem" }}>
       <header>
         <h1 style={{ margin: "0 0 0.5rem", fontSize: "1.5rem", color: "var(--fg)" }}>Environment Health</h1>
-        <p style={{ margin: 0, color: "var(--muted)" }}>Database connectivity and configuration presence. Configured credentials do not prove service availability.</p>
+        <p style={{ margin: 0, color: "var(--muted)" }}>Live database, Redis and delivery-provider checks. Each card describes the capability verified; refresh to check again.</p>
         <p style={{ fontSize: "0.8rem", color: "var(--muted)", marginTop: "0.5rem" }}>Last checked: <LocalTime date={new Date().toISOString()} /></p>
         <p style={{ fontSize: "0.875rem", color: "var(--muted)" }}>Scheduled error alerts go to info@rauell.systems and royokola3@gmail.com. The monitor must be scheduled in cron-job.org; opening this page does not send email.</p>
         <p style={{ fontSize: "0.875rem", color: "var(--muted)" }}>Missing scanner details: update and restart the worker on the scanner PC. Waiting calculations: check the one-minute job reconciliation schedule and QStash delivery logs. Failed jobs need their underlying error fixed before retrying.</p>
