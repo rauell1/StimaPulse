@@ -21,7 +21,7 @@ type PlanTier = "free" | "pro" | "enterprise";
 interface OrgRow {
   id: string;
   name: string;
-  domain: string | null;
+  ownerEmails: string[];
   planTier: string;
   planExpiresAt: Date | null;
   createdAt: Date | null;
@@ -119,11 +119,19 @@ export default async function OrganizationsAdminPage() {
   let fetchError = false;
 
   try {
+    const ownerContacts = db().select({
+      organizationId: organizationMembers.organizationId,
+      ownerEmails: sql<string[]>`array_agg(DISTINCT lower(u.email) ORDER BY lower(u.email))`.as("owner_emails"),
+    }).from(organizationMembers)
+      .innerJoin(sql`neon_auth."user" u`, sql`u.id::text=${organizationMembers.authUserId}`)
+      .where(eq(organizationMembers.role, "owner"))
+      .groupBy(organizationMembers.organizationId)
+      .as("owner_contacts");
     const rows = await db()
       .select({
         id: organizations.id,
         name: organizations.name,
-        domain: organizations.emailDomain,
+        ownerEmails: sql<string[]>`coalesce(${ownerContacts.ownerEmails}, ARRAY[]::text[])`,
         planTier: organizations.planTier,
         planExpiresAt: organizations.planExpiresAt,
         createdAt: organizations.createdAt,
@@ -133,7 +141,8 @@ export default async function OrganizationsAdminPage() {
       })
       .from(organizations)
       .leftJoin(organizationMembers, eq(organizations.id, organizationMembers.organizationId))
-      .groupBy(organizations.id)
+      .leftJoin(ownerContacts, eq(ownerContacts.organizationId, organizations.id))
+      .groupBy(organizations.id, ownerContacts.ownerEmails)
       .orderBy(desc(organizations.createdAt));
 
     orgs = rows as OrgRow[];
@@ -219,7 +228,7 @@ export default async function OrganizationsAdminPage() {
             <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 780 }}>
               <thead>
                 <tr style={{ background: "var(--surface-muted)", borderBottom: "1px solid var(--line)" }}>
-                  {["Workspace", "Domain", "Members", "Plan", "Expires", "Status", "Actions"].map((h) => (
+                  {["Workspace", "Owner emails", "Members", "Plan", "Expires", "Status", "Actions"].map((h) => (
                     <th
                       key={h}
                       style={{
@@ -270,9 +279,9 @@ export default async function OrganizationsAdminPage() {
                       </div>
                     </td>
 
-                    {/* Domain */}
+                    {/* Workspace owner contacts */}
                     <td style={{ padding: "0.875rem 1rem", fontSize: "0.85rem", color: "var(--muted)" }}>
-                      {org.domain ?? "-"}
+                      {org.ownerEmails.length ? org.ownerEmails.map(email => <div key={email} style={{ overflowWrap: "anywhere" }}>{email}</div>) : "No owner email available"}
                     </td>
 
                     {/* Members */}
