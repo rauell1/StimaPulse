@@ -1,0 +1,2 @@
+ALTER TABLE "scenarios" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+CREATE POLICY "scenarios_read" ON "scenarios" AS PERMISSIVE FOR SELECT TO "authenticated" USING (EXISTS (SELECT 1 FROM sites s WHERE s.id="scenarios"."site_id" AND s.deleted_at IS NULL AND stimapulse_private.is_org_member(s.organization_id, false)));

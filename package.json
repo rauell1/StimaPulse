@@ -18,7 +18,7 @@
     "audit:release": "node scripts/ci/audit-release-dependencies.mjs",
     "check:security": "npm run audit:release && npm run check:dashes && npm run typecheck",
     "test": "vitest run",
-    "test:scripts": "node --test scripts/scan-worker/*.test.mjs scripts/blob-backup/*.test.mjs scripts/ci/*.test.mjs",
+    "test:scripts": "node --test scripts/scan-worker/*.test.mjs scripts/blob-backup/*.test.mjs scripts/ci/*.test.mjs scripts/launch/*.test.mjs",
     "test:e2e": "playwright test",
     "typecheck": "next typegen && tsc --noEmit",
     "doctor": "node scripts/workspace-doctor.mjs",
@@ -30,7 +30,10 @@
     "cron:kplc:verify": "tsx scripts/check-kplc-cron.ts",
     "db:seed": "tsx scripts/seed.ts",
     "catalog:import": "tsx scripts/import-sizing-catalog.ts",
-    "db:release": "npm run db:migrate && npm run db:check && npm run db:schema-check"
+    "db:release": "npm run db:migrate && npm run db:check && npm run db:schema-check",
+    "verify:launch": "node scripts/launch/verify.mjs",
+    "probe:capacity": "node scripts/launch/capacity-probe.mjs",
+    "drill:database": "node scripts/launch/database-restore-drill.mjs --confirm-disposable-only"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.62",

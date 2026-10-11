@@ -1,3 +1,4 @@
+import { e2eMigrationUrl } from "../../../scripts/e2e-database";
 import { describe, expect, it, vi } from "vitest";
 import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
@@ -5,7 +6,9 @@ import * as schema from "@/db/schema";
 vi.mock("@/db", () => ({ db: () => { throw new Error("Provide the isolated database explicitly"); } }));
 import { deleteAccount } from "./service";
 
-const url = process.env.TEST_DATABASE_URL;
+const url = process.env.TEST_DATABASE_URL
+  ? e2eMigrationUrl(process.env.TEST_DATABASE_URL, process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL)
+  : undefined;
 const userId = process.env.TEST_ERASURE_USER_ID;
 const email = process.env.TEST_ERASURE_EMAIL;
 describe.skipIf(!url || !userId || !email)("disposable account erasure", () => {

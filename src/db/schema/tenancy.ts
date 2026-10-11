@@ -112,7 +112,7 @@ export const mpesaAuthTokens = pgTable(
     environment: text("environment").notNull().default("sandbox"),
     ...timestamps,
   }
-);
+).enableRLS();
 
 export const mpesaC2bTransactions = pgTable(
   "mpesa_c2b_transactions",
@@ -151,7 +151,7 @@ export const mpesaB2cRequests = pgTable(
     index("mpesa_b2c_requests_status_idx").on(t.status),
     check("mpesa_b2c_requests_status_valid", sql`${t.status} IN ('pending', 'completed', 'failed')`)
   ]
-);
+).enableRLS();
 
 export const stripeTransactions = pgTable(
   "stripe_transactions",
