@@ -6,6 +6,7 @@ vi.mock("./run-queries", () => ({ getRunRecord: mocks.run }));
 vi.mock("@/lib/authz/membership", () => ({ resolveActor: mocks.actor }));
 vi.mock("@/lib/authz/policy", () => ({ can: mocks.can }));
 vi.mock("@/db", () => ({ db: () => ({ select: mocks.select, insert: () => ({ values: mocks.values }) }) }));
+vi.mock("./document-brand", () => ({ getDocumentBrand: async () => (await mocks.limit())[0] ?? null }));
 vi.mock("@/lib/reports/run-document", () => ({ buildRunDocument: mocks.build }));
 vi.mock("@/lib/reports/word-document", () => ({ renderWordDocument: mocks.word }));
 vi.mock("@/lib/reports/pdf-document", () => ({ renderPdfDocument: mocks.pdf }));
@@ -16,7 +17,7 @@ describe("organization-fenced document routes", () => {
   beforeEach(() => {
     vi.resetAllMocks();
     mocks.session.mockResolvedValue({ data: { user: { id: "user" } } });
-    mocks.context.mockResolvedValue({ organization: { id: "org" } }); mocks.actor.mockResolvedValue({}); mocks.can.mockReturnValue(true);
+    mocks.context.mockResolvedValue({ organization: { id: "org" } }); mocks.actor.mockResolvedValue({ planTier: "pro", planExpiresAt: null }); mocks.can.mockReturnValue(true);
     mocks.run.mockResolvedValue({ id: runId, status: "succeeded", outputs: {} });
     mocks.select.mockReturnValue({ from: mocks.from }); mocks.from.mockReturnValue({ where: mocks.where }); mocks.where.mockReturnValue({ limit: mocks.limit });
     mocks.limit.mockResolvedValue([{ name: "Rauell Systems" }]); mocks.values.mockResolvedValue(undefined);
@@ -28,6 +29,13 @@ describe("organization-fenced document routes", () => {
     mocks.can.mockReturnValueOnce(false);
     expect((await exportRunDocument(params, "docx")).status).toBe(403);
     expect(mocks.run).not.toHaveBeenCalled();
+  });
+  it("blocks professional downloads for Free and expired paid plans before building files", async () => {
+    mocks.actor.mockResolvedValue({ planTier: "free", planExpiresAt: null });
+    expect((await exportRunDocument(params, "docx")).status).toBe(403);
+    mocks.actor.mockResolvedValue({ planTier: "enterprise", planExpiresAt: new Date(0) });
+    expect((await exportRunDocument(params, "pdf")).status).toBe(403);
+    expect(mocks.build).not.toHaveBeenCalled();
   });
   it("validates IDs and conceals foreign or absent runs", async () => {
     expect((await exportRunDocument(Promise.resolve({ runId: "bad" }), "pdf")).status).toBe(400);
@@ -46,7 +54,7 @@ describe("organization-fenced document routes", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("cache-control")).toBe("private, no-store");
     expect(response.headers.get("content-disposition")).toContain(`.${format}`);
-    expect(mocks.values).toHaveBeenCalledWith(expect.objectContaining({ organizationId: "org", subjectId: runId, metadata: { format, templateVersion: 1 } }));
+    expect(mocks.values).toHaveBeenCalledWith(expect.objectContaining({ organizationId: "org", subjectId: runId, metadata: { format, templateVersion: 3 } }));
   });
   it("does not leak generation errors or send a file if audit fails", async () => {
     mocks.values.mockRejectedValueOnce(new Error("secret database detail"));

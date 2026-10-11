@@ -5,7 +5,7 @@ import {
   type PreviewResult,
   type ValidationWarning,
 } from "../schema";
-import { solarProfile } from "./solar";
+import { solarProfile, type SolarHour } from "./solar";
 import { scheduleEv } from "./ev";
 import {
   runDispatch,
@@ -25,7 +25,7 @@ import { computeFinancialSummary, type EmissionContext } from "./financial";
 
 export const ENGINE_NAME = "StimaPulse-preview-ts";
 export const SERVER_ENGINE_NAME = "StimaPulse-server-ts";
-export const ENGINE_VERSION = "1.0.0";
+export const ENGINE_VERSION = "1.1.0";
 
 function collectWarnings(
   inputs: PreviewInputs,
@@ -33,6 +33,8 @@ function collectWarnings(
 ): ValidationWarning[] {
   const warnings: ValidationWarning[] = [];
   const d = result.dispatch;
+
+  if (inputs.solarResource.irradianceBasis === "horizontal") warnings.push({ code: "horizontal-sunlight", severity: "info", message: "This planning preview uses sunlight on a flat surface. The hourly assessment adjusts for panel direction when available." });
 
   if (d.unservedKwhDay > 1e-9) {
     warnings.push({
@@ -106,8 +108,9 @@ export function runPreview(
 export function runAuthoritativeServer(
   rawInputs: unknown,
   emissions: EmissionContext = { gridKgCo2PerKwh: null },
+  solarOverride?: SolarHour[],
 ): PreviewResult {
-  return runEngine(rawInputs, emissions, "authoritative", SERVER_ENGINE_NAME);
+  return runEngine(rawInputs, emissions, "authoritative", SERVER_ENGINE_NAME, solarOverride);
 }
 
 function runEngine(
@@ -115,11 +118,13 @@ function runEngine(
   emissions: EmissionContext,
   authority: "preview" | "authoritative",
   engineName: string,
+  solarOverride?: SolarHour[],
 ): PreviewResult {
   const inputs = previewInputsSchema.parse(rawInputs);
   priceByHour(inputs.tariff); // fail fast on gappy tariffs
 
-  const solar = solarProfile(inputs);
+  if (solarOverride && (solarOverride.length !== 24 || solarOverride.some(h => !Number.isFinite(h.acKw) || h.acKw < 0 || h.acKw > inputs.inverter.acKw + 1e-6 || !Number.isFinite(h.irradianceWm2) || h.irradianceWm2 < 0 || !Number.isFinite(h.clippedKw) || h.clippedKw < 0))) throw new Error("Invalid saved solar profile.");
+  const solar = solarOverride ?? solarProfile(inputs);
   const surplus = solar.map((s, h) => s.acKw - inputs.loadKwByHour[h]);
   const ev = scheduleEv(inputs.ev, surplus);
   const { hours, summary } = runDispatch(inputs, solar, ev.evKwByHour, ev.unservedKwh);
@@ -140,7 +145,7 @@ function runEngine(
   }
 
   const financial = computeFinancialSummary(inputs, hours, summary, emissions);
-  const warnings = collectWarnings(inputs, { dispatch: summary });
+  const warnings = collectWarnings(inputs, { dispatch: summary }).filter(warning => !solarOverride || warning.code !== "horizontal-sunlight");
 
   return {
     hours,

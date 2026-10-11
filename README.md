@@ -6,6 +6,12 @@ The workspace uses plain language and keeps detailed calculations available when
 
 ## Using the workspace
 
+Organization owners and administrators can open **Plan and usage** to see their
+allowance and request an upgrade or renewal. Payments are confirmed externally;
+platform administrators record the payment reference and expiry before paid
+access starts. Expired plans use Free allowances while keeping saved results.
+See [Manual plans and payments](docs/MANUAL_PLANS.md) for limits and email scheduling.
+
 1. **Home:** continue your current project or start a new one.
 2. **Projects:** open a saved project, compare options, or review a report.
 3. **New assessment:** work through **Your power needs → Your system → Review and save**. Your personal draft saves as you work. Wait for **Saved** before closing the page. Return to the same assessment to continue, then use the final Save button to create a finished assessment version.
@@ -16,6 +22,12 @@ Enter money in normal currency amounts, as on a bill or quotation. For example, 
 If draft saving fails, keep the page open and select **Retry**. If another tab saved newer work, choose **Reload latest draft** to review it; this replaces this page's unsaved changes after confirmation. Drafts belong to your account and organization, are stored on the server, and expire after 90 days without updates. Draft saving does not calculate or publish a new assessment version. Forms show entry errors beside the affected fields, and active calculations update their results page automatically.
 
 Results start with upfront cost, first-year energy savings, and estimated payback. Savings are before maintenance and replacement costs; actual performance may differ. Important concerns and missing electricity prices remain visible. Open **View details** for charts, equipment checks, and calculations. Confirm electricity prices against a current bill or schedule before calculating saved results.
+
+### Solar assessments and actual performance
+
+Location settings now include optional hourly weather assessments, panels that collect sunlight on both sides, and an illustrative carport shading study. You can also estimate electricity demand from an equipment list. On a completed engineering report, **Check actual solar readings** accepts an inverter or meter CSV and saves data-quality checks, performance comparisons, and optional long-term loss estimates.
+
+These checks share saved evidence with the proposal, Word, and PDF. They require the separately hosted Python solar service; unavailable services remain clearly labelled and the simpler planning assessment stays usable. Typical weather is an estimate, and a carport illustration is not a site survey. See [Solar service setup and modelling scope](docs/SOLAR_SCIENCE.md) for configuration, verification, and sources. No database migration is required for these optional run snapshots.
 
 ### UI principles
 
@@ -41,30 +53,47 @@ For the maintained operational snapshot and current priorities, see [docs/CURREN
 - Calculation engine v1.0.0 (browser preview + authoritative server runs): energy-conserving, deterministic, tariff-aware dispatch with threaded battery SOC, tested financial definitions (NPV/IRR/LCOE), 12-fixture verification suite, zero hardcoded regional values. Per-org daily run quotas; job records with event trails and idempotency.
 - **AI Document Extraction**: Robust background extraction of PDF/document data using an isolated NVIDIA NIM model. Decoupled from Webhook timeouts via background processing (`after()`) and frontend polling (`<AutoFillButton />`) for a responsive UI.
 - **StimaPulse AI Assistant**: An inline floating chat widget inside the workspace, powered by `meta/llama-3.1-70b-instruct` (128k context window). Provides instant, context-aware answers about the active calculation run or preview without blocking or crashing on Vercel timeouts.
-- Engineering reports rendered from persisted runs, JSON exports, and editable Word/PDF proposal summaries; validation scope in [docs/VALIDATION.md](./docs/VALIDATION.md).
+- Engineering reports rendered from persisted runs, JSON exports, and complete illustrated Word/PDF proposals; validation scope in [docs/VALIDATION.md](./docs/VALIDATION.md).
 
 ### Word and PDF proposal downloads
 
 The results and proposal pages offer **Download Word** and **Download PDF**.
+Word is the primary proposal download for editing; PDF is the fixed document for
+sharing. **Print page** opens the browser's print dialog, rather than a second PDF
+download. The proposal page, Word and PDF all render the same saved-run content
+model, including financial definitions, organization branding, tables and figures.
+Detailed chapters collapse on screen and expand automatically for browser printing.
+Unstored solar sensitivity cases are excluded from every proposal format; viewing
+or downloading a proposal never launches additional simulations.
 Authenticated routes are `GET /api/runs/{runId}/export/docx` and
 `GET /api/runs/{runId}/export/pdf`. They require `report.generate` permission and
 retrieve the run through the organization-fenced Drizzle query. Incomplete runs
 return 409; missing or foreign runs return 404.
 
-Both files contain system sizing and financial estimates from the saved run,
-including its preview/authoritative status. They use the web UI's currency
+Both files include a branded cover and contents, executive recommendation,
+system diagram, daily power and battery charts, energy breakdowns, financial
+projections and cash-flow charts, itemized quotations, cable checks, electricity
+price evidence, warnings, delivery steps and detailed hourly schedules.
+Saved chronological annual results add seasonal charts and monthly tables;
+saved multi-day results add 7-, 14-, 30- and 60-day energy charts and daily tables.
+Missing historical snapshots are explicitly labelled rather than regenerated.
+Saved AI commentary, when present, is identified as unverified commentary.
+Preview/authoritative status remains visible. Both files use the web UI's currency
 formatters and proposal cash-flow helper without rerunning the simulation. The
 Word file is real Office Open XML built directly with `fflate`; no `docx` library
-is used. PDF generation uses `pdf-lib` and the bundled, licensed Noto Sans font.
+is used. PDF generation uses `pdf-lib`. Figures are embedded PNGs rendered locally
+with `@napi-rs/canvas` and the bundled, licensed Noto Sans font. Word text and tables
+remain editable, with repeated table headers, chapter bookmarks and page fields.
 
 Files use the issuing organization's name, colour and configured contact details,
-with the site as the recipient. These exports are formatted summaries, rather
-than replicas of every interactive report chart. Identical run data, organization
+with the site as the recipient. The PDF has numbered chapters, an accurate contents
+page and running headers/footers. Charts have labels, units, legends and captions;
+their saved data is also provided in tables. Identical run data, organization
 branding, template version and locked dependencies produce identical bytes;
 changing organization branding intentionally changes the document. Metadata and
 filenames use the saved assessment timestamp, never the download time. Generation
 requires no external service or browser. Downloads are audited and never cached.
-- Organization-branded, editable Word (`.docx`) proposal downloads with indicative quotations and system specifications. Branding (logo, colors, contact details) is managed by organization administrators in **Workspace > Administration > Organization settings**.
+- Organization-branded, editable Word (`.docx`) proposals with indicative quotations and system specifications. Exported names, colours and contact details are managed by organization administrators in **Workspace > Administration > Organization settings**.
 - V1 data-migration machinery (rehearsed; production cutover was a verified no-op — V1 held no user data).
 - Typed startup environment validation, structured JSON logging with redaction, security headers, error boundaries, `/api/health` + `/api/ready` (with DB check), CI (lint/typecheck/tests/audit/build/migration-drift).
 - A broad Vitest suite, env-gated database integration tests, and Playwright coverage for public and optional authenticated journeys.
@@ -169,7 +198,7 @@ See [SECURITY.md](./SECURITY.md) and [docs/THREAT_MODEL.md](./docs/THREAT_MODEL.
 ## Operational status
 
 - **Database/migrations:** Drizzle ORM with committed migrations (`drizzle/`); 49 application tables through `0031_assessment_drafts`. `npm run db:generate` / `db:migrate` (uses `DATABASE_URL_UNPOOLED`) / `db:seed`. Central authorization policy lives in `src/lib/authz/`. Regional preset seeds are flagged `partial` pending tariff source review.
-- **Background jobs:** authoritative runs use signed, retrying QStash delivery when `BACKGROUND_JOBS_MODE=qstash`; local/test environments can execute inline. Successful runs can enqueue private JSON reproducibility artifacts in Vercel Blob.
+- **Background jobs:** authoritative runs use signed, retrying QStash delivery when `BACKGROUND_JOBS_MODE=qstash`, with a post-response local fallback for the already-authorized run if delivery is unavailable. Project refreshes can resume interrupted active runs. The same atomic worker lease, tenant fence and cancellation checks apply to both paths. Local/test environments can execute inline. Successful runs can enqueue private JSON reproducibility artifacts in Vercel Blob.
 - **File storage:** private reproducibility artifacts can use Vercel Blob when queue mode and credentials are configured.
 - **Health checks:** `GET /api/health` (liveness), `GET /api/ready` (readiness).
 - **Deployment:** CI verifies migrations and confirms that the expected commit reaches the configured Vercel production project. A protected manual redeploy workflow verifies the database, triggers Vercel, and waits for the exact commit. See [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md).

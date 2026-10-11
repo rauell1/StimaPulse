@@ -23,6 +23,8 @@ export const annualSimulationInputsSchema = z
       ambientTempC: z.array(z.number().finite().min(-50).max(70)).min(1).max(35_136),
       loadKw: z.array(finiteNonNegative).min(1).max(35_136),
       evKw: z.array(finiteNonNegative).min(1).max(35_136),
+      /** Already-modelled net AC: losses and temperature must not be applied twice. */
+      solarAcKw: z.array(finiteNonNegative).min(1).max(35_136).optional(),
     }),
     pv: z.object({
       dcKwp: finiteNonNegative,
@@ -107,6 +109,7 @@ export const annualSimulationInputsSchema = z
         message: "Weather, load, EV, and tariff series must have identical lengths.",
       });
     }
+    if (value.series.solarAcKw && value.series.solarAcKw.length !== lengths[0]) context.addIssue({ code: "custom", path: ["series", "solarAcKw"], message: "Solar AC series must match weather and demand lengths." });
     const expected = (365 * 24 * 60) / value.resolutionMinutes;
     const leapExpected = (366 * 24 * 60) / value.resolutionMinutes;
     if (lengths[0] !== expected && lengths[0] !== leapExpected) {

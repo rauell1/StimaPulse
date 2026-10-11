@@ -2,21 +2,54 @@ import type { RunRecord } from "@/features/workspace/run-queries";
 import { SUPPORTED_MARKETS } from "@/features/workspace/schemas";
 import { formatCurrencyAmount, formatMoneyMinor } from "@/lib/format";
 import { projectCashflows } from "@/domain/project-cashflows";
+import { completeRunDocument } from "./complete-run-document";
+import { documentLogo, type DocumentLogo } from "./organization-logo";
+
+export interface DocumentFigure {
+  id: string;
+  title: string;
+  caption: string;
+  kind: "line" | "bars" | "donut" | "diagram" | "layout";
+  points?: { x: number; y: number }[];
+  labels: string[];
+  unit: string;
+  series: { label: string; color: string; values: number[] }[];
+}
+export interface DocumentTable {
+  title: string;
+  columns: string[];
+  rows: string[][];
+  widths?: number[];
+}
+export interface DocumentSection {
+  title: string;
+  rows: [string, string][];
+  note?: string;
+  paragraphs?: string[];
+  tables?: DocumentTable[];
+  figures?: DocumentFigure[];
+}
 
 export interface DocumentBrand {
   name: string;
+  logoUrl?: string | null;
   brandColor?: string | null;
   contactEmail?: string | null;
   websiteUrl?: string | null;
   address?: string | null;
 }
 export interface RunDocument {
+  logo?: DocumentLogo;
+  statusMessage: string;
   issuer: string;
   title: string;
   date: string;
   color: string;
   filename: string;
-  sections: { title: string; rows: [string, string][]; note?: string }[];
+  recipient?: string;
+  preview?: boolean;
+  highlights?: { label: string; value: string }[];
+  sections: DocumentSection[];
 }
 
 /** A presentation model only: never rerun simulation or substitute annual results. */
@@ -40,8 +73,10 @@ export function buildRunDocument(run: RunRecord, brand: DocumentBrand): RunDocum
   ];
   if (i.generator) sizing.push(["Generator", `${i.generator.ratedKw.toFixed(1)} kW`]);
   if (i.engineeringSizing?.cost.currency === currency) sizing.push(["Indicative turnkey cost including VAT", formatCurrencyAmount(i.engineeringSizing.cost.total, currency, market?.countryCode, 2)]);
-  return {
+  const model: RunDocument = {
+    statusMessage: run.authority === "authoritative" ? "AUTHORITATIVE ASSESSMENT. Confirm site conditions, equipment availability and commercial terms before procurement." : "PLANNING PREVIEW. Confirm an authoritative run before using this proposal for a purchasing decision.",
     issuer: brand.name,
+    logo: documentLogo(brand.logoUrl),
     title: `Solar and storage proposal for ${run.siteName}`,
     date,
     color: /^#[0-9a-f]{6}$/i.test(brand.brandColor ?? "") ? brand.brandColor!.slice(1) : "275D4A",
@@ -68,7 +103,7 @@ export function buildRunDocument(run: RunRecord, brand: DocumentBrand): RunDocum
         ["Analysis period", `${i.financial.analysisYears} years`],
         ["Discount rate", `${(i.financial.discountRateFrac * 100).toFixed(1)}%`],
         ["Peak sun hours", String(i.solarResource.peakSunHours)],
-        ["Solar resource", `${i.solarResource.source} (${i.solarResource.datasetVersion})`],
+        ["Solar resource", o.solarScience?.status === "available" ? `${o.solarScience.weather.source} (${o.solarScience.weather.datasetVersion})` : `${i.solarResource.source} (${i.solarResource.datasetVersion})`],
         ["Engine", `${run.engineName} ${run.engineVersion}`],
       ], note: "Procurement, tariffs, financing, installation conditions, and measured demand should be confirmed before investment approval. Figures use this saved run; exporting does not recalculate the system." },
       ...([brand.contactEmail, brand.websiteUrl, brand.address].some(Boolean) ? [{ title: "Contact", rows: [
@@ -78,4 +113,5 @@ export function buildRunDocument(run: RunRecord, brand: DocumentBrand): RunDocum
       ] }] : []),
     ],
   };
+  return completeRunDocument(model, run, exponent);
 }
