@@ -10,7 +10,7 @@ export default function RedocPage() {
   const spec = StimaPulse_OPENAPI_SPEC;
 
   return (
-    <main style={{ background: "#ffffff", minHeight: "100vh", color: "#111827", fontFamily: "system-ui, sans-serif" }}>
+    <main className="api-reference" style={{ background: "#ffffff", minHeight: "100vh", color: "#111827", fontFamily: "system-ui, sans-serif" }}>
       <header
         style={{
           borderBottom: "1px solid #e5e7eb",
@@ -18,6 +18,8 @@ export default function RedocPage() {
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
+          flexWrap: "wrap",
+          gap: "1rem",
           background: "#fafafa",
         }}
       >
@@ -27,7 +29,7 @@ export default function RedocPage() {
           </h1>
           <span style={{ fontSize: "0.8rem", color: "#4b5563" }}>Version {spec.info.version} (OpenAPI 3.1.0)</span>
         </div>
-        <div style={{ display: "flex", gap: "1rem" }}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
           <Link
             href="/api/docs"
             style={{
@@ -62,7 +64,7 @@ export default function RedocPage() {
         </div>
       </header>
 
-      <div style={{ display: "grid", gridTemplateColumns: "260px 1fr", maxWidth: "1400px", margin: "0 auto" }}>
+      <div className="api-reference-layout" style={{ display: "grid", gridTemplateColumns: "260px minmax(0,1fr)", maxWidth: "1400px", margin: "0 auto" }}>
         {/* Sidebar */}
         <aside style={{ borderRight: "1px solid #e5e7eb", padding: "1.5rem 1rem", fontSize: "0.85rem" }}>
           <h3 style={{ textTransform: "uppercase", fontSize: "0.75rem", letterSpacing: "0.05em", color: "#9ca3af", marginBottom: "0.75rem" }}>
@@ -109,7 +111,7 @@ export default function RedocPage() {
                   borderBottom: "1px solid #e5e7eb",
                 }}
               >
-                <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "0.5rem" }}>
+                <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "0.75rem", marginBottom: "0.5rem" }}>
                   <span
                     style={{
                       padding: "0.25rem 0.6rem",

@@ -64,12 +64,12 @@ export default async function FeatureFlagsPage() {
       </div>
 
       {/* Table */}
-      <div
+      <div className="admin-table-scroll"
         style={{
           background: "var(--surface)",
           border: "1px solid var(--line)",
           borderRadius: "var(--radius-lg, 12px)",
-          overflow: "hidden",
+          overflowX: "auto",
         }}
       >
         <table style={{ width: "100%", borderCollapse: "collapse" }}>

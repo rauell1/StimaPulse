@@ -27,7 +27,7 @@ export default async function UsagePage() {
         <p style={{ margin: 0, color: "var(--muted)" }}>Model IDs reflect provider responses when available. Token counts come from the provider; missing counts are shown as Not reported.</p>
       </header>
 
-      <div style={{ background: "var(--surface)", border: "1px solid var(--line)", borderRadius: "var(--radius-lg, 12px)", overflow: "hidden" }}>
+      <div className="admin-table-scroll" style={{ background: "var(--surface)", border: "1px solid var(--line)", borderRadius: "var(--radius-lg, 12px)", overflowX: "auto" }}>
         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.875rem", textAlign: "left" }}>
           <thead>
             <tr style={{ background: "var(--surface-muted)", borderBottom: "1px solid var(--line)", color: "var(--muted)" }}>

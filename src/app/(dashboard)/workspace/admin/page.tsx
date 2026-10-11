@@ -110,7 +110,7 @@ export default async function AdminHubPage() {
               <h2 style={{ margin: "0 0 1rem", fontSize: "0.85rem", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--muted)" }}>
                 {CATEGORY_LABELS[cat]}
               </h2>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: "1rem" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%,280px), 1fr))", gap: "1rem" }}>
                 {cards.map(card => (
                   <Link
                     key={card.href}
