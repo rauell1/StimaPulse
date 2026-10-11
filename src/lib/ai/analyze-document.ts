@@ -2,7 +2,8 @@ import { reserveAiBudget,settleAiBudget } from "@/lib/security/ai-budget";
 import { createHash } from "node:crypto";
 import { get } from "@vercel/blob";
 import { generateText, tool } from "ai";
-import { resolveDocumentModel } from "./nvidia";
+import { recordAiResponse } from "./usage-evidence";
+import { documentModelName, resolveDocumentModel } from "./nvidia";
 import { documentSchema } from "./document-schema";
 import { validateDocumentFacts } from "./document-facts";
 
@@ -29,6 +30,7 @@ export async function analyzeDocument(objectKey: string, expectedSha256: string,
     tools: { submit_analysis: tool({ description: "Return the project document analysis", inputSchema: documentSchema }) },
     toolChoice: { type: "tool", toolName: "submit_analysis" },
   });
+  await recordAiResponse({ configuredModel: documentModelName(), actualModel: response.response.modelId, workload: "document", usage: response.usage });
   await settleAiBudget(reservation,response.usage);
   const call = response.toolCalls.find(call => call.toolName === "submit_analysis");
   if (!call) throw new Error("The model did not return a document analysis");

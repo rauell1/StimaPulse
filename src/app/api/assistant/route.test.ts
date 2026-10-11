@@ -5,9 +5,10 @@ vi.mock("@/features/workspace/queries", () => ({ getWorkspaceContext: mocks.cont
 vi.mock("@/features/workspace/run-queries", () => ({ getRunRecord: vi.fn() }));
 vi.mock("@/lib/security/ai-budget", () => ({ reserveAiBudget: mocks.reserve, settleAiBudget: mocks.settle }));
 vi.mock("@/lib/security/reservations", () => ({ quotaFailure: () => false, QuotaExceeded: class extends Error {} }));
-vi.mock("@/lib/ai/nvidia", () => ({ resolveModel: mocks.model, assistantModelName: () => "openai/gpt-oss-20b" }));
+vi.mock("@/lib/ai/nvidia", () => ({ resolveModel: mocks.model, assistantModelName: () => "openai/gpt-oss-20b", assistantBindingSignature: () => "binding" }));
 vi.mock("@/lib/observability/logger", () => ({ logger: { error: mocks.log, warn: vi.fn() } }));
 vi.mock("@/lib/security/rate-limit", () => ({ apiRateLimiter: { check: mocks.limit }, getClientIp: () => "test", rateLimitKey: () => "test", rateLimitUnavailableResponse: () => new Response(null, { status: 503 }), tooManyRequestsResponse: () => new Response(null, { status: 429 }) }));
+vi.mock("@/lib/ai/usage-evidence", () => ({ recordAiResponse: vi.fn(), recordAiFailure: vi.fn() }));
 import { POST } from "./route";
 const request = () => new Request("https://example.test/api/assistant", { method: "POST", body: JSON.stringify({ messages: [{ id: "one", role: "user", parts: [{ type: "text", text: "Hi" }] }] }) });
 beforeEach(() => {

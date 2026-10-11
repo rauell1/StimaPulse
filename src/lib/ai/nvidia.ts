@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import { type LanguageModel } from "ai";
 import { serverEnv } from "@/lib/config/env";
@@ -29,6 +30,7 @@ export function resolveModel(): LanguageModel {
       name: "nvidia-assistant",
       baseURL: env.NVIDIA_DOCUMENT_BASE_URL,
       apiKey: docKeys[0],
+      includeUsage: true,
     });
     return provider(env.NVIDIA_DOCUMENT_MODEL);
   }
@@ -41,6 +43,7 @@ export function resolveModel(): LanguageModel {
     name: "nvidia",
     baseURL: NVIDIA_BASE_URL,
     apiKey: keys[0],
+    includeUsage: true,
   });
   return provider(env.NVIDIA_CHAT_MODEL ?? "meta/llama-3.2-11b-vision-instruct");
 }
@@ -68,6 +71,7 @@ export function resolveHeavyModel(): LanguageModel {
     name: "nvidia-heavy",
     baseURL: NVIDIA_BASE_URL,
     apiKey: keys[0],
+    includeUsage: true,
   });
   return provider(env.NVIDIA_HEAVY_MODEL ?? "meta/llama-3.2-90b-vision-instruct");
 }
@@ -81,6 +85,19 @@ export function resolveDocumentModel(): LanguageModel {
     name: "nvidia-document",
     baseURL: env.NVIDIA_DOCUMENT_BASE_URL,
     apiKey,
+    includeUsage: true,
   });
   return provider(env.NVIDIA_DOCUMENT_MODEL);
 }
+
+/** Bind health evidence to the current model, endpoint and credential without storing secrets. */
+export function assistantBindingSignature(): string {
+  const env = serverEnv();
+  const chatKey = parseKeys(env.NVIDIA_API_KEY)[0];
+  const key = chatKey ?? parseKeys(env.NVIDIA_DOCUMENT_API_KEY)[0] ?? "";
+  const base = chatKey ? NVIDIA_BASE_URL : env.NVIDIA_DOCUMENT_BASE_URL;
+  return createHash("sha256").update(JSON.stringify([assistantModelName(), base, key])).digest("hex");
+}
+
+export function documentModelName(): string { return serverEnv().NVIDIA_DOCUMENT_MODEL; }
+export function heavyModelName(): string { return serverEnv().NVIDIA_HEAVY_MODEL; }

@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth";
 import { isSuperAdmin } from "@/lib/admin";
 import { db } from "@/db";
 import { apiUsage } from "@/db/schema";
+import { LocalTime } from "@/components/local-time";
 import { desc } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
@@ -23,7 +24,7 @@ export default async function UsagePage() {
     <div style={{ maxWidth: 800, display: "flex", flexDirection: "column", gap: "2rem" }}>
       <header>
         <h1 style={{ margin: "0 0 0.5rem", fontSize: "1.5rem", color: "var(--fg)" }}>AI & API Usage Tracking</h1>
-        <p style={{ margin: 0, color: "var(--muted)" }}>Monitor token consumption for infrastructure costs.</p>
+        <p style={{ margin: 0, color: "var(--muted)" }}>Model IDs reflect provider responses when available. Token counts come from the provider; missing counts are shown as Not reported.</p>
       </header>
 
       <div style={{ background: "var(--surface)", border: "1px solid var(--line)", borderRadius: "var(--radius-lg, 12px)", overflow: "hidden" }}>
@@ -40,16 +41,16 @@ export default async function UsagePage() {
           <tbody>
             {usageLogs.length === 0 ? (
               <tr>
-                <td colSpan={5} style={{ padding: "2rem", textAlign: "center", color: "var(--muted)" }}>No API usage recorded yet. Hook up the AI agent to log here.</td>
+                <td colSpan={5} style={{ padding: "2rem", textAlign: "center", color: "var(--muted)" }}>No completed AI responses have been recorded yet.</td>
               </tr>
             ) : (
               usageLogs.map(log => (
                 <tr key={log.id} style={{ borderBottom: "1px solid var(--line)" }}>
                   <td style={{ padding: "0.75rem 1rem" }}>{log.model}</td>
-                  <td style={{ padding: "0.75rem 1rem" }}>{log.createdAt.toLocaleString()}</td>
-                  <td style={{ padding: "0.75rem 1rem" }}>{log.promptTokens}</td>
-                  <td style={{ padding: "0.75rem 1rem" }}>{log.completionTokens}</td>
-                  <td style={{ padding: "0.75rem 1rem" }}>{log.totalTokens}</td>
+                  <td style={{ padding: "0.75rem 1rem" }}><LocalTime date={log.createdAt.toISOString()} /></td>
+                  <td style={{ padding: "0.75rem 1rem" }}>{log.promptTokens === "0" && log.completionTokens === "0" ? "Not reported" : log.promptTokens}</td>
+                  <td style={{ padding: "0.75rem 1rem" }}>{log.promptTokens === "0" && log.completionTokens === "0" ? "Not reported" : log.completionTokens}</td>
+                  <td style={{ padding: "0.75rem 1rem" }}>{log.promptTokens === "0" && log.completionTokens === "0" && log.totalTokens === "0" ? "Not reported" : log.totalTokens}</td>
                 </tr>
               ))
             )}

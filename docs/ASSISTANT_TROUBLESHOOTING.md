@@ -82,3 +82,19 @@ prints keys, generated text or raw error bodies. A pass verifies provider access
 then send a dashboard message to verify the complete authenticated request path.
 Do not paste secrets into chat or logs. Old deployments retain their previous
 environment bindings until redeployed.
+
+## Provider success and usage evidence
+
+The NVIDIA assistant card shows OK after a nonempty successful dashboard response
+with the current model, endpoint and credential binding. The recorded model is
+NVIDIA's returned response model ID, with the configured ID as a fallback. No
+prompts, generated text or credentials are stored as health evidence. A later
+failed provider request changes the card to ERROR. Evidence older than 24 hours
+or belonging to changed settings shows WARNING until another message succeeds.
+This observes real traffic; it does not create background test requests.
+
+Streaming calls request `stream_options.include_usage`. Usage tracking stores
+provider-reported token counts; missing values read Not reported, not zero.
+Document and heavy-analysis responses also record their returned model IDs.
+Historical zero placeholders cannot be reconstructed; the display identifies
+legacy zero/zero counts as unreported while preserving any known total.
