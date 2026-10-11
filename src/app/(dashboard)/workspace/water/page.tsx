@@ -36,8 +36,7 @@ export default async function WaterPage({
       <header className="ws-header water-header">
         <div>
           <p className="eyebrow">
-            <span /> Water & Pumping 
-            <span className="water-release-badge" style={{ marginLeft: "12px", border: "none", padding: "4px 8px" }}>V2.1 · Planning</span>
+            <span /> Water & Pumping
           </p>
           <h1>Water-energy intelligence.</h1>
           <p className="ws-muted">Plan borehole production, pumping energy and storage without mixing predictions with field measurements.</p>
@@ -52,7 +51,7 @@ export default async function WaterPage({
       ) : enabledSites.length === 0 ? (
         <section className="ws-card">
           <h2>Enable Water & Pumping</h2>
-          <p className="ws-muted">Existing V2 sites are unchanged. Enable the module only where water infrastructure is present.</p>
+          <p className="ws-muted">Enable the module only where water infrastructure is present.</p>
           {canWrite ? <EnableWaterForm sites={sites} /> : <p className="ws-muted">Ask an organization member to enable this module.</p>}
         </section>
       ) : (

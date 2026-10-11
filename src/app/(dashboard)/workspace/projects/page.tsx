@@ -1,3 +1,4 @@
+import { ProjectCreateDialog } from "@/features/workspace/components/project-create-dialog";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -223,16 +224,9 @@ export default async function ProjectsPage({
           <p className="ws-muted">Choose a project and StimaPulse will show you the next step.</p>
         </div>
         {canCreate && (
-          <details className="project-create" open={openCreate}>
-            <summary>New project</summary>
-          <div className="advanced-content">
-              <div className="site-wizard-card-header">
-                <h2>Create a project</h2>
-                <p className="ws-muted">Start with a name and location. You can change the details later.</p>
-              </div>
-              <NewSiteForm />
-          </div>
-          </details>
+          <ProjectCreateDialog defaultOpen={openCreate}>
+            <NewSiteForm />
+          </ProjectCreateDialog>
         )}
       </header>
 
