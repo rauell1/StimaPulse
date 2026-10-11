@@ -15,7 +15,7 @@ beforeEach(() => {
 });
 it("uses the dedicated document key, model and endpoint", () => {
   resolveDocumentModel();
-  expect(mocks.provider).toHaveBeenCalledWith({ name: "nvidia-document", apiKey: "document-key", baseURL: "https://integrate.api.nvidia.com/v1" });
+  expect(mocks.provider).toHaveBeenCalledWith({ name: "nvidia-document", apiKey: "document-key", baseURL: "https://integrate.api.nvidia.com/v1", includeUsage: true });
   expect(mocks.model).toHaveBeenCalledWith("openai/gpt-oss-20b");
 });
 it("does not borrow chat credentials when the document key is absent", () => {
@@ -26,8 +26,8 @@ it("does not borrow chat credentials when the document key is absent", () => {
 it("uses the dedicated chat model while keeping heavy credentials separate", () => {
   resolveModel();
   resolveHeavyModel();
-  expect(mocks.provider).toHaveBeenNthCalledWith(1, { name: "nvidia", apiKey: "chat-key", baseURL: "https://integrate.api.nvidia.com/v1" });
-  expect(mocks.provider).toHaveBeenNthCalledWith(2, { name: "nvidia-heavy", apiKey: "heavy-key", baseURL: "https://integrate.api.nvidia.com/v1" });
+  expect(mocks.provider).toHaveBeenNthCalledWith(1, { name: "nvidia", apiKey: "chat-key", baseURL: "https://integrate.api.nvidia.com/v1", includeUsage: true });
+  expect(mocks.provider).toHaveBeenNthCalledWith(2, { name: "nvidia-heavy", apiKey: "heavy-key", baseURL: "https://integrate.api.nvidia.com/v1", includeUsage: true });
   expect(mocks.model).toHaveBeenNthCalledWith(1, "meta/llama-3.2-11b-vision-instruct");
   expect(mocks.model).toHaveBeenNthCalledWith(2, "meta/llama-3.2-90b-vision-instruct");
 });

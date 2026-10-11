@@ -6,7 +6,8 @@ import { uploadedAssets } from "@/db/schema/operations";
 import { sql, isNull } from "drizzle-orm";
 import { serverEnv } from "@/lib/config/env";
 import { assistantBudgetHealth } from "@/lib/ai/budget-health";
-import { assistantModelName } from "@/lib/ai/nvidia";
+import { assistantProviderHealth } from "@/lib/ai/usage-evidence";
+import { assistantBindingSignature, assistantModelName } from "@/lib/ai/nvidia";
 import { LocalTime } from "@/components/local-time";
 import { evaluateOperations } from "@/lib/operations/heartbeat";
 import { loadOperationsStatus } from "@/lib/operations/jobs";
@@ -62,11 +63,15 @@ export default async function HealthPage() {
   } catch { checks.push({name:"Background execution",status:"error",details:"Job monitoring unavailable."}); }
   checks.push(
     { name: "Neon PostgreSQL", status: dbStatus, details: dbStatus === "ok" ? `${dbLatency}ms latency` : "Unreachable" },
-    { name: "NVIDIA AI assistant", status: env.NVIDIA_DOCUMENT_API_KEY || env.NVIDIA_API_KEY ? "configured" : "error", details: env.NVIDIA_DOCUMENT_API_KEY || env.NVIDIA_API_KEY ? `Selected model: ${assistantModelName()}. Uses the ${env.NVIDIA_API_KEY ? "chat" : "document"} credential. Provider access has not been verified.` : "NOT SET - required for AI" },
     assistantBudgetHealth(),
     ...await checkDeliveryServices(env),
     { name: "App Base URL", status: env.APP_BASE_URL ? "ok" : "warning", details: env.APP_BASE_URL ? "Configured" : "NOT SET - email links may break" },
   );
+  try {
+    checks.push(env.NVIDIA_DOCUMENT_API_KEY || env.NVIDIA_API_KEY
+      ? assistantProviderHealth(await loadHeartbeats(), assistantBindingSignature(), assistantModelName())
+      : { name: "NVIDIA AI assistant", status: "error", details: "NVIDIA credentials are not configured." });
+  } catch { checks.push({ name: "NVIDIA AI assistant", status: "error", details: "Provider verification history is unavailable." }); }
   try {
     const result = await db().execute(sql`SELECT count(*) FILTER (WHERE status='failed')::int AS failed,
       count(*) FILTER (WHERE status IN ('pending','processing') AND created_at<now()-interval '10 minutes')::int AS overdue

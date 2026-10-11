@@ -4,15 +4,16 @@ import { beforeEach, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ get: vi.fn(), generate: vi.fn(), text: vi.fn(), destroy: vi.fn() }));
 vi.mock("@vercel/blob", () => ({ get: mocks.get }));
 vi.mock("ai", () => ({ generateText: mocks.generate, tool: (value: unknown) => value }));
-vi.mock("./nvidia", () => ({ resolveDocumentModel: () => "document-model" }));
+vi.mock("./nvidia", () => ({ resolveDocumentModel: () => "document-model", documentModelName: () => "document-model" }));
 vi.mock("pdf-parse", () => ({ PDFParse: class { getText = mocks.text; destroy = mocks.destroy; } }));
+vi.mock("./usage-evidence", () => ({ recordAiResponse: vi.fn() }));
 import { analyzeDocument } from "./analyze-document";
 const input = { projectSummary: "EV project", technicalRequirements: [], commercialRequirements: [], deliverables: [], constraints: [], datesAndDeadlines: [], contacts: [], openQuestions: [], budget: null };
 beforeEach(() => {
   vi.resetAllMocks();
   mocks.get.mockResolvedValue({ statusCode: 200, stream: new Response("pdf").body });
   mocks.text.mockResolvedValue({ text: "Document text" });
-  mocks.generate.mockResolvedValue({ toolCalls: [{ toolName: "submit_analysis", input }] });
+  mocks.generate.mockResolvedValue({ response: { modelId: "document-model" }, toolCalls: [{ toolName: "submit_analysis", input }] });
 });
 it("sends the schema through a forced tool call and validates returned facts", async () => {
   const result = await analyzeDocument("private/document.pdf", createHash("sha256").update("pdf").digest("hex"), "org");
@@ -23,7 +24,7 @@ it("sends the schema through a forced tool call and validates returned facts", a
   expect(mocks.destroy).toHaveBeenCalledOnce();
 });
 it("rejects missing required fields rather than accepting an empty analysis", async () => {
-  mocks.generate.mockResolvedValue({ toolCalls: [{ toolName: "submit_analysis", input: {} }] });
+  mocks.generate.mockResolvedValue({ response: { modelId: "document-model" }, toolCalls: [{ toolName: "submit_analysis", input: {} }] });
   await expect(analyzeDocument("private/document.pdf", createHash("sha256").update("pdf").digest("hex"), "org")).rejects.toThrow();
 });
 it("rejects PDFs requiring OCR without calling the model", async () => {

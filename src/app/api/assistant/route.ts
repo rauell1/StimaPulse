@@ -5,7 +5,8 @@ import { z } from "zod";
 import { getWorkspaceContext } from "@/features/workspace/queries";
 import { getRunRecord } from "@/features/workspace/run-queries";
 import { logger } from "@/lib/observability/logger";
-import { assistantModelName, resolveModel } from "@/lib/ai/nvidia";
+import { assistantBindingSignature, assistantModelName, resolveModel } from "@/lib/ai/nvidia";
+import { recordAiResponse, recordAiFailure } from "@/lib/ai/usage-evidence";
 import { assistantFailure } from "@/lib/ai/assistant-failure";
 import { sanitizeDashesTransform } from "@/lib/ai/sanitize";
 import {
@@ -91,6 +92,8 @@ export async function POST(request: Request): Promise<Response> {
   const reference = crypto.randomUUID();
   let phase = "budget";
   let modelName: string | undefined;
+  let binding: string | undefined;
+  let streamFailed = false;
   const reportFailure = (error: unknown) => {
     const failure = assistantFailure(error);
     logger.error("assistant generation failed", { reference, phase, model: modelName, code: failure.code, providerStatus: failure.providerStatus });
@@ -104,6 +107,7 @@ export async function POST(request: Request): Promise<Response> {
     phase = "provider_configuration";
     const model = resolveModel();
     modelName = assistantModelName();
+    binding = assistantBindingSignature();
     phase = "provider_stream";
     const result = streamText({
       model,
@@ -113,23 +117,22 @@ export async function POST(request: Request): Promise<Response> {
       maxOutputTokens: 1_500,
       maxRetries: 0,
       // The response callback below emits safe diagnostics; suppress SDK raw logging.
-      onError: () => {},
+      onError: async ({ error }) => {
+        streamFailed = true;
+        await recordAiFailure(binding!, assistantFailure(error).code);
+      },
       abortSignal: AbortSignal.any([request.signal, AbortSignal.timeout(45_000)]),
-      onFinish: async ({ finishReason, usage }) => {
+      onFinish: async ({ finishReason, usage, response, text }) => {
+        if (!streamFailed && text.trim() && finishReason !== "error" && finishReason !== "other") {
+          await recordAiResponse({ configuredModel: modelName!, actualModel: response.modelId, binding: binding!, usage });
+        } else if (!streamFailed) {
+          await recordAiFailure(binding!, "provider_empty_or_failed_response");
+        }
         if (finishReason !== "stop") {
           logger.warn("assistant generation ended early", { finishReason, outputTokens: usage.outputTokens });
         }
         try {
           await settleAiBudget(reservation,usage);
-          const { db } = await import("@/db");
-          const { apiUsage } = await import("@/db/schema");
-          
-          await db().insert(apiUsage).values({
-            model: modelName!,
-            promptTokens: String(usage.inputTokens ?? 0),
-            completionTokens: String(usage.outputTokens ?? 0),
-            totalTokens: String(usage.totalTokens ?? 0),
-          });
         } catch (err) {
           logger.error("Failed to log API usage", { error: err });
         }
@@ -141,6 +144,7 @@ export async function POST(request: Request): Promise<Response> {
   } catch (error) {
     if(quotaFailure(error) || error instanceof QuotaExceeded) return Response.json({error:"Daily AI usage allowance reached"},{status:429});
     const failure = reportFailure(error);
+    if (phase === "provider_stream" && binding) await recordAiFailure(binding, failure.code);
     return Response.json({ error: failure.error, code: failure.code, reference }, { status: failure.status });
   }
 }
