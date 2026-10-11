@@ -36,6 +36,20 @@ export async function finishJob(kind: JobKind, entityId: string, attemptId: stri
 /** Persisted publication intent survives failed publish and ambiguous acknowledgements. */
 export async function dispatchOutbox(limit = 20) {
   const env = serverEnv();
+  // An interrupted acknowledgement can leave a failed delivery beside a completed
+  // record. Close only work whose terminal outcome is independently persisted.
+  await db().execute(sql`UPDATE job_outbox j SET state='succeeded',lease_until=NULL,
+    dispatch_lease_until=NULL,attempt_id=NULL,updated_at=now()
+    WHERE j.state='failed' AND (
+      (j.kind='authoritative-run' AND EXISTS (
+        SELECT 1 FROM calculation_runs r JOIN scenarios c ON c.id=r.scenario_id JOIN sites s ON s.id=c.site_id
+        WHERE r.id=j.entity_id AND s.organization_id=j.organization_id AND r.status IN ('succeeded','cancelled')))
+      OR (j.kind='optimization-study' AND EXISTS (
+        SELECT 1 FROM optimization_studies s WHERE s.id=j.entity_id AND s.organization_id=j.organization_id AND s.status IN ('succeeded','cancelled')))
+      OR (j.kind='report-artifact' AND EXISTS (
+        SELECT 1 FROM generated_reports g WHERE g.calculation_run_id=j.entity_id AND g.organization_id=j.organization_id
+          AND g.format='json' AND g.status='succeeded'))
+    )`);
   // Applies in inline mode too: killed requests must not leave runs queued forever.
   await expireStalledRuns();
   // Terminal entities can outlive an interrupted finishJob call. Reconcile
