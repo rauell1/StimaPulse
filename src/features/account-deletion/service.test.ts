@@ -3,6 +3,8 @@ vi.mock("@vercel/blob", () => ({ del: vi.fn().mockResolvedValue(undefined) }));
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   emailSubscribers,
+  waitlistEntries,
+  accessInvitations,
   organizationMembers,
   organizations,
 } from "@/db/schema";
@@ -130,6 +132,8 @@ describe("deleteAccount", () => {
     await deleteAccount({ authUserId: self.authUserId, email: "user@example.com" });
 
     expect(fake.batches[0]).toContainEqual({ kind: "delete", table: emailSubscribers });
+    expect(fake.batches[0]).toContainEqual({ kind: "delete", table: waitlistEntries });
+    expect(fake.batches[0]).toContainEqual({ kind: "delete", table: accessInvitations });
   });
 });
 

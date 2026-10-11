@@ -1,0 +1,42 @@
+import { expect, test } from "@playwright/test";
+
+test("private account setup keeps its token out of page requests and submits the invited email", async ({ page }) => {
+  const token = "a".repeat(64);
+  const navigations: string[] = [];
+  const errors: string[] = [];
+  page.on("request", request => { if (request.isNavigationRequest()) navigations.push(request.url()); });
+  page.on("pageerror", error => errors.push(error.message));
+  let submitted: Record<string, unknown> | null = null;
+  await page.route("**/api/invitations/accept", async route => {
+    submitted = route.request().postDataJSON();
+    await route.fulfill({ contentType: "application/json", body: JSON.stringify({ user: { id: "test-user" } }) });
+  });
+  await page.goto(`/auth/invite#${token}`);
+  await page.getByRole("button", { name: "Reject Non-Essential", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Welcome to StimaPulse." })).toBeVisible();
+  await page.getByLabel("Your name").fill("Invited User");
+  await page.getByLabel("Email", { exact: true }).fill("invited@example.com");
+  await page.getByLabel("Choose a password").fill("test-password-123");
+  await page.getByRole("button", { name: "Create my account" }).click();
+  await expect(page.getByRole("heading", { name: "Your account is ready." })).toBeVisible();
+  expect(submitted).toEqual({ name: "Invited User", email: "invited@example.com", password: "test-password-123", token });
+  expect(navigations.every(url => !url.includes(token))).toBe(true);
+  expect(new URL(page.url()).hash).toBe("");
+  await expect(page.getByRole("link", { name: "Continue to my workspace" })).toHaveAttribute("href", "/auth/sign-in?next=%2Fworkspace");
+  const sizes = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, content: document.documentElement.scrollWidth }));
+  expect(sizes.content).toBeLessThanOrEqual(sizes.viewport + 1);
+  expect(errors).toEqual([]);
+});
+
+test("an invitation page without a token cannot submit account creation", async ({ page }) => {
+  let submissions = 0;
+  await page.route("**/api/invitations/accept", route => { submissions++; return route.abort(); });
+  await page.goto("/auth/invite");
+  await page.getByRole("button", { name: "Reject Non-Essential", exact: true }).click();
+  await page.getByLabel("Your name").fill("Invited User");
+  await page.getByLabel("Email", { exact: true }).fill("invited@example.com");
+  await page.getByLabel("Choose a password").fill("test-password-123");
+  await page.getByRole("button", { name: "Create my account" }).click();
+  await expect(page.locator(".auth-panel [role=alert]")).toContainText("private link");
+  expect(submissions).toBe(0);
+});

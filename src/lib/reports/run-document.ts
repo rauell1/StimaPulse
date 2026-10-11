@@ -3,6 +3,7 @@ import { SUPPORTED_MARKETS } from "@/features/workspace/schemas";
 import { formatCurrencyAmount, formatMoneyMinor } from "@/lib/format";
 import { projectCashflows } from "@/domain/project-cashflows";
 import { completeRunDocument } from "./complete-run-document";
+import { documentLogo, type DocumentLogo } from "./organization-logo";
 
 export interface DocumentFigure {
   id: string;
@@ -31,12 +32,14 @@ export interface DocumentSection {
 
 export interface DocumentBrand {
   name: string;
+  logoUrl?: string | null;
   brandColor?: string | null;
   contactEmail?: string | null;
   websiteUrl?: string | null;
   address?: string | null;
 }
 export interface RunDocument {
+  logo?: DocumentLogo;
   statusMessage: string;
   issuer: string;
   title: string;
@@ -73,6 +76,7 @@ export function buildRunDocument(run: RunRecord, brand: DocumentBrand): RunDocum
   const model: RunDocument = {
     statusMessage: run.authority === "authoritative" ? "AUTHORITATIVE ASSESSMENT. Confirm site conditions, equipment availability and commercial terms before procurement." : "PLANNING PREVIEW. Confirm an authoritative run before using this proposal for a purchasing decision.",
     issuer: brand.name,
+    logo: documentLogo(brand.logoUrl),
     title: `Solar and storage proposal for ${run.siteName}`,
     date,
     color: /^#[0-9a-f]{6}$/i.test(brand.brandColor ?? "") ? brand.brandColor!.slice(1) : "275D4A",

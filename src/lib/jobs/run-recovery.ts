@@ -19,6 +19,7 @@ export async function expireStalledRuns(organizationId?: string, scenarioId?: st
         AND o.deleted_at IS NULL AND c.deleted_at IS NULL AND s.deleted_at IS NULL
         AND ${scope} AND ${project}
         AND (j.lease_until IS NULL OR j.lease_until<=now())
+        AND (j.dispatch_lease_until IS NULL OR j.dispatch_lease_until<=now())
         AND (j.state='failed' OR j.attempts>=5 OR
           COALESCE((SELECT max(e.created_at) FROM calculation_run_events e
             WHERE e.run_id=r.id AND e.event_type='retry-requested'),j.created_at)

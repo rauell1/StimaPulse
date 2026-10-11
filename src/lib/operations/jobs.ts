@@ -25,5 +25,6 @@ export async function loadOperationsStatus() {
   if(Number(queue.expired)>0) reasons.push('expired_job_leases');
   if(Number(queue.failed)>0) reasons.push('exhausted_jobs');
   if(Number(queue.queued)>0 && (!dispatcher || Date.now()-dispatcher.lastSeenAt.getTime()>300_000)) reasons.push('dispatcher_offline');
+  if(dispatcher?.status==='failed') reasons.push('dispatcher_failed');
   return {status:reasons.length?'attention_required':'ok',reasons,jobs:queue,scanner:report.scanner,maintenance:report.maintenance};
 }

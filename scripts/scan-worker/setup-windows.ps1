@@ -34,6 +34,17 @@ AlertExceedsMax yes
 AlertEncrypted yes
 "@ | Set-Content -LiteralPath (Join-Path $ClamDirectory 'clamd.conf') -Encoding ASCII
 $scanRunner = Join-Path $scanRoot 'run-windows.ps1'
+# Freshclam needs its own configuration; a scheduled executable alone cannot update definitions.
+$scanFreshConfig = Join-Path $ClamDirectory 'freshclam.conf'
+if (-not (Test-Path -LiteralPath $scanFreshConfig)) {
+  @"
+DatabaseDirectory C:\ClamAV\database
+DatabaseMirror database.clamav.net
+TestDatabases yes
+Checks 24
+"@ | Set-Content -LiteralPath $scanFreshConfig -Encoding ASCII
+}
+New-Item -ItemType Directory -Path 'C:\ClamAV\database' -Force | Out-Null
 $scanAction = New-ScheduledTaskAction -Execute (Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe') -WorkingDirectory (Join-Path $env:SystemRoot 'System32') -Argument "-NoProfile -NonInteractive -WindowStyle Hidden -File `"$scanRunner`""
 $scanTrigger = New-ScheduledTaskTrigger -AtLogOn -User $scanIdentity
 $scanPrincipal = New-ScheduledTaskPrincipal -UserId $scanIdentity -LogonType Interactive -RunLevel Limited
