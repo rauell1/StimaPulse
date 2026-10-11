@@ -47,6 +47,9 @@ Required Production settings:
 - `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`: shared alert state.
 - Valid database configuration. QStash execution additionally needs
   `BACKGROUND_JOBS_MODE=qstash`, `QSTASH_TOKEN` and both signing keys.
+  Set `QSTASH_URL` to the API base URL shown in the QStash console, such as
+  `https://qstash-us-east-1.upstash.io` (without `/v2`). Health checks and job
+  publishers use this same endpoint. If omitted, the SDK global default is used.
 
 Select **Test run** on the monitor job. Its response shows `status`, reason
 codes and `notifications.sent/suppressed/failed`. An unhealthy incident with

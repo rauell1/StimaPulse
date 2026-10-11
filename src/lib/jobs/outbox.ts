@@ -83,7 +83,7 @@ export async function dispatchOutbox(limit = 20) {
       AND j.attempts<5 ORDER BY j.next_attempt_at FOR UPDATE OF j SKIP LOCKED LIMIT ${limit})
     UPDATE job_outbox j SET dispatch_lease_until=now()+interval '1 minute', dispatch_attempts=dispatch_attempts+1
     FROM due WHERE j.id=due.id RETURNING j.id,j.kind,j.entity_id,j.dispatch_attempts`);
-  const client = new Client({ token: env.QSTASH_TOKEN! });
+  const client = new Client({ token: env.QSTASH_TOKEN!, baseUrl: env.QSTASH_URL });
   let published=0, failed=0;
   for (const row of due.rows) {
     const kind=row.kind as JobKind;

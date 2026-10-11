@@ -19,7 +19,7 @@ export async function dispatchAuthoritativeRun(
   const env = serverEnv();
   if (env.BACKGROUND_JOBS_MODE === "inline") return { mode: "inline" };
 
-  const client = new Client({ token: env.QSTASH_TOKEN! });
+  const client = new Client({ token: env.QSTASH_TOKEN!, baseUrl: env.QSTASH_URL });
   const result = await client.publishJSON({
     url: new URL("/api/jobs/authoritative-runs", env.APP_BASE_URL!).toString(),
     body: { type: "authoritative-run", runId } satisfies AuthoritativeRunJob,
