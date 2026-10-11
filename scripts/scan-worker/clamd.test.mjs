@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import net from "node:net";
 import { once } from "node:events";
-import { scanBuffer } from "./clamd.mjs";
+import { scanBuffer, clamdVersion } from "./clamd.mjs";
 
 for (const [reply, expected] of [["stream: OK\0", "clean"], ["stream: Eicar-Signature FOUND\0", "infected"], ["stream: size limit ERROR\0", null], ["OK\0", null]]) {
   test(`protocol response ${JSON.stringify(reply)}`, async () => {
@@ -29,4 +29,11 @@ test("offline scanner times out rather than marking clean", async () => {
   server.listen(0, "127.0.0.1"); await once(server, "listening");
   try { await assert.rejects(scanBuffer(Buffer.from("abc"), { port: server.address().port, timeoutMs: 50 }), /scan_timeout/); }
   finally { sockets.forEach(socket => socket.destroy()); server.close(); }
+});
+
+test("an invalid VERSION reply rejects without crashing the worker process", async () => {
+  const server = net.createServer(socket => socket.on("data", () => socket.end("INVALID VERSION\0")));
+  server.listen(0, "127.0.0.1"); await once(server, "listening");
+  try { await assert.rejects(clamdVersion({ port: server.address().port }), /clamd_unavailable/); }
+  finally { server.close(); }
 });

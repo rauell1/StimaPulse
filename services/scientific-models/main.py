@@ -1,88 +1,64 @@
-from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel, ConfigDict, Field
-import uvicorn
+from fastapi import FastAPI, Request
 from security import ServiceSecurity
+from solar import SolarRequest, run_solar, unavailable
+from monitoring import MonitoringRequest, analyse
+import re
+from pydantic import BaseModel, Field, FiniteFloat
+from typing import Literal
 
-app = FastAPI(title="StimaPulse Scientific Models Proxy")
+class ValidationMetric(BaseModel):
+    name: Literal["annualSolarKwh"]
+    actual: FiniteFloat = Field(ge=0)
+    toleranceFrac: FiniteFloat = Field(ge=0, le=1)
+
+class ValidationRequest(BaseModel):
+    contractVersion: Literal["1"]
+    inputs: dict
+    metrics: list[ValidationMetric] = Field(min_length=1, max_length=32)
+
+app = FastAPI(title="StimaPulse Solar Science", version="1.0.0")
 app.add_middleware(ServiceSecurity)
 
-class PVSimulationRequest(BaseModel):
-    model_config = ConfigDict(allow_inf_nan=False, extra="forbid")
-    latitude: float = Field(..., ge=-90, le=90)
-    longitude: float = Field(..., ge=-180, le=180)
-    capacity_kw: float = Field(..., gt=0, le=1_000_000)
-    tilt: float = Field(default=20.0, ge=0, le=90)
-    azimuth: float = Field(default=180.0, ge=0, le=360) # 180 is South
+def request_hash(request):
+    value = request.headers.get("x-stimapulse-input-hash", "")
+    if not re.fullmatch(r"[a-f0-9]{64}", value):
+        raise ValueError("Input fingerprint is required")
+    return value
+
+@app.post("/api/v1/solar")
+def solar(req: SolarRequest, request: Request):
+    try:
+        return run_solar(req.inputs, request_hash(request))
+    except Exception:
+        return unavailable("upstream-error", "Hourly solar data could not be checked. The simpler planning estimate remains available.")
+
+@app.post("/api/v1/monitoring")
+def monitoring(req: MonitoringRequest, request: Request):
+    try:
+        return analyse(req, request_hash(request))
+    except (ValueError, KeyError, TypeError):
+        return unavailable("validation-failed", "Check the readings, time zone and equipment details, then try again.")
+    except Exception:
+        return unavailable("upstream-error", "The performance check could not be completed.")
+
+@app.post("/api/v1/validate")
+def validate(payload: ValidationRequest, request: Request):
+    try:
+        result = run_solar(payload.inputs, request_hash(request))
+        annual = sum(result["monthlySolarKwh"])
+        metrics = []
+        for entry in payload.metrics:
+            metric = entry.model_dump()
+            metrics.append({**metric, "reference":annual, "passed":abs(metric["actual"]-annual) <= max(1e-6, annual*metric["toleranceFrac"])})
+        return {"status":"available","provenance":result["provenance"],"referenceEngine":"pvlib","metrics":metrics}
+    except Exception:
+        return unavailable()
 
 @app.post("/api/v1/forecast")
 @app.post("/api/v1/optimize")
-@app.post("/api/v1/validate")
-def unavailable():
-    return {"status": "unavailable", "reasonCode": "not-configured",
-            "message": "This versioned decision contract is not implemented."}
-
-@app.post("/api/v1/simulate_yield")
-def simulate_yield(req: PVSimulationRequest):
-    import pvlib
-    from pvlib import pvsystem, iotools, location, irradiance, temperature
-
-    try:
-        # Fetch TMY from PVGIS
-        weather, metadata = iotools.get_pvgis_tmy(req.latitude, req.longitude, map_variables=True, timeout=10)
-        # In newer pvlib versions, metadata['inputs'] contains tz, but let's just use 'UTC' or location tz if missing
-        tz = metadata.get('inputs', {}).get('location', {}).get('timezone', 'UTC') if isinstance(metadata, dict) else 'UTC'
-        if isinstance(metadata, dict) and 'tz' in metadata: # Some wrapper versions might put it at top level
-            tz = metadata['tz']
-        
-        loc = location.Location(req.latitude, req.longitude, tz=tz)
-        solar_position = loc.get_solarposition(weather.index)
-
-        # Calculate Plane of Array (POA) irradiance
-        poa = irradiance.get_total_irradiance(
-            surface_tilt=req.tilt,
-            surface_azimuth=req.azimuth,
-            solar_zenith=solar_position['apparent_zenith'],
-            solar_azimuth=solar_position['azimuth'],
-            dni=weather['dni'],
-            ghi=weather['ghi'],
-            dhi=weather['dhi']
-        )
-
-        # Cell temperature (Faiman model)
-        temp_cell = temperature.faiman(poa['poa_global'], weather['temp_air'], weather['wind_speed'])
-
-        # PVWatts DC and AC models
-        # assume gamma_pdc = -0.004 (typical for crystalline silicon)
-        dc = pvsystem.pvwatts_dc(poa['poa_global'], temp_cell, req.capacity_kw * 1000, -0.004, 25.0)
-        
-        # Inverter sizing: assuming 1.0 DC/AC ratio for simplicity
-        from pvlib import inverter
-        ac = inverter.pvwatts(dc, req.capacity_kw * 1000)
-
-        annual_energy_kwh = ac.sum() / 1000.0
-        
-        # Group by month (1 to 12)
-        monthly_energy = ac.groupby(ac.index.month).sum() / 1000.0
-
-        return {
-            "status": "success",
-            "provenance": {
-                "source": "PVGIS TMY",
-                "model": "pvlib pvwatts",
-                "latitude": req.latitude,
-                "longitude": req.longitude
-            },
-            "results": {
-                "annual_energy_kwh": round(annual_energy_kwh, 2),
-                "monthly_energy_kwh": [round(val, 2) for val in monthly_energy.tolist()]
-            }
-        }
-    except Exception:
-        raise HTTPException(status_code=502, detail="Solar reference calculation could not be completed")
+def unavailable_contract():
+    return unavailable("not-configured", "This versioned decision contract is not implemented.")
 
 @app.get("/health")
 def health():
-    return {"status": "ok"}
-
-if __name__ == "__main__":
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    return {"status": "ok", "version":"1.0.0"}

@@ -37,10 +37,10 @@ async function HomeContent({ organizationId }: { organizationId: string }) {
       <ContinueHero scenario={heroScenario} fallback={fallback} />
 
       {stats.siteCount > 0 && (
-        <details className="engineering-details"><summary>See project totals and estimates</summary><OverviewMetrics aggregates={aggregates} /></details>
+        <details className="engineering-details" open><summary>See project totals and estimates</summary><OverviewMetrics aggregates={aggregates} /></details>
       )}
 
-      <details className="simple-disclosure"><summary>Project summary</summary>
+      <details className="simple-disclosure" open><summary>Project summary</summary>
       <section className="ws-stats" aria-label="Workspace summary">
         <article><strong>{stats.siteCount}</strong><span>{stats.siteCount === 1 ? "project" : "projects"}</span></article>
         <article><strong>{stats.scenarioCount}</strong><span>{stats.scenarioCount === 1 ? "option" : "options"}</span></article>

@@ -31,11 +31,11 @@ export function PrintReportButton() {
   }, []);
   return (
     <button
-      className="primary-button"
+      className="oauth-button"
       type="button"
       onClick={() => window.print()}
     >
-      Download or print PDF
+      Print page
     </button>
   );
 }

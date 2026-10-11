@@ -5,7 +5,7 @@ export interface LogoMarkProps extends React.SVGProps<SVGSVGElement> {
 }
 
 /**
- * StimaPulse V2 Logo Mark (dual overlapping squircle loops: Ink + Moss Green).
+ * StimaPulse S monogram with an integrated energy pulse.
  */
 export function LogoMark({ size = 28, className = "", ...props }: LogoMarkProps) {
   return (
@@ -19,38 +19,13 @@ export function LogoMark({ size = 28, className = "", ...props }: LogoMarkProps)
       aria-hidden="true"
       {...props}
     >
-      <g transform="translate(50, 50)">
-        {/* Ink Loop */}
-        <rect
-          x="-30"
-          y="-17"
-          width="60"
-          height="34"
-          rx="17"
-          ry="17"
-          transform="rotate(-35)"
-          fill="none"
-          stroke="var(--ink, #13241F)"
-          strokeWidth="7.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        {/* Moss Green Loop */}
-        <rect
-          x="-30"
-          y="-17"
-          width="60"
-          height="34"
-          rx="17"
-          ry="17"
-          transform="rotate(35)"
-          fill="none"
-          stroke="var(--moss, #275D4A)"
-          strokeWidth="7.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </g>
+      <path
+        d="M74 18H43C15 18 14 53 35 53L44 42L69 61C89 77 73 82 60 82H24"
+        stroke={props.stroke ?? "var(--moss, #275D4A)"}
+        strokeWidth="14"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }

@@ -10,6 +10,8 @@ import type { PreviewInputs,PreviewResult } from "@/domain/schema";
 import { claimJob,finishJob,jobFence } from "@/lib/jobs/outbox";
 import { serverEnv } from "@/lib/config/env";
 import { emitTelemetry } from "@/lib/observability/telemetry";
+import { requestSolarScience } from "@/lib/services/solar-science";
+import { weatherAnnualInputs, weatherRepresentativeSolar } from "@/domain/weather-annual";
 export type RunWorkerResult={status:"succeeded"|"already-terminal"|"cancelled"};
 export async function processAuthoritativeRun(runId:string):Promise<RunWorkerResult> {
   const database=db(),attemptId=await claimJob('authoritative-run',runId);
@@ -31,9 +33,12 @@ export async function processAuthoritativeRun(runId:string):Promise<RunWorkerRes
     // Validation/engine errors are permanent; database/publication errors remain recoverable.
     try {
       assertTariffEvidence(run.inputs as PreviewInputs);
-      const preview=runAuthoritativeServer(run.inputs as PreviewInputs);
-      const annual=runAnnualSimulation(annualizePreviewInputs(run.inputs));
-      result={...preview,annual:{months:annual.months,annual:annual.annual,financial:annual.financial,metadata:annual.metadata}};
+      const inputs = run.inputs as PreviewInputs;
+      const solarScience = await requestSolarScience(inputs);
+      const preview=runAuthoritativeServer(inputs, undefined, solarScience.status === "available" ? weatherRepresentativeSolar(inputs, solarScience) : undefined);
+      const annual=runAnnualSimulation(solarScience.status === "available" ? weatherAnnualInputs(inputs, solarScience) : annualizePreviewInputs(inputs));
+      result={...preview,solarScience,annual:{months:annual.months,annual:annual.annual,financial:annual.financial,metadata:annual.metadata}};
+      if (solarScience.status !== "available") result.warnings.push({ code:"hourly-weather-unavailable",severity:inputs.solarResource.study ? "warning" : "info",message:solarScience.message });
     } catch {
       await database.execute(sql`WITH done AS (UPDATE calculation_runs SET status='failed',completed_at=now(),failure_code='engine-error',failure_message='Review the inputs and current tariff evidence before retrying.'
         WHERE id=${runId}::uuid AND status='running' AND ${fence} RETURNING id)
