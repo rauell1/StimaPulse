@@ -6,6 +6,8 @@ const runtimeSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   UPSTASH_REDIS_REST_URL: z.string().url().optional(),
   UPSTASH_REDIS_REST_TOKEN: z.string().min(1).optional(),
+  AI_BILLING_MODE: z.enum(["metered", "nvidia-free"]).default("metered"),
+  AI_DAILY_REQUEST_LIMIT: z.coerce.number().int().positive().max(10000).default(100),
   AI_INPUT_MICROUSD_PER_MILLION_TOKENS: positiveInteger,
   AI_OUTPUT_MICROUSD_PER_MILLION_TOKENS: positiveInteger,
   AI_DAILY_BUDGET_MICROUSD: positiveInteger,

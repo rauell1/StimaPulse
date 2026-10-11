@@ -1,25 +1,32 @@
 // Run explicitly on a trusted machine with the same settings as the deployment.
 // This makes one small provider request and can consume quota. Never prints secrets.
 const requiredBudget = ["AI_INPUT_MICROUSD_PER_MILLION_TOKENS", "AI_OUTPUT_MICROUSD_PER_MILLION_TOKENS", "AI_DAILY_BUDGET_MICROUSD"];
-const problems = requiredBudget.filter(name => !Number.isSafeInteger(Number(process.env[name])) || Number(process.env[name]) < 1 || Number(process.env[name]) > 1_000_000_000);
-if (problems.length) {
-  console.error(`Chat is blocked before contacting NVIDIA. Set positive integer values for: ${problems.join(", ")}`);
+const free = process.env.AI_BILLING_MODE === "nvidia-free";
+const modeInvalid = process.env.AI_BILLING_MODE && !["metered", "nvidia-free"].includes(process.env.AI_BILLING_MODE);
+const limit = Number(process.env.AI_DAILY_REQUEST_LIMIT || "100");
+const problems = free ? ((!Number.isSafeInteger(limit) || limit < 1 || limit > 10000) ? ["AI_DAILY_REQUEST_LIMIT"] : []) : requiredBudget.filter(name => !Number.isSafeInteger(Number(process.env[name])) || Number(process.env[name]) < 1 || Number(process.env[name]) > 1_000_000_000);
+if (problems.length || modeInvalid) {
+  console.error(`Chat is blocked before contacting NVIDIA. Check AI_BILLING_MODE and integer limits: ${problems.join(", ")}`);
   process.exitCode = 1;
 } else {
   const keys = raw => (raw ?? "").split(/[\n,;\s]+/).map(key => key.trim().replace(/^["']|["']$/g, "")).filter(Boolean);
-  const documentKey = keys(process.env.NVIDIA_DOCUMENT_API_KEY)[0];
-  const key = documentKey ?? keys(process.env.NVIDIA_API_KEY)[0];
-  const model = documentKey ? (process.env.NVIDIA_DOCUMENT_MODEL?.trim() || "openai/gpt-oss-20b") : "meta/llama-3.1-70b-instruct";
+  const heavy = process.argv.includes("--heavy");
+  const chatKey = keys(process.env.NVIDIA_API_KEY)[0];
+  const documentKey = !heavy && !chatKey ? keys(process.env.NVIDIA_DOCUMENT_API_KEY)[0] : undefined;
+  const key = heavy ? keys(process.env.NVIDIA_HEAVY_API_KEY ?? process.env.NVIDIA_API_KEY)[0] : chatKey ?? documentKey;
+  const model = heavy ? (process.env.NVIDIA_HEAVY_MODEL?.trim() || "meta/llama-3.2-90b-vision-instruct") : documentKey ? (process.env.NVIDIA_DOCUMENT_MODEL?.trim() || "openai/gpt-oss-20b") : (process.env.NVIDIA_CHAT_MODEL?.trim() || "meta/llama-3.2-11b-vision-instruct");
   const base = documentKey ? (process.env.NVIDIA_DOCUMENT_BASE_URL?.trim() || "https://integrate.api.nvidia.com/v1") : "https://integrate.api.nvidia.com/v1";
   try {
     if (!key) throw new Error("credentials_missing");
     const endpoint = new URL(`${base.replace(/\/$/, "")}/chat/completions`);
     if (endpoint.protocol !== "https:" || endpoint.username || endpoint.password || endpoint.search || endpoint.hash) throw new Error("endpoint_invalid");
+    if (free && endpoint.origin !== "https://integrate.api.nvidia.com") throw new Error("endpoint_invalid");
+    console.log(`Model: ${model}`);
     console.log(`Checking the ${documentKey ? "document" : "chat"} credential used by the assistant with a streaming request.`);
     const response = await fetch(endpoint, {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ model, messages: [{ role: "user", content: "Reply with a brief greeting." }], max_tokens: 1500, stream: true }),
+      body: JSON.stringify({ model, messages: [{ role: "user", content: "Reply with a brief greeting." }], max_tokens: 64, stream: true }),
       signal: AbortSignal.timeout(45_000),
     });
     if (!response.ok) {

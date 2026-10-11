@@ -5,7 +5,7 @@ import { PgDialect } from "drizzle-orm/pg-core";
 import { sql, type SQL } from "drizzle-orm";
 const url=process.env.LOCAL_POSTGRES_URL;
 const local=Boolean(url && /@(127\.0\.0\.1|localhost)(:\d+)?\//.test(url));
-const mocks=vi.hoisted(()=>({execute:vi.fn(),insert:vi.fn(),select:vi.fn(),update:vi.fn(),publish:vi.fn(),session:vi.fn(),env:{BACKGROUND_JOBS_MODE:'qstash',REPORT_ARTIFACTS_MODE:'off',QSTASH_TOKEN:'test',APP_BASE_URL:'https://example.test'}}));
+const mocks=vi.hoisted(()=>({execute:vi.fn(),insert:vi.fn(),select:vi.fn(),update:vi.fn(),publish:vi.fn(),session:vi.fn(),env:{NVIDIA_DOCUMENT_BASE_URL:'https://integrate.api.nvidia.com/v1',BACKGROUND_JOBS_MODE:'qstash',REPORT_ARTIFACTS_MODE:'off',QSTASH_TOKEN:'test',APP_BASE_URL:'https://example.test'}}));
 vi.mock('@/db',()=>({db:()=>({execute:mocks.execute,insert:mocks.insert,select:mocks.select,update:mocks.update})}));
 vi.mock('@/lib/config/env',()=>({serverEnv:()=>mocks.env}));
 vi.mock('@upstash/qstash',()=>({Client:class {publishJSON=mocks.publish}}));
@@ -63,6 +63,20 @@ describe.skipIf(!local)('durable jobs and atomic budgets on real PostgreSQL',()=
       expect((await database`SELECT units FROM usage_reservations WHERE id=${reservation.id}`)[0].units).toBe(reservation.maximum);
       await Promise.all(Array.from({length:8},()=>settleAiBudget(reservation,{inputTokens:10,outputTokens:5})));
       expect((await database`SELECT used FROM usage_counters WHERE organization_id=${org} AND resource='ai-microusd'`)[0].used).toBe(15);
+    } finally {vi.unstubAllEnvs();}
+  });
+  it('bounds concurrent free NVIDIA attempts and keeps their quota after settlement',async()=>{
+    vi.stubEnv('AI_BILLING_MODE','nvidia-free');
+    vi.stubEnv('AI_DAILY_REQUEST_LIMIT','2');
+    try {
+      const attempts=await Promise.allSettled(Array.from({length:10},()=>reserveAiBudget(org,100,100)));
+      const admitted=attempts.filter((r):r is PromiseFulfilledResult<Awaited<ReturnType<typeof reserveAiBudget>>>=>r.status==='fulfilled');
+      expect(admitted).toHaveLength(2);
+      await Promise.all(admitted.map(r=>settleAiBudget(r.value,{inputTokens:10,outputTokens:5})));
+      expect((await database`SELECT used FROM usage_counters WHERE organization_id=${org} AND resource='ai-free-requests'`)[0].used).toBe(2);
+      expect((await database`SELECT count(*)::int AS n FROM usage_reservations WHERE organization_id=${org} AND resource='ai-free-requests'`)[0].n).toBe(2);
+      await expect(reserveAiBudget(org,100,100)).rejects.toThrow();
+      await expect(reserveAiBudget(other,100,100)).resolves.toHaveProperty('resource','ai-free-requests');
     } finally {vi.unstubAllEnvs();}
   });
   it('claims once and fences a stale worker after lease recovery',async()=>{

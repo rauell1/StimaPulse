@@ -30,3 +30,8 @@ it("renders the server message instead of raw transport JSON", () => {
   expect(assistantErrorText("Streaming failed. Reference: abc")).toBe("Streaming failed. Reference: abc");
   expect(assistantErrorText("")).toContain("could not respond");
 });
+it("shows bounded free usage without requiring monetary prices", () => {
+  expect(assistantBudgetHealth({ AI_BILLING_MODE: "nvidia-free" }).status).toBe("ok");
+  expect(assistantBudgetHealth({ AI_BILLING_MODE: "nvidia-free", AI_DAILY_REQUEST_LIMIT: "0" }).status).toBe("error");
+  expect(assistantBudgetHealth({ AI_BILLING_MODE: "unknown" }).status).toBe("error");
+});

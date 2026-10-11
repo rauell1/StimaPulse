@@ -139,7 +139,7 @@ export async function POST(request: Request): Promise<Response> {
       onError: (error) => reportFailure(error).error,
     });
   } catch (error) {
-    if(quotaFailure(error) || error instanceof QuotaExceeded) return Response.json({error:"Daily AI budget reached"},{status:429});
+    if(quotaFailure(error) || error instanceof QuotaExceeded) return Response.json({error:"Daily AI usage allowance reached"},{status:429});
     const failure = reportFailure(error);
     return Response.json({ error: failure.error, code: failure.code, reference }, { status: failure.status });
   }

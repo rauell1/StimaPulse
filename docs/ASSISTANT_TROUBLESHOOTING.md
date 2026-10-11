@@ -1,27 +1,40 @@
 # Assistant troubleshooting
 
-Having two NVIDIA keys does not enable failover. The assistant currently selects
-`NVIDIA_DOCUMENT_API_KEY`, `NVIDIA_DOCUMENT_MODEL` (default `openai/gpt-oss-20b`)
-and `NVIDIA_DOCUMENT_BASE_URL` when the document key is present. Otherwise it uses
-`NVIDIA_API_KEY` and `meta/llama-3.1-70b-instruct` at
-`https://integrate.api.nvidia.com/v1`. Document extraction requires its dedicated
-key. No paid gateway fallback is enabled. Keys are server secrets.
+The assistant uses `NVIDIA_API_KEY` and `NVIDIA_CHAT_MODEL` (default
+`meta/llama-3.2-11b-vision-instruct`). Heavy analysis uses `NVIDIA_HEAVY_API_KEY`
+(or the chat key if unset) and `NVIDIA_HEAVY_MODEL` (default
+`meta/llama-3.2-90b-vision-instruct`). Both call
+`https://integrate.api.nvidia.com/v1`; no paid gateway fallback or automatic key
+rotation is enabled. Document extraction stays independently configured.
+Document-only installations retain document-model chat when no chat key exists.
 
-## Settings required before a provider call
+## Free NVIDIA endpoints
 
-Set these in Vercel for the deployment environment, then redeploy:
+Set these in Vercel and redeploy:
 
-- `AI_INPUT_MICROUSD_PER_MILLION_TOKENS`
-- `AI_OUTPUT_MICROUSD_PER_MILLION_TOKENS`
-- `AI_DAILY_BUDGET_MICROUSD`
+```dotenv
+AI_BILLING_MODE=nvidia-free
+AI_DAILY_REQUEST_LIMIT=100
+NVIDIA_CHAT_MODEL=meta/llama-3.2-11b-vision-instruct
+NVIDIA_HEAVY_MODEL=meta/llama-3.2-90b-vision-instruct
+```
 
-All three must be positive integers no greater than 1,000,000,000. One USD is
-1,000,000 micro-USD. Use prices that conservatively cover every configured AI
-model and a daily budget that admits an individual reservation. For example,
-$1 per million tokens is `1000000`; a $5 daily allowance is `5000000`.
-These are unit examples, not NVIDIA pricing recommendations. Do not invent
-provider prices or disable the budget guard to make chat work. Interrupted calls
-retain their reservation because their usage may be unknown.
+Bind `NVIDIA_API_KEY` securely. `NVIDIA_HEAVY_API_KEY` is optional.
+Free mode does not require monetary price/budget variables. It reserves one
+request per attempt in the database, up to the configured organization limit per
+UTC day; failed/interrupted attempts retain their reservation. Redis rate limits,
+input/output bounds and timeouts remain active. The request limit may be 1 to
+10000. This mode requires the NVIDIA hosted document endpoint too; it refuses
+custom document endpoints. Free-mode configuration does not guarantee remaining
+NVIDIA credits, access, service availability, or production-use rights.
+
+## Metered endpoints
+
+The default is `AI_BILLING_MODE=metered`. Set
+`AI_INPUT_MICROUSD_PER_MILLION_TOKENS`,
+`AI_OUTPUT_MICROUSD_PER_MILLION_TOKENS` and `AI_DAILY_BUDGET_MICROUSD` to positive
+integers up to 1,000,000,000. Missing prices block provider calls in this mode.
+Use actual provider prices that bound all configured models.
 
 The authenticated workspace, database migrations, and production Redis rate
 limiter must also be working. A configured credential does not prove access.
@@ -39,7 +52,7 @@ model and provider HTTP status, without prompts, keys or provider bodies.
 
 | Code | Action |
 | --- | --- |
-| `ai_budget_not_configured` | Set the three budget settings above and redeploy. |
+| `ai_budget_not_configured` | Select nvidia-free for free NVIDIA endpoints or configure metered prices, then redeploy. |
 | `ai_configuration_invalid` | Validate operational settings and numeric ranges. |
 | `ai_credentials_missing` | Bind the selected provider credential and redeploy. |
 | `provider_access_denied` | Check the selected key's validity and model access. |
@@ -61,7 +74,9 @@ On a trusted machine, configure the same settings as the deployment securely in
 node --env-file=.env.local scripts/check-assistant.mjs
 ```
 
-This checks the budget settings and makes one small streaming request using the
+For heavy-model verification, append `--heavy`.
+
+This checks the usage settings and makes one small streaming request using the
 same selected key/model/endpoint as chat. It can consume provider quota. It never
 prints keys, generated text or raw error bodies. A pass verifies provider access;
 then send a dashboard message to verify the complete authenticated request path.
