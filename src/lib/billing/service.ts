@@ -9,7 +9,7 @@ export const PLAN_ADMIN_RECIPIENTS = ["info@rauell.systems", "royokola3@gmail.co
 
 export async function requestUpgrade(principal: { id: string; email: string }, organizationId: string, rawPlan: unknown) {
   const plan = paidPlanSchema.safeParse(rawPlan);
-  if (!plan.success) throw new PlanInputError("Choose Pro or Enterprise.");
+  if (!plan.success) throw new PlanInputError("Choose Pro.");
   const actor = await resolveActor(principal.id, organizationId);
   if (!actor || !can(actor, "organization.update", { organizationId })) throw new PlanInputError("Only an organization owner or administrator can request a plan change.");
   const id = crypto.randomUUID();
@@ -65,14 +65,14 @@ export async function activatePlan(input: ReturnType<typeof paymentInput>, admin
   const result = await db().execute(sql`
     WITH target AS (
       SELECT id,name FROM organizations WHERE id=${input.orgId}::uuid AND deleted_at IS NULL
-        AND (CASE WHEN plan_tier='premium' THEN 'pro' ELSE plan_tier END<>${input.planTier}
+        AND (CASE WHEN plan_tier IN ('premium','enterprise') THEN 'pro' ELSE plan_tier END<>${input.planTier}
           OR plan_expires_at IS NULL OR plan_expires_at<=now()
           OR plan_expires_at<${input.expiresAtDate?.toISOString()}::timestamptz)
       FOR UPDATE
     ), approved AS (
       UPDATE plan_upgrade_requests SET status='approved',reviewed_by=${adminId},reviewed_at=now()
       WHERE id=${input.requestId || null}::uuid AND organization_id IN (SELECT id FROM target)
-        AND status='pending' AND requested_plan=${input.planTier} RETURNING id
+        AND status='pending' AND CASE WHEN requested_plan='enterprise' THEN 'pro' ELSE requested_plan END=${input.planTier} RETURNING id
     ), receipt AS (
       INSERT INTO manual_plan_payments (id,organization_id,request_id,payment_reference,amount_minor,currency,plan_tier,expires_at,confirmed_by)
       SELECT ${eventId}::uuid,id,${input.requestId || null}::uuid,${input.paymentReference},${input.amountMinor},${input.currency},${input.planTier},${input.expiresAtDate?.toISOString()}::timestamptz,${adminId}

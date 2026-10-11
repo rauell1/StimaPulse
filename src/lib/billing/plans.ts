@@ -1,16 +1,15 @@
-export type PlanTier = "free" | "pro" | "enterprise";
+export type PlanTier = "free" | "pro";
 export const PLANS = {
   free: { name: "Free", calculationsPerMonth: 3, calculationsPerDay: 3, optimizationPerDay: 0, description: "Try a complete assessment and view your saved results." },
-  pro: { name: "Pro", calculationsPerMonth: 100, calculationsPerDay: 50, optimizationPerDay: 20, description: "Professional Word and PDF proposals, project tools and monitoring setup." },
-  enterprise: { name: "Enterprise", calculationsPerMonth: 1000, calculationsPerDay: 200, optimizationPerDay: 100, description: "Everything in Pro with more capacity for a busy organization." },
+  pro: { name: "Pro", calculationsPerMonth: 1000, calculationsPerDay: 200, optimizationPerDay: 100, description: "Professional Word and PDF proposals, project tools and monitoring setup." },
 } as const;
 
 export function effectivePlan(org: { planTier: string; planExpiresAt: Date | null; permanentEnterpriseAccess?: boolean }, now = new Date()): PlanTier {
-  if (org.permanentEnterpriseAccess === true) return "enterprise";
+  if (org.permanentEnterpriseAccess === true) return "pro";
   if (org.planExpiresAt && org.planExpiresAt.getTime() <= now.getTime()) return "free";
   // Retain access for legacy paid rows until migration normalizes their name.
-  if (org.planTier === "premium") return "pro";
-  return org.planTier === "pro" || org.planTier === "enterprise" ? org.planTier : "free";
+  if (org.planTier === "premium" || org.planTier === "enterprise") return "pro";
+  return org.planTier === "pro" ? "pro" : "free";
 }
 
 export function monthWindow(now = new Date()): string { return `${now.toISOString().slice(0, 7)}-01`; }

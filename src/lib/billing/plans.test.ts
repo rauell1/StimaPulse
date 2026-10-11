@@ -2,7 +2,7 @@ import { hasPermanentEnterpriseAccess } from "./admin-entitlement";
 import { describe, expect, it, vi, afterEach } from "vitest";
 import { effectivePlan, PLANS, monthWindow, nextMonth, planExpiry } from "./plans";
 import { can, type Actor } from "@/lib/authz/policy";
-import { paymentInput } from "./input";
+import { paymentInput, paidPlanSchema } from "./input";
 const now = new Date("2026-10-10T12:00:00Z");
 afterEach(() => { vi.useRealTimers(); vi.unstubAllEnvs(); });
 describe("plan access and expiry", () => {
@@ -20,7 +20,7 @@ describe("plan access and expiry", () => {
   });
   it("fails closed for unknown plans and uses distinct limits", () => {
     expect(effectivePlan({ planTier: "unlimited", planExpiresAt: null })).toBe("free");
-    expect(Object.values(PLANS).map(plan => plan.calculationsPerMonth)).toEqual([3, 100, 1000]);
+    expect(Object.values(PLANS).map(plan => plan.calculationsPerMonth)).toEqual([3, 1000]);
   });
   it("uses UTC calendar windows and a Nairobi inclusive expiry date", () => {
     vi.useFakeTimers(); vi.setSystemTime(now);
@@ -52,13 +52,13 @@ it("does not require payment to return an organization to Free", () => {
 });
 
 
-describe("permanent platform administrator Enterprise access", () => {
+describe("permanent platform administrator Pro access", () => {
   it.each(["royokola3@gmail.com", "info@rauell.systems"])("grants verified %s access without payment or expiry", email => {
     const id = "00000000-0000-4000-8000-000000000001";
     vi.stubEnv("ADMIN_EMAILS", email); vi.stubEnv("ADMIN_ENTERPRISE_USER_IDS", id);
     const permanentEnterpriseAccess = hasPermanentEnterpriseAccess({ id, email, emailVerified: true });
     const actor: Actor = { authUserId: "admin", organizationId: "org", role: "owner", planTier: "free", planExpiresAt: new Date(0), permanentEnterpriseAccess };
-    expect(effectivePlan(actor)).toBe("enterprise");
+    expect(effectivePlan(actor)).toBe("pro");
     expect(PLANS[effectivePlan(actor)].calculationsPerMonth).toBe(1000);
     expect(can(actor, "optimization.request", { organizationId: "org" })).toBe(true);
     expect(can(actor, "report.generate", { organizationId: "org" })).toBe(true);
@@ -78,4 +78,15 @@ describe("permanent platform administrator Enterprise access", () => {
     vi.stubEnv("ADMIN_ENTERPRISE_USER_IDS", "invalid");
     expect(hasPermanentEnterpriseAccess({ id, email: "info@rauell.systems", emailVerified: true })).toBe(false);
   });
+});
+
+it("offers only Free and Pro and rejects new legacy-tier purchases", () => {
+  expect(Object.keys(PLANS)).toEqual(["free", "pro"]);
+  expect(paidPlanSchema.safeParse("pro").success).toBe(true);
+  for (const tier of ["enterprise", "premium", "free", "unlimited"]) {
+    expect(paidPlanSchema.safeParse(tier).success).toBe(false);
+  }
+  const form = paidForm();
+  form.set("planTier", "enterprise");
+  expect(() => paymentInput(form)).toThrow();
 });

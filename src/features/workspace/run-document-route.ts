@@ -22,7 +22,7 @@ export async function exportRunDocument(params: Promise<{ runId: string }>, form
   if (!organizationId) return apiError(404, "not_found", "Not found.");
   const actor = await resolveActor(session.user.id, organizationId);
   if (!actor || !can(actor, "report.generate", { organizationId })) return apiError(403, "forbidden", "You don't have permission to export runs.");
-  if (effectivePlan(actor) === "free") return apiError(403, "upgrade_required", "Word and PDF proposals are included with Pro and Enterprise. Request an upgrade from Plan and usage.");
+  if (effectivePlan(actor) === "free") return apiError(403, "upgrade_required", "Word and PDF proposals are included with Pro. Request an upgrade from Plan and usage.");
   const parsed = z.string().uuid().safeParse((await params).runId);
   if (!parsed.success) return apiError(400, "invalid_request", "Invalid run ID.");
   const run = await getRunRecord(organizationId, parsed.data);

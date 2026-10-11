@@ -10,12 +10,11 @@ card or initiate M-Pesa payments.
 | Plan | Server calculations per calendar month | Daily safeguard | Professional Word/PDF downloads | Advanced tools |
 | --- | ---: | ---: | --- | --- |
 | Free | 3 | 3 | Upgrade required | Upgrade required |
-| Pro | 100 | 50 | Included for permitted roles | Included for permitted roles |
-| Enterprise | 1,000 | 200 | Included for permitted roles | Included for permitted roles |
+| Pro | 1,000 | 200 | Included for permitted roles | Included for permitted roles |
 
 Advanced tools include custom tariffs, optimization, procurement, fleet and
 financial management, and monitoring setup. Optimization has a separate daily
-limit of 20 for Pro and 100 for Enterprise. Existing saved readings remain
+limit of 100 for Pro. Existing saved readings remain
 readable. The underlying energy calculations and accuracy do not vary by plan.
 
 All plans retain planning previews, saved projects, web reports and data
@@ -138,7 +137,7 @@ exists, and can be reviewed from the administrator payment history.
 
 Local PostgreSQL integration tests cover atomic request/payment storage,
 duplicate references, concurrent request/decision/delivery races and monthly
-quota reservations. Unit tests cover Pro/Enterprise access, exact expiry,
+quota reservations. Unit tests cover Pro and legacy paid access, exact expiry,
 role/tenant isolation, payment validation, safe branded emails and cron access.
 
 For a controlled live check, use an isolated organization and a mailbox you
@@ -152,7 +151,7 @@ delivery, production auth/database alignment or cron-job.org scheduling.
 ## Permanent platform administrator access
 
 Accounts explicitly configured in private server settings receive permanent
-Enterprise features and Enterprise calculation allowances in their existing
+Pro features and Pro calculation allowances in their existing
 workspaces. No account identifiers or privileged email defaults are embedded in
 the entitlement logic. No payment reference, receipt or expiry is required
 for this account entitlement. The server verifies the identity and email status;
@@ -161,9 +160,9 @@ client-supplied email addresses cannot grant access.
 Organization subscriptions remain separate. Other members retain their workspace's
 purchased plan, and administrator access does not grant membership, override viewer
 permissions, restore suspended workspaces or erase usage. Plan and usage shows
-permanent Enterprise access and hides unnecessary upgrade/renewal requests. The
+permanent Pro access and hides unnecessary upgrade/renewal requests. The
 organization administration table shows both the subscription and the signed-in
-administrator's access. Enterprise's normal daily/monthly limits still apply.
+administrator's access. Pro's normal daily/monthly limits still apply.
 
 Configure both of these private Vercel Production environment variables:
 
@@ -180,3 +179,14 @@ Do not prefix either setting with `NEXT_PUBLIC_`. Redeploy after changing settin
 Removing an ID revokes the override after deployment while retaining normal paid
 organization access. A deleted and recreated account gets a different UUID and
 must be explicitly reapproved by the operator.
+
+## Two-tier compatibility
+
+Only Free and Pro can be requested or activated. Existing Enterprise and premium
+organization values resolve to Pro with their original expiry; historical receipts
+remain unchanged. Pending Enterprise requests can be fulfilled as Pro, and queued
+legacy notifications use the Pro name. No database migration is required.
+
+The private `ADMIN_ENTERPRISE_USER_IDS` variable retains its existing name for
+compatibility and grants permanent Pro access when both the verified user ID and
+configured admin email match. No environment changes are required for this rename.

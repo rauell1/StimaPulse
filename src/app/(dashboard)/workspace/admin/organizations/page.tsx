@@ -8,7 +8,7 @@ import Link from "next/link";
 import { effectivePlan } from "@/lib/billing/plans";
 import { hasPermanentEnterpriseAccess } from "@/lib/billing/admin-entitlement";
 import { PlanForm } from "@/features/billing/plan-form";
-import { PaymentFields } from "@/features/billing/payment-fields";
+import { PlanPaymentEditor, OrganizationPlanDialog } from "@/features/billing/organization-plan-dialog";
 import { confirmPlanPaymentAction } from "@/features/billing/actions";
 import { suspendOrgAction, reinstateOrgAction } from "./actions";
 
@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
-type PlanTier = "free" | "pro" | "enterprise";
+type PlanTier = "free" | "pro";
 
 interface OrgRow {
   id: string;
@@ -45,11 +45,6 @@ function PlanBadge({ tier }: { tier: string | null }) {
       background: "color-mix(in srgb, var(--moss) 15%, transparent)",
       color: "var(--moss)",
       border: "1px solid color-mix(in srgb, var(--moss) 40%, transparent)",
-    },
-    enterprise: {
-      background: "#ede9fe",
-      color: "#7c3aed",
-      border: "1px solid #c4b5fd",
     },
   };
 
@@ -163,7 +158,7 @@ export default async function OrganizationsAdminPage() {
         </p>
       </div>
 
-      {hasPermanentEnterpriseAccess(session.user) && <p>Your account has permanent Enterprise access with no payment or expiry. Organization subscriptions below apply to other workspace users.</p>}
+      {hasPermanentEnterpriseAccess(session.user) && <p>Your account has permanent Pro access with no payment or expiry. Organization subscriptions below apply to other workspace users.</p>}
       <Link href="/workspace/admin/plan-requests">Review plan requests and payment history</Link>
       {/* Summary strip */}
       <div
@@ -178,7 +173,7 @@ export default async function OrganizationsAdminPage() {
           { label: "Total Orgs", value: orgs.length },
           { label: "Active", value: orgs.filter((o) => !o.deletedAt).length },
           { label: "Suspended", value: orgs.filter((o) => !!o.deletedAt).length },
-          { label: "Pro / Enterprise", value: orgs.filter((o) => effectivePlan(o) !== "free" && !o.deletedAt).length },
+          { label: "Pro", value: orgs.filter((o) => effectivePlan(o) !== "free" && !o.deletedAt).length },
         ].map((stat) => (
           <div
             key={stat.label}
@@ -225,7 +220,7 @@ export default async function OrganizationsAdminPage() {
           }}
         >
           <div style={{ overflowX: "auto" }}>
-            <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 780 }}>
+            <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 1000 }}>
               <thead>
                 <tr style={{ background: "var(--surface-muted)", borderBottom: "1px solid var(--line)" }}>
                   {["Workspace", "Owner emails", "Members", "Plan", "Expires", "Status", "Actions"].map((h) => (
@@ -267,6 +262,7 @@ export default async function OrganizationsAdminPage() {
                   <tr
                     key={org.id}
                     style={{
+                      verticalAlign: "top",
                       borderBottom: i < orgs.length - 1 ? "1px solid var(--line)" : "none",
                       opacity: org.deletedAt ? 0.7 : 1,
                     }}
@@ -281,7 +277,7 @@ export default async function OrganizationsAdminPage() {
 
                     {/* Workspace owner contacts */}
                     <td style={{ padding: "0.875rem 1rem", fontSize: "0.85rem", color: "var(--muted)" }}>
-                      {org.ownerEmails.length ? org.ownerEmails.map(email => <div key={email} style={{ overflowWrap: "anywhere" }}>{email}</div>) : "No owner email available"}
+                      {org.ownerEmails.length ? org.ownerEmails.map(email => <div key={email} style={{ whiteSpace: "nowrap" }}>{email}</div>) : "No owner email available"}
                     </td>
 
                     {/* Members */}
@@ -292,7 +288,7 @@ export default async function OrganizationsAdminPage() {
                     {/* Plan */}
                     <td style={{ padding: "0.875rem 1rem" }}>
                       <PlanBadge tier={effectivePlan(org)} />
-                      {org.currentUserMember && hasPermanentEnterpriseAccess(session.user) && <p>Your access: <strong>Enterprise</strong><br /><small>Permanent administrator access</small></p>}
+                      {org.currentUserMember && hasPermanentEnterpriseAccess(session.user) && <p>Your access: <strong>Pro</strong><br /><small>Permanent administrator access</small></p>}
                       {org.planExpiresAt && org.planExpiresAt <= new Date() && <small>Paid access expired</small>}
                     </td>
 
@@ -308,24 +304,7 @@ export default async function OrganizationsAdminPage() {
 
                     {/* Actions */}
                     <td style={{ padding: "0.875rem 1rem" }}>
-                      <details style={{ position: "relative" }}>
-                        <summary
-                          style={{
-                            cursor: "pointer",
-                            fontSize: "0.8rem",
-                            fontWeight: 600,
-                            color: "var(--moss)",
-                            userSelect: "none",
-                            listStyle: "none",
-                            padding: "0.3rem 0.6rem",
-                            border: "1px solid var(--line)",
-                            borderRadius: 6,
-                            display: "inline-block",
-                          }}
-                        >
-                          Manage ▾
-                        </summary>
-
+                      <OrganizationPlanDialog organizationName={org.name}>
                         <div
                           style={{
                             marginTop: "0.5rem",
@@ -342,10 +321,7 @@ export default async function OrganizationsAdminPage() {
                         >
                           <PlanForm action={confirmPlanPaymentAction} label="Save plan">
                             <input type="hidden" name="orgId" value={org.id} />
-                            <label>Plan<select name="planTier" defaultValue={effectivePlan(org)}>
-                              <option value="free">Free</option><option value="pro">Pro</option><option value="enterprise">Enterprise</option>
-                            </select></label>
-                            <PaymentFields expiry={toDateInputValue(org.planExpiresAt)} />
+                            <PlanPaymentEditor defaultTier={effectivePlan(org)} expiry={toDateInputValue(org.planExpiresAt)} />
                           </PlanForm>
 
                           <hr style={{ border: "none", borderTop: "1px solid var(--line)", margin: "0.25rem 0" }} />
@@ -391,7 +367,7 @@ export default async function OrganizationsAdminPage() {
                             </form>
                           )}
                         </div>
-                      </details>
+                      </OrganizationPlanDialog>
                     </td>
                   </tr>
                 ))}

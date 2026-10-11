@@ -3,11 +3,11 @@ import { moneyInputToMinor } from "@/features/workspace/money-input";
 import { planExpiry } from "./plans";
 
 export class PlanInputError extends Error {}
-export const paidPlanSchema = z.enum(["pro", "enterprise"]);
+export const paidPlanSchema = z.enum(["pro"]);
 export const paymentCurrencies = ["KES", "USD", "EUR", "GBP", "UGX", "TZS", "RWF"] as const;
 export function paymentInput(form: FormData) {
   const schema = z.object({
-    orgId: z.string().uuid(), planTier: z.enum(["free", "pro", "enterprise"]),
+    orgId: z.string().uuid(), planTier: z.enum(["free", "pro"]),
     requestId: z.union([z.literal(""), z.string().uuid()]).default(""),
     expiresAt: z.union([z.literal(""), z.string().date()]),
     paymentReference: z.string().trim().toUpperCase().max(100).default(""),
