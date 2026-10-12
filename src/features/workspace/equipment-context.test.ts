@@ -3,7 +3,7 @@ import { DEFAULT_SIZING_CATALOG } from "@/domain/sizing/catalog";
 import { defaultDraft, draftToPreviewInputs } from "./plan-draft";
 const mocks = vi.hoisted(() => ({ load: vi.fn() }));
 vi.mock("./sizing-catalog-source", () => ({ loadSizingCatalog: mocks.load }));
-import { reportEquipmentFreshness, resolveWorkspaceEquipment } from "./equipment-context";
+import { draftWithSavedEquipment, reportEquipmentFreshness, resolveWorkspaceEquipment } from "./equipment-context";
 beforeEach(() => { vi.clearAllMocks(); mocks.load.mockResolvedValue(DEFAULT_SIZING_CATALOG); });
 it("resolves a project using the selected private model in its workspace and market", async () => {
   const inverter = { ...DEFAULT_SIZING_CATALOG.inverters[0]!, id: "private-fixture", brand: "External manufacturer" };
@@ -28,4 +28,12 @@ it("honors manual charge/discharge inputs independently of an unrelated catalog 
   expect(inputs.battery.maxChargeKw).toBe(40);
   expect(inputs.battery.maxDischargeKw).toBe(40);
   expect(inputs.battery.roundTripEffFrac).toBe(0.92);
+});
+
+it("uses saved equipment for progress even if the current catalog cannot be loaded", () => {
+  mocks.load.mockRejectedValue(new Error("live catalog unavailable"));
+  const inputs = draftToPreviewInputs(defaultDraft());
+  const draft = draftWithSavedEquipment({ ...defaultDraft(), pvKwp: 999 }, inputs);
+  expect(draft.pvKwp).toBe(inputs.pv.dcKwp); expect(draft.inverterAcKw).toBe(inputs.inverter.acKw);
+  expect(mocks.load).not.toHaveBeenCalled();
 });

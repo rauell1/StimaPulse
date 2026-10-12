@@ -209,6 +209,7 @@ async function latestRunFor(
       createdAt: calculationRuns.createdAt,
     })
     .from(calculationRuns)
+    .innerJoin(scenarios, eq(calculationRuns.scenarioId, scenarios.id))
     .where(
       and(
         inArray(
@@ -216,6 +217,8 @@ async function latestRunFor(
           page.map((r) => r.id),
         ),
         eq(calculationRuns.status, "succeeded"),
+        eq(calculationRuns.authority, "authoritative"),
+        eq(calculationRuns.assumptionSetId, scenarios.activeAssumptionSetId),
       ),
     )
     .orderBy(calculationRuns.scenarioId, desc(calculationRuns.createdAt));
@@ -373,6 +376,8 @@ export async function getScenario(
         and(
           eq(calculationRuns.scenarioId, scenarioId),
           eq(calculationRuns.status, "succeeded"),
+          eq(calculationRuns.authority, "authoritative"),
+          eq(calculationRuns.assumptionSetId, scenario.activeAssumptionSetId ?? "00000000-0000-0000-0000-000000000000"),
         ),
       )
       .orderBy(desc(calculationRuns.createdAt))

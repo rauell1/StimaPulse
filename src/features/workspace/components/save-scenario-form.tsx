@@ -2,7 +2,8 @@
 
 import { FormWithState } from "./form-with-state";
 import { FieldError } from "./field-feedback";
-import { saveScenarioAction } from "@/features/workspace/scenario-actions";
+import { TariffEvidenceFields, type TariffEvidencePreset } from "./tariff-evidence-fields";
+import { calculateScenarioAction } from "@/features/workspace/scenario-actions";
 import type { PlanDraft } from "@/features/workspace/plan-draft";
 
 export interface SiteOption {
@@ -14,12 +15,14 @@ export interface SiteOption {
 export function SaveScenarioForm({
   sites,
   disabled = false,
+  tariffPreset,
   draft,
   scenarioId,
   name, onNameChange, siteId, onSiteChange, draftKey, onPublishingChange,
 }: {
   sites: SiteOption[];
   disabled?: boolean;
+  tariffPreset?: TariffEvidencePreset | null;
   draft: PlanDraft;
   scenarioId?: string;
   name: string;
@@ -39,7 +42,7 @@ export function SaveScenarioForm({
 
   return (
     <FormWithState action={async (previous, data) => {
-      try { return await saveScenarioAction(previous,data); }
+      try { return await calculateScenarioAction(previous,data); }
       finally { onPublishingChange(false); }
     }} className="ws-form" onSubmit={() => onPublishingChange(true)}>
       {pending => <>
@@ -78,16 +81,14 @@ export function SaveScenarioForm({
         <FieldError name="name" />
       </label>
 
+      <TariffEvidenceFields key={JSON.stringify([draft.countryCode, draft.offPeakPriceMajor, draft.peakPriceMajor, draft.demandChargePerKwMajor, tariffPreset])} preset={tariffPreset} />
+      <p>Calculating saves your inputs and prepares server results. You can leave this page and return to your project.</p>
       <button className="primary-button" disabled={pending || disabled} aria-busy={pending}>
-        {pending
-          ? "Saving…"
-          : scenarioId
-            ? "Save new version"
-            : "Save assessment"}
+        {pending ? "Starting calculation..." : "Calculate my system"}
       </button>
       {scenarioId && (
         <small className="field-hint">
-          Saving creates the next option version. Earlier assessments remain available.
+          Changed inputs create a new version. Matching inputs reuse an active or completed calculation; earlier results remain available.
         </small>
       )}
       </>}

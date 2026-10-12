@@ -21,11 +21,11 @@ import { requestAuthoritativeRunAction } from "./run-actions";
 
 describe("QStash calculation request delivery recovery", () => {
   beforeEach(() => {
-    vi.clearAllMocks(); mocks.can.mockReturnValue(true);
+    vi.clearAllMocks(); mocks.limit.mockReset(); mocks.can.mockReturnValue(true);
     const chain = { from: vi.fn(), innerJoin: vi.fn(), where: vi.fn(), orderBy: vi.fn(), limit: mocks.limit };
     chain.from.mockReturnValue(chain); chain.innerJoin.mockReturnValue(chain); chain.where.mockReturnValue(chain); chain.orderBy.mockReturnValue(chain);
     mocks.select.mockReturnValue(chain);
-    mocks.limit.mockResolvedValueOnce([{ id: "scenario", assumptionSetId: "assumptions" }]).mockResolvedValueOnce([]).mockResolvedValueOnce([{ data: { previewInputs: baseFixture() } }]);
+    mocks.limit.mockResolvedValueOnce([{ id: "scenario", assumptionSetId: "assumptions" }]).mockResolvedValueOnce([{ data: { previewInputs: baseFixture() } }]).mockResolvedValueOnce([]);
     mocks.insert.mockReturnValue({ values: mocks.values }); mocks.values.mockReturnValue("insert-query");
     mocks.batch.mockResolvedValue(undefined); mocks.dispatch.mockResolvedValue({ published: 1, failed: 0 });
   });
@@ -46,6 +46,11 @@ describe("QStash calculation request delivery recovery", () => {
         ? { event: "jobs.dispatch_failed", failed: 1 }
         : { event: "jobs.dispatch_failed" });
     }
+  });
+  it("does not calculate a different version when the assessment changed during reuse", async () => {
+    const data = form(); data.set("expectedAssumptionSetId", "older-version");
+    expect((await requestAuthoritativeRunAction({}, data)).error).toContain("assessment changed");
+    expect(mocks.batch).not.toHaveBeenCalled(); expect(mocks.kickoff).not.toHaveBeenCalled();
   });
   it("does not schedule work if authorization or durable storage fails", async () => {
     mocks.can.mockReturnValueOnce(false);

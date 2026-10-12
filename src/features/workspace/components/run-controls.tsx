@@ -19,7 +19,7 @@ export function RequestRunButton({ scenarioId, tariffPreset }: { scenarioId: str
       <input type="hidden" name="scenarioId" value={scenarioId} />
       <TariffEvidenceFields preset={tariffPreset} changeTariffHref={`/workspace/projects/${scenarioId}/assessment`} />
       <button className="primary-button" disabled={pending} aria-busy={pending}>
-        {pending ? "Preparing your results…" : "Calculate results"}
+        {pending ? "Preparing your results…" : "Calculate my system"}
       </button>
       <p className="auth-error" role="alert" aria-live="polite">
         {state.error ?? ""}
