@@ -11,6 +11,7 @@ import { loadSizingCatalog } from "@/features/workspace/sizing-catalog-source";
 import { EquipmentEditor } from "@/features/equipment/editor";
 import { SUPPORTED_MARKETS } from "@/features/workspace/schemas";
 export const dynamic = "force-dynamic";
+export const maxDuration = 180;
 export const metadata = { title: "Equipment setup" };
 export default async function EquipmentPage({ searchParams }: { searchParams: Promise<{ region?: string }> }) {
   const { data: session } = await auth.getSession();
