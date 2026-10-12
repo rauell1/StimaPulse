@@ -7,7 +7,19 @@ customer order. The drafts in the registration pack are not published by this PR
 
 ## Configure public operator details
 
-Set these in Vercel, then redeploy:
+The founder supplied these approved public pre-incorporation details: individual
+operator Roy Okola Otieno, Vishnu Industrial Park, Ruiru, info@rauell.systems.
+They are the default profile when **none** of the LEGAL_* fields is set. StimaPulse
+is the brand, not a claimed incorporated company. No registration number is invented.
+The Ruiru correspondence address does not verify a registered office or permit;
+review the checklist's Nairobi assumption against the actual Kiambu/local jurisdiction.
+The founder confirmed info@rauell.systems as the temporary active contact.
+legal@stimapulse.com is a future placeholder and is not used as the public contact.
+Confirm permission to use the address for filings and applicable permits.
+Code does not verify those facts. No email was sent to test mailbox delivery.
+
+After incorporation or a change of operator details, set the complete override in
+Vercel and redeploy. Partial or explicitly blank overrides fail closed:
 
 - `LEGAL_OPERATOR_TYPE`: `individual` before incorporation, `company` only after approval.
 - `LEGAL_OPERATOR_NAME`: actual contracting person's name or approved company name.
@@ -25,7 +37,7 @@ state means fields are configured, not that the registry or an advocate verified
 
 Terms, privacy and cookie pages have their own published version and update date.
 Their content source is archived under `docs/legal/published/`. Source-fingerprint
-tests require each content change to be reviewed/versioned and archived; preserve
+tests cover each page body and the shared legal disclosure shell, and require each content change to be reviewed/versioned and archived; preserve
 old archives rather than replacing historical text. The cookie-purpose consent
 version remains separate; a legal-page header change does not opt users into analytics.
 
@@ -47,7 +59,7 @@ creation: the user must sign in and record agreement before onboarding.
 First workspace creation, V1 claiming and team-invitation acceptance require the
 signed-in user's current receipt. Public email registration is at `/auth/register`
 and remains controlled by `PUBLIC_REGISTRATIONS_ENABLED`; the private invitation
-route remains email-bound. Missing operator details block signup and new purchases.
+route remains email-bound. Missing or invalid overridden operator details block signup and new purchases.
 OAuth provider account creation is controlled by the provider: these changes do not
 claim to prevent creation of an identity directly at Neon. Social sign-in still
 uses the existing rollout policy; application onboarding must have a current receipt.
@@ -103,3 +115,11 @@ No new database migration is required (platform audit RLS from 0036 must be appl
 9. Create a request, change the operator in a disposable environment, then attempt
    paid activation. The request remains pending and no payment is recorded until
    the customer re-reviews current terms.
+
+Acceptance download is available at `/api/legal/acceptance/export` for the current
+signed-in user, including historical latest acceptance if the current terms changed.
+Exports are private/no-store, scoped by the verified session identity and clearly
+labelled as copies of server records, not government certificates. When documents
+change during signup or acceptance, the form refreshes its manifest, clears both
+acknowledgements and requires another explicit choice; it does not automatically
+accept new versions or discard signup name/email/password fields.

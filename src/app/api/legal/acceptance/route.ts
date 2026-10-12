@@ -15,7 +15,7 @@ export async function GET() {
   try {
     const manifest = legalManifest(operator);
     const receipt = await latestLegalReceipt(session.user.id);
-    return Response.json({ configured: true, manifest, accepted: receiptHash(receipt?.metadata) === manifest.hash,
+    return Response.json({ configured: true, manifest, receiptExists: Boolean(receipt), accepted: receiptHash(receipt?.metadata) === manifest.hash,
       acceptedAt: receipt && receiptHash(receipt.metadata) === manifest.hash ? receipt.createdAt : null }, { headers: privateHeaders });
   } catch { return Response.json({ error: "Acceptance history is unavailable." }, { status: 503, headers: privateHeaders }); }
 }

@@ -63,3 +63,34 @@ test("missing operator documents blocks signup without sending an invitation tok
   await expect(page.getByRole("button", { name: "Create my account" })).toBeDisabled();
   expect(submissions).toBe(0);
 });
+
+test("changed signup documents refresh unchecked choices without consuming the invitation", async ({ page }) => {
+  let loads = 0;
+  let submissions = 0;
+  await page.route("**/api/legal/documents", route => {
+    loads++;
+    return route.fulfill({ contentType: "application/json", body: JSON.stringify({ manifest: { hash: (loads === 1 ? "b" : "c").repeat(64), documents: LEGAL_DOCUMENTS, operator: { name: "Current operator" } } }) });
+  });
+  await page.route("**/api/invitations/accept", route => {
+    submissions++;
+    if (submissions === 1) return route.fulfill({ status: 409, contentType: "application/json", body: JSON.stringify({ error: "Documents changed" }) });
+    expect(route.request().postDataJSON().legalAcceptance.manifestHash).toBe("c".repeat(64));
+    return route.fulfill({ contentType: "application/json", body: JSON.stringify({ user: { id: "new-user" } }) });
+  });
+  await page.goto(`/auth/invite#${"a".repeat(64)}`);
+  await page.getByLabel("Your name").fill("Invited User");
+  await page.getByLabel("Email", { exact: true }).fill("invited@example.com");
+  await page.getByLabel("Choose a password").fill("test-password-123");
+  await page.getByRole("checkbox", { name: /I agree to/ }).check();
+  await page.getByRole("checkbox", { name: /I have read/ }).check();
+  await page.getByRole("button", { name: "Create my account" }).click();
+  await expect(page.getByRole("checkbox", { name: /I agree to/ })).not.toBeChecked();
+  await expect(page.getByRole("checkbox", { name: /I have read/ })).not.toBeChecked();
+  await expect(page.getByRole("button", { name: "Create my account" })).toBeDisabled();
+  await expect(page.getByLabel("Choose a password")).toHaveValue("test-password-123");
+  expect(submissions).toBe(1);
+  await page.getByRole("checkbox", { name: /I agree to/ }).check();
+  await page.getByRole("checkbox", { name: /I have read/ }).check();
+  await page.getByRole("button", { name: "Create my account" }).click();
+  await expect(page.getByRole("heading", { name: "Your account is ready." })).toBeVisible();
+});

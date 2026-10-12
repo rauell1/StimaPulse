@@ -44,7 +44,7 @@ export async function recordLegalAcceptance(userId: string, emailVerified: boole
   const previous = await latestLegalReceipt(userId);
   if (previous && receiptHash(previous.metadata) === manifest.hash) return previous.createdAt;
   const rows = await db().insert(platformAuditEvents).values({ authUserId: userId, action: LEGAL_ACCEPTANCE_ACTION,
-    metadata: { manifestHash: manifest.hash, documents: manifest.documents, contentHashes: manifest.contentHashes, operator: manifest.operator,
+    metadata: { manifestHash: manifest.hash, documents: manifest.documents, contentHashes: manifest.contentHashes, sharedContent: manifest.sharedContent, operator: manifest.operator,
       termsAccepted: true, privacyAcknowledged: true, emailVerified, channel } }).returning({ createdAt: platformAuditEvents.createdAt });
   return rows[0].createdAt;
 }

@@ -6,6 +6,7 @@ import { LogoMark } from "@/features/brand/logo";
 import { PASSWORD_MIN_LENGTH, PASSWORD_MAX_LENGTH } from "@/features/authentication/schemas/credentials";
 
 export function InviteForm({ publicRegistration = false }: { publicRegistration?: boolean }) {
+  const [documentRevision, setDocumentRevision] = useState(0);
   const [legal, setLegal] = useState<SignupAcceptance | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -24,6 +25,10 @@ export function InviteForm({ publicRegistration = false }: { publicRegistration?
         credentials: "same-origin", body: JSON.stringify({ ...values, ...(publicRegistration ? {} : { token }), legalAcceptance: legal }),
       });
       const result = await response.json();
+      if (response.status === 409) {
+        setLegal(null); setDocumentRevision(value => value + 1);
+        setError("The documents changed. Review the refreshed versions and confirm your choices again."); return;
+      }
       if (!response.ok) { setError(typeof result.error === "string" ? result.error : result.error?.message ?? "Account setup did not finish. Please try again."); return; }
       window.history.replaceState(null, "", publicRegistration ? "/auth/register" : "/auth/invite");
       setComplete(true);
@@ -39,7 +44,7 @@ export function InviteForm({ publicRegistration = false }: { publicRegistration?
         <label>Your name<input name="name" autoComplete="name" required maxLength={120} /></label>
         <label>Email<input name="email" type="email" autoComplete="email" required /></label>
         <label>Choose a password<input name="password" type="password" autoComplete="new-password" required minLength={PASSWORD_MIN_LENGTH} maxLength={PASSWORD_MAX_LENGTH} /></label>
-        <SignupTerms onChange={setLegal} />
+        <SignupTerms key={documentRevision} onChange={setLegal} />
         <p className="auth-error" role="alert">{error}</p>
         <button className="primary-button auth-submit" disabled={pending || !legal?.termsAccepted || !legal.privacyAcknowledged}>{pending ? "Setting up…" : "Create my account"}</button>
       </form>
