@@ -33,7 +33,10 @@
     "db:release": "npm run db:migrate && npm run db:check && npm run db:schema-check",
     "verify:launch": "node scripts/launch/verify.mjs",
     "probe:capacity": "node scripts/launch/capacity-probe.mjs",
-    "drill:database": "node scripts/launch/database-restore-drill.mjs --confirm-disposable-only"
+    "drill:database": "node scripts/launch/database-restore-drill.mjs --confirm-disposable-only",
+    "verify:services": "node --use-env-proxy scripts/launch/service-probe.mjs",
+    "verify:recovery": "node scripts/launch/recovery-evidence.mjs",
+    "verify:customer-journey": "node scripts/launch/customer-journey.mjs"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.62",

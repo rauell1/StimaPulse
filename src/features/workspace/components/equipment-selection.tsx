@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { EquipmentComparison } from "./equipment-comparison";
 import styles from "@/features/equipment/equipment.module.css";
 import type { SizingCatalog } from "@/domain/sizing/catalog";
 import type { PlanDraft } from "../plan-draft";
@@ -17,5 +18,6 @@ export function EquipmentSelection({ draft, catalog, onChange }: { draft: PlanDr
       ["installedInverterUnits", "Installed inverter units"], ["installedPanelCount", "Installed panel count"], ["installedPanelsPerString", "Panels per string"],
       ["installedBatteryBanks", "Installed battery banks"], ["installedBatteryModulesPerBank", "Battery modules per bank"],
     ] as const).map(([key, label]) => <label key={key}>{label}<input type="number" min="1" step="1" value={draft[key] ?? ""} onChange={event => onChange({ [key]: event.target.value === "" ? undefined : Number(event.target.value), autoSize: true })} /></label>)}</div></details>
+    <EquipmentComparison draft={draft} catalog={catalog} onChange={onChange} />
   </section>;
 }

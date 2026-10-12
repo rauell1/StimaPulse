@@ -1,0 +1,9 @@
+import { spawn } from 'node:child_process'; import { execFileSync } from 'node:child_process'; import { mkdir, writeFile } from 'node:fs/promises';
+const report = { checkedAt: new Date().toISOString(), status: 'not_verified', commit: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), worktreeDirty: Boolean(execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }).trim()), scope: 'Authenticated workspace, equipment review, comparison, saved results, proposal and export access on an authorized completed fixture. Signup, actual new calculations, uploads/AI delivery and payment acceptance require the separate disposable customer acceptance checklist.' };
+try {
+  if (!process.env.npm_execpath) throw new Error('Use npm run verify:customer-journey.');
+  if (!process.env.E2E_AUTH_EMAIL || !process.env.E2E_AUTH_PASSWORD || !process.env.E2E_REVIEW_SCENARIO_ID || !process.env.E2E_REVIEW_RUN_ID) throw new Error('Configure isolated E2E customer credentials and a completed authorized scenario/run fixture in environment settings.');
+  const exitCode = await new Promise(resolve => { const child = spawn(process.execPath, [process.env.npm_execpath, 'exec', '--', 'playwright', 'test', 'e2e/customer-project-review.spec.ts', 'e2e/authenticated-workspace.spec.ts'], { stdio: 'inherit', env: { ...process.env, E2E_REQUIRE_AUTH: 'true', E2E_REQUIRE_JOURNEY: 'true' } }); child.on('error', () => resolve(-1)); child.on('exit', code => resolve(code ?? -1)); });
+  report.status = exitCode === 0 ? 'verified' : 'failed'; if (exitCode !== 0) process.exitCode = 1;
+} catch (error) { console.error(error.message); process.exitCode = 1; }
+finally { await mkdir('launch-results', { recursive: true }); await writeFile('launch-results/customer-journey.json', JSON.stringify(report, null, 2)); }

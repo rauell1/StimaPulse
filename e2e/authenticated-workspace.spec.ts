@@ -1,15 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { existsSync } from "node:fs";
-import { authenticatedStorageState } from "./auth-state";
+import { authenticatedStorageState, requireAuth } from "./auth-state";
 
-const hasValidState = Boolean(authenticatedStorageState && existsSync(authenticatedStorageState));
-test.skip(
-  !hasValidState,
-  "No authenticated session storage state available; skipping authenticated workspace specs.",
-);
-if (hasValidState && authenticatedStorageState) {
-  test.use({ storageState: authenticatedStorageState });
-}
+if (authenticatedStorageState) test.use({ storageState: authenticatedStorageState });
+test.beforeEach(() => {
+  const valid = Boolean(authenticatedStorageState && existsSync(authenticatedStorageState));
+  if (requireAuth && !valid) throw new Error("Required workspace coverage needs authenticated E2E state.");
+  test.skip(!valid, "No authenticated session storage state available.");
+});
 
 for (const [route, heading] of [
   ["/workspace/decisions", "Move the recommendation toward implementation."],
@@ -80,7 +78,7 @@ test("assessment steps keep answers and move keyboard focus", async ({ page }) =
   await expect(electricity).toHaveValue("42");
   await page.getByRole("button", { name: /review and save/i }).click();
   await expect(page.getByLabel("Assessment name", { exact: true })).toHaveValue("Backup plan");
-  await expect(page.getByRole("button", { name: "Save assessment", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Calculate my system", exact: true })).toBeVisible();
 });
 
 test("overview page renders without JS errors", async ({ page }) => {
@@ -105,7 +103,7 @@ for (const width of [320, 768]) {
   test(`workspace pages keep controls accessible at ${width}px`, async ({ page }) => {
     test.setTimeout(120000);
     await page.setViewportSize({ width, height: 800 });
-    for (const route of ["/workspace", "/workspace/projects", "/workspace/plan", "/workspace/water", "/workspace/account", "/workspace/organization", "/workspace/support"]) {
+    for (const route of ["/workspace", "/workspace/projects", "/workspace/plan", "/workspace/water", "/workspace/account", "/workspace/organization", "/workspace/support", "/workspace/equipment"]) {
       await page.goto(route);
       await expect(page).not.toHaveURL(/\/auth\/sign-in/);
       await expect(page.locator("#ws-main")).toBeVisible();

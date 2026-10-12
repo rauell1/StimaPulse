@@ -1,0 +1,32 @@
+# Customer project improvements and acceptance
+
+## Equipment comparison and explanations
+
+The assessment equipment section now previews one alternative against the current equipment using the same demand, weather, tariffs and installation quantities. Changes are kept in the editor until **Use alternative in this assessment**; no project or device is modified by comparison. Equipment-based sizing must be enabled. Installed quantities stay fixed when supplied; automatic quantities can change with a model. An incompatible or missing revision produces an error rather than a substituted recommendation. Prices use the saved catalog currency and are not silently converted. Confirm the selection by calculating again to save server results.
+
+Calculation explanations describe reported shortages, clipping, curtailed generation, continuing imports, unassessed equipment compatibility, battery backup checks and missing tariff evidence. These are next steps to investigate, not a diagnosis of physical equipment. The same explanations appear in the saved proposal presentation model and PDF/Word exports, with exact equipment models, revision/source evidence, procurement confirmations and commercial exclusions. Existing organization branding and recorded bills of materials are retained.
+
+## Measured generation and consumption
+
+On a completed report, open **Compare measured generation and consumption**, choose a CSV, review it locally, confirm units/meter boundaries and save the summary. The server independently revalidates the data, organization permission and completed run, then stores only the aggregate summary and CSV fingerprint alongside the result with an audit event. It does not change the assumptions or calculated outputs. Keep the original CSV; the summary replaces any prior summary for that run, and its audit records retain the import fingerprint.
+
+Use explicit timezone timestamps and solar_kw, load_kw and/or grid_import_kw columns. Values must be non-negative kW, not cumulative meter kWh, watts or signed net-grid readings. Supported exporter aliases include Time, PV power (kW), Load power (kW) and Grid import (kW). Other export formats require conversion by the user. Sample intervals must be 15, 30 or 60 minutes. Duplicate/reversed timestamps are rejected; gaps over an hour and intervals with missing endpoints are excluded. No zero filling or last-row extrapolation is performed. Actual energy uses trapezoidal integration; this assumes power samples, not interval-start energy counters. Covered hours and missing readings are shown separately for each channel.
+
+The comparison integrates the saved representative-day hourly profile over only the covered intervals in the site's timezone. It is not matched actual weather, an annual forecast or proof of equipment degradation. Site load excludes separate EV demand unless the installation's meter includes it. Verify measurement boundaries. The optional weather performance service remains available, including its long-term analysis option; saving the basic summary does not require that service. Summaries appear in the report and newly generated proposal downloads. Previously generated JSON artifacts remain their original snapshots.
+
+## Repeatable acceptance and operations
+
+- `npm run verify:launch`: existing complete portable code gate. Use `LAUNCH_BUILD_WEBPACK=true` where required by the workspace layout.
+- `npm run verify:services`: read-only HTTPS liveness, dependency readiness and expected deployment commit. Set PRODUCTION_URL and EXPECTED_SHA when checking a particular release. Requires the supported Node 24 runtime; honors HTTP proxy settings. Writes launch-results/service-probe.json.
+- `npm run verify:customer-journey`: requires isolated E2E customer credentials and E2E_REVIEW_SCENARIO_ID / E2E_REVIEW_RUN_ID for an authorized completed fixture. Runs authenticated shell/form and project review/export checks on desktop and mobile, and writes a dated result even when configuration is absent. Set E2E_BASE_URL to an isolated deployed test environment if it should not start a local app. It does not migrate a database or create production records. Missing credentials are a blocking unverified result, not a passing skip.
+- `npm run verify:recovery`: explicitly set RESTORE_TEST_CONTAINER and RESTORE_TEST_DATABASE to an idle disposable local PostgreSQL database. Restores a uniquely named temporary database, verifies table row counts, migration ledger, RLS policies and foreign-key validity, and removes only the temporary database. Writes launch-results/database-recovery.json. Production sources are rejected by the existing drill safeguards.
+
+Retain dated evidence with the release revision. Reports marked worktreeDirty describe the current modified checkout, not a fully committed release. Each gate states its scope; a dependency check or disposable database restore does not establish launch readiness by itself.
+
+## Steps requiring external access
+
+Authenticated signup, email verification, invitations, file scanning, live NVIDIA extraction, calculation completion and real delivery acceptance still need ordinary customer identities in a disposable environment. Use the customer acceptance checklist in LAUNCH_CODE_VERIFICATION.md. Browser component tests with mocked actions cannot certify live provider delivery. Configure credentials securely in environment settings, never chat or committed files.
+
+GitHub account billing/spending restrictions must be resolved by the account owner. Keep CI checks and branch protections intact. Blob recovery uses the existing `scripts/blob-backup/restore-drill.mjs --confirm-disposable-only` with an authorized Blob credential and creates/deletes only its own probe. Neon point-in-time recovery needs a separate test branch and provider access. Validate backup retention, independent storage and restoration permissions; local tests do not establish them.
+
+The local scanner still needs the Windows PC awake, network available and Docker Desktop running. Container restart policies cannot keep a powered-off or sleeping PC online. Follow MALWARE_SCAN_WORKER.md for startup and health checks. Schedule operations monitoring and confirm an actual scheduled alert and job reconciliation; opening the admin page is not a scheduler test. No new paid service or database migration is required. No production project data was changed during implementation.
