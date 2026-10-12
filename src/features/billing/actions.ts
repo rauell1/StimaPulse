@@ -1,4 +1,5 @@
 "use server";
+import { requireCurrentLegalAcceptance, LegalAcceptanceError } from "@/features/legal/service";
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -17,6 +18,7 @@ import { quotaFailure } from "@/lib/security/reservations";
 
 export type PlanActionState = { error?: string; success?: string };
 function failure(error: unknown): PlanActionState {
+  if (error instanceof LegalAcceptanceError) return { error: error.message };
   if (quotaFailure(error)) return { error: "You can submit up to three plan requests per day. Please wait until tomorrow." };
   if (error instanceof PlanInputError || error instanceof PrivilegedAccessError) return { error: error.message };
   if (error instanceof z.ZodError) return { error: "Check the form and try again." };
@@ -41,6 +43,7 @@ async function requester() {
 export async function requestPlanAction(_previous: PlanActionState, form: FormData): Promise<PlanActionState> {
   try {
     const { principal, organization } = await requester();
+    await requireCurrentLegalAcceptance(principal.id);
     await requestUpgrade(principal, organization.id, form.get("requestedPlan"));
     refresh(); schedulePlanNotifications();
     return { success: "Request saved. Our administrators will arrange payment with you. Your plan changes after payment is confirmed." };

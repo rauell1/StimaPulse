@@ -29,7 +29,7 @@ tests require each content change to be reviewed/versioned and archived; preserv
 old archives rather than replacing historical text. The cookie-purpose consent
 version remains separate; a legal-page header change does not opt users into analytics.
 
-Account settings and first-run onboarding provide unchecked terms/privacy controls.
+Account settings, subscription, team joining and first-run onboarding provide unchecked terms/privacy controls.
 Agreement and notice acknowledgement are separate from optional marketing/analytics.
 The authenticated same-origin API records the user identity, server timestamp,
 operator snapshot, versions and content fingerprints in the server-only platform
@@ -38,12 +38,35 @@ oversized bodies and unavailable shared rate protection; database failures are n
 reported as acceptance. Existing-user receipts are not backfilled or inferred from
 page views. Changes to operator/versions require a fresh explicit receipt.
 
-This is a receipt collection control, not an application-wide acceptance gate.
-Account creation and unrelated APIs are not globally blocked by it. If acceptance
-must precede a particular sale or access grant, implement that agreed contractual
-workflow after the approved terms/order and registration details are settled.
-A user agreeing again after incorporation does not automatically novate a prior
-customer contract; obtain any necessary counterparty agreement separately.
+Email registration and private-invitation signup require a current explicit
+acceptance payload before the provider is contacted or an invitation consumed.
+Receipt identity comes from the successful provider response. If persistence fails
+after an account is created, the response does not report completed signup or retry
+creation: the user must sign in and record agreement before onboarding.
+
+First workspace creation, V1 claiming and team-invitation acceptance require the
+signed-in user's current receipt. Public email registration is at `/auth/register`
+and remains controlled by `PUBLIC_REGISTRATIONS_ENABLED`; the private invitation
+route remains email-bound. Missing operator details block signup and new purchases.
+OAuth provider account creation is controlled by the provider: these changes do not
+claim to prevent creation of an identity directly at Neon. Social sign-in still
+uses the existing rollout policy; application onboarding must have a current receipt.
+
+Pro requests and renewals require current acceptance by the verified requesting
+owner/admin. Paid activation independently checks the organization's authorized
+owner/admin receipt inside the atomic billing statement, including the requester
+when a request is supplied; approval/payment/plan changes roll back together.
+Billing audit entries record the applicable manifest hash. Changed documents or
+operator details require re-review before new purchases. External bank/M-Pesa
+transfers cannot be prevented by this software; arrange those only after the
+validated request/order. A checkbox is not a substitute for an agreed price,
+refund policy or signed customer order.
+
+Existing sign-in, request cancellation, Free downgrade and account deletion are
+not conditioned on agreeing to new terms. `/account` exposes account/privacy controls
+without needing an organization first. Existing use is not backfilled as acceptance.
+Re-agreement after incorporation does not automatically novate old customer
+contracts; obtain any necessary counterparty agreement separately.
 
 ## Publication and operational work still required
 
@@ -65,10 +88,18 @@ No new database migration is required (platform audit RLS from 0036 must be appl
 ## Manual acceptance checks after configuration
 
 1. Open terms/privacy/cookies and confirm the actual operator and consistent contacts.
-2. Sign in and open Account. Both acknowledgement boxes start unchecked.
-3. Record agreement; refresh and verify the accepted timestamp persists.
-4. Confirm analytics/marketing preferences are unchanged.
-5. Change operator details in a disposable environment; the old receipt must no longer
+2. Before signup, verify the button is disabled until both explicit acknowledgement boxes are checked. Missing operator data must block signup without consuming an invitation.
+3. Sign in and open Account. Both acknowledgement boxes start unchecked.
+4. Record agreement; refresh and verify the accepted timestamp persists.
+5. Confirm analytics/marketing preferences are unchanged.
+6. Change operator details in a disposable environment; the old receipt must no longer
    be reported as current. An old open tab must receive 409 until it reloads.
-6. Remove operator configuration or interrupt persistence in a test environment;
+7. Remove operator configuration or interrupt persistence in a test environment;
    no successful receipt may be shown.
+
+8. Attempt new workspace creation, team joining and a Pro request without a current
+   receipt. Each must fail without a write. Confirm cancellation/Free downgrade and
+   account deletion remain accessible.
+9. Create a request, change the operator in a disposable environment, then attempt
+   paid activation. The request remains pending and no payment is recorded until
+   the customer re-reviews current terms.

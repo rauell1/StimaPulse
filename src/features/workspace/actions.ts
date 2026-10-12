@@ -1,4 +1,5 @@
 "use server";
+import { requireCurrentLegalAcceptance, LegalAcceptanceError } from "@/features/legal/service";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -59,6 +60,8 @@ export async function createOrganizationAction(
   }
 
   const organizationId = crypto.randomUUID();
+  try { await requireCurrentLegalAcceptance(authUserId); }
+  catch (error) { return { error: error instanceof LegalAcceptanceError ? error.message : "Legal acceptance could not be checked. Try again later." }; }
   try {
     await db().batch([
       db()

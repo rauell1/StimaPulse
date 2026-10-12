@@ -1,4 +1,5 @@
 "use server";
+import { requireCurrentLegalAcceptance, LegalAcceptanceError } from "@/features/legal/service";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -15,6 +16,7 @@ import { CustomerInputError, createSupportTicket, inviteTeammate, revokeTeamInvi
 import { customerWorkflowsAvailable } from "./availability";
 export type CustomerState = { error?: string; success?: string };
 function failure(error: unknown): CustomerState {
+  if (error instanceof LegalAcceptanceError) return { error: error.message };
   if (error instanceof PrivilegedAccessError) return { error: error.message };
   if (error instanceof CustomerInputError) return { error: error.message };
   if (error instanceof z.ZodError) return { error: "Check the form fields and try again." };
@@ -61,7 +63,7 @@ export async function updateSupportAction(_state: CustomerState, form: FormData)
 }
 export async function acceptTeamAction(_state: CustomerState, form: FormData): Promise<CustomerState> {
   let organizationId: string;
-  try { const { data } = await auth.getSession(); if (!data?.user?.id || data.user.emailVerified !== true) throw new CustomerInputError("Sign in with a verified email before accepting."); if (!await customerWorkflowsAvailable()) throw new CustomerInputError("Team setup is being completed. Please try again later."); organizationId = await acceptTeamInvite(data.user.id, z.string().parse(form.get("token"))); } catch (error) { return failure(error); }
+  try { const { data } = await auth.getSession(); if (!data?.user?.id || data.user.emailVerified !== true) throw new CustomerInputError("Sign in with a verified email before accepting."); if (!await customerWorkflowsAvailable()) throw new CustomerInputError("Team setup is being completed. Please try again later."); await requireCurrentLegalAcceptance(data.user.id); organizationId = await acceptTeamInvite(data.user.id, z.string().parse(form.get("token"))); } catch (error) { return failure(error); }
   const jar = await cookies(); jar.set("StimaPulse-org-v2", organizationId, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 31536000 });
   redirect("/workspace");
 }

@@ -1,5 +1,9 @@
+import { LEGAL_DOCUMENTS } from "../src/features/legal/documents";
 import { expect, test } from "@playwright/test";
 
+test.beforeEach(async ({ page }) => {
+  await page.route("**/api/legal/documents", route => route.fulfill({ contentType: "application/json", body: JSON.stringify({ manifest: { hash: "b".repeat(64), documents: LEGAL_DOCUMENTS, operator: { name: "Example legal operator" } } }) }));
+});
 test("private account setup keeps its token out of page requests and submits the invited email", async ({ page }) => {
   const token = "a".repeat(64);
   const navigations: string[] = [];
@@ -17,9 +21,12 @@ test("private account setup keeps its token out of page requests and submits the
   await page.getByLabel("Your name").fill("Invited User");
   await page.getByLabel("Email", { exact: true }).fill("invited@example.com");
   await page.getByLabel("Choose a password").fill("test-password-123");
+  await expect(page.getByRole("button", { name: "Create my account" })).toBeDisabled();
+  await page.getByRole("checkbox", { name: /I agree to/ }).check();
+  await page.getByRole("checkbox", { name: /I have read/ }).check();
   await page.getByRole("button", { name: "Create my account" }).click();
   await expect(page.getByRole("heading", { name: "Your account is ready." })).toBeVisible();
-  expect(submitted).toEqual({ name: "Invited User", email: "invited@example.com", password: "test-password-123", token });
+  expect(submitted).toEqual({ name: "Invited User", email: "invited@example.com", password: "test-password-123", token, legalAcceptance: { manifestHash: "b".repeat(64), termsAccepted: true, privacyAcknowledged: true } });
   expect(navigations.every(url => !url.includes(token))).toBe(true);
   expect(new URL(page.url()).hash).toBe("");
   await expect(page.getByRole("link", { name: "Continue to my workspace" })).toHaveAttribute("href", "/auth/sign-in?next=%2Fworkspace");
@@ -36,7 +43,23 @@ test("an invitation page without a token cannot submit account creation", async 
   await page.getByLabel("Your name").fill("Invited User");
   await page.getByLabel("Email", { exact: true }).fill("invited@example.com");
   await page.getByLabel("Choose a password").fill("test-password-123");
+  await expect(page.getByRole("button", { name: "Create my account" })).toBeDisabled();
+  await page.getByRole("checkbox", { name: /I agree to/ }).check();
+  await page.getByRole("checkbox", { name: /I have read/ }).check();
   await page.getByRole("button", { name: "Create my account" }).click();
-  await expect(page.locator(".auth-panel [role=alert]")).toContainText("private link");
+  await expect(page.locator(".auth-panel .auth-error")).toContainText("private link");
+  expect(submissions).toBe(0);
+});
+
+test("missing operator documents blocks signup without sending an invitation token", async ({ page }) => {
+  let submissions = 0;
+  await page.route("**/api/legal/documents", route => route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: "Operator details are not configured. Contact support." }) }));
+  await page.route("**/api/invitations/accept", route => { submissions++; return route.abort(); });
+  await page.goto(`/auth/invite#${"a".repeat(64)}`);
+  await page.getByLabel("Your name").fill("Invited User");
+  await page.getByLabel("Email", { exact: true }).fill("invited@example.com");
+  await page.getByLabel("Choose a password").fill("test-password-123");
+  await expect(page.getByText("Operator details are not configured. Contact support.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Create my account" })).toBeDisabled();
   expect(submissions).toBe(0);
 });

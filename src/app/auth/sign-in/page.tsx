@@ -1,3 +1,4 @@
+import { serverEnv } from "@/lib/config/env";
 import { Suspense } from "react";
 import { AuthForm } from "@/features/authentication/components/auth-form";
 
@@ -10,7 +11,7 @@ export default function SignInPage() {
   // auth Route Handler rather than during this Server Component render.
   return (
     <Suspense>
-      <AuthForm />
+      <AuthForm registrationsEnabled={serverEnv().PUBLIC_REGISTRATIONS_ENABLED} />
     </Suspense>
   );
 }

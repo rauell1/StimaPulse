@@ -1,3 +1,4 @@
+import { validateLegalAcceptance, recordSignupAcceptance, LegalAcceptanceError } from "@/features/legal/service";
 import { auth } from "@/lib/auth";
 import { consumeInvitation } from "@/features/access-invitations/service";
 import { readBoundedText, RequestBodyError } from "@/lib/security/request-body";
@@ -22,6 +23,9 @@ export async function POST(request: Request) {
   try { payload = JSON.parse(raw); } catch { return failure("Check your details and try again.", 400); }
   const parsed = signUpSchema.safeParse(payload);
   if (!parsed.success || typeof payload.token !== "string") return failure("Check your name, email and password.", 400);
+  let manifest;
+  try { manifest = validateLegalAcceptance(payload.legalAcceptance); }
+  catch (error) { return failure(error instanceof LegalAcceptanceError ? error.message : "Legal documents could not be checked.", error instanceof LegalAcceptanceError ? error.status : 503); }
   try {
     if (!await consumeInvitation(payload.token, parsed.data.email)) return failure("This invitation is invalid, expired or already used. Ask for a new invitation.", 403);
     // The regular Auth route stays closed. Only this email-bound, consumed
@@ -32,9 +36,10 @@ export async function POST(request: Request) {
     });
     const response = await handler.POST(forwarded, { params: { path: ["sign-up", "email"] } } as never);
     if (!response.ok) return failure("Account setup did not finish. If you already have an account, sign in. Otherwise ask for a new invitation.", 400);
+    await recordSignupAcceptance(response, manifest, "private-invitation");
     response.headers.set("Cache-Control", "no-store");
     return response;
   } catch {
-    return failure("Account setup is unavailable. Please ask for a new invitation and try again.", 503);
+    return failure("Account setup could not finish. If the account was created, sign in and review the terms; otherwise ask for a new invitation.", 503);
   }
 }

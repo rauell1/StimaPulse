@@ -1,4 +1,5 @@
 "use server";
+import { requireCurrentLegalAcceptance, LegalAcceptanceError } from "@/features/legal/service";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -44,6 +45,8 @@ export async function claimV1DataAction(
     return { error: "No claimable V1 data was found for this email." };
   }
 
+  try { await requireCurrentLegalAcceptance(session.user.id); }
+  catch (error) { return { error: error instanceof LegalAcceptanceError ? error.message : "Legal acceptance could not be checked. Try again later." }; }
   try {
     await executeClaim(claim, session.user.id);
   } catch (error) {

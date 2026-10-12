@@ -29,7 +29,7 @@ export async function requestAccountDeletion(): Promise<void> {
     html: message.html,
     text: message.text,
   });
-  redirect("/workspace/account?deletion=requested");
+  redirect("/account?deletion=requested");
 }
 
 export async function confirmAccountDeletion(formData: FormData): Promise<void> {
