@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
-const mocks = vi.hoisted(() => ({ session: vi.fn(), request: vi.fn(), activate: vi.fn(), review: vi.fn(), schedule: vi.fn(), actor: vi.fn(), audit: vi.fn() }));
+const mocks = vi.hoisted(() => ({ session: vi.fn(), request: vi.fn(), activate: vi.fn(), review: vi.fn(), schedule: vi.fn(), actor: vi.fn(), audit: vi.fn(), legal: vi.fn() }));
 vi.mock("@/lib/auth", () => ({ auth: { getSession: mocks.session } }));
 vi.mock("@/features/workspace/queries", () => ({ getWorkspaceContext: async () => ({ organization: { id: "00000000-0000-4000-8000-000000000001" } }) }));
 vi.mock("@/lib/authz/membership", () => ({ resolveActor: mocks.actor }));
@@ -7,6 +7,7 @@ vi.mock("@/lib/billing/service", () => ({ requestUpgrade: mocks.request, activat
 vi.mock("@/lib/billing/notifications", () => ({ schedulePlanNotifications: mocks.schedule }));
 vi.mock("@/db", () => ({ db: () => ({ insert: () => ({ values: mocks.audit }) }) }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("@/features/legal/service", () => ({ requireCurrentLegalAcceptance: mocks.legal, LegalAcceptanceError: class extends Error {} }));
 import { requestPlanAction, confirmPlanPaymentAction } from "./actions";
 beforeEach(() => {
   vi.resetAllMocks();
@@ -36,4 +37,10 @@ it("does not expose database or provider details when a request fails", async ()
   const form = new FormData(); form.set("requestedPlan", "pro");
   expect(JSON.stringify(await requestPlanAction({}, form))).not.toContain("secret database");
   expect(mocks.schedule).not.toHaveBeenCalled();
+});
+
+it("does not request payment or send notices without current acceptance", async () => {
+  mocks.legal.mockRejectedValue(new Error("Acceptance missing"));
+  const form = new FormData(); form.set("requestedPlan", "pro");
+  expect(await requestPlanAction({}, form)).toHaveProperty("error"); expect(mocks.request).not.toHaveBeenCalled(); expect(mocks.schedule).not.toHaveBeenCalled();
 });

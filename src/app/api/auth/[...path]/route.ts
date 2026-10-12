@@ -1,3 +1,6 @@
+import { validateLegalAcceptance, recordSignupAcceptance, LegalAcceptanceError } from "@/features/legal/service";
+import { readBoundedText, RequestBodyError } from "@/lib/security/request-body";
+import { signUpSchema } from "@/features/authentication/schemas/credentials";
 import { auth } from "@/lib/auth";
 import { serverEnv } from "@/lib/config/env";
 import { logger } from "@/lib/observability/logger";
@@ -89,8 +92,28 @@ export async function POST(request: Request, context: { params: Promise<{ path: 
     }
   }
 
+  let signupManifest;
+  if (isSignUp) {
+    if (request.headers.get("origin") !== url.origin) return Response.json({ error: { message: "Origin rejected" } }, { status: 403 });
+    if (!path.endsWith("/sign-up/email")) return Response.json({ error: { message: "Use email registration." } }, { status: 400 });
+    try {
+      const payload = JSON.parse(await readBoundedText(request, 4096));
+      const credentials = signUpSchema.safeParse(payload);
+      if (!credentials.success) return Response.json({ error: { message: "Check your name, email and password." } }, { status: 400 });
+      signupManifest = validateLegalAcceptance(payload.legalAcceptance);
+      request = new Request(request.url, { method: "POST", headers: { "Content-Type": "application/json", Origin: url.origin },
+        body: JSON.stringify({ ...credentials.data, callbackURL: `${url.origin}/workspace` }) });
+    } catch (error) {
+      return Response.json({ error: { message: error instanceof LegalAcceptanceError ? error.message : "Registration could not verify acceptance." } },
+        { status: error instanceof LegalAcceptanceError || error instanceof RequestBodyError ? error.status : 400 });
+    }
+  }
   const params = await context.params;
   const response = await handler.POST(request, { params } as never);
+  if (signupManifest && response.ok) {
+    try { await recordSignupAcceptance(response, signupManifest, "email-signup"); }
+    catch { return Response.json({ error: { message: "Account setup could not record acceptance. Sign in and review the terms before continuing." } }, { status: 503 }); }
+  }
   const providerErrorCode = await getProviderErrorCode(response);
   const setCookies = response.headers.getSetCookie();
   const cookieNames = setCookies.map((c) => c.split("=")[0].trim());

@@ -1,3 +1,4 @@
+import { legalOperatorConfiguration } from "@/features/legal/operator";
 import { PRIVACY_CONTACT_EMAIL } from "@/lib/constants/app";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -7,8 +8,10 @@ import { LegalPageShell } from "@/features/legal/legal-page-shell";
 export const metadata: Metadata = pageMetadata({ title: "Privacy notice", description: "How StimaPulse collects, uses, shares, and protects personal information.", path: "/privacy" });
 
 export default function PrivacyPage() {
+  const contact = legalOperatorConfiguration(process.env).operator?.email ?? PRIVACY_CONTACT_EMAIL;
   return (
     <LegalPageShell
+      documentId="privacy"
       label="Your information"
       title="Privacy notice"
       description="This notice explains what information StimaPulse handles, why we need it, and the choices available to you."
@@ -61,7 +64,7 @@ export default function PrivacyPage() {
       <section>
         <h2>6. Your choices and rights</h2>
         <p>Depending on applicable law, you may ask to access, correct, delete, restrict, object to, or receive a copy of your personal information. You may withdraw optional analytics through the privacy controls and unsubscribe from emails using the link in each message.</p>
-        <p>Signed-in users can request account deletion from Account settings. Other requests can be sent to <a href={`mailto:${PRIVACY_CONTACT_EMAIL}`}>{PRIVACY_CONTACT_EMAIL}</a>. You may also complain to your local data-protection authority, including Kenya&apos;s Office of the Data Protection Commissioner where applicable.</p>
+        <p>Signed-in users can request account deletion from Account settings. Other requests can be sent to <a href={`mailto:${contact}`}>{contact}</a>. You may also complain to your local data-protection authority, including Kenya&apos;s Office of the Data Protection Commissioner where applicable.</p>
       </section>
 
       <section>

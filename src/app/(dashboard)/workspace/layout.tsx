@@ -1,3 +1,4 @@
+import { LegalAcceptanceCard } from "@/features/legal/acceptance-card";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
@@ -128,7 +129,7 @@ export default async function WorkspaceLayout({
               </summary>
               <div className="account-menu-panel">
                 {userEmail && <p className="account-menu-email">{userEmail}</p>}
-                <Link href="/workspace/account">Account settings</Link>
+                <Link href="/account">Account settings</Link>
                 <Link href="/">Public website</Link>
                 <SignOutButton />
               </div>
@@ -161,6 +162,8 @@ export default async function WorkspaceLayout({
       ) : (
         <div className="workspace-standalone shell" id="ws-main" tabIndex={-1}>
           {claimAvailable && <V1ClaimCard />}
+          <p><Link href="/account">Account settings, privacy and deletion</Link></p>
+          <LegalAcceptanceCard />
           <OnboardingForm />
         </div>
       )}

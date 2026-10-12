@@ -1,4 +1,5 @@
 "use client";
+import { LegalAcceptanceCard } from "@/features/legal/acceptance-card";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { PlanForm } from "@/features/billing/plan-form";
@@ -19,5 +20,5 @@ export function TeamInvitationForm({ verified }: { verified: boolean }) {
     return () => cancelAnimationFrame(frame);
   }, []);
   if (!token) return <p>Open the complete invitation link from your email.</p>;
-  return verified ? <PlanForm action={acceptTeamAction} label="Accept invitation"><input type="hidden" name="token" value={token} /></PlanForm> : <p><Link href="/auth/sign-in?next=%2Fteam-invitation">Sign in with the invited email</Link>. Verify your email first if it has not been confirmed.</p>;
+  return verified ? <><LegalAcceptanceCard /><PlanForm action={acceptTeamAction} label="Accept invitation"><input type="hidden" name="token" value={token} /></PlanForm></> : <p><Link href="/auth/sign-in?next=%2Fteam-invitation">Sign in with the invited email</Link>. Verify your email first if it has not been confirmed.</p>;
 }

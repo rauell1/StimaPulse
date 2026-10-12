@@ -14,6 +14,7 @@ import { dispatchPlanNotifications } from "./notifications";
 import { usageReservationQuery } from "@/lib/security/reservations";
 import { effectivePlan } from "./plans";
 import { resolveActor } from "@/lib/authz/membership";
+import { currentLegalManifest } from "@/features/legal/service";
 import { monthWindow } from "./plans";
 
 describe.skipIf(!local)("manual plans on disposable PostgreSQL", () => {
@@ -38,17 +39,55 @@ describe.skipIf(!local)("manual plans on disposable PostgreSQL", () => {
     mocks.execute.mockImplementation(async (query: SQL) => ({ rows: await execute(query) }));
   });
   beforeEach(async () => {
+    vi.stubEnv("LEGAL_OPERATOR_TYPE", "individual"); vi.stubEnv("LEGAL_OPERATOR_NAME", "Integration test operator"); vi.stubEnv("LEGAL_OPERATOR_ADDRESS", "Disposable test address"); vi.stubEnv("LEGAL_CONTACT_EMAIL", "legal@example.test");
+
     org = crypto.randomUUID(); other = crypto.randomUUID(); owner = crypto.randomUUID(); member = crypto.randomUUID();
     await database`INSERT INTO organizations(id,name) VALUES (${org},'Plan test'),(${other},'Foreign plan test')`;
     await database`INSERT INTO organization_members(organization_id,auth_user_id,role) VALUES (${org},${owner},'owner'),(${org},${member},'member')`;
     await database`INSERT INTO neon_auth."user"(id,email,"emailVerified") VALUES (${owner},${principal().email},true),(${member},${member + '@example.test'},true)`;
+    await database`INSERT INTO platform_audit_events(auth_user_id,action,metadata) VALUES(${owner},'legal.terms.accepted',${JSON.stringify({ manifestHash: currentLegalManifest().hash })}::jsonb)`;
     mocks.send.mockReset(); mocks.send.mockResolvedValue({ status: "sent", id: "local-provider-id" });
   });
   afterEach(async () => {
+    await database`DELETE FROM platform_audit_events WHERE auth_user_id IN (${owner},${member})`;
     await database`DELETE FROM organizations WHERE id IN (${org},${other})`;
     await database`DELETE FROM neon_auth."user" WHERE id IN (${owner},${member})`;
   });
-  afterAll(() => database.end());
+  afterAll(async () => { vi.unstubAllEnvs(); await database.end(); });
+
+  it("blocks unpaid requests and paid activation without a current owner receipt, then allows re-review", async () => {
+    await database`DELETE FROM platform_audit_events WHERE auth_user_id=${owner}`;
+    await expect(requestUpgrade(principal(), org, "pro")).rejects.toThrow("Account settings");
+    await expect(activatePlan(payment(), "verified-admin")).rejects.toThrow("current terms");
+    expect((await database`SELECT count(*)::int AS n FROM manual_plan_payments WHERE organization_id=${org}`)[0].n).toBe(0);
+    await database`INSERT INTO platform_audit_events(auth_user_id,action,metadata) VALUES(${owner},'legal.terms.accepted',${JSON.stringify({manifestHash:"stale"})}::jsonb)`;
+    await expect(requestUpgrade(principal(), org, "pro")).rejects.toThrow("Account settings");
+    await database`INSERT INTO platform_audit_events(auth_user_id,action,metadata) VALUES(${owner},'legal.terms.accepted',${JSON.stringify({manifestHash:currentLegalManifest().hash})}::jsonb)`;
+    const id = await requestUpgrade(principal(), org, "pro"); await activatePlan(payment(id), "verified-admin");
+    expect((await database`SELECT plan_tier FROM organizations WHERE id=${org}`)[0].plan_tier).toBe("pro");
+  });
+
+  it("does not approve an earlier request after documents change until the requester reviews again", async () => {
+    const id = await requestUpgrade(principal(), org, "pro");
+    vi.stubEnv("LEGAL_OPERATOR_NAME", "Updated test operator");
+    await expect(activatePlan(payment(id), "verified-admin")).rejects.toThrow("current terms");
+    expect((await database`SELECT status FROM plan_upgrade_requests WHERE id=${id}`)[0].status).toBe("pending");
+    expect((await database`SELECT count(*)::int AS n FROM manual_plan_payments WHERE organization_id=${org}`)[0].n).toBe(0);
+    await database`INSERT INTO platform_audit_events(auth_user_id,action,metadata) VALUES(${owner},'legal.terms.accepted',${JSON.stringify({manifestHash:currentLegalManifest().hash})}::jsonb)`;
+    await activatePlan(payment(id), "verified-admin");
+    expect((await database`SELECT plan_tier FROM organizations WHERE id=${org}`)[0].plan_tier).toBe("pro");
+  });
+
+  it("preserves cancellation and Free downgrade when operator setup is unavailable", async () => {
+    const first = await requestUpgrade(principal(), org, "pro");
+    await activatePlan(payment(first), "verified-admin");
+    const id = await requestUpgrade(principal(), org, "pro");
+    vi.stubEnv("LEGAL_OPERATOR_NAME", "");
+    await reviewRequest(id, owner, "cancelled", org);
+    await activatePlan({ ...payment(), planTier: "free" }, "verified-admin");
+    expect((await database`SELECT status FROM plan_upgrade_requests WHERE id=${id}`)[0].status).toBe("cancelled");
+    expect((await database`SELECT plan_tier FROM organizations WHERE id=${org}`)[0].plan_tier).toBe("free");
+  });
 
   it("saves one concurrent request and queues both administrator notifications once", async () => {
     const results = await Promise.allSettled([requestUpgrade(principal(), org, "pro"), requestUpgrade(principal(), org, "pro")]);

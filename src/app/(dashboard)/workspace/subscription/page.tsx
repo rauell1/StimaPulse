@@ -1,3 +1,4 @@
+import { LegalAcceptanceCard } from "@/features/legal/acceptance-card";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { sql } from "drizzle-orm";
@@ -39,6 +40,7 @@ export default async function SubscriptionPage() {
     </section>
     <p>Your draft and planning preview do not use your calculation allowance. Choosing Calculate results uses one calculation, even if you later cancel it or it does not finish. Opening saved results does not use another calculation. Everyone uses the same calculation method.</p>
     {pending && <section className="subscription-summary"><div><h2>Request pending</h2><p>We are reviewing your request for {PLANS.pro.name}. We will arrange payment with you directly.</p></div>{manage && <PlanForm action={cancelPlanRequestAction} label="Cancel request"><input type="hidden" name="requestId" value={String(pending.id)} /></PlanForm>}</section>}
+    <LegalAcceptanceCard />
     <div className="subscription-plans">{Object.entries(PLANS).map(([tier, item]) => <section className="subscription-card" key={tier}>
       <h2>{item.name}</h2><p>{item.description}</p><p><strong>{item.calculationsPerMonth} calculations per month</strong></p>
       {tier === "free" ? <p>Planning previews, saved results and data exports.</p> : <p>Word and PDF proposals, custom tariffs, optimization, procurement, fleet and financial tools.</p>}

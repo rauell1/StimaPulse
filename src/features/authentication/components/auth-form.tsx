@@ -11,7 +11,7 @@ import { authClient } from "@/lib/auth-client";
 import { WaitlistForm } from "@/features/waitlist/components/waitlist-form";
 
 /** Minimal existing-member sign-in. Neon Auth remains the identity/session owner. */
-export function AuthForm() {
+export function AuthForm({ registrationsEnabled = false }: { registrationsEnabled?: boolean }) {
   const [view, setView] = useState<"signin" | "waitlist">("signin");
   const [error, setError] = useState("");
   const [verificationRequired, setVerificationRequired] = useState(false);
@@ -127,9 +127,9 @@ export function AuthForm() {
           </Link>
           <p className="auth-signup-line">
             No account?{" "}
-            <button type="button" className="link-button" onClick={() => setView("waitlist")}>
+            {registrationsEnabled ? <Link href="/auth/register">Create an account</Link> : <button type="button" className="link-button" onClick={() => setView("waitlist")}>
               Join the waitlist
-            </button>
+            </button>}
           </p>
           <p className="auth-help-line">
             Need to verify your email?{" "}
