@@ -56,6 +56,7 @@ test("missing operator documents blocks signup without sending an invitation tok
   await page.route("**/api/legal/documents", route => route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: "Operator details are not configured. Contact support." }) }));
   await page.route("**/api/invitations/accept", route => { submissions++; return route.abort(); });
   await page.goto(`/auth/invite#${"a".repeat(64)}`);
+  await page.getByRole("button", { name: "Reject Non-Essential", exact: true }).click();
   await page.getByLabel("Your name").fill("Invited User");
   await page.getByLabel("Email", { exact: true }).fill("invited@example.com");
   await page.getByLabel("Choose a password").fill("test-password-123");
