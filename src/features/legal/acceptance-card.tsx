@@ -31,17 +31,17 @@ export function LegalAcceptanceCard() {
     } catch { setMessage("Acceptance was not recorded. Check your connection and try again."); }
     finally { setBusy(false); }
   }
-  return <section className="ws-card" aria-label="Legal documents and acceptance">
-    <h2>Legal documents</h2><p>Terms acceptance is separate from optional analytics and marketing choices.</p>
-    {Object.values(state?.manifest?.documents ?? LEGAL_DOCUMENTS).map(doc => <p key={doc.version}><Link href={doc.path} target="_blank" rel="noopener noreferrer">{doc.title}</Link> <small>{doc.version}</small></p>)}
+  return <section className="ws-card legal-acceptance" aria-label="Legal documents and acceptance">
+    <h2>Legal documents</h2><p className="ws-muted">Terms acceptance is separate from optional analytics and marketing choices.</p>
+    <ul className="legal-acceptance-docs">{Object.values(state?.manifest?.documents ?? LEGAL_DOCUMENTS).map(doc => <li key={doc.version}><Link href={doc.path} target="_blank" rel="noopener noreferrer">{doc.title}</Link> <small>{doc.version}</small></li>)}</ul>
     {!state && <p role="status">Loading acceptance history...</p>}
     {state?.error && <p role="status">{state.error}</p>}
-    {state?.manifest && <p>Service operator: {state.manifest.operator.name}.</p>}
-    {state?.accepted ? <p role="status">Current terms accepted{state.acceptedAt ? ` on ${new Date(state.acceptedAt).toLocaleString()}` : ""}. Your server receipt records the operator and document versions.</p> : state?.manifest ? <>
-      <label><input type="checkbox" checked={terms} onChange={e => setTerms(e.target.checked)} /> I agree to the current Terms of service.</label>
-      <label><input type="checkbox" checked={privacy} onChange={e => setPrivacy(e.target.checked)} /> I have read the Privacy notice. This does not opt me into marketing or analytics.</label>
-      <button type="button" className="btn btn-primary" disabled={!terms || !privacy || busy} onClick={accept}>{busy ? "Recording..." : "Record terms acceptance"}</button>
-    </> : null}
+    {state?.manifest && <p className="ws-muted">Service operator: {state.manifest.operator.name}.</p>}
+    {state?.accepted ? <p role="status" className="legal-acceptance-done">Current terms accepted{state.acceptedAt ? ` on ${new Date(state.acceptedAt).toLocaleString()}` : ""}. Your server receipt records the operator and document versions.</p> : state?.manifest ? <div className="legal-acceptance-form">
+      <label><input type="checkbox" checked={terms} onChange={e => setTerms(e.target.checked)} /><span>I agree to the current Terms of service.</span></label>
+      <label><input type="checkbox" checked={privacy} onChange={e => setPrivacy(e.target.checked)} /><span>I have read the Privacy notice. This does not opt me into marketing or analytics.</span></label>
+      <button type="button" className="primary-button" disabled={!terms || !privacy || busy} onClick={accept}>{busy ? "Recording..." : "Record terms acceptance"}</button>
+    </div> : null}
     {state?.receiptExists && <p><a href="/api/legal/acceptance/export">Download your latest acceptance record (JSON)</a></p>}
     {message && <p role="alert">{message}</p>}
   </section>;
