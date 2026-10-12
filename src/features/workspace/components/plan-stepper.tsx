@@ -35,6 +35,7 @@ import { SaveScenarioForm, type SiteOption } from "./save-scenario-form";
 import { ProjectDocuments, type ProjectDocumentAsset } from "./project-documents";
 import { SolarLookup } from "./solar-lookup";
 import { BatteryPerformanceSummary } from "./battery-performance";
+import { tariffEvidencePreset } from "../tariff-evidence-preset";
 import { EquipmentCompatibility } from "./equipment-compatibility";
 import { EquipmentSelection } from "./equipment-selection";
 import { WorkbookSizingOptions } from "./workbook-sizing-options";
@@ -164,7 +165,7 @@ export function PlanStepper({
   orgAssets?: ProjectDocumentAsset[];
 }) {
   const [step, setStep] = useState(0);
-  const stepNames = ["Your power needs", "Your system", "Review and save"];
+  const stepNames = ["Your power needs", "Your system", "Review and calculate"];
   function goToStep(next: number) {
     setStep(next);
     requestAnimationFrame(() => document.getElementById(`assessment-step-${next}`)?.focus());
@@ -226,6 +227,7 @@ export function PlanStepper({
 
   return (
     <>
+      {initialDraft && JSON.stringify(draft) !== JSON.stringify(initialDraft) && <p role="status">Inputs changed. Calculate again to update your saved results; the estimate below reflects your edits.</p>}
       <div className="draft-save-status" role="status" aria-live="polite">
         <span>{publishing ? "Saving your assessment…" : autosave.label}</span>
         {autosave.hasError && <button type="button" className="text-link" onClick={() => void autosave.retry()}>Retry saving</button>}
@@ -697,6 +699,7 @@ export function PlanStepper({
             </button>
             <SaveScenarioForm
               disabled={!equipmentCatalog.ready}
+              tariffPreset={tariffEvidencePreset(draft, regionalTariffs ?? [])}
               sites={sites}
               draft={draft}
               scenarioId={scenarioId}
@@ -712,7 +715,7 @@ export function PlanStepper({
     </div>
     <div className="assessment-step-actions">
       {step > 0 && <button type="button" className="secondary-button" onClick={() => goToStep(step - 1)}>Back</button>}
-      {step < 2 && <button type="button" className="primary-button" onClick={() => goToStep(step + 1)}>{step === 0 ? "Continue to your system" : "Review your assessment"}</button>}
+      {step < 2 && <button type="button" className="primary-button" onClick={() => goToStep(step + 1)}>{step === 0 ? "Continue to your system" : "Review and calculate"}</button>}
     </div>
     {step === 1 && topLevelSizing && (
       <details className="full-width-engineering-report engineering-details" style={{ marginTop: "32px", padding: "32px", background: "#fff", borderTop: "1px solid var(--line)" }}>

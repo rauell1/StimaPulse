@@ -1,20 +1,21 @@
+import { z } from "zod";
+import { tariffEvidencePreset } from "@/features/workspace/tariff-evidence-preset";
 import { ResultProgress } from "@/features/workspace/components/result-progress";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getWorkspaceContext } from "@/features/workspace/queries";
 import { getScenario } from "@/features/workspace/scenario-queries";
-import { listRuns } from "@/features/workspace/run-queries";
+import { listRuns, getRunRecord } from "@/features/workspace/run-queries";
 import { ScenarioActions } from "@/features/workspace/components/scenario-row-actions";
 import { RequestRunButton, CancelRunButton, DeleteRunButton } from "@/features/workspace/components/run-controls";
 import { ProjectJourney } from "@/features/workspace/components/project-journey";
-import { resolveWorkspaceEquipment } from "@/features/workspace/equipment-context";
+import { draftWithSavedEquipment, resolveWorkspaceEquipment } from "@/features/workspace/equipment-context";
 import { marketFor } from "@/features/workspace/plan-draft";
 import { nextStepFor } from "@/features/workspace/next-step";
 import { safeQuery } from "@/features/workspace/safe-query";
 import { DegradedNotice } from "@/features/workspace/components/degraded-notice";
 import { formatMoneyMinor } from "@/lib/format";
 import { LocalTime } from "@/components/local-time";
-import { computeAllInRate } from "@/domain/tariffs";
 import { loadKplcCatalog } from "@/lib/tariffs/kplc-store";
 import { expireStalledRuns } from "@/lib/jobs/run-recovery";
 import { scheduleAuthoritativeRunRecovery } from "@/features/workspace/run-kickoff";
@@ -32,24 +33,28 @@ export const runtime = "nodejs";
 export const maxDuration = 60;
 export const metadata = { title: "Project" };
 
-export default async function ProjectPage({ params }: { params: Promise<{ scenarioId: string }> }) {
+export default async function ProjectPage({ params, searchParams }: { params: Promise<{ scenarioId: string }>; searchParams: Promise<{ run?: string; calculating?: string }> }) {
   const context = await getWorkspaceContext();
   if (!context?.organization) redirect("/auth/sign-in");
   const { scenarioId } = await params;
+  const queryParams = await searchParams;
+  const followRunId = queryParams.calculating === "1" && z.uuid().safeParse(queryParams.run).success ? queryParams.run : null;
   const detail = await safeQuery("project detail", async () => {
     await expireStalledRuns(context.organization!.id, scenarioId);
-    const [scenario, runs] = await Promise.all([
+    const [scenario, runs, followed] = await Promise.all([
       getScenario(context.organization!.id, scenarioId),
       listRuns(context.organization!.id, scenarioId),
+      followRunId ? getRunRecord(context.organization!.id, followRunId) : Promise.resolve(null),
     ]);
-    return { scenario, runs };
+    return { scenario, runs, followed };
   });
   if (!detail.ok) return <DegradedNotice />;
   if (!detail.data.scenario) notFound();
 
   const scenario = detail.data.scenario;
   const runs = detail.data.runs;
-  const run = scenario.latestRun;
+  const followed = detail.data.followed?.scenarioId === scenarioId && detail.data.followed.authority === "authoritative" ? detail.data.followed : null;
+  const run = followed?.status === "succeeded" && followed.outputs ? followed : scenario.latestRun;
   const outputs = run?.outputs ?? null;
   const hasInFlightRun = runs.some(
     (r) =>
@@ -59,7 +64,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ scenar
   // Refreshing the organization-scoped project can resume interrupted delivery.
   // Only the newest active run is considered, and its atomic lease prevents
   // overlapping refreshes or a queued callback from doing duplicate work.
-  const pendingRun = runs.find(r => r.authority === "authoritative" && (r.status === "queued" || r.status === "running"));
+  const pendingRun = followed && ["queued", "running"].includes(followed.status) ? followed : runs.find(r => r.authority === "authoritative" && (r.status === "queued" || r.status === "running"));
   if (pendingRun) scheduleAuthoritativeRunRecovery(pendingRun.id);
   const nextStep = nextStepFor({
     id: scenario.id,
@@ -85,36 +90,11 @@ export default async function ProjectPage({ params }: { params: Promise<{ scenar
     },
   }[nextStep.kind];
   const market = scenario.draft ? marketFor(scenario.draft.countryCode) : null;
-  const equipment = scenario.draft ? await safeQuery("project equipment", () => resolveWorkspaceEquipment(scenario.draft!, context.organization!.id)) : null;
+  const equipment = scenario.draft && !followed ? await safeQuery("project equipment", () => resolveWorkspaceEquipment(scenario.draft!, context.organization!.id)) : null;
   if (equipment && !equipment.ok) return <DegradedNotice />;
-  const resolvedDraft = equipment?.ok ? equipment.data : null;
+  const resolvedDraft = followed && scenario.draft ? draftWithSavedEquipment(scenario.draft, followed.inputs) : equipment?.ok ? equipment.data : null;
   const tariffCatalog = await loadKplcCatalog();
-  const tariffProfile = resolvedDraft ? tariffCatalog.profiles.filter(profile => profile.countryCode === resolvedDraft.countryCode).find((profile) => {
-    const offPeak = profile.structure.energyWindows[0]?.pricePerKwhMinor ?? 0;
-    const peakWindow = profile.structure.energyWindows.find((window) => window.startHour >= 6 && window.startHour < 22);
-    const peak = peakWindow?.pricePerKwhMinor ?? 0;
-    const demand = profile.structure.demandChargeMinorPerKwMonth / 100 || null;
-    const baseRatesMatch = Math.abs(resolvedDraft.offPeakPriceMajor - offPeak / 100) < 0.01
-      && Math.abs(resolvedDraft.peakPriceMajor - peak / 100) < 0.01;
-    const billedRatesMatch = Math.abs(resolvedDraft.offPeakPriceMajor - computeAllInRate(offPeak, profile.structure.surcharges) / 100) < 0.01
-      && Math.abs(resolvedDraft.peakPriceMajor - (peak > 0 ? computeAllInRate(peak, profile.structure.surcharges) / 100 : 0)) < 0.01;
-    return (baseRatesMatch || billedRatesMatch) && (resolvedDraft.demandChargePerKwMajor ?? null) === demand;
-  }) : undefined;
-  const tariffPreset = tariffProfile ? (() => {
-    const peakWindow = tariffProfile.structure.energyWindows.find((window) => window.startHour >= 6 && window.startHour < 22);
-    const demand = tariffProfile.structure.demandChargeMinorPerKwMonth;
-    const rateText = peakWindow
-      ? `Day ${market?.currency} ${resolvedDraft!.peakPriceMajor.toFixed(2)}/kWh · Night ${market?.currency} ${resolvedDraft!.offPeakPriceMajor.toFixed(2)}/kWh`
-      : `${market?.currency} ${resolvedDraft!.offPeakPriceMajor.toFixed(2)}/kWh`;
-    return {
-      label: tariffProfile.customerClass,
-      priceSummary: demand > 0 ? `${rateText} · Demand ${market?.currency} ${(demand / 100).toLocaleString()}/kVA` : rateText,
-      sourceUrl: tariffProfile.sourceUrl,
-      reviewedAt: tariffProfile.lastReviewed,
-      effectiveFrom: tariffProfile.effectiveFrom,
-      effectiveTo: tariffProfile.effectiveTo,
-    };
-  })() : null;
+  const tariffPreset = resolvedDraft ? tariffEvidencePreset(resolvedDraft, tariffCatalog.profiles) : null;
   const money = (minor: number) => market
     ? formatMoneyMinor(minor, market.currency, market.minorUnitExponent, market.countryCode)
     : String(minor);
@@ -153,13 +133,14 @@ export default async function ProjectPage({ params }: { params: Promise<{ scenar
         </div>
       </header>
 
-      <ResultProgress active={hasInFlightRun} />
+      <ResultProgress active={followed ? ["queued", "running"].includes(followed.status) : hasInFlightRun} resultHref={followed?.status === "succeeded" && followed.outputs ? `/workspace/projects/${scenario.id}/report/${followed.id}` : undefined} />
+      {followed && ["failed", "cancelled"].includes(followed.status) && <p role="alert">{followed.status === "failed" ? "This calculation could not finish. Your inputs are saved. Review them and calculate again." : "Calculation stopped. Your inputs remain saved."} <Link href={`/workspace/projects/${scenario.id}/assessment`}>Review and retry</Link></p>}
       <ProjectJourney
         scenarioId={scenario.id}
         projectName={scenario.name}
         siteName={scenario.siteName}
         stage="overview"
-        proposalRunId={outputs ? run?.id : null}
+        proposalRunId={outputs && run?.authority === "authoritative" ? run.id : null}
       />
 
       <section className="ws-card" id="recommendation" aria-label="Recommendation">

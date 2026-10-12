@@ -1,5 +1,14 @@
 "use server";
 
+import { calculationDatabaseCode } from "./calculation-errors";
+import type { SizingCatalog } from "@/domain/sizing/catalog";
+import { reviewedInputs } from "@/domain/decision-evidence";
+import { assumptionFingerprint, evidenceIdentity, runIdempotencyKey } from "./calculation-identity";
+import { dispatchCalculation } from "./calculation-dispatch";
+import { requestAuthoritativeRunAction } from "./run-actions";
+import { outboxInsert } from "@/lib/jobs/outbox";
+import { reserveUsage, quotaFailure } from "@/lib/security/reservations";
+import { effectivePlan, PLANS, monthWindow, type PlanTier } from "@/lib/billing/plans";
 import { loadSizingCatalog } from "./sizing-catalog-source";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -12,14 +21,15 @@ import {
   scenarios,
   assumptionSets,
   calculationRuns,
+  calculationRunEvents,
   auditEvents,
 } from "@/db/schema";
 import { resolveActor } from "@/lib/authz/membership";
 import { can, type Action } from "@/lib/authz/policy";
 import { logger } from "@/lib/observability/logger";
 import { emitTelemetry } from "@/lib/observability/telemetry";
-import { runPreview, ENGINE_NAME, ENGINE_VERSION } from "@/domain/engine";
-import { SCHEMA_VERSION } from "@/domain/schema";
+import { runPreview, ENGINE_NAME, ENGINE_VERSION, SERVER_ENGINE_NAME } from "@/domain/engine";
+import { SCHEMA_VERSION, type PreviewInputs } from "@/domain/schema";
 import {
   draftToPreviewInputs,
   planDraftSchema,
@@ -51,10 +61,11 @@ const saveScenarioSchema = z.object({
 interface AuthorizedScenarioContext {
   authUserId: string;
   organizationId: string;
+  plan: PlanTier;
 }
 
 async function authorize(
-  action: Action,
+  action: Action, extra?: Action,
 ): Promise<AuthorizedScenarioContext | { error: string }> {
   const { data: session } = await auth.getSession();
   if (!session?.user) redirect("/auth/sign-in");
@@ -62,10 +73,10 @@ async function authorize(
   const organizationId = context?.organization?.id;
   if (!organizationId) return { error: "Create an organization first." };
   const actor = await resolveActor(session.user.id, organizationId);
-  if (!actor || !can(actor, action, { organizationId })) {
+  if (!actor || !can(actor, action, { organizationId }) || (extra && !can(actor, extra, { organizationId }))) {
     return { error: "You don't have permission for this action." };
   }
-  return { authUserId: session.user.id, organizationId };
+  return { authUserId: session.user.id, organizationId, plan: effectivePlan(actor) };
 }
 
 /** Site must belong to the caller's org (404-style null otherwise). */
@@ -114,12 +125,16 @@ async function nextAssumptionVersion(scenarioId: string): Promise<number> {
   return rows.length === 0 ? 1 : rows[rows.length - 1].version + 1;
 }
 
-export async function saveScenarioAction(
-  _previous: ActionState,
-  formData: FormData,
-): Promise<ActionState> {
-  const ctx = await authorize("scenario.create");
-  if ("error" in ctx) return ctx;
+export async function saveScenarioAction(previous: ActionState, formData: FormData): Promise<ActionState> {
+  return saveAssessment(previous, formData, false);
+}
+export async function calculateScenarioAction(previous: ActionState, formData: FormData): Promise<ActionState> {
+  return saveAssessment(previous, formData, true);
+}
+async function saveAssessment(_previous: ActionState, formData: FormData, calculate: boolean): Promise<ActionState> {
+  const authorization = await authorize("scenario.create", calculate ? "run.request-authoritative" : undefined);
+  if ("error" in authorization) return authorization;
+  const ctx = authorization;
 
   let payload: z.infer<typeof saveScenarioSchema>;
   try {
@@ -150,22 +165,57 @@ export async function saveScenarioAction(
   if (payload.draftKey && !payload.scenarioId && !payload.draftKey.startsWith("new:")) return { error: "Reload the assessment and try again." };
 
   // Server-side authoritative-for-preview computation from validated inputs.
-  let inputs;
+  let inputs: PreviewInputs;
+  let catalog: SizingCatalog;
   let result;
   try {
-    const catalog = await loadSizingCatalog(ctx.organizationId, payload.draft.countryCode);
+    catalog = await loadSizingCatalog(ctx.organizationId, payload.draft.countryCode);
     inputs = draftToPreviewInputs(payload.draft, { catalog });
-    result = {
-      ...runPreview(inputs),
-      outlook: persistMultiDayOutlook(runMultiDay(payload.draft, catalog, 60)),
-    };
+    if (calculate) {
+      try { inputs = reviewedInputs(inputs, formData, ctx.authUserId); }
+      catch { return { error: "Confirm current electricity prices, source and dates before calculating.", fieldErrors: { tariffReviewed: "Review the electricity price source and dates." } }; }
+    }
+
   } catch (error) {
     logger.error("scenario save: preview failed", {
       reason: error instanceof Error ? error.message : "unknown",
     });
-    return { error: "These inputs cannot be simulated. Adjust and try again." };
+    const message = error instanceof Error && /^(The selected|Select the exact|Equipment compatibility|Enable equipment|Enter both|Installed equipment|Workspace equipment|No compatible|The requested)/.test(error.message) ? error.message : "Review the energy inputs before calculating. Your changes remain in this form.";
+    return { error: message };
   }
 
+  async function reuseSavedCalculation(): Promise<ActionState | null> {
+    if (!calculate) return null;
+    const rows = await db().select({ id: scenarios.id, name: scenarios.name, assumptionSetId: scenarios.activeAssumptionSetId }).from(scenarios)
+      .innerJoin(sites, eq(sites.id, scenarios.siteId)).where(and(eq(sites.organizationId, ctx.organizationId), eq(scenarios.siteId, payload.siteId), isNull(scenarios.deletedAt), payload.scenarioId ? eq(scenarios.id, payload.scenarioId) : eq(scenarios.name, payload.name))).limit(1);
+    const saved = rows[0];
+    if (!saved?.assumptionSetId) return null;
+    const sets = await db().select({ data: assumptionSets.data }).from(assumptionSets).where(eq(assumptionSets.id, saved.assumptionSetId)).limit(1);
+    const savedInputs = (sets[0]?.data as { previewInputs?: PreviewInputs } | undefined)?.previewInputs;
+    if (!savedInputs || assumptionFingerprint(savedInputs) !== assumptionFingerprint(inputs!)) return null;
+    const database = db();
+    try { await database.batch([
+      database.update(scenarios).set({ name: payload.name }).where(eq(scenarios.id, saved.id)),
+      database.insert(auditEvents).values({ organizationId: ctx.organizationId, authUserId: ctx.authUserId, action: "scenario.calculate.reused", subjectType: "scenario", subjectId: saved.id }),
+      ...(payload.draftKey ? [database.execute(finishDraftQuery(ctx.organizationId, ctx.authUserId, payload.draftKey))] : []),
+    ]); } catch (error) {
+      if (calculationDatabaseCode(error) === "23505") return { error: "Choose a different assessment name.", fieldErrors: { name: "This project already has an assessment with that name." } };
+      return { error: "Your saved calculation could not be accessed. Reload and try again." };
+    }
+    const request = new FormData();
+    for (const key of ["tariffReviewed", "tariffSourceUrl", "tariffReviewedAt", "tariffEffectiveFrom", "tariffEffectiveTo"]) request.set(key, String(formData.get(key) ?? ""));
+    request.set("scenarioId", saved.id);
+    request.set("expectedAssumptionSetId", saved.assumptionSetId);
+    return requestAuthoritativeRunAction({}, request);
+  }
+  const reused = await reuseSavedCalculation();
+  if (reused) return reused;
+  try {
+    result = {
+      ...runPreview(inputs),
+      outlook: persistMultiDayOutlook(runMultiDay(payload.draft, catalog, 60)),
+    };
+  } catch { return { error: "These energy inputs could not be calculated. Review them and try again." }; }
   const scenarioId = payload.scenarioId ?? crypto.randomUUID();
   const assumptionSetId = crypto.randomUUID();
   const runId = crypto.randomUUID();
@@ -173,6 +223,7 @@ export async function saveScenarioAction(
     ? await nextAssumptionVersion(scenarioId)
     : 1;
   const now = new Date();
+  const calculationId = calculate ? crypto.randomUUID() : null;
 
   try {
     const database = db();
@@ -210,6 +261,16 @@ export async function saveScenarioAction(
       metadata: { assumptionVersion: version },
     });
 
+    const calculationWrites = calculationId ? [
+      reserveUsage(ctx.organizationId, calculationId, "authoritative-run", 1, PLANS[ctx.plan].calculationsPerDay),
+      reserveUsage(ctx.organizationId, crypto.randomUUID(), "plan-run", 1, PLANS[ctx.plan].calculationsPerMonth, monthWindow()),
+      outboxInsert("authoritative-run", calculationId, ctx.organizationId),
+      database.insert(calculationRuns).values({ id: calculationId, scenarioId, assumptionSetId, engineName: SERVER_ENGINE_NAME, engineVersion: ENGINE_VERSION,
+        schemaVersion: SCHEMA_VERSION, authority: "authoritative", status: "queued", inputs, requestedBy: ctx.authUserId,
+        idempotencyKey: runIdempotencyKey(scenarioId, assumptionSetId, evidenceIdentity(formData)) }),
+      database.insert(calculationRunEvents).values({ runId: calculationId, sequence: 1, eventType: "queued" }),
+      database.insert(auditEvents).values({ organizationId: ctx.organizationId, authUserId: ctx.authUserId, action: "run.request-authoritative", subjectType: "calculation_run", subjectId: calculationId }),
+    ] : [];
     const draftFinished = payload.draftKey ? [database.execute(finishDraftQuery(ctx.organizationId,ctx.authUserId,payload.draftKey))] : [];
     if (payload.scenarioId) {
       await database.batch([
@@ -224,6 +285,7 @@ export async function saveScenarioAction(
           .where(eq(scenarios.id, scenarioId)),
         runInsert,
         auditInsert,
+        ...calculationWrites,
         ...draftFinished,
       ]);
     } else {
@@ -238,10 +300,19 @@ export async function saveScenarioAction(
         assumptionInsert,
         runInsert,
         auditInsert,
+        ...calculationWrites,
         ...draftFinished,
       ]);
     }
   } catch (error) {
+    const uniqueConflict = calculationDatabaseCode(error) === "23505";
+    if (calculate && (uniqueConflict || quotaFailure(error))) {
+      const reusedAfterConflict = await reuseSavedCalculation();
+      if (reusedAfterConflict) return reusedAfterConflict;
+    }
+    if (quotaFailure(error)) return { error: "Your calculation allowance has been reached. Check Plan and usage before calculating." };
+    if (uniqueConflict && payload.scenarioId) return { error: "Another change was saved while calculating. Reload the latest assessment and try again." };
+    if (uniqueConflict) return { error: "An assessment with this name already exists. Open it before changing its inputs.", fieldErrors: { name: "Choose a different name or open the existing assessment." } };
     const cause = (error as Error)?.cause as { constraint?: string } | undefined;
     if (cause?.constraint === "scenarios_site_name_unique") {
       return { error: "Choose a different assessment name.", fieldErrors: {name: "This project already has an assessment with that name."} };
@@ -261,6 +332,7 @@ export async function saveScenarioAction(
   });
   revalidatePath("/workspace");
   revalidatePath("/workspace/projects");
+  if (calculationId) { dispatchCalculation(calculationId); redirect(`/workspace/projects/${scenarioId}?run=${calculationId}&calculating=1`); }
   redirect(`/workspace/projects/${scenarioId}`);
 }
 

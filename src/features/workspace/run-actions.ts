@@ -1,10 +1,12 @@
 "use server";
 
+import { calculationDatabaseCode } from "./calculation-errors";
 import { reviewedInputs } from "@/domain/decision-evidence";
-import { createHash } from "node:crypto";
+import { evidenceIdentity, runIdempotencyKey } from "./calculation-identity";
+import { dispatchCalculation } from "./calculation-dispatch";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { and, eq, like, desc } from "drizzle-orm";
+import { and, eq, like, desc, isNull } from "drizzle-orm";
 import { auth } from "@/lib/auth";
 import { db } from "@/db";
 import {
@@ -18,8 +20,6 @@ import {
 import { resolveActor } from "@/lib/authz/membership";
 import { can, type Action } from "@/lib/authz/policy";
 import { outboxInsert } from "@/lib/jobs/outbox";
-import { dispatchOutbox } from "@/lib/jobs/outbox";
-import { serverEnv } from "@/lib/config/env";
 import { effectivePlan, PLANS, monthWindow } from "@/lib/billing/plans";
 import { reserveUsage, quotaFailure } from "@/lib/security/reservations";
 import {
@@ -36,7 +36,6 @@ import {
   solarProviderCapabilities,
 } from "@/lib/solar/google-solar";
 import { getWorkspaceContext } from "./queries";
-import { processAuthoritativeRun } from "./run-worker";
 import { scheduleAuthoritativeRunRecovery } from "./run-kickoff";
 import { expireStalledRuns, terminateRun } from "@/lib/jobs/run-recovery";
 
@@ -51,14 +50,6 @@ import type { ActionState } from "./schemas";
  * requests are deduplicated by an idempotency key over (scenario,
  * assumption set, engine, versions) - identical inputs yield the same run.
  */
-
-function runIdempotencyKey(scenarioId: string, assumptionSetId: string, evidence: string): string {
-  return createHash("sha256")
-    .update(
-      [scenarioId, assumptionSetId, SERVER_ENGINE_NAME, ENGINE_VERSION, SCHEMA_VERSION, evidence].join("|"),
-    )
-    .digest("hex");
-}
 
 async function authorize(action: Action) {
   const { data: session } = await auth.getSession();
@@ -82,7 +73,7 @@ async function scenarioWithAssumptions(scenarioId: string, organizationId: strin
     .from(scenarios)
     .innerJoin(sites, eq(scenarios.siteId, sites.id))
     .where(
-      and(eq(scenarios.id, scenarioId), eq(sites.organizationId, organizationId)),
+      and(eq(scenarios.id, scenarioId), eq(sites.organizationId, organizationId), isNull(scenarios.deletedAt), isNull(sites.deletedAt)),
     )
     .limit(1);
   return rows[0] ?? null;
@@ -102,27 +93,6 @@ export async function requestAuthoritativeRunAction(
     return { error: "Save the scenario's assumptions before running." };
   }
 
-  // Idempotency: an identical succeeded run already answers this request.
-  const baseKey = runIdempotencyKey(scenarioId, scenario.assumptionSetId, JSON.stringify([formData.get("tariffSourceUrl"),formData.get("tariffReviewedAt"),formData.get("tariffEffectiveFrom"),formData.get("tariffEffectiveTo")]));
-  await expireStalledRuns(ctx.organizationId, scenarioId);
-  const existing = await db()
-    .select({ id: calculationRuns.id, status: calculationRuns.status, idempotencyKey: calculationRuns.idempotencyKey })
-    .from(calculationRuns)
-    .where(like(calculationRuns.idempotencyKey, `${baseKey}%`))
-    .orderBy(desc(calculationRuns.createdAt))
-    .limit(1);
-    
-  if (existing[0]?.status === "succeeded") {
-    redirect(`/workspace/projects/${scenarioId}?run=${existing[0].id}`);
-  }
-  if (existing[0] && ["queued", "running"].includes(existing[0].status)) {
-    return { error: "An identical run is already in progress." };
-  }
-
-  const attemptMatch = existing[0]?.idempotencyKey?.match(/-(\d+)$/);
-  const attempt = attemptMatch ? parseInt(attemptMatch[1], 10) + 1 : (existing.length > 0 ? 1 : 0);
-  const key = attempt === 0 ? baseKey : `${baseKey}-${attempt}`;
-
   const setRows = await db()
     .select({ data: assumptionSets.data })
     .from(assumptionSets)
@@ -132,6 +102,31 @@ export async function requestAuthoritativeRunAction(
     ?.previewInputs;
   if (!inputs) return { error: "This scenario has no stored inputs." };
   try { inputs=reviewedInputs(inputs,formData,ctx.authUserId); } catch { return {error:"Provide current, reviewed tariff evidence with matching currency."}; }
+
+  const expectedSet = formData.get("expectedAssumptionSetId");
+  if (expectedSet && expectedSet !== scenario.assumptionSetId) return { error: "The assessment changed while calculating. Reload the latest inputs and try again." };
+
+  // Idempotency: an identical succeeded run already answers this request.
+  const baseKey = runIdempotencyKey(scenarioId, scenario.assumptionSetId, evidenceIdentity(formData));
+  await expireStalledRuns(ctx.organizationId, scenarioId);
+  const existing = await db()
+    .select({ id: calculationRuns.id, status: calculationRuns.status, outputs: calculationRuns.outputs, idempotencyKey: calculationRuns.idempotencyKey })
+    .from(calculationRuns)
+    .where(like(calculationRuns.idempotencyKey, `${baseKey}%`))
+    .orderBy(desc(calculationRuns.createdAt))
+    .limit(1);
+    
+  if (existing[0]?.status === "succeeded" && existing[0].outputs) {
+    redirect(`/workspace/projects/${scenarioId}/report/${existing[0].id}`);
+  }
+  if (existing[0] && ["queued", "running"].includes(existing[0].status)) {
+    scheduleAuthoritativeRunRecovery(existing[0].id);
+    redirect(`/workspace/projects/${scenarioId}?run=${existing[0].id}&calculating=1`);
+  }
+
+  const attemptMatch = existing[0]?.idempotencyKey?.match(/-(\d+)$/);
+  const attempt = attemptMatch ? parseInt(attemptMatch[1], 10) + 1 : (existing.length > 0 ? 1 : 0);
+  const key = attempt === 0 ? baseKey : `${baseKey}-${attempt}`;
 
   const runId = crypto.randomUUID();
   const database = db();
@@ -169,55 +164,25 @@ export async function requestAuthoritativeRunAction(
       }),
     ]);
   } catch (error: unknown) {
-    if (quotaFailure(error)) return { error: "Your calculation allowance has been reached. Check Plan and usage for your remaining allowance or request an upgrade." };
-    if (
-      typeof error === "object" &&
-      error !== null &&
-      "code" in error &&
-      error.code === "23505" &&
-      "message" in error &&
-      typeof error.message === "string" &&
-      error.message.includes("idempotency")
-    ) {
-      return { error: "An identical run is already in progress." };
+    if (quotaFailure(error) || calculationDatabaseCode(error) === "23505") {
+      const raced = await db().select({ id: calculationRuns.id, status: calculationRuns.status, outputs: calculationRuns.outputs }).from(calculationRuns)
+        .where(eq(calculationRuns.idempotencyKey, key)).limit(1);
+      if (raced[0]?.status === "succeeded" && raced[0].outputs) redirect(`/workspace/projects/${scenarioId}/report/${raced[0].id}`);
+      if (raced[0] && ["queued", "running"].includes(raced[0].status)) {
+        scheduleAuthoritativeRunRecovery(raced[0].id);
+        redirect(`/workspace/projects/${scenarioId}?run=${raced[0].id}&calculating=1`);
+      }
+      if (quotaFailure(error)) return { error: "Your calculation allowance has been reached. Check Plan and usage for your remaining allowance or request an upgrade." };
+      return { error: "The assessment changed while calculating. Reload and try again." };
     }
     throw error;
   }
 
-  const dispatch = { mode: serverEnv().BACKGROUND_JOBS_MODE };
-  if (dispatch.mode === "qstash") {
-    // Register before publication: failed callbacks must not leave a new run
-    // waiting for a separately configured reconciliation cron.
-    scheduleAuthoritativeRunRecovery(runId, async () => {
-      try {
-        const result = await dispatchOutbox();
-        if (result.failed) emitTelemetry({ event: "jobs.dispatch_failed", failed: result.failed });
-      } catch {
-        emitTelemetry({ event: "jobs.dispatch_failed" });
-      }
-    });
-  }
-
-  emitTelemetry({
-    event: "run.authoritative.requested",
-    organizationId: ctx.organizationId,
-    runId,
-    scenarioId,
-    mode: dispatch.mode,
-  });
-
-  if (dispatch.mode === "inline") {
-    try {
-      await processAuthoritativeRun(runId);
-    } catch {
-      await terminateRun(ctx.organizationId, runId, "failed");
-      revalidatePath(`/workspace/projects/${scenarioId}`);
-      return { error: "The run failed - see the run history for details." };
-    }
-  }
+  const mode = dispatchCalculation(runId);
+  emitTelemetry({ event: "run.authoritative.requested", organizationId: ctx.organizationId, runId, scenarioId, mode });
 
   revalidatePath(`/workspace/projects/${scenarioId}`);
-  redirect(`/workspace/projects/${scenarioId}?run=${runId}`);
+  redirect(`/workspace/projects/${scenarioId}?run=${runId}&calculating=1`);
 }
 
 export async function cancelRunAction(

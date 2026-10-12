@@ -22,6 +22,9 @@ export function TariffEvidenceFields({
   changeTariffHref?: string;
 }) {
   const [useCustomSource, setUseCustomSource] = useState(!preset);
+  const [reviewed, setReviewed] = useState(false);
+  const [custom, setCustom] = useState({ tariffSourceUrl: "", tariffReviewedAt: "", tariffEffectiveFrom: "", tariffEffectiveTo: "" });
+  function edit(key: keyof typeof custom, value: string) { setCustom(previous => ({ ...previous, [key]: value })); setReviewed(false); }
 
   return (
     <fieldset className={styles.fieldset}>
@@ -35,12 +38,12 @@ export function TariffEvidenceFields({
           </div>
           <div className={styles.actions}>
             <label className={styles.confirmation}>
-              <input name="tariffReviewed" type="checkbox" required />
+              <input name="tariffReviewed" type="checkbox" required checked={reviewed} onChange={event => setReviewed(event.target.checked)} />
               <span>Matches my bill</span>
             </label>
             {changeTariffHref ? <Link className={styles.secondaryAction} href={changeTariffHref}>Change tariff</Link> : null}
           </div>
-          <button className={styles.textAction} type="button" onClick={() => setUseCustomSource(true)}>
+          <button className={styles.textAction} type="button" onClick={() => { setUseCustomSource(true); setReviewed(false); }}>
             Use my own bill or price schedule
           </button>
           <input name="tariffSourceUrl" type="hidden" value={preset.sourceUrl} />
@@ -56,31 +59,31 @@ export function TariffEvidenceFields({
               <p className={styles.selectedLabel}>Use my own bill or price schedule</p>
               <p className={styles.description}>Add the source so this calculation can be checked later.</p>
             </div>
-            {preset ? <button className={styles.textAction} type="button" onClick={() => setUseCustomSource(false)}>Use selected KPLC tariff</button> : null}
+            {preset ? <button className={styles.textAction} type="button" onClick={() => { setUseCustomSource(false); setReviewed(false); }}>Use selected KPLC tariff</button> : null}
           </div>
           <div className={styles.grid}>
             <label className={`${styles.field} ${styles.source}`}>
               <span>Link to the bill or price schedule</span>
-              <input name="tariffSourceUrl" type="url" required />
+              <input name="tariffSourceUrl" value={custom.tariffSourceUrl} onChange={event => edit("tariffSourceUrl", event.target.value)} type="url" required />
               <FieldError name="tariffSourceUrl" />
             </label>
             <label className={styles.field}>
               <span>Date checked</span>
-              <input name="tariffReviewedAt" type="date" required />
+              <input name="tariffReviewedAt" value={custom.tariffReviewedAt} onChange={event => edit("tariffReviewedAt", event.target.value)} type="date" required />
               <FieldError name="tariffReviewedAt" />
             </label>
             <label className={styles.field}>
               <span>Prices apply from</span>
-              <input name="tariffEffectiveFrom" type="date" required />
+              <input name="tariffEffectiveFrom" value={custom.tariffEffectiveFrom} onChange={event => edit("tariffEffectiveFrom", event.target.value)} type="date" required />
               <FieldError name="tariffEffectiveFrom" />
             </label>
             <label className={styles.field}>
               <span>Valid until (if shown)</span>
-              <input name="tariffEffectiveTo" type="date" />
+              <input name="tariffEffectiveTo" value={custom.tariffEffectiveTo} onChange={event => edit("tariffEffectiveTo", event.target.value)} type="date" />
               <FieldError name="tariffEffectiveTo" />
             </label>
             <label className={styles.checkbox}>
-              <input name="tariffReviewed" type="checkbox" required />
+              <input name="tariffReviewed" type="checkbox" required checked={reviewed} onChange={event => setReviewed(event.target.checked)} />
               <span>I checked these prices and the currency against this source.</span>
               <FieldError name="tariffReviewed" />
             </label>

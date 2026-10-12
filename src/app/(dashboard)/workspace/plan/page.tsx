@@ -19,6 +19,7 @@ import { eq, desc } from "drizzle-orm";
 import { loadKplcCatalog } from "@/lib/tariffs/kplc-store";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 export const metadata = { title: "New assessment" };
 
 export default async function PlanPage({
