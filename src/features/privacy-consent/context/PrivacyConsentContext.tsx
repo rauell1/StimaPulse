@@ -12,6 +12,7 @@ import { CookieScannerEngine } from "../engine/cookie-scanner";
 import { ConsentLoggerEngine } from "../engine/consent-logger";
 
 const STORAGE_KEY = CONSENT_STORAGE_KEY;
+const DEFAULTS_DISMISSED_KEY = "StimaPulse-cookie-defaults-dismissed";
 const LANG_STORAGE_KEY = "StimaPulse-privacy-lang-v2";
 const THEME_STORAGE_KEY = "StimaPulse-privacy-theme-v2";
 
@@ -52,6 +53,7 @@ interface PrivacyConsentContextType {
   openPreferenceCenter: () => void;
   closePreferenceCenter: () => void;
   openBanner: () => void;
+  dismissBanner: () => void;
   rescanCookies: () => void;
 }
 
@@ -121,10 +123,15 @@ export function PrivacyConsentProvider({ children }: { children: React.ReactNode
           blocker.init();
           setBlockerEngine(blocker);
         } catch {
-          setIsBannerVisible(true);
+          const blocker = new AutoBlockerEngine(DEFAULT_CATEGORIES);
+          blocker.init();
+          setBlockerEngine(blocker);
+          initializeIABTCFStub(DEFAULT_CATEGORIES, userRegion === "EU");
+          setIsBannerVisible(localStorage.getItem(DEFAULTS_DISMISSED_KEY) !== CONSENT_POLICY_VERSION);
         }
       } else {
-        setIsBannerVisible(true);
+        setIsBannerVisible(localStorage.getItem(DEFAULTS_DISMISSED_KEY) !== CONSENT_POLICY_VERSION);
+        initializeIABTCFStub(DEFAULT_CATEGORIES, userRegion === "EU");
         const blocker = new AutoBlockerEngine(DEFAULT_CATEGORIES);
         blocker.init();
         setBlockerEngine(blocker);
@@ -159,7 +166,7 @@ export function PrivacyConsentProvider({ children }: { children: React.ReactNode
         localStorage.setItem(STORAGE_KEY,JSON.stringify({policyVersion:parsed.success?CONSENT_POLICY_VERSION:receipt.policyVersion,categories:next,receiptPending:false}));
         setCategories(next);updateGoogleConsentModeV2(next);blockerEngine?.updateConsent(next);
         if(parsed.success) {setHasConsented(true);setIsBannerVisible(false);}
-        if(!parsed.success) {setHasConsented(false);setIsBannerVisible(true);}
+        if(!parsed.success) {setHasConsented(false);setIsBannerVisible(localStorage.getItem(DEFAULTS_DISMISSED_KEY)!==CONSENT_POLICY_VERSION);}
       } catch { /* Unavailable receipts never create new consent. */ }
     };
     // First synchronization follows hydration; poll and tab focus cover other sessions.
@@ -258,6 +265,12 @@ export function PrivacyConsentProvider({ children }: { children: React.ReactNode
         openPreferenceCenter: () => setIsPreferenceCenterOpen(true),
         closePreferenceCenter: () => setIsPreferenceCenterOpen(false),
         openBanner: () => setIsBannerVisible(true),
+        dismissBanner: () => {
+          // Dismissal is not consent: preserve denied optional categories and do
+          // not create a consent receipt or enable tracking.
+          try { localStorage.setItem(DEFAULTS_DISMISSED_KEY, CONSENT_POLICY_VERSION); } catch { /* Keep dismissal usable when storage is unavailable. */ }
+          setIsBannerVisible(false);
+        },
         rescanCookies,
       }}
     >

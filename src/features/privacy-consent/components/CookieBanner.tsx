@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePrivacyConsent } from "../context/PrivacyConsentContext";
 import { SUPPORTED_LANGUAGES } from "../config/i18n-translations";
@@ -9,6 +9,8 @@ import type { SupportedLanguage } from "../types/consent";
 export function CookieBanner() {
   const {
     isBannerVisible,
+    isPreferenceCenterOpen,
+    dismissBanner,
     region,
     theme,
     language,
@@ -21,6 +23,16 @@ export function CookieBanner() {
     toggleCcpaOptOut,
   } = usePrivacyConsent();
 
+  const banner = useRef<HTMLElement>(null);
+  const [interacting, setInteracting] = useState(false);
+  useEffect(() => {
+    if (!isBannerVisible || isPreferenceCenterOpen || interacting) return;
+    const timer = window.setTimeout(() => {
+      if (!banner.current?.contains(document.activeElement)) dismissBanner();
+    }, 8000);
+    return () => window.clearTimeout(timer);
+  }, [isBannerVisible, isPreferenceCenterOpen, interacting, dismissBanner]);
+
   if (!isBannerVisible) return null;
 
   const themeClasses = {
@@ -32,6 +44,11 @@ export function CookieBanner() {
 
   return (
     <aside
+      ref={banner}
+      onMouseEnter={() => setInteracting(true)}
+      onMouseLeave={() => setInteracting(false)}
+      onFocusCapture={() => setInteracting(true)}
+      onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setInteracting(false); }}
       className={`fixed bottom-24 left-4 right-4 md:bottom-6 md:left-auto md:right-6 md:max-w-xl z-50 p-6 rounded-2xl border ${themeClasses} transition-all duration-300 animate-in fade-in slide-in-from-bottom-6`}
       role="dialog"
       aria-labelledby="cookie-banner-title"

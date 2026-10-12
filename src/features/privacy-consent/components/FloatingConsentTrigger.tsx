@@ -4,14 +4,14 @@ import { useEffect, useState } from "react";
 import { usePrivacyConsent } from "../context/PrivacyConsentContext";
 
 export function FloatingConsentTrigger() {
-  const { openPreferenceCenter, hasConsented, isBannerVisible } = usePrivacyConsent();
+  const { openPreferenceCenter, isBannerVisible } = usePrivacyConsent();
   const [expanded, setExpanded] = useState(true);
 
   useEffect(() => {
-    if (!hasConsented || isBannerVisible) return;
+    if (isBannerVisible) return;
     const timer = window.setTimeout(() => setExpanded(false), 3500);
     return () => window.clearTimeout(timer);
-  }, [hasConsented, isBannerVisible]);
+  }, [isBannerVisible]);
 
   return (
     <button
