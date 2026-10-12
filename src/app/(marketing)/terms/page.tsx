@@ -1,3 +1,4 @@
+import { legalOperatorConfiguration } from "@/features/legal/operator";
 import { PRIVACY_CONTACT_EMAIL } from "@/lib/constants/app";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -7,8 +8,10 @@ import { LegalPageShell } from "@/features/legal/legal-page-shell";
 export const metadata: Metadata = pageMetadata({ title: "Terms of service", description: "The terms that apply when you access or use StimaPulse.", path: "/terms" });
 
 export default function TermsPage() {
+  const contact = legalOperatorConfiguration(process.env).operator?.email ?? PRIVACY_CONTACT_EMAIL;
   return (
     <LegalPageShell
+      documentId="terms"
       label="Using StimaPulse"
       title="Terms of service"
       description="These terms describe the rules and responsibilities that apply when you access StimaPulse."
@@ -23,7 +26,7 @@ export default function TermsPage() {
       <section><h2>8. Suspension and termination</h2><p>We may restrict or terminate access where reasonably necessary to protect users, comply with law, prevent abuse, or enforce these terms. You may stop using StimaPulse and request account deletion through Account settings.</p></section>
       <section><h2>9. Liability</h2><p>To the extent permitted by law, StimaPulse is not responsible for indirect or consequential losses, lost profits, or losses caused by relying on unverified inputs or estimates. Nothing in these terms excludes liability that cannot legally be excluded.</p></section>
       <section><h2>10. Privacy and changes</h2><p>Our <Link href="/privacy">Privacy Notice</Link> explains how we handle personal information. We may update these terms as the service changes. Material updates will be communicated when reasonably required.</p></section>
-      <section><h2>11. Governing law and contact</h2><p>These terms are governed by the laws of Kenya, subject to any mandatory rights that apply where you live. Questions can be sent to <a href={`mailto:${PRIVACY_CONTACT_EMAIL}`}>{PRIVACY_CONTACT_EMAIL}</a>.</p></section>
+      <section><h2>11. Governing law and contact</h2><p>These terms are governed by the laws of Kenya, subject to any mandatory rights that apply where you live. Questions can be sent to <a href={`mailto:${contact}`}>{contact}</a>.</p></section>
     </LegalPageShell>
   );
 }

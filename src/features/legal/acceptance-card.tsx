@@ -1,0 +1,42 @@
+"use client";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import type { LegalOperator } from "./operator";
+import { LEGAL_DOCUMENTS } from "./documents";
+type State = { manifest?: { hash: string; operator: LegalOperator; documents: typeof LEGAL_DOCUMENTS }; accepted?: boolean; acceptedAt?: string | null; error?: string };
+export function LegalAcceptanceCard() {
+  const [state, setState] = useState<State | null>(null);
+  const [terms, setTerms] = useState(false);
+  const [privacy, setPrivacy] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  useEffect(() => {
+    let active = true;
+    fetch("/api/legal/acceptance", { cache: "no-store" }).then(r => r.json()).then(data => { if (active) setState(data); }).catch(() => { if (active) setState({ error: "Legal document history is unavailable. Try again later." }); });
+    return () => { active = false; };
+  }, []);
+  async function accept() {
+    if (!state?.manifest || !terms || !privacy) return;
+    setBusy(true); setMessage("");
+    try {
+      const response = await fetch("/api/legal/acceptance", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ manifestHash: state.manifest.hash, termsAccepted: terms, privacyAcknowledged: privacy }) });
+      const result = await response.json();
+      if (!response.ok || !result.accepted) { setMessage(result.error ?? "Acceptance was not recorded."); return; }
+      setState({ ...state, accepted: true, acceptedAt: result.acceptedAt });
+    } catch { setMessage("Acceptance was not recorded. Check your connection and try again."); }
+    finally { setBusy(false); }
+  }
+  return <section className="ws-card" aria-label="Legal documents and acceptance">
+    <h2>Legal documents</h2><p>Terms acceptance is separate from optional analytics and marketing choices.</p>
+    {Object.values(state?.manifest?.documents ?? LEGAL_DOCUMENTS).map(doc => <p key={doc.version}><Link href={doc.path} target="_blank" rel="noopener noreferrer">{doc.title}</Link> <small>{doc.version}</small></p>)}
+    {!state && <p role="status">Loading acceptance history...</p>}
+    {state?.error && <p role="status">{state.error}</p>}
+    {state?.manifest && <p>Service operator: {state.manifest.operator.name}.</p>}
+    {state?.accepted ? <p role="status">Current terms accepted{state.acceptedAt ? ` on ${new Date(state.acceptedAt).toLocaleString()}` : ""}. Your server receipt records the operator and document versions.</p> : state?.manifest ? <>
+      <label><input type="checkbox" checked={terms} onChange={e => setTerms(e.target.checked)} /> I agree to the current Terms of service.</label>
+      <label><input type="checkbox" checked={privacy} onChange={e => setPrivacy(e.target.checked)} /> I have read the Privacy notice. This does not opt me into marketing or analytics.</label>
+      <button type="button" className="btn btn-primary" disabled={!terms || !privacy || busy} onClick={accept}>{busy ? "Recording..." : "Record terms acceptance"}</button>
+    </> : null}
+    {message && <p role="alert">{message}</p>}
+  </section>;
+}

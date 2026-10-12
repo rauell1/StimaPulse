@@ -1,3 +1,4 @@
+import { legalOperatorConfiguration } from "@/features/legal/operator";
 import { loadFailedJobs, type FailedJob } from "@/lib/operations/failed-jobs";
 import { JobRetry } from "@/features/operations/job-retry";
 import { redirect } from "next/navigation";
@@ -41,6 +42,10 @@ export default async function HealthPage() {
   const { status: dbStatus, latencyMs: dbLatency } = await checkDatabase();
 
   const checks: { name: string; status: string; details: string }[] = [];
+  const legal = legalOperatorConfiguration(process.env);
+  checks.push({ name: "Legal operator setup", status: legal.operator ? "ok" : "warning",
+    details: legal.operator ? "Public operator details configured. Registration, document approval and regulatory compliance are not verified by this check."
+      : `Operator details incomplete (${legal.missing.join(", ")}). Configure LEGAL_OPERATOR_TYPE, LEGAL_OPERATOR_NAME, LEGAL_OPERATOR_ADDRESS, LEGAL_CONTACT_EMAIL and company registration number if incorporated. Do not claim incorporation before approval.` });
   try {
     const [queue] = await db().select({
       pending_scans: sql<number>`count(*) filter (where scan_status in ('pending', 'scanning'))::int`,

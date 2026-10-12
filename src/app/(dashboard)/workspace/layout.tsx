@@ -1,3 +1,4 @@
+import { LegalAcceptanceCard } from "@/features/legal/acceptance-card";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
@@ -161,6 +162,7 @@ export default async function WorkspaceLayout({
       ) : (
         <div className="workspace-standalone shell" id="ws-main" tabIndex={-1}>
           {claimAvailable && <V1ClaimCard />}
+          <LegalAcceptanceCard />
           <OnboardingForm />
         </div>
       )}
