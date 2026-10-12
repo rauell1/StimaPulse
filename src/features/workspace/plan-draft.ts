@@ -105,6 +105,14 @@ export const planDraftSchema = z.object({
   autoCost: z.boolean().default(false),
   architecture: z.enum(["auto", "hybrid", "grid-tied", "off-grid"]).default("auto"),
   preferredBrand: z.string().default("auto"),
+  installedInverterUnits: z.number().int().min(1).max(100000).optional(),
+  installedPanelCount: z.number().int().min(1).max(100000).optional(),
+  installedPanelsPerString: z.number().int().min(1).max(100000).optional(),
+  installedBatteryBanks: z.number().int().min(1).max(100000).optional(),
+  installedBatteryModulesPerBank: z.number().int().min(1).max(100000).optional(),
+  selectedInverterId: z.string().max(120).nullable().default(null),
+  selectedPanelId: z.string().max(120).nullable().default(null),
+  selectedBatteryId: z.string().max(120).nullable().default(null),
   phase: z.enum(["auto", "1P", "3P"]).default("auto"),
   dcAcRatio: z.number().min(0.8).max(2).default(1.3),
   panelWatts: z.number().min(100).max(1000).default(620),
@@ -198,6 +206,14 @@ export interface PlanDraft {
   autoCost: boolean;
   architecture: Architecture | "auto";
   preferredBrand: string;
+  installedInverterUnits?: number;
+  installedPanelCount?: number;
+  installedPanelsPerString?: number;
+  installedBatteryBanks?: number;
+  installedBatteryModulesPerBank?: number;
+  selectedInverterId: string | null;
+  selectedPanelId: string | null;
+  selectedBatteryId: string | null;
   phase: Phase | "auto";
   dcAcRatio: number;
   panelWatts: number;
@@ -287,6 +303,7 @@ export function defaultDraft(): PlanDraft {
     autoCost: true,
     architecture: "auto",
     preferredBrand: "auto",
+    selectedInverterId: null, selectedPanelId: null, selectedBatteryId: null,
     phase: "auto",
     dcAcRatio: 1.3,
     panelWatts: 620,
@@ -370,6 +387,14 @@ export function draftToSizingRequest(draft: PlanDraft): SizingRequest {
     exportAllowed: draft.exportAllowed,
     architecture: draft.architecture,
     preferredBrand: draft.preferredBrand,
+    installedInverterUnits: draft.installedInverterUnits,
+    installedPanelCount: draft.installedPanelCount,
+    installedPanelsPerString: draft.installedPanelsPerString,
+    installedBatteryBanks: draft.installedBatteryBanks,
+    installedBatteryModulesPerBank: draft.installedBatteryModulesPerBank,
+    selectedInverterId: draft.selectedInverterId,
+    selectedPanelId: draft.selectedPanelId,
+    selectedBatteryId: draft.selectedBatteryId,
     phase: draft.phase,
     targetPvKwp: draft.autoSize ? undefined : draft.pvKwp,
     dcAcRatio: draft.dcAcRatio,
@@ -410,6 +435,7 @@ export function resolveAutomaticDraft(
   draft: PlanDraft;
   sizing: BuildableSystem;
 } {
+  if (!draft.autoSize && (draft.selectedInverterId || draft.selectedPanelId || draft.selectedBatteryId)) throw new Error("Enable equipment-based sizing when selecting exact equipment models.");
   const sizing = sizingForDraft(draft, catalog);
   if (!draft.autoSize) return { draft, sizing };
   const batteryEquipment = sizing.battery.product
@@ -455,9 +481,10 @@ export function toMinor(major: number, exponent: number): number {
 
 export function draftToPreviewInputs(
   draft: PlanDraft,
-  options: { varyDailyLoadTotal?: boolean; dayIndex?: number } = {},
+  options: { varyDailyLoadTotal?: boolean; dayIndex?: number; catalog?: SizingCatalog } = {},
 ): PreviewInputs {
-  const resolved = resolveAutomaticDraft(draft);
+  const resolved = resolveAutomaticDraft(draft, options.catalog ?? DEFAULT_SIZING_CATALOG);
+  if (resolved.sizing.equipmentCompatibility?.some(check => check.status === "fail")) throw new Error("Equipment compatibility failed. Review the voltage, MPPT current and battery BMS checks before calculating.");
   draft = resolved.draft;
   const market = marketFor(draft.countryCode);
   const minor = (major: number) => toMinor(major, market.minorUnitExponent);
@@ -532,15 +559,15 @@ export function draftToPreviewInputs(
     },
     inverter: {
       acKw: Math.max(draft.inverterAcKw, 0.1),
-      efficiencyFrac: draft.autoSize
+      efficiencyFrac: draft.autoSize || draft.selectedInverterId
         ? resolved.sizing.inverter.product.efficiencyFrac
         : 0.96,
     },
     battery: {
       usableKwh: draft.batteryKwh,
-      maxChargeKw: draft.batteryPowerKw,
+      maxChargeKw: draft.autoSize ? resolved.sizing.battery.maxChargePowerKw ?? resolved.sizing.battery.maxPowerKw : draft.batteryPowerKw,
       maxDischargeKw: draft.batteryPowerKw,
-      roundTripEffFrac: 0.92,
+      roundTripEffFrac: draft.autoSize ? resolved.sizing.battery.product?.roundTripEfficiencyFrac ?? 0.92 : 0.92,
       reserveFrac: draft.reservePct / 100,
       initialSocFrac: Math.max(0.5, draft.reservePct / 100),
     },
@@ -558,11 +585,11 @@ export function draftToPreviewInputs(
       // Vietnam-style rules cap export as a share of installed capacity; a
       // fixed-kW cap is the other common form. Undefined = no export limit.
       exportLimitKw:
-        draft.exportCapMode === "kw" && draft.exportCapKw && draft.exportCapKw > 0
+        draft.exportCapMode === "kw" && draft.exportCapKw !== null && draft.exportCapKw >= 0
           ? draft.exportCapKw
           : draft.exportCapMode === "pct-of-pv" &&
-              draft.exportCapPctOfPv &&
-              draft.exportCapPctOfPv > 0
+              draft.exportCapPctOfPv !== null &&
+              draft.exportCapPctOfPv >= 0
             ? (draft.exportCapPctOfPv / 100) * draft.pvKwp
             : undefined,
       outageHours: Array.from(

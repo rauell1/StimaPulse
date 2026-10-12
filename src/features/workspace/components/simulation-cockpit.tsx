@@ -1,5 +1,8 @@
 "use client";
 
+import { useEquipmentCatalog } from "@/features/equipment/use-equipment-catalog";
+import { EquipmentCompatibility } from "./equipment-compatibility";
+import { EquipmentSelection } from "./equipment-selection";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { runPreview } from "@/domain/engine";
@@ -87,9 +90,11 @@ function flowExplanation(hour: HourFlow, draft: PlanDraft): string {
   return "Demand is balanced with no material grid, battery, or generator flow in this interval.";
 }
 
-export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, siteName, scenarios, catalog = DEFAULT_SIZING_CATALOG }: SimulationCockpitProps) {
+export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, siteName, scenarios, catalog: initialCatalog = DEFAULT_SIZING_CATALOG }: SimulationCockpitProps) {
   const [, startTransition] = useTransition();
   const [draft, setDraft] = useState(initialDraft);
+  const equipmentCatalog = useEquipmentCatalog(initialCatalog, draft.countryCode);
+  const catalog = equipmentCatalog.catalog ?? initialCatalog;
   const draftRef = useRef(initialDraft);
   const sessionStartDraftRef = useRef(initialDraft);
   const dayNumberRef = useRef(1);
@@ -107,21 +112,22 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
 
   const simulationActive = isSavedScenario || sessionStatus === "active";
   const generatedHistory = useMemo(() => {
-    if (!simulationActive) return null;
+    if (!simulationActive || !equipmentCatalog.ready) return null;
     try {
       return runMultiDay(draft, catalog, isSavedScenario ? outlookDays : dayNumber);
     } catch {
       return null;
     }
-  }, [catalog, dayNumber, draft, isSavedScenario, outlookDays, simulationActive]);
+  }, [catalog, dayNumber, draft, equipmentCatalog.ready, isSavedScenario, outlookDays, simulationActive]);
 
   const multiDay = isSavedScenario || dayNumber >= 2 ? generatedHistory : null;
 
   const outcome = useMemo(() => {
+    if (!equipmentCatalog.ready) return { result: null, activeDraft: null, sizing: null, error: equipmentCatalog.error ?? "Loading equipment for this market..." };
     if (!simulationActive) return { result: null, activeDraft: null, sizing: null, error: null };
     try {
       const resolved = resolveAutomaticDraft(draft, catalog);
-      const baseResult = runPreview(draftToPreviewInputs(resolved.draft));
+      const baseResult = runPreview(draftToPreviewInputs(resolved.draft, { catalog }));
       const generatedResult = !isSavedScenario && generatedHistory?.latest
         ? { ...baseResult, ...generatedHistory.latest }
         : null;
@@ -134,7 +140,7 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
     } catch (error) {
       return { result: null, activeDraft: null, sizing: null, error: error instanceof Error ? error.message : "Simulation failed." };
     }
-  }, [catalog, draft, generatedHistory, isSavedScenario, simulationActive]);
+  }, [catalog, draft, equipmentCatalog.ready, equipmentCatalog.error, generatedHistory, isSavedScenario, simulationActive]);
 
 
   useEffect(() => {
@@ -302,12 +308,17 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
     );
   }
 
-  if (!outcome.result) return <p className="auth-error" role="alert">The simulation cannot run with these inputs: {outcome.error}</p>;
+  if (!outcome.result) return <div>
+    {equipmentCatalog.ready && <EquipmentSelection draft={draft} catalog={catalog} onChange={patch => { setDraft({ ...draft, ...patch }); setRunning(false); }} />}
+    <p className="auth-error" role="alert">The simulation cannot run with these inputs: {outcome.error}</p>
+    {equipmentCatalog.error && <button type="button" onClick={equipmentCatalog.retry}>Retry equipment lookup</button>}
+    <button type="button" onClick={reset}>Reset current plan</button>
+  </div>;
 
   const result = outcome.result;
   const activeDraft = outcome.activeDraft;
   const sizing = outcome.sizing;
-  const previewInputs = draftToPreviewInputs(activeDraft);
+  const previewInputs = draftToPreviewInputs(activeDraft, { catalog });
   if (!activeDraft || !sizing) return null;
   const clock = (tick / TICKS_PER_DAY) * 24;
   const point = interpolatedFlow(result.hours, clock);
@@ -379,6 +390,7 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
         <article><span>Grid reliance</span><strong>{point.gridImportKw.toFixed(1)} kW</strong><small>{result.dispatch.renewableFrac === null ? "Not available" : `${(result.dispatch.renewableFrac * 100).toFixed(0)}% renewable share`}</small></article>
       </section>
 
+      <EquipmentSelection draft={draft} catalog={catalog} onChange={patch => { setDraft({ ...draft, ...patch }); setRunning(false); }} />
       <section className="sim-main-grid">
         <article className="sim-surface sim-flow-card">
           <div className="sim-section-head"><div><p>Calculated power flow</p><h2>{formatClock(clock)}</h2></div><span>{point.priceMinorPerKwh > 0 ? `${formatMoneyMinor(point.priceMinorPerKwh, market.currency, market.minorUnitExponent, market.countryCode)}/kWh` : "Tariff not entered"}</span></div>
@@ -410,6 +422,7 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
         <dl className="sizing-grid"><div><dt>Solar</dt><dd>{sizing.pv.panelCount} panels</dd><small>{sizing.pv.actualKwp.toFixed(1)} kWp, {sizing.pv.panel.model}</small></div><div><dt>Inverter</dt><dd>{sizing.inverter.units} unit{sizing.inverter.units === 1 ? "" : "s"}</dd><small>{sizing.inverter.product.model}</small></div><div><dt>Battery</dt><dd>{sizing.battery.modules} module{sizing.battery.modules === 1 ? "" : "s"}</dd><small>{sizing.battery.nameplateKwh.toFixed(1)} kWh nominal / {sizing.battery.usableKwh.toFixed(1)} kWh usable / {sizing.battery.designUsableKwh.toFixed(1)} kWh at design end of life</small></div><div><dt>Design check</dt><dd>{sizing.warnings.length === 0 ? "Catalog checks passed" : `${sizing.warnings.length} item${sizing.warnings.length === 1 ? "" : "s"} to confirm`}</dd><small>{sizing.catalogVersion}</small></div></dl>
       </section>
 
+      <EquipmentCompatibility sizing={sizing} />
       <section className="sim-surface sim-timeline-card">
         <div className="sim-section-head"><div><p>Simulation day {dayNumber}</p><h2>Solar, demand, storage, and grid</h2></div><div className="sim-playback"><button type="button" className="primary-button" onClick={nextDay}>Generate next day &rarr;</button><button type="button" onClick={() => setRunning((value) => !value)}>{running ? "Pause" : "Play"}</button>{SPEEDS.map((value) => <button key={value} type="button" className={speed === value ? "active" : ""} onClick={() => setSpeed(value)}>{value}x</button>)}</div></div>
         <SimulationOperationsChart result={result} cursor={clock} dayNumber={dayNumber} onPick={(value) => { setTickFromHour(value); setRunning(false); }} />

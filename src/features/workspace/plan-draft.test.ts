@@ -160,13 +160,13 @@ describe("draftToPreviewInputs", () => {
     expect(inputs.grid.exportLimitKw).toBeGreaterThan(0);
   });
 
-  it("ignores a zero export cap as no limit", () => {
+  it("preserves a zero export cap for zero-export equipment", () => {
     const draft = defaultDraft();
     draft.exportAllowed = true;
     draft.exportCapMode = "kw";
     draft.exportCapKw = 0;
     const inputs = draftToPreviewInputs(draft);
-    expect(inputs.grid.exportLimitKw).toBeUndefined();
+    expect(inputs.grid.exportLimitKw).toBe(0);
   });
 
   it("maps a per-kW demand charge into the tariff minor units", () => {

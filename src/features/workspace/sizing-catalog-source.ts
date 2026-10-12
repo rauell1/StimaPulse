@@ -117,12 +117,14 @@ export const loadSizingCatalog = cache(
           version: row.version,
           reason: error instanceof Error ? error.message : "unknown",
         });
+        if (organizationId) throw new Error("Workspace equipment specifications could not be validated.");
         return DEFAULT_SIZING_CATALOG;
       }
     } catch (error) {
-      logger.warn("sizing catalog load failed; using in-code fallback", {
+      logger.warn(organizationId ? "workspace equipment catalog load failed" : "sizing catalog load failed; using in-code fallback", {
         reason: error instanceof Error ? error.message : "unknown",
       });
+      if (organizationId) throw new Error("Workspace equipment catalog is unavailable. Retry before calculating.");
       return DEFAULT_SIZING_CATALOG;
     }
   },

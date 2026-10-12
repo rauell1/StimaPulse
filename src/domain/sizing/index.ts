@@ -12,6 +12,14 @@ import {
 } from "./catalog";
 
 export interface SizingRequest {
+  installedInverterUnits?: number;
+  installedPanelCount?: number;
+  installedPanelsPerString?: number;
+  installedBatteryBanks?: number;
+  installedBatteryModulesPerBank?: number;
+  selectedInverterId?: string | null;
+  selectedPanelId?: string | null;
+  selectedBatteryId?: string | null;
   dailyLoadKwh: number;
   peakLoadKw: number;
   essentialLoadKw: number;
@@ -103,6 +111,7 @@ export interface BomLineItem {
 
 export interface BuildableSystem {
   batteryPerformance?: BatteryPerformance;
+  equipmentCompatibility?: Array<{ status: "pass" | "fail" | "not-assessed"; message: string }>;
   catalogVersion: string;
   catalogSource: string;
   currency: string;
@@ -134,6 +143,7 @@ export interface BuildableSystem {
     modulesPerBank: number;
     bankVoltageV: number;
     maxPowerKw: number;
+    maxChargePowerKw?: number;
     backupHoursAtEndOfLife: number | null;
   };
   cables: {
@@ -232,6 +242,16 @@ function selectInverter(
   );
   const preferredPhase: Phase =
     request.phase === "auto" ? (requiredAcKw > 12 ? "3P" : "1P") : request.phase;
+  if (request.selectedInverterId) {
+    const product = inverters.find(item => item.id === request.selectedInverterId);
+    if (!product) throw new Error("The selected inverter revision is unavailable in this workspace. Select equipment again.");
+    if (product.architecture !== architecture) throw new Error("The selected inverter does not support the requested architecture.");
+    if (request.phase !== "auto" && product.phase !== request.phase) throw new Error("The selected inverter does not match the site phase.");
+    const units = request.installedInverterUnits ?? Math.max(1, Math.ceil(requiredAcKw / product.ratedAcKw));
+    if (units > product.maxParallelUnits) throw new Error("The selected inverter cannot meet the load within its parallel-unit limit.");
+    return { product, units };
+  }
+  inverters = inverters.filter(item => !item.profile && item.governance?.lifecycleStatus !== "discontinued");
   let products = inverters.filter(
     (product) =>
       product.architecture === architecture &&
@@ -253,7 +273,7 @@ function selectInverter(
 
   const buildCombinations = (candidates: InverterProduct[]) =>
     candidates.flatMap((product) => {
-      const units = Math.max(1, Math.ceil(requiredAcKw / product.ratedAcKw));
+      const units = request.installedInverterUnits ?? Math.max(1, Math.ceil(requiredAcKw / product.ratedAcKw));
       if (units > product.maxParallelUnits) return [];
       return [{ product, units, score: score(product, units) }];
     });
@@ -296,26 +316,28 @@ function configureBattery(
     backupHoursAtEndOfLife: null,
   };
   if (architecture === "grid-tied" || inverter.batteryClass === "none") {
+    if (request.selectedBatteryId) throw new Error("The selected inverter architecture does not support batteries.");
     return empty;
   }
 
-  const dischargeEfficiency = Math.sqrt(SIZING_ROUND_TRIP_EFF);
+  let dischargeEfficiency = Math.sqrt(SIZING_ROUND_TRIP_EFF);
   const denominator = Math.max(
     0.1,
     request.batteryDodFrac * request.batteryEndOfLifeFrac * dischargeEfficiency,
   );
-  const requestedNameplateKwh =
+  let requestedNameplateKwh =
     request.essentialLoadKw > 0 && request.backupHours > 0
       ? (request.essentialLoadKw * request.backupHours) / denominator
       : 0;
+  if (request.selectedBatteryId && !batteries.some(item => item.id === request.selectedBatteryId)) throw new Error("The selected battery revision is unavailable in this workspace. Select equipment again.");
   const compatible = batteries.filter(
-    (battery) => battery.batteryClass === inverter.batteryClass,
+    (battery) => battery.batteryClass === inverter.batteryClass && (request.selectedBatteryId ? battery.id === request.selectedBatteryId : !battery.profile && battery.governance?.lifecycleStatus !== "discontinued"),
   );
   if (compatible.length === 0) {
     throw new Error("No compatible battery product is available.");
   }
 
-  if (Math.ceil(requestedNameplateKwh / compatible[0]!.moduleKwh) === 0) {
+  if (Math.ceil(requestedNameplateKwh / compatible[0]!.moduleKwh) === 0 && !request.installedBatteryBanks && !request.installedBatteryModulesPerBank) {
     return { ...empty, product: compatible[0]! };
   }
 
@@ -327,7 +349,17 @@ function configureBattery(
   const layoutFor = (
     candidate: BatteryProduct,
   ): { banks: number; modulesPerBank: number } | null => {
-    const requiredModules = Math.ceil(requestedNameplateKwh / candidate.moduleKwh);
+    const candidateDenominator = Math.max(0.1, Math.min(request.batteryDodFrac, candidate.usableFraction ?? 1) * request.batteryEndOfLifeFrac * Math.sqrt(candidate.roundTripEfficiencyFrac ?? SIZING_ROUND_TRIP_EFF));
+    const candidateNameplate = request.essentialLoadKw > 0 && request.backupHours > 0 ? request.essentialLoadKw * request.backupHours / candidateDenominator : 0;
+    const requiredModules = Math.ceil(candidateNameplate / candidate.moduleKwh);
+    if (request.installedBatteryBanks || request.installedBatteryModulesPerBank) {
+      if (!request.installedBatteryBanks || !request.installedBatteryModulesPerBank) throw new Error("Enter both battery banks and modules per bank.");
+      const banks = request.installedBatteryBanks;
+      const modulesPerBank = request.installedBatteryModulesPerBank;
+      const voltage = candidate.moduleVoltageV * (candidate.batteryClass === "HV" ? modulesPerBank : 1);
+      if (banks > candidate.maxBanks || modulesPerBank < candidate.minModulesPerBank || modulesPerBank > candidate.maxModulesPerBank || (inverter.batteryVoltageMinV !== null && voltage < inverter.batteryVoltageMinV) || (inverter.batteryVoltageMaxV !== null && voltage > inverter.batteryVoltageMaxV)) return null;
+      return { banks, modulesPerBank };
+    }
     if (candidate.batteryClass === "HV") {
       const inverterMin = inverter.batteryVoltageMinV ?? 0;
       const inverterMax = inverter.batteryVoltageMaxV ?? Number.POSITIVE_INFINITY;
@@ -350,6 +382,7 @@ function configureBattery(
       }
       return best ? { banks: best.banks, modulesPerBank: best.modulesPerBank } : null;
     }
+    if ((inverter.batteryVoltageMinV !== null && candidate.moduleVoltageV < inverter.batteryVoltageMinV) || (inverter.batteryVoltageMaxV !== null && candidate.moduleVoltageV > inverter.batteryVoltageMaxV)) return null;
     if (requiredModules > candidate.maxModulesPerBank * candidate.maxBanks) {
       return null;
     }
@@ -382,11 +415,13 @@ function configureBattery(
     );
   }
 
+  dischargeEfficiency = Math.sqrt(product.roundTripEfficiencyFrac ?? SIZING_ROUND_TRIP_EFF);
+  requestedNameplateKwh = request.essentialLoadKw > 0 && request.backupHours > 0 ? request.essentialLoadKw * request.backupHours / Math.max(0.1, Math.min(request.batteryDodFrac, product.usableFraction ?? 1) * request.batteryEndOfLifeFrac * dischargeEfficiency) : 0;
   const { banks, modulesPerBank } = layout;
 
   const modules = banks * modulesPerBank;
   const nameplateKwh = modules * product.moduleKwh;
-  const usableKwh = nameplateKwh * request.batteryDodFrac;
+  const usableKwh = nameplateKwh * Math.min(request.batteryDodFrac, product.usableFraction ?? 1);
   const designUsableKwh = usableKwh * request.batteryEndOfLifeFrac;
   const bankVoltageV = product.batteryClass === "HV"
     ? modulesPerBank * product.moduleVoltageV
@@ -397,7 +432,9 @@ function configureBattery(
     nameplateKwh * product.maxContinuousC * dischargeEfficiency,
     inverterBatteryPowerKw * dischargeEfficiency,
     inverter.ratedAcKw * inverterUnits,
+    product.maxDischargeCurrentA ? bankVoltageV * product.maxDischargeCurrentA * banks / 1000 * dischargeEfficiency : Infinity,
   );
+  const maxChargePowerKw = Math.min(inverter.ratedAcKw * inverterUnits, bankVoltageV * (inverter.maxChargeCurrentA ?? inverter.maxBatteryCurrentA) * inverterUnits / 1000, product.maxChargeCurrentA ? bankVoltageV * product.maxChargeCurrentA * banks / 1000 : maxPowerKw);
   const backupHoursAtEndOfLife = request.essentialLoadKw > 0
     ? (designUsableKwh * dischargeEfficiency) / request.essentialLoadKw
     : null;
@@ -413,6 +450,7 @@ function configureBattery(
     modulesPerBank,
     bankVoltageV: round(bankVoltageV),
     maxPowerKw: round(maxPowerKw),
+    maxChargePowerKw: round(maxChargePowerKw),
     backupHoursAtEndOfLife: backupHoursAtEndOfLife === null
       ? null
       : round(backupHoursAtEndOfLife),
@@ -501,8 +539,8 @@ export function assessBatteryPerformance(request: SizingRequest, battery: Builda
   const autonomySufficient = request.backupHours <= 0 || request.essentialLoadKw <= 0 || (installed && (battery.backupHoursAtEndOfLife ?? 0) + 0.001 >= request.backupHours);
   const assessed = request.solarHours !== undefined && request.daytimeLoadKw !== undefined;
   const solarSurplus = assessed ? Math.max(0, pvKwp * (request.pvOutputFrac ?? 0.8) - request.daytimeLoadKw!) : null;
-  const availableChargingKw = installed && solarSurplus !== null ? Math.min(solarSurplus, battery.maxPowerKw) : null;
-  const rechargeHours = availableChargingKw !== null && availableChargingKw > 0 ? battery.usableKwh / Math.sqrt(SIZING_ROUND_TRIP_EFF) / availableChargingKw : null;
+  const availableChargingKw = installed && solarSurplus !== null ? Math.min(solarSurplus, battery.maxChargePowerKw ?? battery.maxPowerKw) : null;
+  const rechargeHours = availableChargingKw !== null && availableChargingKw > 0 ? battery.usableKwh / Math.sqrt(battery.product?.roundTripEfficiencyFrac ?? SIZING_ROUND_TRIP_EFF) / availableChargingKw : null;
   const ratedCycles = request.batteryRatedCycles;
   const calendarYears = request.batteryCalendarYears;
   const cyclesPerDay = request.batteryCyclesPerDay;
@@ -547,26 +585,32 @@ export function sizeSystem(
     civilWorksPerSystem: request.includeCivilWorks === false ? 0 : catalog.costBook.civilWorksPerSystem,
     vatFrac: request.quotationVatFrac ?? catalog.costBook.vatFrac,
   };
-  const architecture = selectArchitecture(request);
+  if (request.installedInverterUnits && !request.selectedInverterId) throw new Error("Select the exact installed inverter model before entering its quantity.");
+  if ((request.installedPanelCount || request.installedPanelsPerString) && !request.selectedPanelId) throw new Error("Select the exact installed panel model before entering its layout.");
+  if ((request.installedBatteryBanks || request.installedBatteryModulesPerBank) && !request.selectedBatteryId) throw new Error("Select the exact installed battery model before entering its layout.");
+  if ([request.installedInverterUnits, request.installedPanelCount, request.installedPanelsPerString, request.installedBatteryBanks, request.installedBatteryModulesPerBank].some(value => value !== undefined && (!Number.isInteger(value) || value <= 0))) throw new Error("Installed equipment quantities must be positive integers.");
+  const explicitInverter = request.selectedInverterId ? catalog.inverters.find(item => item.id === request.selectedInverterId) : undefined;
+  const architecture = request.architecture === "auto" && explicitInverter ? explicitInverter.architecture : selectArchitecture(request);
   const selected = selectInverter(catalog.inverters, request, architecture);
   const { product: inverter, units } = selected;
   const acKw = inverter.ratedAcKw * units;
   const maxPvKwp = inverter.maxPvKwp * units;
-  const panel = selectPanel(catalog.panels, request.panelWatts);
+  const panel = request.selectedPanelId ? catalog.panels.find(item => item.id === request.selectedPanelId) : selectPanel(catalog.panels.filter(item => !item.profile && item.governance?.lifecycleStatus !== "discontinued"), request.panelWatts);
+  if (!panel) throw new Error("The selected panel revision is unavailable in this workspace. Select equipment again.");
   const requestedPvKwp = request.targetPvKwp && request.targetPvKwp > 0
     ? request.targetPvKwp
     : acKw * request.dcAcRatio;
   const targetPvKwp = Math.min(requestedPvKwp, maxPvKwp);
   const desiredPanelCount = Math.max(1, Math.ceil((targetPvKwp * 1000) / panel.watts));
   const maximumPanelCount = Math.max(1, Math.floor((maxPvKwp * 1000) / panel.watts));
-  const panelCount = Math.min(desiredPanelCount, maximumPanelCount);
+  const panelCount = request.installedPanelCount ?? Math.min(desiredPanelCount, maximumPanelCount);
   const actualKwp = (panelCount * panel.watts) / 1000;
 
   const window = pvWindow(inverter);
   const coldVoc = panel.vocV * (1 + Math.max(0, 25 - request.minimumAmbientC) * -(panel.vocTemperatureCoeffFracPerC ?? -0.0029));
   const maxPanelsPerString = Math.max(1, Math.min(Math.floor((window.absoluteMax ?? window.max) / coldVoc), Math.floor(window.max / panel.vmpV)));
   const minPanelsPerString = Math.max(1, Math.ceil(window.min / panel.vmpV));
-  const panelsPerString = Math.max(
+  const panelsPerString = request.installedPanelsPerString ?? Math.max(
     minPanelsPerString,
     Math.min(maxPanelsPerString, Math.ceil(panelCount / (units * inverter.mpptCount))),
   );
@@ -701,14 +745,33 @@ export function sizeSystem(
   const constraints = [
     `Inverter capacity includes a 25% margin above ${round(request.peakLoadKw + request.evConcurrentKw)} kW peak demand.`,
     request.backupHours > 0 && battery.product
-      ? `Battery sized for ${round(request.backupHours)} h of ${round(request.essentialLoadKw)} kW essential load at end of life: ${round(request.batteryDodFrac * 100, 0)}% depth of discharge, ${round(request.batteryEndOfLifeFrac * 100, 0)}% end-of-life capacity and ${round(SIZING_ROUND_TRIP_EFF * 100, 0)}% round-trip efficiency applied, so usable ${round(battery.designUsableKwh)} kWh is below the ${round(battery.nameplateKwh)} kWh nameplate.`
+      ? `Battery evaluated against ${round(request.backupHours)} h of ${round(request.essentialLoadKw)} kW essential load at end of life: ${round(Math.min(request.batteryDodFrac, battery.product.usableFraction ?? 1) * 100, 0)}% depth of discharge, ${round(request.batteryEndOfLifeFrac * 100, 0)}% end-of-life capacity and ${round((battery.product.roundTripEfficiencyFrac ?? SIZING_ROUND_TRIP_EFF) * 100, 0)}% round-trip efficiency applied, so usable ${round(battery.designUsableKwh)} kWh is below the ${round(battery.nameplateKwh)} kWh nameplate.`
       : "No outage autonomy target was requested.",
-    `PV uses a ${round(actualKwp / acKw)} DC/AC ratio within the selected inverter input limit.`,
+    `PV uses a ${round(actualKwp / acKw)} DC/AC ratio${actualKwp <= maxPvKwp ? " within" : " exceeding"} the selected inverter input limit.`,
     cables.pvString.compliant && cables.dcMain.compliant && cables.acOutput.compliant && (!cables.battery || cables.battery.compliant)
       ? `Cable sizes satisfy ampacity and voltage-drop checks after a ${round(derating * 100, 0)}% derating factor.`
       : `At least one cable circuit fails ampacity or voltage-drop checks after a ${round(derating * 100, 0)}% derating factor.`,
   ];
-  const warnings: string[] = [];
+  const equipmentCompatibility: NonNullable<BuildableSystem["equipmentCompatibility"]> = [];
+  const check = (status: "pass" | "fail" | "not-assessed", message: string) => equipmentCompatibility.push({ status, message });
+  if (actualKwp > maxPvKwp) check("fail", "Installed PV capacity exceeds the selected inverter PV rating.");
+  if (panelsPerString > panelCount || panelCount % panelsPerString !== 0) check(request.installedPanelsPerString ? "fail" : "not-assessed", "The panel count does not form equal full strings. Confirm the actual wiring and each MPPT layout with an installer.");
+  if (inverter.pvElectricalSpecs && panel.vocTemperatureCoeffFracPerC !== undefined) {
+    check(panelsPerString * coldVoc <= inverter.pvElectricalSpecs.maxDcVoltageV && stringVoltageV >= window.min && stringVoltageV <= window.max && panelsPerString <= panelCount ? "pass" : "fail", "Full PV string voltage at STC and cold open-circuit voltage against exact inverter limits. Hot operating voltage still needs installer confirmation.");
+  } else check("not-assessed", "Exact PV voltage compatibility needs inverter limits and the panel Voc temperature coefficient.");
+  const parallelStringsPerMppt = Math.ceil(stringCount / (units * inverter.mpptCount));
+  if (inverter.maxMpptInputCurrentA && inverter.maxMpptShortCircuitCurrentA && panel.impA) {
+    check(parallelStringsPerMppt * panel.impA <= inverter.maxMpptInputCurrentA && parallelStringsPerMppt * panel.iscA * 1.25 <= inverter.maxMpptShortCircuitCurrentA ? "pass" : "fail", "PV current per MPPT against operating and short-circuit limits (1.25 × Isc); assumes even string distribution.");
+  } else check("not-assessed", "MPPT current compatibility needs panel Imp and both inverter current limits.");
+  if (battery.product && battery.modules > 0) {
+    check(inverter.batteryVoltageMinV !== null && inverter.batteryVoltageMaxV !== null ? "pass" : "not-assessed", "Nominal battery bank voltage against the declared inverter voltage window. Confirm charge/discharge voltage extremes during commissioning.");
+    if (inverter.supportedBmsProtocols && battery.product.bmsProtocol) check(inverter.supportedBmsProtocols.includes(battery.product.bmsProtocol) ? "pass" : "fail", "Battery BMS protocol against the declared inverter protocols; confirm the manufacturer's approved model list and firmware.");
+    else check("not-assessed", "Battery communications compatibility needs the exact BMS protocol and approved inverter protocols.");
+  }
+  const warnings: string[] = equipmentCompatibility.filter(item => item.status !== "pass").map(item => `${item.status === "fail" ? "Compatibility failed" : "Not assessed"}: ${item.message}`);
+  for (const product of [panel, inverter, battery.product]) if (product?.profile) warnings.push(`${product.brand} ${product.model}: user-supplied specifications, revision ${product.profile.revision}, effective ${product.profile.effectiveFrom}. Datasheet: ${product.profile.datasheetUrl ?? "private scanned attachment"}. Monitoring integration must be configured separately.`);
+
+  if (acKw < request.peakLoadKw + request.evConcurrentKw) warnings.push("Installed inverter AC power is below peak demand; review grid support and load shedding.");
   if (!batteryPerformance.powerSufficient) warnings.push("Battery/inverter discharge power cannot meet the essential load. Add compatible battery power, change equipment or reduce the backup load.");
   if (!batteryPerformance.autonomySufficient) warnings.push("Installed battery cannot meet the requested backup duration at design end of life.");
   if (["no-surplus", "insufficient"].includes(batteryPerformance.rechargeStatus)) warnings.push("Solar remaining after daytime loads cannot refill the usable battery within the assessed sun hours. Review PV capacity, load timing or grid/generator charging.");
@@ -742,7 +805,7 @@ export function sizeSystem(
       warnings.push(`${name} cable ampacity is insufficient after derating; no compliant catalog conductor was found.`);
     }
   }
-  if (request.preferredBrand !== "auto" && inverter.brand !== request.preferredBrand) {
+  if (!request.selectedInverterId && request.preferredBrand !== "auto" && inverter.brand !== request.preferredBrand) {
     warnings.push(`No ${request.preferredBrand} model matched the requested architecture, so the closest catalog alternative was selected.`);
   }
   if (request.phase !== "auto" && inverter.phase !== request.phase) {
@@ -751,6 +814,7 @@ export function sizeSystem(
 
   return {
     batteryPerformance,
+    equipmentCompatibility,
     catalogVersion: catalog.version,
     catalogSource: catalog.source,
     currency: bos.currency,
@@ -808,7 +872,7 @@ export function sizeSystem(
       {
         title: battery.product ? `${round(battery.usableKwh)} kWh usable storage` : "No battery storage",
         why: battery.product
-          ? `${battery.modules} × ${battery.product.moduleKwh} kWh modules at ${round(request.batteryDodFrac * 100, 0)}% DoD give ${round(battery.usableKwh)} kWh usable, enough to run ${round(request.essentialLoadKw)} kW essential load for ${round(request.backupHours)} h at end-of-life capacity.`
+          ? `${battery.modules} × ${battery.product.moduleKwh} kWh modules at ${round(Math.min(request.batteryDodFrac, battery.product.usableFraction ?? 1) * 100, 0)}% DoD give ${round(battery.usableKwh)} kWh usable. Estimated end-of-life autonomy is ${round(battery.backupHoursAtEndOfLife ?? 0)} h at ${round(request.essentialLoadKw)} kW; check both discharge power and autonomy before relying on backup.`
           : "No storage autonomy target applies to the selected grid-tied architecture.",
         bindingConstraint: battery.product ? `${round(request.essentialLoadKw)} kW essential load at ${round(request.backupHours)} hours` : "No requested outage autonomy",
         confirmation: battery.product ? "Confirm cabinet layout, ventilation, protection, and manufacturer-approved inverter compatibility." : "Revisit storage if resilience or tariff shifting becomes a project objective.",

@@ -1,5 +1,6 @@
 "use server";
 
+import { loadSizingCatalog } from "./sizing-catalog-source";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { and, eq, isNull } from "drizzle-orm";
@@ -30,7 +31,6 @@ import { hasEnergySystems } from "./systems";
 import { persistMultiDayOutlook, runMultiDay } from "./multi-day";
 import { draftKeySchema } from "./assessment-draft";
 import { finishDraftQuery } from "./draft-persistence";
-import { DEFAULT_SIZING_CATALOG } from "@/domain/sizing/catalog";
 
 /**
  * Scenario mutations. Assumption sets are APPEND-ONLY: saving an existing
@@ -150,12 +150,14 @@ export async function saveScenarioAction(
   if (payload.draftKey && !payload.scenarioId && !payload.draftKey.startsWith("new:")) return { error: "Reload the assessment and try again." };
 
   // Server-side authoritative-for-preview computation from validated inputs.
-  const inputs = draftToPreviewInputs(payload.draft);
+  let inputs;
   let result;
   try {
+    const catalog = await loadSizingCatalog(ctx.organizationId, payload.draft.countryCode);
+    inputs = draftToPreviewInputs(payload.draft, { catalog });
     result = {
       ...runPreview(inputs),
-      outlook: persistMultiDayOutlook(runMultiDay(payload.draft, DEFAULT_SIZING_CATALOG, 60)),
+      outlook: persistMultiDayOutlook(runMultiDay(payload.draft, catalog, 60)),
     };
   } catch (error) {
     logger.error("scenario save: preview failed", {
@@ -284,10 +286,11 @@ export async function duplicateScenarioAction(
   const draft = (latest.data as { draft?: PlanDraft }).draft;
   if (!draft) return { error: "That scenario cannot be duplicated." };
 
-  const inputs = draftToPreviewInputs(draft);
+  const catalog = await loadSizingCatalog(ctx.organizationId, draft.countryCode);
+  const inputs = draftToPreviewInputs(draft, { catalog });
   const result = {
     ...runPreview(inputs),
-    outlook: persistMultiDayOutlook(runMultiDay(draft, DEFAULT_SIZING_CATALOG, 60)),
+    outlook: persistMultiDayOutlook(runMultiDay(draft, catalog, 60)),
   };
   const newScenarioId = crypto.randomUUID();
   const assumptionSetId = crypto.randomUUID();

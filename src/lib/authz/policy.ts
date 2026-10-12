@@ -20,6 +20,8 @@ export const ACTIONS = [
   "organization.delete",
   "organization.members.read",
   "organization.members.manage",
+  "equipment.read",
+  "equipment.manage",
   // sites
   "site.create",
   "site.read",
@@ -69,6 +71,7 @@ export interface Actor {
 }
 
 const VIEWER_ACTIONS: ReadonlySet<Action> = new Set<Action>([
+  "equipment.read",
   "organization.read",
   "organization.members.read",
   "site.read",
@@ -101,6 +104,7 @@ const MEMBER_ACTIONS: ReadonlySet<Action> = new Set<Action>([
 ]);
 
 const ADMIN_ACTIONS: ReadonlySet<Action> = new Set<Action>([
+  "equipment.manage",
   ...MEMBER_ACTIONS,
   "organization.update",
   "organization.members.manage",
@@ -154,6 +158,7 @@ export function can(
 
 /** Actions that must write an audit event when performed. */
 export const AUDITED_ACTIONS: ReadonlySet<Action> = new Set<Action>([
+  "equipment.manage",
   "organization.update",
   "organization.delete",
   "organization.members.manage",

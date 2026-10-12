@@ -1,5 +1,6 @@
 "use client";
 
+import { useEquipmentCatalog } from "@/features/equipment/use-equipment-catalog";
 import { useState } from "react";
 import { SolarStudyControls } from "./solar-study-controls";
 import { ApplianceLoadBuilder } from "./appliance-load-builder";
@@ -34,6 +35,8 @@ import { SaveScenarioForm, type SiteOption } from "./save-scenario-form";
 import { ProjectDocuments, type ProjectDocumentAsset } from "./project-documents";
 import { SolarLookup } from "./solar-lookup";
 import { BatteryPerformanceSummary } from "./battery-performance";
+import { EquipmentCompatibility } from "./equipment-compatibility";
+import { EquipmentSelection } from "./equipment-selection";
 import { WorkbookSizingOptions } from "./workbook-sizing-options";
 import { BomDetails } from "./bom-details";
 import { MeasuredLoadImport } from "./measured-load-import";
@@ -74,6 +77,7 @@ function RecommendationCard({ draft, catalog }: { draft: PlanDraft; catalog: Siz
         <div><dt>Available backup</dt><dd>{sizing.battery.backupHoursAtEndOfLife === null ? "Not requested" : `${sizing.battery.backupHoursAtEndOfLife.toFixed(1)} hours`}</dd><small>At end-of-life capacity</small></div>
       </dl>
       <BatteryPerformanceSummary sizing={sizing} />
+      <EquipmentCompatibility sizing={sizing} />
       {draft.autoCost && sizing.cost.total > 0 ? (
         <p className="sizing-cost">Budget cost: <strong>{sizing.cost.currency} {sizing.cost.total.toLocaleString(locale, { maximumFractionDigits: 0 })}</strong>, incl. VAT</p>
       ) : !draft.autoCost && draft.capexMajor > 0 ? (
@@ -140,7 +144,7 @@ export function PlanStepper({
   tariffSourceUnavailable,
   googleAvailable = false,
   eeaRestricted = false,
-  catalog = DEFAULT_SIZING_CATALOG,
+  catalog: initialCatalog = DEFAULT_SIZING_CATALOG,
   orgAssets = [],
   initialSiteId,
 }: {
@@ -168,6 +172,8 @@ export function PlanStepper({
 
   const router = useRouter();
   const [draft, setDraft] = useState<PlanDraft>(() => initialDraft ?? defaultDraft());
+  const equipmentCatalog = useEquipmentCatalog(initialCatalog, draft.countryCode);
+  const catalog = equipmentCatalog.catalog ?? initialCatalog;
   const [showEv, setShowEv] = useState(() => (initialDraft?.evChargerCount ?? 0) > 0);
   const [assessmentName, setAssessmentName] = useState(scenarioName ?? "");
   const initialProjectId = sites.some(site => site.id === initialSiteId) ? initialSiteId! : sites[0]?.id ?? "";
@@ -209,11 +215,11 @@ export function PlanStepper({
   };
 
   const market = marketFor(draft.countryCode);
-  const inverterBrands = [...new Set(catalog.inverters.map((inv) => inv.brand))].sort();
+  const inverterBrands = [...new Set(catalog.inverters.filter(inv => !inv.profile).map((inv) => inv.brand))].sort();
 
   let topLevelSizing;
   try {
-    topLevelSizing = resolveAutomaticDraft(draft, catalog).sizing;
+    if (equipmentCatalog.ready) topLevelSizing = resolveAutomaticDraft(draft, catalog).sizing;
   } catch {
     // leave undefined
   }
@@ -225,6 +231,7 @@ export function PlanStepper({
         {autosave.hasError && <button type="button" className="text-link" onClick={() => void autosave.retry()}>Retry saving</button>}
         {autosave.conflict && <button type="button" className="text-link" onClick={autosave.reload}>Reload latest draft</button>}
       </div>
+      {!equipmentCatalog.ready && <p role="status">{equipmentCatalog.error ?? "Loading equipment for this market..."}{equipmentCatalog.error && <button type="button" onClick={equipmentCatalog.retry}>Retry equipment lookup</button>}</p>}
       <fieldset className="assessment-editor" disabled={!autosave.ready || autosave.conflict} inert={publishing}>
       <nav className="assessment-steps" aria-label="Assessment steps">
         {stepNames.map((name, index) => (
@@ -609,8 +616,9 @@ export function PlanStepper({
               <NumberField label="Battery Reserve" suffix="%" value={draft.reservePct} max={80} onChange={(v) => update("reservePct", v)} />
             </div>
           )}
+          {equipmentCatalog.ready && <EquipmentSelection draft={draft} catalog={catalog} onChange={patch => setDraft({ ...draft, ...patch })} />}
           <WorkbookSizingOptions draft={draft} onChange={(patch) => setDraft({ ...draft, ...patch })} />
-          <RecommendationCard draft={draft} catalog={catalog} />
+          {equipmentCatalog.ready && <RecommendationCard draft={draft} catalog={catalog} />}
 
           <details className="engineering-details" style={{ marginTop: 8 }}>
             <summary>Engineering options</summary>
@@ -666,7 +674,7 @@ export function PlanStepper({
           </div>
           <span style={{ textAlign: "right" }}>Estimates, not a final quote</span>
         </div>
-        {step === 2 && <PreviewPanel draft={draft} />}
+        {step === 2 && equipmentCatalog.ready && <PreviewPanel draft={draft} catalog={catalog} />}
         <div className="calc-actions">
             <button
               type="button"
@@ -688,6 +696,7 @@ export function PlanStepper({
               Explore advanced calculations
             </button>
             <SaveScenarioForm
+              disabled={!equipmentCatalog.ready}
               sites={sites}
               draft={draft}
               scenarioId={scenarioId}

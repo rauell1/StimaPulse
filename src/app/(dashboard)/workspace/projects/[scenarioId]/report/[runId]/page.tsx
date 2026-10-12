@@ -16,7 +16,7 @@ import { MONTH_NAMES } from "@/domain/solar-resource";
 import { shadingLossFrac } from "@/domain/shading";
 import { SolarProvenanceBadge } from "@/features/workspace/components/solar-provenance-badge";
 import { formatMoneyMinor } from "@/lib/format";
-import { loadSizingCatalog } from "@/features/workspace/sizing-catalog-source";
+import { reportEquipmentFreshness } from "@/features/workspace/equipment-context";
 import { ResultsDashboard } from "@/features/workspace/components/results-dashboard";
 import { SolarScienceSummary } from "@/features/workspace/components/solar-science-summary";
 import { SolarMonitoringUpload } from "@/features/workspace/components/solar-monitoring-upload";
@@ -76,11 +76,9 @@ export default async function ReportPage({
   const sizing = inputs.engineeringSizing ?? null;
   // Catalog prices can be edited after a run is computed, which leaves the
   // costs below reflecting the catalog as it stood at computation time.
-  const liveCatalog = await loadSizingCatalog(organization.id);
-  const catalogEditedAt = liveCatalog.governance.operatorEditedAt ?? null;
-  const pricesChangedSinceRun = Boolean(
-    catalogEditedAt && new Date(catalogEditedAt) > run.createdAt,
-  );
+  const catalogFreshness = await reportEquipmentFreshness(organization.id, run.countryCode, run.createdAt);
+  const catalogEditedAt = catalogFreshness.editedAt;
+  const pricesChangedSinceRun = catalogFreshness.changed;
   const flatAnnualSolarKwh = d.solarKwhDay * 365;
   const seasonalityFrac =
     outputs.annual && flatAnnualSolarKwh > 0
@@ -125,6 +123,7 @@ export default async function ReportPage({
         </p>
       )}
 
+      {catalogFreshness.unavailable && <p className="report-preview-banner" role="note">Current equipment pricing could not be checked. This report still uses its saved equipment and price snapshot.</p>}
       {pricesChangedSinceRun && (
         <p className="report-preview-banner" role="note">
           EQUIPMENT PRICES UPDATED - The catalog was edited on{" "}

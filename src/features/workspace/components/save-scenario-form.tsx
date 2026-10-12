@@ -13,11 +13,13 @@ export interface SiteOption {
 
 export function SaveScenarioForm({
   sites,
+  disabled = false,
   draft,
   scenarioId,
   name, onNameChange, siteId, onSiteChange, draftKey, onPublishingChange,
 }: {
   sites: SiteOption[];
+  disabled?: boolean;
   draft: PlanDraft;
   scenarioId?: string;
   name: string;
@@ -76,7 +78,7 @@ export function SaveScenarioForm({
         <FieldError name="name" />
       </label>
 
-      <button className="primary-button" disabled={pending} aria-busy={pending}>
+      <button className="primary-button" disabled={pending || disabled} aria-busy={pending}>
         {pending
           ? "Saving…"
           : scenarioId
