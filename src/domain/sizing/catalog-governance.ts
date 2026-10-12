@@ -55,7 +55,17 @@ export const catalogGovernanceSchema = z.object({
   }
 });
 
+export const equipmentProfileRevisionSchema = z.object({
+  profileId: z.uuid(), revision: z.number().int().positive(),
+  effectiveFrom: z.iso.date(), recordedAt: z.iso.datetime(),
+  specificationStatus: z.literal("user-supplied"),
+  datasheetUrl: z.url().refine(url => url.startsWith("https://"), "Use an HTTPS datasheet URL.").nullable(),
+  datasheetAssetId: z.uuid().nullable().optional(),
+}).strict();
+
 export const panelSchema = z.object({
+  profile: equipmentProfileRevisionSchema.optional(),
+  impA: finitePositive.optional(),
   id: z.string().trim().min(1),
   brand: z.string().trim().min(1),
   model: z.string().trim().min(1),
@@ -71,15 +81,20 @@ export const panelSchema = z.object({
 }).strict();
 
 export const inverterSchema = z.object({
+  profile: equipmentProfileRevisionSchema.optional(),
+  maxMpptInputCurrentA: finitePositive.optional(),
+  maxMpptShortCircuitCurrentA: finitePositive.optional(),
+  maxChargeCurrentA: finiteNonNegative.optional(),
+  supportedBmsProtocols: z.array(z.string().trim().min(1).max(80)).max(20).optional(),
   id: z.string().trim().min(1),
-  brand: z.enum(["Deye", "Solis", "Jinko", "GoodWe", "Huawei"]),
+  brand: z.string().trim().min(1).max(100),
   model: z.string().trim().min(1),
   architecture: z.enum(["hybrid", "grid-tied", "off-grid"]),
   phase: z.enum(["1P", "3P"]),
   batteryClass: z.enum(["LV", "HV", "none"]),
   ratedAcKw: finitePositive,
   maxPvKwp: finitePositive,
-  pvElectricalSpecs: z.object({ mpptMinV: finitePositive, mpptMaxV: finitePositive, maxDcVoltageV: finitePositive, sourceUrl: z.url() }).strict().refine(s => s.mpptMinV < s.mpptMaxV && s.mpptMaxV <= s.maxDcVoltageV, "PV voltage limits are inconsistent").optional(),
+  pvElectricalSpecs: z.object({ mpptMinV: finitePositive, mpptMaxV: finitePositive, maxDcVoltageV: finitePositive, sourceUrl: z.url().optional() }).strict().refine(s => s.mpptMinV < s.mpptMaxV && s.mpptMaxV <= s.maxDcVoltageV, "PV voltage limits are inconsistent").optional(),
   mpptCount: z.number().int().positive(),
   maxBatteryCurrentA: finiteNonNegative,
   batteryVoltageMinV: finitePositive.nullable(),
@@ -92,6 +107,13 @@ export const inverterSchema = z.object({
 }).strict();
 
 export const batterySchema = z.object({
+  profile: equipmentProfileRevisionSchema.optional(),
+  chemistry: z.string().trim().min(1).max(80).optional(),
+  bmsProtocol: z.string().trim().min(1).max(80).optional(),
+  usableFraction: z.number().gt(0).lte(1).optional(),
+  maxChargeCurrentA: finitePositive.optional(),
+  maxDischargeCurrentA: finitePositive.optional(),
+  roundTripEfficiencyFrac: z.number().gt(0).lte(1).optional(),
   id: z.string().trim().min(1),
   brand: z.string().trim().min(1),
   model: z.string().trim().min(1),

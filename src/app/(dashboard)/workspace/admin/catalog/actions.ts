@@ -75,6 +75,7 @@ async function mutateActiveCatalog(
   entry: Pick<CatalogAuditEntry, "action" | "entity" | "entityId" | "summary">,
   apply: (catalog: SizingCatalog) => SizingCatalog | { error: string },
 ): Promise<CatalogActionResult> {
+  if (entry.entityId.startsWith("private-")) return { error: "Use Equipment setup to save a new specification revision." };
   const { data: session } = await auth.getSession();
   const email = session?.user?.email;
   if (!session?.user?.emailVerified) return { error: "Verify your email before managing catalogs." };
@@ -174,6 +175,8 @@ async function mutateActiveCatalog(
   const auditEntry: CatalogAuditEntry = { at, actor, ...entry };
   const mutated = apply(current);
   if ("error" in mutated) return { error: mutated.error };
+  const privateProducts = (catalog: SizingCatalog) => [...catalog.inverters, ...catalog.panels, ...catalog.batteries].filter(item => item.profile || item.id.startsWith("private-"));
+  if (JSON.stringify(privateProducts(current)) !== JSON.stringify(privateProducts(mutated))) return { error: "Private equipment revisions cannot be overwritten or removed. Use Equipment setup to save a new revision." };
   const candidate: SizingCatalog = {
     ...mutated,
     governance: {
@@ -653,6 +656,8 @@ export async function resetCatalogAction(): Promise<CatalogActionResult> {
   }
 
   try {
+    const equipmentRows = await db().select({ id: sizingCatalogs.id }).from(sizingCatalogs).where(and(eq(sizingCatalogs.organizationId, organizationId), eq(sizingCatalogs.region, REGION), eq(sizingCatalogs.isActive, true), sql`${sizingCatalogs.slug} LIKE 'workspace-equipment-%'`)).limit(1);
+    if (equipmentRows.length) return { error: "This workspace has equipment revisions. Use Equipment setup to revise them; resetting would hide saved model selections." };
     await recordPlatformAction(session.user.id, "catalog.reset.requested", { organizationId });
     await db()
       .update(sizingCatalogs)

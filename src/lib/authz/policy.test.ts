@@ -25,6 +25,7 @@ function actor(role: OrganizationRole): Actor {
 // and in policy.ts - so an accidental privilege change fails loudly.
 const EXPECTED: Record<OrganizationRole, Action[]> = {
   viewer: [
+    "equipment.read",
     "organization.read",
     "organization.members.read",
     "site.read",
@@ -35,6 +36,7 @@ const EXPECTED: Record<OrganizationRole, Action[]> = {
     "telemetry.read",
   ],
   member: [
+    "equipment.read",
     "organization.read",
     "organization.members.read",
     "site.read",
@@ -62,6 +64,7 @@ const EXPECTED: Record<OrganizationRole, Action[]> = {
     "telemetry.manage",
   ],
   admin: [
+    "equipment.read", "equipment.manage",
     "organization.read",
     "organization.members.read",
     "site.read",
@@ -96,6 +99,7 @@ const EXPECTED: Record<OrganizationRole, Action[]> = {
     "market-data.manage",
   ],
   owner: [
+    "equipment.read", "equipment.manage",
     "organization.read",
     "organization.members.read",
     "site.read",

@@ -1,5 +1,6 @@
 "use client";
 
+import { EquipmentCompatibility } from "./equipment-compatibility";
 import { BatteryPerformanceSummary } from "./battery-performance";
 import type { BuildableSystem } from "@/domain/sizing";
 import { formatCurrencyAmount, formatNumber } from "@/lib/format";
@@ -31,6 +32,7 @@ export function BomDetails({ sizing }: { sizing: BuildableSystem }) {
   return (
     <div className="bom-details-container">
       <BatteryPerformanceSummary sizing={sizing} />
+      <EquipmentCompatibility sizing={sizing} />
       <section className="bom-section" aria-labelledby="bom-items-title">
         <h4 id="bom-items-title">1. Versioned installer bill of materials</h4>
         <p className="bom-provenance">

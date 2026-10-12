@@ -6,11 +6,12 @@ import { upload } from "@vercel/blob/client";
 import { AI_DATA_USE_ATTESTATION, ALLOWED_MIME_TYPES, MAX_UPLOAD_SIZE } from "../schemas";
 
 export interface SecureUploadZoneProps {
+  allowAiAnalysis?: boolean;
   onUploadSuccess?: (blob: { url: string, pathname: string, assetId: string, contentType: string }) => void;
   onUploadError?: (error: string) => void;
 }
 
-export function SecureUploadZone({ onUploadSuccess, onUploadError }: SecureUploadZoneProps) {
+export function SecureUploadZone({ onUploadSuccess, onUploadError, allowAiAnalysis = true }: SecureUploadZoneProps) {
   const [isDragging, setIsDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -75,7 +76,7 @@ export function SecureUploadZone({ onUploadSuccess, onUploadError }: SecureUploa
           fileName: file.name,
           contentType: file.type,
           byteSize: file.size,
-          ...(nonConfidential ? { aiDataUse: AI_DATA_USE_ATTESTATION } : {}),
+          ...(allowAiAnalysis && nonConfidential ? { aiDataUse: AI_DATA_USE_ATTESTATION } : {}),
         }),
       });
       if (!completion.ok) {
@@ -144,17 +145,17 @@ export function SecureUploadZone({ onUploadSuccess, onUploadError }: SecureUploa
           </div>
         )}
       </div>
-      <label style={{ display: "flex", gap: "8px", alignItems: "flex-start", marginTop: "12px", fontSize: "13px" }}>
+      {allowAiAnalysis && <label style={{ display: "flex", gap: "8px", alignItems: "flex-start", marginTop: "12px", fontSize: "13px" }}>
         <input type="checkbox" checked={nonConfidential} disabled={uploading} onChange={event => setNonConfidential(event.target.checked)} />
         <span>
           Allow AI analysis: this is a non-confidential test document with no customer, personal or sensitive information.
         </span>
-      </label>
+      </label>}
       <p style={{ color: "var(--muted)", fontSize: "13px" }}>
-        {nonConfidential
+        {allowAiAnalysis && nonConfidential
           ? "After a clean malware scan, PDF text will be sent to NVIDIA's hosted evaluation API for extraction."
           : "AI analysis is off for this upload. The file is stored and scanned, but its content is not sent to any AI provider; enter project values manually."}
-        {" "}The current AI service is an evaluation arrangement, so confidential and customer documents must not be analyzed. <a href="/privacy">See data handling details</a>.
+        {allowAiAnalysis && <> The current AI service is an evaluation arrangement, so confidential and customer documents must not be analyzed.</>} <a href="/privacy">See data handling details</a>.
       </p>
       
       {uploadedFiles.length > 0 && (

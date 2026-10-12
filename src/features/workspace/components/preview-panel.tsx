@@ -1,5 +1,6 @@
 "use client";
 
+import { DEFAULT_SIZING_CATALOG, type SizingCatalog } from "@/domain/sizing/catalog";
 import { resultWarning } from "../result-warning";
 import { ResultSummary } from "./result-summary";
 import { useMemo } from "react";
@@ -58,14 +59,14 @@ function Chart({ result }: { result: PreviewResult }) {
   );
 }
 
-export function PreviewPanel({ draft }: { draft: PlanDraft }) {
+export function PreviewPanel({ draft, catalog = DEFAULT_SIZING_CATALOG }: { draft: PlanDraft; catalog?: SizingCatalog }) {
   const market = marketFor(draft.countryCode);
 
   const outcome = useMemo(() => {
     try {
-      const resolved = resolveAutomaticDraft(draft);
+      const resolved = resolveAutomaticDraft(draft, catalog);
       return {
-        result: runPreview(draftToPreviewInputs(resolved.draft)),
+        result: runPreview(draftToPreviewInputs(resolved.draft, { catalog })),
         activeDraft: resolved.draft,
         sizing: resolved.sizing,
         error: null,
@@ -78,7 +79,7 @@ export function PreviewPanel({ draft }: { draft: PlanDraft }) {
         error: error instanceof Error ? error.message : "Preview failed.",
       };
     }
-  }, [draft]);
+  }, [draft, catalog]);
 
   if (outcome.error || !outcome.result) {
     return (
@@ -94,7 +95,7 @@ export function PreviewPanel({ draft }: { draft: PlanDraft }) {
   const activeDraft = outcome.activeDraft;
   const sizing = outcome.sizing;
   if (!activeDraft || !sizing) return null;
-  const previewInputs = draftToPreviewInputs(activeDraft);
+  const previewInputs = draftToPreviewInputs(activeDraft, { catalog });
   const money = (minor: number) => formatMoneyMinor(minor, market.currency, market.minorUnitExponent, market.countryCode);
   const noTariff = financial.baselineCostDayMinor === 0;
 

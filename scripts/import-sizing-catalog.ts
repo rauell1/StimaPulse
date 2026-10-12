@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { neon } from "@neondatabase/serverless";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/neon-http";
 import { sizingCatalogs } from "../src/db/schema";
 import {
@@ -101,6 +101,7 @@ async function main() {
     })
     .onConflictDoNothing({
       target: [sizingCatalogs.slug, sizingCatalogs.version],
+      where: sql`${sizingCatalogs.organizationId} IS NULL`,
     })
     .returning({ id: sizingCatalogs.id });
 
@@ -123,6 +124,7 @@ async function main() {
           and(
             eq(sizingCatalogs.slug, args.slug),
             eq(sizingCatalogs.version, catalog.version),
+            isNull(sizingCatalogs.organizationId),
           ),
         )
         .limit(1);
@@ -141,11 +143,11 @@ async function main() {
     database
       .update(sizingCatalogs)
       .set({ isActive: false })
-      .where(eq(sizingCatalogs.region, catalog.costBook.region)),
+      .where(and(eq(sizingCatalogs.region, catalog.costBook.region), isNull(sizingCatalogs.organizationId))),
     database
       .update(sizingCatalogs)
       .set({ isActive: true })
-      .where(eq(sizingCatalogs.id, targetId)),
+      .where(and(eq(sizingCatalogs.id, targetId), isNull(sizingCatalogs.organizationId))),
   ]);
 
   console.log(JSON.stringify({ ...summary, activatedCatalogId: targetId }, null, 2));

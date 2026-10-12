@@ -84,7 +84,7 @@ export function runMultiDay(
         solarSeed: bump(sizedDraft.solarSeed),
         evSeed: bump(sizedDraft.evSeed),
       },
-      { varyDailyLoadTotal: true, dayIndex: d },
+      { varyDailyLoadTotal: true, dayIndex: d, catalog },
     );
     inputs.cloudFactorByHour = weather[d].factors;
     if (carrySoc !== undefined) inputs.battery.initialSocFrac = carrySoc;

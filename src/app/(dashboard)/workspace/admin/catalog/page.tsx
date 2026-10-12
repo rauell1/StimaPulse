@@ -23,7 +23,7 @@ export default async function AdminCatalogPage() {
   // A live row older than the code's catalog version means the next deploy
   // will seed a newer row and this one stops being served, taking any
   // operator price edits with it.
-  const supersededByCode = catalog.version !== CATALOG_VERSION;
+  const supersededByCode = isGlobalAdmin && catalog.version !== CATALOG_VERSION;
 
   return (
     <main className="admin-catalog-page">

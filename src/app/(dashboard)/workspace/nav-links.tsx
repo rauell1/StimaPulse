@@ -21,6 +21,7 @@ const WORK_DESTINATIONS: readonly Destination[] = [
 ];
 
 const TOOL_DESTINATIONS: readonly Destination[] = [
+  { href: "/workspace/equipment", label: "Equipment setup", description: "Your models and specifications" },
   { href: "/workspace/simulate", label: "Try an idea", description: "Explore changes without saving" },
   { href: "/workspace/water", label: "Water and pumping", description: "Plan borehole energy demand" },
   { href: "/workspace/assistant", label: "StimaPulse AI", description: "Understand saved results" },

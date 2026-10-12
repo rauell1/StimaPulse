@@ -1,0 +1,25 @@
+# Workspace equipment setup
+
+Owners and administrators can manage private inverter, battery and panel profiles at `/workspace/equipment`. All workspace members can read the profiles. Both Free and Pro support these specifications; telemetry integration permissions remain separate.
+
+Choose the market used by the assessment. Copy a catalog model or enter an exact model from its datasheet. Changing the manufacturer or model clears inherited ratings, so a replacement cannot silently keep the old model's specifications. Unknown ratings remain blank and mandatory fields must be completed. Any manufacturer name is supported. Provide an HTTPS manufacturer reference or attach a private datasheet. New uploads use the existing private Blob and malware-scanning flow; a file must belong to the workspace and have a verified clean scan before it can be attached. Private downloads re-check workspace membership and scan status. Equipment uploads do not enable AI analysis. Links are stored without automatically fetching or extracting their content.
+
+Specifications are labeled **user supplied**, not manufacturer reviewed. Saving a profile never publishes it to the shared catalog. Every save creates a product revision with a new immutable ID, effective date, recorded timestamp, datasheet reference and a new private catalog snapshot. Old IDs remain in the workspace catalog. Use "Edit as new revision" to correct values or capture a replacement. Future effective dates are rejected; save replacements when they become effective.
+
+Select exact models in an assessment or the simulation. A private profile is never selected automatically. Missing IDs and incompatible architecture/phase selections stop calculations instead of selecting a different model. For an installed system, enter exact inverter/panel/battery models and its quantities, panels per string, battery banks and modules per bank; otherwise the sizing engine recommends quantities.
+
+The calculation reads rated inverter power and efficiency, PV voltage/current limits, battery voltage and power limits, usable capacity, round-trip efficiency and panel temperature coefficients. The preview, multi-day simulation, saved inputs and authoritative run use the same server-resolved workspace specifications. Each saved run already stores the full equipment/BOM snapshot, so later revisions do not rewrite old reports. A duplicate or new assessment is a new calculation using the chosen model revision, not a copy of a historical outcome.
+
+Compatibility checks cover full-string STC voltage, cold Voc, per-MPPT operating current and short-circuit current (1.25 times panel Isc), battery voltage/layout and declared BMS protocol. Failed checks block preview/saving; missing legacy catalog details show **not assessed** rather than a successful check. Unequal installed strings need correction or an installer-designed MPPT layout before calculation. Current checks assume even distribution of strings across MPPTs. Hot operating voltage, mixed strings, manufacturer-approved inverter/battery model combinations, firmware, protection settings and commissioning still need installer confirmation. Matching a declared BMS protocol is not manufacturer approval of a device pair.
+
+This is a calculation profile, not a monitoring adapter. Replacing a Solis model with a DromPower model updates calculations from supplied specifications. Reading telemetry or writing device settings still requires a supported API/Modbus integration and the appropriate device authorization; no adapter or setting is inferred from the brand name.
+
+## Storage and deployment
+
+No schema migration or additional environment variable is needed. Profiles use the existing organization-scoped `sizing_catalogs` JSON documents and `audit_events`. A catalog revision and its audit are committed in the same database transaction. The existing `(slug, version, organization_id)` uniqueness rule admits only one successor per parent catalog revision, so concurrent editors get a reload conflict instead of losing each other's changes. Catalog snapshots have market-specific slugs. Database or invalid tenant catalog failures stop workspace catalog loading rather than substituting default equipment.
+
+The global catalog import script scopes activation to global rows and preserves private workspace snapshots. The legacy catalog editor refuses changes/removal of private revision records. Its reset action refuses to hide equipment history. Shared catalog updates do not replace private workspace snapshots; price/specification reconciliation with a new shared catalog is a separate explicit workflow.
+
+## Release checks
+
+Check owner/admin versus member/viewer access, a manufacturer outside the shared catalog, mandatory datasheet values, stale concurrent edits, selection of an earlier revision, failed PV/current/BMS compatibility, exact installed counts, charge/discharge limits, and consistency of live preview with saved inputs. Verify the editor and selectors at mobile widths. Production acceptance should use a disposable workspace and an actual equipment datasheet; test fixtures are not certified product specifications.

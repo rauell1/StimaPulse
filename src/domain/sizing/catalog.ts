@@ -49,7 +49,19 @@ export interface CatalogGovernance {
   auditLog?: CatalogAuditEntry[];
 }
 
+export interface EquipmentProfileRevision {
+  profileId: string;
+  revision: number;
+  effectiveFrom: string;
+  recordedAt: string;
+  specificationStatus: "user-supplied";
+  datasheetUrl: string | null;
+  datasheetAssetId?: string | null;
+}
+
 export interface PanelProduct {
+  profile?: EquipmentProfileRevision;
+  impA?: number;
   id: string;
   brand: string;
   model: string;
@@ -66,15 +78,20 @@ export interface PanelProduct {
 }
 
 export interface InverterProduct {
+  profile?: EquipmentProfileRevision;
+  maxMpptInputCurrentA?: number;
+  maxMpptShortCircuitCurrentA?: number;
+  maxChargeCurrentA?: number;
+  supportedBmsProtocols?: string[];
   id: string;
-  brand: "Deye" | "Solis" | "Jinko" | "GoodWe" | "Huawei";
+  brand: string;
   model: string;
   architecture: Architecture;
   phase: Phase;
   batteryClass: BatteryClass;
   ratedAcKw: number;
   maxPvKwp: number;
-  pvElectricalSpecs?: { mpptMinV: number; mpptMaxV: number; maxDcVoltageV: number; sourceUrl: string };
+  pvElectricalSpecs?: { mpptMinV: number; mpptMaxV: number; maxDcVoltageV: number; sourceUrl?: string };
   mpptCount: number;
   maxBatteryCurrentA: number;
   batteryVoltageMinV: number | null;
@@ -87,6 +104,13 @@ export interface InverterProduct {
 }
 
 export interface BatteryProduct {
+  profile?: EquipmentProfileRevision;
+  chemistry?: string;
+  bmsProtocol?: string;
+  usableFraction?: number;
+  maxChargeCurrentA?: number;
+  maxDischargeCurrentA?: number;
+  roundTripEfficiencyFrac?: number;
   id: string;
   brand: string;
   model: string;

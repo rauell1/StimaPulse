@@ -1,0 +1,32 @@
+import type { EquipmentKind } from "./profiles";
+export interface EquipmentField { key: string; label: string; options?: string[]; text?: boolean }
+const common: EquipmentField[] = [{ key: "brand", label: "Manufacturer", text: true }, { key: "model", label: "Exact model", text: true }, { key: "price", label: "Budget unit price (selected market currency)" }];
+export const equipmentFields: Record<EquipmentKind, EquipmentField[]> = {
+  inverter: [...common,
+    { key: "architecture", label: "Architecture", options: ["hybrid", "grid-tied", "off-grid"] },
+    { key: "phase", label: "Phase", options: ["1P", "3P"] },
+    { key: "batteryClass", label: "Battery voltage class", options: ["LV", "HV", "none"] },
+    { key: "ratedAcKw", label: "Rated AC power (kW)" }, { key: "maxPvKwp", label: "Maximum PV capacity (kWp)" },
+    { key: "mpptCount", label: "MPPT count" }, { key: "mpptMinV", label: "MPPT minimum voltage (V)" }, { key: "mpptMaxV", label: "MPPT maximum voltage (V)" },
+    { key: "maxDcVoltageV", label: "Absolute maximum DC voltage (V)" },
+    { key: "maxMpptInputCurrentA", label: "Maximum operating current per MPPT (A)" },
+    { key: "maxMpptShortCircuitCurrentA", label: "Maximum short-circuit current per MPPT (A)" },
+    { key: "maxBatteryCurrentA", label: "Maximum battery discharge current (A)" },
+    { key: "maxChargeCurrentA", label: "Maximum battery charge current (A)" },
+    { key: "batteryVoltageMinV", label: "Battery voltage minimum (V)" }, { key: "batteryVoltageMaxV", label: "Battery voltage maximum (V)" },
+    { key: "supportedBmsProtocols", label: "Approved BMS protocol identifiers (comma separated)", text: true },
+    { key: "maxParallelUnits", label: "Maximum parallel inverter units" }, { key: "efficiencyFrac", label: "Inverter efficiency fraction (0 to 1)" },
+  ],
+  panel: [...common, { key: "watts", label: "Rated panel power (W)" }, { key: "vmpV", label: "Vmp (V)" }, { key: "vocV", label: "Voc (V)" },
+    { key: "impA", label: "Imp (A)" }, { key: "iscA", label: "Isc (A)" },
+    { key: "gammaFracPerC", label: "Power temperature coefficient (fraction/°C, e.g. -0.0035)" },
+    { key: "vocTemperatureCoeffFracPerC", label: "Voc temperature coefficient (fraction/°C, e.g. -0.0029)" }],
+  battery: [...common, { key: "batteryClass", label: "Battery voltage class", options: ["LV", "HV"] },
+    { key: "moduleKwh", label: "Nominal energy per module (kWh)" }, { key: "moduleVoltageV", label: "Nominal voltage per module (V)" },
+    { key: "minModulesPerBank", label: "Minimum modules per bank" }, { key: "maxModulesPerBank", label: "Maximum modules per bank" }, { key: "maxBanks", label: "Maximum parallel banks" },
+    { key: "maxContinuousC", label: "Maximum continuous discharge C-rate" }, { key: "bduPrice", label: "Management/disconnect unit price per bank" },
+    { key: "usableFraction", label: "Manufacturer usable fraction (0 to 1)" }, { key: "chemistry", label: "Battery chemistry", text: true },
+    { key: "bmsProtocol", label: "BMS protocol identifier", text: true },
+    { key: "maxChargeCurrentA", label: "Maximum charge current per bank (A)" }, { key: "maxDischargeCurrentA", label: "Maximum discharge current per bank (A)" },
+    { key: "roundTripEfficiencyFrac", label: "Round-trip efficiency fraction (0 to 1)" }],
+};

@@ -27,8 +27,8 @@ it("serves stored prices without leaking database tenancy fields into the strict
   expect(catalog).not.toHaveProperty("organizationId");
   expect(state.error).not.toHaveBeenCalled();
 });
-it("rejects invalid stored prices and reports the fallback", async () => {
+it("rejects invalid workspace prices without replacing private equipment with defaults", async () => {
   state.row.costBook = { ...DEFAULT_SIZING_CATALOG.costBook, mountingPerKwp: -1 };
-  expect(await loadSizingCatalog("tenant-id")).toEqual(DEFAULT_SIZING_CATALOG);
+  await expect(loadSizingCatalog("tenant-id")).rejects.toThrow("Workspace equipment catalog is unavailable");
   expect(state.error).toHaveBeenCalled();
 });
