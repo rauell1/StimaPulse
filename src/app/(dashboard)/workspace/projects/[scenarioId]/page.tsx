@@ -7,7 +7,8 @@ import { listRuns } from "@/features/workspace/run-queries";
 import { ScenarioActions } from "@/features/workspace/components/scenario-row-actions";
 import { RequestRunButton, CancelRunButton, DeleteRunButton } from "@/features/workspace/components/run-controls";
 import { ProjectJourney } from "@/features/workspace/components/project-journey";
-import { marketFor, resolveAutomaticDraft } from "@/features/workspace/plan-draft";
+import { resolveWorkspaceEquipment } from "@/features/workspace/equipment-context";
+import { marketFor } from "@/features/workspace/plan-draft";
 import { nextStepFor } from "@/features/workspace/next-step";
 import { safeQuery } from "@/features/workspace/safe-query";
 import { DegradedNotice } from "@/features/workspace/components/degraded-notice";
@@ -84,7 +85,9 @@ export default async function ProjectPage({ params }: { params: Promise<{ scenar
     },
   }[nextStep.kind];
   const market = scenario.draft ? marketFor(scenario.draft.countryCode) : null;
-  const resolvedDraft = scenario.draft ? resolveAutomaticDraft(scenario.draft).draft : null;
+  const equipment = scenario.draft ? await safeQuery("project equipment", () => resolveWorkspaceEquipment(scenario.draft!, context.organization!.id)) : null;
+  if (equipment && !equipment.ok) return <DegradedNotice />;
+  const resolvedDraft = equipment?.ok ? equipment.data : null;
   const tariffCatalog = await loadKplcCatalog();
   const tariffProfile = resolvedDraft ? tariffCatalog.profiles.filter(profile => profile.countryCode === resolvedDraft.countryCode).find((profile) => {
     const offPeak = profile.structure.energyWindows[0]?.pricePerKwhMinor ?? 0;

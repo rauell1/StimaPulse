@@ -565,9 +565,9 @@ export function draftToPreviewInputs(
     },
     battery: {
       usableKwh: draft.batteryKwh,
-      maxChargeKw: draft.autoSize ? resolved.sizing.battery.maxChargePowerKw ?? resolved.sizing.battery.maxPowerKw : Math.min(draft.batteryPowerKw, resolved.sizing.battery.maxChargePowerKw ?? Infinity),
+      maxChargeKw: draft.autoSize ? resolved.sizing.battery.maxChargePowerKw ?? resolved.sizing.battery.maxPowerKw : draft.batteryPowerKw,
       maxDischargeKw: draft.batteryPowerKw,
-      roundTripEffFrac: resolved.sizing.battery.product?.roundTripEfficiencyFrac ?? 0.92,
+      roundTripEffFrac: draft.autoSize ? resolved.sizing.battery.product?.roundTripEfficiencyFrac ?? 0.92 : 0.92,
       reserveFrac: draft.reservePct / 100,
       initialSocFrac: Math.max(0.5, draft.reservePct / 100),
     },
