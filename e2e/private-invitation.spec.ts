@@ -79,6 +79,7 @@ test("changed signup documents refresh unchecked choices without consuming the i
     return route.fulfill({ contentType: "application/json", body: JSON.stringify({ user: { id: "new-user" } }) });
   });
   await page.goto(`/auth/invite#${"a".repeat(64)}`);
+  await page.getByRole("button", { name: "Reject Non-Essential", exact: true }).click();
   await page.getByLabel("Your name").fill("Invited User");
   await page.getByLabel("Email", { exact: true }).fill("invited@example.com");
   await page.getByLabel("Choose a password").fill("test-password-123");
