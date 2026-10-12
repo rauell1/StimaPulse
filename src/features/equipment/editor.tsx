@@ -9,6 +9,7 @@ import { saveEquipmentProfile } from "./actions";
 import { equipmentFields } from "./fields";
 import { latestProfiles, productsFor, type EquipmentKind, type EquipmentProduct } from "./profiles";
 import styles from "./equipment.module.css";
+import { ExtractionReview } from "./extraction-review";
 
 export function EquipmentEditor({ catalog, region, canEdit, assets = [] }: { catalog: SizingCatalog; region: string; canEdit: boolean; assets?: Array<{ id: string; fileName: string }> }) {
   const router = useRouter();
@@ -85,6 +86,7 @@ export function EquipmentEditor({ catalog, region, canEdit, assets = [] }: { cat
         <label>Manufacturer datasheet URL<input required={!attachment} type="url" value={datasheet} onChange={event => { setDatasheet(event.target.value); setConfirmed(false); }} placeholder="https://manufacturer.example/model-datasheet.pdf" /></label>
         <label>Scanned private datasheet<select aria-label="Scanned private datasheet" value={attachment} onChange={event => { setAttachment(event.target.value); setConfirmed(false); }}><option value="">No attachment</option>{attachment && !assets.some(asset => asset.id === attachment) && <option value={attachment}>Selected upload (scan will be checked on save)</option>}{assets.map(asset => <option key={asset.id} value={asset.id}>{asset.fileName}</option>)}</select></label>
         <details><summary>Upload a datasheet</summary><SecureUploadZone allowAiAnalysis={false} onUploadSuccess={blob => { setAttachment(blob.assetId); setConfirmed(false); setMessage("Uploaded. Wait for the malware scan to finish before saving this attachment."); }} onUploadError={error => setMessage(error)} /><button type="button" onClick={() => router.refresh()}>Refresh scanned documents</button></details>
+        <ExtractionReview key={JSON.stringify([attachment, kind, values.brand, values.model])} assetId={attachment} kind={kind} brand={values.brand ?? ""} model={values.model ?? ""} onApply={suggestions => { setValues(current => ({ ...current, ...suggestions })); setConfirmed(false); setMessage("Suggestions applied. Check all specifications against the exact datasheet before saving."); }} />
         <label>Effective installation/specification date<input required type="date" max={new Date().toISOString().slice(0, 10)} value={effectiveFrom} onChange={event => setEffectiveFrom(event.target.value)} /></label>
         <label className={styles.confirm}><input required type="checkbox" checked={confirmed} onChange={event => setConfirmed(event.target.checked)} />I checked these values against the exact equipment datasheet.</label>
         <button className="primary-button" disabled={pending || !confirmed}>{pending ? "Saving revision..." : "Save private equipment revision"}</button>

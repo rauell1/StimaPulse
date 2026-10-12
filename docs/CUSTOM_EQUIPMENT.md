@@ -23,3 +23,13 @@ The global catalog import script scopes activation to global rows and preserves 
 ## Release checks
 
 Check owner/admin versus member/viewer access, a manufacturer outside the shared catalog, mandatory datasheet values, stale concurrent edits, selection of an earlier revision, failed PV/current/BMS compatibility, exact installed counts, charge/discharge limits, and consistency of live preview with saved inputs. Verify the editor and selectors at mobile widths. Production acceptance should use a disposable workspace and an actual equipment datasheet; test fixtures are not certified product specifications.
+
+## Datasheet AI suggestions
+
+On Equipment setup, enter the exact manufacturer and model, upload a manufacturer PDF, wait for the verified clean malware scan, then refresh scanned documents and select the attachment. Confirm that it is a public, non-confidential datasheet before choosing **Extract specifications with AI**. This confirmation authorizes only this extraction; it does not enable the general project-document analysis workflow for the upload.
+
+The existing dedicated NVIDIA document configuration (`NVIDIA_DOCUMENT_API_KEY`, `NVIDIA_DOCUMENT_BASE_URL`, `NVIDIA_DOCUMENT_MODEL`) is used. The selected model must support the existing document tool-call interface. Shared rate limits and organization AI budgets apply, including the NVIDIA free daily request quota. No new migration or environment variable is required.
+
+Only PDF text is supported. Image-only scans need OCR first; Word, images and spreadsheets can still be attached but must be entered manually. The server checks the blob's scanned SHA-256 before parsing or sending text. It checks returned quotations against their indicated pages, requires the requested model on those pages, converts supported units, and withholds unsupported, duplicate, ungrounded or conflicting ratings. Prices, manufacturer/model identity and BMS compatibility stay manual. These checks cannot prove correct selection of every table column, so users must review the exact model column and every quotation.
+
+Suggestions are unchecked by default. Select individual values and choose **Apply reviewed suggestions** to replace only those fields. Changing the attachment, equipment type, manufacturer or model discards prior suggestions and pending responses. Applying suggestions resets the final datasheet confirmation and does not save equipment. Normal full specification validation still applies when saving a private revision; calculations use the saved revision as before. Quotations are displayed for review rather than retained as AI certification. Uploaded files remain subject to the existing privacy policy; confidential/customer documents must not be sent to the hosted evaluation service.
