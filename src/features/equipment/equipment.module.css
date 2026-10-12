@@ -1,14 +1,34 @@
-.layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 1.25rem; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: start; gap: 1.25rem; }
 .layout > section { min-width: 0; }
-.layout label { display: grid; gap: .4rem; }
-.layout input:not([type="checkbox"]), .layout select { width: 100%; min-width: 0; }
+.layout label { display: grid; min-width: 0; gap: .5rem; color: var(--ink); font-size: 13px; font-weight: 600; line-height: 1.5; }
+.layout p { margin: .75rem 0 1.25rem; color: var(--muted); font-size: 14px; line-height: 1.6; }
+.layout label ~ h2 { margin-top: 1.5rem; }
+.layout input:not([type="checkbox"]), .layout select {
+  width: 100%; min-width: 0; min-height: 46px;
+  border: 1px solid #c2cec8; border-radius: var(--radius-sm);
+  padding: 11px 12px; background: var(--surface-muted); color: var(--ink);
+  font: 14px var(--font-body); line-height: 1.5;
+}
+.layout input::placeholder { color: var(--muted); opacity: 1; }
+.layout input:focus, .layout select:focus {
+  border-color: var(--moss); box-shadow: 0 0 0 3px #275d4a14;
+}
+.layout input:disabled, .layout select:disabled {
+  background: var(--soft); color: var(--muted); cursor: not-allowed; opacity: .65;
+}
 .form { display: grid; gap: 1rem; }
 .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.fields label { grid-template-rows: 1fr auto; align-items: end; }
+.form details { padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-muted); }
+.form summary { cursor: pointer; font-size: 14px; font-weight: 600; line-height: 1.5; }
+.form details[open] summary { margin-bottom: 1rem; }
+.form details > button { min-height: 44px; margin-top: .75rem; padding: 10px 14px; border: 1px solid #c2cec8; border-radius: var(--radius-sm); background: var(--surface); font-size: 14px; cursor: pointer; }
 .profiles { padding: 0; list-style: none; display: grid; gap: 1.25rem; }
 .profiles li { overflow-wrap: anywhere; }
 .profiles button { display: block; margin: .75rem 0; }
-.form .confirm { display: flex; align-items: start; }
-.confirm input { flex-shrink: 0; margin-top: .3rem; }
+.form .confirm { display: flex; align-items: start; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-muted); font-weight: 400; cursor: pointer; }
+.confirm input { flex-shrink: 0; width: 18px; height: 18px; margin-top: .1rem; accent-color: var(--moss); }
+.form > button { width: 100%; white-space: normal; }
 @media (max-width: 800px) { .layout, .fields { grid-template-columns: minmax(0, 1fr); } }
 
 .selection { min-width: 0; overflow-wrap: anywhere; }
