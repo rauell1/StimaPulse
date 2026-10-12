@@ -29,3 +29,17 @@ it("validates uploads before reserving quota and stores only acknowledged result
 it("does not overwrite a saved result when the service is unavailable",async()=>{
   mocks.service.mockResolvedValue({status:"unavailable",message:"Unavailable"});expect((await POST(request(),params)).status).toBe(503);expect(mocks.execute).not.toHaveBeenCalled();
 });
+
+it("saves generation and consumption summaries without depending on the weather service", async () => {
+  const { baseFixture } = await import("@/domain/engine/fixtures"); const { runPreview } = await import("@/domain/engine");
+  const inputs = baseFixture(), outputs = runPreview(inputs); const snapshot = JSON.stringify({ inputs, outputs });
+  mocks.run.mockResolvedValue({ status: "succeeded", inputs, outputs });
+  const req = new Request("https://example.test/api/runs/test/monitoring", { method: "POST", headers: { origin: "https://example.test", "content-type": "application/json" }, body: JSON.stringify({ mode: "summary", csv: "timestamp,solar_kw,load_kw\n2026-01-01T10:00:00+03:00,2,4\n2026-01-01T11:00:00+03:00,4,6" }) });
+  const response = await POST(req, params); expect(response.status).toBe(200);
+  const result = await response.json(); expect(result.summary.metrics[0].actualKwh).toBe(3); expect(result.summary.metrics[1].actualKwh).toBe(5);
+  expect(mocks.service).not.toHaveBeenCalled(); expect(mocks.reserve).toHaveBeenCalledOnce(); expect(mocks.execute).toHaveBeenCalledOnce(); expect(JSON.stringify({ inputs, outputs })).toBe(snapshot);
+});
+it("rejects invalid summary CSV before quota or storage mutations", async () => {
+  const req = new Request("https://example.test/api/runs/test/monitoring", { method: "POST", headers: { origin: "https://example.test", "content-type": "application/json" }, body: JSON.stringify({ mode: "summary", csv: "timestamp,load_kw\n2026-01-01T10:00:00Z,1\n2026-01-01T10:00:00Z,2" }) });
+  expect((await POST(req, params)).status).toBe(400); expect(mocks.reserve).not.toHaveBeenCalled(); expect(mocks.execute).not.toHaveBeenCalled(); expect(mocks.service).not.toHaveBeenCalled();
+});

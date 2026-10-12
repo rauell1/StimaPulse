@@ -148,7 +148,7 @@ export default async function ReportPage({
 
       <ResultsDashboard inputs={inputs} outputs={outputs} />
       <SolarScienceSummary outputs={outputs} />
-      <SolarMonitoringUpload runId={runId} />
+      <SolarMonitoringUpload runId={runId} savedSummary={run.outputs?.measuredReadings} />
 
       <section>
         <h2>Executive Summary</h2>

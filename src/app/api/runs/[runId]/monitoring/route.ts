@@ -1,3 +1,4 @@
+import { parseMeasuredReadings, summarizeMeasuredReadings } from "@/domain/measured-readings";
 import { createHash } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { z } from "zod";
@@ -35,7 +36,24 @@ export async function POST(request: Request, { params }: { params: Promise<{ run
     if (!limit.allowed) return tooManyRequestsResponse(limit);
   } catch { return rateLimitUnavailableResponse(); }
   try {
-    const body = z.object({ csv: z.string().max(2_000_000), advanced: z.boolean().default(false) }).parse(JSON.parse(await readBoundedText(request, 2_200_000)));
+    const body = z.object({ csv: z.string().max(2_000_000), advanced: z.boolean().default(false), mode: z.enum(["weather", "summary"]).default("weather") }).parse(JSON.parse(await readBoundedText(request, 2_200_000)));
+    if (body.mode === "summary") {
+      let summary;
+      try { summary = summarizeMeasuredReadings(parseMeasuredReadings(body.csv), createHash("sha256").update(body.csv).digest("hex"), { inputs: run.inputs, outputs: run.outputs }); }
+      catch (error) { return reply({ error: error instanceof Error ? error.message : "Check the measured readings." }, 400); }
+      await reserveUsage(organizationId, crypto.randomUUID(), "solar-monitoring", 1, 20);
+      const current = await resolveActor(session.user.id, organizationId);
+      if (!current || !can(current, "telemetry.manage", { organizationId })) return reply({ error: "Readings access changed. Reload." }, 403);
+      const stored = await db().execute(sql`WITH changed AS (
+        UPDATE calculation_runs r SET outputs=jsonb_set(r.outputs,'{measuredReadings}',${JSON.stringify(summary)}::jsonb)
+        FROM scenarios c, sites s, organizations o WHERE r.id=${runId}::uuid AND r.scenario_id=c.id AND c.site_id=s.id AND s.organization_id=o.id
+          AND o.id=${organizationId}::uuid AND o.deleted_at IS NULL AND r.status='succeeded' RETURNING r.id)
+        INSERT INTO audit_events(organization_id,auth_user_id,action,subject_type,subject_id,metadata)
+        SELECT ${organizationId}::uuid,${session.user.id},'telemetry.readings.saved','calculation_run',id::text,
+          ${JSON.stringify({ sourceHash: summary.sourceHash, readings: summary.readings })}::jsonb FROM changed RETURNING id`);
+      if (!stored.rows.length) return reply({ error: "Assessment no longer available." }, 404);
+      return reply({ summary });
+    }
     let readings: ReturnType<typeof parseSolarReadings>;
     try { readings = parseSolarReadings(body.csv); }
     catch { return reply({ error: "Check the CSV columns, readings and timestamps, then try again." }, 400); }

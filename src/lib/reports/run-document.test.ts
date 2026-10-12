@@ -193,3 +193,14 @@ describe("saved run document exports", () => {
   // Shared CI runners need more than the default five-second unit-test budget.
   }, 30_000);
 });
+
+it("includes shared decision explanations, equipment evidence and measured channels in proposals", () => {
+  const run = documentFixture(); run.inputs.engineeringSizing = sizeSystem(DEFAULT_SIZING_REQUEST);
+  run.outputs!.measuredReadings = { version: "1", sourceHash: "a".repeat(64), periodStart: "2026-10-01T10:00:00+03:00", periodEnd: "2026-10-01T11:00:00+03:00", readings: 3, skippedGaps: 0, metrics: [{ label: "Site consumption", actualKwh: 6, coveredHours: 1, missingReadings: 0, modelledKwh: 5 }], basis: "Saved representative-day hourly profile over the covered intervals; not weather-adjusted or an annual forecast" };
+  const snapshot = JSON.stringify(run.outputs), model = buildRunDocument(run, { name: "Customer Brand" });
+  expect(model.issuer).toBe("Customer Brand");
+  expect(model.sections.find(s => s.title === "Decision checks before procurement")?.tables?.[0].rows.length).toBeGreaterThan(0);
+  expect(model.sections.find(s => s.title === "Equipment evidence and procurement confirmation")?.tables?.[0].rows.length).toBeGreaterThan(0);
+  expect(model.sections.find(s => s.title === "Measured generation and consumption")?.tables?.[0].rows[0]).toEqual(["Site consumption", "6.00", "1.00", "5.00", "0"]);
+  expect(JSON.stringify(run.outputs)).toBe(snapshot);
+});

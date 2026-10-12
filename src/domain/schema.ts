@@ -306,6 +306,7 @@ export interface PreviewResult {
   annual?: Omit<AnnualSimulationResult, "intervals">;
   solarScience?: SolarScience;
   monitoring?: MonitoringAnalysis;
+  measuredReadings?: import("./measured-readings").MeasuredReadingsSummary;
 }
 
 export interface PersistedMultiDayPoint {
