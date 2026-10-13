@@ -12,4 +12,4 @@ historical = ["solar-data-tools>=2.1.5,<3"]
 raytrace = ["bifacial-radiance>=0.5.4,<1"]
 
 [dependency-groups]
-dev = ["pytest>=9.1.1", "httpx>=0.28,<1"]
+dev = ["pytest>=9.1.1", "httpx>=0.28.1,<1"]
