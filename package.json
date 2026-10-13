@@ -75,7 +75,7 @@
     "postgres": "^3.4.9",
     "tailwindcss": "^4",
     "ts-morph": "^28.0.0",
-    "tsx": "^4.23.13",
+    "tsx": "^4.23.15",
     "typescript": "^5",
     "vitest": "^5.0.0"
   },
