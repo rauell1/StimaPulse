@@ -1,0 +1,71 @@
+import type { Metadata } from "next";
+import { GuidePage, type Faq } from "@/features/marketing/components/guide-page";
+import { pageMetadata } from "@/features/marketing/metadata";
+import { JsonLd, absoluteUrl } from "@/features/marketing/structured-data";
+import styles from "@/features/marketing/public.module.css";
+import { APPROVED_REGIONAL_TARIFFS, EPRA_KPLC_EMOBILITY_STATION, EPRA_KPLC_EMOBILITY_TOU, computeAllInRate, type ReviewedTariffProfile } from "@/domain/tariffs";
+
+const title = "Kenya electricity tariffs (KPLC) for solar and EV planning";
+const description = "Reviewed Kenya Power (KPLC) tariff rates for domestic, small commercial, commercial and industrial, and e-mobility EV charging customers, with time-of-use windows, demand charges and estimated all-in rates.";
+
+export const metadata: Metadata = pageMetadata({
+  title, description, path: "/kenya-electricity-tariffs",
+  keywords: ["KPLC tariffs", "Kenya Power tariff rates", "electricity cost per kWh Kenya", "KPLC commercial tariff", "CI1 CI2 CI3 tariff", "e-mobility tariff Kenya", "EV charging tariff Kenya", "time of use tariff Kenya", "KPLC demand charge"],
+});
+
+const PROFILES: readonly ReviewedTariffProfile[] = [...APPROVED_REGIONAL_TARIFFS, EPRA_KPLC_EMOBILITY_TOU, EPRA_KPLC_EMOBILITY_STATION];
+const kes = (minor: number) => `KES ${(minor / 100).toLocaleString("en-KE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const hour = (h: number) => `${String(h % 24).padStart(2, "0")}:00`;
+
+/** Groups energy windows by price, joining the overnight band across midnight, so a time-of-use day reads as peak and off-peak. */
+function bands(profile: ReviewedTariffProfile) {
+  const byPrice = new Map<number, { startHour: number; endHour: number }[]>();
+  for (const window of profile.structure.energyWindows) byPrice.set(window.pricePerKwhMinor, [...(byPrice.get(window.pricePerKwhMinor) ?? []), window]);
+  return [...byPrice.entries()].sort((a, b) => b[0] - a[0]).map(([price, windows]) => {
+    if (byPrice.size === 1) return { price, ranges: "All day" };
+    const sorted = [...windows].sort((a, b) => a.startHour - b.startHour);
+    const first = sorted[0], last = sorted.at(-1)!;
+    const joined = sorted.length > 1 && first.startHour === 0 && last.endHour === 24
+      ? [{ startHour: last.startHour, endHour: first.endHour }, ...sorted.slice(1, -1)]
+      : sorted;
+    return { price, ranges: joined.map(w => `${hour(w.startHour)} to ${hour(w.endHour)}`).join(", ") };
+  });
+}
+
+const faqs: Faq[] = [
+  { question: "What does electricity cost per kWh in Kenya?", answer: "It depends on your KPLC customer class and, for time-of-use customers, the time of day. Your bill also adds the fuel cost charge, statutory levies and 16% VAT on top of the base energy rate. The table on this page shows reviewed base rates and an estimated all-in rate for each class." },
+  { question: "What is the KPLC e-mobility tariff?", answer: "It is a dedicated tariff for EV charging connections. The time-of-use version charges a lower rate at night (22:00 to 06:00) than during the day, which makes overnight depot charging cheaper." },
+  { question: "What are KPLC demand charges?", answer: "Commercial and industrial customers (CI classes) pay a monthly charge based on their maximum demand in addition to energy charges. Reducing peaks with batteries or load scheduling can lower this part of the bill." },
+  { question: "Why does my bill differ from the base tariff?", answer: "The base rate excludes the monthly fuel cost charge, foreign exchange and inflation adjustments, other levies and VAT, several of which change month to month. The all-in figures here are estimates using the surcharge values at the last review date." },
+  { question: "How does StimaPulse use these tariffs?", answer: "Solar, battery and EV charging scenarios are priced against the reviewed tariff for your customer class, including time-of-use windows and demand charges, so savings and payback reflect your real bill structure." },
+];
+
+export default function KenyaTariffsPage() {
+  const reviewed = PROFILES.map(p => p.lastReviewed).sort().at(-1);
+  return <GuidePage path="/kenya-electricity-tariffs" eyebrow="Kenya electricity tariffs" seoTitle={title} description={description}
+    title="KPLC tariffs, laid out for solar and EV decisions."
+    intro="Solar savings and EV charging costs in Kenya depend on your Kenya Power tariff class, time-of-use windows, demand charges and monthly levies. These are the reviewed tariff profiles StimaPulse uses in its calculations, with their sources."
+    faqs={faqs}
+    sections={[
+      { kicker: "Classes", title: "Find your customer class", text: "Domestic (DC), small commercial (SC), commercial and industrial (CI1 at 415 V, CI2 at 11 kV, CI3 at 33 kV) and e-mobility customers are billed differently. Your class is printed on your KPLC bill." },
+      { kicker: "Time of use", title: "Peak and off-peak hours", text: "Time-of-use classes pay less at night. Shifting EV charging, pumping or battery charging into off-peak hours can cut costs without new generation.", href: "/ev-charging", linkLabel: "EV charging planning" },
+      { kicker: "Demand", title: "Demand charges matter for CI customers", text: "CI customers pay for maximum demand every month. Batteries and load management can reduce peaks; solar alone may not.", href: "/battery-storage", linkLabel: "Battery storage guide" },
+      { kicker: "Solar value", title: "Your tariff sets solar savings", text: "Each kWh of solar replaces the rate you would otherwise pay at that hour, so the same system saves different amounts for different classes.", href: "/commercial-solar", linkLabel: "Commercial solar guide" },
+    ]}>
+    <section className={`${styles.tariffs} shell`} aria-labelledby="tariff-table-heading">
+      <h2 id="tariff-table-heading">Reviewed KPLC tariff rates</h2>
+      <p>Base energy rates per kWh by customer class, with an estimated all-in rate that adds the fuel cost charge, levies and 16% VAT at the values from the last review{reviewed ? ` (${reviewed})` : ""}. Surcharges change monthly; always confirm current gazetted rates with Kenya Power or EPRA before making financial commitments.</p>
+      <div className={styles.tableScroll}><table>
+        <thead><tr><th scope="col">Customer class</th><th scope="col">Base energy rate</th><th scope="col">Estimated all-in rate</th><th scope="col">Demand charge</th><th scope="col">Effective / source</th></tr></thead>
+        <tbody>{PROFILES.map(profile => { const priced = bands(profile); const surcharges = profile.structure.surcharges; return <tr key={profile.slug}>
+          <th scope="row">{profile.customerClass}</th>
+          <td>{priced.map(band => <div key={band.price}>{kes(band.price)}/kWh<small>{band.ranges}</small></div>)}</td>
+          <td>{surcharges ? priced.map(band => <div key={band.price}>{kes(computeAllInRate(band.price, surcharges))}/kWh<small>{band.ranges}</small></div>) : "Not estimated"}</td>
+          <td>{profile.structure.demandChargeMinorPerKwMonth ? <>{kes(profile.structure.demandChargeMinorPerKwMonth)}<small>per kVA of maximum demand per month</small></> : "None"}</td>
+          <td>From {profile.effectiveFrom}<small><a href={profile.sourceUrl} rel="noopener noreferrer" target="_blank">{profile.sourceTitle}</a></small><small>Reviewed {profile.lastReviewed}</small></td>
+        </tr>; })}</tbody>
+      </table></div>
+    </section>
+    <JsonLd data={{ "@type": "Dataset", name: "Reviewed Kenya Power (KPLC) electricity tariffs", description, url: absoluteUrl("/kenya-electricity-tariffs"), spatialCoverage: { "@type": "Country", name: "Kenya" }, ...(reviewed ? { dateModified: reviewed } : {}), creator: { "@type": "Organization", name: "StimaPulse" }, isAccessibleForFree: true, variableMeasured: ["Energy rate (KES/kWh)", "Time-of-use window", "Demand charge (KES/kVA/month)"] }} />
+  </GuidePage>;
+}

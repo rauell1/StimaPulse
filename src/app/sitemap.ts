@@ -1,16 +1,20 @@
 import { publicAppOrigin } from "@/lib/config/public-origin";
+import { GUIDES } from "@/features/marketing/guides";
 import type { MetadataRoute } from "next";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const base =
-    publicAppOrigin();
-  const now = new Date();
+/** Date the public content last changed. Update it when public pages change, so crawlers see a truthful lastModified. */
+const CONTENT_UPDATED = new Date("2026-10-14");
 
-  const routes = ["", "/solutions", "/solutions/schools", "/deliverables", "/how-it-works", "/methodology", "/trust", "/company", "/contact", "/privacy", "/terms", "/cookie-policy"];
-  return routes.map((route, index) => ({
-      url: `${base}${route}`,
-      lastModified: now,
-      changeFrequency: index === 0 ? "weekly" as const : "monthly" as const,
-      priority: index === 0 ? 1 : index < 7 ? 0.8 : 0.4,
-    }));
+export default function sitemap(): MetadataRoute.Sitemap {
+  const base = publicAppOrigin();
+  const entry = (route: string, priority: number, changeFrequency: "weekly" | "monthly" | "yearly") =>
+    ({ url: `${base}${route}`, lastModified: CONTENT_UPDATED, changeFrequency, priority });
+  return [
+    entry("", 1, "weekly"),
+    entry("/guides", 0.9, "weekly"),
+    ...GUIDES.map(guide => entry(guide.path, 0.9, guide.path === "/kenya-electricity-tariffs" ? "weekly" : "monthly")),
+    ...["/solutions", "/solutions/schools", "/deliverables", "/how-it-works", "/methodology", "/trust"].map(route => entry(route, 0.8, "monthly")),
+    ...["/company", "/contact"].map(route => entry(route, 0.6, "monthly")),
+    ...["/privacy", "/terms", "/cookie-policy"].map(route => entry(route, 0.3, "yearly")),
+  ];
 }

@@ -14,10 +14,12 @@ export function pageMetadata({
   title,
   description,
   path,
+  keywords,
 }: {
   title: string;
   description: string;
   path: `/${string}`;
+  keywords?: readonly string[];
 }): Metadata {
   // Titles that already carry the brand (the homepage, which sits in the same
   // segment as the root layout and so never picks up its `%s | StimaPulse`
@@ -26,6 +28,7 @@ export function pageMetadata({
   return {
     title,
     description,
+    ...(keywords ? { keywords: [...keywords] } : {}),
     alternates: { canonical: path },
     openGraph: {
       title: fullTitle,
@@ -33,7 +36,7 @@ export function pageMetadata({
       url: path,
       siteName: "StimaPulse",
       type: "website",
-      locale: "en_US",
+      locale: "en_KE",
       images: [
         {
           url: "/og-image.png",

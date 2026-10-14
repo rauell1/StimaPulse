@@ -1,14 +1,15 @@
-import { publicAppOrigin } from "@/lib/config/public-origin";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { headers } from "next/headers";
 import { PublicShell } from "@/features/marketing/components/public-shell";
 import { pageMetadata } from "@/features/marketing/metadata";
+import { GUIDES } from "@/features/marketing/guides";
+import { JsonLd, softwareLd } from "@/features/marketing/structured-data";
 import styles from "@/features/marketing/public.module.css";
 
 export const metadata: Metadata = pageMetadata({
-  title: "StimaPulse | Institutional energy and EV infrastructure decisions",
-  description: "Plan, justify, procure, and monitor solar, battery, and EV charging infrastructure with transparent assumptions and decision-ready evidence.",
+  title: "StimaPulse | Solar, battery and EV charging planning for Kenya and Africa",
+  description: "Size solar PV, batteries and EV charging, compare options against KPLC tariffs, and turn the results into proposals and supplier comparisons. For schools, businesses and fleets in Kenya and across Africa.",
+  keywords: ["solar planning software", "solar sizing Kenya", "EV charging planning", "battery backup", "KPLC tariffs", "commercial solar Kenya", "energy planning Africa"],
   path: "/",
 });
 
@@ -26,9 +27,7 @@ const sectors = [
   ["Advisers and delivery teams", "Keep assumptions, calculations, proposals, procurement records, and approvals connected."],
 ] as const;
 
-export default async function Home() {
-  const nonce = (await headers()).get("x-nonce") ?? undefined;
-  const appUrl = publicAppOrigin();
+export default function Home() {
   return <PublicShell>
     <section className={`${styles.hero} shell`}>
       <div><p className="eyebrow"><span /> Solar, backup power and EV charging</p><h1>Plan reliable power<br /><em>for your facility.</em></h1><p className={styles.lede}>Compare solar panels, batteries and EV charging for your school, business or fleet. Understand the estimated cost, savings and next steps.</p><div className={styles.actions}><Link className="primary-button" href="/contact">Request an assessment <span aria-hidden="true">→</span></Link><Link className="text-link" href="/auth/sign-in">Open your workspace <span aria-hidden="true">→</span></Link></div><p className={styles.note}>Planning support, not a substitute for a licensed site survey or final engineering design.</p></div>
@@ -38,8 +37,9 @@ export default async function Home() {
     <section className={`${styles.section} shell`}><div className={styles.sectionHead}><p className="eyebrow"><span /> One continuous workflow</p><h2>From your first question to a clear plan.</h2><p>Start with your power needs. Compare options, review the costs and share a plan with your team.</p></div><ol className={styles.outcomeGrid}>{outcomes.map(([title, text], index) => <li key={title}><span>0{index + 1}</span><h3>{title}</h3><p>{text}</p></li>)}</ol></section>
     <section className={`${styles.darkSection} shell`}><div className={styles.sectionHead}><p className="eyebrow"><span /> Built for accountable decisions</p><h2>Useful to the boardroom. Defensible in the technical review.</h2></div><div className={styles.capabilityGrid}><article><h3>Engineering basis</h3><p>Site demand, solar resource, tariffs, storage, charging load, constraints, and catalog provenance remain attached to the result.</p></article><article><h3>Commercial case</h3><p>Compare cost, savings, resilience, payback, and uncertainty without hiding the assumptions that drive them.</p></article><article><h3>Procurement readiness</h3><p>Move from an approved scenario into structured requirements, supplier records, quotation comparison, and decision history.</p></article><article><h3>Operational accountability</h3><p>Connect measured data and telemetry evidence when approved providers and site integrations are available.</p></article></div></section>
     <section className={`${styles.section} shell`}><div className={styles.sectionHead}><p className="eyebrow"><span /> Who it serves</p><h2>Infrastructure decisions with real consequences.</h2></div><div className={styles.sectorGrid}>{sectors.map(([title, text, href]) => <article key={title}><h3>{title}</h3><p>{text}</p>{href && <Link className={styles.cardLink} href={href}>Explore this workflow <span aria-hidden="true">→</span></Link>}</article>)}</div><Link className={styles.inlineLink} href="/solutions">Explore all solutions and institutional use cases <span aria-hidden="true">→</span></Link></section>
+    <section className={`${styles.section} shell`} aria-labelledby="guides-heading"><div className={styles.sectionHead}><p className="eyebrow"><span /> Guides</p><h2 id="guides-heading">Solar, storage and EV charging, explained.</h2><p>Practical guides for Kenyan and African sites, built on the same data StimaPulse uses in its calculations.</p></div><div className={styles.related}><ul>{GUIDES.map(guide => <li key={guide.path}><Link href={guide.path}><strong>{guide.label}</strong><span>{guide.summary}</span></Link></li>)}</ul></div></section>
     <section className={`${styles.rfq} shell`}><div><p className="eyebrow"><span /> EV infrastructure readiness</p><h2>Answer the questions serious buyers ask.</h2></div><ul><li>What charging power and schedule does the fleet actually require?</li><li>Can the transformer, protection system, PV, battery, grid, and backup supply support it?</li><li>How will OCPP, load management, metering, alarms, and reporting work?</li><li>What must suppliers prove on safety, warranties, support, training, and expansion?</li></ul></section>
     <section className={`${styles.cta} shell`}><div><p className="eyebrow"><span /> Start with the decision</p><h2>Bring us the site, the fleet, or the RFQ.</h2><p>We will help structure the information, expose the missing evidence, and define the next credible step.</p></div><Link className="primary-button" href="/contact">Request an assessment <span aria-hidden="true">→</span></Link></section>
-    <script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@graph": [{ "@type": "Organization", name: "StimaPulse", url: appUrl, logo: `${appUrl}/logo.png` }, { "@type": "SoftwareApplication", name: "StimaPulse", applicationCategory: "BusinessApplication", operatingSystem: "Web Browser", url: appUrl, image: `${appUrl}/og-image.png`, description: "Institutional decision support for solar, storage, and EV charging infrastructure." }] }) }} />
+    <JsonLd data={softwareLd()} />
   </PublicShell>;
 }

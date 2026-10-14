@@ -6,6 +6,15 @@ const BODY = `# StimaPulse
 > justify, procure, and monitor energy infrastructure with the assumptions
 > behind every result kept visible.
 
+## Guides
+- /guides: Index of solar, storage and EV charging guides
+- /solar-sizing: Solar PV, inverter and battery sizing from real load and site solar data (Kenya)
+- /battery-storage: Battery backup sizing, usable capacity, backup hours, recharge and generator integration
+- /ev-charging: EV charging planning for fleets, buses and motorcycles, charger types, OCPP, KPLC e-mobility tariff
+- /commercial-solar: Commercial and industrial solar, demand charges, time-of-use, payback, supplier comparison
+- /solar-water-pumping: Solar borehole pump sizing, total dynamic head, tank vs battery storage, cost per cubic metre
+- /kenya-electricity-tariffs: Reviewed Kenya Power (KPLC) tariff rates by customer class, with sources and review dates
+
 ## Public pages
 - /: Product overview
 - /solutions: Institutional use cases (education, fleets, facilities, delivery teams)
@@ -14,7 +23,7 @@ const BODY = `# StimaPulse
 - /methodology: Inputs, versioned calculations, scenarios, uncertainty, validation gates
 - /trust: Security, privacy, evidence, availability, operations, disclosed gaps
 - /company: Purpose, approach, and direction
-- /contact: Request an institutional assessment
+- /contact: Request an institutional assessment (hello@stimapulse.com, support@stimapulse.com)
 - /privacy: Privacy notice
 - /terms: Terms of service
 - /cookie-policy: Cookie and browser-storage policy

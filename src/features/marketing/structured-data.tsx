@@ -1,0 +1,90 @@
+import { headers } from "next/headers";
+import { publicAppOrigin } from "@/lib/config/public-origin";
+
+type Json = Record<string, unknown>;
+
+/**
+ * Renders schema.org JSON-LD for search engines and AI crawlers.
+ *
+ * The payload escapes `<` so page data can never close the script element,
+ * and the element carries the request nonce so it satisfies the nonce-based
+ * Content Security Policy.
+ */
+export async function JsonLd({ data }: { data: Json | Json[] }) {
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
+  const graph = Array.isArray(data) ? { "@context": "https://schema.org", "@graph": data } : { "@context": "https://schema.org", ...data };
+  return <script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(graph).replace(/</g, "\\u003c") }} />;
+}
+
+export function absoluteUrl(path: string) {
+  return new URL(path, publicAppOrigin()).toString();
+}
+
+export function organizationLd(): Json {
+  const url = publicAppOrigin();
+  return {
+    "@type": "Organization",
+    "@id": `${url}/#organization`,
+    name: "StimaPulse",
+    url,
+    logo: `${url}/logo.png`,
+    description: "Planning and decision software for solar PV, battery storage and EV charging infrastructure in Kenya and across Africa.",
+    areaServed: [{ "@type": "Country", name: "Kenya" }, { "@type": "Place", name: "Africa" }],
+    knowsAbout: ["Solar PV system sizing", "Battery energy storage", "EV charging infrastructure", "Electricity tariffs in Kenya", "Solar water pumping", "Commercial and industrial solar"],
+    contactPoint: [
+      { "@type": "ContactPoint", contactType: "sales", email: "hello@stimapulse.com", areaServed: "KE", availableLanguage: "English" },
+      { "@type": "ContactPoint", contactType: "customer support", email: "support@stimapulse.com", areaServed: "KE", availableLanguage: "English" },
+    ],
+  };
+}
+
+export function websiteLd(): Json {
+  const url = publicAppOrigin();
+  return { "@type": "WebSite", "@id": `${url}/#website`, name: "StimaPulse", url, inLanguage: "en", publisher: { "@id": `${url}/#organization` } };
+}
+
+export function softwareLd(): Json {
+  const url = publicAppOrigin();
+  return {
+    "@type": "SoftwareApplication",
+    "@id": `${url}/#software`,
+    name: "StimaPulse",
+    applicationCategory: "BusinessApplication",
+    applicationSubCategory: "Energy planning software",
+    operatingSystem: "Web browser",
+    url,
+    image: `${url}/og-image.png`,
+    description: "Size solar PV, batteries and EV charging, compare scenarios against Kenyan electricity tariffs, and prepare decision-ready proposals and procurement records.",
+    featureList: ["Solar PV and battery sizing", "EV charging demand and tariff analysis", "KPLC tariff comparison", "Equipment compatibility checks", "Solar water pumping sizing", "Proposal and procurement records"],
+    publisher: { "@id": `${url}/#organization` },
+  };
+}
+
+export function breadcrumbLd(items: readonly { name: string; path: string }[]): Json {
+  return {
+    "@type": "BreadcrumbList",
+    itemListElement: [{ name: "Home", path: "/" }, ...items].map((item, index) => ({ "@type": "ListItem", position: index + 1, name: item.name, item: absoluteUrl(item.path) })),
+  };
+}
+
+export function faqLd(faqs: readonly { question: string; answer: string }[]): Json {
+  return {
+    "@type": "FAQPage",
+    mainEntity: faqs.map(faq => ({ "@type": "Question", name: faq.question, acceptedAnswer: { "@type": "Answer", text: faq.answer } })),
+  };
+}
+
+export function webPageLd({ title, description, path }: { title: string; description: string; path: string }): Json {
+  const url = publicAppOrigin();
+  return {
+    "@type": "WebPage",
+    "@id": `${absoluteUrl(path)}#webpage`,
+    url: absoluteUrl(path),
+    name: title,
+    description,
+    inLanguage: "en",
+    isPartOf: { "@id": `${url}/#website` },
+    about: { "@id": `${url}/#software` },
+    publisher: { "@id": `${url}/#organization` },
+  };
+}
