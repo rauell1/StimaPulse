@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { LogoMark } from "@/features/brand/logo";
 import { SiteNav } from "@/features/marketing/components/site-nav";
+import { GUIDES } from "@/features/marketing/guides";
 
 /**
  * Public site chrome.
@@ -58,6 +59,15 @@ export function PublicShell({ children }: { children: ReactNode }) {
               <ul>
                 {siteLinks.map((link) => (
                   <li key={link.href}><Link href={link.href}>{link.label}</Link></li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h2>Guides</h2>
+              <ul>
+                <li><Link href="/guides">All guides</Link></li>
+                {GUIDES.map((guide) => (
+                  <li key={guide.path}><Link href={guide.path}>{guide.label}</Link></li>
                 ))}
               </ul>
             </div>
