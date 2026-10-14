@@ -8,6 +8,7 @@ const BODY = `# StimaPulse
 
 ## Guides
 - /guides: Index of solar, storage and EV charging guides
+- /tools/solar-calculator: Free interactive solar, battery and EV charging calculator for Kenya, from a KPLC bill to array size, inverter, battery, savings and payback
 - /solar-sizing: Solar PV, inverter and battery sizing from real load and site solar data (Kenya)
 - /battery-storage: Battery backup sizing, usable capacity, backup hours, recharge and generator integration
 - /ev-charging: EV charging planning for fleets, buses and motorcycles, charger types, OCPP, KPLC e-mobility tariff

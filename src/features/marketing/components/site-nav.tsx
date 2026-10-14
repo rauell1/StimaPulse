@@ -8,7 +8,7 @@ import { LogoMark } from "@/features/brand/logo";
  * Primary public navigation.
  *
  * The same destination list drives both the desktop row and the compact
- * disclosure menu used below 1000px. The compact menu is a native
+ * disclosure menu used below 1200px. The compact menu is a native
  * `<details>` element so navigation stays reachable without client
  * JavaScript - before this existed the links were simply hidden on tablet
  * and phone, leaving no route to Solutions, Trust, Company, or sign-in.
@@ -16,6 +16,7 @@ import { LogoMark } from "@/features/brand/logo";
 const destinations = [
   { href: "/solutions", label: "Solutions" },
   { href: "/guides", label: "Guides" },
+  { href: "/tools/solar-calculator", label: "Calculator" },
   { href: "/deliverables", label: "What you receive" },
   { href: "/how-it-works", label: "How it works" },
   { href: "/trust", label: "Trust and security" },
