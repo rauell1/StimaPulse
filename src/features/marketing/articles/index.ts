@@ -1,0 +1,21 @@
+import { kplcBillCostPerKwhOctober2026 } from "./posts/kplc-bill-cost-per-kwh-october-2026";
+import { solarForEvChargingKenya } from "./posts/solar-for-ev-charging-kenya";
+import type { Article } from "./types";
+
+export type { Article } from "./types";
+
+/**
+ * Published articles, newest first. To publish, add a post file under
+ * posts/ and list it here; the index, sitemap, feed, llms.txt and share
+ * images pick it up automatically.
+ */
+export const ARTICLES: readonly Article[] = [solarForEvChargingKenya, kplcBillCostPerKwhOctober2026]
+  .sort((a, b) => b.published.localeCompare(a.published) || a.slug.localeCompare(b.slug));
+
+export function articleBySlug(slug: string): Article | undefined {
+  return ARTICLES.find(article => article.slug === slug);
+}
+
+export function formatArticleDate(iso: string): string {
+  return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-KE", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+}

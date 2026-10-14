@@ -66,6 +66,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
               <h2>Guides</h2>
               <ul>
                 <li><Link href="/guides">All guides</Link></li>
+                <li><Link href="/articles">Articles</Link></li>
                 {GUIDES.map((guide) => (
                   <li key={guide.path}><Link href={guide.path}>{guide.label}</Link></li>
                 ))}
