@@ -28,7 +28,7 @@ function failure(error: unknown): CustomerState {
 async function requester() {
   const { data } = await auth.getSession(); const context = await getWorkspaceContext();
   if (!data?.user?.id || data.user.emailVerified !== true || !context?.organization || context.authUserId !== data.user.id) throw new CustomerInputError("Sign in with a verified account in your own organization.");
-  if (!await customerWorkflowsAvailable()) throw new CustomerInputError("Team and support setup is being completed. Please contact info@rauell.systems.");
+  if (!await customerWorkflowsAvailable()) throw new CustomerInputError("Team and support setup is being completed. Please contact support@stimapulse.com.");
   return { userId: data.user.id, organizationId: context.organization.id };
 }
 function refreshTeam() { revalidatePath("/workspace/team"); revalidatePath("/workspace", "layout"); }

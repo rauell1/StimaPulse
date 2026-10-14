@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export default async function TeamPage() {
   const context = await getWorkspaceContext(); const org = context?.organization;
   if (!org || (org.role !== "owner" && org.role !== "admin")) redirect("/workspace");
-  if (!await customerWorkflowsAvailable()) return <main><h1>Setup in progress</h1><p>This feature is temporarily unavailable. Contact info@rauell.systems for help.</p></main>;
+  if (!await customerWorkflowsAvailable()) return <main><h1>Setup in progress</h1><p>This feature is temporarily unavailable. Contact support@stimapulse.com for help.</p></main>;
   const [members, invites] = await Promise.all([
     db().execute(sql`SELECT m.auth_user_id,m.role,u.email FROM organization_members m LEFT JOIN neon_auth."user" u ON u.id::text=m.auth_user_id WHERE m.organization_id=${org.id}::uuid ORDER BY (m.role='owner') DESC,m.created_at`),
     db().execute(sql`SELECT id,email,role,status,expires_at,sent_at FROM team_invitations WHERE organization_id=${org.id}::uuid ORDER BY created_at DESC LIMIT 100`),

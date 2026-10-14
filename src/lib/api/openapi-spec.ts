@@ -19,17 +19,17 @@ export const StimaPulse_OPENAPI_SPEC = {
     `.trim(),
     contact: {
       name: "StimaPulse Engineering",
-      url: "https://solar.rauell.systems",
-      email: "engineering@rauell.systems",
+      url: "https://stimapulse.com",
+      email: "support@stimapulse.com",
     },
     license: {
       name: "Proprietary",
-      url: "https://solar.rauell.systems/terms",
+      url: "https://stimapulse.com/terms",
     },
   },
   servers: [
     {
-      url: "https://solar.rauell.systems",
+      url: "https://stimapulse.com",
       description: "Production Server",
     },
     {

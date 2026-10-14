@@ -45,7 +45,7 @@ export async function POST(request: Request) {
     const res = apiOk({
       data: result,
       meta: {
-        documentation: "https://solar.rauell.systems/api/docs#simulate",
+        documentation: "https://stimapulse.com/api/docs#simulate",
         assumptions: "Unspecified inputs use demonstration defaults. Supply and verify all project inputs before making an engineering decision.",
         engine: result.metadata.engineName,
         version: result.metadata.engineVersion,

@@ -44,7 +44,7 @@ export async function POST(request: Request) {
     const res = apiOk({
       data: result,
       meta: {
-        documentation: "https://solar.rauell.systems/api/docs#water-pumping",
+        documentation: "https://stimapulse.com/api/docs#water-pumping",
         methodology: "Hazen-Williams Pipe Friction + MPPT PV Solar Hydraulic Match",
       },
     });
@@ -82,7 +82,7 @@ export async function GET(request: Request) {
     const res = apiOk({
       data: result,
       meta: {
-        documentation: "https://solar.rauell.systems/api/docs#water-pumping",
+        documentation: "https://stimapulse.com/api/docs#water-pumping",
       },
     });
     res.headers.set("access-control-allow-origin", "*");
