@@ -45,7 +45,9 @@ export function validateAuditReport(report, status) {
 export function audit(omitDev = false, run = spawnSync) {
   const args = ["audit", "--json", "--audit-level=high"];
   if (omitDev) args.push("--omit=dev");
-  const result = run("npm", args, { encoding: "utf8" });
+  // npm is a .cmd shim on Windows, which spawnSync can only start through a shell.
+  const windows = process.platform === "win32";
+  const result = run(windows ? "npm.cmd" : "npm", args, { encoding: "utf8", shell: windows });
   if (result.error || result.signal) fail(result.error?.message ?? `npm audit ended with signal ${result.signal}`);
   let report;
   try {
