@@ -37,6 +37,6 @@ export async function renderPaymentReceipt(receipt: Receipt) {
   text("Payment confirmation",22); text(`Receipt: ${receipt.id}`); text(`Organization: ${receipt.organizationName}`); text(`Payment reference: ${receipt.paymentReference}`);
   text(`Amount received: ${formatMoneyMinor(Number(receipt.amountMinor),receipt.currency,currencyExponent(receipt.currency))}`,16);
   text(`Payment confirmed: ${date(receipt.confirmedAt)}`); text("Plan: Pro"); text(`Valid through: ${date(new Date(new Date(receipt.expiresAt).getTime()-1).toISOString())} (Nairobi time)`);
-  y-=24; text("Payment was collected externally and confirmed by a StimaPulse administrator."); text("Payment confirmation, not a tax invoice."); text("For billing questions, contact info@rauell.systems."); text("Renewals are arranged manually. No automatic payment is taken.");
+  y-=24; text("Payment was collected externally and confirmed by a StimaPulse administrator."); text("Payment confirmation, not a tax invoice."); text("For billing questions, contact billing@stimapulse.com."); text("Renewals are arranged manually. No automatic payment is taken.");
   return pdf.save();
 }

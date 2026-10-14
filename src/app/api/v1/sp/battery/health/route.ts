@@ -71,7 +71,7 @@ export async function POST(request: Request) {
     const res = apiOk({
       data: result,
       meta: {
-        documentation: "https://solar.rauell.systems/api/docs#battery-health",
+        documentation: "https://stimapulse.com/api/docs#battery-health",
         methodology: "ASTM E1049-85 Rainflow + Arrhenius Thermal Degradation + Wöhler Cycle Fatigue",
       },
     });
@@ -122,7 +122,7 @@ export async function GET(request: Request) {
     const res = apiOk({
       data: result,
       meta: {
-        documentation: "https://solar.rauell.systems/api/docs#battery-health",
+        documentation: "https://stimapulse.com/api/docs#battery-health",
         methodology: "ASTM E1049-85 Rainflow + Arrhenius Thermal Degradation + Wöhler Cycle Fatigue",
       },
     });
