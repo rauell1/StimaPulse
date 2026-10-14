@@ -11,15 +11,18 @@ conversations still exists; verify it.
 
 ## Repositories & environment
 
-- Work only in: `C:\Users\royok\OneDrive\Documents\Coding\stimapulse-v2`
-- GitHub: `rauell1/stimapulse-v2` (branch: `main`). CI runs on every push/PR
+- Work only in: `C:\Users\royok\OneDrive\Documents\Coding\safaricharge-v2`
+- GitHub: `rauell1/StimaPulse` (branch: `main`). CI runs on every push/PR
   (`.github/workflows/ci.yml`) and MUST stay green.
-- Deployed on Vercel (project "energymonitoringdashboard") at
-  https://stimapulse.com — auto-deploys from `main`.
-- Database: Neon Postgres, project "energymonitoringdashboard". Branches:
-  `production`, `vercel-dev` (what `.env.local` points at for local dev),
-  `phase-1-dev` (disposable). NEVER run migrations directly against production
-  without a rehearsal on a branch first.
+- Deployed on Vercel (project "stimapulse") at https://stimapulse.com, which
+  auto-deploys from `main`. `www.stimapulse.com` and the former
+  `energymonitoringdashboard.vercel.app` redirect there with 308.
+- Database: Neon Postgres, project "StimaPulse". Branches: `production`, `dev`
+  (copied from production; what `.env.local` points at for local dev, including
+  Neon Auth) and per-preview `preview/*` branches created by the Vercel
+  integration. The project has a 10-branch limit, so delete preview branches
+  for merged work. NEVER run migrations directly against production without a
+  rehearsal on a branch first.
 - V1 (old app) lives in a separate repo/Supabase project. Do NOT modify it. Its
   data migration is closed (V1 held no real user data); the machinery stays in
   `scripts/migration/` but you won't need it.
