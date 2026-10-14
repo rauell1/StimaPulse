@@ -1,0 +1,8 @@
+# Optional override applied by windows.ps1 -PinnedIp. It pins the application
+# host to a known address when the local network's DNS returns a filter or block
+# page. TLS is still verified against the real certificate. The worker shares the
+# clamav network namespace, so the hosts entry belongs on clamav.
+services:
+  clamav:
+    extra_hosts:
+      - "${STIMAPULSE_SCAN_HOST:?Set the application host}:${STIMAPULSE_SCAN_HOST_IP:?Set the pinned IPv4 address}"
