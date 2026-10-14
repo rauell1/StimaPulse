@@ -16,7 +16,11 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
 }
 
 /** Interactive first-look estimate; the server page supplies reviewed tariff rates and the market's monthly solar resource. */
-export function SolarCalculator({ tariffs, defaultTariff, monthlyPeakSunHours }: { tariffs: readonly TariffRates[]; defaultTariff: string; monthlyPeakSunHours: readonly number[] }) {
+export function SolarCalculator({ tariffs, defaultTariff, monthlyPeakSunHours, resourceLabel = "Kenya's average monthly solar resource", heading = "Estimate your system" }: {
+  tariffs: readonly TariffRates[]; defaultTariff: string; monthlyPeakSunHours: readonly number[];
+  /** Names the solar data behind the estimate in the footnote, e.g. a county's modelled resource. */
+  resourceLabel?: string; heading?: string;
+}) {
   const [inputMode, setInputMode] = useState<"bill" | "kwh">("bill");
   const [bill, setBill] = useState("15000");
   const [kwh, setKwh] = useState("500");
@@ -46,7 +50,7 @@ export function SolarCalculator({ tariffs, defaultTariff, monthlyPeakSunHours }:
   const hasLoad = estimate.dailyUseKwh > 0;
 
   return <section className={`${styles.calculator} shell`} aria-labelledby="calculator-heading">
-    <h2 id="calculator-heading">Estimate your system</h2>
+    <h2 id="calculator-heading">{heading}</h2>
     <div className={styles.calcLayout}>
       <form className={styles.calcForm} onSubmit={event => event.preventDefault()} aria-describedby="calculator-note">
         <fieldset>
@@ -111,7 +115,7 @@ export function SolarCalculator({ tariffs, defaultTariff, monthlyPeakSunHours }:
           </figure>
           <div className={styles.calcNext}><p>Want this sized with real equipment, cable runs and supplier prices?</p><Link className="primary-button" href="/contact">Get a detailed plan <span aria-hidden="true">→</span></Link></div>
         </>}
-        <p id="calculator-note" className={styles.calcNote}>Estimate only. It uses Kenya&apos;s average monthly solar resource, a {Math.round(ESTIMATE_ASSUMPTIONS.performanceRatio * 100)}% performance ratio and reviewed KPLC all-in energy rates. Fixed and demand charges, shading, export credit and tariff changes are not included.</p>
+        <p id="calculator-note" className={styles.calcNote}>Estimate only. It uses {resourceLabel}, a {Math.round(ESTIMATE_ASSUMPTIONS.performanceRatio * 100)}% performance ratio and reviewed KPLC all-in energy rates. Fixed and demand charges, shading, export credit and tariff changes are not included.</p>
       </div>
     </div>
   </section>;
