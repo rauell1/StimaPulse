@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { shareCardFor, shareImagePath } from "./share-cards";
 
 /**
  * Builds page metadata for a public route.
@@ -21,6 +22,9 @@ export function pageMetadata({
   path: `/${string}`;
   keywords?: readonly string[];
 }): Metadata {
+  // Pages with a share card get their own generated image; the rest keep the site-wide default.
+  const card = shareCardFor(path);
+  const image = shareImagePath(path) ?? "/og-image.png";
   // Titles that already carry the brand (the homepage, which sits in the same
   // segment as the root layout and so never picks up its `%s | StimaPulse`
   // template) must not have it appended twice.
@@ -37,15 +41,8 @@ export function pageMetadata({
       siteName: "StimaPulse",
       type: "website",
       locale: "en_KE",
-      images: [
-        {
-          url: "/og-image.png",
-          width: 1200,
-          height: 630,
-          alt: "StimaPulse - institutional energy and EV infrastructure decisions",
-        },
-      ],
+      images: [{ url: image, width: 1200, height: 630, alt: card ? `${card.title} | StimaPulse` : "StimaPulse - institutional energy and EV infrastructure decisions" }],
     },
-    twitter: { card: "summary_large_image", title: fullTitle, description, images: ["/og-image.png"] },
+    twitter: { card: "summary_large_image", title: fullTitle, description, images: [image] },
   };
 }
