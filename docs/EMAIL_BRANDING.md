@@ -78,8 +78,8 @@ Set in the environment (see `.env.example`):
 - `EMAIL_FROM` - one verified sender mailbox, e.g. `StimaPulse <hello@yourdomain>`.
   The client preserves this mailbox and always uses the StimaPulse display name.
 - `APP_BASE_URL` - the actual public origin used for emails and public metadata,
-  such as `https://energymonitoringdashboard.vercel.app`. Set this to your custom
-  domain only after that domain is configured and reachable. Trailing slashes
+  `https://stimapulse.com` in production. Change it only to a domain that is
+  configured and reachable. Trailing slashes
   and paths are removed for brand assets. Without a configured origin,
   transactional templates use their destination origin; generic messages use
   Vercel's deployment host or the existing production address.
@@ -179,7 +179,7 @@ email delivery through signed webhooks, documented at:
    `StimaPulse`. This fixes the fallback project-name text but does not by itself
    replace the Neon sender or template.
 4. In **Auth → Configuration → Webhooks**, configure:
-   `https://energymonitoringdashboard.vercel.app/api/webhooks/neon-auth`.
+   `https://stimapulse.com/api/webhooks/neon-auth`.
    Subscribe to **send.otp** and **send.magic_link**, enable delivery and set
    timeout to **10 seconds**. These subscriptions replace Neon's default email
    delivery; do not enable them before the deployed handler is ready.

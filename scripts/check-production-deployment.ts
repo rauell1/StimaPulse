@@ -2,7 +2,7 @@ import { isExpectedDeployment } from "./deployment-probe";
 
 /** Verify the commit actually served at the production alias, without an expiring API token. */
 const expectedSha = (process.env.EXPECTED_SHA ?? process.env.GITHUB_SHA ?? "").trim();
-const origin = process.env.PRODUCTION_URL ?? "https://energymonitoringdashboard.vercel.app";
+const origin = process.env.PRODUCTION_URL ?? "https://stimapulse.com";
 const timeoutMs = Number(process.env.TIMEOUT_MINUTES ?? 10) * 60_000;
 const pollMs = Number(process.env.POLL_SECONDS ?? 20) * 1000;
 

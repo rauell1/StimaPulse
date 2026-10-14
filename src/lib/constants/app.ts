@@ -9,7 +9,7 @@ const getAppUrl = () => {
   if (process.env.NEXT_PUBLIC_VERCEL_URL) {
     return `https://${process.env.NEXT_PUBLIC_VERCEL_URL}`;
   }
-  return "https://app.stimapulse.com";
+  return "https://stimapulse.com";
 };
 
 export const APP = {
@@ -18,7 +18,7 @@ export const APP = {
   MARKETING_URL: process.env.NEXT_PUBLIC_MARKETING_URL || getBaseUrl(),
   APP_URL: process.env.NEXT_PUBLIC_APP_URL || getAppUrl(),
   API_BASE: process.env.NEXT_PUBLIC_API_BASE || "/api/v1/sp",
-  WS_BASE: process.env.NEXT_PUBLIC_WS_BASE || (process.env.NEXT_PUBLIC_VERCEL_URL ? `wss://${process.env.NEXT_PUBLIC_VERCEL_URL}/api/v1/sp` : "wss://app.stimapulse.com/api/v1/sp"),
+  WS_BASE: process.env.NEXT_PUBLIC_WS_BASE || (process.env.NEXT_PUBLIC_VERCEL_URL ? `wss://${process.env.NEXT_PUBLIC_VERCEL_URL}/api/v1/sp` : "wss://stimapulse.com/api/v1/sp"),
   ANALYTICS_PREFIX: process.env.NEXT_PUBLIC_ANALYTICS_PREFIX || "sp_",
 } as const;
 

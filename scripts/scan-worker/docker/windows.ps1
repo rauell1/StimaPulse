@@ -1,6 +1,6 @@
 param(
   [ValidateSet('Start', 'Status', 'Stop', 'Update')][string]$Action = 'Start',
-  [string]$AppUrl = 'https://energymonitoringdashboard.vercel.app',
+  [string]$AppUrl = 'https://stimapulse.com',
   [string]$TokenFile = (Join-Path $env:LOCALAPPDATA 'StimaPulseScanWorker\token.dpapi')
 )
 $ErrorActionPreference = 'Stop'

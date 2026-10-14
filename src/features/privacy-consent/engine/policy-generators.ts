@@ -3,7 +3,7 @@ import { PRIVACY_CONTACT_EMAIL } from "@/lib/constants/app";
 
 export const DEFAULT_POLICY_CONFIG: PolicyConfig = {
   companyName: "StimaPulse",
-  websiteDomain: "energymonitoringdashboard.vercel.app",
+  websiteDomain: "stimapulse.com",
   contactEmail: PRIVACY_CONTACT_EMAIL,
   dpoEmail: PRIVACY_CONTACT_EMAIL,
   address: "Nairobi, Kenya / Global Operations",

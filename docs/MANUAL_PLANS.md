@@ -104,7 +104,7 @@ access; receiving an email alone does not grant administrative permissions.
 In cron-job.org, schedule a GET or POST every minute to:
 
 ```text
-https://energymonitoringdashboard.vercel.app/api/cron/plan-notifications
+https://stimapulse.com/api/cron/plan-notifications
 ```
 
 Set the request header `Authorization: Bearer <CRON_SECRET>` securely. Enable

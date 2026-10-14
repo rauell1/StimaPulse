@@ -1,7 +1,7 @@
 import { readJobResponse } from "./kplc-cron-probe";
 
 async function main() {
-  const origin = new URL(process.env.PRODUCTION_URL ?? "https://energymonitoringdashboard.vercel.app");
+  const origin = new URL(process.env.PRODUCTION_URL ?? "https://stimapulse.com");
   if (origin.protocol !== "https:" || origin.username || origin.password) throw new Error("PRODUCTION_URL must be an HTTPS app URL without credentials.");
   const run = process.argv.includes("--run");
   let expectedRunId: string | undefined;

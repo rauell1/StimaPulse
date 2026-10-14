@@ -29,8 +29,8 @@ After deploying this change, create or update these jobs under your account:
 
 | Job | URL | Schedule |
 | --- | --- | --- |
-| Recover/deliver background jobs | `https://energymonitoringdashboard.vercel.app/api/cron/reconcile-jobs` | Every minute |
-| Check health and notify admins | `https://energymonitoringdashboard.vercel.app/api/cron/monitor-operations` | Every five minutes |
+| Recover/deliver background jobs | `https://stimapulse.com/api/cron/reconcile-jobs` | Every minute |
+| Check health and notify admins | `https://stimapulse.com/api/cron/monitor-operations` | Every five minutes |
 
 Use GET (POST is also accepted for the monitor) and add the request header
 `Authorization: Bearer <CRON_SECRET>`. Use the same secret configured in Vercel

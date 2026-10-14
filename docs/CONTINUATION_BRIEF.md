@@ -15,7 +15,7 @@ conversations still exists; verify it.
 - GitHub: `rauell1/stimapulse-v2` (branch: `main`). CI runs on every push/PR
   (`.github/workflows/ci.yml`) and MUST stay green.
 - Deployed on Vercel (project "energymonitoringdashboard") at
-  https://energymonitoringdashboard.vercel.app — auto-deploys from `main`.
+  https://stimapulse.com — auto-deploys from `main`.
 - Database: Neon Postgres, project "energymonitoringdashboard". Branches:
   `production`, `vercel-dev` (what `.env.local` points at for local dev),
   `phase-1-dev` (disposable). NEVER run migrations directly against production
