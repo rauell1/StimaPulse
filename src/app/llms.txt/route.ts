@@ -1,3 +1,5 @@
+import { ARTICLES } from "@/features/marketing/articles";
+
 const BODY = `# StimaPulse
 
 > Institutional decision support for solar, battery storage, and EV charging
@@ -16,6 +18,10 @@ const BODY = `# StimaPulse
 - /commercial-solar: Commercial and industrial solar, demand charges, time-of-use, payback, supplier comparison
 - /solar-water-pumping: Solar borehole pump sizing, total dynamic head, tank vs battery storage, cost per cubic metre
 - /kenya-electricity-tariffs: Reviewed Kenya Power (KPLC) tariff rates by customer class, with sources and review dates
+
+## Articles
+- /articles: Index of articles (RSS: /articles/feed.xml)
+${ARTICLES.map(article => `- /articles/${article.slug}: ${article.title}`).join("\n")}
 
 ## Public pages
 - /: Product overview

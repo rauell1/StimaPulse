@@ -55,7 +55,7 @@ describe("public SEO surface", () => {
     const urls = sitemap().map(entry => new URL(entry.url).pathname.replace(/^$/, "/"));
     for (const path of shareCardPaths()) {
       expect(urls, path).toContain(path);
-      expect(shareCardFor(path)?.title.length, path).toBeLessThanOrEqual(60);
+      expect(shareCardFor(path)?.title.length, path).toBeLessThanOrEqual(90);
     }
     expect(shareImagePath("/")).toBe("/og");
     expect(shareImagePath("/solar/turkana")).toBe("/og/solar/turkana");

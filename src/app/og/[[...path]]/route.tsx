@@ -29,7 +29,7 @@ export async function GET(_request: Request, ctx: RouteContext<"/og/[[...path]]"
   const { county, stat } = await countyStat(path);
   // A county card rendered without its figure (lookup failed) is cached briefly so the full card replaces it soon.
   const cacheControl = county && !stat ? "public, max-age=600, s-maxage=3600" : "public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400";
-  const titleSize = card.title.length > 40 ? 64 : 76;
+  const titleSize = card.title.length > 70 ? 54 : card.title.length > 40 ? 64 : 76;
 
   return new ImageResponse(
     <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "72px 88px", background: PAPER, color: INK, fontFamily: "Inter" }}>

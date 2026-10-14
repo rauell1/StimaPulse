@@ -1,3 +1,4 @@
+import { ARTICLES, articleBySlug, formatArticleDate } from "./articles";
 import { COUNTIES, ZONE_LABEL, countyBySlug } from "./counties";
 import { GUIDES } from "./guides";
 
@@ -26,6 +27,7 @@ const STATIC_CARDS: Record<string, ShareCard> = {
   "/company": { eyebrow: "About", title: "Better energy infrastructure decisions for Africa.", subtitle: "Purpose, approach and direction." },
   "/contact": { eyebrow: "Contact", title: "Request an energy assessment.", subtitle: "Bring a bill, load list, fleet schedule or supplier quote." },
   "/tools/solar-calculator": { eyebrow: "Free solar calculator", title: "How much solar do you need?", subtitle: "Panels, inverter, battery, EV charging and savings from your KPLC bill." },
+  "/articles": { eyebrow: "Articles", title: "Energy decisions, worked through.", subtitle: "Solar, battery storage, EV charging and KPLC tariffs in Kenya." },
   "/solar": { eyebrow: "Solar by county", title: "Solar in all 47 Kenyan counties.", subtitle: "Monthly sun hours, system output and design points for your county." },
 };
 
@@ -40,8 +42,14 @@ function countyCard(path: string): ShareCard | null {
   return county ? { eyebrow: `${ZONE_LABEL[county.zone]} climate · ${county.town}`, title: `Solar in ${county.name} County`, subtitle: "Monthly sun hours, system output, battery backup and savings." } : null;
 }
 
+function articleCard(path: string): ShareCard | null {
+  const match = /^\/articles\/([a-z0-9-]+)$/.exec(path);
+  const article = match ? articleBySlug(match[1]) : undefined;
+  return article ? { eyebrow: `Article · ${formatArticleDate(article.published)}`, title: article.title, subtitle: article.tags.join(" · ") } : null;
+}
+
 export function shareCardFor(path: string): ShareCard | null {
-  return STATIC_CARDS[path] ?? countyCard(path) ?? guideCard(path);
+  return STATIC_CARDS[path] ?? countyCard(path) ?? articleCard(path) ?? guideCard(path);
 }
 
 /** URL of a page's generated share image, or null when the page uses the default. */
@@ -51,5 +59,5 @@ export function shareImagePath(path: string): string | null {
 
 /** Every path with a card, for tests. */
 export function shareCardPaths(): string[] {
-  return [...new Set([...Object.keys(STATIC_CARDS), ...GUIDES.map(guide => guide.path), ...COUNTIES.map(county => `/solar/${county.slug}`)])];
+  return [...new Set([...Object.keys(STATIC_CARDS), ...GUIDES.map(guide => guide.path), ...COUNTIES.map(county => `/solar/${county.slug}`), ...ARTICLES.map(article => `/articles/${article.slug}`)])];
 }
