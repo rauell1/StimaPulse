@@ -1,4 +1,4 @@
-import { computeAllInRate, type ReviewedTariffProfile } from "@/domain/tariffs";
+import { APPROVED_REGIONAL_TARIFFS, EPRA_KPLC_DC2, EPRA_KPLC_EMOBILITY_TOU, computeAllInRate, type ReviewedTariffProfile } from "@/domain/tariffs";
 import { ESTIMATE_ASSUMPTIONS, type TariffRates } from "./solar-estimate";
 
 function averageRate(profile: ReviewedTariffProfile, hours: number[]): number {
@@ -21,4 +21,9 @@ export function tariffRates(profile: ReviewedTariffProfile): TariffRates {
     solarHoursMinor: averageRate(profile, all.filter(hour => hour >= solarStartHour && hour < solarEndHour)),
     otherHoursMinor: averageRate(profile, all.filter(hour => hour < solarStartHour || hour >= solarEndHour)),
   };
+}
+
+/** Tariff classes offered by the public calculator, with the domestic class most bill payers are on as the default. */
+export function publicCalculatorTariffs() {
+  return { tariffs: [...APPROVED_REGIONAL_TARIFFS, EPRA_KPLC_EMOBILITY_TOU].map(tariffRates), defaultTariff: EPRA_KPLC_DC2.slug };
 }

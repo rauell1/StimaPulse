@@ -3,6 +3,8 @@ import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
+import { solarResourceFor } from "@/domain/solar-resource";
+import { COUNTIES, countySolarSummary, nearbyCounties } from "./counties";
 import { GUIDES } from "./guides";
 import { breadcrumbLd, faqLd, organizationLd, webPageLd } from "./structured-data";
 
@@ -16,6 +18,35 @@ describe("public SEO surface", () => {
       expect(urls).toContain(`https://stimapulse.com${guide.path}`);
     }
     expect(urls).toContain("https://stimapulse.com/guides");
+  });
+
+  it("lists every county page in the sitemap with unique slugs and Kenyan coordinates", () => {
+    const urls = sitemap().map(entry => entry.url);
+    expect(COUNTIES).toHaveLength(47);
+    expect(new Set(COUNTIES.map(county => county.slug)).size).toBe(47);
+    for (const county of COUNTIES) {
+      expect(urls).toContain(`https://stimapulse.com/solar/${county.slug}`);
+      expect(county.slug).toMatch(/^[a-z-]+$/);
+      // Kenya lies between about 5°S and 5.5°N, 33.9°E and 42°E.
+      expect(county.lat).toBeGreaterThan(-5);
+      expect(county.lat).toBeLessThan(5.5);
+      expect(county.lng).toBeGreaterThan(33.9);
+      expect(county.lng).toBeLessThan(42);
+    }
+    expect(nearbyCounties(COUNTIES.find(county => county.slug === "kisumu")!).map(county => county.slug)).not.toContain("kisumu");
+  });
+
+  it("uses the county's own resource when available and flags the national fallback", () => {
+    const national = solarResourceFor("KE");
+    const local = { monthlyPeakSunHours: [6, 6, 6, 6, 6, 5, 4, 5, 6, 6, 6, 6], monthlyAmbientTempC: Array(12).fill(28) };
+    const summary = countySolarSummary(local, national, 5);
+    expect(summary).toMatchObject({ countyData: true, best: 0, worst: 6 });
+    expect(summary.annual).toBeCloseTo(68 / 12);
+    expect(summary.yearly).toBeCloseTo(summary.output.reduce((a, b) => a + b, 0));
+    expect(summary.output[6]).toBeCloseTo(5 * 4 * 0.78 * 31);
+    const fallback = countySolarSummary(null, national, 5);
+    expect(fallback.countyData).toBe(false);
+    expect(fallback.monthly).toEqual(national.monthlyPeakSunHours);
   });
 
   it("keeps signed-in areas out of the sitemap and robots", () => {

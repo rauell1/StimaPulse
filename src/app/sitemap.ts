@@ -1,4 +1,5 @@
 import { publicAppOrigin } from "@/lib/config/public-origin";
+import { COUNTIES } from "@/features/marketing/counties";
 import { GUIDES } from "@/features/marketing/guides";
 import type { MetadataRoute } from "next";
 
@@ -13,6 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     entry("", 1, "weekly"),
     entry("/guides", 0.9, "weekly"),
     ...GUIDES.map(guide => entry(guide.path, 0.9, guide.path === "/kenya-electricity-tariffs" ? "weekly" : "monthly")),
+    ...COUNTIES.map(county => entry(`/solar/${county.slug}`, 0.7, "monthly")),
     ...["/solutions", "/solutions/schools", "/deliverables", "/how-it-works", "/methodology", "/trust"].map(route => entry(route, 0.8, "monthly")),
     ...["/company", "/contact"].map(route => entry(route, 0.6, "monthly")),
     ...["/privacy", "/terms", "/cookie-policy"].map(route => entry(route, 0.3, "yearly")),

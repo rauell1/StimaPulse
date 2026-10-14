@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import { EPRA_KPLC_DC2, APPROVED_REGIONAL_TARIFFS, EPRA_KPLC_EMOBILITY_TOU } from "@/domain/tariffs";
 import { solarResourceFor } from "@/domain/solar-resource";
 import { GuidePage, type Faq } from "@/features/marketing/components/guide-page";
 import { SolarCalculator } from "@/features/marketing/components/solar-calculator";
 import { pageMetadata } from "@/features/marketing/metadata";
-import { tariffRates } from "@/features/marketing/solar-estimate-rates";
+import { publicCalculatorTariffs } from "@/features/marketing/solar-estimate-rates";
 import { JsonLd, absoluteUrl } from "@/features/marketing/structured-data";
 
 const title = "Solar calculator Kenya: panels, battery, EV charging and savings";
@@ -24,7 +23,7 @@ const faqs: Faq[] = [
 ];
 
 export default function SolarCalculatorPage() {
-  const tariffs = [...APPROVED_REGIONAL_TARIFFS, EPRA_KPLC_EMOBILITY_TOU].map(tariffRates);
+  const { tariffs, defaultTariff } = publicCalculatorTariffs();
   const { monthlyPeakSunHours } = solarResourceFor("KE");
   return <GuidePage path="/tools/solar-calculator" eyebrow="Solar calculator" seoTitle={title} description={description}
     title="How much solar do you need? Find out in a minute."
@@ -36,7 +35,7 @@ export default function SolarCalculatorPage() {
       { kicker: "EV", title: "Charging energy per vehicle", text: "Daily distance and typical consumption for cars, motorcycles, vans and buses give the charging energy, including charger losses.", href: "/ev-charging", linkLabel: "EV charging planning" },
       { kicker: "Tariff", title: "Savings at your real rate", text: "Savings use the all-in KPLC rate for your class, including fuel cost charge, levies and VAT, split by time of use where it applies.", href: "/kenya-electricity-tariffs", linkLabel: "Kenya electricity tariffs" },
     ]}>
-    <SolarCalculator tariffs={tariffs} defaultTariff={EPRA_KPLC_DC2.slug} monthlyPeakSunHours={monthlyPeakSunHours} />
+    <SolarCalculator tariffs={tariffs} defaultTariff={defaultTariff} monthlyPeakSunHours={monthlyPeakSunHours} />
     <JsonLd data={{ "@type": "WebApplication", name: "StimaPulse solar calculator", url: absoluteUrl("/tools/solar-calculator"), description, applicationCategory: "UtilitiesApplication", operatingSystem: "Any", browserRequirements: "Requires JavaScript", isAccessibleForFree: true, offers: { "@type": "Offer", price: 0, priceCurrency: "KES" }, areaServed: { "@type": "Country", name: "Kenya" }, publisher: { "@type": "Organization", name: "StimaPulse", url: absoluteUrl("/") } }} />
   </GuidePage>;
 }
