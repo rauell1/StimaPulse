@@ -6,6 +6,8 @@ import sitemap from "@/app/sitemap";
 import { solarResourceFor } from "@/domain/solar-resource";
 import { COUNTIES, countySolarSummary, nearbyCounties } from "./counties";
 import { GUIDES } from "./guides";
+import { pageMetadata } from "./metadata";
+import { shareCardFor, shareCardPaths, shareImagePath } from "./share-cards";
 import { breadcrumbLd, faqLd, organizationLd, webPageLd } from "./structured-data";
 
 vi.stubEnv("APP_BASE_URL", "https://stimapulse.com");
@@ -47,6 +49,21 @@ describe("public SEO surface", () => {
     const fallback = countySolarSummary(null, national, 5);
     expect(fallback.countyData).toBe(false);
     expect(fallback.monthly).toEqual(national.monthlyPeakSunHours);
+  });
+
+  it("gives public pages their own share image and keeps the default elsewhere", () => {
+    const urls = sitemap().map(entry => new URL(entry.url).pathname.replace(/^$/, "/"));
+    for (const path of shareCardPaths()) {
+      expect(urls, path).toContain(path);
+      expect(shareCardFor(path)?.title.length, path).toBeLessThanOrEqual(60);
+    }
+    expect(shareImagePath("/")).toBe("/og");
+    expect(shareImagePath("/solar/turkana")).toBe("/og/solar/turkana");
+    expect(shareImagePath("/solar/atlantis")).toBeNull();
+    expect(shareImagePath("/privacy")).toBeNull();
+    const og = pageMetadata({ title: "EV", description: "D", path: "/ev-charging" }).openGraph;
+    expect(og?.images).toEqual([expect.objectContaining({ url: "/og/ev-charging", width: 1200, height: 630 })]);
+    expect(pageMetadata({ title: "Terms", description: "D", path: "/terms" }).openGraph?.images).toEqual([expect.objectContaining({ url: "/og-image.png" })]);
   });
 
   it("keeps signed-in areas out of the sitemap and robots", () => {
