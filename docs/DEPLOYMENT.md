@@ -1,6 +1,6 @@
 # Deployment: StimaPulse V2
 
-Reviewed 2026-10-06. Live origin: https://energymonitoringdashboard.vercel.app.
+Reviewed 2026-10-14. Live origin: https://stimapulse.com.
 The Vercel project is `energymonitoringdashboard`; `main` is the production branch.
 Next.js 16.3.8 and Node 24 run the application. See `.env.example` for application configuration and `CURRENT_STATE.md` for feature boundaries.
 

@@ -254,7 +254,7 @@ jobs:
         run: npm run deploy:verify
         env:
           EXPECTED_SHA: ${{ github.sha }}
-          PRODUCTION_URL: https://energymonitoringdashboard.vercel.app
+          PRODUCTION_URL: https://stimapulse.com
       # Apply migrations through Database release before deploying the application.
       # Verify the ledger after production is serving this exact commit.
       - name: Production migration ledger and schema

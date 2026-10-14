@@ -15,7 +15,7 @@ against the user's choice of trusted source.
 
 After deploying this branch, create a job in your cron-job.org account:
 
-- URL: `https://energymonitoringdashboard.vercel.app/api/cron/scan-kplc-tariffs`
+- URL: `https://stimapulse.com/api/cron/scan-kplc-tariffs`
 - Method: GET
 - Header: `Authorization: Bearer YOUR_CRON_SECRET`
 - Time zone: `Africa/Nairobi`
@@ -37,7 +37,7 @@ Do not add a duplicate Vercel cron for this endpoint.
 3. Open `/workspace/electricity-prices` in the app and refresh. The last successful
    check must advance. Current published prices appear below the status.
 4. Or open the read-only JSON status URL in your browser:
-   `https://energymonitoringdashboard.vercel.app/api/cron/scan-kplc-tariffs/status`.
+   `https://stimapulse.com/api/cron/scan-kplc-tariffs/status`.
    Its `lastRunId` should match the test response, and `healthy` should be `true`.
 
 For a command-line check (no secret needed):

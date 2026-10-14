@@ -36,5 +36,5 @@ jobs:
         run: npm run deploy:verify
         env:
           EXPECTED_SHA: ${{ github.sha }}
-          PRODUCTION_URL: https://energymonitoringdashboard.vercel.app
+          PRODUCTION_URL: https://stimapulse.com
           TIMEOUT_MINUTES: 15

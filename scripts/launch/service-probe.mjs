@@ -20,7 +20,7 @@ export async function probeServices(origin, expectedSha, request = fetch) {
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
-    const report = await probeServices(process.env.PRODUCTION_URL || 'https://energymonitoringdashboard.vercel.app', process.env.EXPECTED_SHA || execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim());
+    const report = await probeServices(process.env.PRODUCTION_URL || 'https://stimapulse.com', process.env.EXPECTED_SHA || execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim());
     report.worktreeDirty = Boolean(execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }).trim());
     await mkdir('launch-results', { recursive: true }); await writeFile('launch-results/service-probe.json', JSON.stringify(report, null, 2)); console.log(JSON.stringify(report, null, 2));
     if (report.status !== 'verified') process.exitCode = 1;
