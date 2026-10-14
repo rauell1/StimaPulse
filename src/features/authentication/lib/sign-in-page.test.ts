@@ -5,6 +5,9 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("@/lib/auth", () => {
   throw new Error("Cookies can only be modified in a Server Action or Route Handler.");
 });
+vi.mock("@/lib/config/env", () => ({
+  serverEnv: () => ({ PUBLIC_REGISTRATIONS_ENABLED: false }),
+}));
 vi.mock("@/features/authentication/components/auth-form", () => ({
   AuthForm: () => null,
 }));
