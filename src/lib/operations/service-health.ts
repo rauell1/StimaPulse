@@ -6,13 +6,17 @@ type Config = {
 };
 export type ServiceHealth = { name: string; status: "ok" | "error" | "warning"; details: string };
 
-async function probe(name: string, url: string, token: string, verify: (body: unknown) => string): Promise<ServiceHealth> {
+async function probe(name: string, url: string, token: string, verify: (body: unknown) => string,
+  rejected?: (status: number, body: unknown) => ServiceHealth | undefined): Promise<ServiceHealth> {
   const started = performance.now();
   try {
     const response = await fetch(url, {
       headers: { Authorization: `Bearer ${token}` }, cache: "no-store", signal: AbortSignal.timeout(5000),
     });
-    if (!response.ok) return { name, status: "error", details: `Provider check returned HTTP ${response.status}. Check credentials, permissions and provider status.` };
+    if (!response.ok) {
+      const known = rejected?.(response.status, await response.json().catch(() => undefined));
+      return known ?? { name, status: "error", details: `Provider check returned HTTP ${response.status}. Check credentials, permissions and provider status.` };
+    }
     const details = verify(await response.json());
     return { name, status: "ok", details: `${details} (${Math.round(performance.now() - started)}ms).` };
   } catch {
@@ -29,7 +33,10 @@ export async function checkDeliveryServices(env: Config): Promise<ServiceHealth[
         const domains = (body as { data?: { name: string; status: string }[] })?.data;
         if (!domain || !Array.isArray(domains) || !domains.some(d => d.name.toLowerCase() === domain && d.status === "verified")) throw new Error("Sender domain not verified");
         return "API authenticated; sending domain verified. Inbox delivery is tracked separately";
-      }) : Promise.resolve(missing("Resend Email", "Missing RESEND_API_KEY or EMAIL_FROM.")),
+      }, (status, body) => status === 401 && (body as { name?: string })?.name === "restricted_api_key"
+        // A sending-only key is the safer setup, but Resend refuses it the domain list.
+        ? { name: "Resend Email", status: "ok", details: "Sending-only API key accepted. Domain status needs a full-access key, so check it in Resend. Inbox delivery is tracked separately." }
+        : undefined) : Promise.resolve(missing("Resend Email", "Missing RESEND_API_KEY or EMAIL_FROM.")),
     env.UPSTASH_REDIS_REST_URL && env.UPSTASH_REDIS_REST_TOKEN
       ? probe("Redis (Upstash)", `${env.UPSTASH_REDIS_REST_URL.replace(/\/$/, "")}/ping`, env.UPSTASH_REDIS_REST_TOKEN, body => {
         if ((body as { result?: string })?.result !== "PONG") throw new Error("Invalid Redis response");

@@ -28,6 +28,15 @@ describe("live service checks", () => {
     expect(results.every(c => c.status === "error")).toBe(true);
     expect(JSON.stringify(results)).not.toContain("secret");
   });
+  it("accepts a sending-only Resend key but not other rejections", async () => {
+    const restricted = { statusCode: 401, name: "restricted_api_key", message: "This API key is restricted to only send emails" };
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => url.includes("resend") ? Response.json(restricted, { status: 401 }) : url.includes("/ping") ? Response.json({ result: "PONG" }) : Response.json([])));
+    const [resend] = await checkDeliveryServices(env);
+    expect(resend.status).toBe("ok");
+    expect(resend.details).toContain("Sending-only API key");
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ statusCode: 401, name: "validation_error" }, { status: 401 })));
+    expect((await checkDeliveryServices(env))[0].status).toBe("error");
+  });
   it("handles unavailable providers without throwing or leaking their errors", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("secret")));
     expect((await checkDeliveryServices(env)).every(c => c.status === "error")).toBe(true);
