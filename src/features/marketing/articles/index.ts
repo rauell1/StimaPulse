@@ -1,3 +1,7 @@
+import { howManySolarPanelsForMyHouseKenya } from "./posts/how-many-solar-panels-for-my-house-kenya";
+import { lithiumVsLeadAcidBatteryCostKenya } from "./posts/lithium-vs-lead-acid-battery-cost-kenya";
+import { onGridOffGridHybridInverterKenya } from "./posts/on-grid-off-grid-hybrid-inverter-kenya";
+import { solarWaterHeaterVsElectricShower } from "./posts/solar-water-heater-vs-electric-shower";
 import { electricBodaBodaVsPetrolCostPerKm } from "./posts/electric-boda-boda-vs-petrol-cost-per-km";
 import { dieselGeneratorVsSolarHybrid } from "./posts/diesel-generator-vs-solar-hybrid";
 import { compareSolarQuotesKenya } from "./posts/compare-solar-quotes-kenya";
@@ -19,7 +23,7 @@ export type { Article } from "./types";
  * posts/ and list it here; the index, sitemap, feed, llms.txt and share
  * images pick it up automatically.
  */
-export const ARTICLES: readonly Article[] = [electricBodaBodaVsPetrolCostPerKm, dieselGeneratorVsSolarHybrid, solarForHealthClinicsKenya, solarPaybackPeriodKenya, compareSolarQuotesKenya, kplcTimeOfUseLoadShifting, kplcDemandChargesCiCustomers, solarForSchoolsKenya, solarBoreholePumpVsDiesel, batteryBackupKplcOutages, solarForEvChargingKenya, kplcBillCostPerKwhOctober2026]
+export const ARTICLES: readonly Article[] = [howManySolarPanelsForMyHouseKenya, solarWaterHeaterVsElectricShower, lithiumVsLeadAcidBatteryCostKenya, onGridOffGridHybridInverterKenya, electricBodaBodaVsPetrolCostPerKm, dieselGeneratorVsSolarHybrid, solarForHealthClinicsKenya, solarPaybackPeriodKenya, compareSolarQuotesKenya, kplcTimeOfUseLoadShifting, kplcDemandChargesCiCustomers, solarForSchoolsKenya, solarBoreholePumpVsDiesel, batteryBackupKplcOutages, solarForEvChargingKenya, kplcBillCostPerKwhOctober2026]
   .sort((a, b) => b.published.localeCompare(a.published) || a.slug.localeCompare(b.slug));
 
 export function articleBySlug(slug: string): Article | undefined {

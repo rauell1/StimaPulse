@@ -47,13 +47,13 @@ The array is sized about 25% above the motor power to cover heat, dust and wirin
 
 A small diesel generator burns roughly 0.45 litres of fuel for every kWh it produces, and more when it runs lightly loaded, as pump generators often do. For the same three boreholes, solar avoids at least:
 
-| Borehole | Diesel per cubic metre | Diesel per year | Fuel cost per year at KES 170 a litre |
+| Borehole | Diesel per cubic metre | Diesel per year | Fuel cost per year at KES 227.76 a litre |
 | --- | --- | --- | --- |
-| Home or kiosk | 0.09 litres | 164 litres | about KES 28,000 |
-| School or community | 0.16 litres | 1,191 litres | about KES 202,000 |
-| Farm drip irrigation | 0.13 litres | 2,349 litres | about KES 399,000 |
+| Home or kiosk | 0.09 litres | 164 litres | about KES 37,000 |
+| School or community | 0.16 litres | 1,191 litres | about KES 271,000 |
+| Farm drip irrigation | 0.13 litres | 2,349 litres | about KES 535,000 |
 
-KES 170 a litre is only an example. Multiply the litres by your current pump price from EPRA's monthly review, and add generator servicing, oil, transport to site and the risk of theft, which diesel carries and solar largely does not.
+KES 227.76 a litre is EPRA's maximum Nairobi pump price for 15 October to 14 November 2026; prices are lower or higher in other towns and change on the 15th of every month. Multiply the litres by your local pump price from EPRA's monthly review, and add generator servicing, oil, transport to site and the risk of theft, which diesel carries and solar largely does not.
 
 ## Step 5: cost per cubic metre for solar
 
@@ -61,7 +61,7 @@ Solar has almost no running cost, so its cost per cubic metre comes from the upf
 
 > Cost per cubic metre = (installed price + maintenance over the system life) ÷ (cubic metres a day × 365 × years)
 
-For example, if a supplier quoted KES 600,000 for the school system above, with maintenance at 2% of that a year over 20 years, the water would cost about KES 5.75 per cubic metre. Diesel fuel alone for the same borehole, at the example price, is about KES 28 per cubic metre before servicing. Put your own quotes into the same formula to compare suppliers on a like-for-like basis.
+For example, if a supplier quoted KES 600,000 for the school system above, with maintenance at 2% of that a year over 20 years, the water would cost about KES 5.75 per cubic metre. Diesel fuel alone for the same borehole, at the current Nairobi price, is about KES 37 per cubic metre before servicing. Put your own quotes into the same formula to compare suppliers on a like-for-like basis.
 
 ## Before you buy
 

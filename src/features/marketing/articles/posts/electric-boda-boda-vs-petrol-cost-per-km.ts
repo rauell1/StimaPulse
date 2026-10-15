@@ -3,7 +3,7 @@ import type { Article } from "../types";
 export const electricBodaBodaVsPetrolCostPerKm: Article = {
   slug: "electric-boda-boda-vs-petrol-cost-per-km",
   title: "Electric boda boda vs petrol: what each kilometre costs in Kenya",
-  description: "A petrol boda boda spends about KES 4.60 on fuel per kilometre. An electric one charged from KPLC spends about KES 0.70 to 1.25, and from solar about KES 0.15. Here is the full comparison, battery included.",
+  description: "A petrol boda boda spends about KES 5.70 on fuel per kilometre. An electric one charged from KPLC spends about KES 0.70 to 1.25, and from solar about KES 0.15. Here is the full comparison, battery included.",
   published: "2026-10-15",
   tags: ["Electric motorcycles", "EV charging", "Kenya"],
   body: `
@@ -11,11 +11,11 @@ Boda bodas move a large share of Kenya's people and parcels, and fuel is the big
 
 ## The petrol side
 
-A typical 125 to 150 cc boda boda covers about 40 km on a litre of petrol. At an example pump price of KES 185 a litre:
+A typical 125 to 150 cc boda boda covers about 40 km on a litre of petrol. At KES 226.96 a litre, EPRA's maximum Nairobi pump price for 15 October to 14 November 2026:
 
-> Petrol cost = KES 185 ÷ 40 km = about **KES 4.60 per km**
+> Petrol cost = KES 226.96 ÷ 40 km = about **KES 5.70 per km**
 
-A rider doing 120 km a day spends about **KES 555 a day** on fuel.
+A rider doing 120 km a day spends about **KES 680 a day** on fuel.
 
 ## The electric side
 
@@ -42,12 +42,12 @@ For example, a battery priced at KES 150,000, rated for 2,000 cycles and giving 
 
 | | Petrol | Electric, home charging | Electric, e-mobility night | Electric, solar |
 | --- | --- | --- | --- | --- |
-| Energy per km | KES 4.60 | KES 1.25 | KES 0.68 | KES 0.15 |
+| Energy per km | KES 5.70 | KES 1.25 | KES 0.68 | KES 0.15 |
 | Battery wear per km (example) | none | KES 0.94 | KES 0.94 | KES 0.94 |
-| Total per km | KES 4.60 | about KES 2.20 | about KES 1.60 | about KES 1.10 |
-| Daily cost at 120 km | about KES 555 | about KES 260 | about KES 195 | about KES 130 |
+| Total per km | KES 5.70 | about KES 2.20 | about KES 1.60 | about KES 1.10 |
+| Daily cost at 120 km | about KES 680 | about KES 260 | about KES 195 | about KES 130 |
 
-Even after allowing for the battery, an electric boda costs roughly half as much per kilometre as petrol on home charging, and around a quarter on solar. Over 26 working days a month, the home-charging rider keeps about KES 7,600 more a month than on petrol. Electric motorcycles also have far fewer parts to service: no oil changes, spark plugs or clutch plates.
+Even after allowing for the battery, an electric boda costs less than half as much per kilometre as petrol on home charging, and about a fifth on solar. Over 26 working days a month, the home-charging rider keeps about KES 10,900 more a month than on petrol. Electric motorcycles also have far fewer parts to service: no oil changes, spark plugs or clutch plates.
 
 ## Swapping or charging?
 
@@ -57,7 +57,7 @@ Even after allowing for the battery, an electric boda costs roughly half as much
 
 Solar is cheapest where motorcycles charge during the day: at a stage, a swap station or a fleet depot. A swap station can charge spare batteries from solar while riders are on the road. For the sizing, see [how much solar it takes to charge an EV](/articles/solar-for-ev-charging-kenya): a rider covering 120 km a day needs about 1.4 kW of panels.
 
-> These are planning estimates using reviewed KPLC rates, typical consumption and example petrol and battery prices. Real costs depend on the motorcycle, the battery, the load carried, the terrain and current prices.
+> These are planning estimates using reviewed KPLC rates, typical consumption, the current EPRA petrol price and an example battery price. Real costs depend on the motorcycle, the battery, the load carried, the terrain and current prices.
 
 ## Plan a charging site
 
