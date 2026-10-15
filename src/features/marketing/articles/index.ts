@@ -1,3 +1,4 @@
+import { solarBoreholePumpVsDiesel } from "./posts/solar-borehole-pump-vs-diesel";
 import { batteryBackupKplcOutages } from "./posts/battery-backup-kplc-outages";
 import { kplcBillCostPerKwhOctober2026 } from "./posts/kplc-bill-cost-per-kwh-october-2026";
 import { solarForEvChargingKenya } from "./posts/solar-for-ev-charging-kenya";
@@ -10,7 +11,7 @@ export type { Article } from "./types";
  * posts/ and list it here; the index, sitemap, feed, llms.txt and share
  * images pick it up automatically.
  */
-export const ARTICLES: readonly Article[] = [batteryBackupKplcOutages, solarForEvChargingKenya, kplcBillCostPerKwhOctober2026]
+export const ARTICLES: readonly Article[] = [solarBoreholePumpVsDiesel, batteryBackupKplcOutages, solarForEvChargingKenya, kplcBillCostPerKwhOctober2026]
   .sort((a, b) => b.published.localeCompare(a.published) || a.slug.localeCompare(b.slug));
 
 export function articleBySlug(slug: string): Article | undefined {
