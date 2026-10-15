@@ -8,13 +8,14 @@ customer order. The drafts in the registration pack are not published by this PR
 ## Configure public operator details
 
 The founder supplied these approved public pre-incorporation details: individual
-operator Roy Okola Otieno, Vishnu Industrial Park, Ruiru, info@rauell.systems.
+operator Roy Okola Otieno, Vishnu Industrial Park, Ruiru, privacy@stimapulse.com.
 They are the default profile when **none** of the LEGAL_* fields is set. StimaPulse
 is the brand, not a claimed incorporated company. No registration number is invented.
 The Ruiru correspondence address does not verify a registered office or permit;
 review the checklist's Nairobi assumption against the actual Kiambu/local jurisdiction.
-The founder confirmed info@rauell.systems as the temporary active contact.
-legal@stimapulse.com is a future placeholder and is not used as the public contact.
+The public legal and privacy contact is privacy@stimapulse.com (October 2026),
+which Cloudflare Email Routing forwards to the founder's monitored inboxes. It
+replaced the earlier temporary contact info@rauell.systems.
 Confirm permission to use the address for filings and applicable permits.
 Code does not verify those facts. No email was sent to test mailbox delivery.
 

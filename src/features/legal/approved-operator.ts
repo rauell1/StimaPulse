@@ -3,5 +3,5 @@ export const APPROVED_INDIVIDUAL_OPERATOR = {
   type: "individual" as const,
   name: "Roy Okola Otieno",
   address: "Vishnu Industrial Park, Ruiru",
-  email: "info@rauell.systems",
+  email: "privacy@stimapulse.com",
 };
