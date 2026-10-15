@@ -1,3 +1,4 @@
+import { electricBodaBodaVsPetrolCostPerKm } from "./posts/electric-boda-boda-vs-petrol-cost-per-km";
 import { dieselGeneratorVsSolarHybrid } from "./posts/diesel-generator-vs-solar-hybrid";
 import { compareSolarQuotesKenya } from "./posts/compare-solar-quotes-kenya";
 import { kplcDemandChargesCiCustomers } from "./posts/kplc-demand-charges-ci-customers";
@@ -18,7 +19,7 @@ export type { Article } from "./types";
  * posts/ and list it here; the index, sitemap, feed, llms.txt and share
  * images pick it up automatically.
  */
-export const ARTICLES: readonly Article[] = [dieselGeneratorVsSolarHybrid, solarForHealthClinicsKenya, solarPaybackPeriodKenya, compareSolarQuotesKenya, kplcTimeOfUseLoadShifting, kplcDemandChargesCiCustomers, solarForSchoolsKenya, solarBoreholePumpVsDiesel, batteryBackupKplcOutages, solarForEvChargingKenya, kplcBillCostPerKwhOctober2026]
+export const ARTICLES: readonly Article[] = [electricBodaBodaVsPetrolCostPerKm, dieselGeneratorVsSolarHybrid, solarForHealthClinicsKenya, solarPaybackPeriodKenya, compareSolarQuotesKenya, kplcTimeOfUseLoadShifting, kplcDemandChargesCiCustomers, solarForSchoolsKenya, solarBoreholePumpVsDiesel, batteryBackupKplcOutages, solarForEvChargingKenya, kplcBillCostPerKwhOctober2026]
   .sort((a, b) => b.published.localeCompare(a.published) || a.slug.localeCompare(b.slug));
 
 export function articleBySlug(slug: string): Article | undefined {
