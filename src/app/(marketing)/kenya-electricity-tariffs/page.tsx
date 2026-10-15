@@ -3,6 +3,7 @@ import { GuidePage, type Faq } from "@/features/marketing/components/guide-page"
 import { pageMetadata } from "@/features/marketing/metadata";
 import { JsonLd, absoluteUrl } from "@/features/marketing/structured-data";
 import styles from "@/features/marketing/public.module.css";
+import { latestFuelPrices, previousFuelPrices } from "@/domain/fuel-prices";
 import { APPROVED_REGIONAL_TARIFFS, EPRA_KPLC_EMOBILITY_STATION, EPRA_KPLC_EMOBILITY_TOU, computeAllInRate, type ReviewedTariffProfile } from "@/domain/tariffs";
 
 const title = "Kenya electricity tariffs (KPLC) for solar and EV planning";
@@ -15,6 +16,15 @@ export const metadata: Metadata = pageMetadata({
 
 const PROFILES: readonly ReviewedTariffProfile[] = [...APPROVED_REGIONAL_TARIFFS, EPRA_KPLC_EMOBILITY_TOU, EPRA_KPLC_EMOBILITY_STATION];
 const kes = (minor: number) => `KES ${(minor / 100).toLocaleString("en-KE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const fuel = latestFuelPrices();
+const previousFuel = previousFuelPrices();
+const fuelEnd = fuel.effectiveTo ?? (() => { const d = new Date(`${fuel.effectiveFrom}T00:00:00Z`); d.setUTCMonth(d.getUTCMonth() + 1, 14); return d.toISOString().slice(0, 10); })();
+const fuelRows = [
+  { label: "Super petrol", price: fuel.superPetrolMinor, previous: previousFuel?.superPetrolMinor ?? null },
+  { label: "Diesel", price: fuel.dieselMinor, previous: previousFuel?.dieselMinor ?? null },
+  { label: "Kerosene", price: fuel.keroseneMinor, previous: previousFuel?.keroseneMinor ?? null },
+];
+const change = (minor: number) => minor === 0 ? "No change" : `${minor > 0 ? "Up" : "Down"} ${kes(Math.abs(minor))}`;
 const hour = (h: number) => `${String(h % 24).padStart(2, "0")}:00`;
 
 /** Groups energy windows by price, joining the overnight band across midnight, so a time-of-use day reads as peak and off-peak. */
@@ -64,6 +74,19 @@ export default function KenyaTariffsPage() {
           <td>{profile.structure.demandChargeMinorPerKwMonth ? <>{kes(profile.structure.demandChargeMinorPerKwMonth)}<small>per kVA of maximum demand per month</small></> : "None"}</td>
           <td>From {profile.effectiveFrom}<small><a href={profile.sourceUrl} rel="noopener noreferrer" target="_blank">{profile.sourceTitle}</a></small><small>Reviewed {profile.lastReviewed}</small></td>
         </tr>; })}</tbody>
+      </table></div>
+    </section>
+    <section className={`${styles.tariffs} shell`} aria-labelledby="fuel-table-heading">
+      <h2 id="fuel-table-heading">EPRA pump prices for generator and vehicle comparisons</h2>
+      <p>Solar, battery and EV savings are often measured against a diesel generator or a petrol vehicle. These are EPRA&apos;s maximum Nairobi pump prices for the current pricing cycle ({fuel.effectiveFrom} to {fuelEnd}), which StimaPulse uses for diesel and petrol comparisons. Prices change on the 15th of every month and differ slightly by town.</p>
+      <div className={styles.tableScroll}><table>
+        <thead><tr><th scope="col">Fuel</th><th scope="col">Price per litre</th><th scope="col">Previous cycle</th><th scope="col">Source</th></tr></thead>
+        <tbody>{fuelRows.map(row => <tr key={row.label}>
+          <th scope="row">{row.label}</th>
+          <td>{kes(row.price)}</td>
+          <td>{row.previous === null ? "Not reviewed" : <>{kes(row.previous)}<small>{change(row.price - row.previous)}</small></>}</td>
+          <td>From {fuel.effectiveFrom}<small><a href={fuel.sourceUrl} rel="noopener noreferrer" target="_blank">{fuel.sourceTitle}</a></small><small>Reviewed {fuel.lastReviewed}</small></td>
+        </tr>)}</tbody>
       </table></div>
     </section>
     <JsonLd data={{ "@type": "Dataset", name: "Reviewed Kenya Power (KPLC) electricity tariffs", description, url: absoluteUrl("/kenya-electricity-tariffs"), spatialCoverage: { "@type": "Place", name: "Kenya" }, license: absoluteUrl("/terms"), ...(reviewed ? { dateModified: reviewed } : {}), creator: { "@type": "Organization", name: "StimaPulse", url: absoluteUrl("/") }, isAccessibleForFree: true, variableMeasured: ["Energy rate (KES/kWh)", "Time-of-use window", "Demand charge (KES/kVA/month)"] }} />
