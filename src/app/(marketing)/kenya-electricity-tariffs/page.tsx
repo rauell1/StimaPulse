@@ -66,6 +66,6 @@ export default function KenyaTariffsPage() {
         </tr>; })}</tbody>
       </table></div>
     </section>
-    <JsonLd data={{ "@type": "Dataset", name: "Reviewed Kenya Power (KPLC) electricity tariffs", description, url: absoluteUrl("/kenya-electricity-tariffs"), spatialCoverage: { "@type": "Country", name: "Kenya" }, ...(reviewed ? { dateModified: reviewed } : {}), creator: { "@type": "Organization", name: "StimaPulse" }, isAccessibleForFree: true, variableMeasured: ["Energy rate (KES/kWh)", "Time-of-use window", "Demand charge (KES/kVA/month)"] }} />
+    <JsonLd data={{ "@type": "Dataset", name: "Reviewed Kenya Power (KPLC) electricity tariffs", description, url: absoluteUrl("/kenya-electricity-tariffs"), spatialCoverage: { "@type": "Place", name: "Kenya" }, license: absoluteUrl("/terms"), ...(reviewed ? { dateModified: reviewed } : {}), creator: { "@type": "Organization", name: "StimaPulse", url: absoluteUrl("/") }, isAccessibleForFree: true, variableMeasured: ["Energy rate (KES/kWh)", "Time-of-use window", "Demand charge (KES/kVA/month)"] }} />
   </GuidePage>;
 }
