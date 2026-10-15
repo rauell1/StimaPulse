@@ -1,3 +1,8 @@
+import { compareSolarQuotesKenya } from "./posts/compare-solar-quotes-kenya";
+import { kplcDemandChargesCiCustomers } from "./posts/kplc-demand-charges-ci-customers";
+import { kplcTimeOfUseLoadShifting } from "./posts/kplc-time-of-use-load-shifting";
+import { solarForHealthClinicsKenya } from "./posts/solar-for-health-clinics-kenya";
+import { solarPaybackPeriodKenya } from "./posts/solar-payback-period-kenya";
 import { solarForSchoolsKenya } from "./posts/solar-for-schools-kenya";
 import { solarBoreholePumpVsDiesel } from "./posts/solar-borehole-pump-vs-diesel";
 import { batteryBackupKplcOutages } from "./posts/battery-backup-kplc-outages";
@@ -12,7 +17,7 @@ export type { Article } from "./types";
  * posts/ and list it here; the index, sitemap, feed, llms.txt and share
  * images pick it up automatically.
  */
-export const ARTICLES: readonly Article[] = [solarForSchoolsKenya, solarBoreholePumpVsDiesel, batteryBackupKplcOutages, solarForEvChargingKenya, kplcBillCostPerKwhOctober2026]
+export const ARTICLES: readonly Article[] = [solarForHealthClinicsKenya, solarPaybackPeriodKenya, compareSolarQuotesKenya, kplcTimeOfUseLoadShifting, kplcDemandChargesCiCustomers, solarForSchoolsKenya, solarBoreholePumpVsDiesel, batteryBackupKplcOutages, solarForEvChargingKenya, kplcBillCostPerKwhOctober2026]
   .sort((a, b) => b.published.localeCompare(a.published) || a.slug.localeCompare(b.slug));
 
 export function articleBySlug(slug: string): Article | undefined {
