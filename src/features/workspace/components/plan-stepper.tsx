@@ -43,6 +43,7 @@ import { BomDetails } from "./bom-details";
 import { MeasuredLoadImport } from "./measured-load-import";
 import { MarketFeedbackPrompt } from "./market-feedback";
 import { NumberField, RooftopShadingControl, SeasonalSolarEditor, Toggle, isFlatSolarOverride } from "./assessment-controls";
+import { latestFuelPrices } from "@/domain/fuel-prices";
 
 function RecommendationCard({ draft, catalog }: { draft: PlanDraft; catalog: SizingCatalog }) {
   let sizing;
@@ -655,11 +656,15 @@ export function PlanStepper({
           <details className="engineering-details" style={{ marginTop: 8 }}>
             <summary>Generator backup</summary>
             <div className="ws-form" style={{ padding: 16, maxWidth: "none" }}>
-              <Toggle label="Generator available" checked={draft.hasGenerator} onChange={(v) => update("hasGenerator", v)} />
+              <Toggle label="Generator available" checked={draft.hasGenerator} onChange={(v) => {
+                update("hasGenerator", v);
+                // Start Kenyan plans from the current EPRA diesel price rather than zero.
+                if (v && draft.countryCode === "KE" && draft.fuelPricePerLMajor === 0) update("fuelPricePerLMajor", latestFuelPrices().dieselMinor / 100);
+              }} />
               {draft.hasGenerator && (
                 <>
                   <NumberField label="Generator Capacity" suffix="kW" value={draft.generatorKw} step={0.5} onChange={(v) => update("generatorKw", v)} />
-                  <NumberField label="Fuel Price" suffix={`${market.currency}/litre`} value={draft.fuelPricePerLMajor} step={1} onChange={(v) => update("fuelPricePerLMajor", v)} />
+                  <NumberField label="Fuel Price" suffix={`${market.currency}/litre`} value={draft.fuelPricePerLMajor} step={1} onChange={(v) => update("fuelPricePerLMajor", v)} hint={draft.countryCode === "KE" ? `EPRA Nairobi diesel from ${latestFuelPrices().effectiveFrom}: KES ${(latestFuelPrices().dieselMinor / 100).toFixed(2)} per litre` : undefined} />
                 </>
               )}
             </div>
