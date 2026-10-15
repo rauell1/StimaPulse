@@ -1,3 +1,11 @@
+import { solarForShopsAndSalonsKenya } from "./posts/solar-for-shops-and-salons-kenya";
+import { solarForChurchesAndMosquesKenya } from "./posts/solar-for-churches-and-mosques-kenya";
+import { electricBusDepotChargingKenya } from "./posts/electric-bus-depot-charging-kenya";
+import { solarPanelCleaningDustLossesKenya } from "./posts/solar-panel-cleaning-dust-losses-kenya";
+import { solarForApartmentsCommonAreasKenya } from "./posts/solar-for-apartments-common-areas-kenya";
+import { solarFinancingCashLoanPpaKenya } from "./posts/solar-financing-cash-loan-ppa-kenya";
+import { solarLightningSurgeProtectionKenya } from "./posts/solar-lightning-surge-protection-kenya";
+import { solarForPoultryFarmsKenya } from "./posts/solar-for-poultry-farms-kenya";
 import { solarMilkCoolingKenya } from "./posts/solar-milk-cooling-kenya";
 import { solarForHotelsAndLodgesKenya } from "./posts/solar-for-hotels-and-lodges-kenya";
 import { howManySolarPanelsForMyHouseKenya } from "./posts/how-many-solar-panels-for-my-house-kenya";
@@ -25,7 +33,7 @@ export type { Article } from "./types";
  * posts/ and list it here; the index, sitemap, feed, llms.txt and share
  * images pick it up automatically.
  */
-export const ARTICLES: readonly Article[] = [solarMilkCoolingKenya, solarForHotelsAndLodgesKenya, howManySolarPanelsForMyHouseKenya, solarWaterHeaterVsElectricShower, lithiumVsLeadAcidBatteryCostKenya, onGridOffGridHybridInverterKenya, electricBodaBodaVsPetrolCostPerKm, dieselGeneratorVsSolarHybrid, solarForHealthClinicsKenya, solarPaybackPeriodKenya, compareSolarQuotesKenya, kplcTimeOfUseLoadShifting, kplcDemandChargesCiCustomers, solarForSchoolsKenya, solarBoreholePumpVsDiesel, batteryBackupKplcOutages, solarForEvChargingKenya, kplcBillCostPerKwhOctober2026]
+export const ARTICLES: readonly Article[] = [solarForShopsAndSalonsKenya, solarForChurchesAndMosquesKenya, electricBusDepotChargingKenya, solarPanelCleaningDustLossesKenya, solarForApartmentsCommonAreasKenya, solarFinancingCashLoanPpaKenya, solarLightningSurgeProtectionKenya, solarForPoultryFarmsKenya, solarMilkCoolingKenya, solarForHotelsAndLodgesKenya, howManySolarPanelsForMyHouseKenya, solarWaterHeaterVsElectricShower, lithiumVsLeadAcidBatteryCostKenya, onGridOffGridHybridInverterKenya, electricBodaBodaVsPetrolCostPerKm, dieselGeneratorVsSolarHybrid, solarForHealthClinicsKenya, solarPaybackPeriodKenya, compareSolarQuotesKenya, kplcTimeOfUseLoadShifting, kplcDemandChargesCiCustomers, solarForSchoolsKenya, solarBoreholePumpVsDiesel, batteryBackupKplcOutages, solarForEvChargingKenya, kplcBillCostPerKwhOctober2026]
   .sort((a, b) => b.published.localeCompare(a.published) || a.slug.localeCompare(b.slug));
 
 export function articleBySlug(slug: string): Article | undefined {
