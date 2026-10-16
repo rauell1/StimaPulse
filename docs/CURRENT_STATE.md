@@ -1,6 +1,6 @@
 # Current implementation state
 
-Last reviewed: 2026-09-27. This document is the current operational snapshot. Migration plans, continuation briefs, and audits are historical records unless this page links to them for an active constraint.
+Last reviewed: 2026-10-16. This document is the current operational snapshot. Migration plans, continuation briefs, and audits are historical records unless this page links to them for an active constraint.
 
 Draft-protection candidate: the assessment editor now includes personal autosave/recovery, conflict and retry feedback, inline form errors, and automatic refresh while calculations run. Deployment requires migration `0031_assessment_drafts` and staging acceptance; see [ASSESSMENT_DRAFT_ROLLOUT.md](./ASSESSMENT_DRAFT_ROLLOUT.md). This records implementation, not live rollout completion.
 
@@ -19,6 +19,17 @@ Draft-protection candidate: the assessment editor now includes personal autosave
 - **Secure File Uploads:** Vercel Blob is integrated with strict RBAC restrictions and background QStash malware scanning. 
 - **Workspace Identity & Auto-Join:** Workspace access is resolved through organization memberships and an active organization. A shared email domain does not authorize membership; domain-based auto-join is refused. Organization switching requires a verified membership.
 - **External Supplier Exchange Portal:** RFQ procurement is online. Clients generate one-time-disclosed links backed by hashed invitation tokens. Suppliers must sign in with the verified invited address before submitting a validated, idempotent bid. Postgres Row-Level Security (RLS) isolates supplier quotes, and signed QStash jobs handle reminder emails in production.
+
+### Public site and content (operational on stimapulse.com)
+- **Domain and search:** the public site runs on stimapulse.com and is verified in Google Search Console. `/sitemap.xml` lists every public page, all 47 county pages and every article (each with its own `lastModified`), and `/llms.txt` summarises the site for AI crawlers.
+- **Free solar calculator** (`/tools/solar-calculator`): sizes panels, inverter, battery and EV charging from a KPLC bill using the reviewed all-in tariff rates and Kenya's monthly solar resource.
+- **Solar by county** (`/solar`, `/solar/[county]`): monthly sun hours from NASA POWER for each of the 47 counties, with a clearly labelled national fallback.
+- **Articles** (`/articles`, RSS at `/articles/feed.xml`): 26 planning articles on solar, storage, EV charging, tariffs and sector use cases, rendered from a small safe Markdown subset with link and length tests. Each public page has a generated share image under `/og/`.
+- **Reviewed reference data:** KPLC tariffs (`src/domain/tariffs.ts`) and EPRA maximum Nairobi pump prices by monthly cycle (`src/domain/fuel-prices.ts`) are shown on `/kenya-electricity-tariffs`. The planner prefills the generator fuel price for Kenyan plans from the latest EPRA diesel price.
+- **Monthly data upkeep:** a scheduled task runs on the 15th of each month to prepare a draft PR with the new EPRA pump prices and the KPLC pass-through surcharges, and the article figures that depend on them. Each update is reviewed and merged by the owner; nothing is published unreviewed.
+
+### Known operational blockers
+- **GitHub Actions is blocked by account billing.** Every CI job fails within seconds without output, and the protected Database release workflow cannot run. Until billing is restored, changes are verified locally (lint, typecheck, full Vitest suite, production build) before merge, and pending migrations such as `0035_customer_launch_workflows` cannot be applied through the workflow.
 
 ### Remaining Work for Commercial Launch
 - **Billing, Subscriptions & Entitlements:** Integration with Stripe / MPESA to monetize report generation and simulation runs.
