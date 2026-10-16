@@ -3,7 +3,7 @@ name = "stimapulse-solar-science"
 version = "1.0.0"
 requires-python = ">=3.12"
 dependencies = [
-  "fastapi==0.142.2", "uvicorn==0.54.0", "pydantic==2.14.0",
+  "fastapi==0.142.2", "uvicorn==0.54.0", "pydantic==2.14.1",
   "pvlib==0.16.1", "pandas==3.0.6", "numpy==2.5.3", "pvanalytics==0.2.2",
 ]
 
