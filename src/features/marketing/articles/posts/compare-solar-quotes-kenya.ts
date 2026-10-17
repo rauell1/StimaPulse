@@ -3,8 +3,9 @@ import type { Article } from "../types";
 export const compareSolarQuotesKenya: Article = {
   slug: "compare-solar-quotes-kenya",
   title: "How to compare solar quotes in Kenya: price per kW is not the whole story",
-  description: "Three quotes for the same roof can look KES 140,000 apart and turn out to be much closer. Here is how to compare solar quotes on cost per kWh, exact equipment, exclusions and warranties.",
+  description: "Three quotes for the same roof can look KES 140,000 apart and turn out to be much closer. Here is how to compare them on cost per kWh, exact equipment, exclusions, warranties, surge protection and maintenance.",
   published: "2026-10-15",
+  updated: "2026-10-17",
   tags: ["Solar quotes", "Procurement", "Solar sizing", "Kenya"],
   body: `
 Most people compare solar quotes on the total price, or at best the price per kW. Both can mislead. Two quotes for the same need can differ in system size, equipment quality, what is included and what happens when something fails. The fair comparison is what each system costs **per kWh it will deliver**, for equipment you know, with nothing missing from the price.
@@ -64,6 +65,37 @@ Common items left out of cheaper quotes include mounting structures, cabling, tr
 ## Step 5: check the installer
 
 Solar PV installers in Kenya must hold a licence from the Energy and Petroleum Regulatory Authority (EPRA). Ask for the licence number and check it, ask for two or three recent installations you can visit, and get the design (array layout, string sizing and single-line diagram) in writing before you pay a deposit.
+
+## Surge and lightning protection to look for
+
+Lightning is one of the most common causes of solar equipment failure in Kenya. The Lake Victoria basin, including much of western Kenya, has some of the most frequent thunderstorms in the world, and storms are common across the highlands in the rainy seasons. A strike does not have to hit the building: a nearby strike can send a surge through long cables into the inverter, charge controller or battery management system.
+
+Surge protection devices (SPDs) and good earthing are a small part of the price, while the inverter is one of the most expensive parts and may take weeks to replace. A quote that leaves them out to look cheaper is a false saving. Check that the quote includes:
+
+- **Earthing** that bonds panel frames, mounting rails and the inverter enclosure to a good earth electrode, with the **earth resistance measurement** handed over for your records. Dry, rocky or sandy ground may need extra rods.
+- **SPDs in more than one place:** on the DC side between panels and inverter, rated for the array's DC voltage; on the AC side at the inverter output and main distribution board; and on data or monitoring cables, which are easily overlooked.
+- **A full lightning protection system** where needed: tall or exposed buildings, hilltop sites, schools, hospitals and telecom sites in high-lightning areas, with the array placed inside its zone of protection.
+- **Good wiring:** short cable runs, positive and negative DC cables run close together, DC cables kept away from lightning conductors, and proper enclosures and glands.
+
+SPDs wear out as they absorb surges, so ask how to read their status windows after storms. Check that your insurance covers lightning damage to the solar equipment, and keep the installation and earthing records the insurer may ask for. Earthing and lightning protection must be designed by a licensed electrician or engineer to the applicable Kenyan standards.
+
+## Maintenance and cleaning the quote should cover
+
+Solar panels need little maintenance, but they must stay clean. In the dry seasons, typically January to March and July to October, dust from murram roads, construction, farms and cement works builds up between the rains. Panels near a quarry or busy road can lose well over 10% in a few dry weeks; panels in a clean, rainy area only a few percent.
+
+| System | Yearly output | Value at its tariff | Value of each 5% lost |
+| --- | --- | --- | --- |
+| 5 kW home, DC2 at KES 28.30 | about 7,000 kWh | about KES 198,000 | about KES 9,900 a year |
+| 100 kW business, CI1 day rate KES 22.09 | about 140,000 kWh | about KES 3.1 million | about KES 154,000 a year |
+
+For a business or institution, ask for cleaning and inspection in the maintenance contract, with a schedule and a simple output report. Our [solar payback](/articles/solar-payback-period-kenya) article allows about 1% of the installed price a year for maintenance, which covers regular cleaning on most sites. The method should be:
+
+- Clean early or late in the day, when the glass is cool; cold water on hot glass can crack it.
+- Soft, clean water and a soft brush or squeegee; no abrasive cleaners, scourers or high-pressure jets, which damage the coating and can void the warranty. Do not spray junction boxes or connectors.
+- Proper roof access and fall protection; nobody stands on panels.
+- Each visit also checks for new shade, damaged cables or glass, frame corrosion and blocked inverter and battery vents, and removes bird droppings promptly.
+
+Between visits, watch the inverter app: if output on a clear day falls noticeably below a similar day after the last clean, it is time.
 
 > The yields here use Kenya's average solar resource and a typical performance ratio, without financing costs. Your roof, location, shading and the exact equipment change the figures, and a licensed engineer should review the final design.
 

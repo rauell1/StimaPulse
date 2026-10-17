@@ -5,6 +5,7 @@ export const dieselGeneratorVsSolarHybrid: Article = {
   title: "Diesel generator vs solar hybrid for an off-grid business in Kenya",
   description: "A generator's fuel alone costs about KES 100 per kWh at current Nairobi diesel prices. For an off-grid business using 40 kWh a day, a solar and battery hybrid can cut fuel by around 90%. Here is how the numbers work.",
   published: "2026-10-15",
+  updated: "2026-10-17",
   tags: ["Diesel", "Off-grid solar", "Battery storage", "Kenya"],
   body: `
 Lodges, shops, workshops, farms and camps beyond the grid often run on a diesel generator for most of the day. It works, but it is one of the most expensive ways to make electricity. A solar and battery hybrid, with the generator kept for backup, usually cuts the fuel bill by far more than it costs to install.
@@ -64,7 +65,7 @@ Because diesel is so expensive, the case for solar is usually stronger off-grid 
 ## Size it for your site
 
 - The free [solar calculator](/tools/solar-calculator) sizes panels, battery and inverter from your load and backup hours.
-- The [battery backup and storage guide](/battery-storage) covers usable capacity and generator integration, and our [solar borehole pump vs diesel](/articles/solar-borehole-pump-vs-diesel) article does the same comparison for water pumping.
+- The [battery backup and storage guide](/battery-storage) covers usable capacity and generator integration, and our [solar for farms guide](/articles/solar-for-farms-kenya) does the same comparison for borehole pumping.
 - For a full hybrid design with monthly simulation and supplier comparison, [request an assessment](/contact).
 `,
 };

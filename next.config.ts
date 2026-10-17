@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { RETIRED_ARTICLES } from "./src/features/marketing/articles/retired";
 
 /**
  * Baseline security headers applied to every route.
@@ -76,6 +77,7 @@ const nextConfig: NextConfig = {
       { source: "/dashboard", destination: "/workspace", permanent: true },
       { source: "/projects", destination: "/workspace/projects", permanent: true },
       { source: "/battery-health", destination: "/workspace", permanent: true },
+      ...Object.entries(RETIRED_ARTICLES).map(([from, to]) => ({ source: `/articles/${from}`, destination: `/articles/${to}`, permanent: true })),
     ];
   },
   async headers() {
