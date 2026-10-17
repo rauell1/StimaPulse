@@ -1,9 +1,10 @@
-import { z } from "zod";
-import type { PreviewInputs } from "./schema";
-export const tariffEvidenceSchema=z.object({
-  sourceUrl:z.url(), reviewedAt:z.iso.date(), reviewedBy:z.string().min(1),
-  effectiveFrom:z.iso.date(),effectiveTo:z.iso.date().nullable(),
-});
+import { tariffEvidenceSchema, type PreviewInputs } from "./schema";
+export { tariffEvidenceSchema };
+/** Blank optional form fields are absent, not empty strings. */
+function optionalText(value: FormDataEntryValue | null): string | undefined {
+  const text = typeof value === "string" ? value.trim() : "";
+  return text === "" ? undefined : text;
+}
 export function assertTariffEvidence(inputs: PreviewInputs, now=new Date()) {
   const evidence=tariffEvidenceSchema.parse(inputs.tariff.evidence);
   const today=now.toISOString().slice(0,10);
@@ -16,7 +17,7 @@ export function assertTariffEvidence(inputs: PreviewInputs, now=new Date()) {
 }
 export function reviewedInputs(inputs: PreviewInputs, form: FormData, reviewedBy: string): PreviewInputs {
   if(form.get('tariffReviewed')!=='on') throw new Error('Confirm that the tariff rates and dates were reviewed.');
-  const evidence=tariffEvidenceSchema.parse({sourceUrl:form.get('tariffSourceUrl'),reviewedAt:form.get('tariffReviewedAt'),reviewedBy,
+  const evidence=tariffEvidenceSchema.parse({sourceUrl:optionalText(form.get('tariffSourceUrl')),sourceDescription:optionalText(form.get('tariffSourceDescription')),reviewedAt:form.get('tariffReviewedAt'),reviewedBy,
     effectiveFrom:form.get('tariffEffectiveFrom'),effectiveTo:form.get('tariffEffectiveTo') || null});
   const result={...inputs,tariff:{...inputs.tariff,evidence}};
   assertTariffEvidence(result);

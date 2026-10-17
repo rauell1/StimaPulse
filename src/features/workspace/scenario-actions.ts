@@ -203,7 +203,7 @@ async function saveAssessment(_previous: ActionState, formData: FormData, calcul
       return { error: "Your saved calculation could not be accessed. Reload and try again." };
     }
     const request = new FormData();
-    for (const key of ["tariffReviewed", "tariffSourceUrl", "tariffReviewedAt", "tariffEffectiveFrom", "tariffEffectiveTo"]) request.set(key, String(formData.get(key) ?? ""));
+    for (const key of ["tariffReviewed", "tariffSourceUrl", "tariffSourceDescription", "tariffReviewedAt", "tariffEffectiveFrom", "tariffEffectiveTo"]) request.set(key, String(formData.get(key) ?? ""));
     request.set("scenarioId", saved.id);
     request.set("expectedAssumptionSetId", saved.assumptionSetId);
     return requestAuthoritativeRunAction({}, request);

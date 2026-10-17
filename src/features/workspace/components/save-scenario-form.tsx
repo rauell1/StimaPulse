@@ -10,6 +10,8 @@ export interface SiteOption {
   id: string;
   name: string;
   systems: string[];
+  /** The project's country, chosen when the project was created. */
+  countryCode?: string;
 }
 
 export function SaveScenarioForm({
@@ -18,7 +20,7 @@ export function SaveScenarioForm({
   tariffPreset,
   draft,
   scenarioId,
-  name, onNameChange, siteId, onSiteChange, draftKey, onPublishingChange,
+  name, onNameChange, siteId, draftKey, onPublishingChange,
 }: {
   sites: SiteOption[];
   disabled?: boolean;
@@ -28,7 +30,6 @@ export function SaveScenarioForm({
   name: string;
   onNameChange: (name: string) => void;
   siteId: string;
-  onSiteChange: (siteId: string) => void;
   draftKey: string;
   onPublishingChange: (publishing: boolean) => void;
 }) {
@@ -51,23 +52,10 @@ export function SaveScenarioForm({
       <input type="hidden" name="draft" value={JSON.stringify(draft)} />
       <input type="hidden" name="draftKey" value={draftKey} />
       {scenarioId && <input type="hidden" name="scenarioId" value={scenarioId} />}
-      <label>
-        Project
-        <select
-          name="siteId"
-          value={siteId}
-          onChange={event => onSiteChange(event.target.value)}
-          disabled={!!scenarioId}
-        >
-          {sites.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.name} ({s.systems.join(" + ")})
-            </option>
-          ))}
-        </select>
-        <FieldError name="siteId" />
-      </label>
-      {scenarioId && <input type="hidden" name="siteId" value={siteId} />}
+      {/* The project is chosen at the top of step 1; it is submitted from here. */}
+      <input type="hidden" name="siteId" value={siteId} />
+      <p className="ws-muted">Project: <strong>{sites.find(site => site.id === siteId)?.name ?? "Choose a project in step 1"}</strong></p>
+      <FieldError name="siteId" />
       <label>
         Assessment name
         <input
@@ -81,7 +69,7 @@ export function SaveScenarioForm({
         <FieldError name="name" />
       </label>
 
-      <TariffEvidenceFields key={JSON.stringify([draft.countryCode, draft.offPeakPriceMajor, draft.peakPriceMajor, draft.demandChargePerKwMajor, tariffPreset])} preset={tariffPreset} />
+      <TariffEvidenceFields key={JSON.stringify([draft.countryCode, draft.offPeakPriceMajor, draft.peakPriceMajor, draft.demandChargePerKwMajor, tariffPreset])} preset={tariffPreset} uploadHint="No web link? Describe the bill above. You can add a photo of it under Upload your bill or documents in step 1." />
       <p>Calculating saves your inputs and prepares server results. You can leave this page and return to your project.</p>
       <button className="primary-button" disabled={pending || disabled} aria-busy={pending}>
         {pending ? "Starting calculation..." : "Calculate my system"}

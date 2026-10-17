@@ -1399,6 +1399,7 @@ details.engineering-details {
 .assessment-section-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 16px; padding: 16px; }
 .assessment-section-grid > .calc-section { min-width: 0; margin: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; }
 .assessment-section-grid > .assessment-upload-section { grid-column: 1 / -1; padding: 20px; }
+.assessment-project-section { margin: 16px 16px 0; padding: 20px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
 .assessment-step-actions { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; max-width: 1180px; margin: 20px auto; }
 .simple-task-grid { grid-template-columns: minmax(0, 1fr); max-width: 900px; }
 .delivery-toc { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 20px; }
@@ -1419,6 +1420,7 @@ details.engineering-details {
 @media (max-width: 900px) {
   .assessment-section-grid { grid-template-columns: 1fr; padding: 12px; }
   .assessment-section-grid > .assessment-upload-section { grid-column: auto; }
+  .assessment-project-section { margin: 12px 12px 0; }
 }
 @media print {
   .simple-disclosure::details-content { content-visibility: visible; display: block; }

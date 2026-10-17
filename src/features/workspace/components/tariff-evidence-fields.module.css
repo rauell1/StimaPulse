@@ -164,3 +164,5 @@
   .actions { align-items: stretch; flex-direction: column; }
   .confirmation, .secondaryAction { justify-content: center; width: 100%; }
 }
+
+.fieldset .field .description { font-weight: 400; }
