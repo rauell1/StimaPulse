@@ -1,27 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 
-const TOOLING_EXCEPTION_ADVISORY_URL = "https://github.com/advisories/GHSA-vfj7-8cjw-p6xm";
-
-const TOOLING_EXCEPTION = {
-  advisory: TOOLING_EXCEPTION_ADVISORY_URL,
-  packages: new Set([
-    "braces",
-    "micromatch",
-    "fast-glob",
-    "@next/eslint-plugin-next",
-    "eslint-config-next",
-  ]),
-  expiresAt: Date.parse("2026-11-30T23:59:59Z"),
-  chain: new Map([
-    ["braces", [TOOLING_EXCEPTION_ADVISORY_URL]],
-    ["micromatch", ["braces"]],
-    ["fast-glob", ["micromatch"]],
-    ["@next/eslint-plugin-next", ["fast-glob"]],
-    ["eslint-config-next", ["@next/eslint-plugin-next"]],
-  ]),
-};
-
 function fail(message) {
   throw new Error(message);
 }
@@ -58,46 +37,18 @@ export function audit(omitDev = false, run = spawnSync) {
   return validateAuditReport(report, result.status);
 }
 
-function directAdvisories(finding) {
-  if (!Array.isArray(finding.via)) fail("npm audit returned a finding without a via chain");
-  return finding.via.filter(item => typeof item === "object").map(item => item.url);
-}
-
-function transitiveFindings(finding) {
-  if (!Array.isArray(finding.via)) fail("npm audit returned a finding without a via chain");
-  return finding.via.filter(item => typeof item === "string");
-}
-
-export function validateToolingException(report, now = Date.now()) {
-  const high = Object.entries(report.vulnerabilities).filter(([, finding]) =>
-    finding.severity === "high" || finding.severity === "critical",
-  );
-  if (high.length === 0) return false;
-  if (now > TOOLING_EXCEPTION.expiresAt) fail("The temporary Next lint-tooling audit exception expired on 2026-11-30.");
-  for (const [name, finding] of high) {
-    const expected = TOOLING_EXCEPTION.chain.get(name);
-    if (!expected) fail(`Unexpected high or critical development dependency finding: ${name}`);
-    const actual = name === "braces" ? directAdvisories(finding) : transitiveFindings(finding);
-    const opposite = name === "braces" ? transitiveFindings(finding) : directAdvisories(finding);
-    if (opposite.length > 0 || actual.length !== expected.length || actual.some((item, index) => item !== expected[index])) {
-      fail(`The ${name} finding is not exclusively caused by ${TOOLING_EXCEPTION.advisory}`);
-    }
-  }
-  for (const name of TOOLING_EXCEPTION.packages) {
-    if (!high.some(([findingName]) => findingName === name)) fail(`The expected ${name} advisory-chain finding is absent`);
-  }
-  return true;
+export function blockingFindings(report) {
+  return Object.entries(report.vulnerabilities)
+    .filter(([, finding]) => finding.severity === "high" || finding.severity === "critical")
+    .map(([name]) => name);
 }
 
 export function main() {
-  const production = audit(true);
-  const productionFindings = production.metadata.vulnerabilities;
-  if (productionFindings.high > 0 || productionFindings.critical > 0) {
-    fail(`Production dependencies contain high or critical vulnerabilities: ${Object.keys(production.vulnerabilities).join(", ")}`);
+  for (const [scope, omitDev] of [["Production", true], ["Development", false]]) {
+    const findings = blockingFindings(audit(omitDev));
+    if (findings.length > 0) fail(`${scope} dependencies contain high or critical vulnerabilities: ${findings.join(", ")}`);
   }
-  const hasException = validateToolingException(audit(false));
-  console.log("Production dependency audit clean.");
-  if (hasException) console.log("Known lint-tooling advisory GHSA-vfj7-8cjw-p6xm is isolated to development dependencies; exception expires 2026-11-30.");
+  console.log("Dependency audit clean: no high or critical findings in production or development dependencies.");
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

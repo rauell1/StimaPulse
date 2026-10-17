@@ -7,7 +7,7 @@ Next.js 16.3.8 and Node 24 run the application. See `.env.example` for applicati
 ## Release checks
 
 - `verify`: locked npm install, lint, TypeScript, unit tests, scan-worker and Blob-backup script tests (`npm run test:scripts`), production build and committed migration drift.
-- `dependency-audit`: fails on every production high or critical vulnerability and on unexpected tooling findings. The single published-but-unpatched Next lint-tooling advisory has a narrow exception that expires on 30 November 2026.
+- `dependency-audit`: fails on every high or critical vulnerability in production or development dependencies. There are no exceptions.
 - `python-optimization`: installs from `uv.lock` with `uv sync --locked`, then runs solver tests.
 - `browser-smoke`: runs all public desktop/mobile tests against a production build on every PR, including Dependabot and forks. It uses inert configuration and requires no secrets or shared database.
 - `authenticated-browser`: on trusted same-repository PRs, main pushes and maintainer dispatches, validates database isolation, applies migrations and seeds reference data, checks schema, signs in the test member, and runs the complete browser suite. The shared database queue uses `queue: max` so separate pending PRs do not cancel each other. Missing credentials fail. Both browser jobs retain failure screenshots/error context for seven days; authentication state is never uploaded.

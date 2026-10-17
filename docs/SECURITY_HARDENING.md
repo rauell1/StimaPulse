@@ -28,7 +28,7 @@ The urgent findings from the production-readiness review are addressed in code. 
 
 ## Remaining dependency advisory
 
-The production dependency audit is clean after pinning patched Sharp and source-map-js releases. The remaining high entries are one braces denial-of-service advisory (`GHSA-vfj7-8cjw-p6xm`) propagated through the Next ESLint glob tooling. The newest published braces version checked on 6 October 2026 was 3.0.3 and is affected; npm's proposed automatic fix downgrades eslint-config-next to 14.2.35, which conflicts with this Next 16 project. CI permits only this exact development-only path under an exception expiring 30 November 2026. New production or tooling findings and an expired exception fail the gate.
+The dependency audit is clean for production and development dependencies after pinning patched Sharp and source-map-js releases. The braces denial-of-service advisory (`GHSA-vfj7-8cjw-p6xm`) has no patched release, so on 2026-10-17 the only path to it, `@next/eslint-plugin-next` through `fast-glob`, was cut with an npm override that substitutes `tinyglobby` (the plugin only calls `globSync` with `onlyDirectories`). The temporary audit exception was removed; any high or critical finding now fails the gate. Re-check the override when upgrading `eslint-config-next`.
 
 ## Rollout and remaining production evidence
 
