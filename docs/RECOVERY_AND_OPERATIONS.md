@@ -7,13 +7,28 @@ object-storage recovery are separate capabilities and are verified separately.
 For step-by-step incident response that points into these procedures, see
 [runbooks/README.md](./runbooks/README.md).
 
+## Production database identity
+
+| Item | Value |
+| --- | --- |
+| Neon project | `StimaPulse` (`odd-scene-22777380`), AWS US East 1 |
+| Production branch | `production` (`br-noisy-surf-awwdoy3r`), the project's default branch |
+
+Other branches in the project (development, preview and rehearsal branches) are
+**not** production. `db:check` and `db:schema-check` print their target host;
+before treating a result as production, confirm in the Neon Console
+(**Branches → production → Computes**) that the host's endpoint ID belongs to
+`br-noisy-surf-awwdoy3r`. On 2026-10-17 a check against endpoint
+`ep-late-king-awm3lghx` (a non-production branch) showed all 39 migrations and a
+clean schema; that result says nothing about production.
+
 ## 1. Database recovery (Neon point-in-time)
 
 Verified 2026-09-28 on a disposable branch; see the ledger. Neon Free history was 21,600
 seconds (six hours) at that time; re-check the project's current history setting before
 relying on it, because it bounds the achievable recovery point.
 
-1. Record project, production branch, plan, history window and the target timestamp.
+1. Record project (`odd-scene-22777380`), production branch (`br-noisy-surf-awwdoy3r`), plan, history window and the target timestamp.
    Use read-only access; redact credentials.
 2. Create a disposable branch from the production parent at the chosen timestamp within
    existing free capacity. Source and target identifiers must differ. Never connect the

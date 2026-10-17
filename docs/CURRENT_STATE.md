@@ -29,7 +29,8 @@ Draft-protection candidate: the assessment editor now includes personal autosave
 - **Monthly data upkeep:** a scheduled task runs on the 15th of each month to prepare a draft PR with the new EPRA pump prices and the KPLC pass-through surcharges, and the article figures that depend on them. Each update is reviewed and merged by the owner; nothing is published unreviewed.
 
 ### Known operational blockers
-- **GitHub Actions is blocked by account billing.** Every CI job fails within seconds without output, and the protected Database release workflow cannot run. Until billing is restored, changes are verified locally (lint, typecheck, full Vitest suite, production build) before merge, and pending migrations such as `0035_customer_launch_workflows` cannot be applied through the workflow.
+- **GitHub Actions is blocked by account billing.** Every CI job fails within seconds without output, and the protected Database release workflow cannot run. Until billing is restored, changes are verified locally (lint, typecheck, full Vitest suite, production build) before merge, and pending migrations cannot be applied through the workflow.
+- **Production migration state is unconfirmed.** The production database is Neon project `odd-scene-22777380`, branch `production` (`br-noisy-surf-awwdoy3r`). A 2026-10-17 check against a non-production branch showed all 39 migrations and a clean schema; production itself still needs `npm run db:check` and `npm run db:schema-check` against its own direct URL.
 
 ### Remaining Work for Commercial Launch
 - **Billing, Subscriptions & Entitlements:** Integration with Stripe / MPESA to monetize report generation and simulation runs.

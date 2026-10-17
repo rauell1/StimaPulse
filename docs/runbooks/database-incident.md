@@ -21,6 +21,9 @@ the app.
    ```
 
    Exit 1 lists migrations the code expects but production does not have.
+   Check that the target host it prints belongs to the production branch
+   `br-noisy-surf-awwdoy3r` (see "Production database identity" in
+   RECOVERY_AND_OPERATIONS.md); results from other branches do not apply.
 
 ## First response
 
