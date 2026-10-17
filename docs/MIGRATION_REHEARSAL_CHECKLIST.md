@@ -15,6 +15,10 @@ the repository; section 2 finds out what is actually pending.
 
 ## Pending migrations to watch
 
+> Status 2026-10-17: production (`br-noisy-surf-awwdoy3r`) already has all of
+> these applied, with a clean schema check. The table is kept as the record of
+> what each one changed and as a guide for rehearsing future migrations.
+
 These are the migrations most likely to be pending and the specific risks to
 check for each.
 
@@ -33,7 +37,8 @@ check for each.
 
 - [ ] GitHub Actions is running again (billing restored). The protected
   **Database release** workflow and CI both depend on it.
-- [ ] You have Neon Console access to the production project and the
+- [ ] You have Neon Console access to the production project
+  (`odd-scene-22777380`, production branch `br-noisy-surf-awwdoy3r`) and the
   **migration owner** connection (direct, unpooled URL). Never use the pooled
   URL for migrations.
 - [ ] A test identity exists for each role you will check: an owner, a viewer,
@@ -58,13 +63,17 @@ check for each.
 DATABASE_URL_UNPOOLED=<production-direct-url> npm run db:check
 ```
 
+- [ ] Confirm the target host it prints is an endpoint of the production
+  branch `br-noisy-surf-awwdoy3r` (Neon Console, **Branches → production →
+  Computes**). A result from any other branch does not tell you about production.
 - [ ] Record the list of missing migrations it prints. Exit 0 means nothing is
   pending; stop here.
 - [ ] Do not run `db:migrate` against production in this step.
 
 ## 3. Create the rehearsal branch
 
-- [ ] In the Neon Console, create a branch from the production branch at the
+- [ ] In the Neon Console, create a branch from the production branch
+  (`br-noisy-surf-awwdoy3r`) at the
   current point in time. Name it `rehearsal-YYYYMMDD`.
 - [ ] Record the branch name and the exact creation timestamp (this is also the
   point-in-time reference if production later needs restoring).
