@@ -271,3 +271,141 @@ these after deployment to confirm.
   findings.
 - Video: `npx hyperframes check` passes (lint, runtime, layout, motion; 7/7
   text checks pass WCAG AA) for both cuts.
+
+## Simplification review (17 Oct 2026)
+
+Five draft PRs make StimaPulse easier to understand, navigate and use, for
+Free, Pro and admin users. They are stacked, each on the one before:
+
+| PR | Scope | Pull request |
+| --- | --- | --- |
+| A | Navigation and finding things | rauell1/StimaPulse#265 |
+| B | Assessment simplification | rauell1/StimaPulse#266 |
+| C | Results, report, proposal and plans | rauell1/StimaPulse#267 |
+| D | Speed | rauell1/StimaPulse#268 |
+| E | Admin review and fixes | rauell1/StimaPulse#269 |
+
+Everything lives under [`visuals/simplify/`](visuals/simplify/):
+
+| Path | Contents |
+| --- | --- |
+| `baseline.json`, `baseline/` | Production baseline before any change: screens on desktop, Pixel 7 and 320px, Lighthouse, server timing, bundle sizes |
+| `d/bundles-after.json` | First-load JS per route after PR D |
+| `e/admin-review.md`, `e/before/` | Admin page review, ranked proposals and before screens |
+| `diagrams/` | Journey before and after, page maps, admin map (HTML and PNG) |
+| `video/` | The new-StimaPulse walkthrough and its HyperFrames source |
+
+### Limits of this review
+
+- **Accounts.** The Free E2E account returned 401 ("Invalid email or
+  password"), so the walkthrough used the platform admin account, read-only,
+  with every non-GET request blocked in the browser. Free-plan screens were
+  checked in code and tests, not live.
+- **Test organization.** No "Simplify test" organization could be created:
+  the product allows one organization per user and has no admin tool to
+  create one, and inviting the Free user would send an email. The Free/Pro
+  switch and Pro Quotes end to end were therefore not exercised. Nothing was
+  created, changed or deleted in production.
+- **Previews.** The cloud environment's network policy blocked
+  `*.vercel.app`, so after-screens, after-Lighthouse and Playwright runs
+  against previews are pending until that host is allowed.
+
+### Measured so far (production baseline, then after)
+
+| Metric | Baseline | After | Source |
+| --- | ---: | ---: | --- |
+| First-load JS, Home (gzip KB) | 360 | 206 | `npm run build` |
+| First-load JS, assessment (gzip KB) | 455 | 297 | `npm run build` |
+| First-load JS, report (gzip KB) | 380 | 227 | `npm run build` |
+| First-load JS, proposal (gzip KB) | 366 | 213 | `npm run build` |
+| Proposal HTML | 2.3 MB (2.0 MB inline images) | figures load by URL, lazily | PR D |
+| Report RSC payload | 450 KB, 2,664 hourly points | one 60-day series | PR D |
+| Lighthouse mobile performance (Home / project / report / proposal) | 87 / 92 / 82 / 50 | pending preview | Lighthouse |
+| LCP ms (same pages) | 2606 / 2291 / 3032 / 9004 | pending preview | Lighthouse |
+| Report height on Pixel 7 | 20,973 px | pending preview (sections fold on phones) | Playwright |
+| Report numbers | snapshot on `main` | identical | `report-numbers.snapshot.test.ts` |
+
+### Page scores, 17 Oct and after
+
+Scores run from 1 (poor) to 5 (excellent) for someone new to StimaPulse.
+"After" scores are a design review of the changed screens and code; they are
+confirmed on the previews when those are reachable.
+
+| Page | Clarity 17 Oct / after | Next step obvious 17 Oct / after | Phone 17 Oct / after | What changed |
+| --- | --- | --- | --- | --- |
+| Home | 4 / 5 | 5 / 5 | 4 / 4 | "Project · option" without repeats; one action per project |
+| Your power needs (step 1) | 3 / 4 | 4 / 4 | 3 / 4 | Price starts empty "From your bill"; plain labels; one autosave message |
+| Your system (step 2) | 2 / 4 | 3 / 4 | 3 / 4 | One plain summary card first; models and checks under View details |
+| Review and calculate (step 3) | 3 / 4 | 2 / 5 | 3 / 4 | Confirm price first; missing fields listed beside Calculate |
+| Project option | 2 / 4 | 4 / 5 | 3 / 4 | One primary action; final calculations first in history |
+| Report | 3 / 4 | 3 / 5 | 2 / 4 | "Your system report"; Open proposal plus More; sections fold on phones |
+| Proposal | 4 / 5 | 3 / 4 | 3 / 4 | Cost, saving and payback in the hero; Share on Free |
+| Quotes and costs | 3 / 4 | 3 / 4 | 4 / 4 | Pro badges before the click; correct wording |
+| Compare | 2 / 4 | 2 / 4 | 3 / 3 | Linked from Projects; asks for two options |
+| Electricity prices | 2 / 4 | 2 / 3 | 4 / 4 | "Electricity prices we use"; operations moved to admin |
+| Water and pumping | 2 / 3 | 2 / 4 | 3 / 3 | "Plan borehole pumping" with "+ Add borehole" |
+| Try an idea | 3 / 4 | 4 / 4 | 3 / 3 | "Try a change without saving" |
+| Assistant | 3 / 4 | 3 / 4 | 4 / 4 | "Ask StimaPulse AI" in the sidebar |
+| Account `/account` | 2 / 4 | 2 / 4 | 3 / 4 | Opens `/workspace/account`; readable devices |
+
+### Admin pages
+
+Full review with empty, loading and error states, keyboard focus and console
+errors: [`visuals/simplify/e/admin-review.md`](visuals/simplify/e/admin-review.md).
+
+| Page | Clarity | Next step | Safety of risky actions (before, after) | Phone |
+| --- | --- | --- | --- | --- |
+| Admin hub | 3 / 4 | 3 / 4 | Risky actions now labelled | 4 / 4 |
+| Organizations | 3 / 4 | 4 / 4 | Suspend, plan change: audit only, then confirm + warning + audit | 3 / 3 |
+| Directory | 2 / 4 | 2 / 3 | Impersonation off and audited | 4 / 4 |
+| Invitations | 4 / 4 | 4 / 4 | Bulk notify, invite, revoke: confirm added | 4 / 4 |
+| Waitlist and subscribers | 3 / 4 | 3 / 3 | None | 4 / 4 |
+| Support requests | 4 / 4 | 4 / 4 | Status change audited | 4 / 4 |
+| Plan requests and payments | 4 / 4 | 4 / 4 | Record payment, decline: confirm added | 3 / 3 |
+| Newsletters | 3 / 4 | 4 / 4 | Send: confirm names the audience | 4 / 4 |
+| Banner for all users | 3 / 4 | 4 / 4 | Publish, remove: confirm added | 4 / 4 |
+| Catalog | 3 / 3 | 3 / 3 | Delete, reset, import already confirmed | 2 / 4 |
+| System health | 3 / 3 | 3 / 3 | Retry needs a checkbox | 4 / 4 |
+| Audit log | 2 / 2 | 2 / 2 | Read only | 3 / 3 |
+| Analytics, AI usage, Feature flags | 3 / 3 | 3 / 3 | Read only | 4 / 4 |
+
+### Diagrams
+
+Made with the diagram-design skill in the StimaPulse skin; `self_check.py`
+and `verify-geometry.py` report 0 findings for each.
+
+**Journey, before and after.** The dashed line is the 17 Oct walkthrough; the
+solid line is the expected feeling after PRs A to C.
+
+![Journey before and after](visuals/simplify/diagrams/journey-after.png)
+
+**Workspace page map, overview.**
+
+![Workspace page map after](visuals/simplify/diagrams/page-map-overview-after.png)
+
+**Inside a project option.**
+
+![Project journey after](visuals/simplify/diagrams/page-map-project-after.png)
+
+**Admin pages by task**, with the two riskiest actions as focal points.
+
+![Admin map](visuals/simplify/diagrams/admin-map.png)
+
+### Video
+
+The new-StimaPulse walkthrough (16:9) and the 15 second 9:16 cut are built
+from real preview screens, so they follow once the previews are reachable.
+Source and brief: `visuals/simplify/video/source/new-stimapulse/`.
+
+### Still proposed
+
+1. Free/Pro end-to-end check on a dedicated test organization (needs a way
+   to create one, or working Free credentials).
+2. Admin: newsletter recipient count and test send; readable audit log;
+   re-sign-in button; organizations as cards on phones (see the admin review).
+3. Consent receipt without zod (about 35 KB on every page), left alone
+   because it is consent code.
+4. Word and PDF covers could show upfront cost and payback like the web
+   proposal; exports were left unchanged in this work.
+5. Read the bill month from an uploaded bill to prefill "Prices apply from"
+   outside Kenya.
