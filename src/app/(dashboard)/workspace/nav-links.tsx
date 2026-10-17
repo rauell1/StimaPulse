@@ -4,43 +4,36 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
 import type { OrganizationRole } from "@/db/schema";
+import { isDestinationActive, type NavDestination as Destination } from "./nav-active";
 
-type Destination = {
-  href: string;
-  label: string;
-  description: string;
-  exact?: boolean;
-  emphasized?: boolean;
-};
-
+// Quotes and costs is reached from inside each option (project journey,
+// proposal toolbar), so it has no sidebar entry of its own.
 const WORK_DESTINATIONS: readonly Destination[] = [
   { href: "/workspace", label: "Home", description: "Your projects and next step", exact: true },
-  { href: "/workspace/projects", label: "Projects", description: "Sites, options, and reports" },
+  { href: "/workspace/projects", label: "Projects", description: "Sites, options, and reports", also: ["/workspace/decisions"] },
   { href: "/workspace/plan", label: "New assessment", description: "Step-by-step project planning", emphasized: true },
-  { href: "/workspace/decisions", label: "Quotes and costs", description: "Supplier quotes, costs and equipment" },
 ];
 
 const TOOL_DESTINATIONS: readonly Destination[] = [
-  { href: "/workspace/equipment", label: "Equipment setup", description: "Your models and specifications" },
+  {
+    href: "/workspace/equipment",
+    label: "Equipment",
+    description: "Your models, catalog and calculators",
+    // The catalog and microinverter calculator are tabs of Equipment.
+    also: ["/workspace/admin/catalog", "/workspace/microinverters"],
+  },
   { href: "/workspace/simulate", label: "Try an idea", description: "Test a change without saving" },
   { href: "/workspace/water", label: "Water and pumping", description: "Plan borehole energy demand" },
 ];
-
-const CATALOG_DESTINATION: Destination = {
-  href: "/workspace/admin/catalog",
-  label: "Equipment catalog",
-  description: "Manage equipment and prices",
-};
 
 export function WorkspaceNavLinks({ role, isSuperAdmin = false }: { role: OrganizationRole, isSuperAdmin?: boolean }) {
   const pathname = usePathname();
   const mobileMenuRef = useRef<HTMLDetailsElement>(null);
   const adminDestinations: Destination[] = [{ href: "/workspace/support", label: "Support", description: "Report a problem and track requests" }, { href: "/workspace/subscription", label: "Plan and usage", description: "Allowance, upgrades and renewal" }];
 
-  // The catalog page re-checks this on the server; hiding the link only
-  // spares other roles a destination that would refuse them.
+  // Team and organization pages re-check the role on the server; hiding the
+  // links only spares other roles destinations that would refuse them.
   if (role === "owner" || role === "admin") {
-    adminDestinations.push(CATALOG_DESTINATION);
     adminDestinations.push({ href: "/workspace/team", label: "Your team", description: "Invitations, roles and access" });
     adminDestinations.push({
       href: "/workspace/organization",
@@ -54,10 +47,7 @@ export function WorkspaceNavLinks({ role, isSuperAdmin = false }: { role: Organi
     : [];
   const allDestinations = [...WORK_DESTINATIONS, ...TOOL_DESTINATIONS, ...adminDestinations, ...platformDestinations];
 
-  const isActive = (destination: Destination) =>
-    destination.exact
-      ? pathname === destination.href
-      : pathname === destination.href || pathname.startsWith(`${destination.href}/`);
+  const isActive = (destination: Destination) => isDestinationActive(destination, pathname);
   const currentLabel = allDestinations.find(isActive)?.label ?? "Workspace";
   const groups = [
     { id: "work", label: "Your work", destinations: WORK_DESTINATIONS },

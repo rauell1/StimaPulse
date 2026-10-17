@@ -1,7 +1,7 @@
 import { readOptimizationSnapshot } from "./optimization-snapshot";
 import "server-only";
 
-import { and, count, desc, eq, inArray } from "drizzle-orm";
+import { and, count, desc, eq, inArray, isNull } from "drizzle-orm";
 import { db } from "@/db";
 import { tariffRateMajorFromRecord, type ApprovedTariffRate } from "@/domain/market-data";
 import type { OptimizationCandidate, OptimizationProblem } from "@/domain/optimizer";
@@ -123,7 +123,7 @@ export async function getDecisionPlatformSummary(organizationId: string) {
     database.select({ id: sites.id, name: sites.name }).from(sites).where(eq(sites.organizationId, organizationId)).orderBy(sites.name),
     database.select({ id: scenarios.id, name: scenarios.name, siteName: sites.name, countryCode: sites.countryCode }).from(scenarios)
       .innerJoin(sites, eq(scenarios.siteId, sites.id))
-      .where(eq(sites.organizationId, organizationId))
+      .where(and(eq(sites.organizationId, organizationId), isNull(sites.deletedAt), isNull(scenarios.deletedAt)))
       .orderBy(sites.name, scenarios.name),
   ]);
   return {
@@ -204,6 +204,7 @@ export interface OptimizationStudyDetail {
   requestedBy: string;
   createdAt: Date;
   completedAt: Date | null;
+  scenarioId: string;
   scenarioName: string;
   countryCode: string;
 }
@@ -223,6 +224,7 @@ export async function getOptimizationStudy(
       requestedBy: optimizationStudies.requestedBy,
       createdAt: optimizationStudies.createdAt,
       completedAt: optimizationStudies.completedAt,
+      scenarioId: optimizationStudies.scenarioId,
       scenarioName: scenarios.name,
       countryCode: sites.countryCode,
     })

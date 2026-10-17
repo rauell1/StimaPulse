@@ -10,9 +10,12 @@ import { getWorkspaceContext } from "@/features/workspace/queries";
 import { loadSizingCatalog } from "@/features/workspace/sizing-catalog-source";
 import { EquipmentEditor } from "@/features/equipment/editor";
 import { SUPPORTED_MARKETS } from "@/features/workspace/schemas";
+import { EquipmentTabBar } from "@/features/workspace/components/equipment-tab-bar";
+import { canSeeCatalogTab } from "@/features/workspace/equipment-tabs";
+import { isCatalogAdmin } from "@/lib/catalog-admin";
 export const dynamic = "force-dynamic";
 export const maxDuration = 180;
-export const metadata = { title: "Equipment setup" };
+export const metadata = { title: "Equipment" };
 export default async function EquipmentPage({ searchParams }: { searchParams: Promise<{ region?: string }> }) {
   const { data: session } = await auth.getSession();
   const context = await getWorkspaceContext();
@@ -24,5 +27,5 @@ export default async function EquipmentPage({ searchParams }: { searchParams: Pr
   const region = SUPPORTED_MARKETS.some(market => market.countryCode === params.region) ? params.region! : "KE";
   const catalog = await loadSizingCatalog(organizationId, region);
   const assets = await db().select({ id: uploadedAssets.id, fileName: uploadedAssets.fileName, scanStatus: uploadedAssets.scanStatus, scanVerifiedAt: uploadedAssets.scanVerifiedAt }).from(uploadedAssets).where(and(eq(uploadedAssets.organizationId, organizationId), isNull(uploadedAssets.deletedAt))).orderBy(desc(uploadedAssets.createdAt)).limit(100);
-  return <main><header className="ws-header"><p className="eyebrow"><span /> Equipment setup</p><h1>Your inverters, batteries and panels.</h1><p>Capture the exact ratings before changing equipment. Assessments use the selected revision and saved reports retain their original specifications.</p><p>Monitoring connections, firmware and physical device settings need a separate supported integration.</p></header><EquipmentEditor key={`${region}-${catalog.version}`} catalog={catalog} region={region} assets={assets.filter(isVerifiedClean).map(asset => ({ id: asset.id, fileName: asset.fileName }))} canEdit={can(actor, "equipment.manage", { organizationId })} /></main>;
+  return <main><header className="ws-header"><p className="eyebrow"><span /> Equipment</p><h1>Your inverters, batteries and panels.</h1><p>Capture the exact ratings before changing equipment. Assessments use the selected revision and saved reports retain their original specifications.</p><p>Monitoring connections, firmware and physical device settings need a separate supported integration.</p></header><EquipmentTabBar active="yours" showCatalog={canSeeCatalogTab(context.organization.role, isCatalogAdmin(session.user.email))} /><EquipmentEditor key={`${region}-${catalog.version}`} catalog={catalog} region={region} assets={assets.filter(isVerifiedClean).map(asset => ({ id: asset.id, fileName: asset.fileName }))} canEdit={can(actor, "equipment.manage", { organizationId })} /></main>;
 }
