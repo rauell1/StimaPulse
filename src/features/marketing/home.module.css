@@ -90,3 +90,48 @@
 @media(max-width:620px){.steps,.questions,.previewList{grid-template-columns:1fr}.steps>li:last-child:nth-child(odd){grid-column:auto}.steps>li,.plan{padding:24px}.why{padding:32px 20px}.whyGrid article{padding:22px}.audience a{flex:1 1 calc(50% - 10px);justify-content:center}}
 .whyGrid a{color:var(--acid);font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .afterCalculator{padding-top:0}
+
+/* Hero showcase with Claude Code video walkthrough and screenshot previews */
+.showcase{position:relative;overflow:hidden;border-radius:22px;background:var(--ink);color:#fff;box-shadow:0 30px 70px #13241f29;border:1px solid #ffffff1a}
+.showcase:before{content:"";position:absolute;inset:0 0 auto;height:4px;background:var(--acid);z-index:2}
+.showcaseTop{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 22px;background:#182e27;color:#aebdb7;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.showcaseTop strong{color:var(--acid)}
+.showcaseTabs{display:flex;gap:6px;overflow-x:auto;padding:10px 18px;background:#0f1d19;border-bottom:1px solid #ffffff1a}
+.showcaseTab{display:inline-flex;align-items:center;padding:7px 14px;border-radius:8px;background:transparent;border:0;color:#aebdb7;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s}
+.showcaseTab:hover{color:#fff;background:#ffffff14}
+.showcaseTabActive{color:var(--ink)!important;background:var(--acid)!important}
+.showcaseContent{padding:18px 20px 20px}
+.videoFrame{position:relative;border-radius:14px;overflow:hidden;background:#000;border:1px solid #ffffff24}
+.videoFrame video{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.videoMeta{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 14px;background:#182e27;font-size:12px;color:#aebdb7}
+.videoFullLink{color:var(--acid);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.screenshotFrame{position:relative;border-radius:14px;overflow:hidden;background:#0f1d19;border:1px solid #ffffff24}
+.browserBar{display:flex;align-items:center;gap:10px;padding:9px 14px;background:#182e27;border-bottom:1px solid #ffffff1a}
+.browserDots{display:flex;gap:5px}
+.browserDots span{width:8px;height:8px;border-radius:50%;background:#ffffff40}
+.browserUrl{flex:1;padding:3px 12px;border-radius:99px;background:#0f1d19;color:#aebdb7;font-size:11px;font-family:monospace}
+.screenshotFrame img{width:100%;height:auto;max-height:340px;object-fit:cover;object-position:top;display:block}
+.screenshotMeta{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 14px;background:#182e27;border-top:1px solid #ffffff14;font-size:12px}
+.screenshotMeta strong{color:#fff}
+.screenshotMeta span{color:var(--acid);font-weight:700}
+.estimatePreview{display:grid;gap:14px}
+.estimatePreviewHead h3{margin:0 0 6px;font:600 22px/1.2 var(--font-display);letter-spacing:-.02em}
+.estimatePreviewHead p{margin:0;color:#aebdb7;font-size:14px;line-height:1.6}
+.estimateAction{margin-top:6px}
+.jumpLink{display:inline-flex;align-items:center;gap:8px;color:var(--acid);font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.showcaseFooter{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:12px 20px;border-top:1px solid #ffffff14;background:#0d1a16;font-size:11px;color:#9fb0aa;font-weight:600}
+.showcaseFooter span{display:inline-flex;align-items:center;gap:6px}
+.showcaseFooter span:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--acid)}
+
+/* Step visuals and journey graphic */
+.stepImageWrapper{margin-top:14px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--soft);aspect-ratio:16/10}
+.stepImageWrapper img{width:100%;height:100%;object-fit:cover;object-position:top;display:block;transition:transform .25s ease}
+.steps>li:hover .stepImageWrapper img{transform:scale(1.03)}
+.journeyCard{margin-top:38px;padding:clamp(24px,3.5vw,40px);border:1px solid var(--line);border-radius:20px;background:#fff;box-shadow:0 12px 36px #13241f0a}
+.journeyCardHead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px}
+.journeyCardHead h3{margin:0;font:600 clamp(20px,2vw,26px)/1.2 var(--font-display);letter-spacing:-.02em}
+.journeyCardHead span{color:var(--muted);font-size:13px;font-weight:600}
+.journeyCard figure{margin:0}
+.journeyCard img{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);display:block}
+.journeyCard figcaption{margin-top:14px;color:var(--muted);font-size:13px;text-align:center;line-height:1.6}
+

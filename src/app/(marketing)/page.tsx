@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { solarResourceFor } from "@/domain/solar-resource";
+import { HeroShowcase } from "@/features/marketing/components/hero-showcase";
 import { PublicShell } from "@/features/marketing/components/public-shell";
 import { SolarCalculator } from "@/features/marketing/components/solar-calculator";
 import { pageMetadata } from "@/features/marketing/metadata";
@@ -27,6 +29,8 @@ const steps = [
     title: "Estimate in a minute",
     tag: "Free, no account",
     text: "Enter your monthly KPLC bill. See the solar size, battery for backup, monthly savings and payback straight away.",
+    image: "/visuals/shots/calculate.jpg",
+    imageAlt: "StimaPulse instant solar and battery estimate calculator",
     href: "#estimate",
     link: "Try the calculator",
   },
@@ -35,6 +39,8 @@ const steps = [
     tag: "Free workspace",
     text: "Add your real power use, backup needs and equipment. Compare options side by side and keep every assumption visible.",
     points: ["Cost, savings and payback in KES", "Warnings when information is missing", "A report you can share with your team"],
+    image: "/visuals/shots/system.jpg",
+    imageAlt: "StimaPulse system sizing and power needs workspace",
     href: "/how-it-works",
     link: "How the workspace works",
   },
@@ -42,6 +48,8 @@ const steps = [
     title: "Buy the right system once",
     tag: "Pro",
     text: "Ask suppliers to quote against the same requirements, then compare their prices, equipment and warranties like for like.",
+    image: "/visuals/shots/quotes.jpg",
+    imageAlt: "StimaPulse supplier quote comparison and procurement",
     href: "/articles/compare-solar-quotes-kenya",
     link: "How to compare quotes",
   },
@@ -78,17 +86,7 @@ export default function Home() {
         </div>
         <ul className={styles.reassure}><li>Free, no sign-up</li><li>Reviewed KPLC tariffs</li><li>Results in a minute</li></ul>
       </div>
-      <aside className={styles.preview} aria-label="What the free estimate shows">
-        <div className={styles.previewTop}><span>Your free estimate</span><strong>From one bill</strong></div>
-        <h2>Four answers before you speak to a supplier.</h2>
-        <p>Enter your monthly bill and how much power you use in daylight.</p>
-        <ul className={styles.previewList}>
-          <li><strong>Solar size</strong><span>Panels, roof space and inverter</span></li>
-          <li><strong>Backup</strong><span>Battery for the hours you choose</span></li>
-          <li><strong>Savings</strong><span>Per month and per year, in KES</span></li>
-          <li><strong>Payback</strong><span>Years to recover the cost</span></li>
-        </ul>
-      </aside>
+      <HeroShowcase />
     </section>
 
     <nav className={`${styles.audience} shell`} aria-label="Solutions by business type">
@@ -118,9 +116,32 @@ export default function Home() {
           <h3>{step.title}</h3>
           <p>{step.text}</p>
           {"points" in step && <ul>{step.points.map(point => <li key={point}>{point}</li>)}</ul>}
+          {"image" in step && (
+            <div className={styles.stepImageWrapper}>
+              <Image src={step.image} alt={step.imageAlt} width={500} height={312} loading="lazy" />
+            </div>
+          )}
           <Link className={styles.stepLink} href={step.href}>{step.link} <span aria-hidden="true">→</span></Link>
         </li>)}
       </ol>
+      <div className={styles.journeyCard}>
+        <div className={styles.journeyCardHead}>
+          <h3>The verified customer journey</h3>
+          <span>From initial electricity bill to bankable supplier quotes</span>
+        </div>
+        <figure>
+          <Image
+            src="/visuals/customer-journey.png"
+            alt="StimaPulse Customer Journey: from first visit to supplier-ready proposal"
+            width={1200}
+            height={600}
+            loading="lazy"
+          />
+          <figcaption>
+            Test free without an account, configure your real load profile, calculate on verified tariffs, and generate shareable boardroom proposals.
+          </figcaption>
+        </figure>
+      </div>
     </section>
 
     <section className={`${styles.section} shell`} aria-labelledby="questions-heading">
