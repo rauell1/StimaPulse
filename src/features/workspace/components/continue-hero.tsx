@@ -1,13 +1,14 @@
 import Link from "next/link";
-import { nextStepFor } from "@/features/workspace/next-step";
+import { nextStepFor, presentNextStep } from "@/features/workspace/next-step";
 
 /**
- * Org-level "Continue" hero shown at the top of the workspace home and the
- * projects page. When a scenario exists it resolves the single most
- * actionable next step (continue assessment / review recommendation /
- * calculation in progress) from the shared next-step resolver, so both
- * entry points always agree on what to resume. Without a scenario it shows
- * the supplied fallback next action, or nothing.
+ * Org-level "Next step" hero at the top of the workspace Home. When a
+ * scenario exists it resolves the single most actionable next step from
+ * the shared next-step resolver and shows exactly one primary action and
+ * at most one secondary link. An in-flight calculation is a status with a
+ * link to the option, never a button. Without a scenario it shows the
+ * supplied fallback (for a new organization, the getting-started card), or
+ * nothing.
  */
 export function ContinueHero({
   scenario,
@@ -23,18 +24,22 @@ export function ContinueHero({
   fallback?: { href: string; label: string; cta: string; text: string };
 }) {
   if (scenario) {
-    const step = nextStepFor(scenario);
+    const view = presentNextStep(nextStepFor(scenario));
     return (
-      <section className="continue-hero ws-card" aria-label="Continue where you left off">
+      <section className="continue-hero ws-card" aria-label="Next step">
         <div>
           <p className="eyebrow"><span /> Next step</p>
-          <h2>Continue your project.</h2>
+          <h2>{view.primary ? "Continue your project." : "Your results are on the way."}</h2>
           <p className="ws-muted">{scenario.siteName} · {scenario.name}</p>
         </div>
         <div className="scenario-toolbar">
-          <Link className="primary-button" href={step.href}>{step.label}</Link>
-          {step.kind === "review-recommendation" && (
-            <Link className="secondary-button" href={step.proposal.href}>{step.proposal.label}</Link>
+          {view.primary ? (
+            <Link className="primary-button" href={view.primary.href}>{view.primary.label}</Link>
+          ) : (
+            <span className="ws-badge" role="status">{view.status}</span>
+          )}
+          {view.secondary && (
+            <Link className="text-link" href={view.secondary.href}>{view.secondary.label}</Link>
           )}
         </div>
       </section>
