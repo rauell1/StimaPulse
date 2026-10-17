@@ -16,6 +16,8 @@ const eslintConfig = defineConfig([
     ".agents/**",
     "work/**",
     "services/**/.venv/**",
+    // Rendered visuals and the bundled HyperFrames runtime; not project source.
+    "docs/visuals/**",
   ]),
 ]);
 
