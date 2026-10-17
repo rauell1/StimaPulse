@@ -28,7 +28,8 @@ export function TariffEvidenceFields({
 }) {
   const [useCustomSource, setUseCustomSource] = useState(!preset);
   const [reviewed, setReviewed] = useState(false);
-  const [custom, setCustom] = useState({ tariffSourceDescription: "", tariffSourceUrl: "", tariffReviewedAt: "", tariffEffectiveFrom: "", tariffEffectiveTo: "" });
+  // Today in UTC: the server rejects review dates after its own UTC date.
+  const [custom, setCustom] = useState(() => ({ tariffSourceDescription: "", tariffSourceUrl: "", tariffReviewedAt: new Date().toISOString().slice(0, 10), tariffEffectiveFrom: "", tariffEffectiveTo: "" }));
   function edit(key: keyof typeof custom, value: string) { setCustom(previous => ({ ...previous, [key]: value })); setReviewed(false); }
 
   return (

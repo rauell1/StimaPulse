@@ -1196,6 +1196,8 @@ details.engineering-details {
   .proposal-quotation-controls{align-items:stretch;flex-direction:column;gap:6px}
   .proposal-itemized-toggle{white-space:normal}
 }
+/* The workspace provides its own skip link to #ws-main; hide the root one that has no target there. */
+body:has(.workspace-page) > .skip-link[href="#main-content"]{display:none}
 .visually-hidden,.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .skip-link{position:absolute;left:-9999px;top:8px;z-index:9999;padding:8px 16px;background:var(--moss);color:#fff;border-radius:6px;font-size:14px;font-weight:700;text-decoration:none}.skip-link:focus{left:8px}
 .newsletter{display:flex;align-items:end;justify-content:space-between;gap:50px;padding:64px 0 110px;border-top:1px solid var(--line)}
@@ -1438,15 +1440,6 @@ details.engineering-details {
 [aria-invalid="true"] { border-color: #9f2020; }
 
 .field-error:empty { display: none; }
-
-/* Print and Document Typographic Settings */
-p, li, dd, blockquote {
-  text-align: justify;
-  hyphens: none;
-  word-break: normal;
-  overflow-wrap: break-word; /* Ensure long URLs wrap */
-}
-
 
 @media print {
   /* Hide application UI elements */

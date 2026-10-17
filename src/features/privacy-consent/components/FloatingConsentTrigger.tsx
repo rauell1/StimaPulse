@@ -1,27 +1,23 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { usePrivacyConsent } from "../context/PrivacyConsentContext";
 
 export function FloatingConsentTrigger() {
   const { openPreferenceCenter, isBannerVisible } = usePrivacyConsent();
-  const [expanded, setExpanded] = useState(true);
-
-  useEffect(() => {
-    if (isBannerVisible) return;
-    const timer = window.setTimeout(() => setExpanded(false), 3500);
-    return () => window.clearTimeout(timer);
-  }, [isBannerVisible]);
+  // Stay a compact icon so the label never covers navigation; it expands on hover or focus.
+  const [focused, setFocused] = useState(false);
+  const expanded = isBannerVisible || focused;
 
   return (
     <button
       type="button"
       onClick={openPreferenceCenter}
-      onFocus={() => setExpanded(true)}
-      onBlur={() => setExpanded(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
       aria-label="Cookie Preferences"
       title="Manage Cookie Preferences & Privacy Rights"
-      className="group fixed bottom-4 left-4 z-40 flex h-10 items-center overflow-hidden rounded-full border border-amber-500/30 bg-slate-900/90 px-3 text-xs font-semibold text-amber-300 shadow-lg shadow-black/40 backdrop-blur-md transition-all duration-300 hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400 motion-reduce:transition-none"
+      className="group fixed bottom-4 left-4 z-40 flex h-10 items-center overflow-hidden rounded-full border border-(--acid)/30 bg-(--ink)/95 px-3 text-xs font-semibold text-(--acid) shadow-lg shadow-black/30 backdrop-blur-md transition-all duration-300 hover:bg-(--moss) focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--moss) motion-reduce:transition-none"
     >
       <span className="text-sm" aria-hidden="true">🍪</span>
       <span
