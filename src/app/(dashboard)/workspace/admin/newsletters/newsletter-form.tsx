@@ -9,10 +9,15 @@ export function NewsletterForm() {
   const [message, setMessage] = useState("");
   const formRef = useRef<HTMLFormElement>(null);
 
-  async function handleSubmit(formData: FormData) {
+  // Sending cannot be undone, so say exactly who receives it first. This runs
+  // in onSubmit so cancelling stops the action before React resets the form.
+  function confirmSend(event: React.FormEvent<HTMLFormElement>) {
+    const formData = new FormData(event.currentTarget);
     const audience = { both: "everyone on the confirmed waitlist and every newsletter subscriber", waitlist: "everyone on the confirmed waitlist", newsletter: "every newsletter subscriber" }[String(formData.get("target"))] ?? "the selected audience";
-    // Sending cannot be undone, so say exactly who receives it first.
-    if (!window.confirm(`Email "${String(formData.get("subject") ?? "").trim()}" to ${audience} now? This cannot be undone.`)) return;
+    if (!window.confirm(`Email "${String(formData.get("subject") ?? "").trim()}" to ${audience} now? This cannot be undone.`)) event.preventDefault();
+  }
+
+  async function handleSubmit(formData: FormData) {
     setStatus("sending");
     setMessage("");
 
@@ -29,7 +34,7 @@ export function NewsletterForm() {
   }
 
   return (
-    <form ref={formRef} action={handleSubmit} className={styles.form}>
+    <form ref={formRef} action={handleSubmit} onSubmit={confirmSend} className={styles.form}>
       <div className={styles.formGroup}>
         <label htmlFor="target">Who receives it</label>
         <select id="target" name="target" className={styles.select} required>
