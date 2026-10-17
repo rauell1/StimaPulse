@@ -82,7 +82,7 @@ describe("saved run document exports", () => {
     expect(rows["Modelled first-year saving"]).toBe(formatMoneyMinor(123456789, run.inputs.site.currency, 2, "KE"));
     expect(rows["Simple payback"]).toBe("0.0 years");
     expect(rows["Internal rate of return"]).toBe("0.0%");
-    expect(rows.Status).toBe("PLANNING PREVIEW");
+    expect(rows.Status).toBe("QUICK ESTIMATE");
     expect(model.date).toBe("2026-10-07T18:01:00.000Z");
     expect(model.issuer).toBe("Rauell Systems");
   });
@@ -111,7 +111,7 @@ describe("saved run document exports", () => {
     const parts = unzipSync(first);
     const document = strFromU8(parts["word/document.xml"]);
     expect(document).toContain("A &amp; B &lt;Client&gt;");
-    expect(document).toContain("PLANNING PREVIEW");
+    expect(document).toContain("QUICK ESTIMATE");
     expect(document).toContain("0.0 years");
     expect(document).not.toContain("StimaPulse");
     expect(strFromU8(parts["word/footer1.xml"])).toContain('w:instr="PAGE"');
@@ -158,7 +158,7 @@ describe("saved run document exports", () => {
       const contentsStart = pages.findIndex(p => p.text.includes("Inside this proposal"));
       const chapterStart = pages.findIndex(p => p.text.includes("CHAPTER 01"));
       expect(contentsStart).toBeGreaterThan(0);
-      expect(pages.slice(0, contentsStart).map(p => p.text).join(" ")).toContain("PLANNING PREVIEW");
+      expect(pages.slice(0, contentsStart).map(p => p.text).join(" ")).toContain("QUICK ESTIMATE");
       const contents = pages.slice(contentsStart, chapterStart).map(p => p.text).join(" ");
       expect(contents).toContain("Contents continued");
       for (let n = 1; n <= 20; n++) {
@@ -181,7 +181,7 @@ describe("saved run document exports", () => {
     const parser = new PDFParse({ data: first });
     try {
       const { text } = await parser.getText();
-      expect(text).toContain("PLANNING PREVIEW");
+      expect(text).toContain("QUICK ESTIMATE");
       expect(text.replace(/\s+/g, " ")).toContain(formatMoneyMinor(123456789, "KES", 2, "KE").replace(/\s+/g, " "));
       expect(text).toContain("0.0 years");
       expect(text).toContain("Inside this proposal");

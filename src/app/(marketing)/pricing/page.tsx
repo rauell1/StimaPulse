@@ -20,7 +20,7 @@ const faqs = [
   ["How do I pay for Pro?", "Pro is arranged directly with StimaPulse, so the price fits the size of your organization. Request it from Plan and usage in your workspace or talk to us. Once payment is confirmed, Pro is switched on for your whole organization."],
   ["What happens if Pro expires?", "Your organization moves back to the Free allowances. Saved projects and results stay available."],
   ["Does the plan change the accuracy of results?", "No. The calculations are the same on every plan. Pro adds capacity, professional reports and the tools you need when preparing to buy."],
-  ["How do I get a workspace?", "Sign in if your organization already uses StimaPulse. If not, talk to us and we will set up access for your business."],
+  ["How do I get a workspace?", "Sign in if your organization already uses StimaPulse. If not, join the waitlist from the sign-in page or talk to us, and we will set up access for your business."],
 ] as const;
 
 export default function PricingPage() {

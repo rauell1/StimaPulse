@@ -10,8 +10,8 @@ test.beforeEach(() => {
 });
 
 for (const [route, heading] of [
-  ["/workspace/decisions", "Move the recommendation toward implementation."],
-  ["/workspace/simulate", "Explore technical behavior."],
+  ["/workspace/decisions", "Get supplier quotes and check costs."],
+  ["/workspace/simulate", "Run the day before you build it."],
   ["/workspace/water", "Water-energy intelligence."],
   ["/workspace/account", "Your account"],
 ] as const) {
@@ -72,7 +72,7 @@ test("assessment steps keep answers and move keyboard focus", async ({ page }) =
   await expect(page.getByRole("heading", { name: "Your system", exact: true })).toBeFocused();
   await expect(electricity).not.toBeVisible();
   await page.getByRole("button", { name: "Review your assessment", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Review and save", exact: true })).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Review and calculate", exact: true })).toBeFocused();
   await page.getByLabel("Assessment name", { exact: true }).fill("Backup plan");
   await page.getByRole("button", { name: /your power needs/i }).click();
   await expect(electricity).toHaveValue("42");

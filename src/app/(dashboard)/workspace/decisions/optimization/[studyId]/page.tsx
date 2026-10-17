@@ -11,7 +11,7 @@ import { DegradedNotice } from "@/features/workspace/components/degraded-notice"
 import { OptimizationRerunForm } from "@/features/workspace/components/optimization-rerun-form";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Optimization study | StimaPulse" };
+export const metadata = { title: "Optimization study" };
 
 const OBJECTIVE_LABELS: Record<string, string> = {
   balanced: "Balanced",
@@ -78,9 +78,9 @@ export default async function OptimizationStudyPage({
 
   return (
     <main>
-      <Link className="text-link" href="/workspace/decisions">Back to delivery</Link>
+      <Link className="text-link" href="/workspace/decisions?section=optimize">Back to Compare equipment</Link>
       <header className="ws-header">
-        <p className="eyebrow"><span /> Optimization study</p>
+        <p className="eyebrow"><span /> Equipment comparison</p>
         <h1>{objectiveLabel}</h1>
         <p className="ws-muted">
           {study.scenarioName} · requested{" "}

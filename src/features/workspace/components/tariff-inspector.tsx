@@ -153,7 +153,7 @@ export function TariffInspector({
           <p>
             Kenya Power prices from StimaTracker. Base prices apply from {activeProfile.effectiveFrom}; monthly bill adjustments are dated separately.
           </p>
-          <p>{sourceUnavailable ? "Live prices are unavailable. Showing previously bundled prices." : updatedAt ? `Base prices updated ${updatedAt.slice(0, 10)}.` : "Using bundled prices. No automatic update has been published yet."} <a href="/workspace/electricity-prices">Check price updates</a></p>
+          <p>{sourceUnavailable ? "Live prices are unavailable. Showing previously bundled prices." : updatedAt ? `Base prices updated ${updatedAt.slice(0, 10)}.` : "Using bundled prices. No automatic update has been published yet."}</p>
         </div>
         <div className={styles.modeSwitch} role="group" aria-label="Rate calculation mode">
           <button

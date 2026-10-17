@@ -74,7 +74,7 @@ export function buildRunDocument(run: RunRecord, brand: DocumentBrand): RunDocum
   if (i.generator) sizing.push(["Generator", `${i.generator.ratedKw.toFixed(1)} kW`]);
   if (i.engineeringSizing?.cost.currency === currency) sizing.push(["Indicative turnkey cost including VAT", formatCurrencyAmount(i.engineeringSizing.cost.total, currency, market?.countryCode, 2)]);
   const model: RunDocument = {
-    statusMessage: run.authority === "authoritative" ? "AUTHORITATIVE ASSESSMENT. Confirm site conditions, equipment availability and commercial terms before procurement." : "PLANNING PREVIEW. Confirm an authoritative run before using this proposal for a purchasing decision.",
+    statusMessage: run.authority === "authoritative" ? "FINAL ESTIMATE. Confirm site conditions, equipment availability and commercial terms with your installer before buying." : "QUICK ESTIMATE. Calculate the saved option before using this proposal for a purchasing decision.",
     issuer: brand.name,
     logo: documentLogo(brand.logoUrl),
     title: `Solar and storage proposal for ${run.siteName}`,
@@ -84,9 +84,9 @@ export function buildRunDocument(run: RunRecord, brand: DocumentBrand): RunDocum
     sections: [
       { title: "Assessment", rows: [
         ["Prepared by", brand.name], ["Prepared for", run.siteName], ["Project option", run.scenarioName],
-        ["Assessment date (UTC)", date], ["Status", run.authority === "authoritative" ? "Authoritative assessment" : "PLANNING PREVIEW"],
+        ["Assessment date (UTC)", date], ["Status", run.authority === "authoritative" ? "Final estimate" : "QUICK ESTIMATE"],
         ["Run ID", run.id], ["Assumption version", String(run.assumptionVersion)],
-      ], note: run.authority === "authoritative" ? undefined : "Confirm an authoritative run before using this proposal for a purchasing decision." },
+      ], note: run.authority === "authoritative" ? undefined : "Calculate the saved option before using this proposal for a purchasing decision." },
       { title: "System sizing", rows: sizing },
       { title: "Financial estimates", rows: [
         ["Investment used in the model", proposalMoney(i.financial.capexMinor)],

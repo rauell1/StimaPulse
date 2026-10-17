@@ -129,7 +129,7 @@ export default async function WorkspaceLayout({
               </summary>
               <div className="account-menu-panel">
                 {userEmail && <p className="account-menu-email">{userEmail}</p>}
-                <Link href="/account">Account settings</Link>
+                <Link href="/workspace/account">Account settings</Link>
                 <Link href="/">Public website</Link>
                 <SignOutButton />
               </div>

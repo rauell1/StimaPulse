@@ -34,7 +34,9 @@ export default async function ComparePage({
   if (!context || !organization) redirect("/auth/sign-in");
 
   const { a, b } = await searchParams;
-  if (!a || !b) notFound();
+  // Comparing starts from the projects list ("Compare" on an option), so send
+  // people there instead of a 404 when no pair has been chosen yet.
+  if (!a || !b) redirect("/workspace/projects");
 
   const pair = await safeQuery("compare scenarios", () =>
     Promise.all([

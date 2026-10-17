@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getWorkspaceContext } from "@/features/workspace/queries";
+import { effectivePlan } from "@/lib/billing/plans";
 import { getDecisionPlatformSummary, listAuditHistory, type MarketDataHistoryEntry } from "@/features/decision-platform/queries";
 import { auditActionLabel } from "@/domain/market-data";
 import { formatFinanceCaseForDisplay } from "@/domain/project-finance";
@@ -29,7 +30,7 @@ import {
 } from "@/features/decision-platform/actions";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Manage projects | StimaPulse" };
+export const metadata = { title: "Quotes and costs" };
 
 
 const STATUS_TONE: Record<string, string> = {
@@ -216,11 +217,15 @@ export default async function DecisionsPage({
   const params = await searchParams;
   const requestedScenarioId = params.scenario;
   const sections = [
-    {id: "finance", label: "Project costs"}, {id: "procurement", label: "Supplier quotes"},
+    {id: "procurement", label: "Supplier quotes"}, {id: "finance", label: "Project costs"},
     {id: "operations", label: "Equipment monitoring"}, {id: "optimize", label: "Compare equipment"},
     {id: "fleet", label: "Equipment list"}, {id: "market-data", label: "Prices and sources"},
   ];
-  const activeSection = sections.some(section => section.id === params.section) ? params.section : "finance";
+  const activeSection = sections.some(section => section.id === params.section) ? params.section : "procurement";
+  // These tasks are Pro features (see PREMIUM_ACTIONS in lib/authz/policy.ts).
+  // On Free, show why and how to upgrade instead of a form that would be refused.
+  const proSections = new Set(["procurement", "finance", "operations", "optimize", "fleet"]);
+  const proLocked = effectivePlan(context.organization) === "free" && proSections.has(activeSection ?? "");
   const sectionHref = (section: string) => `/workspace/decisions?section=${section}${requestedScenarioId ? `&scenario=${encodeURIComponent(requestedScenarioId)}` : ""}`;
   const selectedScenario = summary.scenarioOptions.find((item) => item.id === requestedScenarioId);
   const selectedScenarioId = selectedScenario?.id;
@@ -228,9 +233,9 @@ export default async function DecisionsPage({
   return (
     <main>
       <header className="ws-header">
-        <p className="eyebrow"><span /> Manage projects</p>
-        <h1>Take the next step with your project.</h1>
-        <p className="ws-muted">Check costs, request supplier quotes, or connect installed equipment. Choose one task below.</p>
+        <p className="eyebrow"><span /> Quotes and costs</p>
+        <h1>Get supplier quotes and check costs.</h1>
+        <p className="ws-muted">Ask suppliers to quote for your project, check project costs, or connect installed equipment. Choose one task below.</p>
       </header>
 
       {selectedScenario && <ProjectJourney scenarioId={selectedScenario.id} projectName={selectedScenario.name} siteName={selectedScenario.siteName} stage="delivery" />}
@@ -240,6 +245,13 @@ export default async function DecisionsPage({
             {sections.map(section => <Link key={section.id} href={sectionHref(section.id)} aria-current={activeSection === section.id ? "page" : undefined}>{section.label}</Link>)}
           </nav>
           <div className="settings-grid simple-task-grid">
+        {proLocked ? (
+        <section className="settings-card">
+          <p className="eyebrow">Pro</p><h2>{sections.find(section => section.id === activeSection)?.label} is part of Pro.</h2>
+          <p className="ws-muted">On the Free plan you can plan projects, compare options and share web reports. Pro adds supplier quotes, cost checks, equipment comparison and monitoring for your whole organization.</p>
+          <p><Link className="primary-button" href="/workspace/subscription">See Pro and request it</Link></p>
+        </section>
+        ) : <>
 
         {activeSection === "market-data" && (
         <section className="settings-card" id="market-data">
@@ -452,6 +464,7 @@ export default async function DecisionsPage({
           )}
         </section>
         )}
+        </>}
         </div>
       </div> : (
         <section className="ws-card">

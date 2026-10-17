@@ -33,6 +33,7 @@ const ADMIN_CARDS: AdminCard[] = [
   // Monitoring
   { href: "/workspace/electricity-prices", title: "Electricity Price Updates", description: "Check the last tariff scan and current StimaTracker prices", category: "monitoring" },
   { href: "/workspace/admin/analytics", title: "Platform Analytics", description: "Signups, active orgs, runs, and growth metrics", category: "monitoring" },
+  { href: "/workspace/privacy-compliance", title: "Privacy Compliance", description: "Data requests, consent records and retention (privacy administrators only)", category: "monitoring" },
   { href: "/workspace/admin/audit", title: "Audit Log", description: "Track all platform actions for compliance", category: "monitoring" },
   { href: "/workspace/admin/usage", title: "AI & API Usage", description: "Monitor token consumption and costs", category: "monitoring" },
   

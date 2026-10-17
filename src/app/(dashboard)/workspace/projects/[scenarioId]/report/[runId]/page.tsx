@@ -56,10 +56,10 @@ export default async function ReportPage({
       <main className="ws-header">
         <h1>No report available.</h1>
         <p className="ws-muted">
-          Reports are generated automatically upon successful calculation completion.
+          A report appears here once the calculation for this option finishes. Go back to the option to calculate it or check its progress.
         </p>
         <Link className="text-link" href={`/workspace/projects/${scenarioId}`}>
-          ← Back to scenario
+          ← Back to option
         </Link>
       </main>
     );
@@ -91,9 +91,9 @@ export default async function ReportPage({
       {effectivePlan(organization) !== "free" ? <>
         <a className="oauth-button" href={`/api/runs/${run.id}/export/docx`}>Download Word</a>
         <a className="oauth-button" href={`/api/runs/${run.id}/export/pdf`}>Download PDF</a>
-      </> : <Link className="oauth-button" href="/workspace/subscription">Upgrade for Word and PDF proposals</Link>}
+      </> : <Link className="oauth-button" href="/workspace/subscription">Upgrade for Word and PDF</Link>}
         <Link className="text-link" href={`/workspace/projects/${scenarioId}`}>
-          ← Back to scenario
+          ← Back to option
         </Link>
         <PrintReportButton />
         <a
@@ -101,10 +101,10 @@ export default async function ReportPage({
           href={`/api/runs/${run.id}/export`}
           download
         >
-          Download JSON Data ↓
+          Download data (JSON)
         </a>
-        <Link className="oauth-button" href={`/workspace/projects/${scenarioId}/proposal/${run.id}`}>Open Client Proposal →</Link>
-        <Link className="oauth-button" href={`?run=${run.id}`} scroll={false}>Ask AI Assistant</Link>
+        <Link className="oauth-button" href={`/workspace/projects/${scenarioId}/proposal/${run.id}`}>Open proposal →</Link>
+        <Link className="oauth-button" href={`?ai=true&run=${run.id}`} scroll={false}>Ask about this report</Link>
       </div>
 
       <div className="no-print">
@@ -119,7 +119,7 @@ export default async function ReportPage({
 
       {!authoritative && (
         <p className="report-preview-banner" role="note">
-          PLANNING PREVIEW - This report was generated from a preliminary simulation. Confirm an authoritative run for final procurement decisions.
+          QUICK ESTIMATE. This report comes from a preliminary calculation. Calculate the saved option before making a purchasing decision.
         </p>
       )}
 
@@ -139,9 +139,9 @@ export default async function ReportPage({
           <tbody>
             <tr><th>Organization</th><td>{run.organizationName}</td></tr>
             <tr><th>Site Location</th><td>{run.siteName} ({run.countryCode}, {run.timezone})</td></tr>
-            <tr><th>Scenario</th><td>{run.scenarioName} (Version {run.assumptionVersion})</td></tr>
-            <tr><th>Assessment Status</th><td><strong>{run.authority.toUpperCase()}</strong> - Computed {run.completedAt?.toISOString().slice(0, 10) ?? "-"}</td></tr>
-            <tr><th>Data Record ID</th><td>{run.id}</td></tr>
+            <tr><th>Option</th><td>{run.scenarioName} (Version {run.assumptionVersion})</td></tr>
+            <tr><th>Estimate</th><td><strong>{run.authority === "authoritative" ? "Final estimate" : "Quick estimate"}</strong>, calculated {run.completedAt?.toISOString().slice(0, 10) ?? "-"}</td></tr>
+            <tr><th>Reference</th><td>{run.id}</td></tr>
           </tbody>
         </table>
       </header>

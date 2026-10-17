@@ -15,7 +15,7 @@ See [Manual plans and payments](docs/MANUAL_PLANS.md) for limits and email sched
 1. **Home:** continue your current project or start a new one.
 2. **Projects:** open a saved project, compare options, or review a report.
 3. **New assessment:** work through **Your power needs → Your system → Review and save**. Your personal draft saves as you work. Wait for **Saved** before closing the page. Return to the same assessment to continue, then use the final Save button to create a finished assessment version.
-4. **Manage projects:** choose one task at a time: project costs, supplier quotes, equipment monitoring, equipment comparison, equipment list, or prices and sources.
+4. **Quotes and costs:** choose one task at a time: supplier quotes, project costs, equipment monitoring, equipment comparison, equipment list, or prices and sources.
 
 Enter money in normal currency amounts, as on a bill or quotation. For example, enter `120000.50` for KES 120,000.50. The server converts amounts into the stored format, using the project's currency. Currencies without fractional units, such as UGX, accept whole numbers.
 
@@ -47,7 +47,7 @@ For the maintained operational snapshot and current priorities, see [docs/CURREN
 - Marketing landing page with institutional buyer journeys (all figures on it are labeled illustrative demo data).
 - Extended RFQ/assessment request intake flow (file uploads gated).
 - Email/password and Google sign-in via Neon Auth, with schema-validated inputs and safe redirects.
-- Workspace with the four destinations: **Home** (saved project status + next action), **Projects** (sites, versioned scenarios, duplication, side-by-side comparison from persisted runs, cursor pagination), **New assessment**, **Manage projects**.
+- Workspace with the four destinations: **Home** (saved project status + next action), **Projects** (sites, versioned scenarios, duplication, side-by-side comparison from persisted runs, cursor pagination), **New assessment**, **Quotes and costs**.
 - Organizations with server-enforced RBAC (central `can()` policy, 4 roles), audit events on privileged actions, tenant isolation verified against a live database.
 - PostgreSQL (Neon) via Drizzle with committed migrations; 49 application tables through migration `0031_assessment_drafts` including personal working drafts, append-only assumption sets and immutable calculation runs.
 - Calculation engine v1.0.0 (browser preview + authoritative server runs): energy-conserving, deterministic, tariff-aware dispatch with threaded battery SOC, tested financial definitions (NPV/IRR/LCOE), 12-fixture verification suite, zero hardcoded regional values. Per-org daily run quotas; job records with event trails and idempotency.

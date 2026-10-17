@@ -4,7 +4,7 @@ import { loadKplcStatus } from "@/lib/tariffs/kplc-status-store";
 import { loadKplcCatalog } from "@/lib/tariffs/kplc-store";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Electricity price updates | StimaPulse" };
+export const metadata = { title: "Electricity price updates" };
 const dateLabel = (date: string | null) => date ? new Intl.DateTimeFormat("en-GB", {
   dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Nairobi",
 }).format(new Date(date)) : "Not yet";

@@ -21,7 +21,11 @@ export async function authorizeDecisionAction(action: Action) {
     planExpiresAt: organization.planExpiresAt,
   };
   if (!can(actor, action, { organizationId: organization.id })) {
-    throw new Error("You don't have permission for this action.");
+    // Tell a Free organization that the plan, not the role, is the blocker.
+    const roleAllows = can({ ...actor, planTier: "pro", planExpiresAt: null }, action, { organizationId: organization.id });
+    throw new Error(roleAllows
+      ? "This is a Pro feature. An owner or admin can request Pro from Plan and usage."
+      : "You don't have permission for this action.");
   }
   return actor;
 }

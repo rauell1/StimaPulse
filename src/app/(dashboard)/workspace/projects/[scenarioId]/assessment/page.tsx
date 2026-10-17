@@ -20,7 +20,7 @@ import { loadKplcCatalog } from "@/lib/tariffs/kplc-store";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
-export const metadata = { title: "Project assessment | StimaPulse" };
+export const metadata = { title: "Project assessment" };
 
 export default async function ProjectAssessmentPage({
   params,
