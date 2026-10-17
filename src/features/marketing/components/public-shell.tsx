@@ -13,17 +13,19 @@ import { GUIDES } from "@/features/marketing/guides";
  * assistive technology exposed neither as a landmark.
  */
 const siteLinks = [
-  { href: "/solutions", label: "Solutions" },
-  { href: "/solutions/schools", label: "Schools and campuses" },
-  { href: "/deliverables", label: "What you receive" },
+  { href: "/tools/solar-calculator", label: "Free solar calculator" },
   { href: "/how-it-works", label: "How it works" },
-  { href: "/methodology", label: "Engineering Methodology" },
+  { href: "/solutions", label: "Solutions by business" },
+  { href: "/pricing", label: "Pricing" },
+  { href: "/deliverables", label: "What you get" },
+  { href: "/methodology", label: "How we calculate" },
   { href: "/trust", label: "Trust and security" },
 ] as const;
 
 const companyLinks = [
   { href: "/company", label: "About" },
-  { href: "/contact", label: "Request an assessment" },
+  { href: "/contact", label: "Talk to us" },
+  { href: "/solutions/schools", label: "For schools" },
   { href: "/auth/sign-in", label: "Sign in" },
 ] as const;
 
@@ -40,7 +42,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
       <header className="site-header">
         <SiteNav />
       </header>
-      <main id="main-content" tabIndex={-1}>{children}</main>
+      <main id="main-content" className="public-main" tabIndex={-1}>{children}</main>
       <footer className="site-footer">
         <div className="site-footer-inner shell">
           <div className="site-footer-brand">
@@ -49,8 +51,9 @@ export function PublicShell({ children }: { children: ReactNode }) {
               <span>StimaPulse</span>
             </Link>
             <p>
-              Decision support for solar, storage, EV charging, and resilient
-              infrastructure across Africa.
+              Clear, simple energy decisions for businesses: solar, backup
+              power and EV charging, from the first estimate to the right
+              supplier.
             </p>
           </div>
           <nav className="site-footer-nav" aria-label="Footer">

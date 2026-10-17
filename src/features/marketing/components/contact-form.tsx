@@ -44,7 +44,7 @@ export function ContactForm() {
       }
       
       setStatus("done");
-      setMessage("Thank you. We have received your assessment request and will follow up shortly.");
+      setMessage("Thank you. We have received your message and will reply shortly.");
     } catch {
       setStatus("error");
       setMessage("We couldn't reach the server. Please try again.");
@@ -65,7 +65,7 @@ export function ContactForm() {
   return (
     <form className={styles.contactForm} onSubmit={handleSubmit} noValidate={false}>
       <div className={styles.formGroup}>
-        <label htmlFor="organizationName">Organization name</label>
+        <label htmlFor="organizationName">Business name</label>
         <input id="organizationName" name="organizationName" type="text" required />
       </div>
 
@@ -80,38 +80,41 @@ export function ContactForm() {
       </div>
 
       <div className={styles.formGroup}>
-        <label htmlFor="projectLocation">Project location (Country/Region)</label>
+        <label htmlFor="projectLocation">Location (town and county)</label>
         <input id="projectLocation" name="projectLocation" type="text" required />
       </div>
 
       <div className={styles.formGroup}>
-        <label htmlFor="projectType">Project type</label>
+        <label htmlFor="projectType">Type of business</label>
         <select id="projectType" name="projectType" required>
-          <option value="">Select project type...</option>
-          <option value="school_campus">School or Campus</option>
-          <option value="fleet">Fleet Electrification</option>
-          <option value="commercial">Commercial Facility</option>
+          <option value="">Choose one...</option>
+          <option value="shop_office">Shop or office</option>
+          <option value="hotel_lodge">Hotel or lodge</option>
+          <option value="factory_workshop">Factory or workshop</option>
+          <option value="farm_agribusiness">Farm or agribusiness</option>
+          <option value="school_campus">School or clinic</option>
+          <option value="fleet">Fleet or EV charging</option>
           <option value="other">Other</option>
         </select>
       </div>
 
       <div className={styles.formGroup}>
-        <label htmlFor="projectStage">Current project stage</label>
+        <label htmlFor="projectStage">Where are you now?</label>
         <select id="projectStage" name="projectStage" required>
-          <option value="">Select current stage...</option>
-          <option value="exploratory">Early exploration / Budgeting</option>
-          <option value="planning">Active planning</option>
-          <option value="rfq_ready">RFQ or Supplier proposals ready</option>
+          <option value="">Choose one...</option>
+          <option value="exploratory">Just exploring or budgeting</option>
+          <option value="planning">Planning a system</option>
+          <option value="rfq_ready">Comparing supplier quotes</option>
         </select>
       </div>
 
       <div className={styles.formGroup}>
-        <label htmlFor="mainDecision">Main decision required</label>
-        <textarea id="mainDecision" name="mainDecision" rows={3} placeholder="e.g. Need to compare two supplier proposals, or need to verify if our transformer can handle EV charging..." required />
+        <label htmlFor="mainDecision">What do you want to decide?</label>
+        <textarea id="mainDecision" name="mainDecision" rows={3} placeholder="e.g. Is solar worth it for our shop? Which of two supplier quotes is better? How much backup do we need?" required />
       </div>
 
       <div className={styles.formGroup}>
-        <label htmlFor="hasRfq">Do you have an existing RFQ or supplier quotation?</label>
+        <label htmlFor="hasRfq">Do you already have a supplier quote?</label>
         <select id="hasRfq" name="hasRfq" required>
           <option value="">Please select...</option>
           <option value="yes">Yes</option>
@@ -123,12 +126,12 @@ export function ContactForm() {
         <label htmlFor="preferredFollowUp">Preferred follow-up method</label>
         <select id="preferredFollowUp" name="preferredFollowUp" required>
           <option value="email">Email</option>
-          <option value="video_call">Video Call</option>
+          <option value="video_call">Video or phone call</option>
         </select>
       </div>
 
       <p className={styles.formConsent}>
-        By submitting this form, you consent to StimaPulse processing this information to respond to your request. If you have an RFQ or supplier quotation documents, we will provide a secure upload link after initial contact. Please do not submit confidential documents via this form.
+        By submitting this form, you consent to StimaPulse processing this information to respond to your request. If you have supplier quotes or other documents, we will send a secure upload link after we reply. Please do not submit confidential documents via this form.
       </p>
 
       <button
@@ -137,7 +140,7 @@ export function ContactForm() {
         disabled={status === "sending"}
         aria-busy={status === "sending"}
       >
-        {status === "sending" ? "Sending…" : "Request assessment"}
+        {status === "sending" ? "Sending…" : "Send"}
       </button>
 
       {status === "error" && (

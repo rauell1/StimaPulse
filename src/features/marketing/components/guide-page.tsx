@@ -4,6 +4,7 @@ import { PublicShell } from "@/features/marketing/components/public-shell";
 import type { InformationSection } from "@/features/marketing/components/information-page";
 import { GUIDES } from "@/features/marketing/guides";
 import { JsonLd, breadcrumbLd, faqLd, webPageLd } from "@/features/marketing/structured-data";
+import { NextStep } from "@/features/marketing/components/next-step";
 import styles from "@/features/marketing/public.module.css";
 
 export type Faq = { question: string; answer: string };
@@ -28,7 +29,7 @@ export function GuidePage({ path, eyebrow, title, intro, seoTitle, description, 
     <section className={`${styles.faq} shell`} aria-labelledby="faq-heading"><h2 id="faq-heading">Frequently asked questions</h2>{faqs.map(faq => <details key={faq.question}><summary>{faq.question}</summary><p>{faq.answer}</p></details>)}</section>
     <section className={`${styles.related} shell`} aria-labelledby="related-heading"><h2 id="related-heading">Related guides</h2><ul>{related.map(guide => <li key={guide.path}><Link href={guide.path}><strong>{guide.label}</strong><span>{guide.summary}</span></Link></li>)}</ul></section>
     <aside className={`${styles.disclosure} shell`}><h2>Planning support, not a final design</h2><p>StimaPulse produces planning estimates and decision records. A licensed engineer must still verify the site, electrical protection, final equipment and installation design before anything is built.</p></aside>
-    <section className={`${styles.callout} shell`}><div><h2>Get a plan for your site.</h2><p>Bring a utility bill, load list, fleet schedule or supplier quote. We will turn it into a sized, costed and comparable plan.</p></div><Link className="primary-button" href="/contact">Request an assessment <span aria-hidden="true">→</span></Link></section>
+    <NextStep onCalculator={path === "/tools/solar-calculator"} />
     <JsonLd data={[webPageLd({ title: seoTitle, description, path }), breadcrumbLd([parent, { name: eyebrow, path }]), faqLd(faqs)]} />
   </PublicShell>;
 }

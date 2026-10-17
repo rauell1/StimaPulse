@@ -18,7 +18,7 @@ const metadataBaseUrl = publicAppOrigin();
 export const metadata: Metadata = {
   metadataBase: new URL(metadataBaseUrl),
   title: {
-    default: "StimaPulse | Institutional energy decisions",
+    default: "StimaPulse | Energy decisions for businesses",
     template: "%s | StimaPulse",
   },
   description: "Size solar PV, batteries and EV charging, compare options against KPLC tariffs, and prepare proposals and supplier comparisons for Kenya and Africa.",
@@ -72,7 +72,7 @@ export const metadata: Metadata = {
     other: process.env.BING_SITE_VERIFICATION ? { "msvalidate.01": process.env.BING_SITE_VERIFICATION } : undefined,
   },
   openGraph: {
-    title: "StimaPulse | Institutional energy decisions",
+    title: "StimaPulse | Energy decisions for businesses",
     description: "Size solar PV, batteries and EV charging, compare options against KPLC tariffs, and prepare proposals and supplier comparisons for Kenya and Africa.",
     url: "/",
     siteName: "StimaPulse",
@@ -81,7 +81,7 @@ export const metadata: Metadata = {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "StimaPulse - institutional energy and EV infrastructure decisions",
+        alt: "StimaPulse - solar, backup power and EV charging decisions for businesses",
       },
     ],
     locale: "en_KE",
@@ -89,7 +89,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "StimaPulse | Institutional energy decisions",
+    title: "StimaPulse | Energy decisions for businesses",
     description: "Size solar PV, batteries and EV charging, compare options against KPLC tariffs, and prepare proposals and supplier comparisons for Kenya and Africa.",
     images: ["/og-image.png"],
   },

@@ -1,7 +1,26 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { pageMetadata } from "@/features/marketing/metadata";
 import { PublicShell } from "@/features/marketing/components/public-shell";
 import { ContactForm } from "@/features/marketing/components/contact-form";
 import styles from "@/features/marketing/public.module.css";
-export const metadata: Metadata = pageMetadata({ title: "Request an assessment", description: "Start an institutional solar, storage, or EV infrastructure assessment with StimaPulse.", path: "/contact" });
-export default function ContactPage(){return <PublicShell><header className={`${styles.pageHero} shell`}><p className="eyebrow"><span /> Request an assessment</p><h1>Bring the site, the fleet, or the RFQ.</h1><p>We will ask only for the project information needed to understand the decision and its next credible step.</p></header><section className={`${styles.callout} shell`}><div><h2>What helps us prepare</h2><p>Organization and site, current utility or fuel use, project objective, fleet schedule where relevant, existing PV or backup assets, target date, and any RFQ or supplier proposal already available.</p></div><ContactForm /></section></PublicShell>}
+
+export const metadata: Metadata = pageMetadata({
+  title: "Talk to us",
+  description: "Ask StimaPulse about solar, backup power or EV charging for your business, workspace access, Pro plans or comparing supplier quotes.",
+  path: "/contact",
+});
+
+export default function ContactPage() {
+  return <PublicShell>
+    <header className={`${styles.pageHero} shell`}>
+      <p className="eyebrow"><span /> Talk to us</p>
+      <h1>Tell us what you are trying to decide.</h1>
+      <p>Whether you want workspace access, a Pro plan or help comparing supplier quotes, a few details are enough to start. For a quick answer on your own, the <Link href="/tools/solar-calculator">free calculator</Link> takes about a minute.</p>
+    </header>
+    <section className={`${styles.callout} shell`}>
+      <div><h2>What helps us reply</h2><p>Your type of business and location, a recent electricity bill or monthly use, what must keep running in an outage, any generator or solar you already have, and any supplier quotes you have received.</p></div>
+      <ContactForm />
+    </section>
+  </PublicShell>;
+}

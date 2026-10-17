@@ -5,7 +5,7 @@ import { baseUrlFromHeaders } from "@/lib/http/base-url";
 import { confirmWaitlist } from "@/features/waitlist/service";
 
 export const metadata = {
-  title: "Confirm waitlist | StimaPulse",
+  title: "Confirm waitlist",
   robots: { index: false },
 };
 

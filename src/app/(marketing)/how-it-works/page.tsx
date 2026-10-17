@@ -1,159 +1,108 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PublicShell } from "@/features/marketing/components/public-shell";
+import { NextStep } from "@/features/marketing/components/next-step";
 import { pageMetadata } from "@/features/marketing/metadata";
-import styles from "@/features/marketing/public.module.css";
+import publicStyles from "@/features/marketing/public.module.css";
+import styles from "@/features/marketing/home.module.css";
 
 export const metadata: Metadata = pageMetadata({
-  title: "How It Works | StimaPulse",
-  description: "Learn how StimaPulse streamlines energy infrastructure decisions for businesses, schools, and solar suppliers.",
+  title: "How it works",
+  description: "How StimaPulse takes a business from its electricity bill to a costed solar, battery or EV charging plan and a fair comparison of supplier quotes.",
   path: "/how-it-works",
 });
 
-export default function HowItWorks() {
-  return (
-    <PublicShell>
-      <section className={`${styles.hero} shell`}>
-        <div>
-          <p className="eyebrow"><span /> Workflows</p>
-          <h1>How StimaPulse Works</h1>
-          <p className={styles.lede}>
-            StimaPulse is a collaborative decision platform connecting facility owners, 
-            engineers, and solar suppliers. Select your profile below to see how it works for you.
-          </p>
-        </div>
-      </section>
+const businessSteps = [
+  {
+    title: "Estimate from your bill",
+    tag: "Free calculator",
+    text: "Enter your monthly KPLC bill, your tariff and how much power you use in daylight. You get a first answer on system size, backup, savings and payback.",
+  },
+  {
+    title: "Describe your power needs",
+    tag: "Workspace",
+    text: "In the workspace, add your location, your monthly use or an equipment list, the tariff you are on and what must keep running in an outage. Your draft saves as you go.",
+  },
+  {
+    title: "Choose and compare a system",
+    tag: "Workspace",
+    text: "Pick solar, battery and inverter options and see the upfront cost, first-year savings and payback. Compare alternatives side by side, with warnings when information is missing.",
+  },
+  {
+    title: "Share a clear report",
+    tag: "Web report free, Word and PDF on Pro",
+    text: "Every saved result keeps its assumptions, charts and equipment checks together, so a director, board or lender can see what the numbers rest on.",
+  },
+  {
+    title: "Get and compare supplier quotes",
+    tag: "Pro",
+    text: "Invite suppliers to quote against the same requirements through a private link. Compare their prices, equipment, lead times and warranties like for like.",
+  },
+] as const;
 
-      <section className={`${styles.section} shell`} id="businesses">
-        <div className={styles.sectionHead}>
-          <p className="eyebrow"><span /> For Facility Owners</p>
-          <h2>Commercial Businesses & Institutions</h2>
-          <p>
-            For facility managers and business owners looking to reduce energy costs, secure backup power, 
-            or electrify a vehicle fleet. StimaPulse helps you plan, justify, and procure your system.
-          </p>
-        </div>
-        <ol className={styles.outcomeGrid}>
-          <li>
-            <span>01</span>
-            <h3>Profile Your Demand</h3>
-            <p>
-              Upload your utility bills or input your facility&apos;s energy usage. Add 
-              any planned EV fleet schedules. StimaPulse builds a comprehensive 24-hour load profile.
-            </p>
-          </li>
-          <li>
-            <span>02</span>
-            <h3>Generate Scenarios</h3>
-            <p>
-              The engine simulates thousands of combinations of solar arrays, battery capacities, and inverters 
-              against local weather data and tariffs to find the most financially viable engineering design.
-            </p>
-          </li>
-          <li>
-            <span>03</span>
-            <h3>Review the Business Case</h3>
-            <p>
-              Review the generated &quot;Client Proposal&quot;. You get transparent ROI, Levelized Cost of Energy (LCOE), 
-              and payback period metrics, giving the boardroom the confidence to approve the capital expense.
-            </p>
-          </li>
-          <li>
-            <span>04</span>
-            <h3>Procure (The Exchange)</h3>
-            <p>
-              Generate a Request for Quotation (RFQ) directly from the approved design. Invite trusted solar suppliers 
-              via secure links, and receive normalized bids directly inside your workspace for an apples-to-apples comparison.
-            </p>
-          </li>
-        </ol>
-      </section>
+const supplierSteps = [
+  ["Receive a private invitation", "The business sends you a link to its request. You do not need to join their workspace."],
+  ["See exactly what is needed", "The request shows the system size, battery, inverter and other requirements you are quoting for."],
+  ["Submit your quote", "Enter your price, equipment, lead time and warranty. Other suppliers cannot see your quote."],
+  ["Compete on value", "Because every quote answers the same requirements, the business can see what your equipment and warranty are worth, not only the bottom line."],
+] as const;
 
-      <section className={`${styles.darkSection} shell`} id="schools">
-        <div className={styles.sectionHead}>
-          <p className="eyebrow"><span /> For Education</p>
-          <h2>Schools & Campuses</h2>
-          <p>
-            Schools face unique challenges: strict operational budgets, safeguarding requirements, 
-            and distinct term-time vs. holiday energy patterns.
-          </p>
-        </div>
-        <div className={styles.capabilityGrid}>
-          <article>
-            <h3>Term-time Load Modeling</h3>
-            <p>Model energy consumption based on academic calendars. Ensure your battery sizing accounts for quiet weekends and intense weekday usage.</p>
-          </article>
-          <article>
-            <h3>Bus Fleet Electrification</h3>
-            <p>Map out school bus routes and dwell times. Ensure buses are charged using cheap solar during the day, ready for the afternoon run.</p>
-          </article>
-          <article>
-            <h3>Board Approval Ready</h3>
-            <p>Generate highly readable reports designed for school boards and trustees, translating complex engineering into clear financial outcomes.</p>
-          </article>
-          <article>
-            <h3>Secure Vendor Selection</h3>
-            <p>Use the Supplier Exchange Portal to maintain a strict, auditable procurement trail when selecting an installer, ensuring compliance with school spending policies.</p>
-          </article>
-        </div>
-      </section>
+export default function HowItWorksPage() {
+  return <PublicShell>
+    <header className={`${publicStyles.pageHero} shell`}>
+      <p className="eyebrow"><span /> How it works</p>
+      <h1>From your electricity bill to the right system.</h1>
+      <p>StimaPulse breaks a big energy purchase into small, clear steps. Start with a free estimate, build a plan you can share, then compare supplier quotes on the same basis.</p>
+    </header>
 
-      <section className={`${styles.section} shell`} id="suppliers">
-        <div className={styles.sectionHead}>
-          <p className="eyebrow"><span /> For Installers</p>
-          <h2>Solar Suppliers & Contractors</h2>
-          <p>
-            StimaPulse makes bidding on commercial projects seamless, secure, and standardized. 
-            No more messy email threads or misunderstood requirements.
-          </p>
-        </div>
-        <ol className={styles.outcomeGrid}>
-          <li>
-            <span>01</span>
-            <h3>Receive an Invitation</h3>
-            <p>
-              A client sends you a secure cryptographic link. You do not need to be a part of their 
-              internal workspace - your identity remains strictly external.
-            </p>
-          </li>
-          <li>
-            <span>02</span>
-            <h3>Review Strict Specifications</h3>
-            <p>
-              Access the Supplier Exchange Portal to view the exact PV size, battery capacity, and inverter 
-              specifications the client requires, backed by deep engineering data.
-            </p>
-          </li>
-          <li>
-            <span>03</span>
-            <h3>Submit a Sealed Bid</h3>
-            <p>
-              Submit your pricing, lead times, and warranties directly into the portal. Your data is protected by 
-              mathematical database-level isolation. Competing suppliers can never see your bid.
-            </p>
-          </li>
-          <li>
-            <span>04</span>
-            <h3>Win on Value</h3>
-            <p>
-              Because your bid is normalized against competitors based on exact specifications, clients can clearly see 
-              the value of your equipment and warranties, rather than just the lowest bottom-line price.
-            </p>
-          </li>
-        </ol>
-      </section>
+    <section className="shell" aria-labelledby="business-heading">
+      <div className={styles.head}>
+        <p className="eyebrow"><span /> For businesses</p>
+        <h2 id="business-heading">Five steps, and you can stop after any of them.</h2>
+      </div>
+      <ol className={styles.steps}>
+        {businessSteps.map((step, index) => <li key={step.title}>
+          <span className={styles.stepNum} aria-hidden="true">{index + 1}</span>
+          <span className={styles.tag}>{step.tag}</span>
+          <h3>{step.title}</h3>
+          <p>{step.text}</p>
+        </li>)}
+      </ol>
+      <div className={styles.actions}>
+        <Link className="primary-button" href="/tools/solar-calculator">Start with the free calculator <span aria-hidden="true">→</span></Link>
+        <Link className={styles.secondary} href="/pricing">What is free and what is Pro</Link>
+      </div>
+    </section>
 
-      <section className={`${styles.cta} shell`}>
-        <div>
-          <p className="eyebrow"><span /> Start your journey</p>
-          <h2>Ready to streamline your energy decisions?</h2>
-          <p>Whether you are sizing a system or responding to an RFQ, StimaPulse provides the platform you need.</p>
-          <p>
-            <Link className="text-link" href="/methodology">Read the engineering methodology <span aria-hidden="true">→</span></Link>
-          </p>
-        </div>
-        <Link className="primary-button" href="/auth/sign-in">Open your workspace <span aria-hidden="true">→</span></Link>
-      </section>
-    </PublicShell>
-  );
+    <section className={`${styles.section} shell`} aria-labelledby="supplier-heading">
+      <div className={styles.head}>
+        <p className="eyebrow"><span /> For suppliers and installers</p>
+        <h2 id="supplier-heading">Quote once, against a clear request.</h2>
+        <p>When a business invites you to quote, StimaPulse gives you the requirements in one place instead of a long email thread.</p>
+      </div>
+      <ol className={styles.steps}>
+        {supplierSteps.map(([title, text], index) => <li key={title}>
+          <span className={styles.stepNum} aria-hidden="true">{index + 1}</span>
+          <h3>{title}</h3>
+          <p>{text}</p>
+        </li>)}
+      </ol>
+    </section>
+
+    <section className={`${styles.why} shell`} aria-labelledby="limits-heading">
+      <div className={styles.head}>
+        <p className="eyebrow"><span /> What to expect</p>
+        <h2 id="limits-heading">Honest about what it does today.</h2>
+        <p>StimaPulse is planning software. It helps you decide and buy well; it does not replace the people who build the system.</p>
+      </div>
+      <div className={styles.whyGrid}>
+        <article><h3>Estimates, clearly labelled</h3><p>Results use reviewed KPLC tariffs and Kenyan solar data. They are planning figures, and the report says what still needs checking on site.</p></article>
+        <article><h3>A licensed professional still signs off</h3><p>A site survey, electrical protection design, installation and commissioning remain the job of qualified, licensed professionals.</p></article>
+        <article><h3>Coming next</h3><p>Automatic searches for the best system size, and live monitoring connections to inverters and meters, are being added. Until then the product says clearly when they are unavailable.</p></article>
+        <article><h3>See how we calculate</h3><p>The methods, data sources and limits behind every number are published on the <Link href="/methodology">methodology page</Link>.</p></article>
+      </div>
+    </section>
+
+    <NextStep />
+  </PublicShell>;
 }
