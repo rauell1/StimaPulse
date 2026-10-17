@@ -10,6 +10,9 @@ export function NewsletterForm() {
   const formRef = useRef<HTMLFormElement>(null);
 
   async function handleSubmit(formData: FormData) {
+    const audience = { both: "everyone on the confirmed waitlist and every newsletter subscriber", waitlist: "everyone on the confirmed waitlist", newsletter: "every newsletter subscriber" }[String(formData.get("target"))] ?? "the selected audience";
+    // Sending cannot be undone, so say exactly who receives it first.
+    if (!window.confirm(`Email "${String(formData.get("subject") ?? "").trim()}" to ${audience} now? This cannot be undone.`)) return;
     setStatus("sending");
     setMessage("");
 
@@ -28,7 +31,7 @@ export function NewsletterForm() {
   return (
     <form ref={formRef} action={handleSubmit} className={styles.form}>
       <div className={styles.formGroup}>
-        <label htmlFor="target">Target Audience</label>
+        <label htmlFor="target">Who receives it</label>
         <select id="target" name="target" className={styles.select} required>
           <option value="both">Both (Waitlist & Newsletter Subscribers)</option>
           <option value="waitlist">Waitlist (Confirmed only)</option>
@@ -37,18 +40,18 @@ export function NewsletterForm() {
       </div>
 
       <div className={styles.formGroup}>
-        <label htmlFor="subject">Subject Line</label>
+        <label htmlFor="subject">Subject</label>
         <input type="text" id="subject" name="subject" className={styles.input} required placeholder="StimaPulse Update: ..." />
       </div>
 
       <div className={styles.formGroup}>
-        <label htmlFor="body">Email Body (Plain Text / HTML basic)</label>
+        <label htmlFor="body">Message (plain text; basic HTML allowed)</label>
         <textarea id="body" name="body" className={styles.textarea} required rows={10} placeholder="Write your update here..."></textarea>
       </div>
 
       <div className={styles.actions}>
         <button type="submit" className="primary-button" disabled={status === "sending"}>
-          {status === "sending" ? "Sending..." : "Send Newsletter"}
+          {status === "sending" ? "Sending..." : "Send newsletter"}
         </button>
       </div>
 

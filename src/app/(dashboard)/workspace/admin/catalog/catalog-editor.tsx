@@ -770,8 +770,10 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
     <div className="admin-editor">
       <style>{`
         .admin-editor { font-size: 14px; }
-        .admin-tabs { display: flex; gap: 4px; margin-bottom: 20px; border-bottom: 1px solid var(--line, #ddd); }
-        .admin-tab { padding: 8px 20px; border: none; background: none; cursor: pointer; border-bottom: 3px solid transparent; font-weight: 600; font-size: 14px; color: var(--text-muted, #666); }
+        .admin-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 20px; border-bottom: 1px solid var(--line, #ddd); }
+        .admin-tabs > span { flex-wrap: wrap; }
+        @media (max-width: 700px) { .admin-tabs > span { margin-left: 0 !important; flex-basis: 100%; } .admin-tab { padding: 8px 12px !important; } }
+        .admin-tab { min-height: 44px; padding: 8px 20px; border: none; background: none; cursor: pointer; border-bottom: 3px solid transparent; font-weight: 600; font-size: 14px; color: var(--text-muted, #666); }
         .admin-tab.active { border-bottom-color: var(--accent, #2a7a50); color: var(--accent, #2a7a50); }
         .admin-table-wrap { overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; }

@@ -11,6 +11,7 @@ import { hasPermanentEnterpriseAccess } from "@/lib/billing/admin-entitlement";
 import { PlanForm } from "@/features/billing/plan-form";
 import { PlanPaymentEditor, OrganizationPlanDialog } from "@/features/billing/organization-plan-dialog";
 import { confirmPlanPaymentAction } from "@/features/billing/actions";
+import { ConfirmSubmitButton } from "@/features/operations/confirm-submit-button";
 import { suspendOrgAction, reinstateOrgAction } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -159,7 +160,7 @@ export default async function OrganizationsAdminPage() {
       {/* Header */}
       <div style={{ marginBottom: "2rem" }}>
         <h1 style={{ fontSize: "1.5rem", fontWeight: 700, color: "var(--fg)", marginBottom: "0.5rem" }}>
-          Organization Management
+          Organizations
         </h1>
         <p style={{ color: "var(--muted)", fontSize: "0.95rem" }}>
           Manage plans, confirmed external payments, expiry and workspace status for all organizations.
@@ -327,7 +328,7 @@ export default async function OrganizationsAdminPage() {
                             zIndex: 10,
                           }}
                         >
-                          <PlanForm action={confirmPlanPaymentAction} label="Save plan">
+                          <PlanForm action={confirmPlanPaymentAction} label="Save plan" confirmMessage={`Change the plan for ${org.name}? A paid plan records the payment details you entered.`}>
                             <input type="hidden" name="orgId" value={org.id} />
                             <PlanPaymentEditor defaultTier={effectivePlan(org)} expiry={toDateInputValue(org.planExpiresAt)} />
                           </PlanForm>
@@ -338,8 +339,8 @@ export default async function OrganizationsAdminPage() {
                           {org.deletedAt ? (
                             <form action={reinstateOrgAction}>
                               <input type="hidden" name="orgId" value={org.id} />
-                              <button
-                                type="submit"
+                              <ConfirmSubmitButton
+                                confirmMessage={`Reinstate ${org.name}? Its members can use the workspace again.`}
                                 style={{
                                   fontSize: "0.8rem",
                                   padding: "0.4rem 0.9rem",
@@ -351,14 +352,14 @@ export default async function OrganizationsAdminPage() {
                                   fontWeight: 600,
                                 }}
                               >
-                                ✓ Reinstate Org
-                              </button>
+                                ✓ Reinstate workspace
+                              </ConfirmSubmitButton>
                             </form>
                           ) : (
                             <form action={suspendOrgAction}>
                               <input type="hidden" name="orgId" value={org.id} />
-                              <button
-                                type="submit"
+                              <ConfirmSubmitButton
+                                confirmMessage={`Suspend ${org.name}? Every member loses access to this workspace until you reinstate it. Their data is kept.`}
                                 style={{
                                   fontSize: "0.8rem",
                                   padding: "0.4rem 0.9rem",
@@ -370,8 +371,8 @@ export default async function OrganizationsAdminPage() {
                                   fontWeight: 600,
                                 }}
                               >
-                                ⊘ Suspend Org
-                              </button>
+                                ⊘ Suspend workspace
+                              </ConfirmSubmitButton>
                             </form>
                           )}
                         </div>

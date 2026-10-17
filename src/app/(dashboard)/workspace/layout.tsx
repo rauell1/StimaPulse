@@ -86,10 +86,10 @@ export default async function WorkspaceLayout({
       {/* Admin impersonation banner: purple and prominent */}
       {impersonation && (
         <div className="workspace-banner workspace-banner-impersonation" role="status">
-          <span>🔍 ADMIN VIEW: You are browsing as <strong>{impersonation.orgName}</strong></span>
+          <span>Administrator view: you are looking at <strong>{impersonation.orgName}</strong> as that workspace.</span>
           <form action={exitImpersonationAction}>
             <button type="submit">
-              Exit Impersonation
+              Exit and return to your workspace
             </button>
           </form>
         </div>
