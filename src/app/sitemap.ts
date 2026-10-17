@@ -18,7 +18,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     entry("/articles", 0.8, "weekly"),
     ...ARTICLES.map(article => ({ url: `${base}/articles/${article.slug}`, lastModified: new Date(article.updated ?? article.published), changeFrequency: "monthly" as const, priority: 0.8 })),
     ...COUNTIES.map(county => entry(`/solar/${county.slug}`, 0.7, "monthly")),
-    ...["/solutions", "/solutions/schools", "/deliverables", "/how-it-works", "/methodology", "/trust"].map(route => entry(route, 0.8, "monthly")),
+    ...["/solutions", "/pricing", "/solutions/schools", "/deliverables", "/how-it-works", "/methodology", "/trust"].map(route => entry(route, 0.8, "monthly")),
     ...["/company", "/contact"].map(route => entry(route, 0.6, "monthly")),
     ...["/privacy", "/terms", "/cookie-policy"].map(route => entry(route, 0.3, "yearly")),
   ];

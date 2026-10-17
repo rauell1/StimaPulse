@@ -25,12 +25,13 @@ export function pageMetadata({
   // Pages with a share card get their own generated image; the rest keep the site-wide default.
   const card = shareCardFor(path);
   const image = shareImagePath(path) ?? "/og-image.png";
-  // Titles that already carry the brand (the homepage, which sits in the same
-  // segment as the root layout and so never picks up its `%s | StimaPulse`
-  // template) must not have it appended twice.
-  const fullTitle = title.includes("StimaPulse") ? title : `${title} | StimaPulse`;
+  // A title that already carries the brand (the homepage) is used as is:
+  // `absolute` stops the root layout's `%s | StimaPulse` template from
+  // appending the brand a second time.
+  const branded = title.includes("StimaPulse");
+  const fullTitle = branded ? title : `${title} | StimaPulse`;
   return {
-    title,
+    title: branded ? { absolute: title } : title,
     description,
     ...(keywords ? { keywords: [...keywords] } : {}),
     alternates: { canonical: path },
@@ -41,7 +42,7 @@ export function pageMetadata({
       siteName: "StimaPulse",
       type: "website",
       locale: "en_KE",
-      images: [{ url: image, width: 1200, height: 630, alt: card ? `${card.title} | StimaPulse` : "StimaPulse - institutional energy and EV infrastructure decisions" }],
+      images: [{ url: image, width: 1200, height: 630, alt: card ? `${card.title} | StimaPulse` : "StimaPulse - solar, backup power and EV charging decisions for businesses" }],
     },
     twitter: { card: "summary_large_image", title: fullTitle, description, images: [image] },
   };

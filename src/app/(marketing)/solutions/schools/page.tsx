@@ -13,7 +13,7 @@ export const metadata: Metadata = pageMetadata({
 
 const decisionPack = [
   ["Campus baseline", "Operating schedules, utility and fuel use, existing assets, constraints, and gaps in the available information."],
-  ["Charging demand", "Bus routes, battery capacity, dwell windows, charger use, and the effect of fleet growth on site demand."],
+  ["Charging demand", "The school vehicles you plan to electrify: daily distances, battery sizes, when they are parked and how the fleet may grow."],
   ["Option comparison", "Comparable solar, battery, grid, backup, and charging configurations with assumptions kept visible."],
   ["Investment case", "Indicative cost, savings, resilience, trade-offs, and simple payback context for leadership review."],
   ["Procurement schedule", "A structured equipment and service scope that makes supplier responses easier to compare."],

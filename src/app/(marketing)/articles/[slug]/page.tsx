@@ -8,6 +8,7 @@ import { GUIDES } from "@/features/marketing/guides";
 import { pageMetadata } from "@/features/marketing/metadata";
 import { shareImagePath } from "@/features/marketing/share-cards";
 import { JsonLd, absoluteUrl, breadcrumbLd } from "@/features/marketing/structured-data";
+import { NextStep } from "@/features/marketing/components/next-step";
 import styles from "@/features/marketing/public.module.css";
 
 export async function generateMetadata({ params }: PageProps<"/articles/[slug]">): Promise<Metadata> {
@@ -49,7 +50,7 @@ export default async function ArticlePage({ params }: PageProps<"/articles/[slug
       <div className={styles.articleBody}>{renderMarkdown(article.body)}</div>
     </article>
     {reading.length > 0 && <section className={`${styles.related} shell`} aria-labelledby="more-heading"><h2 id="more-heading">Keep reading</h2><ul>{reading.map(item => <li key={item.href}><Link href={item.href}><strong>{item.label}</strong><span>{item.summary}</span></Link></li>)}</ul></section>}
-    <section className={`${styles.callout} shell`}><div><h2>Plan a real site.</h2><p>Bring a utility bill, load list, fleet schedule or supplier quote. We will turn it into a sized, costed and comparable plan.</p></div><Link className="primary-button" href="/contact">Request an assessment <span aria-hidden="true">→</span></Link></section>
+    <NextStep />
     <JsonLd data={[
       { "@type": "BlogPosting", headline: article.title, description: article.description, url: absoluteUrl(path), mainEntityOfPage: absoluteUrl(path), datePublished: article.published, dateModified: article.updated ?? article.published, wordCount: words, keywords: article.tags.join(", "), inLanguage: "en-KE", image: absoluteUrl(shareImagePath(path) ?? "/og-image.png"), author: { "@type": "Organization", name: "StimaPulse", url: absoluteUrl("/") }, publisher: { "@id": `${absoluteUrl("/").replace(/\/$/, "")}/#organization` } },
       breadcrumbLd([{ name: "Articles", path: "/articles" }, { name: article.title, path }]),

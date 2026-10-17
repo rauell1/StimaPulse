@@ -27,8 +27,8 @@ export default function NotFound() {
           <Link className="text-link" href="/solutions">
             Explore solutions <span aria-hidden="true">→</span>
           </Link>
-          <Link className="text-link" href="/contact">
-            Request an assessment <span aria-hidden="true">→</span>
+          <Link className="text-link" href="/tools/solar-calculator">
+            Try the free calculator <span aria-hidden="true">→</span>
           </Link>
         </div>
       </div>

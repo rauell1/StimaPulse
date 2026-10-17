@@ -1,12 +1,26 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/features/marketing/metadata";
 import { InformationPage } from "@/features/marketing/components/information-page";
-export const metadata: Metadata = pageMetadata({ title: "Deliverables", description: "See the assessments, reports, proposals, procurement records, and operational evidence StimaPulse helps teams prepare.", path: "/deliverables" });
-export default function DeliverablesPage(){return <InformationPage eyebrow="Deliverables" title="Outputs people can review, challenge, and act on." intro="A recommendation is only useful when its basis is visible. StimaPulse keeps decisions connected to their inputs, versions, warnings, and next actions." sections={[
-  {kicker:"01",title:"Site and fleet assessment",text:"A structured baseline covering location, demand, operating patterns, existing assets, tariffs, constraints, and missing information."},
-  {kicker:"02",title:"Scenario comparison",text:"Side-by-side technical and financial outcomes for credible solar, storage, grid, backup, and EV charging configurations."},
-  {kicker:"03",title:"Decision-ready report",text:"A clear recommendation with assumptions, calculated outcomes, warnings, equipment basis, uncertainty, and actions requiring professional verification."},
-  {kicker:"04",title:"Proposal and investment case",text:"A client-facing explanation of the recommended direction, cost and benefit evidence, implementation logic, and decision gates."},
-  {kicker:"05",title:"Procurement record",text:"Structured RFQ requirements, supplier records, quotation comparisons, audit history, and controlled decision evidence."},
-  {kicker:"06",title:"Performance evidence",text:"A framework for reconciling the approved plan with measured energy, charger, and operational data when integrations are activated."}
-]} disclosure={{title:"Honest output authority",text:"Browser previews are planning aids. Authoritative reports are produced from persisted, versioned runs. External forecasts, telemetry, tariffs, and scientific validation are shown as unavailable unless their approved data and services are actually configured."}}/>}
+
+export const metadata: Metadata = pageMetadata({
+  title: "What you get",
+  description: "The estimates, plans, reports and supplier quote comparisons a business gets from StimaPulse, and which are free.",
+  path: "/deliverables",
+});
+
+export default function DeliverablesPage() {
+  return <InformationPage
+    eyebrow="What you get"
+    title="Answers you can act on, and show to others."
+    intro="Each step gives you something useful on its own. Stop when you have the answer you need, or carry on to a report and supplier quotes."
+    sections={[
+      { kicker: "Free", title: "A first estimate", text: "From your monthly bill: solar size, inverter, battery for backup, monthly savings, a month-by-month chart and payback once you add a quote.", href: "/tools/solar-calculator", linkLabel: "Try the calculator" },
+      { kicker: "Free", title: "A saved plan", text: "Your power needs, location, tariff and chosen equipment kept together in one project, with cost, first-year savings and payback, and warnings where information is missing." },
+      { kicker: "Free", title: "Options side by side", text: "Compare different system sizes, batteries or equipment choices for the same site, with the assumptions behind each one visible." },
+      { kicker: "Free and Pro", title: "A report to share", text: "A web report on every plan, with charts, equipment checks and calculations. Pro adds professional Word and PDF versions for your board, lender or partners." },
+      { kicker: "Pro", title: "Supplier quotes, compared fairly", text: "Invite suppliers to quote against the same requirements, then compare price, equipment, lead time and warranty side by side." },
+      { kicker: "Where available", title: "Checks against real readings", text: "After installation, upload readings from your inverter or meter to compare actual output with the plan. This needs the solar analysis service, and the product says so when it is unavailable." },
+    ]}
+    disclosure={{ title: "Estimates are clearly labelled", text: "Quick previews are for planning. Saved results record the inputs and calculation version they came from, so a report can be checked later. Anything that needs a site survey or a licensed engineer is marked as such." }}
+  />;
+}

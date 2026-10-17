@@ -2,11 +2,11 @@ import { ARTICLES } from "@/features/marketing/articles";
 
 const BODY = `# StimaPulse
 
-> Institutional decision support for solar, battery storage, and EV charging
-> infrastructure in African energy markets. StimaPulse helps schools,
-> campuses, fleet operators, commercial facilities, and delivery teams plan,
-> justify, procure, and monitor energy infrastructure with the assumptions
-> behind every result kept visible.
+> Simple, clear energy decisions for businesses in Kenya. StimaPulse turns an
+> electricity bill into the solar, battery backup or EV charging system a
+> business needs, with cost, savings and payback against reviewed KPLC tariffs,
+> then helps it compare supplier quotes on the same basis. The calculator is
+> free; the workspace adds saved plans, shareable reports and quote comparison.
 
 ## Guides
 - /guides: Index of solar, storage and EV charging guides
@@ -24,14 +24,16 @@ const BODY = `# StimaPulse
 ${ARTICLES.map(article => `- /articles/${article.slug}: ${article.title}`).join("\n")}
 
 ## Public pages
-- /: Product overview
-- /solutions: Institutional use cases (education, fleets, facilities, delivery teams)
+- /: Product overview and the free business calculator
+- /how-it-works: Steps from a bill to an estimate, a saved plan, a report and supplier quotes
+- /pricing: Free and Pro plans and what each includes
+- /solutions: Guidance by business type (shops and offices, hotels, factories, farms, schools and clinics, fleets)
 - /solutions/schools: School decision pack, engagement path, supplier requirements, and engineering review boundary
-- /deliverables: Assessments, reports, proposals, procurement records, performance evidence
+- /deliverables: What a business gets at each step, and which parts are free
 - /methodology: Inputs, versioned calculations, scenarios, uncertainty, validation gates
 - /trust: Security, privacy, evidence, availability, operations, disclosed gaps
-- /company: Purpose, approach, and direction
-- /contact: Request an institutional assessment (hello@stimapulse.com, support@stimapulse.com)
+- /company: About StimaPulse, its purpose and who runs it
+- /contact: Talk to us about workspace access, Pro or supplier quotes (hello@stimapulse.com, support@stimapulse.com)
 - /privacy: Privacy notice
 - /terms: Terms of service
 - /cookie-policy: Cookie and browser-storage policy

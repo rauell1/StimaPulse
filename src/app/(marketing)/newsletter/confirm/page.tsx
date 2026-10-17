@@ -5,7 +5,7 @@ import { confirmSubscription } from "@/features/newsletter/service";
 import { LogoMark } from "@/features/brand/logo";
 
 export const metadata = {
-  title: "Confirm subscription | StimaPulse",
+  title: "Confirm subscription",
   robots: { index: false },
 };
 

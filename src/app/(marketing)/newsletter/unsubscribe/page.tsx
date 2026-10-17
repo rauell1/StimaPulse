@@ -4,7 +4,7 @@ import { ResubscribeButton } from "@/features/newsletter/components/resubscribe-
 import { LogoMark } from "@/features/brand/logo";
 
 export const metadata = {
-  title: "Unsubscribe | StimaPulse",
+  title: "Unsubscribe",
   robots: { index: false },
 };
 

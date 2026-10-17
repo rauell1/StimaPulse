@@ -16,16 +16,17 @@ export interface ShareCard {
 }
 
 const STATIC_CARDS: Record<string, ShareCard> = {
-  "/": { eyebrow: "Solar, storage and EV charging", title: "Energy decisions, made clear.", subtitle: "Plan, justify and procure solar, battery and EV charging infrastructure across Kenya and Africa." },
+  "/": { eyebrow: "Solar, backup power and EV charging", title: "Energy decisions, made simple.", subtitle: "From your electricity bill to the right system, for Kenyan businesses." },
   "/guides": { eyebrow: "Guides", title: "Solar, storage and EV charging, explained.", subtitle: "Practical guides for Kenyan and African sites." },
-  "/solutions": { eyebrow: "Solutions", title: "Decision support for schools, fleets and facilities.", subtitle: "Energy and EV infrastructure planning for institutions." },
+  "/solutions": { eyebrow: "Solutions", title: "Solar and backup power for your type of business.", subtitle: "Shops, hotels, factories, farms, schools, clinics and fleets." },
   "/solutions/schools": { eyebrow: "Schools", title: "A solar decision pack for your school.", subtitle: "Sizing, costs, procurement and an engineering review boundary." },
-  "/deliverables": { eyebrow: "What you receive", title: "Assessments, reports and procurement records.", subtitle: "Every result keeps its assumptions visible." },
-  "/how-it-works": { eyebrow: "How it works", title: "From bills and meter data to a costed plan.", subtitle: "Versioned calculations, scenarios and validation." },
+  "/deliverables": { eyebrow: "What you get", title: "Estimates, plans, reports and fair quote comparisons.", subtitle: "Useful at every step, and clear about what is free." },
+  "/how-it-works": { eyebrow: "How it works", title: "From your electricity bill to the right system.", subtitle: "Estimate free, plan properly, compare supplier quotes." },
   "/methodology": { eyebrow: "Methodology", title: "Inputs, calculations and uncertainty, in the open.", subtitle: "How StimaPulse turns site data into decisions." },
   "/trust": { eyebrow: "Trust and security", title: "Security, privacy and evidence you can check.", subtitle: "Availability, operations and disclosed gaps." },
-  "/company": { eyebrow: "About", title: "Better energy infrastructure decisions for Africa.", subtitle: "Purpose, approach and direction." },
-  "/contact": { eyebrow: "Contact", title: "Request an energy assessment.", subtitle: "Bring a bill, load list, fleet schedule or supplier quote." },
+  "/company": { eyebrow: "About", title: "Clear thinking about energy, for every business.", subtitle: "Plain answers, real Kenyan numbers, nothing hidden." },
+  "/pricing": { eyebrow: "Pricing", title: "Start free. Pay only when you are ready to buy.", subtitle: "Free calculator and workspace, Pro for reports and supplier quotes." },
+  "/contact": { eyebrow: "Talk to us", title: "Tell us what you are trying to decide.", subtitle: "Workspace access, Pro plans and supplier quotes." },
   "/tools/solar-calculator": { eyebrow: "Free solar calculator", title: "How much solar do you need?", subtitle: "Panels, inverter, battery, EV charging and savings from your KPLC bill." },
   "/articles": { eyebrow: "Articles", title: "Energy decisions, worked through.", subtitle: "Solar, battery storage, EV charging and KPLC tariffs in Kenya." },
   "/solar": { eyebrow: "Solar by county", title: "Solar in all 47 Kenyan counties.", subtitle: "Monthly sun hours, system output and design points for your county." },

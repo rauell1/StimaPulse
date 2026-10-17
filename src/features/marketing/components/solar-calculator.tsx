@@ -16,18 +16,22 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
 }
 
 /** Interactive first-look estimate; the server page supplies reviewed tariff rates and the market's monthly solar resource. */
-export function SolarCalculator({ tariffs, defaultTariff, monthlyPeakSunHours, resourceLabel = "Kenya's average monthly solar resource", heading = "Estimate your system" }: {
+/** Starting values, so a business-focused page can open with a typical business bill and load instead of a household's. */
+export interface CalculatorStart { bill?: string; daytimeShare?: number; essentialKw?: string; backupHours?: string }
+
+export function SolarCalculator({ tariffs, defaultTariff, monthlyPeakSunHours, resourceLabel = "Kenya's average monthly solar resource", heading = "Estimate your system", start = {} }: {
   tariffs: readonly TariffRates[]; defaultTariff: string; monthlyPeakSunHours: readonly number[];
+  start?: CalculatorStart;
   /** Names the solar data behind the estimate in the footnote, e.g. a county's modelled resource. */
   resourceLabel?: string; heading?: string;
 }) {
   const [inputMode, setInputMode] = useState<"bill" | "kwh">("bill");
-  const [bill, setBill] = useState("15000");
+  const [bill, setBill] = useState(start.bill ?? "15000");
   const [kwh, setKwh] = useState("500");
   const [tariffSlug, setTariffSlug] = useState(defaultTariff);
-  const [daytimeShare, setDaytimeShare] = useState(50);
-  const [essentialKw, setEssentialKw] = useState("1.5");
-  const [backupHours, setBackupHours] = useState("4");
+  const [daytimeShare, setDaytimeShare] = useState(start.daytimeShare ?? 50);
+  const [essentialKw, setEssentialKw] = useState(start.essentialKw ?? "1.5");
+  const [backupHours, setBackupHours] = useState(start.backupHours ?? "4");
   const [evType, setEvType] = useState<EvTypeId>("car");
   const [evCount, setEvCount] = useState("0");
   const [evKm, setEvKm] = useState("50");
@@ -113,7 +117,7 @@ export function SolarCalculator({ tariffs, defaultTariff, monthlyPeakSunHours, r
               <tbody>{estimate.months.map(m => <tr key={m.month}><th scope="row">{MONTHS[m.month - 1]}</th><td>{num(m.generationKwh)}</td><td>{num(m.usedKwh)}</td><td>{kes(m.savingsKes)}</td></tr>)}</tbody>
             </table></div></details>
           </figure>
-          <div className={styles.calcNext}><p>Want this sized with real equipment, cable runs and supplier prices?</p><Link className="primary-button" href="/contact">Get a detailed plan <span aria-hidden="true">→</span></Link></div>
+          <div className={styles.calcNext}><p>Next: turn this into a full plan with your real load, equipment options and supplier quotes.</p><Link className="primary-button" href="/how-it-works">Plan it properly <span aria-hidden="true">→</span></Link></div>
         </>}
         <p id="calculator-note" className={styles.calcNote}>Estimate only. It uses {resourceLabel}, a {Math.round(ESTIMATE_ASSUMPTIONS.performanceRatio * 100)}% performance ratio and reviewed KPLC all-in energy rates. Fixed and demand charges, shading, export credit and tariff changes are not included.</p>
       </div>
