@@ -78,7 +78,7 @@ export function OptimizationRequestForm({
             <label><input name="costReviewed" type="checkbox" required />I reviewed these prices for this project and currency.<FieldError name="costReviewed" /></label>
           </fieldset>
           <TariffEvidenceFields key={selectedProject} />
-          <button className="primary-button" disabled={!hasScenarios || pending} type="submit">{pending ? "Starting…" : "Compare equipment options"}</button>
+          <button className="primary-button" disabled={!hasScenarios || pending} type="submit">{pending ? "Starting…" : "Compare system sizes"}</button>
         </>
       )}
     </FormWithState>

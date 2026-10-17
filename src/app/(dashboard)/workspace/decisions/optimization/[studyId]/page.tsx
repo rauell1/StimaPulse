@@ -78,9 +78,9 @@ export default async function OptimizationStudyPage({
 
   return (
     <main>
-      <Link className="text-link" href="/workspace/decisions?section=optimize">Back to Compare equipment</Link>
+      <Link className="text-link" href={`/workspace/decisions?section=optimize&scenario=${encodeURIComponent(study.scenarioId)}`}>Back to Compare system sizes</Link>
       <header className="ws-header">
-        <p className="eyebrow"><span /> Equipment comparison</p>
+        <p className="eyebrow"><span /> Compare system sizes</p>
         <h1>{objectiveLabel}</h1>
         <p className="ws-muted">
           {study.scenarioName} · requested{" "}

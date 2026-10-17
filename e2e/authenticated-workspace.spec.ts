@@ -10,7 +10,7 @@ test.beforeEach(() => {
 });
 
 for (const [route, heading] of [
-  ["/workspace/decisions", "Get supplier quotes and check costs."],
+  ["/workspace/decisions", "Choose the option you want quotes or costs for"],
   ["/workspace/simulate", "Run the day before you build it."],
   ["/workspace/water", "Water-energy intelligence."],
   ["/workspace/account", "Your account"],
