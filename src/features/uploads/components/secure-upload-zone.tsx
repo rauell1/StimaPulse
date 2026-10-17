@@ -135,12 +135,11 @@ export function SecureUploadZone({ onUploadSuccess, onUploadError, allowAiAnalys
             </div>
           </div>
         ) : (
-          <div>
+          <div className="upload-zone-body">
+            <p className="upload-zone-title">Drag a document here, or</p>
             <button type="button" className="primary-button" onClick={() => fileInputRef.current?.click()} disabled={uploading}>Choose document</button>
-            <p style={{ fontWeight: 600, margin: "8px 0" }}>Choose a document or drag it here</p>
-            <p style={{ color: "var(--muted)", fontSize: "13px", margin: 0 }}>
-              PDF, Word, Excel, Images up to 20MB.<br />
-              Files will be scanned for malware before they are accessible.
+            <p className="upload-zone-hint">
+              PDF, Word, Excel or image, up to 20 MB. Files are checked for malware before anyone can open them.
             </p>
           </div>
         )}

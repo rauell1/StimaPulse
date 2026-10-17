@@ -1596,3 +1596,43 @@ body:has(.workspace-page) > .skip-link[href="#main-content"]{display:none}
 .water-add-borehole > summary { list-style:none; display:inline-flex; cursor:pointer; }
 .water-add-borehole > summary::-webkit-details-marker { display:none; }
 .water-add-borehole[open] > summary { margin-bottom:12px; }
+
+/* Assessment step 1: one-column upload box and a normal labelled project field */
+.upload-zone-body { display:flex; flex-direction:column; align-items:center; gap:10px; max-width:420px; margin-inline:auto; }
+.upload-zone-body p { margin:0; }
+.upload-zone-title { font-weight:600; }
+.upload-zone-hint { color:var(--muted); font-size:13px; }
+.upload-zone-body .primary-button { border:0; cursor:pointer; }
+.assessment-upload-title { font-size:14px; font-weight:600; margin:0 0 8px; }
+.assessment-upload-text { font-size:13px; color:var(--muted); margin:0 0 12px; }
+.assessment-project-section .assessment-project-field { display:grid !important; gap:6px; max-width:560px; }
+.assessment-project-section .assessment-project-field select { width:100%; min-height:44px; }
+.assessment-project-section .assessment-project-field .field-hint { display:block; font-size:13px; line-height:1.5; }
+
+/* Assessment step 2: one plain summary before any model codes */
+.system-plain-summary { padding:20px; border:1px solid var(--line); border-radius:12px; background:#fff; margin-bottom:12px; }
+.system-plain-summary .eyebrow { margin:0 0 6px; }
+.system-plain-sentence { font-family:var(--font-display); font-size:clamp(20px, 2.4vw, 26px); line-height:1.25; margin:0 0 8px; color:var(--ink); }
+.system-plain-checks { margin:8px 0 0; font-weight:600; }
+.system-details { margin-top:8px; }
+.system-details-body { padding:16px; }
+.system-change-title { font-size:15px; margin:20px 0 8px; }
+
+/* Assessment step 3: confirm first, then the estimate, then Calculate with what is missing */
+.assessment-confirm { display:grid; gap:12px; padding:20px; border:1px solid var(--line); border-radius:12px; background:#fff; }
+.assessment-confirm h3, .assessment-estimate h3 { margin:0; font-size:18px; }
+.assessment-estimate { display:grid; gap:12px; margin-top:20px; }
+.calculate-row { display:flex; flex-wrap:wrap; align-items:flex-start; gap:16px; margin-top:20px; }
+.calculate-row .primary-button { border:0; cursor:pointer; }
+.missing-fields { flex:1 1 220px; font-size:14px; }
+.missing-fields p { margin:0 0 4px; font-weight:600; }
+.missing-fields ul { margin:0; padding-left:18px; }
+.missing-fields .missing-fields-ready { font-weight:400; color:var(--moss); }
+.installer-checks { margin-top:12px; }
+.calc-progress { display:grid; gap:6px; margin-bottom:16px; }
+.calc-progress h2 { margin:6px 0 0; font-size:20px; }
+.calc-progress p { margin:0; }
+.calc-progress-bar { height:6px; border-radius:999px; background:var(--soft); overflow:hidden; }
+.calc-progress-bar span { display:block; width:35%; height:100%; border-radius:inherit; background:var(--moss); animation:calc-progress-slide 1.6s ease-in-out infinite; }
+@keyframes calc-progress-slide { 0% { transform:translateX(-100%); } 100% { transform:translateX(290%); } }
+@media (prefers-reduced-motion: reduce) { .calc-progress-bar span { animation:none; width:100%; opacity:.5; } }

@@ -45,6 +45,14 @@ import { MeasuredLoadImport } from "./measured-load-import";
 import { MarketFeedbackPrompt } from "./market-feedback";
 import { NumberField, RooftopShadingControl, SeasonalSolarEditor, Toggle, isFlatSolarOverride } from "./assessment-controls";
 import { latestFuelPrices } from "@/domain/fuel-prices";
+import { systemSummarySentence } from "@/features/workspace/system-summary";
+
+/** "Main campus plan, Oct 2026": a starting name people can keep or change. */
+function suggestedAssessmentName(projectName: string | undefined) {
+  if (!projectName) return "";
+  const month = new Intl.DateTimeFormat("en-GB", { month: "short", year: "numeric" }).format(new Date());
+  return `${projectName} plan, ${month}`;
+}
 
 function RecommendationCard({ draft, catalog }: { draft: PlanDraft; catalog: SizingCatalog }) {
   let sizing;
@@ -64,72 +72,103 @@ function RecommendationCard({ draft, catalog }: { draft: PlanDraft; catalog: Siz
     analyzeSizingSensitivityReport(draftToSizingRequest(draft), catalog);
   const market = marketFor(draft.countryCode);
   const locale = localeForCountry(draft.countryCode);
+  const cost = draft.autoCost && sizing.cost.total > 0
+    ? { currency: sizing.cost.currency, amount: sizing.cost.total }
+    : !draft.autoCost && draft.capexMajor > 0
+      ? { currency: market.currency, amount: draft.capexMajor }
+      : null;
+  const checks = [...sizing.constraints, ...sizing.warnings];
   return (
     <section className="sizing-summary" aria-label="Automatic system recommendation">
-      <div className="sim-section-head">
-        <div>
-          <p>Catalog-based recommendation</p>
-          <h3>{sizing.architecture} {sizing.phase} system</h3>
-        </div>
-        <span>{sizing.catalogVersion}</span>
-      </div>
-      <dl className="sizing-grid">
-        <div><dt>Solar</dt><dd>{sizing.pv.panelCount} x {sizing.pv.panel.model}</dd><small>{sizing.pv.actualKwp.toFixed(1)} kWp</small></div>
-        <div><dt>Inverter</dt><dd>{sizing.inverter.units} x {sizing.inverter.product.model}</dd><small>{sizing.inverter.acKw.toFixed(1)} kW AC</small></div>
-        <div><dt>Battery</dt><dd>{battery}</dd><small>{sizing.battery.usableKwh.toFixed(1)} kWh usable</small></div>
-        <div><dt>Available backup</dt><dd>{sizing.battery.backupHoursAtEndOfLife === null ? "Not requested" : `${sizing.battery.backupHoursAtEndOfLife.toFixed(1)} hours`}</dd><small>At end-of-life capacity</small></div>
-      </dl>
-      <BatteryPerformanceSummary sizing={sizing} />
-      <EquipmentCompatibility sizing={sizing} />
-      {draft.autoCost && sizing.cost.total > 0 ? (
-        <p className="sizing-cost">Budget cost: <strong>{sizing.cost.currency} {sizing.cost.total.toLocaleString(locale, { maximumFractionDigits: 0 })}</strong>, incl. VAT</p>
-      ) : !draft.autoCost && draft.capexMajor > 0 ? (
-        <p className="sizing-cost">Your cost: <strong>{market.currency} {draft.capexMajor.toLocaleString(locale, { maximumFractionDigits: 0 })}</strong></p>
-      ) : null}
-      <ul className="constraint-list">
-        {sizing.constraints.map((c) => <li key={c}>{c}</li>)}
-        {sizing.warnings.map((w) => <li key={w} className="sizing-warning">{w}</li>)}
-      </ul>
-      {sizing.recommendations.length > 0 && (
-        <div className="recommendation-why">
-          <h4>Why this recommendation</h4>
-          {sizing.recommendations.map((item) => (
-            <article key={item.title}>
-              <strong>{item.title}</strong>
-              <p>{item.why}</p>
-              <small>Binding basis: {item.bindingConstraint}. {item.confirmation}</small>
-            </article>
-          ))}
-        </div>
-      )}
-      <details className="engineering-details engineering-details-spaced">
-        <summary>Design sensitivities</summary>
-        <div className="compare-table-wrap">
-          <table className="report-table sens-table">
-            <caption className="visually-hidden">System sizing sensitivity comparison</caption>
-            <thead><tr><th scope="col">Scenario</th><th scope="col">PV</th><th scope="col">Inverter</th><th scope="col">Battery</th><th scope="col">Cost</th></tr></thead>
-            <tbody>
-              {sensitivity.map((item) => (
-                <tr key={item.id}>
-                  <td className="sens-case">{item.label}</td>
-                  <td>{item.pvKwp.toFixed(1)} kWp</td>
-                  <td>{item.inverterAcKw.toFixed(1)} kW</td>
-                  <td>{item.batteryUsableKwh.toFixed(1)} kWh</td>
-                  <td>{item.currency} {item.capex.toLocaleString("en")}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        {sensitivityExcluded.length > 0 && (
-          <ul className="sensitivity-exclusions">
-            {sensitivityExcluded.map((item) => (
-              <li key={item.id}>
-                <strong>{item.label}</strong> not shown: {item.reason}
-              </li>
-            ))}
-          </ul>
+      <div className="system-plain-summary">
+        <p className="eyebrow">Suggested system</p>
+        <p className="system-plain-sentence">
+          {systemSummarySentence({
+            solarKwp: sizing.pv.actualKwp,
+            batteryKwh: sizing.battery.usableKwh,
+            currency: cost?.currency ?? market.currency,
+            cost: cost?.amount ?? null,
+            locale,
+          })}
+        </p>
+        <p className="field-hint">
+          {cost ? (draft.autoCost ? "Budget price including VAT, from our equipment price list. " : "Using the cost you entered. ") : ""}
+          {sizing.battery.backupHoursAtEndOfLife !== null ? `Backup lasts about ${sizing.battery.backupHoursAtEndOfLife.toFixed(1)} hours, even when the battery is older. ` : ""}
+          You can change anything in step 1 or below.
+        </p>
+        {sizing.warnings.length > 0 && (
+          <p className="system-plain-checks">{sizing.warnings.length === 1 ? "1 thing" : `${sizing.warnings.length} things`} to check with your installer. See details.</p>
         )}
+      </div>
+      <details className="engineering-details system-details">
+        <summary>View details: models, checks and sizing notes</summary>
+        <div className="system-details-body">
+          <div className="sim-section-head">
+            <div>
+              <p>Exact equipment from the catalog</p>
+              <h3>{sizing.architecture} {sizing.phase} system</h3>
+            </div>
+            <span>{sizing.catalogVersion}</span>
+          </div>
+          <dl className="sizing-grid">
+            <div><dt>Solar</dt><dd>{sizing.pv.panelCount} x {sizing.pv.panel.model}</dd><small>{sizing.pv.actualKwp.toFixed(1)} kWp</small></div>
+            <div><dt>Inverter</dt><dd>{sizing.inverter.units} x {sizing.inverter.product.model}</dd><small>{sizing.inverter.acKw.toFixed(1)} kW AC</small></div>
+            <div><dt>Battery</dt><dd>{battery}</dd><small>{sizing.battery.usableKwh.toFixed(1)} kWh usable</small></div>
+            <div><dt>Available backup</dt><dd>{sizing.battery.backupHoursAtEndOfLife === null ? "Not requested" : `${sizing.battery.backupHoursAtEndOfLife.toFixed(1)} hours`}</dd><small>At end-of-life capacity</small></div>
+          </dl>
+          <BatteryPerformanceSummary sizing={sizing} />
+          <EquipmentCompatibility sizing={sizing} />
+          {checks.length > 0 && (
+            <>
+              <h4>Sizing notes and checks</h4>
+              <ul className="constraint-list">
+                {sizing.constraints.map((c) => <li key={c}>{c}</li>)}
+                {sizing.warnings.map((w) => <li key={w} className="sizing-warning">{w}</li>)}
+              </ul>
+            </>
+          )}
+          {sizing.recommendations.length > 0 && (
+            <div className="recommendation-why">
+              <h4>Why this recommendation</h4>
+              {sizing.recommendations.map((item) => (
+                <article key={item.title}>
+                  <strong>{item.title}</strong>
+                  <p>{item.why}</p>
+                  <small>Binding basis: {item.bindingConstraint}. {item.confirmation}</small>
+                </article>
+              ))}
+            </div>
+          )}
+          <details className="engineering-details engineering-details-spaced">
+            <summary>Design sensitivities</summary>
+            <div className="compare-table-wrap">
+              <table className="report-table sens-table">
+                <caption className="visually-hidden">System sizing sensitivity comparison</caption>
+                <thead><tr><th scope="col">Scenario</th><th scope="col">PV</th><th scope="col">Inverter</th><th scope="col">Battery</th><th scope="col">Cost</th></tr></thead>
+                <tbody>
+                  {sensitivity.map((item) => (
+                    <tr key={item.id}>
+                      <td className="sens-case">{item.label}</td>
+                      <td>{item.pvKwp.toFixed(1)} kWp</td>
+                      <td>{item.inverterAcKw.toFixed(1)} kW</td>
+                      <td>{item.batteryUsableKwh.toFixed(1)} kWh</td>
+                      <td>{item.currency} {item.capex.toLocaleString("en")}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {sensitivityExcluded.length > 0 && (
+              <ul className="sensitivity-exclusions">
+                {sensitivityExcluded.map((item) => (
+                  <li key={item.id}>
+                    <strong>{item.label}</strong> not shown: {item.reason}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </details>
+        </div>
       </details>
     </section>
   );
@@ -185,12 +224,15 @@ export function PlanStepper({
   const equipmentCatalog = useEquipmentCatalog(initialCatalog, draft.countryCode);
   const catalog = equipmentCatalog.catalog ?? initialCatalog;
   const [showEv, setShowEv] = useState(() => (initialDraft?.evChargerCount ?? 0) > 0);
-  const [assessmentName, setAssessmentName] = useState(scenarioName ?? "");
   const [selectedSiteId, setSelectedSiteId] = useState(initialProjectId);
+  // New assessments start with a name from the project; it follows the
+  // project choice until the person types their own.
+  const [assessmentName, setAssessmentName] = useState(() => scenarioName ?? suggestedAssessmentName(sites.find(site => site.id === initialProjectId)?.name));
+  const [nameEdited, setNameEdited] = useState(Boolean(scenarioName));
   const [publishing, setPublishing] = useState(false);
   const draftKey = scenarioId ? `scenario:${scenarioId}` : `new:${initialProjectId}`;
   const autosave = useAssessmentDraft(draftKey, {draft, name: assessmentName, siteId: selectedSiteId, step}, restored => {
-    setDraft(restored.draft); setAssessmentName(restored.name); setSelectedSiteId(restored.siteId);
+    setDraft(restored.draft); setAssessmentName(restored.name); setNameEdited(true); setSelectedSiteId(restored.siteId);
     setStep(restored.step); setShowEv(restored.draft.evChargerCount > 0);
   }, publishing);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -208,6 +250,7 @@ export function PlanStepper({
 
   function changeProject(siteId: string) {
     setSelectedSiteId(siteId);
+    if (!nameEdited) setAssessmentName(suggestedAssessmentName(sites.find(site => site.id === siteId)?.name));
     const country = sites.find(site => site.id === siteId)?.countryCode;
     if (country) changeMarket(country);
   }
@@ -261,7 +304,7 @@ export function PlanStepper({
           </button>
         ))}
       </nav>
-      <p className="ws-muted">Step {step + 1} of 3. Your draft saves automatically. When you are ready, select Calculate my system on the last step.</p>
+      <p className="ws-muted">Step {step + 1} of 3. When you are ready, select Calculate my system on the last step.</p>
       <div className="plan-calculator guided-assessment">
       {/* Column A: Inputs */}
       <div className="calc-col calc-col-inputs" hidden={step !== 0}>
@@ -274,16 +317,16 @@ export function PlanStepper({
         </div>
         <div className="calc-section assessment-project-section">
           {sites.length > 0 ? (
-            <label>
+            <label className="assessment-project-field">
               <span className="field-name">Project</span>
-              <select value={selectedSiteId} onChange={(e) => changeProject(e.target.value)} disabled={!!scenarioId}>
+              <select value={selectedSiteId} onChange={(e) => changeProject(e.target.value)} disabled={!!scenarioId} aria-describedby="assessment-project-hint">
                 {sites.map((site) => (
                   <option key={site.id} value={site.id}>
                     {site.name} ({site.systems.join(" + ")})
                   </option>
                 ))}
               </select>
-              <small className="field-hint">
+              <small className="field-hint" id="assessment-project-hint">
                 {scenarioId ? "This option belongs to this project." : "Choose which project this assessment is for."} Prices and sunlight use {market.label} ({market.currency}).
               </small>
             </label>
@@ -299,8 +342,8 @@ export function PlanStepper({
         <div className="assessment-section-grid">
 
         <div className="calc-section assessment-upload-section">
-          <h3 style={{ fontSize: "14px", fontWeight: "600", marginBottom: "12px" }}>Upload your bill or documents (optional)</h3>
-          <p style={{ fontSize: "13px", color: "var(--text-muted)", marginBottom: "12px" }}>
+          <h3 className="assessment-upload-title">Upload your bill or documents (optional)</h3>
+          <p className="assessment-upload-text">
             A photo or PDF of your electricity bill helps fill in your answers. Check the details before using them.
           </p>
           <SecureUploadZone 
@@ -330,12 +373,12 @@ export function PlanStepper({
             {draft.gridAvailable && (
               <>
                 <div className="calc-grid-2col">
-                  <NumberField label="Electricity price" suffix={`${market.currency}/kWh`} value={draft.offPeakPriceMajor} step={0.5} onChange={(v) => update("offPeakPriceMajor", v)} hint="From your utility bill." />
-                  <NumberField label="Peak rate" suffix={`${market.currency}/kWh, ${draft.peakStartHour}:00-${draft.peakEndHour}:00`} value={draft.peakPriceMajor} step={0.5} onChange={(v) => update("peakPriceMajor", v)} hint="Set 0 for flat tariff." />
+                  <NumberField label="Electricity price" suffix={`${market.currency}/kWh`} value={draft.offPeakPriceMajor} step={0.5} onChange={(v) => update("offPeakPriceMajor", v)} blankWhenZero placeholder="From your bill" hint="The price per kWh on your electricity bill." />
+                  <NumberField label="Peak-hour price" suffix={`${market.currency}/kWh, ${draft.peakStartHour}:00-${draft.peakEndHour}:00`} value={draft.peakPriceMajor} step={0.5} onChange={(v) => update("peakPriceMajor", v)} hint="Leave 0 if you pay one price all day." />
                 </div>
                 <div className="calc-grid-2col">
-                  <NumberField label="Demand charge" suffix={`${market.currency}/kW/mo`} value={draft.demandChargePerKwMajor ?? 0} step={10} onChange={(v) => update("demandChargePerKwMajor", v === 0 ? null : v)} hint="Monthly peak kW charge." />
-                  <NumberField label="Outage duration" suffix="hours" value={draft.outageDurationHours} max={24} onChange={(v) => update("outageDurationHours", Math.round(v))} hint="Set 0 for uninterrupted grid." />
+                  <NumberField label="Demand charge" suffix={`${market.currency}/kW/mo`} value={draft.demandChargePerKwMajor ?? 0} step={10} onChange={(v) => update("demandChargePerKwMajor", v === 0 ? null : v)} hint="Only if your bill charges per kW each month. Otherwise leave 0." />
+                  <NumberField label="Outage duration" suffix="hours" value={draft.outageDurationHours} max={24} onChange={(v) => update("outageDurationHours", Math.round(v))} hint="Typical power cut length. Leave 0 if power rarely goes off." />
                 </div>
                 {draft.outageDurationHours > 0 ? (
                   <NumberField label="Outage start" suffix="hour of day" value={draft.outageStartHour} max={23} onChange={(v) => update("outageStartHour", Math.round(v))} />
@@ -344,8 +387,8 @@ export function PlanStepper({
                 {/* Collapsible Regional Tariff Inspector */}
                 <details className="calc-tariff-inspector-drawer">
                   <summary className="calc-tariff-inspector-summary">
-                    <span>⚡ Regional Tariff Schedules &amp; Bill Verifier</span>
-                    <small>Official Time-of-Use, E-Mobility, Commercial schedules and utility bill calculations</small>
+                    <span>Look up official electricity prices</span>
+                    <small>Find your price in the official schedules, or check a bill total</small>
                   </summary>
                   <div className="calc-tariff-inspector-body">
                     <TariffInspector
@@ -377,16 +420,16 @@ export function PlanStepper({
                   const applied = draft.offPeakPriceMajor === approved.rateMajor;
                   return (
                     <div className={`approved-tariff-note${applied ? " applied" : ""}`} style={{ marginBottom: "12px" }}>
-                      <strong>{applied ? "Using approved rate" : "Approved tariff on record"}</strong>
+                      <strong>{applied ? "Using the reviewed price" : "Reviewed price on record"}</strong>
                       <p>{approved.rateMajor} {market.currency}/kWh &middot; {approved.sourceTitle} &middot; v{approved.version}</p>
                       {!applied && (
-                        <button type="button" className="link-button" onClick={() => update("offPeakPriceMajor", approved.rateMajor)}>Apply this rate</button>
+                        <button type="button" className="link-button" onClick={() => update("offPeakPriceMajor", approved.rateMajor)}>Use this price</button>
                       )}
                     </div>
                   );
                 })()}
 
-                <Toggle label="Export to grid permitted" checked={draft.exportAllowed} onChange={(v) => update("exportAllowed", v)} />
+                <Toggle label="Can sell extra solar to the grid" checked={draft.exportAllowed} onChange={(v) => update("exportAllowed", v)} />
                 {draft.exportAllowed && (
                   <div className="calc-export-fields" style={{ padding: "10px 12px", background: "#f8faf6", borderRadius: "8px", border: "1px solid #dbe3d6", marginTop: "4px" }}>
                     <div className="calc-grid-2col">
@@ -415,7 +458,7 @@ export function PlanStepper({
                       <NumberField label="Export limit" suffix="% of PV capacity" value={draft.exportCapPctOfPv ?? 20} step={5} max={100} onChange={(v) => update("exportCapPctOfPv", v)} hint="e.g. 20% reflects rooftop solar policy." />
                     )}
                     <label style={{ marginTop: "6px" }}>
-                      <span className="field-name">Export Settlement</span>
+                      <span className="field-name">How exported power is paid</span>
                       <select value={draft.netting} onChange={(e) => update("netting", e.target.value as PlanDraft["netting"])}>
                         <option value="feed-in">Feed-in credit (each kWh compensated)</option>
                         <option value="net-metering">Net metering (exports offset imports)</option>
@@ -434,17 +477,17 @@ export function PlanStepper({
           <div className="calc-section-body">
             <NumberField label="Daily electricity use" hint="Find the kWh used on your electricity bill and divide by the number of days. Starting values are estimates; replace them with your own." suffix="kWh/day" value={draft.dailyLoadKwh} step={1} onChange={(v) => update("dailyLoadKwh", v)} />
             <ApplianceLoadBuilder onApply={profile=>{ update("measuredLoadKwByHour",profile.hourlyKw);update("measuredLoadSource",profile.source);update("dailyLoadKwh",profile.dailyKwh);update("peakLoadKw",profile.peakKw); }} />
-            <NumberField label="Highest power needed" suffix="kW" value={draft.peakLoadKw} step={0.5} onChange={(v) => update("peakLoadKw", v)} hint="Maximum simultaneous demand across all connected loads." />
-            <NumberField label="Power needed during an outage" suffix="kW" value={draft.essentialLoadKw} step={0.5} max={draft.peakLoadKw} onChange={(v) => update("essentialLoadKw", v)} hint="Critical loads that must remain powered during a grid outage." />
+            <NumberField label="Highest power needed" suffix="kW" value={draft.peakLoadKw} step={0.5} onChange={(v) => update("peakLoadKw", v)} hint="Everything that can run at the same time." />
+            <NumberField label="Power needed during an outage" suffix="kW" value={draft.essentialLoadKw} step={0.5} max={draft.peakLoadKw} onChange={(v) => update("essentialLoadKw", v)} hint="Only what must keep running in a power cut." />
             <NumberField label="How long should backup last?" suffix="hours" value={draft.backupHours} step={0.5} max={168} onChange={(v) => update("backupHours", v)} />
             <label>
-              <span className="field-name">Load Profile</span>
+              <span className="field-name">When do you use most electricity?</span>
               <select value={draft.loadShape} onChange={(e) => update("loadShape", e.target.value as LoadShapeId)}>
                 {Object.entries(LOAD_SHAPES).map(([id, s]) => (
                   <option key={id} value={id}>{s.label}</option>
                 ))}
               </select>
-              <small className="field-hint">Template shape applied when no measured demand profile is loaded.</small>
+              <small className="field-hint">Used unless you upload meter readings.</small>
             </label>
             <MeasuredLoadImport onImport={(profile) => {
               update("measuredLoadKwByHour", profile.hourlyKw);
@@ -471,7 +514,7 @@ export function PlanStepper({
               {showEv && (
                 <div className="calc-ev-fields">
                   <label>
-                    <span className="field-name">Fleet Charging Preset</span>
+                    <span className="field-name">Typical charging setup</span>
                     <select
                       defaultValue=""
                       onChange={(e) => {
@@ -527,9 +570,9 @@ export function PlanStepper({
               </label>
             </details>
             <details className="solar-override">
-              <summary>Custom or measured solar resource</summary>
+              <summary>Use your own sunlight measurements</summary>
               <NumberField
-                label="Daily Sun Hours"
+                label="Sun hours per day"
                 suffix="kWh/m2/day"
                 value={draft.peakSunHours}
                 step={0.1}
@@ -561,7 +604,7 @@ export function PlanStepper({
               />
               <RooftopShadingControl draft={draft} update={update} />
               <NumberField
-                label="Daytime Ambient Temperature"
+                label="Daytime temperature"
                 suffix="deg C"
                 value={draft.ambientTempC}
                 min={-20}
@@ -604,6 +647,8 @@ export function PlanStepper({
           <span style={{ textAlign: "right" }}>Suggested from your answers</span>
         </div>
         <div className="calc-section-body">
+          {equipmentCatalog.ready && <RecommendationCard draft={draft} catalog={catalog} />}
+          <h3 className="system-change-title">Change the system</h3>
           <Toggle label="Suggest a system for me" checked={draft.autoSize} onChange={(v) => update("autoSize", v)} />
           {!draft.autoSize && (
             <div className="ws-form" style={{ marginTop: 8 }}>
@@ -636,7 +681,6 @@ export function PlanStepper({
           )}
           {equipmentCatalog.ready && <EquipmentSelection draft={draft} catalog={catalog} onChange={patch => setDraft({ ...draft, ...patch })} />}
           <WorkbookSizingOptions draft={draft} onChange={(patch) => setDraft({ ...draft, ...patch })} />
-          {equipmentCatalog.ready && <RecommendationCard draft={draft} catalog={catalog} />}
 
           <details className="engineering-details" style={{ marginTop: 8 }}>
             <summary>Engineering options</summary>
@@ -708,12 +752,29 @@ export function PlanStepper({
           </div>
           <span style={{ textAlign: "right" }}>Estimates, not a final quote</span>
         </div>
-        {step === 2 && equipmentCatalog.ready && <PreviewPanel draft={draft} catalog={catalog} />}
         <div className="calc-actions">
+            <SaveScenarioForm
+              disabled={!equipmentCatalog.ready}
+              tariffPreset={tariffEvidencePreset(draft, regionalTariffs ?? [])}
+              sites={sites}
+              draft={draft}
+              scenarioId={scenarioId}
+              name={assessmentName}
+              onNameChange={(name) => { setNameEdited(true); setAssessmentName(name); }}
+              siteId={selectedSiteId}
+              draftKey={draftKey}
+              onPublishingChange={setPublishing}
+              defaultEffectiveFrom={draft.countryCode === "KE" ? surchargesEffectiveFrom : undefined}
+              estimate={step === 2 && equipmentCatalog.ready ? (
+                <section className="assessment-estimate" aria-labelledby="assessment-estimate-title">
+                  <h3 id="assessment-estimate-title">Your estimate</h3>
+                  <PreviewPanel draft={draft} catalog={catalog} />
+                </section>
+              ) : null}
+            />
             <button
               type="button"
               className="text-link"
-              style={{ width: "100%" }}
               onClick={() => {
                 try {
                   const now = Date.now();
@@ -727,20 +788,8 @@ export function PlanStepper({
                 }
               }}
             >
-              Try an idea first (opens a new tab)
+              Try a change without saving (opens a new tab)
             </button>
-            <SaveScenarioForm
-              disabled={!equipmentCatalog.ready}
-              tariffPreset={tariffEvidencePreset(draft, regionalTariffs ?? [])}
-              sites={sites}
-              draft={draft}
-              scenarioId={scenarioId}
-              name={assessmentName}
-              onNameChange={setAssessmentName}
-              siteId={selectedSiteId}
-              draftKey={draftKey}
-              onPublishingChange={setPublishing}
-            />
           </div>
       </div>
     </div>

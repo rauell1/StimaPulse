@@ -200,7 +200,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
         <p className="eyebrow">Recommendation</p>
         <h2>{outputs ? "Your recommended system" : nextStep.kind === "calculation-in-progress" ? "Calculating your results" : "Your results are not ready yet"}</h2>
         {!outputs && nextStep.kind === "calculation-in-progress" ? (
-          <p className="ws-muted">This usually takes a minute or two. Your results appear here automatically, and you can leave this page while you wait.</p>
+          <p className="ws-muted">This usually takes about two minutes. Your report opens automatically when it is ready, and you can leave this page while you wait.</p>
         ) : !outputs ? (
           <div>
             <p className="ws-muted">Complete your assessment to see an equipment recommendation and estimated savings.</p>
