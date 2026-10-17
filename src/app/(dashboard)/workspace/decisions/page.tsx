@@ -302,7 +302,7 @@ export default async function DecisionsPage({
         {activeSection === "market-data" && (
         <section className="settings-card" id="market-data">
           <p className="eyebrow">Market data</p><h2>Electricity prices and other sources</h2>
-          <p className="ws-muted">Submit a sourced record for independent review. Submission does not activate it.</p>
+          <p className="ws-muted">See the <Link href="/workspace/electricity-prices">electricity prices we use</Link> for new assessments. To add a price or source of your own, submit a sourced record for independent review. Submission does not activate it.</p>
           <MarketDataForm />
           {summary.recentMarketData.length > 0 && (
             <ul className="settings-records">

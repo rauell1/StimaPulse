@@ -91,7 +91,7 @@ export function PreviewPanel({ draft, catalog = DEFAULT_SIZING_CATALOG }: { draf
     );
   }
 
-  const { dispatch, financial, warnings, metadata } = outcome.result;
+  const { dispatch, financial, warnings } = outcome.result;
   const activeDraft = outcome.activeDraft;
   const sizing = outcome.sizing;
   if (!activeDraft || !sizing) return null;
@@ -117,7 +117,7 @@ export function PreviewPanel({ draft, catalog = DEFAULT_SIZING_CATALOG }: { draf
       <details className="simple-disclosure">
         <summary>View energy and calculation details</summary>
       <p className="preview-authority" role="note">
-        Planning preview | {metadata.engineName} v{metadata.engineVersion}
+        Quick estimate, made in your browser
       </p>
 
       <p className="preview-provenance" role="note">

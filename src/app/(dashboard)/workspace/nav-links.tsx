@@ -24,6 +24,8 @@ const TOOL_DESTINATIONS: readonly Destination[] = [
   },
   { href: "/workspace/simulate", label: "Try an idea", description: "Test a change without saving" },
   { href: "/workspace/water", label: "Water and pumping", description: "Plan borehole energy demand" },
+  // Opens the StimaPulse AI drawer over Home; never shown as the current page.
+  { href: "/workspace?ai=true", label: "Ask StimaPulse AI", description: "Questions about your projects" },
 ];
 
 export function WorkspaceNavLinks({ role, isSuperAdmin = false }: { role: OrganizationRole, isSuperAdmin?: boolean }) {

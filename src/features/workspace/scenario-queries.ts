@@ -255,6 +255,7 @@ async function latestRunFor(
 export interface MostActionableScenario {
   id: string;
   name: string;
+  siteId: string;
   siteName: string;
   latestRun: { id: string; hasOutputs: boolean; createdAt: Date } | null;
   hasInFlightRun: boolean;
@@ -303,6 +304,7 @@ export async function mostActionableScenario(
       scenario: {
         id: row.id,
         name: row.name,
+        siteId: row.siteId,
         siteName: row.siteName,
         latestRun,
         hasInFlightRun,

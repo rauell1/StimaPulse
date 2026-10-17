@@ -1582,3 +1582,17 @@ body:has(.workspace-page) > .skip-link[href="#main-content"]{display:none}
 
 /* Public pages read better ragged-right than justified. */
 .public-main :is(p,li,dd,blockquote),.site-footer :is(p,li){text-align:left}
+
+/* Calculation history: final runs first, quick estimates and the new-run form on request */
+.run-history-estimates { margin-top:16px; }
+.calculate-again { margin-top:20px; }
+.calculate-again > summary { list-style:none; display:inline-flex; cursor:pointer; }
+.calculate-again > summary::-webkit-details-marker { display:none; }
+.calculate-again[open] > summary { margin-bottom:12px; }
+.compare-picker { display:grid; gap:16px; max-width:560px; }
+.compare-picker label { display:grid; gap:6px; font-weight:600; }
+.compare-picker select { min-height:44px; max-width:100%; }
+.compare-picker .primary-button { justify-self:start; border:0; cursor:pointer; }
+.water-add-borehole > summary { list-style:none; display:inline-flex; cursor:pointer; }
+.water-add-borehole > summary::-webkit-details-marker { display:none; }
+.water-add-borehole[open] > summary { margin-bottom:12px; }

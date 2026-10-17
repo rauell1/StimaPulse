@@ -16,6 +16,7 @@ import { evaluateOperations } from "@/lib/operations/heartbeat";
 import { loadOperationsStatus } from "@/lib/operations/jobs";
 import { checkDeliveryServices } from "@/lib/operations/service-health";
 import { loadHeartbeats } from "@/lib/operations/heartbeat-store";
+import { loadKplcStatus } from "@/lib/tariffs/kplc-status-store";
 
 export const dynamic = "force-dynamic";
 
@@ -91,6 +92,15 @@ export default async function HealthPage() {
     checks.push({ name: "Plan emails", status: failed || overdue ? "error" : "ok", details: `Failed: ${failed}; waiting over 10 minutes: ${overdue}. Check Plan Requests & Payments and the one-minute notification schedule.` });
   } catch { checks.push({ name: "Plan emails", status: "error", details: "Plan notification status is unavailable. Check the billing migration and database connectivity." }); }
 
+  const priceStatus = await loadKplcStatus().catch(() => null);
+  checks.push({
+    name: "Electricity price updates",
+    status: priceStatus?.healthy ? "ok" : "error",
+    details: priceStatus
+      ? `${priceStatus.message} Last attempt: ${priceStatus.lastAttemptAt ?? "not yet"}; last success: ${priceStatus.lastSuccessfulAt ?? "not yet"}; last price publication: ${priceStatus.lastPricesChangedAt ?? "not yet"}.`
+      : "Price check status is unavailable. Try refreshing.",
+  });
+
   return (
     <div style={{ maxWidth: 1000, display: "flex", flexDirection: "column", gap: "2rem" }}>
       <header>
@@ -116,6 +126,17 @@ export default async function HealthPage() {
           );
         })}
       </div>
+      <section aria-labelledby="price-updates-heading">
+        <h2 id="price-updates-heading">Electricity price updates</h2>
+        <p>StimaTracker is the trusted price source. Scheduled checks run through cron-job.org twice each month. Base price checks do not make older monthly adjustments current.</p>
+        <details>
+          <summary>Quick cron-job.org test</summary>
+          <p>Choose Test run in cron-job.org, then refresh this page. The last success should advance. The job response must be JSON with job &ldquo;kplc-tariff-sync&rdquo; and status &ldquo;ok&rdquo;, not a website page.</p>
+          <p>A successful test proves the endpoint worked. Confirm the job is enabled with the correct schedule in cron-job.org.</p>
+          <p><a href="/api/cron/scan-kplc-tariffs/status" target="_blank" rel="noopener noreferrer">Open read-only job status</a></p>
+          {priceStatus?.lastError && <p>Check result: {priceStatus.lastError}. Current published prices are preserved.</p>}
+        </details>
+      </section>
       <section style={{ marginTop: "2rem" }} aria-labelledby="failed-jobs-heading">
         <h2 id="failed-jobs-heading">Failed background jobs</h2>
         <p>Review the recorded failure and Vercel or QStash delivery logs before retrying. A retry requires a verified administrator who signed in within the last 30 minutes. Up to 50 recent failures are shown.</p>

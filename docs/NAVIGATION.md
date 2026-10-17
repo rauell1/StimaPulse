@@ -25,7 +25,9 @@ they remain available without custom keyboard behavior.
 The desktop workspace uses a persistent sidebar with these groups:
 
 - **Your work:** Home, Projects, and New assessment.
-- **Project tools:** Equipment, Try an idea, and Water and pumping.
+- **Project tools:** Equipment, Try an idea, Water and pumping, and Ask
+  StimaPulse AI (opens the assistant over Home; it is never shown as the
+  current page).
 - **Organization:** Support, Plan and usage, and (for owners and
   administrators) Your team and Organization settings.
 - **Platform:** the Admin hub for platform operators.
@@ -39,7 +41,20 @@ sidebar item is active on all three.
 **Quotes and costs** (`/workspace/decisions`) has no sidebar item. It belongs
 to one option and is reached from that option: journey step "5. Quotes and
 costs", the proposal toolbar and "Request supplier quotes" on the option page.
-Without a valid `?scenario=` the page asks which option to use.
+Without a valid `?scenario=` the page asks which option to use. Its "Prices
+and sources" task links to **Electricity prices we use**
+(`/workspace/electricity-prices`), which lists the base prices suggested for
+new assessments. The price tracker's operational status lives on the admin
+health page.
+
+**Compare** (`/workspace/projects/compare`) is linked from Projects ("compare
+two options side by side"). Without `?a=` and `?b=` it asks for two options
+instead of redirecting.
+
+**Account:** `/account` sends organization members to `/workspace/account`.
+People without an organization keep the standalone page so privacy and
+deletion controls stay available before onboarding. Active sessions show a
+readable device ("Chrome on Windows, last used 17 Oct 2026").
 
 On smaller screens, the sidebar becomes a native disclosure menu that displays
 the current destination. Selecting a link closes the menu. Organization and
@@ -54,16 +69,22 @@ security boundary.
 Project pages use a breadcrumb (`Projects / Site / Option / Stage`) and a
 five-stage journey:
 
-1. Overview
-2. Site inputs
-3. Recommendation
+1. Project
+2. Assessment
+3. Results
 4. Proposal
-5. Delivery
+5. Quotes and costs
 
 The active stage uses `aria-current="step"`. Proposal is shown as unavailable
 until the option has a calculated recommendation, rather than linking back to
-site inputs. Recommendation and proposal can
-target sections on the project overview until dedicated records are available.
+site inputs. "3. Results" opens the latest completed final (authoritative)
+report for the option's current inputs; before one exists it opens the
+project page's results section. A finished calculation opens its report.
+
+Calculation history lists final calculations first. Browser previews are
+labelled "Quick estimate" and sit behind "Show quick estimates", so they are
+never the first report opened. The price form for a new run appears only
+after "Calculate again".
 The journey scrolls horizontally when necessary rather than compressing labels
 below a readable size.
 

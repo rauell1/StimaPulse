@@ -9,9 +9,10 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { parseRecoveryEmail, parseResetPassword, PASSWORD_MIN_LENGTH } from "@/features/authentication/schemas/credentials";
 import { LogoMark } from "@/features/brand/logo";
+import { describeDevice } from "@/features/authentication/device-label";
 
 function AuthShell({ children }: { children: React.ReactNode }) {
-  return <main className="auth-page auth-page-single"><section className="auth-panel">
+  return <main id="main-content" tabIndex={-1} className="auth-page auth-page-single"><section className="auth-panel">
     <Link className="brand" href="/" aria-label="StimaPulse home"><LogoMark size={28} /><span>StimaPulse</span></Link>
     {children}
   </section></main>;
@@ -81,7 +82,7 @@ export function ResetPasswordForm({ token }: { token: string | null }) {
   </AuthShell>;
 }
 
-type SessionRecord = { id: string; token: string; expiresAt: Date; ipAddress?: string | null; userAgent?: string | null };
+type SessionRecord = { id: string; token: string; expiresAt: Date; updatedAt?: Date | string | null; createdAt?: Date | string | null; ipAddress?: string | null; userAgent?: string | null };
 
 export function EmailVerificationForm() {
   const [email, setEmail] = useState("");
@@ -149,7 +150,7 @@ export function SessionManager() {
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.assign("/auth/sign-in");
   }
-  return <section className="ws-card account-sessions"><h2>Active sessions</h2><p>Review devices with access to your account and revoke anything you do not recognize.</p><p role="status" aria-live="polite">{status}</p><ul>{sessions.map((session) => <li key={session.id}><div><strong>{session.userAgent || "Unknown browser"}</strong><span>{session.ipAddress || "IP unavailable"} | expires {new Date(session.expiresAt).toLocaleDateString()}</span></div><button type="button" onClick={() => revoke(session.token)}>Revoke</button></li>)}</ul><div className="account-actions"><button type="button" onClick={revokeOthers}>Sign out other sessions</button><button type="button" onClick={revokeAll}>Sign out everywhere</button></div></section>;
+  return <section className="ws-card account-sessions"><h2>Active sessions</h2><p>Review devices with access to your account and revoke anything you do not recognize.</p><p role="status" aria-live="polite">{status}</p><ul>{sessions.map((session) => <li key={session.id}><div><strong>{describeDevice(session.userAgent)}, last used {new Date(session.updatedAt ?? session.createdAt ?? session.expiresAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}</strong><span>{session.ipAddress ? `IP address ${session.ipAddress}` : "IP address unavailable"}</span></div><button type="button" onClick={() => revoke(session.token)}>Revoke</button></li>)}</ul><div className="account-actions"><button type="button" onClick={revokeOthers}>Sign out other sessions</button><button type="button" onClick={revokeAll}>Sign out everywhere</button></div></section>;
 }
 
 export function ConsentAnalytics() {

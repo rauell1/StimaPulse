@@ -38,8 +38,8 @@ export default async function WaterPage({
           <p className="eyebrow">
             <span /> Water & Pumping
           </p>
-          <h1>Water-energy intelligence.</h1>
-          <p className="ws-muted">Plan borehole production, pumping energy and storage without mixing predictions with field measurements.</p>
+          <h1>Plan borehole pumping</h1>
+          <p className="ws-muted">Record each borehole, then plan how much water it can give, the pumping energy it needs and the storage to match. Field test results are kept apart from estimates.</p>
         </div>
       </header>
 
@@ -59,8 +59,8 @@ export default async function WaterPage({
           <section className="ws-card">
             <div className="water-section-head">
               <div>
-                <p className="eyebrow"><span /> Asset foundation</p>
-                <h2>Borehole passports</h2>
+                <p className="eyebrow"><span /> Step 1</p>
+                <h2>Your boreholes</h2>
                 {filterSite && (
                   <p className="ws-muted">
                     Showing {filterSite.name} only. <Link href="/workspace/water">Show all projects</Link>
@@ -68,8 +68,8 @@ export default async function WaterPage({
                 )}
               </div>
               {canWrite && boreholes.length > 0 && (
-                <details>
-                  <summary>Add borehole</summary>
+                <details className="water-add-borehole">
+                  <summary className="primary-button">+ Add borehole</summary>
                   <BoreholeForm sites={enabledSites} />
                 </details>
               )}
@@ -117,8 +117,8 @@ export default async function WaterPage({
             <section className="ws-card">
               <div className="water-section-head">
                 <div>
-                  <p className="eyebrow"><span /> Field record</p>
-                  <h2>Test pumping - recent</h2>
+                  <p className="eyebrow"><span /> Step 2</p>
+                  <h2>Recent pumping tests</h2>
                 </div>
                 {canWrite && (
                   <details>

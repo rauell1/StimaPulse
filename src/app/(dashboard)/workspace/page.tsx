@@ -7,6 +7,7 @@ import { nextStepFor, presentNextStep } from "@/features/workspace/next-step";
 import { safeQuery } from "@/features/workspace/safe-query";
 import { DegradedNotice } from "@/features/workspace/components/degraded-notice";
 import { ContinueHero } from "@/features/workspace/components/continue-hero";
+import { optionLabel } from "@/features/workspace/option-label";
 import { SkeletonCards } from "@/features/workspace/components/page-skeleton";
 
 export const dynamic = "force-dynamic";
@@ -27,7 +28,15 @@ async function HomeContent({ organizationId }: { organizationId: string }) {
     ]),
   );
   if (!result.ok) return <DegradedNotice />;
-  const [stats, heroScenario, recent] = result.data;
+  const [stats, heroScenario, recentOptions] = result.data;
+  // One row (and one next-step link) per project, newest option first, and
+  // never the option the "Next step" card already shows.
+  const seenProjects = new Set<string>(heroScenario ? [heroScenario.siteId] : []);
+  const recent = recentOptions.filter((option) => {
+    if (seenProjects.has(option.siteId)) return false;
+    seenProjects.add(option.siteId);
+    return true;
+  });
   const fallback = heroScenario
     ? undefined
     : stats.siteCount === 0
@@ -51,7 +60,7 @@ async function HomeContent({ organizationId }: { organizationId: string }) {
       {recent.length > 0 && (
         <section className="saved-assessments" aria-label="Your projects">
           <div className="projects-section-heading">
-            <h2>Your projects</h2>
+            <h2>{heroScenario ? "Your other projects" : "Your projects"}</h2>
           </div>
           <ul className="assessment-list">
             {recent.map((option) => {
@@ -60,8 +69,8 @@ async function HomeContent({ organizationId }: { organizationId: string }) {
               return (
                 <li key={option.id}>
                   <div>
-                    <h3><Link href={`/workspace/projects/${option.id}`}>{option.name}</Link></h3>
-                    <p>{option.siteName} · {view.status}</p>
+                    <h3><Link href={`/workspace/projects/${option.id}`}>{optionLabel(option.siteName, option.name)}</Link></h3>
+                    <p>{view.status}</p>
                   </div>
                   {action && <Link className="text-link" href={action.href}>{action.label}</Link>}
                 </li>

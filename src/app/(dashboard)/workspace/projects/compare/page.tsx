@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getWorkspaceContext } from "@/features/workspace/queries";
-import { getScenario, type ScenarioDetail } from "@/features/workspace/scenario-queries";
+import { getScenario, listScenarios, type ScenarioDetail, type ScenarioListItem } from "@/features/workspace/scenario-queries";
 import { marketFor } from "@/features/workspace/plan-draft";
 import { safeQuery } from "@/features/workspace/safe-query";
 import { DegradedNotice } from "@/features/workspace/components/degraded-notice";
@@ -9,7 +9,7 @@ import { formatMoneyMinor } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Compare scenarios" };
+export const metadata = { title: "Compare options" };
 
 /**
  * Side-by-side comparison rendered from PERSISTED runs - never recomputed
@@ -34,9 +34,12 @@ export default async function ComparePage({
   if (!context || !organization) redirect("/auth/sign-in");
 
   const { a, b } = await searchParams;
-  // Comparing starts from the projects list ("Compare" on an option), so send
-  // people there instead of a 404 when no pair has been chosen yet.
-  if (!a || !b) redirect("/workspace/projects");
+  // Without a chosen pair, ask for two options instead of redirecting away.
+  if (!a || !b || a === b) {
+    const options = await safeQuery("compare options", () => listScenarios(organization.id, null, 50));
+    if (!options.ok) return <DegradedNotice />;
+    return <ChooseOptions options={options.data.items} first={a ?? b} />;
+  }
 
   const pair = await safeQuery("compare scenarios", () =>
     Promise.all([
@@ -60,9 +63,9 @@ export default async function ComparePage({
     { label: "Site", get: (s) => s.siteName },
     { label: "Assumption version", hint: "the input set this result was produced from", get: (s) => String(s.assumptionVersion ?? "-") },
     {
-      label: "Engine",
+      label: "Calculation",
       get: (s) =>
-        s.latestRun ? `${s.latestRun.engineName} v${s.latestRun.engineVersion} (${s.latestRun.authority})` : "-",
+        s.latestRun ? (s.latestRun.authority === "authoritative" ? "Final calculation" : "Quick estimate") : "Not calculated yet",
     },
     { label: "Solar generation", hint: "kWh per day", numeric: true, get: (s) => value(s, (o) => o!.dispatch.solarKwhDay.toFixed(1)) },
     {
@@ -121,10 +124,10 @@ export default async function ComparePage({
         <p className="eyebrow">
           <span /> Compare
         </p>
-        <h1>Side by side.</h1>
+        <h1>Compare two options</h1>
         <p className="ws-muted">
-          Values come from each scenario&apos;s stored run - inputs, engine, and
-          data versions are recorded with every number shown.
+          Values come from each option&apos;s saved final calculation, so
+          what you compare is exactly what was calculated.
         </p>
       </header>
 
@@ -159,6 +162,45 @@ export default async function ComparePage({
         </table>
       </div>
 
+      <Link className="text-link" href="/workspace/projects">← All projects</Link>
+    </main>
+  );
+}
+
+function ChooseOptions({ options, first }: { options: ScenarioListItem[]; first?: string }) {
+  const label = (o: ScenarioListItem) => (o.name === o.siteName ? o.name : `${o.siteName} · ${o.name}`);
+  return (
+    <main>
+      <header className="ws-header">
+        <p className="eyebrow">
+          <span /> Compare
+        </p>
+        <h1>Compare two options</h1>
+        <p className="ws-muted">Choose two saved options to see their costs, savings and energy side by side.</p>
+      </header>
+      {options.length < 2 ? (
+        <section className="ws-card">
+          <h2>You need two options to compare</h2>
+          <p className="ws-muted">Save another option for a project, then come back here.</p>
+          <Link className="primary-button" href="/workspace/plan">New assessment</Link>
+        </section>
+      ) : (
+        <form className="ws-card compare-picker" action="/workspace/projects/compare" method="get">
+          <label>
+            First option
+            <select name="a" defaultValue={first ?? options[0].id} required>
+              {options.map((o) => <option key={o.id} value={o.id}>{label(o)}</option>)}
+            </select>
+          </label>
+          <label>
+            Second option
+            <select name="b" defaultValue={options.find((o) => o.id !== (first ?? options[0].id))?.id} required>
+              {options.map((o) => <option key={o.id} value={o.id}>{label(o)}</option>)}
+            </select>
+          </label>
+          <button className="primary-button" type="submit">Compare</button>
+        </form>
+      )}
       <Link className="text-link" href="/workspace/projects">← All projects</Link>
     </main>
   );

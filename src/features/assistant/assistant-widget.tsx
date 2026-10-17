@@ -11,7 +11,13 @@ export function AssistantWidget() {
   // Opens only when asked (?ai=true). ?run alone also marks a calculation the
   // project page is following, and must not cover its progress screen.
   const autoOpen = searchParams.get("ai") === "true";
-  const [userToggled, setUserToggled] = useState<boolean | null>(null);
+  // A manual open or close applies to the URL it happened on, so following an
+  // "Ask StimaPulse AI" link later opens the drawer again.
+  const urlKey = searchParams.toString();
+  const [toggle, setToggle] = useState<{ open: boolean; urlKey: string } | null>(null);
+  const userToggled = toggle && toggle.urlKey === urlKey ? toggle.open : null;
+  // Read the live URL so handlers registered once never keep a stale key.
+  const setUserToggled = (open: boolean) => setToggle({ open, urlKey: new URLSearchParams(window.location.search).toString() });
   const [expanded, setExpanded] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();

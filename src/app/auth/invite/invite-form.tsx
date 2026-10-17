@@ -35,7 +35,7 @@ export function InviteForm({ publicRegistration = false }: { publicRegistration?
     } catch { setError("We could not finish account setup. Check your email or ask for a new invitation."); }
     finally { setPending(false); }
   }
-  return <main className="auth-page"><section className="auth-panel">
+  return <main id="main-content" tabIndex={-1} className="auth-page"><section className="auth-panel">
     <Link className="brand" href="/"><LogoMark size={28} /><span>StimaPulse</span></Link>
     <h1>{complete ? "Your account is ready." : "Welcome to StimaPulse."}</h1>
     {complete ? <><p>Check your inbox for any email verification instructions, then sign in to name your organization and start your first system assessment.</p><Link className="primary-button" href="/auth/sign-in?next=%2Fworkspace">Continue to my workspace</Link></> : <>

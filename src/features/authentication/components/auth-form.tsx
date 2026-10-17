@@ -68,7 +68,7 @@ export function AuthForm({ registrationsEnabled = false }: { registrationsEnable
   }
 
   return (
-    <main className="auth-page">
+    <main id="main-content" tabIndex={-1} className="auth-page">
       <section className="auth-panel">
         <div className="auth-panel-top">
           <Link className="brand" href="/" aria-label="StimaPulse home">

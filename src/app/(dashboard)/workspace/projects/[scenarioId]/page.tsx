@@ -29,6 +29,49 @@ const RUN_STATUS_LABELS: Record<string, string> = {
   cancelled: "Cancelled",
 };
 
+/** Plain description of who made a run, instead of the engine name. */
+function runKindLabel(authority: string) {
+  return authority === "authoritative" ? "Final calculation" : "Quick estimate";
+}
+
+type HistoryRun = Awaited<ReturnType<typeof listRuns>>[number];
+
+function RunHistoryList({ runs, scenarioId }: { runs: HistoryRun[]; scenarioId: string }) {
+  return (
+    <ul className="run-history">
+      {runs.map((item) => (
+        <li key={item.id}>
+          <div>
+            <strong>{runKindLabel(item.authority)} · {RUN_STATUS_LABELS[item.status] ?? item.status}</strong>
+            <p className="ws-muted">
+              <LocalTime date={item.createdAt} />
+            </p>
+            {item.status === "failed" && <p role="status">{item.failureMessage ?? "The calculation could not finish. Please try again."}</p>}
+          </div>
+          {item.status === "queued" || item.status === "running" ? <CancelRunButton runId={item.id} /> : null}
+          <span className="run-links">
+            {item.status === "succeeded" && item.outputs ? (
+              <>
+                <Link className="ws-badge" href={`/workspace/projects/${scenarioId}/report/${item.id}`}>
+                  View report
+                </Link>
+                <a
+                  className="ws-badge"
+                  href={item.artifactStatus === "succeeded" && item.artifactReportId ? `/api/reports/${item.artifactReportId}/download` : `/api/runs/${item.id}/export`}
+                  download
+                >
+                  Data export
+                </a>
+              </>
+            ) : null}
+            <DeleteRunButton runId={item.id} />
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -106,6 +149,9 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
     ? formatMoneyMinor(minor, market.currency, market.minorUnitExponent, market.countryCode)
     : String(minor);
   const canDelete = context.organization.role === "owner" || context.organization.role === "admin";
+  // Final calculations first; browser previews are never the first thing opened.
+  const finalRuns = runs.filter((item) => item.authority === "authoritative");
+  const quickEstimates = runs.filter((item) => item.authority !== "authoritative");
 
   return (
     <main>
@@ -140,7 +186,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
         </div>
       </header>
 
-      <ResultProgress active={followed ? ["queued", "running"].includes(followed.status) : hasInFlightRun} resultHref={followed?.status === "succeeded" && followed.outputs ? `/workspace/projects/${scenario.id}#recommendation` : undefined} />
+      <ResultProgress active={followed ? ["queued", "running"].includes(followed.status) : hasInFlightRun} resultHref={followed?.status === "succeeded" && followed.outputs ? `/workspace/projects/${scenario.id}/report/${followed.id}` : undefined} />
       {followed && ["failed", "cancelled"].includes(followed.status) && <p role="alert">{followed.status === "failed" ? "This calculation could not finish. Your inputs are saved. Review them and calculate again." : "Calculation stopped. Your inputs remain saved."} <Link href={`/workspace/projects/${scenario.id}/assessment`}>Review and retry</Link></p>}
       <ProjectJourney
         scenarioId={scenario.id}
@@ -252,7 +298,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
 
             {hasRecommendation && (
               <div className="scenario-toolbar project-section-actions">
-                <Link className="primary-button" href={`/workspace/decisions?section=procurement&scenario=${scenario.id}`}>
+                <Link className="secondary-button" href={`/workspace/decisions?section=procurement&scenario=${scenario.id}`}>
                   Request supplier quotes →
                 </Link>
               </div>
@@ -270,50 +316,38 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
         )}
       </section>
 
-      <section className="ws-card" aria-label="Calculation History and Engineering Reports">
+      <section className="ws-card" aria-label="Calculations and reports">
         <div className="run-history-heading">
           <div>
             <p className="eyebrow">Calculations and reports</p>
             <h2>Calculation history</h2>
           </div>
-          <RequestRunButton scenarioId={scenario.id} tariffPreset={tariffPreset} />
         </div>
 
         {runs.length === 0 ? (
           <p className="ws-muted">No calculations yet.</p>
         ) : (
-          <ul className="run-history">
-            {runs.map((item) => (
-              <li key={item.id}>
-                <div>
-                  <strong>{RUN_STATUS_LABELS[item.status] ?? item.status}</strong>
-                  <p className="ws-muted">
-                    <LocalTime date={item.createdAt} /> · {item.engineName} v{item.engineVersion}
-                  </p>
-                  {item.status === "failed" && <p role="status">{item.failureMessage ?? "The calculation could not finish. Please try again."}</p>}
-                </div>
-                {item.status === "queued" || item.status === "running" ? <CancelRunButton runId={item.id} /> : null}
-                <span className="run-links">
-                  {item.status === "succeeded" && item.outputs ? (
-                    <>
-                      <Link className="ws-badge" href={`/workspace/projects/${scenario.id}/report/${item.id}`}>
-                        Engineering report
-                      </Link>
-                      <a
-                        className="ws-badge"
-                        href={item.artifactStatus === "succeeded" && item.artifactReportId ? `/api/reports/${item.artifactReportId}/download` : `/api/runs/${item.id}/export`}
-                        download
-                      >
-                        Data export
-                      </a>
-                    </>
-                  ) : null}
-                  <DeleteRunButton runId={item.id} />
-                </span>
-              </li>
-            ))}
-          </ul>
+          <>
+            {finalRuns.length > 0 ? (
+              <RunHistoryList runs={finalRuns} scenarioId={scenario.id} />
+            ) : (
+              <p className="ws-muted">No final calculations yet.</p>
+            )}
+            {quickEstimates.length > 0 && (
+              <details className="advanced-disclosure run-history-estimates">
+                <summary>Show quick estimates ({quickEstimates.length})</summary>
+                <p className="ws-muted">Quick estimates are made in your browser while you edit. They are not the final calculation.</p>
+                <RunHistoryList runs={quickEstimates} scenarioId={scenario.id} />
+              </details>
+            )}
+          </>
         )}
+
+        <details className="calculate-again">
+          <summary className="secondary-button">{finalRuns.length > 0 ? "Calculate again" : "Calculate my system"}</summary>
+          <p className="ws-muted">Confirm the electricity price, then start a new final calculation. Your current results stay in the history.</p>
+          <RequestRunButton scenarioId={scenario.id} tariffPreset={tariffPreset} />
+        </details>
       </section>
     </main>
   );

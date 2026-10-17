@@ -157,7 +157,7 @@ async function ProjectsListContent({
               <p className="eyebrow"><span /> Saved work</p>
               <h2>Recent options</h2>
             </div>
-            <p className="ws-muted">Open an earlier option or compare two side by side.</p>
+            <p className="ws-muted">Open an earlier option or <Link href="/workspace/projects/compare">compare two options side by side</Link>.</p>
           </div>
           {compareWith && (
             <p className="plan-step-note" role="status">
