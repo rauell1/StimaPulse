@@ -84,6 +84,7 @@ export default async function PlanPage({
         sites={energySites.map((site) => ({
           id: site.id,
           name: site.name,
+          countryCode: site.countryCode,
           systems: enabledSystemIds(site)
             .filter(isEnergySystem)
             .map((id) => systemById(id).shortLabel),

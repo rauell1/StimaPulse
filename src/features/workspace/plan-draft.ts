@@ -475,6 +475,27 @@ export function marketFor(countryCode: string): SupportedMarket {
   );
 }
 
+/**
+ * Moves a draft to another market: resets the sunlight estimate to that
+ * market's seasonal profile and, when no price has been entered yet, starts
+ * from the approved tariff on record. Unsupported codes leave the draft as is.
+ */
+export function withMarket(draft: PlanDraft, countryCode: string, approvedRateMajor?: number): PlanDraft {
+  if (draft.countryCode === countryCode || !SUPPORTED_MARKETS.some((m) => m.countryCode === countryCode)) return draft;
+  const seasonal = solarResourceFor(countryCode);
+  return {
+    ...draft,
+    countryCode,
+    monthlyPeakSunHours: seasonal.monthlyPeakSunHours,
+    monthlyAmbientTempC: seasonal.monthlyAmbientTempC,
+    solarSource: null,
+    solarDatasetVersion: null,
+    solarStudy: null,
+    solarIrradianceBasis: "panel-plane",
+    ...(approvedRateMajor !== undefined && draft.offPeakPriceMajor === 0 ? { offPeakPriceMajor: approvedRateMajor } : {}),
+  };
+}
+
 export function toMinor(major: number, exponent: number): number {
   return Math.round(major * 10 ** exponent);
 }

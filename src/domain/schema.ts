@@ -122,8 +122,25 @@ export const tariffWindowSchema = z.object({
   pricePerKwhMinor: minorUnits,
 });
 
+/**
+ * Who reviewed the prices and where they came from. A web link is optional so
+ * a paper bill can be recorded by description (e.g. "KPLC bill for September
+ * 2026, account ending 1234"); at least one of the two is always required.
+ */
+export const tariffEvidenceSchema = z.object({
+  sourceUrl: z.url().optional(),
+  sourceDescription: z.string().trim().min(1).max(200).optional(),
+  reviewedAt: z.iso.date(),
+  reviewedBy: z.string().min(1),
+  effectiveFrom: z.iso.date(),
+  effectiveTo: z.iso.date().nullable(),
+}).refine(evidence => evidence.sourceUrl !== undefined || evidence.sourceDescription !== undefined, {
+  message: "Describe the bill or price schedule, or add a link to it.",
+  path: ["sourceDescription"],
+});
+
 export const tariffSchema = z.object({
-  evidence: z.object({sourceUrl:z.url(),reviewedAt:z.iso.date(),reviewedBy:z.string().min(1),effectiveFrom:z.iso.date(),effectiveTo:z.iso.date().nullable()}).optional(),
+  evidence: tariffEvidenceSchema.optional(),
   currency: currencyCodeSchema,
   /** Windows must cover all 24 hours (validated by the engine). */
   windows: z.array(tariffWindowSchema).min(1),
