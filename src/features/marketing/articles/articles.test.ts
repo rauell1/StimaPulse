@@ -2,7 +2,9 @@ import { isValidElement, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import sitemap from "@/app/sitemap";
 import { GET as feed } from "@/app/(marketing)/articles/feed.xml/route";
+import nextConfig from "../../../../next.config";
 import { ARTICLES } from ".";
+import { RETIRED_ARTICLES } from "./retired";
 import { markdownText, renderMarkdown, safeHref } from "./markdown";
 
 vi.stubEnv("APP_BASE_URL", "https://stimapulse.com");
@@ -45,6 +47,16 @@ describe("articles", () => {
         expect(safeHref(href), `${article.slug}: ${href}`).not.toBeNull();
         if (href.startsWith("/")) expect(pages, `${article.slug}: ${href}`).toContain(href);
       }
+    }
+  });
+
+  it("redirects retired articles permanently to a published one", async () => {
+    const slugs = new Set(ARTICLES.map(article => article.slug));
+    const redirects = await nextConfig.redirects!();
+    for (const [from, to] of Object.entries(RETIRED_ARTICLES)) {
+      expect(slugs, from).not.toContain(from);
+      expect(slugs, from).toContain(to);
+      expect(redirects).toContainEqual({ source: `/articles/${from}`, destination: `/articles/${to}`, permanent: true });
     }
   });
 
