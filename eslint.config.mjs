@@ -16,7 +16,7 @@ const eslintConfig = defineConfig([
     ".agents/**",
     "work/**",
     "services/**/.venv/**",
-    // Generated walkthrough media, diagrams and vendored video bundles.
+    // Rendered visuals and the bundled HyperFrames runtime; not project source.
     "docs/visuals/**",
   ]),
 ]);

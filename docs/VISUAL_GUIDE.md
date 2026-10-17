@@ -1,9 +1,83 @@
-# Visual guide: first-time user walkthrough
+# Visual guide
 
-This guide records how StimaPulse looks and works for someone signing in for
-the first time, from the first visit to a finished proposal. It holds the
-pictures, the video, the page scores and the list of what was fixed versus what
-is proposed.
+Pictures of how StimaPulse works, for onboarding, sales conversations and
+marketing. Diagrams were made with the
+[diagram-design](https://github.com/cathrynlavery/diagram-design) skill using a
+StimaPulse skin (paper `#f5f4ed`, ink `#13241f`, moss `#275d4a`). The promo video
+was made with [HyperFrames](https://github.com/heygen-com/hyperframes).
+
+## Customer journey
+
+![From a first visit to a supplier-ready proposal](diagrams/customer-journey.png)
+
+Source: [diagrams/customer-journey.html](diagrams/customer-journey.html)
+
+1. Visitors land on the website and can try the free estimate without an account.
+2. Sign-in is for invited accounts. Anyone else joins the waitlist.
+3. In the workspace, **Home** continues the current project or starts one.
+4. **New assessment** has three steps: your power needs, your system, review and
+   save. The draft saves as you work.
+5. **Calculate my system** runs on the server, so the customer can leave the page.
+6. Results show upfront cost, first-year savings and payback.
+7. The proposal downloads as Word or PDF (Pro plan) and feeds supplier quotes.
+
+## System architecture
+
+![How StimaPulse is put together](diagrams/system-architecture.png)
+
+Source: [diagrams/system-architecture.html](diagrams/system-architecture.html)
+
+One Next.js app on Vercel serves pages, APIs and calculations. Neon Auth handles
+sign-in, Neon Postgres stores projects and runs, Upstash QStash runs background
+jobs by calling the app back, and Vercel Blob keeps uploads and reports private.
+NVIDIA models power the assistant and document reading. The Python solar service
+is optional. See [ARCHITECTURE.md](ARCHITECTURE.md) for detail.
+
+## Promo video
+
+[stimapulse-promo.mp4](visuals/stimapulse-promo.mp4): 24 seconds, 1920x1080, no
+audio. Scenes: logo, the four answers from one bill, the free calculator on desktop
+and phone, the three assessment steps, and the call to action. All copy comes from
+the live website.
+
+To edit and re-render, copy `docs/visuals/promo-video` somewhere outside the repo,
+add a `fonts/` folder with `Inter-Regular.otf`, `Inter-SemiBold.otf`,
+`Inter-Bold.otf`, `LiberationSerif-Bold.ttf` and `LiberationSerif-BoldItalic.ttf`
+(both families are SIL Open Font License), then run `npm run check` and
+`npm run render`.
+
+## First-view screenshots
+
+Captured from https://stimapulse.com on 17 October 2026.
+
+| Page | Screenshot |
+|---|---|
+| Home, desktop | ![Home](visuals/first-view/desktop-home.jpg) |
+| How it works | ![How it works](visuals/first-view/desktop-how-it-works.jpg) |
+| Sign in | ![Sign in](visuals/first-view/desktop-auth-sign-in.jpg) |
+| Home, phone, first visit | ![Phone first visit](visuals/first-view/mobile-home-first-visit.jpg) |
+
+### First-view observations
+
+- **Cookie banner (fixed).** The banner, the floating "Cookie Settings" button and
+  the preferences dialog were navy and orange with emoji. They now use the
+  StimaPulse surface, ink, moss and acid tokens, and the phone banner is more
+  compact. Note that the site's unlayered global CSS (`button { font: inherit }`,
+  `p { text-align: justify }`) overrides Tailwind utilities, so these components
+  mark font and alignment utilities important. The global justify rule itself
+  turned out to be a print rule that leaked into screen styles; it is now
+  removed (see the signed-in walkthrough below).
+- **Sign-in headline (fixed).** The right-hand panel heading was justified by the
+  global `p, li, dd, blockquote { text-align: justify }` rule, which stretched word
+  gaps. Auth pages now align text to the start and balance the headline.
+- **Signed-in workspace.** Captured in the
+  [signed-in walkthrough](#signed-in-walkthrough-17-oct-2026) below.
+
+## Signed-in walkthrough (17 Oct 2026)
+
+How StimaPulse looks and works for someone signing in for the first time,
+from sign-in to a finished proposal: pictures, a video, page scores, and what
+was fixed versus proposed.
 
 - **Walkthrough date:** 17 Oct 2026, on https://stimapulse.com.
 - **Account:** the E2E test account (Free plan, organization owner, no platform
@@ -27,7 +101,7 @@ Everything lives under [`visuals/walkthrough/`](visuals/walkthrough/):
 Email addresses and session details are masked in the account and team
 screenshots.
 
-## Video
+### Video
 
 - [Walkthrough, 16:9, 72.5 s](visuals/walkthrough/video/stimapulse-walkthrough.mp4):
   sign in, Home, new project, the three assessment steps, calculating,
@@ -40,7 +114,7 @@ screenshots.
 The screens in the video were captured before the fixes below, so they show
 the product as a first-time user saw it on the walkthrough date.
 
-## Diagrams
+### Diagrams
 
 **Journey map.** The six stages actually clicked through, with how a newcomer
 is likely to feel at each one. The low point is Review and calculate.
@@ -57,7 +131,7 @@ engineering report is reachable only from a small badge in calculation history.
 
 ![Page map detail](visuals/walkthrough/diagrams/page-map-project.png)
 
-## How the walkthrough was done
+### How the walkthrough was done
 
 1. Signed in through `POST /api/auth/sign-in/email` (status 200) and once
    through the visible form (2.1 s to Home).
@@ -78,7 +152,7 @@ Visible focus rings were present on every control tested.
 proposals are included with Pro"), so they could not be downloaded on the Free
 plan. "Download data (JSON)" works.
 
-## Page scores
+### Page scores
 
 Scores run from 1 (poor) to 5 (excellent), from the point of view of someone
 who has never used StimaPulse. "Phone" combines Pixel 7 and the 320px check.
@@ -127,7 +201,7 @@ report open with upfront cost, yearly savings and payback, label them
 project option page did not (fixed below). The proposal hero shows first-year
 saving but not upfront cost or payback (proposed below).
 
-## Top 10 problems by user impact
+### Top 10 problems by user impact
 
 | # | Page | Problem | Why it confuses a newcomer | Fix | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -139,10 +213,10 @@ saving but not upfront cost or payback (proposed below).
 | 6 | Project journey | "3. Results" returns to the project summary. The report opens only from a history badge, and the first badge opened the **quick estimate** (browser preview) rather than the final calculation. History rows show engine names such as `StimaPulse-preview-ts v1.1.0`. ([screen](visuals/walkthrough/screens/journey/12-first-report-badge-quick-estimate.jpg)) | The user lands on a "preliminary" report straight after calculating. | Point "3. Results" at the latest final report; label or hide preview rows ("Quick estimate"); replace engine names with plain words. | Proposed |
 | 7 | Engineering report, proposal | The report is about 15,300px tall on desktop and 26,500px at 320px. Six toolbar buttons come first, with "Upgrade for Word and PDF" leading; on phones they fill the first screen. | The next step is not obvious and the page feels endless on a phone. | One primary action ("Open proposal"), the rest in a "More" menu; collapse long sections by default on small screens. | Proposed |
 | 8 | Free plan paths | The main "Request supplier quotes →" button and five of the six Quotes and costs tabs lead to Pro walls with no badge, and Word and PDF return 403. | Repeated dead ends after the user has done the work. | Mark Pro tabs with a "Pro" badge; on Free, make the main button "Share the web proposal"; explain Word and PDF before the click. | Proposed |
-| 9 | Whole app | Paragraphs were justified everywhere, leaving wide word gaps in cards, dialogs and intros. The cookie banner and its trigger used orange and navy, and the trigger's label covered sidebar navigation on each load. ([justify](visuals/walkthrough/fixes/04-justify-before.png) to [after](visuals/walkthrough/fixes/04-justify-after.png); [cookie](visuals/walkthrough/fixes/08-cookie-before.png) to [after](visuals/walkthrough/fixes/08-cookie-after.png); [trigger](visuals/walkthrough/fixes/09-cookie-trigger-before.png) to [after](visuals/walkthrough/fixes/09-cookie-trigger-after.png)) | Text is harder to read; the banner does not look like StimaPulse. | Remove the leaked print rule; use StimaPulse tokens; keep the trigger compact until hover or focus. The banner still overlaps the StimaPulse AI button on desktop (proposed: raise the AI button while the banner is open). | **Fixed** (overlap proposed) |
+| 9 | Whole app | Paragraphs were justified everywhere, leaving wide word gaps in cards, dialogs and intros. The cookie banner and its trigger used orange and navy, and the trigger's label covered sidebar navigation on each load. ([justify](visuals/walkthrough/fixes/04-justify-before.png) to [after](visuals/walkthrough/fixes/04-justify-after.png); [cookie](visuals/walkthrough/fixes/08-cookie-before.png) to [after](visuals/walkthrough/fixes/08-cookie-after.png); [trigger](visuals/walkthrough/fixes/09-cookie-trigger-before.png) to [after](visuals/walkthrough/fixes/09-cookie-trigger-after.png)) | Text is harder to read; the banner does not look like StimaPulse. | Remove the leaked print rule; StimaPulse tokens for the banner (from #262; the `08-cookie-after` image shows an earlier in-browser preview); keep the trigger compact until hover or focus. The banner still overlaps the StimaPulse AI button on desktop (proposed: raise the AI button while the banner is open). | **Fixed** (overlap proposed) |
 | 10 | Navigation and wording | Pages reached only by URL (Compare, Electricity prices, Assistant); `/account` is a dead end without navigation. "Water-energy intelligence." and "Run the day before you build it." do not say what the page does; Water and pumping has no visible primary action; step 1 starts the electricity price at 0. | Newcomers cannot find or understand these tools. | Link Compare from Projects; move Electricity prices under Quotes and costs, Prices and sources; plain headings ("Plan borehole pumping", "Try a change without saving"); start price empty with "From your bill"; redirect `/account` to `/workspace/account`. | Proposed |
 
-## Fixed in this change
+### Fixed in this change
 
 Each fix uses existing tokens and classes; before and after images are in
 `visuals/walkthrough/fixes/`.
@@ -156,7 +230,7 @@ Each fix uses existing tokens and classes; before and after images are in
 | The workspace's first Tab stop was a skip link to `#main-content`, which does not exist there; the root skip link is now hidden in the workspace so the first stop is the working `#ws-main` link | `src/app/globals.css` | `05-skip-link-*` |
 | Sentence-case labels in Your power needs (Peak rate, Demand charge, Outage duration…) | `plan-stepper.tsx` | `06-labels-*` |
 | "Choose another option" in Quotes and costs now reads "Switch to a different project option" | `decisions/page.tsx` | `07-quotes-link-*` |
-| Cookie banner and trigger use StimaPulse colours; trigger stays compact | `CookieBanner.tsx`, `FloatingConsentTrigger.tsx` | `08-cookie-*`, `09-cookie-trigger-*` |
+| Cookie trigger stays compact until hover or focus, so it no longer covers sidebar navigation (banner colours came with the cookie restyle in #262) | `FloatingConsentTrigger.tsx` | `08-cookie-*`, `09-cookie-trigger-*` |
 | "Date checked" defaults to today (UTC, matching the server check) | `tariff-evidence-fields.tsx` | Not pictured |
 
 **How the after images were made.** No preview deployment was available, so
@@ -166,7 +240,7 @@ Images `01` and `03` insert the real HTML rendered by the changed
 run's saved data. The others apply the same CSS or text change. Re-capture
 these after deployment to confirm.
 
-## Proposed, larger changes
+### Proposed, larger changes
 
 1. **Step 3 as a checklist.** Put naming and price confirmation first, then
    the estimate, then warnings grouped as "Check with your installer".
@@ -184,7 +258,7 @@ these after deployment to confirm.
    what they do; send `/account` to `/workspace/account`; show sessions as
    "Chrome on Windows, last used …" instead of user-agent strings.
 
-## Verification
+### Verification
 
 - `npm run lint`, `npm run typecheck`, `npm test` (1,268 passed, 113 skipped).
 - Playwright against production (`E2E_BASE_URL=https://stimapulse.com`, saved

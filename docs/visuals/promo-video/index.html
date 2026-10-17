@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="vendor/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "SP Sans"; src: url("fonts/Inter-Regular.otf"); font-weight: 400; }
+      @font-face { font-family: "SP Sans"; src: url("fonts/Inter-SemiBold.otf"); font-weight: 600; }
+      @font-face { font-family: "SP Sans"; src: url("fonts/Inter-Bold.otf"); font-weight: 700; }
+      @font-face { font-family: "SP Serif"; src: url("fonts/LiberationSerif-Bold.ttf"); font-weight: 700; font-style: normal; }
+      @font-face { font-family: "SP Serif"; src: url("fonts/LiberationSerif-BoldItalic.ttf"); font-weight: 700; font-style: italic; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #f5f4ed; }
+      #root { width: 100%; height: 100%; position: relative; font-family: "SP Sans", sans-serif; color: #13241f; }
+      .scene { position: absolute; inset: 0; }
+      .paper { background: #f5f4ed; }
+      .night { background: #13241f; color: #f5f4ed; }
+      .center { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+      .eyebrow { font-weight: 700; font-size: 24px; letter-spacing: 0.16em; text-transform: uppercase; color: #275d4a; }
+      .night .eyebrow { color: #d9f95f; }
+      .display { font-family: "SP Serif", serif; font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
+      .display em { font-style: italic; color: #275d4a; }
+      .night .display em { color: #d9f95f; }
+
+      /* scene 1 */
+      #s1-logo { width: 220px; height: 220px; }
+      #s1-word { font-weight: 700; font-size: 120px; letter-spacing: -0.04em; margin-top: 28px; }
+      #s1-tag { font-size: 64px; margin-top: 28px; }
+
+      /* scene 2 */
+      #s2-head { position: absolute; left: 140px; top: 150px; width: 1640px; font-size: 104px; }
+      #s2-grid { position: absolute; left: 140px; top: 470px; width: 1640px; display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 28px; }
+      .tile { border: 1px solid rgba(245,244,237,0.18); border-top: 6px solid #d9f95f; border-radius: 12px; padding: 40px 36px; height: 300px; display: block; }
+      .tile h3 { font-family: "SP Serif", serif; font-weight: 700; font-size: 52px; letter-spacing: -0.03em; }
+      .tile p { font-size: 28px; line-height: 1.35; color: rgba(245,244,237,0.72); margin-top: 18px; }
+      .tile .num { font-weight: 700; font-size: 22px; letter-spacing: 0.16em; color: #d9f95f; margin-bottom: 26px; }
+
+      /* scene 3 */
+      #s3-copy { position: absolute; left: 120px; top: 300px; width: 560px; }
+      #s3-copy .display { font-size: 92px; margin-top: 24px; }
+      #s3-copy p { font-size: 32px; line-height: 1.4; color: #5c6b64; margin-top: 32px; }
+      #s3-browser { position: absolute; left: 760px; top: 150px; width: 1040px; height: 700px; border-radius: 16px; overflow: hidden; border: 1px solid #dce3de; background: #fff; display: block; }
+      #s3-bar { height: 44px; background: #eef2ed; display: flex; align-items: center; gap: 10px; padding-left: 18px; }
+      .dot { width: 13px; height: 13px; border-radius: 50%; background: #c8d1cc; }
+      #s3-url { margin-left: 24px; font-size: 18px; color: #5c6b64; background: #fff; padding: 5px 18px; border-radius: 99px; }
+      #s3-shot { width: 1040px; height: 656px; overflow: hidden; position: relative; }
+      #s3-shot img { width: 1040px; display: block; }
+      #s3-phone { position: absolute; left: 1560px; top: 330px; width: 300px; height: 640px; border-radius: 40px; border: 10px solid #13241f; overflow: hidden; background: #f5f4ed; display: block; }
+      #s3-phone img { width: 280px; height: 620px; object-fit: cover; object-position: top; display: block; }
+
+      /* scene 4 */
+      #s4-head { position: absolute; left: 140px; top: 140px; width: 1640px; font-size: 96px; }
+      #s4-row { position: absolute; left: 140px; top: 440px; width: 1640px; display: flex; gap: 0; align-items: stretch; }
+      .step { flex: 1; background: #fff; border: 1px solid #dce3de; border-radius: 12px; padding: 40px 36px; display: block; }
+      .step .n { width: 64px; height: 64px; border-radius: 50%; background: #13241f; color: #d9f95f; font-weight: 700; font-size: 28px; display: flex; align-items: center; justify-content: center; }
+      .step h3 { font-family: "SP Serif", serif; font-weight: 700; font-size: 46px; letter-spacing: -0.03em; margin-top: 30px; }
+      .step p { font-size: 26px; line-height: 1.4; color: #5c6b64; margin-top: 14px; }
+      .step.final { background: #13241f; border-color: #13241f; }
+      .step.final h3 { color: #f5f4ed; }
+      .step.final p { color: rgba(245,244,237,0.72); }
+      .step.final .n { background: #d9f95f; color: #13241f; }
+      .arrow { width: 64px; display: flex; align-items: center; justify-content: center; font-size: 40px; color: #275d4a; }
+      #s4-note { position: absolute; left: 140px; top: 900px; font-size: 26px; color: #5c6b64; }
+
+      /* scene 5 */
+      #s5-logo { width: 140px; height: 140px; }
+      #s5-head { font-size: 120px; margin-top: 40px; text-align: center; }
+      #s5-cta { margin-top: 64px; background: #d9f95f; color: #13241f; font-weight: 700; font-size: 38px; padding: 30px 56px; border-radius: 10px; display: block; }
+      #s5-url { margin-top: 36px; font-size: 32px; color: rgba(245,244,237,0.72); letter-spacing: 0.04em; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="24" data-width="1920" data-height="1080">
+
+      <!-- Scene 1: logo -->
+      <div id="s1" class="scene paper center clip" data-start="0" data-duration="4" data-track-index="0">
+        <svg id="s1-logo" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+          <path id="s1-path" d="M74 18H43C15 18 14 53 35 53L44 42L69 61C89 77 73 82 60 82H24" stroke="#275D4A" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <div id="s1-word">StimaPulse</div>
+        <div id="s1-tag" class="display">Energy decisions, <em>made simple.</em></div>
+      </div>
+
+      <!-- Scene 2: four answers -->
+      <div id="s2" class="scene night clip" data-start="4" data-duration="5" data-track-index="0">
+        <div id="s2-head" class="display">Four answers from <em>one electricity bill.</em></div>
+        <div id="s2-grid">
+          <div class="tile"><div class="num">01</div><h3>Solar size</h3><p>Panels, roof space and inverter</p></div>
+          <div class="tile"><div class="num">02</div><h3>Backup</h3><p>Battery for the hours you choose</p></div>
+          <div class="tile"><div class="num">03</div><h3>Savings</h3><p>Per month and per year, in KES</p></div>
+          <div class="tile"><div class="num">04</div><h3>Payback</h3><p>Years to recover the cost</p></div>
+        </div>
+      </div>
+
+      <!-- Scene 3: the product -->
+      <div id="s3" class="scene paper clip" data-start="9" data-duration="6" data-track-index="0">
+        <div id="s3-copy">
+          <div class="eyebrow">Free calculator</div>
+          <div class="display">No sign-up. <em>Results in a minute.</em></div>
+          <p>Reviewed KPLC tariffs, on desktop or phone.</p>
+        </div>
+        <div id="s3-browser">
+          <div id="s3-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span id="s3-url">stimapulse.com</span></div>
+          <div id="s3-shot"><img id="s3-img" src="assets/desktop-home.png" alt="StimaPulse home page" /></div>
+        </div>
+        <div id="s3-phone"><img src="assets/mobile-home.png" alt="StimaPulse on a phone" /></div>
+      </div>
+
+      <!-- Scene 4: the workspace steps -->
+      <div id="s4" class="scene paper clip" data-start="15" data-duration="5" data-track-index="0">
+        <div id="s4-head" class="display">Then plan it properly, <em>in three steps.</em></div>
+        <div id="s4-row">
+          <div class="step"><div class="n">1</div><h3>Your power needs</h3><p>Location, bill, tariff and daytime use</p></div>
+          <div class="arrow">→</div>
+          <div class="step"><div class="n">2</div><h3>Your system</h3><p>Solar, battery and inverter options</p></div>
+          <div class="arrow">→</div>
+          <div class="step"><div class="n">3</div><h3>Review and save</h3><p>Cost, savings and payback, checked on the server</p></div>
+          <div class="arrow">→</div>
+          <div class="step final"><div class="n">✓</div><h3>Your proposal</h3><p>Word and PDF, ready for supplier quotes</p></div>
+        </div>
+        <div id="s4-note">Figures are estimates. Confirm prices against a current bill.</div>
+      </div>
+
+      <!-- Scene 5: CTA -->
+      <div id="s5" class="scene night center clip" data-start="20" data-duration="4" data-track-index="0">
+        <svg id="s5-logo" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+          <path d="M74 18H43C15 18 14 53 35 53L44 42L69 61C89 77 73 82 60 82H24" stroke="#d9f95f" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <div id="s5-head" class="display">Buy the right system <em>once.</em></div>
+        <div id="s5-cta">Try the free calculator →</div>
+        <div id="s5-url">stimapulse.com</div>
+      </div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const ease = "power3.out";
+      // Scene 1
+      tl.fromTo("#s1-path", { strokeDasharray: 260, strokeDashoffset: 260 }, { strokeDashoffset: 0, duration: 1.2, ease: "power2.inOut" }, 0.2);
+      tl.fromTo("#s1-word", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.7, ease }, 1.0);
+      tl.fromTo("#s1-tag", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.7, ease }, 1.5);
+      tl.to("#s1-logo, #s1-word, #s1-tag", { opacity: 0, duration: 0.4 }, 3.55);
+      // Scene 2
+      tl.fromTo("#s2-head", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.7, ease }, 4.15);
+      tl.fromTo("#s2 .tile", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.6, ease, stagger: 0.18 }, 4.8);
+      tl.to("#s2-head, #s2-grid", { opacity: 0, duration: 0.4 }, 8.55);
+      // Scene 3
+      tl.fromTo("#s3-copy", { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.7, ease }, 9.15);
+      tl.fromTo("#s3-browser", { opacity: 0, y: 80 }, { opacity: 1, y: 0, duration: 0.8, ease }, 9.3);
+      tl.fromTo("#s3-img", { y: 0 }, { y: -40, duration: 4.5, ease: "none" }, 9.9);
+      tl.fromTo("#s3-phone", { opacity: 0, y: 200 }, { opacity: 1, y: 0, duration: 0.8, ease }, 10.6);
+      tl.to("#s3-copy, #s3-browser, #s3-phone", { opacity: 0, duration: 0.4 }, 14.55);
+      // Scene 4
+      tl.fromTo("#s4-head", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.7, ease }, 15.15);
+      tl.fromTo("#s4-row > *", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.5, ease, stagger: 0.16 }, 15.7);
+      tl.fromTo("#s4-note", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 17.2);
+      tl.to("#s4-head, #s4-row, #s4-note", { opacity: 0, duration: 0.4 }, 19.55);
+      // Scene 5
+      tl.fromTo("#s5-logo", { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.6, ease }, 20.15);
+      tl.fromTo("#s5-head", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.7, ease }, 20.4);
+      tl.fromTo("#s5-cta", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, ease }, 20.9);
+      tl.fromTo("#s5-url", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 21.3);
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
