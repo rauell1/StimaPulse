@@ -4,6 +4,9 @@ Updated 2026-09-29. Evidence and dates are recorded in LAUNCH_READINESS_EVIDENCE
 production restoration is authorized by this document. Database, application and
 object-storage recovery are separate capabilities and are verified separately.
 
+For step-by-step incident response that points into these procedures, see
+[runbooks/README.md](./runbooks/README.md).
+
 ## 1. Database recovery (Neon point-in-time)
 
 Verified 2026-09-28 on a disposable branch; see the ledger. Neon Free history was 21,600
