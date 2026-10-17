@@ -19,6 +19,14 @@ export function ensureGtag(): (...args: unknown[]) => void {
   return window.gtag;
 }
 
+/**
+ * Google's documented opt-out: while set, an already loaded gtag.js sends nothing
+ * for this measurement ID, including cookieless pings after consent is withdrawn.
+ */
+export function setGoogleAnalyticsDisabled(measurementId: string, disabled: boolean): void {
+  (window as unknown as Record<string, boolean>)[`ga-disable-${measurementId}`] = disabled;
+}
+
 export function categoriesToGCMv2(categories: ConsentCategories): GCMv2State {
   return {
     ad_storage: categories.marketing ? "granted" : "denied",
