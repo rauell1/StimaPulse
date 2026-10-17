@@ -115,7 +115,8 @@ body > main { flex:1 0 auto; }
 .auth-registration-pause a { display:inline-flex; align-items:center; min-height:24px; color:var(--moss); font-size:12px; font-weight:800; }
 .auth-aside { padding:70px; background:var(--ink); color:white; display:flex; flex-direction:column; justify-content:center; }
 .auth-aside>p { color:var(--acid); text-transform:uppercase; letter-spacing:.13em; font-size:10px; font-weight:800; }
-.auth-aside blockquote { max-width:700px; margin:22px 0 64px; font:500 clamp(38px,5vw,70px)/1.02 var(--font-display); letter-spacing:-.05em; }
+.auth-aside blockquote { max-width:700px; margin:22px 0 64px; font:500 clamp(38px,5vw,70px)/1.02 var(--font-display); letter-spacing:-.05em; text-wrap:balance; }
+.auth-page :is(p, blockquote) { text-align:start; }
 .auth-aside div { display:flex; flex-wrap:wrap; gap:12px; align-items:center; color:#9caea7; font-size:11px; }
 .auth-aside div span { color:var(--acid); font-weight:800; }.auth-aside div i { color:#597067; font-style:normal; }
 .workspace-page { min-height:100vh; padding-bottom:100px; }

@@ -59,14 +59,15 @@ Captured from https://stimapulse.com on 17 October 2026.
 
 ### First-view observations
 
-- **Cookie banner is off-brand.** A first visit shows a navy and orange "We value
-  your privacy" banner. On a phone it covers most of the hero. After consent, a
-  navy "Cookie Settings" pill with an emoji stays over the bottom-left of every
-  page. Neither uses the StimaPulse palette.
-- **Sign-in headline is justified.** The right-hand panel's large heading
-  stretches word gaps ("comparison &nbsp; of &nbsp; supplier"). Left alignment would
-  read better.
+- **Cookie banner (fixed).** The banner, the floating "Cookie Settings" button and
+  the preferences dialog were navy and orange with emoji. They now use the
+  StimaPulse surface, ink, moss and acid tokens, and the phone banner is more
+  compact. Note that the site's unlayered global CSS (`button { font: inherit }`,
+  `p { text-align: justify }`) overrides Tailwind utilities, so these components
+  mark font and alignment utilities important.
+- **Sign-in headline (fixed).** The right-hand panel heading was justified by the
+  global `p, li, dd, blockquote { text-align: justify }` rule, which stretched word
+  gaps. Auth pages now align text to the start and balance the headline.
 - **Signed-in workspace not captured yet.** The E2E account was rejected by
-  production ("Incorrect email or password"). The repo expects that account to
-  live on a non-production database, so workspace screenshots need that
-  environment's URL.
+  production ("Incorrect email or password"). Updated credentials only reach a new
+  session, so workspace screenshots need a fresh run.
