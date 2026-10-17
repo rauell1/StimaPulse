@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How the workspace is organised · StimaPulse</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --paper:#f5f4ed; --ink:#13241f; --muted:#4f5c56; --accent:#275d4a; --acid:#d9f95f; }
+    body { font-family: "Avenir Next","Segoe UI",system-ui,sans-serif; background: var(--paper); color: var(--ink); padding: 3rem 2rem; }
+    .frame { max-width: 1200px; margin: 0 auto; }
+    .eyebrow { font-family: ui-monospace,"SFMono-Regular",Menlo,monospace; font-size: .66rem; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin-bottom: .5rem; }
+    .eyebrow::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--acid); margin-right: 8px; vertical-align: 0; }
+    h1 { font-family: Georgia,"Times New Roman",serif; font-size: clamp(1.5rem, 2.4vw + .75rem, 2rem); font-weight: 400; letter-spacing: -.02em; line-height: 1.15; margin-bottom: 1.5rem; }
+    .scroll { overflow-x: auto; }
+    svg { width: 100%; min-width: 1200px; display: block; }
+    .note { margin-top: 1rem; font-family: Georgia,"Times New Roman",serif; font-style: italic; color: var(--muted); font-size: .95rem; max-width: 70ch; }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Page map · overview</p>
+    <h1>How the workspace is organised</h1>
+    <div class="scroll">
+<svg viewBox="0 0 1200 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="page-map-overview-title page-map-overview-desc">
+<title id="page-map-overview-title">Workspace page map</title>
+<desc id="page-map-overview-desc">Tree of the StimaPulse workspace: the sidebar groups Your work, Project tools and Organization, plus pages that no visible link reaches.</desc>
+<rect width="100%" height="100%" fill="#f5f4ed"/>
+<line x1="600.0" y1="108" x2="600.0" y2="156" stroke="#4f5c56" stroke-width="1"/>
+<line x1="164.0" y1="156" x2="1028.0" y2="156" stroke="#4f5c56" stroke-width="1"/>
+<line x1="164.0" y1="156" x2="164.0" y2="200" stroke="#4f5c56" stroke-width="1"/>
+<line x1="452.0" y1="156" x2="452.0" y2="200" stroke="#4f5c56" stroke-width="1"/>
+<line x1="740.0" y1="156" x2="740.0" y2="200" stroke="#4f5c56" stroke-width="1"/>
+<line x1="1028.0" y1="156" x2="1028.0" y2="200" stroke="#4f5c56" stroke-width="1"/>
+<rect x="480.0" y="52" width="240" height="56" rx="6" fill="#f5f4ed"/>
+<rect x="480.0" y="52" width="240" height="56" rx="6" fill="#f5f4ed" stroke="#13241f" stroke-width="1.2"/>
+<text x="600.0" y="78.0" fill="#13241f" font-size="12" font-family='"Avenir Next","Segoe UI",system-ui,sans-serif' text-anchor="middle" font-weight="600">Workspace</text>
+<text x="600.0" y="94.0" fill="#4f5c56" font-size="9" font-family='ui-monospace,"SFMono-Regular",Menlo,monospace' text-anchor="middle">sidebar + top bar</text>
+<rect x="40" y="200" width="248" height="64" rx="6" fill="#f5f4ed"/>
+<rect x="40" y="200" width="248" height="64" rx="6" fill="#f5f4ed" stroke="#13241f" stroke-width="1.2"/>
+<text x="164.0" y="230.0" fill="#13241f" font-size="12" font-family='"Avenir Next","Segoe UI",system-ui,sans-serif' text-anchor="middle" font-weight="600">Your work</text>
+<text x="164.0" y="246.0" fill="#4f5c56" font-size="9" font-family='ui-monospace,"SFMono-Regular",Menlo,monospace' text-anchor="middle">Home · Projects · New assessment</text>
+<rect x="328" y="200" width="248" height="64" rx="6" fill="#f5f4ed"/>
+<rect x="328" y="200" width="248" height="64" rx="6" fill="#f5f4ed" stroke="#13241f" stroke-width="1.2"/>
+<text x="452.0" y="230.0" fill="#13241f" font-size="12" font-family='"Avenir Next","Segoe UI",system-ui,sans-serif' text-anchor="middle" font-weight="600">Project tools</text>
+<text x="452.0" y="246.0" fill="#4f5c56" font-size="9" font-family='ui-monospace,"SFMono-Regular",Menlo,monospace' text-anchor="middle">Equipment · Try an idea · Water</text>
+<rect x="616" y="200" width="248" height="64" rx="6" fill="#f5f4ed"/>
+<rect x="616" y="200" width="248" height="64" rx="6" fill="#f5f4ed" stroke="#13241f" stroke-width="1.2"/>
+<text x="740.0" y="230.0" fill="#13241f" font-size="12" font-family='"Avenir Next","Segoe UI",system-ui,sans-serif' text-anchor="middle" font-weight="600">Organization</text>
+<text x="740.0" y="246.0" fill="#4f5c56" font-size="9" font-family='ui-monospace,"SFMono-Regular",Menlo,monospace' text-anchor="middle">Support · Plan · Team · Settings</text>
+<rect x="904" y="200" width="248" height="64" rx="6" fill="#f5f4ed"/>
+<rect x="904" y="200" width="248" height="64" rx="6" fill="rgba(39,93,74,0.08)" stroke="#275d4a" stroke-width="1.2"/>
+<text x="1028.0" y="230.0" fill="#275d4a" font-size="12" font-family='"Avenir Next","Segoe UI",system-ui,sans-serif' text-anchor="middle" font-weight="600">Not linked anywhere</text>
+<text x="1028.0" y="246.0" fill="#4f5c56" font-size="9" font-family='ui-monospace,"SFMono-Regular",Menlo,monospace' text-anchor="middle">Compare · Prices · Assistant · /account</text>
+<text x="1028.0" y="292" fill="#275d4a" font-size="9" font-family='ui-monospace,"SFMono-Regular",Menlo,monospace' text-anchor="middle">reached only by typing the URL</text>
+<line x1="40" y1="320" x2="1160" y2="320" stroke="rgba(19,36,31,0.12)" stroke-width="0.8"/>
+<text x="40" y="340" fill="#4f5c56" font-size="8" font-family='ui-monospace,"SFMono-Regular",Menlo,monospace' text-anchor="start" letter-spacing="0.18em">LEGEND</text>
+<rect x="40" y="356" width="16" height="10" rx="2" fill="#f5f4ed" stroke="#13241f" stroke-width="1.2"/>
+<text x="64" y="365" fill="#4f5c56" font-size="9" font-family='"Avenir Next","Segoe UI",system-ui,sans-serif' text-anchor="start">Sidebar group</text>
+<rect x="240" y="356" width="16" height="10" rx="2" fill="rgba(39,93,74,0.08)" stroke="#275d4a" stroke-width="1.2"/>
+<text x="264" y="365" fill="#4f5c56" font-size="9" font-family='"Avenir Next","Segoe UI",system-ui,sans-serif' text-anchor="start">Hard to find</text>
+</svg>
+    </div>
+    <p class="note">Click-through discovery from Home reached 28 routes. Four listed routes were reached only by URL, and /workspace/projects/compare redirects to Projects without its query.</p>
+  </div>
+</body>
+</html>

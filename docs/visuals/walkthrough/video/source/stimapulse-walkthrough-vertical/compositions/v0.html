@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+@font-face { font-family: "Gelasio"; src: url("assets/fonts/gelasio-latin-600-normal.woff2") format("woff2"); font-weight: 600; }
+@font-face { font-family: "Montserrat"; src: url("assets/fonts/montserrat-latin-500-normal.woff2") format("woff2"); font-weight: 500; }
+@font-face { font-family: "Montserrat"; src: url("assets/fonts/montserrat-latin-700-normal.woff2") format("woff2"); font-weight: 700; }
+#root { position: absolute; inset: 0; overflow: hidden; background: #f5f4ed; color: #13241f; font-family: "Montserrat", sans-serif; }
+.stage { position: absolute; inset: 0; }
+.card-stage { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: #13241f; color: #f5f4ed; padding: 0 90px; }
+.mark { display: block; width: 160px; height: 160px; margin-bottom: 48px; background: #f5f4ed; border-radius: 36px; padding: 16px; }
+.card-stage h1 { font-family: "Gelasio", serif; font-weight: 600; font-size: 104px; line-height: 1.05; letter-spacing: -0.02em; }
+.card-stage .sub { margin-top: 36px; font-size: 44px; font-weight: 500; color: rgba(245,244,237,0.82); }
+.top { position: absolute; left: 60px; top: 320px; display: flex; align-items: center; gap: 18px; }
+.mini { display: block; width: 56px; height: 56px; }
+.step { font-size: 34px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #275d4a; }
+.window { position: absolute; left: 60px; top: 420px; width: 960px; height: 660px; overflow: hidden; border-radius: 24px; border: 3px solid #dce3de; background: #fff; }
+.cam { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; transform-origin: 0 0; }
+.cam img { display: block; width: 1440px; height: 900px; }
+.caption { position: absolute; left: 60px; right: 60px; top: 1180px; font-size: 64px; font-weight: 700; line-height: 1.15; text-align: center; color: #13241f; }
+.bar { position: absolute; left: 470px; top: 1460px; width: 140px; height: 14px; border-radius: 7px; background: #d9f95f; }
+      </style>
+      <div id="root" data-composition-id="v0" data-width="1080" data-height="1920" data-duration="2.5">
+<div class="stage card-stage" id="v0-stage"><svg class="mark" id="v0-mark" viewBox="0 0 100 100" fill="none" aria-hidden="true"><path d="M74 18H43C15 18 14 53 35 53L44 42L69 61C89 77 73 82 60 82H24" stroke="#275D4A" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></svg><h1 id="v0-h1">From bill to proposal</h1><p class="sub" id="v0-sub">A first look at StimaPulse</p></div>
+      </div>
+      <script>
+        const tl = gsap.timeline({ paused: true });
+        tl.fromTo("#v0-mark", {opacity:0, y:30}, {opacity:1, y:0, duration:0.6, ease:"power3.out"}, 0.1);
+        tl.fromTo("#v0-h1", {opacity:0, y:30}, {opacity:1, y:0, duration:0.7, ease:"power3.out"}, 0.3);
+        tl.fromTo("#v0-sub", {opacity:0, y:20}, {opacity:1, y:0, duration:0.6, ease:"power3.out"}, 0.6);
+        tl.to("#v0-stage", {opacity:0, duration:0.3}, 2.2);
+        window.__timelines["v0"] = tl;
+      </script>
+    </template>
+  </body>
+</html>

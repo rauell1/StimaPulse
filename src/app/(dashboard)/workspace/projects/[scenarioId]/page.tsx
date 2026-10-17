@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { tariffEvidencePreset } from "@/features/workspace/tariff-evidence-preset";
 import { ResultProgress } from "@/features/workspace/components/result-progress";
+import { ResultSummary } from "@/features/workspace/components/result-summary";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getWorkspaceContext } from "@/features/workspace/queries";
@@ -56,6 +57,12 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
   const followed = detail.data.followed?.scenarioId === scenarioId && detail.data.followed.authority === "authoritative" ? detail.data.followed : null;
   const run = followed?.status === "succeeded" && followed.outputs ? followed : scenario.latestRun;
   const outputs = run?.outputs ?? null;
+  // The summary needs the run's saved inputs (upfront cost, currency); fall back to the detail groups if unavailable.
+  const resultRecord = run && outputs
+    ? followed?.id === run.id
+      ? followed
+      : await safeQuery("project result inputs", () => getRunRecord(context.organization!.id, run.id)).then((result) => (result.ok ? result.data : null))
+    : null;
   const hasInFlightRun = runs.some(
     (r) =>
       (r.status === "queued" || r.status === "running") &&
@@ -145,8 +152,10 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
 
       <section className="ws-card" id="recommendation" aria-label="Recommendation">
         <p className="eyebrow">Recommendation</p>
-        <h2>{outputs ? "Your recommended system" : "Your results are not ready yet"}</h2>
-        {!outputs ? (
+        <h2>{outputs ? "Your recommended system" : nextStep.kind === "calculation-in-progress" ? "Calculating your results" : "Your results are not ready yet"}</h2>
+        {!outputs && nextStep.kind === "calculation-in-progress" ? (
+          <p className="ws-muted">This usually takes a minute or two. Your results appear here automatically, and you can leave this page while you wait.</p>
+        ) : !outputs ? (
           <div>
             <p className="ws-muted">Complete your assessment to see an equipment recommendation and estimated savings.</p>
             <div className="scenario-toolbar project-section-actions">
@@ -157,6 +166,8 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
           </div>
         ) : (
           <>
+            {resultRecord?.inputs && <ResultSummary inputs={resultRecord.inputs} outputs={outputs} showExplanation={false} />}
+
             {/* System Hardware Configuration */}
             {resolvedDraft && (
               <div className="recommendation-group">
@@ -165,29 +176,31 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
                 </h3>
                 <dl className="client-summary">
                   <div>
-                    <dt>Solar PV Capacity</dt>
+                    <dt>Solar panels</dt>
                     <dd>{resolvedDraft.pvKwp > 0 ? `${resolvedDraft.pvKwp.toFixed(1)} kWp` : "None"}</dd>
                   </div>
                   <div>
-                    <dt>Inverter Capacity</dt>
+                    <dt>Inverter</dt>
                     <dd>{resolvedDraft.inverterAcKw > 0 ? `${resolvedDraft.inverterAcKw.toFixed(1)} kW AC` : "None"}</dd>
                   </div>
                   <div>
-                    <dt>Battery Storage (BESS)</dt>
+                    <dt>Battery storage</dt>
                     <dd>{resolvedDraft.batteryKwh > 0 ? `${resolvedDraft.batteryKwh.toFixed(1)} kWh` : "None"}</dd>
                   </div>
                   <div>
-                    <dt>Target Autonomy</dt>
+                    <dt>Backup time</dt>
                     <dd>{resolvedDraft.backupHours > 0 ? `${resolvedDraft.backupHours.toFixed(1)} hours` : "Standard"}</dd>
                   </div>
                 </dl>
               </div>
             )}
 
+            <details className="advanced-disclosure project-section-actions" open={!resultRecord?.inputs}>
+            <summary>View energy and savings details</summary>
             {/* Operational Energy Dispatch */}
             <div className="recommendation-group">
               <h3 className="recommendation-group-title">
-                Energy Dispatch &amp; Grid Interaction
+                Daily energy
               </h3>
               <dl className="client-summary">
                 <div>
@@ -213,7 +226,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
             {outputs.financial.baselineCostDayMinor > 0 && (
               <div className="recommendation-group">
                 <h3 className="recommendation-group-title">
-                  Financial Returns &amp; Commercial Value
+                  Savings over time (estimate)
                 </h3>
                 <dl className="client-summary">
                   <div>
@@ -235,6 +248,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
                 </dl>
               </div>
             )}
+            </details>
 
             {hasRecommendation && (
               <div className="scenario-toolbar project-section-actions">

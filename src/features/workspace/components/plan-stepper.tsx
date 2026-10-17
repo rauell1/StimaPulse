@@ -331,14 +331,14 @@ export function PlanStepper({
               <>
                 <div className="calc-grid-2col">
                   <NumberField label="Electricity price" suffix={`${market.currency}/kWh`} value={draft.offPeakPriceMajor} step={0.5} onChange={(v) => update("offPeakPriceMajor", v)} hint="From your utility bill." />
-                  <NumberField label="Peak Rate" suffix={`${market.currency}/kWh, ${draft.peakStartHour}:00-${draft.peakEndHour}:00`} value={draft.peakPriceMajor} step={0.5} onChange={(v) => update("peakPriceMajor", v)} hint="Set 0 for flat tariff." />
+                  <NumberField label="Peak rate" suffix={`${market.currency}/kWh, ${draft.peakStartHour}:00-${draft.peakEndHour}:00`} value={draft.peakPriceMajor} step={0.5} onChange={(v) => update("peakPriceMajor", v)} hint="Set 0 for flat tariff." />
                 </div>
                 <div className="calc-grid-2col">
-                  <NumberField label="Demand Charge" suffix={`${market.currency}/kW/mo`} value={draft.demandChargePerKwMajor ?? 0} step={10} onChange={(v) => update("demandChargePerKwMajor", v === 0 ? null : v)} hint="Monthly peak kW charge." />
-                  <NumberField label="Outage Duration" suffix="hours" value={draft.outageDurationHours} max={24} onChange={(v) => update("outageDurationHours", Math.round(v))} hint="Set 0 for uninterrupted grid." />
+                  <NumberField label="Demand charge" suffix={`${market.currency}/kW/mo`} value={draft.demandChargePerKwMajor ?? 0} step={10} onChange={(v) => update("demandChargePerKwMajor", v === 0 ? null : v)} hint="Monthly peak kW charge." />
+                  <NumberField label="Outage duration" suffix="hours" value={draft.outageDurationHours} max={24} onChange={(v) => update("outageDurationHours", Math.round(v))} hint="Set 0 for uninterrupted grid." />
                 </div>
                 {draft.outageDurationHours > 0 ? (
-                  <NumberField label="Outage Start" suffix="hour of day" value={draft.outageStartHour} max={23} onChange={(v) => update("outageStartHour", Math.round(v))} />
+                  <NumberField label="Outage start" suffix="hour of day" value={draft.outageStartHour} max={23} onChange={(v) => update("outageStartHour", Math.round(v))} />
                 ) : null}
 
                 {/* Collapsible Regional Tariff Inspector */}
@@ -391,7 +391,7 @@ export function PlanStepper({
                   <div className="calc-export-fields" style={{ padding: "10px 12px", background: "#f8faf6", borderRadius: "8px", border: "1px solid #dbe3d6", marginTop: "4px" }}>
                     <div className="calc-grid-2col">
                       <label>
-                        <span className="field-name">Export Limit</span>
+                        <span className="field-name">Export limit</span>
                         <select
                           value={draft.exportCapMode}
                           onChange={(e) => {
@@ -406,13 +406,13 @@ export function PlanStepper({
                           <option value="pct-of-pv">% of PV capacity</option>
                         </select>
                       </label>
-                      <NumberField label="Feed-in Rate" suffix={`${market.currency}/kWh`} value={draft.exportPricePerKwhMajor ?? 0} step={0.5} onChange={(v) => update("exportPricePerKwhMajor", v === 0 ? null : v)} hint="Compensation per kWh exported." />
+                      <NumberField label="Feed-in rate" suffix={`${market.currency}/kWh`} value={draft.exportPricePerKwhMajor ?? 0} step={0.5} onChange={(v) => update("exportPricePerKwhMajor", v === 0 ? null : v)} hint="Compensation per kWh exported." />
                     </div>
                     {draft.exportCapMode === "kw" && (
-                      <NumberField label="Export Limit" suffix="kW" value={draft.exportCapKw ?? 0} step={0.5} onChange={(v) => update("exportCapKw", v)} hint="Solar surplus above this threshold is curtailed." />
+                      <NumberField label="Export limit" suffix="kW" value={draft.exportCapKw ?? 0} step={0.5} onChange={(v) => update("exportCapKw", v)} hint="Solar surplus above this threshold is curtailed." />
                     )}
                     {draft.exportCapMode === "pct-of-pv" && (
-                      <NumberField label="Export Limit" suffix="% of PV capacity" value={draft.exportCapPctOfPv ?? 20} step={5} max={100} onChange={(v) => update("exportCapPctOfPv", v)} hint="e.g. 20% reflects rooftop solar policy." />
+                      <NumberField label="Export limit" suffix="% of PV capacity" value={draft.exportCapPctOfPv ?? 20} step={5} max={100} onChange={(v) => update("exportCapPctOfPv", v)} hint="e.g. 20% reflects rooftop solar policy." />
                     )}
                     <label style={{ marginTop: "6px" }}>
                       <span className="field-name">Export Settlement</span>
@@ -495,10 +495,10 @@ export function PlanStepper({
                       Pre-configured operating profiles for Kenyan boda stages and commercial EV delivery depots.
                     </small>
                   </label>
-                  <NumberField label="Number of Chargers" value={draft.evChargerCount} onChange={(v) => update("evChargerCount", Math.round(v))} />
-                  <NumberField label="Charger Power" suffix="kW" value={draft.evChargerPowerKw} step={0.5} onChange={(v) => update("evChargerPowerKw", v)} />
-                  <NumberField label="Daytime Solar Charging" suffix="kWh/day, 08:00-17:00" value={draft.evDaytimeFlexibleKwh} onChange={(v) => update("evDaytimeFlexibleKwh", v)} hint="Sessions eligible to shift into solar surplus hours." />
-                  <NumberField label="Evening Charging" suffix="kWh/day, 18:00-23:00" value={draft.evEveningKwh} onChange={(v) => update("evEveningKwh", v)} hint="Fixed sessions not eligible for solar shifting." />
+                  <NumberField label="Number of chargers" value={draft.evChargerCount} onChange={(v) => update("evChargerCount", Math.round(v))} />
+                  <NumberField label="Charger power" suffix="kW" value={draft.evChargerPowerKw} step={0.5} onChange={(v) => update("evChargerPowerKw", v)} />
+                  <NumberField label="Daytime solar charging" suffix="kWh/day, 08:00-17:00" value={draft.evDaytimeFlexibleKwh} onChange={(v) => update("evDaytimeFlexibleKwh", v)} hint="Sessions eligible to shift into solar surplus hours." />
+                  <NumberField label="Evening charging" suffix="kWh/day, 18:00-23:00" value={draft.evEveningKwh} onChange={(v) => update("evEveningKwh", v)} hint="Fixed sessions not eligible for solar shifting." />
                 </div>
               )}
             </div>

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+      @font-face { font-family: "Gelasio"; src: url("assets/fonts/gelasio-latin-400-normal.woff2") format("woff2"); font-weight: 400; }
+      @font-face { font-family: "Gelasio"; src: url("assets/fonts/gelasio-latin-600-normal.woff2") format("woff2"); font-weight: 600; }
+      @font-face { font-family: "Montserrat"; src: url("assets/fonts/montserrat-latin-500-normal.woff2") format("woff2"); font-weight: 500; }
+      @font-face { font-family: "Montserrat"; src: url("assets/fonts/montserrat-latin-700-normal.woff2") format("woff2"); font-weight: 700; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      #root { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; background: #f5f4ed; color: #13241f; font-family: "Montserrat", sans-serif; }
+      .stage { position: absolute; inset: 0; }
+      .card-stage { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: #13241f; color: #f5f4ed; }
+      .card-stage .mark { display: block; width: 132px; height: 132px; margin-bottom: 40px; background: #f5f4ed; border-radius: 30px; padding: 14px; }
+      .card-stage h1 { font-family: "Gelasio", serif; font-weight: 600; font-size: 92px; line-height: 1.05; letter-spacing: -0.02em; max-width: 1400px; }
+      .card-stage .sub { margin-top: 28px; font-size: 34px; font-weight: 500; color: rgba(245,244,237,0.82); }
+      .card-stage .fine { margin-top: 56px; font-size: 22px; font-weight: 500; color: rgba(245,244,237,0.62); }
+      .eyebrow { display: flex; align-items: center; gap: 14px; font-size: 24px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: #d9f95f; margin-bottom: 28px; }
+      .dot { display: inline-block; width: 16px; height: 16px; border-radius: 50%; background: #d9f95f; flex: none; }
+      .topbar { position: absolute; left: 240px; top: 28px; height: 44px; display: flex; align-items: center; gap: 14px; }
+      .mini { display: block; width: 40px; height: 40px; }
+      .step { font-size: 24px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #275d4a; }
+      .window { position: absolute; left: 240px; top: 86px; width: 1440px; height: 834px; overflow: hidden; border-radius: 16px; border: 2px solid #dce3de; background: #ffffff; }
+      .cam { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; transform-origin: 0 0; }
+      .cam img { display: block; width: 1440px; height: 900px; }
+      .caption { position: absolute; left: 240px; right: 240px; top: 948px; display: flex; align-items: center; justify-content: center; gap: 18px; font-size: 42px; font-weight: 700; color: #13241f; text-align: center; }
+      .caption .dot { width: 18px; height: 18px; background: #275d4a; box-shadow: 0 0 0 6px #d9f95f; }
+      </style>
+<div id="root" data-composition-id="s2" data-width="1920" data-height="1080" data-duration="5.5">
+  <div class="stage" id="s2-stage">
+    <div class="topbar"><svg class="mini" viewBox="0 0 100 100" fill="none" aria-hidden="true"><path d="M74 18H43C15 18 14 53 35 53L44 42L69 61C89 77 73 82 60 82H24" stroke="#275D4A" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="step" id="s2-label">Home</span></div>
+    <div class="window" data-layout-allow-overflow><div class="cam" id="s2-cam"><img src="assets/shots/home.jpg" alt="Home screen" width="1440" height="900"></div></div>
+    <p class="caption" id="s2-cap"><span class="dot"></span>Home shows your project and the next step.</p>
+  </div>
+</div>
+      <script>
+        const tl = gsap.timeline({ paused: true });
+        tl.fromTo("#s2-stage", {opacity:0}, {opacity:1, duration:0.45, ease:"power1.out"}, 0.0);
+        tl.fromTo("#s2-cam", {scale:1, x:0, y:0}, {scale:1.194, x:-278.7, y:0, duration:3.6, ease:"power2.inOut"}, 0.9);
+        tl.fromTo("#s2-cap", {opacity:0, y:18}, {opacity:1, y:0, duration:0.55, ease:"power3.out"}, 0.35);
+        tl.to("#s2-stage", {opacity:0, duration:0.35, ease:"power1.in"}, 5.15);
+        window.__timelines["s2"] = tl;
+      </script>
+    </template>
+  </body>
+</html>

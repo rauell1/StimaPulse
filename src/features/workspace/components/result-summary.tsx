@@ -3,7 +3,7 @@ import type { PreviewInputs, PreviewResult } from "@/domain/schema";
 import { formatMoneyMinor } from "@/lib/format";
 import { currencyExponent } from "../money-input";
 
-export function ResultSummary({ inputs, outputs }: { inputs: PreviewInputs; outputs: PreviewResult }) {
+export function ResultSummary({ inputs, outputs, showExplanation = true }: { inputs: PreviewInputs; outputs: PreviewResult; showExplanation?: boolean }) {
   const money = (value: number) => formatMoneyMinor(value, inputs.site.currency, currencyExponent(inputs.site.currency), inputs.site.countryCode);
   const hasPrice = outputs.financial.baselineCostDayMinor !== 0;
   const payback = outputs.financial.simplePaybackYears;
@@ -16,5 +16,5 @@ export function ResultSummary({ inputs, outputs }: { inputs: PreviewInputs; outp
       <div><dt>Time to recover the cost</dt><dd>{!hasPrice ? "Add electricity prices" : payback === null ? `Not reached within ${inputs.financial.analysisYears} years` : `${payback.toFixed(1)} years`}</dd></div>
     </dl>
     <p className="field-hint">Savings are estimated for the first year, before maintenance and replacement costs. Actual costs and performance may differ. Review the inputs and any concerns below before making a decision.</p>
-  </section><CalculationExplanation inputs={inputs} outputs={outputs} /></>;
+  </section>{showExplanation && <CalculationExplanation inputs={inputs} outputs={outputs} />}</>;
 }
