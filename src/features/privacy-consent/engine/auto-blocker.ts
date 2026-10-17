@@ -93,7 +93,13 @@ export class AutoBlockerEngine {
   }
 
   private deleteCookie(name: string): void {
-    const domains = [window.location.hostname, `.${window.location.hostname}`];
+    // Analytics cookies may live on a parent domain (gtag.js uses cookie_domain "auto"),
+    // so try every suffix; browsers ignore deletes aimed at a public suffix.
+    const labels = window.location.hostname.split(".");
+    const domains = labels.slice(0, -1).flatMap((_, index) => {
+      const domain = labels.slice(index).join(".");
+      return [domain, `.${domain}`];
+    });
     const paths = ["/", "/workspace"];
 
     domains.forEach((domain) => {

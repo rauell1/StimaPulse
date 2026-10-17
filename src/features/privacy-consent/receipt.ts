@@ -1,5 +1,6 @@
 import { z } from "zod";
-export const CONSENT_POLICY_VERSION="2026-10-05";
+// Bumped when Google Analytics was added, so earlier analytics consent is asked again.
+export const CONSENT_POLICY_VERSION="2026-10-17";
 export const receiptSchema=z.object({policyVersion:z.literal(CONSENT_POLICY_VERSION),categories:z.object({
   necessary:z.literal(true),functional:z.boolean(),analytics:z.boolean(),marketing:z.boolean(),uncategorized:z.boolean()
 }).strict()}).strict();

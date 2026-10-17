@@ -21,7 +21,7 @@ describe("buildContentSecurityPolicy", () => {
   });
 });
 
-it.each([false, true])("allows the Blob upload API without opening other external connections (dev=%s)", (isDevelopment) => {
+it.each([false, true])("allows only the Blob upload API and Google Analytics as external connections (dev=%s)", (isDevelopment) => {
   const policy = buildContentSecurityPolicy("upload-test", isDevelopment);
   const connect = policy.split("; ").find((directive) => directive.startsWith("connect-src "));
   expect(connect?.split(" ")).toEqual([
@@ -29,7 +29,12 @@ it.each([false, true])("allows the Blob upload API without opening other externa
     "'self'",
     "https://vercel.com/api/blob",
     "https://vercel.com/api/blob/",
+    "https://*.google-analytics.com",
+    "https://*.analytics.google.com",
+    "https://*.googletagmanager.com",
   ]);
+  const img = policy.split("; ").find((directive) => directive.startsWith("img-src "));
+  expect(img?.split(" ")).toEqual(["img-src", "'self'", "blob:", "data:", "https://*.google-analytics.com", "https://*.googletagmanager.com"]);
   expect(policy).toContain("default-src 'self'");
   expect(policy).toContain("object-src 'none'");
 });
