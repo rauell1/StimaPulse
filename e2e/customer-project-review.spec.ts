@@ -25,7 +25,7 @@ test("customer can review equipment, alternatives, results and a branded proposa
   await page.getByRole("button", { name: "Review and calculate", exact: true }).last().click();
   await expect(page.getByRole("button", { name: "Calculate my system", exact: true })).toBeVisible();
   await page.goto(`/workspace/projects/${scenarioId}/report/${runId}`);
-  await expect(page.getByRole("heading", { name: "What limits this result?" })).toBeVisible();
+  await expect(page.getByText(/^Check with your installer/).first()).toBeVisible();
   await page.getByText("Compare measured generation and consumption", { exact: true }).click();
   await expect(page.getByRole("button", { name: "Review CSV before saving" })).toBeVisible();
   await page.goto(`/workspace/projects/${scenarioId}/proposal/${runId}`);

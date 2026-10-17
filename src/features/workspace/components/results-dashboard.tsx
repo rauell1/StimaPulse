@@ -1,4 +1,3 @@
-import { resultWarning } from "../result-warning";
 import { ResultSummary } from "./result-summary";
 import type { PreviewInputs, PreviewResult } from "@/domain/schema";
 import { formatMoneyMinor } from "@/lib/format";
@@ -25,7 +24,6 @@ export function ResultsDashboard({ inputs, outputs }: { inputs: PreviewInputs; o
   const node = (label: string, value: number) => <div className={styles.node}><span>{label}</span><strong>{energy(value)}</strong></div>;
   return <section className={styles.dashboard} aria-label="Visual results dashboard">
     <ResultSummary inputs={inputs} outputs={outputs} />
-    {outputs.warnings.length > 0 && <section aria-label="Things to check"><h3>Things to check before you decide</h3><ul>{outputs.warnings.map(warning => <li key={warning.code}>{resultWarning(warning, inputs, outputs)}</li>)}</ul></section>}
     {d.unservedKwhDay > 0 && !outputs.warnings.some(warning => warning.code === "unserved-demand") && <p role="status">This system cannot supply all your electricity needs on the modelled day. Review the power needs and equipment before proceeding.</p>}
     <details className="simple-disclosure">
     <summary>View system and calculation details</summary>

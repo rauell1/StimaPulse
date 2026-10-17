@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { effectivePlan } from "@/lib/billing/plans";
 import { tariffEvidencePreset } from "@/features/workspace/tariff-evidence-preset";
 import { ResultProgress } from "@/features/workspace/components/result-progress";
 import { ResultSummary } from "@/features/workspace/components/result-summary";
@@ -299,7 +300,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
             {hasRecommendation && (
               <div className="scenario-toolbar project-section-actions">
                 <Link className="secondary-button" href={`/workspace/decisions?section=procurement&scenario=${scenario.id}`}>
-                  Request supplier quotes →
+                  Request supplier quotes{effectivePlan(context.organization) === "free" ? <span className="pro-badge">Pro</span> : " →"}
                 </Link>
               </div>
             )}

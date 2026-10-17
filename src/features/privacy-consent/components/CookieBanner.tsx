@@ -66,7 +66,7 @@ export function CookieBanner() {
       onMouseLeave={() => setInteracting(false)}
       onFocusCapture={() => setInteracting(true)}
       onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setInteracting(false); }}
-      className={`fixed bottom-4 left-4 right-4 md:bottom-6 md:left-auto md:right-6 md:max-w-md z-50 p-4 sm:p-5 rounded-[var(--radius-md)] border ${tone.panel} transition-all duration-300 animate-in fade-in slide-in-from-bottom-6 motion-reduce:animate-none`}
+      className={`cookie-banner-panel fixed bottom-4 left-4 right-4 md:bottom-4 md:left-1/2 md:right-auto md:w-[min(960px,calc(100%-48px))] md:-translate-x-1/2 z-50 p-4 sm:p-5 rounded-[var(--radius-md)] border ${tone.panel} transition-all duration-300 animate-in fade-in slide-in-from-bottom-6 motion-reduce:animate-none`}
       role="dialog"
       aria-labelledby="cookie-banner-title"
       aria-describedby="cookie-banner-desc"

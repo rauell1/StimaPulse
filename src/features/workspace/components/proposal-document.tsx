@@ -20,7 +20,11 @@ function DataTable({ table }: { table: DocumentTable }) {
 }
 
 /** The page presents exactly the same model, prose, tables and figures as exports. */
-export function ProposalDocument({ model }: { model: RunDocument }) {
+export function ProposalDocument({ model, hero }: {
+  model: RunDocument;
+  /** Web-only plain summary for the cover: money first, then system size chips. */
+  hero?: { figures: { label: string; value: string }[]; chips: string[] };
+}) {
   const figures = renderDocumentFigures(model);
   const image = (id: string, alt: string) => <Image src={`data:image/png;base64,${Buffer.from(figures.get(id)!).toString("base64")}`} alt={alt} width={1400} height={780} unoptimized className="proposal-document-figure" />;
   const chapter = (section: DocumentSection, n: number) => <section id={n < 4 ? `chapter-${n + 1}` : undefined} className="proposal-document-chapter" key={section.title}>
@@ -44,7 +48,11 @@ export function ProposalDocument({ model }: { model: RunDocument }) {
       <h1>{model.title}</h1>
       <p>Prepared for {model.recipient}</p>
       <p>Assessment date: {model.date.slice(0, 10)}</p>
-      <div className="proposal-hero-kpis">{model.highlights?.map(h => <strong key={h.label}>{h.label}: {h.value}</strong>)}</div>
+      {hero ? <>
+        <p className="eyebrow proposal-hero-estimate">Estimate</p>
+        <dl className="proposal-hero-figures">{hero.figures.map(item => <div key={item.label}><dt>{item.label}</dt><dd>{item.value}</dd></div>)}</dl>
+        <ul className="proposal-hero-chips" aria-label="System size">{hero.chips.map(chip => <li key={chip}>{chip}</li>)}</ul>
+      </> : <div className="proposal-hero-kpis">{model.highlights?.map(h => <strong key={h.label}>{h.label}: {h.value}</strong>)}</div>}
     </header>
     <p className="report-preview-banner" role="note">{model.statusMessage}</p>
     {figures.has("system-diagram") && <figure>{image("system-diagram", "Conceptual system overview")}</figure>}

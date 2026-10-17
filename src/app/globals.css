@@ -1636,3 +1636,48 @@ body:has(.workspace-page) > .skip-link[href="#main-content"]{display:none}
 .calc-progress-bar span { display:block; width:35%; height:100%; border-radius:inherit; background:var(--moss); animation:calc-progress-slide 1.6s ease-in-out infinite; }
 @keyframes calc-progress-slide { 0% { transform:translateX(-100%); } 100% { transform:translateX(290%); } }
 @media (prefers-reduced-motion: reduce) { .calc-progress-bar span { animation:none; width:100%; opacity:.5; } }
+
+/* Floating controls never hide content: leave room to scroll past them, and
+   keep the AI button out of the way while the cookie banner is open. */
+.workspace-main-column { padding-bottom:96px; }
+.workspace-sidebar { padding-bottom:72px; }
+body:has(.cookie-banner-panel) .assistant-trigger { display:none; }
+body:has(.cookie-banner-panel) { padding-bottom:var(--cookie-banner-space, 340px); }
+@media (min-width: 768px) { body:has(.cookie-banner-panel) { --cookie-banner-space: 220px; } }
+
+/* Report and proposal: one primary action, the rest under "More" */
+.doc-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:16px; }
+.doc-toolbar .primary-button { border:0; }
+.doc-more { position:relative; }
+.doc-more > summary { list-style:none; cursor:pointer; }
+.doc-more > summary::-webkit-details-marker { display:none; }
+.doc-more > summary::after { content:"▾"; margin-left:8px; font-size:12px; }
+.doc-more-menu { position:absolute; z-index:30; top:calc(100% + 6px); left:0; min-width:260px; margin:0; padding:6px; list-style:none; background:#fff; border:1px solid var(--line); border-radius:10px; box-shadow:0 14px 40px #13241f26; }
+.doc-more-menu a, .doc-more-menu button { display:flex !important; align-items:center; justify-content:space-between; gap:12px; width:100%; min-height:44px; padding:10px 12px !important; border:0 !important; border-radius:8px; background:none !important; color:var(--ink) !important; font:600 14px var(--font-body) !important; text-align:left; text-decoration:none; cursor:pointer; box-shadow:none !important; }
+.doc-more-menu a:hover, .doc-more-menu button:hover, .doc-more-menu a:focus-visible, .doc-more-menu button:focus-visible { background:var(--soft) !important; }
+.pro-badge { display:inline-flex; align-items:center; padding:2px 8px; border-radius:999px; background:var(--acid); color:var(--ink); font:800 11px var(--font-body); letter-spacing:.04em; text-transform:uppercase; }
+@media (max-width: 520px) { .doc-more-menu { left:auto; right:0; min-width:min(280px, calc(100vw - 32px)); } }
+
+.report-head-line { margin:4px 0 0; color:var(--muted); }
+.report-section { border-top:1px solid var(--line); padding-block:4px; }
+.report-section > summary { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:48px; cursor:pointer; list-style:none; }
+.report-section > summary::-webkit-details-marker { display:none; }
+.report-section > summary::after { content:"+"; flex:none; font-size:22px; color:var(--moss); }
+.report-section[open] > summary::after { content:"−"; }
+.report-section > summary h2 { margin:12px 0; }
+.report-section-body { padding-bottom:16px; }
+@media print { .report-section::details-content { content-visibility:visible; display:block; } .report-section > summary::after { content:none; } }
+.doc-toolbar-status { flex-basis:100%; margin:0; font-size:14px; color:var(--muted); }
+.doc-toolbar-status:empty { display:none; }
+.doc-toolbar button.primary-button { border:0; cursor:pointer; }
+
+/* Proposal cover: money first, then plain size chips */
+.proposal-hero-estimate { margin-top:16px; }
+.proposal-hero-figures { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap:12px; margin:8px 0 12px; }
+.proposal-hero-figures div { padding:12px 14px; border-radius:10px; background:#ffffff1f; border:1px solid #ffffff33; }
+.proposal-hero-figures dt { font-size:13px; opacity:.85; }
+.proposal-hero-figures dd { margin:4px 0 0; font:700 clamp(18px, 2.4vw, 24px) var(--font-display); }
+.proposal-hero-chips { display:flex; flex-wrap:wrap; gap:8px; margin:0; padding:0; list-style:none; }
+.proposal-hero-chips li { padding:6px 12px; border-radius:999px; background:#ffffff26; font-weight:600; font-size:14px; }
+.delivery-toc a .pro-badge { margin-left:8px; }
+.secondary-button .pro-badge, .text-link .pro-badge { margin-left:8px; }
