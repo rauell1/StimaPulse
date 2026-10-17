@@ -24,6 +24,7 @@ export default function CookiePolicyPage() {
           <tr><td>Privacy preferences</td><td>Local storage</td><td>Remembers analytics choices, language, theme, and a local consent history.</td><td>Required to remember your choice</td></tr>
           <tr><td>Simulation continuity</td><td>Session storage</td><td>Temporarily keeps an in-progress simulation in the current browser session.</td><td>Functional</td></tr>
           <tr><td>Site analytics</td><td>Vercel Analytics</td><td>Helps us understand aggregate usage and improve performance.</td><td>Optional; off until accepted</td></tr>
+          <tr><td>Site analytics</td><td>Google Analytics 4 cookies (<code>_ga</code>, <code>_ga_*</code>)</td><td>Measures visits and how pages are used, through Google. Loaded only after you accept analytics.</td><td>Optional; off until accepted</td></tr>
         </tbody></table></div>
       </section>
       <section><h2>3. No advertising trackers</h2><p>StimaPulse does not currently use advertising cookies or sell information for targeted advertising. If this changes, we will update this policy and request any consent required before activating them.</p></section>

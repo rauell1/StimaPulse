@@ -7,6 +7,18 @@ declare global {
   }
 }
 
+/** gtag.js only reads commands pushed as the `arguments` object, not as arrays. */
+export function ensureGtag(): (...args: unknown[]) => void {
+  window.dataLayer = window.dataLayer || [];
+  if (!window.gtag) {
+    window.gtag = function gtag() {
+      // eslint-disable-next-line prefer-rest-params
+      window.dataLayer.push(arguments);
+    };
+  }
+  return window.gtag;
+}
+
 export function categoriesToGCMv2(categories: ConsentCategories): GCMv2State {
   return {
     ad_storage: categories.marketing ? "granted" : "denied",
@@ -22,33 +34,21 @@ export function categoriesToGCMv2(categories: ConsentCategories): GCMv2State {
 export function updateGoogleConsentModeV2(categories: ConsentCategories): void {
   if (typeof window === "undefined") return;
 
-  window.dataLayer = window.dataLayer || [];
-
-  if (!window.gtag) {
-    window.gtag = function (...args: unknown[]) {
-      window.dataLayer.push(args);
-    };
-  }
+  const gtag = ensureGtag();
 
   const gcmState = categoriesToGCMv2(categories);
 
   // Dispatch consent update signal
-  window.gtag("consent", "update", gcmState);
+  gtag("consent", "update", gcmState);
 }
 
 export function setDefaultGoogleConsentModeV2(): void {
   if (typeof window === "undefined") return;
 
-  window.dataLayer = window.dataLayer || [];
-
-  if (!window.gtag) {
-    window.gtag = function (...args: unknown[]) {
-      window.dataLayer.push(args);
-    };
-  }
+  const gtag = ensureGtag();
 
   // Set initial default consent signal as denied until user makes choice
-  window.gtag("consent", "default", {
+  gtag("consent", "default", {
     ad_storage: "denied",
     analytics_storage: "denied",
     ad_user_data: "denied",
