@@ -8,6 +8,7 @@ const WARNING_TITLES: Record<string, string> = {
   "curtailment-export-cap": "The export limit wastes some solar energy",
   "high-reserve": "Battery reserve is set high",
   "high-dc-ac-ratio": "Solar array is large for the inverter",
+  "hourly-weather-unavailable": "Hourly weather data was not available",
 };
 /** Turn an unmapped engine code such as "new-check" into "New check". */
 const readableCode = (code: string) => { const words = code.replace(/[-_]+/g, " ").trim(); return words.charAt(0).toUpperCase() + words.slice(1); };

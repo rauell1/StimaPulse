@@ -1,0 +1,1296 @@
+{
+ "capturedAt": "2026-10-17",
+ "base": "https://stimapulse.com",
+ "note": "Routes audited on desktop 1440x900, Pixel 7 and 320px. IDs belong to the E2E test organization.",
+ "reachedByVisibleLinks": [
+  {
+   "route": "/workspace",
+   "via": "start"
+  },
+  {
+   "route": "/workspace/account",
+   "via": "/workspace → \"\""
+  },
+  {
+   "route": "/workspace/projects",
+   "via": "/workspace → \"Projects Sites, options, and reports\""
+  },
+  {
+   "route": "/workspace/plan",
+   "via": "/workspace → \"New assessment Step-by-step project planning\""
+  },
+  {
+   "route": "/workspace/equipment",
+   "via": "/workspace → \"Equipment Your models, catalog and calculators\""
+  },
+  {
+   "route": "/workspace/simulate",
+   "via": "/workspace → \"Try an idea Test a change without saving\""
+  },
+  {
+   "route": "/workspace/water",
+   "via": "/workspace → \"Water and pumping Plan borehole energy demand\""
+  },
+  {
+   "route": "/workspace/support",
+   "via": "/workspace → \"Support Report a problem and track requests\""
+  },
+  {
+   "route": "/workspace/subscription",
+   "via": "/workspace → \"Plan and usage Allowance, upgrades and renewal\""
+  },
+  {
+   "route": "/workspace/team",
+   "via": "/workspace → \"Your team Invitations, roles and access\""
+  },
+  {
+   "route": "/workspace/organization",
+   "via": "/workspace → \"Organization settings Manage branding and workspac\""
+  },
+  {
+   "route": "/workspace/projects/73354b74-492e-4c78-b774-f35fddfaa8e1",
+   "via": "/workspace → \"Review recommendation\""
+  },
+  {
+   "route": "/workspace/projects/73354b74-492e-4c78-b774-f35fddfaa8e1/proposal/41ee679c-2649-4471-b113-1f620b478d02",
+   "via": "/workspace → \"Open proposal\""
+  },
+  {
+   "route": "/workspace/water?site=c4676166-fed2-43cf-a8ea-f674c6b6ead2",
+   "via": "/workspace/projects → \"Open water plan\""
+  },
+  {
+   "route": "/workspace/projects?compare=73354b74-492e-4c78-b774-f35fddfaa8e1",
+   "via": "/workspace/projects → \"Compare\""
+  },
+  {
+   "route": "/workspace/admin/catalog",
+   "via": "/workspace/equipment → \"Catalog and prices\""
+  },
+  {
+   "route": "/workspace/microinverters",
+   "via": "/workspace/equipment → \"Microinverter calculator\""
+  },
+  {
+   "route": "/workspace/projects/73354b74-492e-4c78-b774-f35fddfaa8e1/assessment",
+   "via": "/workspace/projects/73354b74-492e-4c78-b774-f35fddfaa8e1 → \"Edit inputs\""
+  },
+  {
+   "route": "/workspace/decisions?section=procurement&scenario=73354b74-492e-4c78-b774-f35fddfaa8e1",
+   "via": "/workspace/projects/73354b74-492e-4c78-b774-f35fddfaa8e1 → \"5. Quotes and costs\""
+  },
+  {
+   "route": "/workspace/projects/73354b74-492e-4c78-b774-f35fddfaa8e1/report/654cb506-4ca0-4d49-8a32-d8367098b2c1",
+   "via": "/workspace/projects/73354b74-492e-4c78-b774-f35fddfaa8e1 → \"Engineering report\""
+  },
+  {
+   "route": "/workspace/projects/73354b74-492e-4c78-b774-f35fddfaa8e1/report/41ee679c-2649-4471-b113-1f620b478d02",
+   "via": "/workspace/projects/73354b74-492e-4c78-b774-f35fddfaa8e1 → \"Engineering report\""
+  },
+  {
+   "route": "/workspace/decisions",
+   "via": "/workspace/decisions?section=procurement&scenario=73354b74-492e-4c78-b774-f35fddfaa8e1 → \"Choose another option\""
+  },
+  {
+   "route": "/workspace/decisions?section=finance&scenario=73354b74-492e-4c78-b774-f35fddfaa8e1",
+   "via": "/workspace/decisions?section=procurement&scenario=73354b74-492e-4c78-b774-f35fddfaa8e1 → \"Project costs\""
+  },
+  {
+   "route": "/workspace/decisions?section=operations&scenario=73354b74-492e-4c78-b774-f35fddfaa8e1",
+   "via": "/workspace/decisions?section=procurement&scenario=73354b74-492e-4c78-b774-f35fddfaa8e1 → \"Equipment monitoring\""
+  },
+  {
+   "route": "/workspace/decisions?section=optimize&scenario=73354b74-492e-4c78-b774-f35fddfaa8e1",
+   "via": "/workspace/decisions?section=procurement&scenario=73354b74-492e-4c78-b774-f35fddfaa8e1 → \"Compare system sizes\""
+  },
+  {
+   "route": "/workspace/decisions?section=fleet&scenario=73354b74-492e-4c78-b774-f35fddfaa8e1",
+   "via": "/workspace/decisions?section=procurement&scenario=73354b74-492e-4c78-b774-f35fddfaa8e1 → \"Vehicles and chargers\""
+  },
+  {
+   "route": "/workspace/decisions?section=market-data&scenario=73354b74-492e-4c78-b774-f35fddfaa8e1",
+   "via": "/workspace/decisions?section=procurement&scenario=73354b74-492e-4c78-b774-f35fddfaa8e1 → \"Prices and sources\""
+  },
+  {
+   "route": "/workspace/projects/73354b74-492e-4c78-b774-f35fddfaa8e1/proposal/654cb506-4ca0-4d49-8a32-d8367098b2c1",
+   "via": "/workspace/projects/73354b74-492e-4c78-b774-f35fddfaa8e1/report/654cb506-4ca0-4d49-8a32-d8367098b2c1 → \"Open proposal →\""
+  }
+ ],
+ "routes": [
+  {
+   "profile": "desktop",
+   "name": "home",
+   "route": "/workspace",
+   "finalUrl": "/workspace",
+   "status": 200,
+   "loadMs": 1993,
+   "h1": "Good to see you, Roy.",
+   "pageHeightPx": 953,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": [
+    "Skip to main content ✓",
+    "Skip to main content ✓",
+    "StimaPulse ✓",
+    "?\nField Guide ✓"
+   ]
+  },
+  {
+   "profile": "desktop",
+   "name": "projects",
+   "route": "/workspace/projects",
+   "finalUrl": "/workspace/projects",
+   "status": 200,
+   "loadMs": 2335,
+   "h1": "Your projects.",
+   "pageHeightPx": 1210,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": [
+    "Skip to main content ✓",
+    "Skip to main content ✓",
+    "StimaPulse ✓",
+    "?\nField Guide ✓"
+   ]
+  },
+  {
+   "profile": "desktop",
+   "name": "projects-new",
+   "route": "/workspace/projects?new=1",
+   "finalUrl": "/workspace/projects?new=1",
+   "status": 200,
+   "loadMs": 1607,
+   "h1": "Your projects.",
+   "pageHeightPx": 1210,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": [
+    "Algeria (Unlocked)\nAngola ✓",
+    "body",
+    "× ✓",
+    "INPUT ✓"
+   ]
+  },
+  {
+   "profile": "desktop",
+   "name": "project",
+   "route": "/workspace/projects/73354b74-492e-4c78-b774-f35fddfaa8e1",
+   "finalUrl": "/workspace/projects/73354b74-492e-4c78-b774-f35fddfaa8e1",
+   "status": 200,
+   "loadMs": 1814,
+   "h1": "Test",
+   "pageHeightPx": 1844,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": [
+    "Skip to main content ✓",
+    "Skip to main content ✓",
+    "StimaPulse ✓",
+    "?\nField Guide ✓"
+   ]
+  },
+  {
+   "profile": "desktop",
+   "name": "assessment",
+   "route": "/workspace/projects/73354b74-492e-4c78-b774-f35fddfaa8e1/assessment",
+   "finalUrl": "/workspace/projects/73354b74-492e-4c78-b774-f35fddfaa8e1/assessment",
+   "status": 200,
+   "loadMs": 1967,
+   "h1": "Complete the assessment.",
+   "pageHeightPx": 3098,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": [
+    "Skip to main content ✓",
+    "Skip to main content ✓",
+    "StimaPulse ✓",
+    "?\nField Guide ✓"
+   ]
+  },
+  {
+   "profile": "desktop",
+   "name": "report",
+   "route": "/workspace/projects/73354b74-492e-4c78-b774-f35fddfaa8e1/report/41ee679c-2649-4471-b113-1f620b478d02",
+   "finalUrl": "/workspace/projects/73354b74-492e-4c78-b774-f35fddfaa8e1/report/41ee679c-2649-4471-b113-1f620b478d02",
+   "status": 200,
+   "loadMs": 2067,
+   "h1": "System Assessment & Engineering Report",
+   "pageHeightPx": 15305,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": [
+    "Skip to main content ✓",
+    "Skip to main content ✓",
+    "StimaPulse ✓",
+    "?\nField Guide ✓"
+   ]
+  },
+  {
+   "profile": "desktop",
+   "name": "proposal",
+   "route": "/workspace/projects/73354b74-492e-4c78-b774-f35fddfaa8e1/proposal/41ee679c-2649-4471-b113-1f620b478d02",
+   "finalUrl": "/workspace/projects/73354b74-492e-4c78-b774-f35fddfaa8e1/proposal/41ee679c-2649-4471-b113-1f620b478d02",
+   "status": 200,
+   "loadMs": 2941,
+   "h1": "Solar and storage proposal for Test",
+   "pageHeightPx": 11821,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": [
+    "Skip to main content ✓",
+    "Skip to main content ✓",
+    "StimaPulse ✓",
+    "?\nField Guide ✓"
+   ]
+  },
+  {
+   "profile": "desktop",
+   "name": "compare",
+   "route": "/workspace/projects/compare",
+   "finalUrl": "/workspace/projects",
+   "status": 200,
+   "loadMs": 2059,
+   "h1": "Your projects.",
+   "pageHeightPx": 1210,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": [
+    "Skip to main content ✓",
+    "Skip to main content ✓",
+    "StimaPulse ✓",
+    "?\nField Guide ✓"
+   ]
+  },
+  {
+   "profile": "desktop",
+   "name": "decisions",
+   "route": "/workspace/decisions?scenario=73354b74-492e-4c78-b774-f35fddfaa8e1",
+   "finalUrl": "/workspace/decisions?scenario=73354b74-492e-4c78-b774-f35fddfaa8e1",
+   "status": 200,
+   "loadMs": 2434,
+   "h1": "Get supplier quotes and check costs.",
+   "pageHeightPx": 953,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": [
+    "Skip to main content ✓",
+    "Skip to main content ✓",
+    "StimaPulse ✓",
+    "?\nField Guide ✓"
+   ]
+  },
+  {
+   "profile": "desktop",
+   "name": "decisions-procurement",
+   "route": "/workspace/decisions?section=procurement&scenario=73354b74-492e-4c78-b774-f35fddfaa8e1",
+   "finalUrl": "/workspace/decisions?section=procurement&scenario=73354b74-492e-4c78-b774-f35fddfaa8e1",
+   "status": 200,
+   "loadMs": 2051,
+   "h1": "Get supplier quotes and check costs.",
+   "pageHeightPx": 953,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": [
+    "Skip to main content ✓",
+    "Skip to main content ✓",
+    "StimaPulse ✓",
+    "?\nField Guide ✓"
+   ]
+  },
+  {
+   "profile": "desktop",
+   "name": "equipment",
+   "route": "/workspace/equipment",
+   "finalUrl": "/workspace/equipment",
+   "status": 200,
+   "loadMs": 1632,
+   "h1": "Your inverters, batteries and panels.",
+   "pageHeightPx": 2574,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": [
+    "Skip to main content ✓",
+    "Skip to main content ✓",
+    "StimaPulse ✓",
+    "?\nField Guide ✓"
+   ]
+  },
+  {
+   "profile": "desktop",
+   "name": "microinverters",
+   "route": "/workspace/microinverters",
+   "finalUrl": "/workspace/microinverters",
+   "status": 200,
+   "loadMs": 1426,
+   "h1": "Microinverter sizing and quotation",
+   "pageHeightPx": 2995,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": [
+    "Skip to main content ✓",
+    "Skip to main content ✓",
+    "StimaPulse ✓",
+    "?\nField Guide ✓"
+   ]
+  },
+  {
+   "profile": "desktop",
+   "name": "electricity-prices",
+   "route": "/workspace/electricity-prices",
+   "finalUrl": "/workspace/electricity-prices",
+   "status": 200,
+   "loadMs": 1430,
+   "h1": "Are the price updates working?",
+   "pageHeightPx": 1200,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": [
+    "Skip to main content ✓",
+    "Skip to main content ✓",
+    "StimaPulse ✓",
+    "?\nField Guide ✓"
+   ]
+  },
+  {
+   "profile": "desktop",
+   "name": "simulate",
+   "route": "/workspace/simulate",
+   "finalUrl": "/workspace/simulate",
+   "status": 200,
+   "loadMs": 1484,
+   "h1": "Run the day before you build it.",
+   "pageHeightPx": 1917,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": [
+    "Skip to main content ✓",
+    "Skip to main content ✓",
+    "StimaPulse ✓",
+    "?\nField Guide ✓"
+   ]
+  },
+  {
+   "profile": "desktop",
+   "name": "water",
+   "route": "/workspace/water",
+   "finalUrl": "/workspace/water",
+   "status": 200,
+   "loadMs": 1376,
+   "h1": "Water-energy intelligence.",
+   "pageHeightPx": 1697,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": [
+    "Skip to main content ✓",
+    "Skip to main content ✓",
+    "StimaPulse ✓",
+    "?\nField Guide ✓"
+   ]
+  },
+  {
+   "profile": "desktop",
+   "name": "assistant",
+   "route": "/workspace/assistant",
+   "finalUrl": "/workspace?ai=true",
+   "status": 200,
+   "loadMs": 2082,
+   "h1": "Good to see you, Roy.",
+   "pageHeightPx": 953,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": [
+    "× ✓",
+    "Why is the battery discha ✓",
+    "How is LCOE calculated? ✓",
+    "What cable size is recomm ✓"
+   ]
+  },
+  {
+   "profile": "desktop",
+   "name": "support",
+   "route": "/workspace/support",
+   "finalUrl": "/workspace/support",
+   "status": 200,
+   "loadMs": 1422,
+   "h1": "Support",
+   "pageHeightPx": 953,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": [
+    "Skip to main content ✓",
+    "Skip to main content ✓",
+    "StimaPulse ✓",
+    "?\nField Guide ✓"
+   ]
+  },
+  {
+   "profile": "desktop",
+   "name": "plan",
+   "route": "/workspace/plan",
+   "finalUrl": "/workspace/plan",
+   "status": 200,
+   "loadMs": 1594,
+   "h1": "Tell us about the project.",
+   "pageHeightPx": 2520,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": [
+    "Skip to main content ✓",
+    "Skip to main content ✓",
+    "StimaPulse ✓",
+    "?\nField Guide ✓"
+   ]
+  },
+  {
+   "profile": "desktop",
+   "name": "subscription",
+   "route": "/workspace/subscription",
+   "finalUrl": "/workspace/subscription",
+   "status": 200,
+   "loadMs": 1520,
+   "h1": "Plan and usage",
+   "pageHeightPx": 1456,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": [
+    "Skip to main content ✓",
+    "Skip to main content ✓",
+    "StimaPulse ✓",
+    "?\nField Guide ✓"
+   ]
+  },
+  {
+   "profile": "desktop",
+   "name": "team",
+   "route": "/workspace/team",
+   "finalUrl": "/workspace/team",
+   "status": 200,
+   "loadMs": 1363,
+   "h1": "Your team",
+   "pageHeightPx": 953,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": [
+    "Skip to main content ✓",
+    "Skip to main content ✓",
+    "StimaPulse ✓",
+    "?\nField Guide ✓"
+   ]
+  },
+  {
+   "profile": "desktop",
+   "name": "organization",
+   "route": "/workspace/organization",
+   "finalUrl": "/workspace/organization",
+   "status": 200,
+   "loadMs": 1387,
+   "h1": "Organization details",
+   "pageHeightPx": 985,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": [
+    "Skip to main content ✓",
+    "Skip to main content ✓",
+    "StimaPulse ✓",
+    "?\nField Guide ✓"
+   ]
+  },
+  {
+   "profile": "desktop",
+   "name": "ws-account",
+   "route": "/workspace/account",
+   "finalUrl": "/workspace/account",
+   "status": 200,
+   "loadMs": 1516,
+   "h1": "Your account",
+   "pageHeightPx": 2088,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": [
+    "Skip to main content ✓",
+    "Skip to main content ✓",
+    "StimaPulse ✓",
+    "?\nField Guide ✓"
+   ]
+  },
+  {
+   "profile": "desktop",
+   "name": "account",
+   "route": "/account",
+   "finalUrl": "/account",
+   "status": 200,
+   "loadMs": 1074,
+   "h1": "Your account",
+   "pageHeightPx": 1873,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": [
+    "Skip to main content ✓",
+    "INPUT ✓",
+    "Save preferences ✓",
+    "Revoke ✓"
+   ]
+  },
+  {
+   "profile": "desktop",
+   "name": "admin",
+   "route": "/workspace/admin",
+   "finalUrl": "/workspace",
+   "status": 200,
+   "loadMs": 1936,
+   "h1": "Good to see you, Roy.",
+   "pageHeightPx": 953,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": [
+    "Skip to main content ✓",
+    "Skip to main content ✓",
+    "StimaPulse ✓",
+    "?\nField Guide ✓"
+   ]
+  },
+  {
+   "profile": "desktop",
+   "name": "admin-catalog",
+   "route": "/workspace/admin/catalog",
+   "finalUrl": "/workspace/admin/catalog",
+   "status": 200,
+   "loadMs": 1529,
+   "h1": "Catalog and prices",
+   "pageHeightPx": 4560,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": [
+    "Skip to main content ✓",
+    "Skip to main content ✓",
+    "StimaPulse ✓",
+    "?\nField Guide ✓"
+   ]
+  },
+  {
+   "profile": "phone",
+   "name": "home",
+   "route": "/workspace",
+   "finalUrl": "/workspace",
+   "status": 200,
+   "loadMs": 1736,
+   "h1": "Good to see you, Roy.",
+   "pageHeightPx": 839,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": null
+  },
+  {
+   "profile": "phone",
+   "name": "projects",
+   "route": "/workspace/projects",
+   "finalUrl": "/workspace/projects",
+   "status": 200,
+   "loadMs": 1155,
+   "h1": "Your projects.",
+   "pageHeightPx": 1709,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": null
+  },
+  {
+   "profile": "phone",
+   "name": "projects-new",
+   "route": "/workspace/projects?new=1",
+   "finalUrl": "/workspace/projects?new=1",
+   "status": 200,
+   "loadMs": 1134,
+   "h1": "Your projects.",
+   "pageHeightPx": 1709,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": null
+  },
+  {
+   "profile": "phone",
+   "name": "project",
+   "route": "/workspace/projects/73354b74-492e-4c78-b774-f35fddfaa8e1",
+   "finalUrl": "/workspace/projects/73354b74-492e-4c78-b774-f35fddfaa8e1",
+   "status": 200,
+   "loadMs": 1179,
+   "h1": "Test",
+   "pageHeightPx": 3043,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": null
+  },
+  {
+   "profile": "phone",
+   "name": "assessment",
+   "route": "/workspace/projects/73354b74-492e-4c78-b774-f35fddfaa8e1/assessment",
+   "finalUrl": "/workspace/projects/73354b74-492e-4c78-b774-f35fddfaa8e1/assessment",
+   "status": 200,
+   "loadMs": 1367,
+   "h1": "Complete the assessment.",
+   "pageHeightPx": 4366,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": null
+  },
+  {
+   "profile": "phone",
+   "name": "report",
+   "route": "/workspace/projects/73354b74-492e-4c78-b774-f35fddfaa8e1/report/41ee679c-2649-4471-b113-1f620b478d02",
+   "finalUrl": "/workspace/projects/73354b74-492e-4c78-b774-f35fddfaa8e1/report/41ee679c-2649-4471-b113-1f620b478d02",
+   "status": 200,
+   "loadMs": 1730,
+   "h1": "System Assessment & Engineering Report",
+   "pageHeightPx": 22446,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": null
+  },
+  {
+   "profile": "phone",
+   "name": "proposal",
+   "route": "/workspace/projects/73354b74-492e-4c78-b774-f35fddfaa8e1/proposal/41ee679c-2649-4471-b113-1f620b478d02",
+   "finalUrl": "/workspace/projects/73354b74-492e-4c78-b774-f35fddfaa8e1/proposal/41ee679c-2649-4471-b113-1f620b478d02",
+   "status": 200,
+   "loadMs": 2856,
+   "h1": "Solar and storage proposal for Test",
+   "pageHeightPx": 10810,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": null
+  },
+  {
+   "profile": "phone",
+   "name": "compare",
+   "route": "/workspace/projects/compare",
+   "finalUrl": "/workspace/projects",
+   "status": 200,
+   "loadMs": 1615,
+   "h1": "Your projects.",
+   "pageHeightPx": 1709,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": null
+  },
+  {
+   "profile": "phone",
+   "name": "decisions",
+   "route": "/workspace/decisions?scenario=73354b74-492e-4c78-b774-f35fddfaa8e1",
+   "finalUrl": "/workspace/decisions?scenario=73354b74-492e-4c78-b774-f35fddfaa8e1",
+   "status": 200,
+   "loadMs": 1495,
+   "h1": "Get supplier quotes and check costs.",
+   "pageHeightPx": 1108,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": null
+  },
+  {
+   "profile": "phone",
+   "name": "decisions-procurement",
+   "route": "/workspace/decisions?section=procurement&scenario=73354b74-492e-4c78-b774-f35fddfaa8e1",
+   "finalUrl": "/workspace/decisions?section=procurement&scenario=73354b74-492e-4c78-b774-f35fddfaa8e1",
+   "status": 200,
+   "loadMs": 1418,
+   "h1": "Get supplier quotes and check costs.",
+   "pageHeightPx": 1108,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": null
+  },
+  {
+   "profile": "phone",
+   "name": "equipment",
+   "route": "/workspace/equipment",
+   "finalUrl": "/workspace/equipment",
+   "status": 200,
+   "loadMs": 1295,
+   "h1": "Your inverters, batteries and panels.",
+   "pageHeightPx": 4471,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": null
+  },
+  {
+   "profile": "phone",
+   "name": "microinverters",
+   "route": "/workspace/microinverters",
+   "finalUrl": "/workspace/microinverters",
+   "status": 200,
+   "loadMs": 1198,
+   "h1": "Microinverter sizing and quotation",
+   "pageHeightPx": 3580,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": null
+  },
+  {
+   "profile": "phone",
+   "name": "electricity-prices",
+   "route": "/workspace/electricity-prices",
+   "finalUrl": "/workspace/electricity-prices",
+   "status": 200,
+   "loadMs": 1201,
+   "h1": "Are the price updates working?",
+   "pageHeightPx": 1853,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": null
+  },
+  {
+   "profile": "phone",
+   "name": "simulate",
+   "route": "/workspace/simulate",
+   "finalUrl": "/workspace/simulate",
+   "status": 200,
+   "loadMs": 1257,
+   "h1": "Run the day before you build it.",
+   "pageHeightPx": 3274,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": null
+  },
+  {
+   "profile": "phone",
+   "name": "water",
+   "route": "/workspace/water",
+   "finalUrl": "/workspace/water",
+   "status": 200,
+   "loadMs": 1264,
+   "h1": "Water-energy intelligence.",
+   "pageHeightPx": 2568,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": null
+  },
+  {
+   "profile": "phone",
+   "name": "assistant",
+   "route": "/workspace/assistant",
+   "finalUrl": "/workspace?ai=true",
+   "status": 200,
+   "loadMs": 1720,
+   "h1": "Good to see you, Roy.",
+   "pageHeightPx": 839,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": null
+  },
+  {
+   "profile": "phone",
+   "name": "support",
+   "route": "/workspace/support",
+   "finalUrl": "/workspace/support",
+   "status": 200,
+   "loadMs": 1192,
+   "h1": "Support",
+   "pageHeightPx": 1112,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": null
+  },
+  {
+   "profile": "phone",
+   "name": "plan",
+   "route": "/workspace/plan",
+   "finalUrl": "/workspace/plan",
+   "status": 200,
+   "loadMs": 1277,
+   "h1": "Tell us about the project.",
+   "pageHeightPx": 3758,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": null
+  },
+  {
+   "profile": "phone",
+   "name": "subscription",
+   "route": "/workspace/subscription",
+   "finalUrl": "/workspace/subscription",
+   "status": 200,
+   "loadMs": 1186,
+   "h1": "Plan and usage",
+   "pageHeightPx": 2194,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": null
+  },
+  {
+   "profile": "phone",
+   "name": "team",
+   "route": "/workspace/team",
+   "finalUrl": "/workspace/team",
+   "status": 200,
+   "loadMs": 1126,
+   "h1": "Your team",
+   "pageHeightPx": 1232,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": null
+  },
+  {
+   "profile": "phone",
+   "name": "organization",
+   "route": "/workspace/organization",
+   "finalUrl": "/workspace/organization",
+   "status": 200,
+   "loadMs": 1158,
+   "h1": "Organization details",
+   "pageHeightPx": 1099,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": null
+  },
+  {
+   "profile": "phone",
+   "name": "ws-account",
+   "route": "/workspace/account",
+   "finalUrl": "/workspace/account",
+   "status": 200,
+   "loadMs": 1184,
+   "h1": "Your account",
+   "pageHeightPx": 2719,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": null
+  },
+  {
+   "profile": "phone",
+   "name": "account",
+   "route": "/account",
+   "finalUrl": "/account",
+   "status": 200,
+   "loadMs": 1070,
+   "h1": "Your account",
+   "pageHeightPx": 2280,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": null
+  },
+  {
+   "profile": "phone",
+   "name": "admin",
+   "route": "/workspace/admin",
+   "finalUrl": "/workspace",
+   "status": 200,
+   "loadMs": 1871,
+   "h1": "Good to see you, Roy.",
+   "pageHeightPx": 839,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": null
+  },
+  {
+   "profile": "phone",
+   "name": "admin-catalog",
+   "route": "/workspace/admin/catalog",
+   "finalUrl": "/workspace/admin/catalog",
+   "status": 200,
+   "loadMs": 1197,
+   "h1": "Catalog and prices",
+   "pageHeightPx": 5775,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": null
+  },
+  {
+   "profile": "w320",
+   "name": "home",
+   "route": "/workspace",
+   "finalUrl": "/workspace",
+   "status": 200,
+   "loadMs": 1926,
+   "h1": "Good to see you, Roy.",
+   "pageHeightPx": 971,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": null
+  },
+  {
+   "profile": "w320",
+   "name": "projects",
+   "route": "/workspace/projects",
+   "finalUrl": "/workspace/projects",
+   "status": 200,
+   "loadMs": 1176,
+   "h1": "Your projects.",
+   "pageHeightPx": 1766,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": null
+  },
+  {
+   "profile": "w320",
+   "name": "projects-new",
+   "route": "/workspace/projects?new=1",
+   "finalUrl": "/workspace/projects?new=1",
+   "status": 200,
+   "loadMs": 1099,
+   "h1": "Your projects.",
+   "pageHeightPx": 1766,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": null
+  },
+  {
+   "profile": "w320",
+   "name": "project",
+   "route": "/workspace/projects/73354b74-492e-4c78-b774-f35fddfaa8e1",
+   "finalUrl": "/workspace/projects/73354b74-492e-4c78-b774-f35fddfaa8e1",
+   "status": 200,
+   "loadMs": 1246,
+   "h1": "Test",
+   "pageHeightPx": 3156,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": null
+  },
+  {
+   "profile": "w320",
+   "name": "assessment",
+   "route": "/workspace/projects/73354b74-492e-4c78-b774-f35fddfaa8e1/assessment",
+   "finalUrl": "/workspace/projects/73354b74-492e-4c78-b774-f35fddfaa8e1/assessment",
+   "status": 200,
+   "loadMs": 1320,
+   "h1": "Complete the assessment.",
+   "pageHeightPx": 4967,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": null
+  },
+  {
+   "profile": "w320",
+   "name": "report",
+   "route": "/workspace/projects/73354b74-492e-4c78-b774-f35fddfaa8e1/report/41ee679c-2649-4471-b113-1f620b478d02",
+   "finalUrl": "/workspace/projects/73354b74-492e-4c78-b774-f35fddfaa8e1/report/41ee679c-2649-4471-b113-1f620b478d02",
+   "status": 200,
+   "loadMs": 1502,
+   "h1": "System Assessment & Engineering Report",
+   "pageHeightPx": 26552,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": null
+  },
+  {
+   "profile": "w320",
+   "name": "proposal",
+   "route": "/workspace/projects/73354b74-492e-4c78-b774-f35fddfaa8e1/proposal/41ee679c-2649-4471-b113-1f620b478d02",
+   "finalUrl": "/workspace/projects/73354b74-492e-4c78-b774-f35fddfaa8e1/proposal/41ee679c-2649-4471-b113-1f620b478d02",
+   "status": 200,
+   "loadMs": 3025,
+   "h1": "Solar and storage proposal for Test",
+   "pageHeightPx": 11985,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": null
+  },
+  {
+   "profile": "w320",
+   "name": "compare",
+   "route": "/workspace/projects/compare",
+   "finalUrl": "/workspace/projects",
+   "status": 200,
+   "loadMs": 1509,
+   "h1": "Your projects.",
+   "pageHeightPx": 1766,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": null
+  },
+  {
+   "profile": "w320",
+   "name": "decisions",
+   "route": "/workspace/decisions?scenario=73354b74-492e-4c78-b774-f35fddfaa8e1",
+   "finalUrl": "/workspace/decisions?scenario=73354b74-492e-4c78-b774-f35fddfaa8e1",
+   "status": 200,
+   "loadMs": 1438,
+   "h1": "Get supplier quotes and check costs.",
+   "pageHeightPx": 1283,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": null
+  },
+  {
+   "profile": "w320",
+   "name": "decisions-procurement",
+   "route": "/workspace/decisions?section=procurement&scenario=73354b74-492e-4c78-b774-f35fddfaa8e1",
+   "finalUrl": "/workspace/decisions?section=procurement&scenario=73354b74-492e-4c78-b774-f35fddfaa8e1",
+   "status": 200,
+   "loadMs": 1449,
+   "h1": "Get supplier quotes and check costs.",
+   "pageHeightPx": 1283,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": null
+  },
+  {
+   "profile": "w320",
+   "name": "equipment",
+   "route": "/workspace/equipment",
+   "finalUrl": "/workspace/equipment",
+   "status": 200,
+   "loadMs": 1274,
+   "h1": "Your inverters, batteries and panels.",
+   "pageHeightPx": 4951,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": null
+  },
+  {
+   "profile": "w320",
+   "name": "microinverters",
+   "route": "/workspace/microinverters",
+   "finalUrl": "/workspace/microinverters",
+   "status": 200,
+   "loadMs": 1253,
+   "h1": "Microinverter sizing and quotation",
+   "pageHeightPx": 3842,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": null
+  },
+  {
+   "profile": "w320",
+   "name": "electricity-prices",
+   "route": "/workspace/electricity-prices",
+   "finalUrl": "/workspace/electricity-prices",
+   "status": 200,
+   "loadMs": 1123,
+   "h1": "Are the price updates working?",
+   "pageHeightPx": 2288,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": null
+  },
+  {
+   "profile": "w320",
+   "name": "simulate",
+   "route": "/workspace/simulate",
+   "finalUrl": "/workspace/simulate",
+   "status": 200,
+   "loadMs": 1210,
+   "h1": "Run the day before you build it.",
+   "pageHeightPx": 3666,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": null
+  },
+  {
+   "profile": "w320",
+   "name": "water",
+   "route": "/workspace/water",
+   "finalUrl": "/workspace/water",
+   "status": 200,
+   "loadMs": 1075,
+   "h1": "Water-energy intelligence.",
+   "pageHeightPx": 2682,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": null
+  },
+  {
+   "profile": "w320",
+   "name": "assistant",
+   "route": "/workspace/assistant",
+   "finalUrl": "/workspace?ai=true",
+   "status": 200,
+   "loadMs": 1693,
+   "h1": "Good to see you, Roy.",
+   "pageHeightPx": 971,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": null
+  },
+  {
+   "profile": "w320",
+   "name": "support",
+   "route": "/workspace/support",
+   "finalUrl": "/workspace/support",
+   "status": 200,
+   "loadMs": 1242,
+   "h1": "Support",
+   "pageHeightPx": 1161,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": null
+  },
+  {
+   "profile": "w320",
+   "name": "plan",
+   "route": "/workspace/plan",
+   "finalUrl": "/workspace/plan",
+   "status": 200,
+   "loadMs": 1396,
+   "h1": "Tell us about the project.",
+   "pageHeightPx": 4290,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": null
+  },
+  {
+   "profile": "w320",
+   "name": "subscription",
+   "route": "/workspace/subscription",
+   "finalUrl": "/workspace/subscription",
+   "status": 200,
+   "loadMs": 1233,
+   "h1": "Plan and usage",
+   "pageHeightPx": 2571,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": null
+  },
+  {
+   "profile": "w320",
+   "name": "team",
+   "route": "/workspace/team",
+   "finalUrl": "/workspace/team",
+   "status": 200,
+   "loadMs": 1166,
+   "h1": "Your team",
+   "pageHeightPx": 1232,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": null
+  },
+  {
+   "profile": "w320",
+   "name": "organization",
+   "route": "/workspace/organization",
+   "finalUrl": "/workspace/organization",
+   "status": 200,
+   "loadMs": 1178,
+   "h1": "Organization details",
+   "pageHeightPx": 1191,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": null
+  },
+  {
+   "profile": "w320",
+   "name": "ws-account",
+   "route": "/workspace/account",
+   "finalUrl": "/workspace/account",
+   "status": 200,
+   "loadMs": 1341,
+   "h1": "Your account",
+   "pageHeightPx": 3230,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": null
+  },
+  {
+   "profile": "w320",
+   "name": "account",
+   "route": "/account",
+   "finalUrl": "/account",
+   "status": 200,
+   "loadMs": 1085,
+   "h1": "Your account",
+   "pageHeightPx": 2753,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": null
+  },
+  {
+   "profile": "w320",
+   "name": "admin",
+   "route": "/workspace/admin",
+   "finalUrl": "/workspace",
+   "status": 200,
+   "loadMs": 1711,
+   "h1": "Good to see you, Roy.",
+   "pageHeightPx": 971,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": null
+  },
+  {
+   "profile": "w320",
+   "name": "admin-catalog",
+   "route": "/workspace/admin/catalog",
+   "finalUrl": "/workspace/admin/catalog",
+   "status": 200,
+   "loadMs": 1255,
+   "h1": "Catalog and prices",
+   "pageHeightPx": 5902,
+   "horizontalOverflowPx": 0,
+   "consoleErrors": [],
+   "failedRequests": [],
+   "firstFocusStops": null
+  }
+ ]
+}

@@ -16,6 +16,8 @@ const eslintConfig = defineConfig([
     ".agents/**",
     "work/**",
     "services/**/.venv/**",
+    // Generated walkthrough media, diagrams and vendored video bundles.
+    "docs/visuals/**",
   ]),
 ]);
 

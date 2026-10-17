@@ -1359,6 +1359,7 @@ body:has(.workspace-page) > .skip-link[href="#main-content"]{display:none}
 .project-section-actions{margin-top:16px}
 .recommendation-group{margin-bottom:20px}
 .recommendation-group-title{margin:0 0 8px;font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+#recommendation .result-summary{margin-bottom:28px}
 .run-history-heading{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px}
 .run-history-heading .eyebrow{margin:0}
 .run-history-heading h2{margin:4px 0 0}
