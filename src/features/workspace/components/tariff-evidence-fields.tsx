@@ -7,6 +7,8 @@ import styles from "./tariff-evidence-fields.module.css";
 
 export interface TariffEvidencePreset {
   label: string;
+  /** Utility that publishes the tariff, e.g. "Kenya Power (KPLC)". */
+  utility?: string;
   priceSummary: string;
   sourceUrl: string;
   reviewedAt: string;
@@ -17,13 +19,16 @@ export interface TariffEvidencePreset {
 export function TariffEvidenceFields({
   preset,
   changeTariffHref,
+  uploadHint = "No web link? Describe the bill above and keep a photo of it with your project documents.",
 }: {
   preset?: TariffEvidencePreset | null;
   changeTariffHref?: string;
+  /** Where a photo or scan of a paper bill can be added. */
+  uploadHint?: string;
 }) {
   const [useCustomSource, setUseCustomSource] = useState(!preset);
   const [reviewed, setReviewed] = useState(false);
-  const [custom, setCustom] = useState({ tariffSourceUrl: "", tariffReviewedAt: "", tariffEffectiveFrom: "", tariffEffectiveTo: "" });
+  const [custom, setCustom] = useState({ tariffSourceDescription: "", tariffSourceUrl: "", tariffReviewedAt: "", tariffEffectiveFrom: "", tariffEffectiveTo: "" });
   function edit(key: keyof typeof custom, value: string) { setCustom(previous => ({ ...previous, [key]: value })); setReviewed(false); }
 
   return (
@@ -34,7 +39,7 @@ export function TariffEvidenceFields({
           <div>
             <p className={styles.selectedLabel}>We are using {preset.label}</p>
             <p className={styles.price}>{preset.priceSummary}</p>
-            <p className={styles.description}>Check that this matches your latest KPLC bill before calculating.</p>
+            <p className={styles.description}>Check that this matches your latest {preset.utility ? `${preset.utility} ` : ""}electricity bill before calculating.</p>
           </div>
           <div className={styles.actions}>
             <label className={styles.confirmation}>
@@ -57,14 +62,20 @@ export function TariffEvidenceFields({
           <div className={styles.customHeading}>
             <div>
               <p className={styles.selectedLabel}>Use my own bill or price schedule</p>
-              <p className={styles.description}>Add the source so this calculation can be checked later.</p>
+              <p className={styles.description}>Say where these prices came from so this calculation can be checked later.</p>
             </div>
-            {preset ? <button className={styles.textAction} type="button" onClick={() => { setUseCustomSource(false); setReviewed(false); }}>Use selected KPLC tariff</button> : null}
+            {preset ? <button className={styles.textAction} type="button" onClick={() => { setUseCustomSource(false); setReviewed(false); }}>Use the selected tariff</button> : null}
           </div>
           <div className={styles.grid}>
             <label className={`${styles.field} ${styles.source}`}>
-              <span>Link to the bill or price schedule</span>
-              <input name="tariffSourceUrl" value={custom.tariffSourceUrl} onChange={event => edit("tariffSourceUrl", event.target.value)} type="url" required />
+              <span>Where the prices come from</span>
+              <input name="tariffSourceDescription" value={custom.tariffSourceDescription} onChange={event => edit("tariffSourceDescription", event.target.value)} type="text" maxLength={200} required placeholder="e.g. KPLC bill for September 2026, account ending 1234" />
+              <FieldError name="tariffSourceDescription" />
+            </label>
+            <label className={`${styles.field} ${styles.source}`}>
+              <span>Link to the bill or price schedule (optional)</span>
+              <input name="tariffSourceUrl" value={custom.tariffSourceUrl} onChange={event => edit("tariffSourceUrl", event.target.value)} type="url" />
+              <small className={styles.description}>{uploadHint}</small>
               <FieldError name="tariffSourceUrl" />
             </label>
             <label className={styles.field}>

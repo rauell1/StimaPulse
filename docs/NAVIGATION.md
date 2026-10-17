@@ -22,19 +22,31 @@ they remain available without custom keyboard behavior.
 
 ## Workspace navigation
 
-The desktop workspace uses a persistent sidebar with three groups:
+The desktop workspace uses a persistent sidebar with these groups:
 
-- **Work:** Overview, Projects, New assessment, and Delivery.
-- **Tools:** Energy simulator, Water and pumping, and StimaPulse AI.
-- **Administration:** Equipment catalog, visible only to organization owners
-  and administrators, plus the Admin Hub for platform operators.
+- **Your work:** Home, Projects, and New assessment.
+- **Project tools:** Equipment, Try an idea, and Water and pumping.
+- **Organization:** Support, Plan and usage, and (for owners and
+  administrators) Your team and Organization settings.
+- **Platform:** the Admin hub for platform operators.
+
+**Equipment** is one place with a shared tab bar on three routes: "Your
+equipment" (`/workspace/equipment`), "Catalog and prices"
+(`/workspace/admin/catalog`, shown only to owners, administrators and catalog
+operators) and "Microinverter calculator" (`/workspace/microinverters`). The
+sidebar item is active on all three.
+
+**Quotes and costs** (`/workspace/decisions`) has no sidebar item. It belongs
+to one option and is reached from that option: journey step "5. Quotes and
+costs", the proposal toolbar and "Request supplier quotes" on the option page.
+Without a valid `?scenario=` the page asks which option to use.
 
 On smaller screens, the sidebar becomes a native disclosure menu that displays
 the current destination. Selecting a link closes the menu. Organization and
 account controls remain in the persistent top bar.
 
 The catalog route and its write actions repeat the owner or administrator
-authorization check on the server. Hiding the link is presentation, not the
+authorization check on the server. Hiding the tab is presentation, not the
 security boundary.
 
 ## Project journey

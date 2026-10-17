@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defaultDraft, draftToPreviewInputs, normalizePlanDraft, toMinor } from "./plan-draft";
+import { defaultDraft, draftToPreviewInputs, normalizePlanDraft, toMinor, withMarket } from "./plan-draft";
 import { previewInputsSchema } from "@/domain/schema";
 import { runPreview } from "@/domain/engine";
 import { MARKET_SOLAR_RESOURCE } from "@/domain/solar-resource";
@@ -227,5 +227,23 @@ describe("draftToPreviewInputs", () => {
     // Morning shading reduces the early daylight hours.
     expect(grid?.[0]?.[7]).toBeLessThan(1);
     expect(grid?.[0]?.[12]).toBe(1);
+  });
+});
+
+describe("withMarket", () => {
+  it("moves a new draft to the project's country with that market's sunlight profile", () => {
+    const draft = { ...defaultDraft(), offPeakPriceMajor: 0, solarSource: "user-input" as const };
+    const moved = withMarket(draft, "UG", 800);
+    expect(moved.countryCode).toBe("UG");
+    expect(moved.monthlyPeakSunHours).toEqual(MARKET_SOLAR_RESOURCE.UG!.monthlyPeakSunHours);
+    expect(moved.solarSource).toBeNull();
+    expect(moved.offPeakPriceMajor).toBe(800);
+  });
+
+  it("keeps an entered price and leaves same-market or unsupported moves unchanged", () => {
+    const draft = { ...defaultDraft(), offPeakPriceMajor: 31 };
+    expect(withMarket(draft, "UG", 800).offPeakPriceMajor).toBe(31);
+    expect(withMarket(draft, draft.countryCode, 800)).toBe(draft);
+    expect(withMarket(draft, "ZZ", 800)).toBe(draft);
   });
 });

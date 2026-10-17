@@ -12,6 +12,10 @@ it("ignores JSON key order and review attribution while detecting actual model c
 it("separates workspaces/scenarios and versions while keeping empty expiry forms equivalent", () => {
   const form = new FormData(); const blank = new FormData(); blank.set("tariffEffectiveTo", "");
   expect(evidenceIdentity(form)).toBe(evidenceIdentity(blank));
+  blank.set("tariffSourceDescription", "  ");
+  expect(evidenceIdentity(blank)).toBe(evidenceIdentity(form));
+  const described = new FormData(); described.set("tariffSourceDescription", "KPLC bill for September 2026");
+  expect(evidenceIdentity(described)).not.toBe(evidenceIdentity(form));
   expect(runIdempotencyKey("first", "set", "evidence")).not.toBe(runIdempotencyKey("second", "set", "evidence"));
   expect(runIdempotencyKey("first", "set", "evidence")).not.toBe(runIdempotencyKey("first", "new-set", "evidence"));
 });

@@ -94,3 +94,41 @@ export function compareActionability(
   if (byRank !== 0) return byRank;
   return b.lastActiveAt - a.lastActiveAt;
 }
+
+/**
+ * How a next step is presented on Home (the hero and the recent options
+ * list): at most one primary action, at most one secondary link, and a
+ * plain status. An in-flight calculation is never offered as a button; it
+ * is a status with a link to the option.
+ */
+export interface NextStepPresentation {
+  /** Short status shown next to the option. */
+  status: string;
+  /** The single primary action, when the user has something to do. */
+  primary: { label: string; href: string } | null;
+  /** At most one secondary link. */
+  secondary: { label: string; href: string } | null;
+}
+
+export function presentNextStep(step: ScenarioNextStep): NextStepPresentation {
+  switch (step.kind) {
+    case "calculation-in-progress":
+      return {
+        status: "Calculation in progress",
+        primary: null,
+        secondary: { label: "Open option", href: step.href },
+      };
+    case "continue-assessment":
+      return {
+        status: "Not calculated yet",
+        primary: { label: step.label, href: step.href },
+        secondary: null,
+      };
+    case "review-recommendation":
+      return {
+        status: "Results ready",
+        primary: { label: step.label, href: step.href },
+        secondary: { label: step.proposal.label, href: step.proposal.href },
+      };
+  }
+}

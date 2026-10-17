@@ -4,10 +4,12 @@ import { isCatalogAdmin } from "@/lib/catalog-admin";
 import { getWorkspaceContext } from "@/features/workspace/queries";
 import { loadSizingCatalog } from "@/features/workspace/sizing-catalog-source";
 import { CATALOG_VERSION } from "@/domain/sizing/catalog";
+import { EquipmentTabBar } from "@/features/workspace/components/equipment-tab-bar";
+import { canSeeCatalogTab } from "@/features/workspace/equipment-tabs";
 import { CatalogEditor } from "./catalog-editor";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Equipment catalog", robots: { index: false } };
+export const metadata = { title: "Catalog and prices", robots: { index: false } };
 
 export default async function AdminCatalogPage() {
   const { data: session } = await auth.getSession();
@@ -28,8 +30,8 @@ export default async function AdminCatalogPage() {
   return (
     <main className="admin-catalog-page">
       <header className="admin-catalog-header">
-        <p className="eyebrow"><span /> Organization</p>
-        <h1>Equipment catalog</h1>
+        <p className="eyebrow"><span /> Equipment</p>
+        <h1>Catalog and prices</h1>
         <p>
           Edit inverters, panels, and batteries in the live sizing catalog.
           Saved changes apply to every new assessment immediately.
@@ -41,6 +43,8 @@ export default async function AdminCatalogPage() {
             : " · no operator edits yet"}
         </p>
       </header>
+
+      <EquipmentTabBar active="catalog" showCatalog={canSeeCatalogTab(context?.organization?.role, isGlobalAdmin)} />
 
       {supersededByCode && (
         <p role="alert" className="admin-catalog-warning">

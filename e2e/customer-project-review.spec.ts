@@ -22,7 +22,7 @@ test("customer can review equipment, alternatives, results and a branded proposa
   const enable = page.getByRole("button", { name: "Enable equipment-based sizing", exact: true });
   if (await enable.count()) await enable.click();
   await expect(page.getByRole("heading", { name: "Current equipment", exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Review your assessment", exact: true }).click();
+  await page.getByRole("button", { name: "Review and calculate", exact: true }).last().click();
   await expect(page.getByRole("button", { name: "Calculate my system", exact: true })).toBeVisible();
   await page.goto(`/workspace/projects/${scenarioId}/report/${runId}`);
   await expect(page.getByRole("heading", { name: "What limits this result?" })).toBeVisible();

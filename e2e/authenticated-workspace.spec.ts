@@ -10,7 +10,7 @@ test.beforeEach(() => {
 });
 
 for (const [route, heading] of [
-  ["/workspace/decisions", "Get supplier quotes and check costs."],
+  ["/workspace/decisions", "Choose the option you want quotes or costs for"],
   ["/workspace/simulate", "Run the day before you build it."],
   ["/workspace/water", "Water-energy intelligence."],
   ["/workspace/account", "Your account"],
@@ -50,8 +50,8 @@ test("workspace shell exposes task navigation and skip link targets ws-main", as
   const navigation = page.getByRole("navigation", { name: "Workspace navigation" });
   if (await navigation.isVisible()) {
     await expect(navigation.getByRole("link", { name: /new assessment/i })).toBeVisible();
-    await expect(navigation.getByRole("link", { name: /manage projects/i })).toBeVisible();
-    await navigation.locator("summary").filter({ hasText: "More tools" }).click();
+    await expect(navigation.getByRole("link", { name: /^projects/i })).toBeVisible();
+    await expect(navigation.getByRole("link", { name: /^equipment/i })).toBeVisible();
     await expect(navigation.getByRole("link", { name: /try an idea/i })).toBeVisible();
   }
 });
@@ -71,12 +71,12 @@ test("assessment steps keep answers and move keyboard focus", async ({ page }) =
   await page.getByRole("button", { name: "Continue to your system", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Your system", exact: true })).toBeFocused();
   await expect(electricity).not.toBeVisible();
-  await page.getByRole("button", { name: "Review your assessment", exact: true }).click();
+  await page.getByRole("button", { name: "Review and calculate", exact: true }).last().click();
   await expect(page.getByRole("heading", { name: "Review and calculate", exact: true })).toBeFocused();
   await page.getByLabel("Assessment name", { exact: true }).fill("Backup plan");
   await page.getByRole("button", { name: /your power needs/i }).click();
   await expect(electricity).toHaveValue("42");
-  await page.getByRole("button", { name: /review and save/i }).click();
+  await page.getByRole("button", { name: /review and calculate/i }).first().click();
   await expect(page.getByLabel("Assessment name", { exact: true })).toHaveValue("Backup plan");
   await expect(page.getByRole("button", { name: "Calculate my system", exact: true })).toBeVisible();
 });

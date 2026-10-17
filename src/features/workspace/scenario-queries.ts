@@ -143,6 +143,24 @@ async function inFlightRunFor(
 }
 
 /**
+ * The few most recently created options for the Home "Your projects" list,
+ * each with its in-flight status so the list shows the same next step as
+ * the rest of the workspace. Reuses listScenarios (organization-scoped) and
+ * looks up in-flight runs only for the returned option ids.
+ */
+export async function listRecentScenarios(
+  organizationId: string,
+  limit = 5,
+): Promise<(ScenarioListItem & { hasInFlightRun: boolean })[]> {
+  const page = await listScenarios(organizationId, null, limit);
+  const inFlight = await inFlightRunFor(page.items);
+  return page.items.map((item) => ({
+    ...item,
+    hasInFlightRun: inFlight.has(item.id),
+  }));
+}
+
+/**
  * The single newest scenario per site (with its latest succeeded run and
  * in-flight status), used by the projects card grid to drive each card's
  * next-step CTA. Independent of scenario pagination, so "continue" always
@@ -245,7 +263,7 @@ export interface MostActionableScenario {
 
 /**
  * The single most actionable scenario across the organization, for the
- * projects page's "Continue" hero. An in-flight authoritative calculation
+ * workspace Home "Next step" hero. An in-flight authoritative calculation
  * ranks first, then unfinished assessments, then ready recommendations;
  * within the same tier the most recently active scenario wins (activity =
  * scenario creation or its latest run). Archived scenarios are never

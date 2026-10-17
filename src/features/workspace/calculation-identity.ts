@@ -16,5 +16,7 @@ export function runIdempotencyKey(scenarioId: string, assumptionSetId: string, e
   return createHash("sha256").update([scenarioId, assumptionSetId, SERVER_ENGINE_NAME, ENGINE_VERSION, SCHEMA_VERSION, evidence].join("|")).digest("hex");
 }
 export function evidenceIdentity(form: FormData): string {
-  return JSON.stringify([form.get("tariffSourceUrl"), form.get("tariffReviewedAt"), form.get("tariffEffectiveFrom"), form.get("tariffEffectiveTo") || ""]);
+  const description = String(form.get("tariffSourceDescription") ?? "").trim();
+  // The description is appended only when present so existing link-based keys stay stable.
+  return JSON.stringify([form.get("tariffSourceUrl"), form.get("tariffReviewedAt"), form.get("tariffEffectiveFrom"), form.get("tariffEffectiveTo") || "", ...(description ? [description] : [])]);
 }

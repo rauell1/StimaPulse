@@ -3,6 +3,7 @@ import {
   actionabilityRank,
   compareActionability,
   nextStepFor,
+  presentNextStep,
   type ScenarioNextStep,
 } from "./next-step";
 
@@ -116,5 +117,34 @@ describe("compareActionability", () => {
     const older = candidate("review-recommendation", 100);
     const newer = candidate("review-recommendation", 200);
     expect([older, newer].sort(compareActionability)[0]).toBe(newer);
+  });
+});
+
+describe("presentNextStep", () => {
+  it("shows an in-flight calculation as a status with a link, never a primary action", () => {
+    const step = nextStepFor({ id: "s1", latestRun: null, hasInFlightRun: true });
+    expect(presentNextStep(step)).toEqual({
+      status: "Calculation in progress",
+      primary: null,
+      secondary: { label: "Open option", href: "/workspace/projects/s1" },
+    });
+  });
+
+  it("offers one primary action and no secondary link for an unfinished assessment", () => {
+    const step = nextStepFor({ id: "s1", latestRun: null });
+    expect(presentNextStep(step)).toEqual({
+      status: "Not calculated yet",
+      primary: { label: "Continue assessment", href: "/workspace/projects/s1/assessment" },
+      secondary: null,
+    });
+  });
+
+  it("offers review as primary and the proposal as the only secondary link", () => {
+    const step = nextStepFor({ id: "s1", latestRun: { id: "r1", hasOutputs: true } });
+    expect(presentNextStep(step)).toEqual({
+      status: "Results ready",
+      primary: { label: "Review recommendation", href: "/workspace/projects/s1" },
+      secondary: { label: "Open proposal", href: "/workspace/projects/s1/proposal/r1" },
+    });
   });
 });

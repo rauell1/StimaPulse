@@ -26,7 +26,7 @@ Check owner/admin versus member/viewer access, a manufacturer outside the shared
 
 ## Datasheet AI suggestions
 
-On Equipment setup, enter the exact manufacturer and model, upload a manufacturer PDF, wait for the verified clean malware scan, then refresh scanned documents and select the attachment. Confirm that it is a public, non-confidential datasheet before choosing **Extract specifications with AI**. This confirmation authorizes only this extraction; it does not enable the general project-document analysis workflow for the upload.
+On **Equipment → Your equipment**, enter the exact manufacturer and model, upload a manufacturer PDF, wait for the verified clean malware scan, then refresh scanned documents and select the attachment. Confirm that it is a public, non-confidential datasheet before choosing **Extract specifications with AI**. This confirmation authorizes only this extraction; it does not enable the general project-document analysis workflow for the upload.
 
 The existing dedicated NVIDIA document configuration (`NVIDIA_DOCUMENT_API_KEY`, `NVIDIA_DOCUMENT_BASE_URL`, `NVIDIA_DOCUMENT_MODEL`) is used. The selected model must support the existing document tool-call interface. Shared rate limits and organization AI budgets apply, including the NVIDIA free daily request quota. No new migration or environment variable is required.
 

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getWorkspaceContext } from "@/features/workspace/queries";
+import { getScenario } from "@/features/workspace/scenario-queries";
 import { effectivePlan } from "@/lib/billing/plans";
 import { getDecisionPlatformSummary, listAuditHistory, type MarketDataHistoryEntry } from "@/features/decision-platform/queries";
 import { auditActionLabel } from "@/domain/market-data";
@@ -218,8 +219,8 @@ export default async function DecisionsPage({
   const requestedScenarioId = params.scenario;
   const sections = [
     {id: "procurement", label: "Supplier quotes"}, {id: "finance", label: "Project costs"},
-    {id: "operations", label: "Equipment monitoring"}, {id: "optimize", label: "Compare equipment"},
-    {id: "fleet", label: "Equipment list"}, {id: "market-data", label: "Prices and sources"},
+    {id: "operations", label: "Equipment monitoring"}, {id: "optimize", label: "Compare system sizes"},
+    {id: "fleet", label: "Vehicles and chargers"}, {id: "market-data", label: "Prices and sources"},
   ];
   const activeSection = sections.some(section => section.id === params.section) ? params.section : "procurement";
   // These tasks are Pro features (see PREMIUM_ACTIONS in lib/authz/policy.ts).
@@ -230,6 +231,50 @@ export default async function DecisionsPage({
   const selectedScenario = summary.scenarioOptions.find((item) => item.id === requestedScenarioId);
   const selectedScenarioId = selectedScenario?.id;
 
+  // Quotes and costs belong to one option. Without a valid option, ask which
+  // one instead of showing forms that are not tied to anything.
+  if (!selectedScenario) {
+    return (
+      <main>
+        <header className="ws-header">
+          <p className="eyebrow"><span /> Quotes and costs</p>
+          <h1>Choose the option you want quotes or costs for</h1>
+          <p className="ws-muted">Supplier quotes and cost checks are made for one option of a project.</p>
+        </header>
+        {hasScenarios ? (
+          <ul className="settings-records" aria-label="Your options">
+            {summary.scenarioOptions.map((option) => (
+              <li key={option.id}>
+                <div className="settings-record-row">
+                  <Link href={`/workspace/decisions?section=${activeSection}&scenario=${encodeURIComponent(option.id)}`}>
+                    <strong>{option.name}</strong>
+                  </Link>
+                  <span className="ws-muted">{option.siteName}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <section className="ws-card">
+            <h2>You have no options yet.</h2>
+            <p className="ws-muted">Complete an assessment for a project first. You can then ask suppliers to quote for it.</p>
+            <p><Link className="primary-button" href="/workspace/plan">Start an assessment</Link></p>
+          </section>
+        )}
+      </main>
+    );
+  }
+
+  // The journey links "4. Proposal" to the option's latest calculated
+  // proposal, the same run the project pages use.
+  let proposalRunId: string | null = null;
+  try {
+    const detail = await getScenario(context.organization.id, selectedScenario.id);
+    proposalRunId = detail?.latestRun?.outputs ? detail.latestRun.id : null;
+  } catch {
+    proposalRunId = null;
+  }
+
   return (
     <main>
       <header className="ws-header">
@@ -238,7 +283,8 @@ export default async function DecisionsPage({
         <p className="ws-muted">Ask suppliers to quote for your project, check project costs, or connect installed equipment. Choose one task below.</p>
       </header>
 
-      {selectedScenario && <ProjectJourney scenarioId={selectedScenario.id} projectName={selectedScenario.name} siteName={selectedScenario.siteName} stage="delivery" />}
+      <ProjectJourney scenarioId={selectedScenario.id} projectName={selectedScenario.name} siteName={selectedScenario.siteName} stage="delivery" proposalRunId={proposalRunId} />
+      <p><Link className="text-link" href="/workspace/decisions">Choose another option</Link></p>
 
       {context.organization.role !== "viewer" ? <div>
           <nav className="delivery-toc" aria-label="Project tasks">
@@ -248,7 +294,7 @@ export default async function DecisionsPage({
         {proLocked ? (
         <section className="settings-card">
           <p className="eyebrow">Pro</p><h2>{sections.find(section => section.id === activeSection)?.label} is part of Pro.</h2>
-          <p className="ws-muted">On the Free plan you can plan projects, compare options and share web reports. Pro adds supplier quotes, cost checks, equipment comparison and monitoring for your whole organization.</p>
+          <p className="ws-muted">On the Free plan you can plan projects, compare options and share web reports. Pro adds supplier quotes, cost checks, system size comparison and monitoring for your whole organization.</p>
           <p><Link className="primary-button" href="/workspace/subscription">See Pro and request it</Link></p>
         </section>
         ) : <>
@@ -305,8 +351,8 @@ export default async function DecisionsPage({
 
         {activeSection === "optimize" && (
         <section className="settings-card" id="optimize">
-          <p className="eyebrow">Optimize</p><h2>Compare equipment options</h2>
-          <p className="ws-muted">Compare equipment combinations using your reviewed prices. Results appear below when the comparison is complete.</p>
+          <p className="eyebrow">Optimize</p><h2>Compare system sizes</h2>
+          <p className="ws-muted">Compare system sizes and equipment combinations using your reviewed prices. Results appear below when the comparison is complete.</p>
           <OptimizationRequestForm
             selectedScenarioId={selectedScenarioId}
             hasScenarios={hasScenarios}
@@ -335,7 +381,7 @@ export default async function DecisionsPage({
 
         {activeSection === "fleet" && (
         <section className="settings-card" id="fleet">
-          <p className="eyebrow">Fleet</p><h2>Your equipment</h2>
+          <p className="eyebrow">Fleet</p><h2>Vehicles and chargers</h2>
           <FleetAssetForm
             hasSites={hasSites}
             siteOptions={summary.siteOptions}

@@ -11,17 +11,15 @@ import {
 import {
   latestScenarioPerSite,
   listScenarios,
-  mostActionableScenario,
 } from "@/features/workspace/scenario-queries";
 import { safeQuery } from "@/features/workspace/safe-query";
 import { DegradedNotice } from "@/features/workspace/components/degraded-notice";
-import { ContinueHero } from "@/features/workspace/components/continue-hero";
 import { SkeletonCards } from "@/features/workspace/components/page-skeleton";
 import { NewSiteForm } from "@/features/workspace/components/new-site-form";
 import { SiteSystemsForm } from "@/features/workspace/components/site-systems-form";
 import { SiteDeleteButton } from "@/features/workspace/components/site-delete-button";
 import { SUPPORTED_MARKETS } from "@/features/workspace/schemas";
-import { nextStepFor } from "@/features/workspace/next-step";
+import { nextStepFor, presentNextStep } from "@/features/workspace/next-step";
 import {
   enabledSystemIds,
   hasEnergySystems,
@@ -54,12 +52,11 @@ async function ProjectsListContent({
       listSites(organizationId),
       listScenarios(organizationId, cursor),
       latestScenarioPerSite(organizationId),
-      mostActionableScenario(organizationId),
       listPortfolioRuns(organizationId),
     ]),
   );
   if (!listsResult.ok) return <DegradedNotice />;
-  const [siteList, scenarioPage, latestScenarioBySite, heroScenario, portfolioRuns] = listsResult.data;
+  const [siteList, scenarioPage, latestScenarioBySite, portfolioRuns] = listsResult.data;
   const marketLabel = (code: string) =>
     SUPPORTED_MARKETS.find((m) => m.countryCode === code)?.label ?? code;
 
@@ -81,8 +78,6 @@ async function ProjectsListContent({
         </section>
       )}
 
-      <ContinueHero scenario={heroScenario} />
-
       <section className="projects-section" aria-label="Projects">
         <div className="projects-section-heading">
           <div>
@@ -103,7 +98,7 @@ async function ProjectsListContent({
           <ul className="project-card-grid">
             {siteList.map((site) => {
               const latest = latestScenarioBySite.get(site.id);
-              const next = latest ? nextStepFor(latest) : null;
+              const next = latest ? presentNextStep(nextStepFor(latest)) : null;
               return (
                 <li className="project-card" key={site.id}>
                   <div className="project-card-main">
@@ -127,9 +122,13 @@ async function ProjectsListContent({
                   <div className="project-card-actions">
                     {next ? (
                       <>
-                        <Link className="primary-button" href={next.href}>{next.label}</Link>
-                        {next.kind === "review-recommendation" && (
-                          <Link className="text-link" href={next.proposal.href}>{next.proposal.label}</Link>
+                        {next.primary ? (
+                          <Link className="primary-button" href={next.primary.href}>{next.primary.label}</Link>
+                        ) : (
+                          <span className="ws-badge" role="status">{next.status}</span>
+                        )}
+                        {next.secondary && (
+                          <Link className="text-link" href={next.secondary.href}>{next.secondary.label}</Link>
                         )}
                       </>
                     ) : hasEnergySystems(site) ? (
