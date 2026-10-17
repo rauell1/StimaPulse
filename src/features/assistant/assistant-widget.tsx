@@ -8,7 +8,9 @@ import { LogoMark } from "@/features/brand/logo";
 export function AssistantWidget() {
   const searchParams = useSearchParams();
   const runId = searchParams.get("run") ?? undefined;
-  const autoOpen = Boolean(runId || searchParams.get("ai") === "true");
+  // Opens only when asked (?ai=true). ?run alone also marks a calculation the
+  // project page is following, and must not cover its progress screen.
+  const autoOpen = searchParams.get("ai") === "true";
   const [userToggled, setUserToggled] = useState<boolean | null>(null);
   const [expanded, setExpanded] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);

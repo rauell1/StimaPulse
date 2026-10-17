@@ -293,7 +293,7 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
     return (
       <div className="sim-shell">
         <header className="sim-heading">
-          <div><p className="eyebrow"><span /> Simulate</p><h1>Run the day before you build it.</h1><p>Start a temporary simulation or open a saved scenario.</p></div>
+          <div><p className="eyebrow"><span /> Try an idea</p><h1>Run the day before you build it.</h1><p>Start a temporary simulation or open a saved option.</p></div>
           <div className="sim-heading-tools">
             <label>Scenario<select value="" onChange={(event) => openScenario(event.target.value)}><option value="">New temporary simulation</option>{scenarios.map((scenario) => <option key={scenario.id} value={scenario.id}>{scenario.siteName}: {scenario.name}</option>)}</select></label>
           </div>
@@ -363,7 +363,7 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
   return (
     <div className="sim-shell">
       <header className="sim-heading">
-        <div><p className="eyebrow"><span /> Simulate</p><h1>Run the day before you build it.</h1><p>{scenarioName ? `${siteName}: ${scenarioName}` : `Fresh temporary simulation, day ${dayNumber}`}</p></div>
+        <div><p className="eyebrow"><span /> Try an idea</p><h1>Run the day before you build it.</h1><p>{scenarioName ? `${siteName}: ${scenarioName}` : `Fresh temporary simulation, day ${dayNumber}`}</p></div>
         <div className="sim-heading-tools">
           <label>Scenario<select value={scenarioId ?? ""} onChange={(event) => openScenario(event.target.value)}><option value="">New temporary simulation</option>{scenarios.map((scenario) => <option key={scenario.id} value={scenario.id}>{scenario.siteName}: {scenario.name}</option>)}</select></label>
           <span className="preview-authority">Planning preview | {result.metadata.engineName} v{result.metadata.engineVersion}</span>

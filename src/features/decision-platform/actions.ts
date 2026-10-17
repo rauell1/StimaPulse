@@ -76,7 +76,7 @@ export async function createMarketDataAction(
     revalidatePath("/workspace/decisions");
     return {};
   } catch (error) {
-    return { error: quotaFailure(error) ? "Daily optimization quota reached. Try again tomorrow." : toActionError(error) };
+    return { error: quotaFailure(error) ? "You have reached today's usage limit. Try again tomorrow." : toActionError(error) };
   }
 }
 
@@ -97,7 +97,7 @@ export async function deleteMarketDataAction(
     revalidatePath("/workspace/decisions");
     return {};
   } catch (error) {
-    return { error: quotaFailure(error) ? "Daily optimization quota reached. Try again tomorrow." : toActionError(error) };
+    return { error: quotaFailure(error) ? "You have reached today's usage limit. Try again tomorrow." : toActionError(error) };
   }
 }
 
@@ -155,7 +155,7 @@ export async function resubmitMarketDataAction(
     revalidatePath("/workspace/decisions");
     return {};
   } catch (error) {
-    return { error: quotaFailure(error) ? "Daily optimization quota reached. Try again tomorrow." : toActionError(error) };
+    return { error: quotaFailure(error) ? "You have reached today's usage limit. Try again tomorrow." : toActionError(error) };
   }
 }
 
@@ -182,7 +182,7 @@ export async function approveMarketDataAction(
     revalidatePath("/workspace/decisions");
     return {};
   } catch (error) {
-    return { error: quotaFailure(error) ? "Daily optimization quota reached. Try again tomorrow." : toActionError(error) };
+    return { error: quotaFailure(error) ? "You have reached today's usage limit. Try again tomorrow." : toActionError(error) };
   }
 }
 
@@ -213,7 +213,7 @@ export async function rejectMarketDataAction(
     revalidatePath("/workspace/decisions");
     return {};
   } catch (error) {
-    return { error: quotaFailure(error) ? "Daily optimization quota reached. Try again tomorrow." : toActionError(error) };
+    return { error: quotaFailure(error) ? "You have reached today's usage limit. Try again tomorrow." : toActionError(error) };
   }
 }
 
@@ -343,7 +343,7 @@ export async function createFleetAssetAction(
     revalidatePath("/workspace/decisions");
     return {};
   } catch (error) {
-    return { error: quotaFailure(error) ? "Daily optimization quota reached. Try again tomorrow." : toActionError(error) };
+    return { error: quotaFailure(error) ? "You have reached today's usage limit. Try again tomorrow." : toActionError(error) };
   }
 }
 
@@ -364,7 +364,7 @@ export async function deleteFleetAssetAction(
     revalidatePath("/workspace/decisions");
     return {};
   } catch (error) {
-    return { error: quotaFailure(error) ? "Daily optimization quota reached. Try again tomorrow." : toActionError(error) };
+    return { error: quotaFailure(error) ? "You have reached today's usage limit. Try again tomorrow." : toActionError(error) };
   }
 }
 
@@ -401,7 +401,7 @@ export async function createFinanceCaseAction(
     return {};
   } catch (error) {
     if (error instanceof MoneyFieldError) return { error: "Check the highlighted amount.", fieldErrors: {[error.field]:error.message} };
-    return { error: quotaFailure(error) ? "Daily optimization quota reached. Try again tomorrow." : toActionError(error) };
+    return { error: quotaFailure(error) ? "You have reached today's usage limit. Try again tomorrow." : toActionError(error) };
   }
 }
 
@@ -422,7 +422,7 @@ export async function deleteFinanceCaseAction(
     revalidatePath("/workspace/decisions");
     return {};
   } catch (error) {
-    return { error: quotaFailure(error) ? "Daily optimization quota reached. Try again tomorrow." : toActionError(error) };
+    return { error: quotaFailure(error) ? "You have reached today's usage limit. Try again tomorrow." : toActionError(error) };
   }
 }
 
@@ -444,7 +444,7 @@ export async function createRfqAction(
     revalidatePath("/workspace/decisions");
     return {};
   } catch (error) {
-    return { error: quotaFailure(error) ? "Daily optimization quota reached. Try again tomorrow." : toActionError(error) };
+    return { error: quotaFailure(error) ? "You have reached today's usage limit. Try again tomorrow." : toActionError(error) };
   }
 }
 
@@ -465,7 +465,7 @@ export async function deleteRfqAction(
     revalidatePath("/workspace/decisions");
     return {};
   } catch (error) {
-    return { error: quotaFailure(error) ? "Daily optimization quota reached. Try again tomorrow." : toActionError(error) };
+    return { error: quotaFailure(error) ? "You have reached today's usage limit. Try again tomorrow." : toActionError(error) };
   }
 }
 
@@ -486,7 +486,7 @@ export async function createTelemetryConnectionAction(
     revalidatePath("/workspace/decisions");
     return {};
   } catch (error) {
-    return { error: quotaFailure(error) ? "Daily optimization quota reached. Try again tomorrow." : toActionError(error) };
+    return { error: quotaFailure(error) ? "You have reached today's usage limit. Try again tomorrow." : toActionError(error) };
   }
 }
 
@@ -507,6 +507,6 @@ export async function deleteTelemetryConnectionAction(
     revalidatePath("/workspace/decisions");
     return {};
   } catch (error) {
-    return { error: quotaFailure(error) ? "Daily optimization quota reached. Try again tomorrow." : toActionError(error) };
+    return { error: quotaFailure(error) ? "You have reached today's usage limit. Try again tomorrow." : toActionError(error) };
   }
 }

@@ -243,7 +243,7 @@ export function PlanStepper({
           </button>
         ))}
       </nav>
-      <p className="ws-muted">Step {step + 1} of 3. Your draft saves automatically. Use the final Save button when the assessment is ready.</p>
+      <p className="ws-muted">Step {step + 1} of 3. Your draft saves automatically. When you are ready, select Calculate my system on the last step.</p>
       <div className="plan-calculator guided-assessment">
       {/* Column A: Inputs */}
       <div className="calc-col calc-col-inputs" hidden={step !== 0}>
@@ -677,7 +677,7 @@ export function PlanStepper({
         <div className="calc-col-header">
           <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
             <span className="calc-col-num">3</span>
-            <h2 id="assessment-step-2" tabIndex={-1}>Review and save</h2>
+            <h2 id="assessment-step-2" tabIndex={-1}>Review and calculate</h2>
           </div>
           <span style={{ textAlign: "right" }}>Estimates, not a final quote</span>
         </div>
@@ -700,7 +700,7 @@ export function PlanStepper({
                 }
               }}
             >
-              Explore advanced calculations
+              Try an idea first (opens a new tab)
             </button>
             <SaveScenarioForm
               disabled={!equipmentCatalog.ready}

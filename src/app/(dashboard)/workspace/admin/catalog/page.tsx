@@ -7,7 +7,7 @@ import { CATALOG_VERSION } from "@/domain/sizing/catalog";
 import { CatalogEditor } from "./catalog-editor";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Sizing catalog", robots: { index: false } };
+export const metadata = { title: "Equipment catalog", robots: { index: false } };
 
 export default async function AdminCatalogPage() {
   const { data: session } = await auth.getSession();
@@ -28,8 +28,8 @@ export default async function AdminCatalogPage() {
   return (
     <main className="admin-catalog-page">
       <header className="admin-catalog-header">
-        <p className="eyebrow"><span /> Administration</p>
-        <h1>Sizing catalog</h1>
+        <p className="eyebrow"><span /> Organization</p>
+        <h1>Equipment catalog</h1>
         <p>
           Edit inverters, panels, and batteries in the live sizing catalog.
           Saved changes apply to every new assessment immediately.

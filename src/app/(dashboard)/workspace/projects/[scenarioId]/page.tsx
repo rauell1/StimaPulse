@@ -76,7 +76,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
     "review-recommendation": {
       subtitle: "Recommendation ready",
       heading: "Prepare the client proposal",
-      body: "The recommendation is ready. You can now generate the client proposal document.",
+      body: "Open the proposal to share it, then ask suppliers to quote.",
     },
     "calculation-in-progress": {
       subtitle: "Calculation in progress",
@@ -116,7 +116,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
               </button>
             ) : nextStep.kind === "review-recommendation" ? (
               <Link className="primary-button" href={nextStep.proposal.href}>
-                Open client proposal →
+                Open proposal →
               </Link>
             ) : (
               <Link className="primary-button" href={nextStep.href}>
@@ -125,7 +125,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
             )}
             {nextStep.kind !== "continue-assessment" && (
               <Link className="secondary-button" href={`/workspace/projects/${scenario.id}/assessment`}>
-                Edit site inputs
+                Edit inputs
               </Link>
             )}
             <ScenarioActions scenarioId={scenario.id} canDelete={canDelete} />
@@ -133,7 +133,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
         </div>
       </header>
 
-      <ResultProgress active={followed ? ["queued", "running"].includes(followed.status) : hasInFlightRun} resultHref={followed?.status === "succeeded" && followed.outputs ? `/workspace/projects/${scenario.id}/report/${followed.id}` : undefined} />
+      <ResultProgress active={followed ? ["queued", "running"].includes(followed.status) : hasInFlightRun} resultHref={followed?.status === "succeeded" && followed.outputs ? `/workspace/projects/${scenario.id}#recommendation` : undefined} />
       {followed && ["failed", "cancelled"].includes(followed.status) && <p role="alert">{followed.status === "failed" ? "This calculation could not finish. Your inputs are saved. Review them and calculate again." : "Calculation stopped. Your inputs remain saved."} <Link href={`/workspace/projects/${scenario.id}/assessment`}>Review and retry</Link></p>}
       <ProjectJourney
         scenarioId={scenario.id}
@@ -151,7 +151,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
             <p className="ws-muted">Complete your assessment to see an equipment recommendation and estimated savings.</p>
             <div className="scenario-toolbar project-section-actions">
               <Link className="primary-button" href={`/workspace/projects/${scenario.id}/assessment`}>
-                Complete the assessment →
+                Continue assessment →
               </Link>
             </div>
           </div>
@@ -238,8 +238,8 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
 
             {hasRecommendation && (
               <div className="scenario-toolbar project-section-actions">
-                <Link className="primary-button" href={nextStep.proposal.href}>
-                  Open client proposal document →
+                <Link className="primary-button" href={`/workspace/decisions?section=procurement&scenario=${scenario.id}`}>
+                  Request supplier quotes →
                 </Link>
               </div>
             )}

@@ -2,7 +2,7 @@ import { LogoMark } from "@/features/brand/logo";
 import "@/app/globals.css"; // Reuse global styles
 
 export const metadata = {
-  title: "Supplier Exchange | StimaPulse",
+  title: "Supplier Exchange",
   description: "Secure supplier quotation portal",
 };
 

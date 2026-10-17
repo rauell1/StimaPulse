@@ -10,7 +10,7 @@ import Link from "next/link";
 import { EngineeringEvidence } from "@/features/workspace/components/engineering-evidence";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Simulation lab" };
+export const metadata = { title: "Try an idea" };
 
 export default async function SimulatePage({ searchParams }: { searchParams: Promise<{ scenario?: string; country?: string }> }) {
   const context = await getWorkspaceContext();
@@ -37,9 +37,7 @@ export default async function SimulatePage({ searchParams }: { searchParams: Pro
   return (
     <main>
       <header className="ws-header">
-        <p className="eyebrow"><span /> Advanced simulation lab</p>
-        <h1>Explore technical behavior.</h1>
-        <p className="ws-muted">Use this workspace for detailed dispatch exploration. Client-facing recommendations remain in the project.</p>
+        <p className="ws-muted">Test a change without saving it. Your saved projects and their reports are not affected.</p>
         {scenario ? <Link className="text-link" href={`/workspace/projects/${scenario.id}`}>Back to project</Link> : null}
       </header>
       <SimulationCockpit

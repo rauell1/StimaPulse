@@ -139,13 +139,13 @@ export function AuthForm({ registrationsEnabled = false }: { registrationsEnable
       </section>
 
       <aside className="auth-aside">
-        <p>Built for African energy decisions</p>
+        <p>Energy decisions, made simple</p>
         <blockquote>
-          One guided workspace from site demand to an investable system plan.
+          From your electricity bill to the right system, and a fair comparison of supplier quotes.
         </blockquote>
         <div>
-          <span>01</span> Site and demand <i>→</i> <span>02</span> System design <i>→</i>{" "}
-          <span>03</span> Decision
+          <span>01</span> Your bill <i>→</i> <span>02</span> Your plan <i>→</i>{" "}
+          <span>03</span> The right supplier
         </div>
       </aside>
     </main>

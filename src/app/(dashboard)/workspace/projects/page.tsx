@@ -95,7 +95,7 @@ async function ProjectsListContent({
             <h2>No projects yet.</h2>
             <p className="ws-muted">
               {canCreate
-                ? "Use the form above to create your first project. It will hold the site details, options, recommendations and proposals."
+                ? "Select New project to create your first one. It will hold the site details, options, recommendations and proposals."
                 : "Your role is view-only; ask an organization member to create the first project."}
             </p>
           </div>
@@ -170,7 +170,7 @@ async function ProjectsListContent({
               <li key={scenario.id}>
                 <div>
                   <h3><Link href={`/workspace/projects/${scenario.id}`}>{scenario.name}</Link></h3>
-                  <p>{scenario.siteName} · {scenario.status}</p>
+                  <p>{scenario.siteName} · {{ draft: "Draft", active: "Saved", archived: "Archived" }[scenario.status] ?? scenario.status}</p>
                 </div>
                 {compareWith && compareWith !== scenario.id ? (
                   <Link className="text-link" href={`/workspace/projects/compare?a=${compareWith}&b=${scenario.id}`}>Compare with this</Link>

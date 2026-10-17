@@ -73,7 +73,7 @@ export function ProjectJourney({
       // as unavailable rather than silently linking back to site inputs.
       href: proposalRunId ? `/workspace/projects/${scenarioId}/proposal/${proposalRunId}` : null,
     },
-    { id: "delivery", label: "5. Manage project", href: `/workspace/decisions?scenario=${scenarioId}` },
+    { id: "delivery", label: "5. Quotes and costs", href: `/workspace/decisions?section=procurement&scenario=${scenarioId}` },
   ] as const;
   const currentStage = stages.find((item) => item.id === activeStage)?.label.replace(/^\d+\.\s*/, "") ?? "Project";
 

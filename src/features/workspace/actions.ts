@@ -169,7 +169,7 @@ export async function createSiteAction(
   // instead of back to the list they just came from.
   const { gridEnabled, solarEnabled, evChargingEnabled, waterPumpingEnabled } = parsed.data;
   if (gridEnabled || solarEnabled || evChargingEnabled) redirect(`/workspace/plan?site=${siteId}`);
-  if (waterPumpingEnabled) redirect("/workspace/water");
+  if (waterPumpingEnabled) redirect(`/workspace/water?site=${encodeURIComponent(siteId)}`);
   redirect("/workspace/projects");
 }
 

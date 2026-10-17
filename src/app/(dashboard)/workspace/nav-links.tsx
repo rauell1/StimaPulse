@@ -17,14 +17,13 @@ const WORK_DESTINATIONS: readonly Destination[] = [
   { href: "/workspace", label: "Home", description: "Your projects and next step", exact: true },
   { href: "/workspace/projects", label: "Projects", description: "Sites, options, and reports" },
   { href: "/workspace/plan", label: "New assessment", description: "Step-by-step project planning", emphasized: true },
-  { href: "/workspace/decisions", label: "Manage projects", description: "Quotes, costs, and equipment" },
+  { href: "/workspace/decisions", label: "Quotes and costs", description: "Supplier quotes, costs and equipment" },
 ];
 
 const TOOL_DESTINATIONS: readonly Destination[] = [
   { href: "/workspace/equipment", label: "Equipment setup", description: "Your models and specifications" },
-  { href: "/workspace/simulate", label: "Try an idea", description: "Explore changes without saving" },
+  { href: "/workspace/simulate", label: "Try an idea", description: "Test a change without saving" },
   { href: "/workspace/water", label: "Water and pumping", description: "Plan borehole energy demand" },
-  { href: "/workspace/assistant", label: "StimaPulse AI", description: "Understand saved results" },
 ];
 
 const CATALOG_DESTINATION: Destination = {

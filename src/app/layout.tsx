@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(metadataBaseUrl),
   title: {
     default: "StimaPulse | Energy decisions for businesses",
-    template: "%s | StimaPulse",
+    template: "%s",
   },
   description: "Size solar PV, batteries and EV charging, compare options against KPLC tariffs, and prepare proposals and supplier comparisons for Kenya and Africa.",
   applicationName: "StimaPulse",
