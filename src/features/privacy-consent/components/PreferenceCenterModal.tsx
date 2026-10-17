@@ -41,22 +41,22 @@ export function PreferenceCenterModal() {
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-in fade-in">
-      <div className="relative w-full max-w-2xl max-h-[85vh] bg-[#0d1520] border border-amber-500/20 text-slate-100 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#13241f]/60 animate-in fade-in motion-reduce:animate-none">
+      <div className="relative w-full max-w-2xl max-h-[85vh] bg-[var(--surface)] border border-[var(--line)] text-[var(--ink)] rounded-[var(--radius-md)] shadow-[var(--shadow-card)] flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="p-5 border-b border-slate-800 flex items-center justify-between bg-slate-900/60">
+        <div className="p-5 border-b border-[var(--line)] flex items-center justify-between gap-4 bg-[var(--surface)]">
           <div>
-            <h2 className="text-lg font-semibold text-white tracking-tight flex items-center gap-2">
-              <span>🛡️</span> {t.cookieSettings}
+            <h2 className="font-[family-name:var(--font-display)] text-2xl font-semibold! tracking-[-0.03em] text-[var(--ink)]">
+              {t.cookieSettings}
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs! text-[var(--muted)] mt-1 text-left!">
               Customize your privacy preference choices, review active cookies, or simulate regional compliance rules.
             </p>
           </div>
           <button
             type="button"
             onClick={closePreferenceCenter}
-            className="p-2 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition-colors"
+            className="grid h-11 w-11 place-items-center text-[var(--muted)] hover:text-[var(--ink)] rounded-[var(--radius-sm)] hover:bg-[var(--soft)] transition-colors"
             aria-label="Close"
           >
             ✕
@@ -64,14 +64,14 @@ export function PreferenceCenterModal() {
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex border-b border-slate-800 bg-slate-950/50 px-4 pt-2 gap-1 text-xs">
+        <div className="flex overflow-x-auto border-b border-[var(--line)] bg-[var(--surface-muted)] px-4 pt-2 gap-1 text-xs!">
           <button
             type="button"
             onClick={() => setActiveTab("categories")}
-            className={`px-4 py-2.5 font-medium border-b-2 transition-all ${
+            className={`whitespace-nowrap px-4 py-2.5 font-semibold! border-b-2 transition-colors ${
               activeTab === "categories"
-                ? "border-amber-400 text-amber-300 bg-slate-900/50 rounded-t-lg"
-                : "border-transparent text-slate-400 hover:text-slate-200"
+                ? "border-[var(--moss)] text-[var(--ink)] font-bold!"
+                : "border-transparent text-[var(--muted)] hover:text-[var(--ink)]"
             }`}
           >
             Category Toggles
@@ -79,10 +79,10 @@ export function PreferenceCenterModal() {
           <button
             type="button"
             onClick={() => setActiveTab("cookies")}
-            className={`px-4 py-2.5 font-medium border-b-2 transition-all ${
+            className={`whitespace-nowrap px-4 py-2.5 font-semibold! border-b-2 transition-colors ${
               activeTab === "cookies"
-                ? "border-amber-400 text-amber-300 bg-slate-900/50 rounded-t-lg"
-                : "border-transparent text-slate-400 hover:text-slate-200"
+                ? "border-[var(--moss)] text-[var(--ink)] font-bold!"
+                : "border-transparent text-[var(--muted)] hover:text-[var(--ink)]"
             }`}
           >
             Cookie Inventory ({cookies.length})
@@ -90,10 +90,10 @@ export function PreferenceCenterModal() {
           <button
             type="button"
             onClick={() => setActiveTab("tcf")}
-            className={`px-4 py-2.5 font-medium border-b-2 transition-all ${
+            className={`whitespace-nowrap px-4 py-2.5 font-semibold! border-b-2 transition-colors ${
               activeTab === "tcf"
-                ? "border-amber-400 text-amber-300 bg-slate-900/50 rounded-t-lg"
-                : "border-transparent text-slate-400 hover:text-slate-200"
+                ? "border-[var(--moss)] text-[var(--ink)] font-bold!"
+                : "border-transparent text-[var(--muted)] hover:text-[var(--ink)]"
             }`}
           >
             IAB TCF 2.3 Framework
@@ -101,10 +101,10 @@ export function PreferenceCenterModal() {
           <button
             type="button"
             onClick={() => setActiveTab("settings")}
-            className={`px-4 py-2.5 font-medium border-b-2 transition-all ${
+            className={`whitespace-nowrap px-4 py-2.5 font-semibold! border-b-2 transition-colors ${
               activeTab === "settings"
-                ? "border-amber-400 text-amber-300 bg-slate-900/50 rounded-t-lg"
-                : "border-transparent text-slate-400 hover:text-slate-200"
+                ? "border-[var(--moss)] text-[var(--ink)] font-bold!"
+                : "border-transparent text-[var(--muted)] hover:text-[var(--ink)]"
             }`}
           >
             Regional & Theme Settings
@@ -112,7 +112,7 @@ export function PreferenceCenterModal() {
         </div>
 
         {/* Tab Content Body */}
-        <div className="p-6 overflow-y-auto flex-1 space-y-4 text-xs">
+        <div className="p-6 overflow-y-auto flex-1 space-y-4 text-xs!">
           {activeTab === "categories" && (
             <div className="space-y-3">
               {categoryList.map(({ key, title, desc }) => {
@@ -122,23 +122,23 @@ export function PreferenceCenterModal() {
                 return (
                   <div
                     key={key}
-                    className="p-4 rounded-xl bg-slate-900/50 border border-slate-800/80 flex items-start justify-between gap-4 transition-all hover:border-slate-700"
+                    className="p-4 rounded-[var(--radius-sm)] bg-[var(--surface-muted)] border border-[var(--line)] flex items-start justify-between gap-4 transition-colors hover:border-[#b8c4be]"
                   >
                     <div className="space-y-1 pr-2">
                       <div className="flex items-center gap-2">
-                        <span className="font-semibold text-sm text-slate-100">{title}</span>
+                        <span className="font-bold! text-sm! text-[var(--ink)]">{title}</span>
                         {count > 0 && (
-                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">
+                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-[var(--surface)] text-[var(--muted)] border border-[var(--line)]">
                             {count} tracker{count > 1 ? "s" : ""}
                           </span>
                         )}
                         {key === "necessary" && (
-                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                          <span className="text-[10px] font-bold! px-2 py-0.5 rounded-full bg-[var(--success-surface)] text-[var(--success)] border border-[#b9d2c7]">
                             {t.alwaysActive}
                           </span>
                         )}
                       </div>
-                      <p className="text-slate-400 leading-relaxed text-xs">{desc}</p>
+                      <p className="text-[var(--muted)] leading-relaxed text-xs! text-left!">{desc}</p>
                     </div>
 
                     {/* Switch Toggle */}
@@ -146,12 +146,12 @@ export function PreferenceCenterModal() {
                       type="button"
                       disabled={key === "necessary"}
                       onClick={() => handleToggle(key)}
-                      className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                        isChecked ? "bg-amber-500" : "bg-slate-700"
+                      className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--moss)] ${
+                        isChecked ? "bg-[var(--moss)]" : "bg-[#b8c4be]"
                       } ${key === "necessary" ? "opacity-60 cursor-not-allowed" : ""}`}
                     >
                       <span
-                        className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-slate-950 shadow-lg ring-0 transition duration-200 ease-in-out ${
+                        className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
                           isChecked ? "translate-x-5" : "translate-x-0"
                         }`}
                       />
@@ -164,12 +164,12 @@ export function PreferenceCenterModal() {
 
           {activeTab === "cookies" && (
             <div className="space-y-3">
-              <p className="text-slate-400 text-xs mb-3">
+              <p className="text-[var(--muted)] text-xs! text-left! mb-3">
                 Live inventory discovered by automated scanner on your current browser session:
               </p>
-              <div className="border border-slate-800 rounded-xl overflow-hidden">
-                <table className="w-full text-left text-xs border-collapse">
-                  <thead className="bg-slate-900 text-slate-300 border-b border-slate-800">
+              <div className="border border-[var(--line)] rounded-[var(--radius-sm)] overflow-x-auto">
+                <table className="w-full text-left! text-xs! border-collapse">
+                  <thead className="bg-[var(--soft)] text-[var(--ink)] border-b border-[var(--line)]">
                     <tr>
                       <th className="p-2.5">Name</th>
                       <th className="p-2.5">Category</th>
@@ -177,11 +177,11 @@ export function PreferenceCenterModal() {
                       <th className="p-2.5">Provider</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800 text-slate-300">
+                  <tbody className="divide-y divide-[var(--line)] text-[var(--ink)]">
                     {cookies.map((c) => (
-                      <tr key={c.id} className="hover:bg-slate-900/40">
-                        <td className="p-2.5 font-mono text-amber-300">{c.name}</td>
-                        <td className="p-2.5 capitalize font-medium">{c.category}</td>
+                      <tr key={c.id} className="hover:bg-[var(--surface-muted)]">
+                        <td className="p-2.5 font-mono text-[var(--moss)]">{c.name}</td>
+                        <td className="p-2.5 capitalize font-medium!">{c.category}</td>
                         <td className="p-2.5 capitalize">{c.type}</td>
                         <td className="p-2.5">{c.provider}</td>
                       </tr>
@@ -194,13 +194,13 @@ export function PreferenceCenterModal() {
 
           {activeTab === "tcf" && (
             <div className="space-y-4">
-              <div className="p-4 bg-slate-900/60 border border-slate-800 rounded-xl">
-                <h3 className="font-semibold text-amber-400 mb-1">IAB TCF unavailable</h3>
-                <p className="text-slate-300 text-xs leading-relaxed">A registered, validated consent management platform is required before this site can emit TCF signals.</p>
+              <div className="p-4 bg-[var(--surface-muted)] border border-[var(--line)] rounded-[var(--radius-sm)]">
+                <h3 className="font-bold! text-[var(--ink)] mb-1">IAB TCF unavailable</h3>
+                <p className="text-[var(--muted)] text-xs! text-left! leading-relaxed">A registered, validated consent management platform is required before this site can emit TCF signals.</p>
               </div>
               <div className="space-y-2">
-                <h4 className="font-semibold text-slate-200">Reference purposes (no vendor consent is emitted):</h4>
-                <ul className="list-disc list-inside text-slate-400 space-y-1">
+                <h4 className="font-bold! text-[var(--ink)]">Reference purposes (no vendor consent is emitted):</h4>
+                <ul className="list-disc list-inside text-[var(--muted)] text-left! space-y-1">
                   <li>Purpose 1: Store and/or access information on a device</li>
                   <li>Purpose 2: Use limited data to select advertising</li>
                   <li>Purpose 7: Measure advertising performance</li>
@@ -212,9 +212,9 @@ export function PreferenceCenterModal() {
 
           {activeTab === "settings" && (
             <div className="space-y-4">
-              <div className="p-4 bg-slate-900/60 border border-slate-800 rounded-xl space-y-3">
-                <h3 className="font-semibold text-amber-400">Regional Compliance Simulator</h3>
-                <p className="text-slate-300 text-xs">
+              <div className="p-4 bg-[var(--surface-muted)] border border-[var(--line)] rounded-[var(--radius-sm)] space-y-3">
+                <h3 className="font-bold! text-[var(--ink)]">Regional Compliance Simulator</h3>
+                <p className="text-[var(--muted)] text-xs! text-left!">
                   Switch the active geotargeting regulation mode to test banner behaviors:
                 </p>
                 <div className="flex gap-2">
@@ -223,10 +223,10 @@ export function PreferenceCenterModal() {
                       key={reg}
                       type="button"
                       onClick={() => setRegion(reg)}
-                      className={`flex-1 py-2 rounded-lg text-xs font-semibold border transition-all ${
+                      className={`flex-1 py-2 rounded-lg text-xs! font-semibold! border transition-all ${
                         region === reg
-                          ? "bg-amber-500 text-slate-950 border-amber-400"
-                          : "bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700"
+                          ? "bg-[var(--ink)] text-white border-[var(--ink)]"
+                          : "bg-[var(--surface)] text-[var(--ink)] border-[#b8c4be] hover:bg-[var(--surface-muted)]"
                       }`}
                     >
                       {reg === "EU" ? "EU GDPR (Opt-in)" : reg === "US-CA" ? "California (CCPA)" : "Global Notice"}
@@ -235,18 +235,18 @@ export function PreferenceCenterModal() {
                 </div>
               </div>
 
-              <div className="p-4 bg-slate-900/60 border border-slate-800 rounded-xl space-y-3">
-                <h3 className="font-semibold text-amber-400">Banner Design Theme</h3>
+              <div className="p-4 bg-[var(--surface-muted)] border border-[var(--line)] rounded-[var(--radius-sm)] space-y-3">
+                <h3 className="font-bold! text-[var(--ink)]">Banner Design Theme</h3>
                 <div className="grid grid-cols-2 gap-2">
                   {(["brand", "dark", "light", "glassmorphism"] as BannerTheme[]).map((th) => (
                     <button
                       key={th}
                       type="button"
                       onClick={() => setTheme(th)}
-                      className={`py-2 px-3 rounded-lg text-xs font-semibold capitalize border transition-all ${
+                      className={`py-2 px-3 rounded-lg text-xs! font-semibold! capitalize border transition-all ${
                         theme === th
-                          ? "bg-amber-500 text-slate-950 border-amber-400"
-                          : "bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700"
+                          ? "bg-[var(--ink)] text-white border-[var(--ink)]"
+                          : "bg-[var(--surface)] text-[var(--ink)] border-[#b8c4be] hover:bg-[var(--surface-muted)]"
                       }`}
                     >
                       {th}
@@ -259,18 +259,18 @@ export function PreferenceCenterModal() {
         </div>
 
         {/* Footer Actions */}
-        <div className="p-4 border-t border-slate-800 bg-slate-900/80 flex items-center justify-between gap-3">
+        <div className="p-4 border-t border-[var(--line)] bg-[var(--surface-muted)] flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={closePreferenceCenter}
-            className="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 font-medium hover:bg-slate-700"
+            className="min-h-[44px] px-4 py-2 text-sm! rounded-[var(--radius-sm)] border border-[#b8c4be] bg-[var(--surface)] text-[var(--ink)] font-bold! hover:bg-[var(--surface-muted)]"
           >
             {t.close}
           </button>
           <button
             type="button"
             onClick={handleSave}
-            className="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold shadow-lg shadow-amber-500/20"
+            className="min-h-[44px] px-6 py-2.5 text-sm! rounded-[var(--radius-sm)] bg-[var(--acid)] hover:brightness-95 text-[var(--ink)] font-extrabold!"
           >
             {t.savePreferences}
           </button>

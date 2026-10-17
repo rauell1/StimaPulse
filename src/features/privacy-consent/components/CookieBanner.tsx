@@ -35,12 +35,29 @@ export function CookieBanner() {
 
   if (!isBannerVisible) return null;
 
-  const themeClasses = {
-    brand: "bg-[#0c131d]/95 text-slate-100 border-amber-500/30 backdrop-blur-xl shadow-2xl shadow-black/50",
-    dark: "bg-slate-900 text-slate-100 border-slate-700/60 shadow-2xl shadow-black/40",
-    light: "bg-white text-slate-800 border-slate-200 shadow-xl shadow-slate-300/40",
-    glassmorphism: "bg-slate-950/80 text-white border-white/20 backdrop-blur-2xl shadow-2xl shadow-indigo-950/50",
-  }[theme];
+  // Light themes use the site's paper surface; dark themes use its ink surface.
+  const night = theme === "dark" || theme === "glassmorphism";
+  const tone = night
+    ? {
+        panel: "bg-[var(--ink)] text-[var(--paper)] border-white/15 shadow-[0_12px_32px_#0000003d]",
+        body: "text-white/75",
+        link: "text-[var(--acid)] hover:text-white",
+        badge: "bg-white/10 text-[var(--acid)] border-white/15",
+        field: "bg-white/10 border-white/20 text-[var(--paper)]",
+        secondary: "bg-transparent text-[var(--paper)] border-white/30 hover:bg-white/10",
+        tertiary: "text-[var(--acid)] hover:text-white",
+        rule: "border-white/15",
+      }
+    : {
+        panel: "bg-[var(--surface)] text-[var(--ink)] border-[var(--line)] shadow-[var(--shadow-card)]",
+        body: "text-[var(--muted)]",
+        link: "text-[var(--moss)] hover:text-[var(--ink)]",
+        badge: "bg-[var(--soft)] text-[var(--moss)] border-[var(--line)]",
+        field: "bg-[var(--surface-muted)] border-[#cfd8d3] text-[var(--ink)]",
+        secondary: "bg-[var(--surface)] text-[var(--ink)] border-[#b8c4be] hover:bg-[var(--surface-muted)]",
+        tertiary: "text-[var(--moss)] hover:text-[var(--ink)]",
+        rule: "border-[var(--line)]",
+      };
 
   return (
     <aside
@@ -49,18 +66,18 @@ export function CookieBanner() {
       onMouseLeave={() => setInteracting(false)}
       onFocusCapture={() => setInteracting(true)}
       onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setInteracting(false); }}
-      className={`fixed bottom-24 left-4 right-4 md:bottom-6 md:left-auto md:right-6 md:max-w-xl z-50 p-6 rounded-2xl border ${themeClasses} transition-all duration-300 animate-in fade-in slide-in-from-bottom-6`}
+      className={`fixed bottom-4 left-4 right-4 md:bottom-6 md:left-auto md:right-6 md:max-w-md z-50 p-4 sm:p-5 rounded-[var(--radius-md)] border ${tone.panel} transition-all duration-300 animate-in fade-in slide-in-from-bottom-6 motion-reduce:animate-none`}
       role="dialog"
       aria-labelledby="cookie-banner-title"
       aria-describedby="cookie-banner-desc"
     >
       <div className="flex flex-wrap items-start sm:items-center justify-between gap-3 mb-3">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="flex h-2.5 w-2.5 rounded-full bg-amber-400 animate-pulse shrink-0" />
-          <h2 id="cookie-banner-title" className="text-base font-semibold tracking-tight whitespace-nowrap">
+          <span className="flex h-2 w-2 rounded-full bg-[var(--acid)] ring-4 ring-[var(--acid)]/25 shrink-0" />
+          <h2 id="cookie-banner-title" className="text-sm! font-bold! tracking-tight whitespace-nowrap">
             {t.bannerTitle}
           </h2>
-          <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 whitespace-nowrap">
+          <span className={`hidden sm:inline text-[9px] font-extrabold! uppercase tracking-[0.12em] px-2 py-0.5 rounded-full border whitespace-nowrap ${tone.badge}`}>
             {region === "EU" ? "EU GDPR Opt-In" : region === "US-CA" ? "CCPA / CPRA" : "Global Privacy"}
           </span>
         </div>
@@ -69,7 +86,7 @@ export function CookieBanner() {
         <select
           value={language}
           onChange={(e) => setLanguage(e.target.value as SupportedLanguage)}
-          className="text-xs bg-slate-800/80 border border-slate-700 text-slate-200 rounded-lg px-2 py-1 outline-none focus:ring-1 focus:ring-amber-500 cursor-pointer max-w-full sm:max-w-[150px]"
+          className={`text-xs! border rounded-[var(--radius-sm)] px-2 py-1 outline-none focus:ring-2 focus:ring-[var(--moss)] cursor-pointer max-w-full sm:max-w-[150px] ${tone.field}`}
           aria-label="Select Language"
         >
           {SUPPORTED_LANGUAGES.map((lang) => (
@@ -80,28 +97,28 @@ export function CookieBanner() {
         </select>
       </div>
 
-      <p id="cookie-banner-desc" className="text-xs text-slate-300 leading-relaxed mb-4">
+      <p id="cookie-banner-desc" className={`text-xs! leading-relaxed text-left! mb-4 ${tone.body}`}>
         {t.bannerDescription}{" "}
-        <Link href="/privacy" className="underline hover:text-amber-400 transition-colors font-medium">
+        <Link href="/privacy" className={`underline underline-offset-2 transition-colors font-semibold! ${tone.link}`}>
           {t.privacyPolicy}
         </Link>{" "}
         &amp;{" "}
-        <Link href="/cookie-policy" className="underline hover:text-amber-400 transition-colors font-medium">
+        <Link href="/cookie-policy" className={`underline underline-offset-2 transition-colors font-semibold! ${tone.link}`}>
           {t.cookiePolicy}
         </Link>.
       </p>
 
       {/* CCPA Specific Direct Opt-Out Toggle */}
       {region === "US-CA" && (
-        <div className="mb-4 p-3 bg-amber-950/40 border border-amber-500/30 rounded-xl flex items-center justify-between text-xs">
-          <span className="text-amber-200 font-medium">{t.ccpaDoNotSell}</span>
+        <div className="mb-4 p-3 bg-[var(--warning-surface)] border border-[#e4dcb8] rounded-[var(--radius-sm)] flex items-center justify-between gap-3 text-xs!">
+          <span className="text-[var(--warning)] font-semibold!">{t.ccpaDoNotSell}</span>
           <button
             type="button"
             onClick={() => toggleCcpaOptOut(!ccpaOptOut)}
-            className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
+            className={`px-3 py-1 rounded-[var(--radius-sm)] text-xs! font-bold! border transition-colors ${
               ccpaOptOut
-                ? "bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20"
-                : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+                ? "bg-[var(--ink)] text-white border-[var(--ink)]"
+                : "bg-[var(--surface)] text-[var(--ink)] border-[#b8c4be] hover:bg-[var(--surface-muted)]"
             }`}
           >
             {ccpaOptOut ? "Opted Out" : "Opt Out"}
@@ -110,11 +127,11 @@ export function CookieBanner() {
       )}
 
       {/* Banner Actions */}
-      <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800/80">
+      <div className={`flex flex-wrap items-center gap-2 pt-3 border-t ${tone.rule}`}>
         <button
           type="button"
           onClick={acceptAll}
-          className="flex-1 min-w-[120px] px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs transition-all shadow-md shadow-amber-500/20 hover:scale-[1.02] active:scale-[0.98]"
+          className="flex-1 min-w-[120px] min-h-[44px] px-4 py-2.5 rounded-[var(--radius-sm)] bg-[var(--acid)] hover:brightness-95 text-[var(--ink)] font-extrabold! text-xs! transition"
         >
           {t.acceptAll}
         </button>
@@ -122,7 +139,7 @@ export function CookieBanner() {
         <button
           type="button"
           onClick={rejectAll}
-          className="flex-1 min-w-[120px] px-4 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 text-slate-200 font-medium text-xs border border-slate-700/80 transition-all hover:scale-[1.02] active:scale-[0.98]"
+          className={`flex-1 min-w-[120px] min-h-[44px] px-4 py-2.5 rounded-[var(--radius-sm)] font-bold! text-xs! border transition-colors ${tone.secondary}`}
         >
           {t.rejectAll}
         </button>
@@ -130,7 +147,7 @@ export function CookieBanner() {
         <button
           type="button"
           onClick={openPreferenceCenter}
-          className="px-4 py-2.5 rounded-xl bg-slate-900/60 hover:bg-slate-800 text-amber-300 font-medium text-xs border border-amber-500/30 transition-all"
+          className={`min-h-[44px] px-3 py-2.5 font-bold! text-xs! underline underline-offset-4 transition-colors ${tone.tertiary}`}
         >
           {t.customize}
         </button>
