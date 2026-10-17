@@ -13,6 +13,8 @@ For step-by-step incident response that points into these procedures, see
 | --- | --- |
 | Neon project | `StimaPulse` (`odd-scene-22777380`), AWS US East 1 |
 | Production branch | `production` (`br-noisy-surf-awwdoy3r`), the project's default branch |
+| Production compute endpoint | `ep-shiny-breeze-awzuydzm` (direct host; the pooled host adds `-pooler`) |
+| Migration state | 2026-10-17: all 39 migrations applied (latest `0038_launch_private_records`), `db:schema-check` clean (55 tables) |
 
 Other branches in the project (development, preview and rehearsal branches) are
 **not** production. `db:check` and `db:schema-check` print their target host;

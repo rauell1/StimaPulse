@@ -15,6 +15,10 @@ the repository; section 2 finds out what is actually pending.
 
 ## Pending migrations to watch
 
+> Status 2026-10-17: production (`br-noisy-surf-awwdoy3r`) already has all of
+> these applied, with a clean schema check. The table is kept as the record of
+> what each one changed and as a guide for rehearsing future migrations.
+
 These are the migrations most likely to be pending and the specific risks to
 check for each.
 
