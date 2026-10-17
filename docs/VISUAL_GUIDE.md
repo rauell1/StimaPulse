@@ -293,7 +293,7 @@ Everything lives under [`visuals/simplify/`](visuals/simplify/):
 | `d/bundles-after.json` | First-load JS per route after PR D |
 | `e/admin-review.md`, `e/before/` | Admin page review, ranked proposals and before screens |
 | `diagrams/` | Journey before and after, page maps, admin map (HTML and PNG) |
-| `video/` | The new-StimaPulse walkthrough and its HyperFrames source |
+| `video/` | The simplification video (16:9 and 9:16) and its HyperFrames source |
 
 ### Limits of this review
 
@@ -393,9 +393,17 @@ solid line is the expected feeling after PRs A to C.
 
 ### Video
 
-The new-StimaPulse walkthrough (16:9) and the 15 second 9:16 cut are built
-from real preview screens, so they follow once the previews are reachable.
-Source and brief: `visuals/simplify/video/source/new-stimapulse/`.
+- [A simpler StimaPulse, 16:9, 55.5 s](visuals/simplify/video/new-stimapulse.mp4)
+- [Social cut, 9:16, 15 s](visuals/simplify/video/new-stimapulse-vertical.mp4)
+
+The previews were not reachable, so these videos do not show the new
+screens. Each screen is the 17 Oct production baseline, tagged "Before,
+17 Oct", with a caption naming what the PRs change. The journey and admin
+diagrams are tagged "After", and the speed chart uses the measured PR D
+build sizes. Re-cut with after-screens once previews are reachable.
+Source and briefs: `visuals/simplify/video/source/` (`gen_video.py` and
+`gen_vertical.py` write the compositions; `npx hyperframes check` passes on
+both).
 
 ### Still proposed
 
