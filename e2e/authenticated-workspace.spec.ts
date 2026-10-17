@@ -71,12 +71,12 @@ test("assessment steps keep answers and move keyboard focus", async ({ page }) =
   await page.getByRole("button", { name: "Continue to your system", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Your system", exact: true })).toBeFocused();
   await expect(electricity).not.toBeVisible();
-  await page.getByRole("button", { name: "Review your assessment", exact: true }).click();
+  await page.getByRole("button", { name: "Review and calculate", exact: true }).last().click();
   await expect(page.getByRole("heading", { name: "Review and calculate", exact: true })).toBeFocused();
   await page.getByLabel("Assessment name", { exact: true }).fill("Backup plan");
   await page.getByRole("button", { name: /your power needs/i }).click();
   await expect(electricity).toHaveValue("42");
-  await page.getByRole("button", { name: /review and save/i }).click();
+  await page.getByRole("button", { name: /review and calculate/i }).first().click();
   await expect(page.getByLabel("Assessment name", { exact: true })).toHaveValue("Backup plan");
   await expect(page.getByRole("button", { name: "Calculate my system", exact: true })).toBeVisible();
 });
