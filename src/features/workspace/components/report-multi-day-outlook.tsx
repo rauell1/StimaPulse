@@ -1,6 +1,5 @@
 import type { PersistedMultiDayOutlook } from "@/domain/schema";
-import { slicePersistedOutlook } from "@/features/workspace/multi-day";
-import { MultiDayTimeline } from "./multi-day-timeline";
+import { MultiDayHorizons } from "./multi-day-horizons";
 import { ReportSection } from "./report-section";
 
 const HORIZONS = [7, 14, 30, 60] as const;
@@ -22,15 +21,7 @@ export function ReportMultiDayOutlook({ outlook }: { outlook: PersistedMultiDayO
         <div><dt>Days using grid energy</dt><dd>{gridDays} of {outlook.days}</dd></div>
         <div><dt>Battery SOC range</dt><dd>{(outlook.minSocFrac * 100).toFixed(0)}% to {(outlook.maxSocFrac * 100).toFixed(0)}%</dd></div>
       </dl>
-      {HORIZONS.map((days) => {
-        const data = slicePersistedOutlook(outlook, days);
-        return (
-          <div className="report-outlook-horizon" key={days}>
-            <h3>{days}-day outlook</h3>
-            <MultiDayTimeline data={data} />
-          </div>
-        );
-      })}
+      <MultiDayHorizons outlook={outlook} horizons={HORIZONS} />
     </ReportSection>
   );
 }

@@ -1,7 +1,7 @@
 import { publicAppOrigin } from "@/lib/config/public-origin";
 import type { Metadata, Viewport } from "next";
 import { connection } from "next/server";
-import { ConsentAnalytics } from "@/features/authentication/components/recovery-form";
+import { ConsentAnalytics } from "@/features/privacy-consent/components/ConsentAnalytics";
 import { AdvancedPrivacyConsent } from "@/features/privacy-consent/components/AdvancedPrivacyConsent";
 import { PwaRegister } from "@/features/pwa/pwa-register";
 import "./globals.css";

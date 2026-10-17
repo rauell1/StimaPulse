@@ -2,7 +2,14 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { AssistantChat } from "./assistant-chat";
+import dynamic from "next/dynamic";
+
+// The chat (and the AI SDK it needs) loads the first time the drawer opens,
+// so it is not part of every workspace page's first load.
+const AssistantChat = dynamic(() => import("./assistant-chat").then((module) => module.AssistantChat), {
+  ssr: false,
+  loading: () => <p className="assistant-loading" role="status">Loading StimaPulse AI…</p>,
+});
 import { LogoMark } from "@/features/brand/logo";
 
 export function AssistantWidget() {
@@ -22,6 +29,9 @@ export function AssistantWidget() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const isOpen = userToggled ?? autoOpen;
+  // Keep the conversation mounted once opened, so closing does not lose it.
+  const [chatLoaded, setChatLoaded] = useState(isOpen);
+  if (isOpen && !chatLoaded) setChatLoaded(true);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -79,7 +89,7 @@ export function AssistantWidget() {
           </div>
         </header>
         <div className="assistant-drawer-body">
-          <AssistantChat
+          {chatLoaded && <AssistantChat
             runId={runId}
             compact
             suggestions={[
@@ -87,7 +97,7 @@ export function AssistantWidget() {
               "How is LCOE calculated?",
               "What cable size is recommended?",
             ]}
-          />
+          />}
         </div>
       </dialog>
     </>

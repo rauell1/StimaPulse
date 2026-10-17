@@ -1,0 +1,190 @@
+{
+  "/account": {
+    "firstLoadJsKb": 1073,
+    "firstLoadJsGzipKb": 301
+  },
+  "/account/delete": {
+    "firstLoadJsKb": 650,
+    "firstLoadJsGzipKb": 196
+  },
+  "/account/deleted": {
+    "firstLoadJsKb": 650,
+    "firstLoadJsGzipKb": 196
+  },
+  "/account/deletion-pending": {
+    "firstLoadJsKb": 650,
+    "firstLoadJsGzipKb": 196
+  },
+  "/auth/[view]": {
+    "firstLoadJsKb": 1066,
+    "firstLoadJsGzipKb": 299
+  },
+  "/auth/invite": {
+    "firstLoadJsKb": 657,
+    "firstLoadJsGzipKb": 198
+  },
+  "/auth/register": {
+    "firstLoadJsKb": 657,
+    "firstLoadJsGzipKb": 198
+  },
+  "/auth/sign-in": {
+    "firstLoadJsKb": 1064,
+    "firstLoadJsGzipKb": 299
+  },
+  "/workspace": {
+    "firstLoadJsKb": 681,
+    "firstLoadJsGzipKb": 206
+  },
+  "/workspace/account": {
+    "firstLoadJsKb": 1099,
+    "firstLoadJsGzipKb": 310
+  },
+  "/workspace/admin": {
+    "firstLoadJsKb": 681,
+    "firstLoadJsGzipKb": 206
+  },
+  "/workspace/admin/alerts": {
+    "firstLoadJsKb": 681,
+    "firstLoadJsGzipKb": 206
+  },
+  "/workspace/admin/analytics": {
+    "firstLoadJsKb": 681,
+    "firstLoadJsGzipKb": 206
+  },
+  "/workspace/admin/audiences": {
+    "firstLoadJsKb": 681,
+    "firstLoadJsGzipKb": 206
+  },
+  "/workspace/admin/audit": {
+    "firstLoadJsKb": 682,
+    "firstLoadJsGzipKb": 207
+  },
+  "/workspace/admin/catalog": {
+    "firstLoadJsKb": 726,
+    "firstLoadJsGzipKb": 215
+  },
+  "/workspace/admin/directory": {
+    "firstLoadJsKb": 681,
+    "firstLoadJsGzipKb": 206
+  },
+  "/workspace/admin/flags": {
+    "firstLoadJsKb": 681,
+    "firstLoadJsGzipKb": 206
+  },
+  "/workspace/admin/health": {
+    "firstLoadJsKb": 683,
+    "firstLoadJsGzipKb": 207
+  },
+  "/workspace/admin/invites": {
+    "firstLoadJsKb": 683,
+    "firstLoadJsGzipKb": 207
+  },
+  "/workspace/admin/newsletters": {
+    "firstLoadJsKb": 684,
+    "firstLoadJsGzipKb": 207
+  },
+  "/workspace/admin/organizations": {
+    "firstLoadJsKb": 693,
+    "firstLoadJsGzipKb": 209
+  },
+  "/workspace/admin/plan-requests": {
+    "firstLoadJsKb": 682,
+    "firstLoadJsGzipKb": 207
+  },
+  "/workspace/admin/support": {
+    "firstLoadJsKb": 682,
+    "firstLoadJsGzipKb": 207
+  },
+  "/workspace/admin/usage": {
+    "firstLoadJsKb": 682,
+    "firstLoadJsGzipKb": 207
+  },
+  "/workspace/assistant": {
+    "firstLoadJsKb": 681,
+    "firstLoadJsGzipKb": 206
+  },
+  "/workspace/decisions": {
+    "firstLoadJsKb": 728,
+    "firstLoadJsGzipKb": 219
+  },
+  "/workspace/decisions/optimization/[studyId]": {
+    "firstLoadJsKb": 697,
+    "firstLoadJsGzipKb": 212
+  },
+  "/workspace/electricity-prices": {
+    "firstLoadJsKb": 681,
+    "firstLoadJsGzipKb": 206
+  },
+  "/workspace/equipment": {
+    "firstLoadJsKb": 875,
+    "firstLoadJsGzipKb": 255
+  },
+  "/workspace/microinverters": {
+    "firstLoadJsKb": 691,
+    "firstLoadJsGzipKb": 210
+  },
+  "/workspace/organization": {
+    "firstLoadJsKb": 699,
+    "firstLoadJsGzipKb": 213
+  },
+  "/workspace/plan": {
+    "firstLoadJsKb": 1021,
+    "firstLoadJsGzipKb": 297
+  },
+  "/workspace/privacy-compliance": {
+    "firstLoadJsKb": 705,
+    "firstLoadJsGzipKb": 213
+  },
+  "/workspace/projects": {
+    "firstLoadJsKb": 697,
+    "firstLoadJsGzipKb": 211
+  },
+  "/workspace/projects/[scenarioId]": {
+    "firstLoadJsKb": 694,
+    "firstLoadJsGzipKb": 210
+  },
+  "/workspace/projects/[scenarioId]/assessment": {
+    "firstLoadJsKb": 1023,
+    "firstLoadJsGzipKb": 298
+  },
+  "/workspace/projects/[scenarioId]/proposal/[runId]": {
+    "firstLoadJsKb": 699,
+    "firstLoadJsGzipKb": 213
+  },
+  "/workspace/projects/[scenarioId]/report/[runId]": {
+    "firstLoadJsKb": 748,
+    "firstLoadJsGzipKb": 227
+  },
+  "/workspace/projects/compare": {
+    "firstLoadJsKb": 681,
+    "firstLoadJsGzipKb": 206
+  },
+  "/workspace/simulate": {
+    "firstLoadJsKb": 868,
+    "firstLoadJsGzipKb": 256
+  },
+  "/workspace/subscription": {
+    "firstLoadJsKb": 682,
+    "firstLoadJsGzipKb": 207
+  },
+  "/workspace/support": {
+    "firstLoadJsKb": 682,
+    "firstLoadJsGzipKb": 207
+  },
+  "/workspace/team": {
+    "firstLoadJsKb": 682,
+    "firstLoadJsGzipKb": 207
+  },
+  "/workspace/water": {
+    "firstLoadJsKb": 701,
+    "firstLoadJsGzipKb": 211
+  },
+  "/workspace/water/[boreholeId]": {
+    "firstLoadJsKb": 725,
+    "firstLoadJsGzipKb": 219
+  },
+  "/workspace/water/[boreholeId]/records/[recordId]": {
+    "firstLoadJsKb": 682,
+    "firstLoadJsGzipKb": 207
+  }
+}

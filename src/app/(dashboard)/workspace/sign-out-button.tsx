@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { authClient } from "@/lib/auth-client";
 
 export function SignOutButton() {
   const [pending, setPending] = useState(false);
@@ -12,6 +11,8 @@ export function SignOutButton() {
     setPending(true);
     setError("");
     try {
+      // Loaded on click so the auth client is not part of every workspace page.
+      const { authClient } = await import("@/lib/auth-client");
       const result = await authClient.signOut();
       if (result.error) throw new Error("Sign-out failed");
       // Purge legacy workers' private HTML even before an updated worker activates.
