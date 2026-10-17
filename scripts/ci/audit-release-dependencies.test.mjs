@@ -1,8 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { audit, validateAuditReport, validateToolingException } from "./audit-release-dependencies.mjs";
-
-const advisory = "https://github.com/advisories/GHSA-vfj7-8cjw-p6xm";
+import { audit, blockingFindings, validateAuditReport } from "./audit-release-dependencies.mjs";
 
 function report(vulnerabilities = {}) {
   const values = Object.values(vulnerabilities);
@@ -18,13 +16,11 @@ function report(vulnerabilities = {}) {
   };
 }
 
-function knownToolingReport() {
+function toolingReport() {
   return report({
-    braces: { severity: "high", via: [{ url: advisory }] },
+    braces: { severity: "high", via: [{ url: "https://github.com/advisories/GHSA-vfj7-8cjw-p6xm" }] },
     micromatch: { severity: "high", via: ["braces"] },
-    "fast-glob": { severity: "high", via: ["micromatch"] },
-    "@next/eslint-plugin-next": { severity: "high", via: ["fast-glob"] },
-    "eslint-config-next": { severity: "high", via: ["@next/eslint-plugin-next"] },
+    "left-pad": { severity: "moderate", via: [{ url: "https://example.test/moderate" }] },
   });
 }
 
@@ -36,22 +32,10 @@ test("rejects JSON-formatted npm operational errors", () => {
 
 test("requires npm exit status to agree with the vulnerability totals", () => {
   assert.throws(() => validateAuditReport(report(), 1), /inconsistently/);
-  assert.throws(() => validateAuditReport(knownToolingReport(), 0), /inconsistently/);
+  assert.throws(() => validateAuditReport(toolingReport(), 0), /inconsistently/);
 });
 
-test("accepts only the complete known lint-tooling advisory chain", () => {
-  assert.equal(validateToolingException(knownToolingReport(), Date.parse("2026-10-06T00:00:00Z")), true);
-  const additionalAdvisory = knownToolingReport();
-  additionalAdvisory.vulnerabilities.micromatch.via.push({ url: "https://example.test/new-advisory" });
-  assert.throws(() => validateToolingException(additionalAdvisory), /not exclusively caused/);
-  const missingLink = knownToolingReport();
-  delete missingLink.vulnerabilities["fast-glob"];
-  assert.throws(() => validateToolingException(missingLink), /expected fast-glob/);
-});
-
-test("expires the temporary tooling exception", () => {
-  assert.throws(
-    () => validateToolingException(knownToolingReport(), Date.parse("2026-12-01T00:00:00Z")),
-    /expired/,
-  );
+test("reports every high or critical finding, including development-only ones", () => {
+  assert.deepEqual(blockingFindings(toolingReport()), ["braces", "micromatch"]);
+  assert.deepEqual(blockingFindings(report()), []);
 });

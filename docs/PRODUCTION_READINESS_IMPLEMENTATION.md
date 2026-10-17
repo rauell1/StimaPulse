@@ -8,7 +8,7 @@
 - `database-release.yml` serializes manual migrations on main using the `production-database` environment. Configure that environment's direct owner connection, reviewers and allowed branch before using it. Its existence alone does not prove approvals are enforced.
 - CI runs on main and `test,ci`. Production-deployment verification is restricted to main. Historical SQL changes/deletions block CI; migration checks distinguish CRLF and unknown hashes without recommending blind reapplication.
 - `.env.example` is normalized to plain UTF-8/LF and documents new control variables.
-- Production dependency advisories are blocking and patched Sharp/source-map-js versions are pinned. The remaining braces advisory is confined to the Next lint-tooling chain; CI permits only that exact package path under an exception expiring 30 November 2026. Any new finding or missed expiry blocks the dependency job.
+- Production dependency advisories are blocking and patched Sharp/source-map-js versions are pinned. The braces advisory in the Next lint-tooling chain was removed on 2026-10-17 by overriding that plugin's fast-glob with tinyglobby, so the dependency job now has no exceptions: any high or critical finding in production or development dependencies blocks it.
 - Git access was available; the GitHub API returned Forbidden. Repository protection settings and remote check results could not be managed/verified here.
 
 ## 2. Durable jobs
