@@ -204,3 +204,24 @@ it("includes shared decision explanations, equipment evidence and measured chann
   expect(model.sections.find(s => s.title === "Measured generation and consumption")?.tables?.[0].rows[0]).toEqual(["Site consumption", "6.00", "1.00", "5.00", "0"]);
   expect(JSON.stringify(run.outputs)).toBe(snapshot);
 });
+
+describe("web proposal figures", () => {
+  it("references every figure by URL instead of embedding it when a source is given", () => {
+    const run = documentFixture();
+    run.inputs.engineeringSizing = sizeSystem(DEFAULT_SIZING_REQUEST);
+    const model = buildRunDocument(run, { name: "Issuing organization", contactEmail: "contact@example.test" });
+    const sources: string[] = [];
+    const walk = (node: ReactNode): void => {
+      if (Array.isArray(node)) { node.forEach(walk); return; }
+      if (!isValidElement<{ children?: ReactNode; src?: string }>(node)) return;
+      if (typeof node.type === "function") { walk((node.type as (props: unknown) => ReactNode)(node.props)); return; }
+      if (node.props.src) sources.push(node.props.src);
+      walk(node.props.children);
+    };
+    walk(ProposalDocument({ model, figureSrc: (id) => `/figures/${id}` }));
+    const ids = model.sections.flatMap((section) => section.figures ?? []).map((figure) => figure.id);
+    expect(sources.some((src) => src.startsWith("data:image/png"))).toBe(false);
+    for (const id of ids) expect(sources).toContain(`/figures/${id}`);
+    expect(ids.every((id) => /^[A-Za-z0-9_.-]{1,80}$/.test(id))).toBe(true);
+  });
+});

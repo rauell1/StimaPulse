@@ -104,7 +104,7 @@ export default async function HealthPage() {
   return (
     <div style={{ maxWidth: 1000, display: "flex", flexDirection: "column", gap: "2rem" }}>
       <header>
-        <h1 style={{ margin: "0 0 0.5rem", fontSize: "1.5rem", color: "var(--fg)" }}>Environment Health</h1>
+        <h1 style={{ margin: "0 0 0.5rem", fontSize: "1.5rem", color: "var(--fg)" }}>System health</h1>
         <p style={{ margin: 0, color: "var(--muted)" }}>Live database, Redis and delivery-provider checks. Each card describes the capability verified; refresh to check again.</p>
         <p style={{ fontSize: "0.8rem", color: "var(--muted)", marginTop: "0.5rem" }}>Last checked: <LocalTime date={new Date().toISOString()} /></p>
         <p style={{ fontSize: "0.875rem", color: "var(--muted)" }}>Scheduled error alerts go to info@rauell.systems and royokola3@gmail.com. The monitor must be scheduled in cron-job.org; opening this page does not send email.</p>

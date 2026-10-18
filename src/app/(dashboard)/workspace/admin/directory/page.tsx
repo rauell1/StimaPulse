@@ -32,9 +32,9 @@ export default async function DirectoryPage() {
   return (
     <div style={{ maxWidth: 900, display: "flex", flexDirection: "column", gap: "2rem" }}>
       <header>
-        <h1 style={{ margin: "0 0 0.5rem", fontSize: "1.5rem", color: "var(--fg)" }}>User & Workspace Directory</h1>
+        <h1 style={{ margin: "0 0 0.5rem", fontSize: "1.5rem", color: "var(--fg)" }}>Directory</h1>
         <p style={{ margin: 0, color: "var(--muted)" }}>
-          Master list of workspaces. Click <strong>Login As User</strong> to browse any workspace as that tenant for debugging.
+          Every workspace with its member count and creation date. Viewing the product as a workspace is switched off until scoped access and audit controls exist.
         </p>
       </header>
 

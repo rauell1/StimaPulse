@@ -8,6 +8,9 @@ import { safeQuery } from "@/features/workspace/safe-query";
 import { DegradedNotice } from "@/features/workspace/components/degraded-notice";
 import { EnergyDonut } from "@/features/workspace/components/energy-donut";
 import { PrintReportButton } from "@/features/workspace/components/print-report-button";
+import { DocumentToolbar } from "@/features/workspace/components/document-toolbar";
+import { FoldSectionsOnPhone, ReportSection } from "@/features/workspace/components/report-section";
+import { optionLabel } from "@/features/workspace/option-label";
 import { BomDetails } from "@/features/workspace/components/bom-details";
 import { ReportMultiDayOutlook } from "@/features/workspace/components/report-multi-day-outlook";
 import { ProjectJourney } from "@/features/workspace/components/project-journey";
@@ -23,7 +26,7 @@ import { SolarMonitoringUpload } from "@/features/workspace/components/solar-mon
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Engineering Report" };
+export const metadata = { title: "Your system report" };
 
 function money(minor: number, currency: string): string {
   const market = SUPPORTED_MARKETS.find((item) => item.currency === currency);
@@ -87,25 +90,25 @@ export default async function ReportPage({
 
   return (
     <main className="report">
-      <div className="report-toolbar no-print">
-      {effectivePlan(organization) !== "free" ? <>
-        <a className="oauth-button" href={`/api/runs/${run.id}/export/docx`}>Download Word</a>
-        <a className="oauth-button" href={`/api/runs/${run.id}/export/pdf`}>Download PDF</a>
-      </> : <Link className="oauth-button" href="/workspace/subscription">Upgrade for Word and PDF</Link>}
-        <Link className="text-link" href={`/workspace/projects/${scenarioId}`}>
-          ← Back to option
-        </Link>
-        <PrintReportButton />
-        <a
-          className="oauth-button"
-          href={`/api/runs/${run.id}/export`}
-          download
-        >
-          Download data (JSON)
-        </a>
-        <Link className="oauth-button" href={`/workspace/projects/${scenarioId}/proposal/${run.id}`}>Open proposal →</Link>
-        <Link className="oauth-button" href={`?ai=true&run=${run.id}`} scroll={false}>Ask about this report</Link>
-      </div>
+      <DocumentToolbar
+        primary={{ label: "Open proposal", href: `/workspace/projects/${scenarioId}/proposal/${run.id}` }}
+        items={[
+          ...(effectivePlan(organization) !== "free"
+            ? [
+                { label: "Download Word", href: `/api/runs/${run.id}/export/docx`, download: true },
+                { label: "Download PDF", href: `/api/runs/${run.id}/export/pdf`, download: true },
+              ]
+            : [
+                { label: "Word document", href: "/workspace/subscription", pro: true },
+                { label: "PDF document", href: "/workspace/subscription", pro: true },
+              ]),
+          { label: "Download data (JSON)", href: `/api/runs/${run.id}/export`, download: true },
+          { label: "Ask StimaPulse AI about this report", href: `?ai=true&run=${run.id}`, scroll: false },
+          { label: "Back to the project", href: `/workspace/projects/${scenarioId}` },
+        ]}
+        extra={<PrintReportButton />}
+      />
+      <FoldSectionsOnPhone />
 
       <div className="no-print">
         <ProjectJourney
@@ -119,14 +122,14 @@ export default async function ReportPage({
 
       {!authoritative && (
         <p className="report-preview-banner" role="note">
-          QUICK ESTIMATE. This report comes from a preliminary calculation. Calculate the saved option before making a purchasing decision.
+          Quick estimate. This report comes from a preview made in your browser. Calculate the saved option before making a purchasing decision.
         </p>
       )}
 
       {catalogFreshness.unavailable && <p className="report-preview-banner" role="note">Current equipment pricing could not be checked. This report still uses its saved equipment and price snapshot.</p>}
       {pricesChangedSinceRun && (
         <p className="report-preview-banner" role="note">
-          EQUIPMENT PRICES UPDATED - The catalog was edited on{" "}
+          Equipment prices have changed. The catalog was edited on{" "}
           {new Date(catalogEditedAt!).toISOString().slice(0, 10)}, after this
           report was computed. Costs below reflect the prices in force at
           computation time. Re-run the assessment for current pricing.
@@ -134,24 +137,16 @@ export default async function ReportPage({
       )}
 
       <header className="report-head">
-        <h1>System Assessment &amp; Engineering Report</h1>
-        <table className="report-meta">
-          <tbody>
-            <tr><th>Organization</th><td>{run.organizationName}</td></tr>
-            <tr><th>Site Location</th><td>{run.siteName} ({run.countryCode}, {run.timezone})</td></tr>
-            <tr><th>Option</th><td>{run.scenarioName} (Version {run.assumptionVersion})</td></tr>
-            <tr><th>Estimate</th><td><strong>{run.authority === "authoritative" ? "Final estimate" : "Quick estimate"}</strong>, calculated {run.completedAt?.toISOString().slice(0, 10) ?? "-"}</td></tr>
-            <tr><th>Reference</th><td>{run.id}</td></tr>
-          </tbody>
-        </table>
+        <p className="eyebrow">{run.authority === "authoritative" ? "Final estimate" : "Quick estimate"}</p>
+        <h1>Your system report</h1>
+        <p className="report-head-line">{optionLabel(run.siteName, run.scenarioName)} · calculated {run.completedAt?.toISOString().slice(0, 10) ?? "-"}</p>
       </header>
 
       <ResultsDashboard inputs={inputs} outputs={outputs} />
       <SolarScienceSummary outputs={outputs} />
       <SolarMonitoringUpload runId={runId} savedSummary={run.outputs?.measuredReadings} />
 
-      <section>
-        <h2>Executive Summary</h2>
+      <ReportSection title="Summary in words">
         <p>
           The proposed system configuration featuring {inputs.pv.dcKwp.toFixed(1)} kWp solar capacity and{" "}
           {inputs.battery.usableKwh.toFixed(1)} kWh usable battery storage
@@ -167,10 +162,9 @@ export default async function ReportPage({
                 ? `, achieving simple payback within ${f.simplePaybackYears.toFixed(1)} years.`
                 : ", with long-term commercial value across the operational lifecycle.")}
         </p>
-      </section>
+      </ReportSection>
 
-      <section className="report-investment-case">
-        <h2>The investment case</h2>
+      <ReportSection title="The investment case" className="report-investment-case">
         <p>
           This system is designed to turn on-site energy demand into a more predictable operating cost while improving resilience. The modeled first-year saving is {money(f.savingsYear1Minor, currency)}, with lifetime savings of {money(f.lifetimeSavingsMinor, currency)} and a net present value of {money(f.npvMinor, currency)}.
         </p>
@@ -185,19 +179,17 @@ export default async function ReportPage({
           </tbody>
         </table>
         <p className="report-note">These values are modeled results, not a guarantee. Procurement, tariffs, financing, installation conditions, and measured demand should be confirmed before investment approval.</p>
-      </section>
+      </ReportSection>
 
       {outputs.outlook ? (
         <ReportMultiDayOutlook outlook={outputs.outlook} />
       ) : (
-        <section>
-          <h2>Multi-day energy outlook</h2>
+        <ReportSection title="The next few weeks">
           <p className="report-note">This legacy run predates persisted multi-day outlooks. Re-run the scenario to add reproducible 7, 14, 30, and 60-day charts.</p>
-        </section>
+        </ReportSection>
       )}
 
-      <section>
-        <h2>System Design &amp; Input Parameters</h2>
+      <ReportSection title="What we assumed">
         <table className="report-table">
           <tbody>
             <tr><th>Solar Resource</th><td><SolarProvenanceBadge source={inputs.solarResource.source} /> {inputs.solarResource.peakSunHours} Peak Sun Hours (kWh/m²/day) · Ambient Temp: {inputs.solarResource.ambientTempC} °C · Source: {inputs.solarResource.source}{inputs.solarResource.monthlyPeakSunHours ? ` · Seasonal profile: ${inputs.solarResource.monthlyPeakSunHours.map((value, index) => `${MONTH_NAMES[index].slice(0, 3)} ${value.toFixed(1)}`).join(", ")}${inputs.solarResource.tiltDeg !== undefined ? ` at ${inputs.solarResource.tiltDeg}° tilt` : ""}` : ""}{inputs.pv.snowLossMonths.length > 0 ? ` · Snow derate ${(inputs.pv.snowLossFrac * 100).toFixed(0)}% (${inputs.pv.snowLossMonths.join(", ")})` : ""}{inputs.solarResource.shadeFactorByMonthHour ? ` · Rooftop shading: ${Math.round(shadingLossFrac(inputs.solarResource.shadeFactorByMonthHour, inputs.solarResource.monthlyPeakSunHours ?? []) * 100)}% annual loss` : ""}</td></tr>
@@ -213,24 +205,21 @@ export default async function ReportPage({
             <tr><th>Financial Assumptions</th><td>Capital Expenditure: {money(inputs.financial.capexMinor, currency)} · Annual O&amp;M: {money(inputs.financial.omPerYearMinor, currency)}/yr · Discount Rate: {(inputs.financial.discountRateFrac * 100).toFixed(1)}% over {inputs.financial.analysisYears} Years</td></tr>
           </tbody>
         </table>
-      </section>
+      </ReportSection>
 
       {sizing ? (
-        <section>
-          <h2>Itemized Bill of Materials &amp; Cable Engineering Schedule</h2>
+        <ReportSection title="Equipment list and cables">
           <BomDetails sizing={sizing} />
-        </section>
+        </ReportSection>
       ) : (
-        <section>
-          <h2>Itemized Bill of Materials &amp; Cable Engineering Schedule</h2>
+        <ReportSection title="Equipment list and cables">
           <p className="report-note">
             This legacy calculation predates persisted engineering snapshots. Re-run the scenario to create a reproducible, versioned BOM; no replacement design has been inferred.
           </p>
-        </section>
+        </ReportSection>
       )}
 
-      <section>
-        <h2>24-Hour Energy Dispatch Results</h2>
+      <ReportSection title="A typical day">
         <table className="report-table">
           <tbody>
             <tr><th>Solar Generation</th><td>{d.solarKwhDay.toFixed(1)} kWh/day{d.clippedKwhDay > 0 ? ` (${d.clippedKwhDay.toFixed(1)} kWh clipped by inverter limit)` : ""}</td></tr>
@@ -249,20 +238,18 @@ export default async function ReportPage({
             <tr><th>Unserved Energy</th><td>{d.unservedKwhDay.toFixed(1)} kWh/day</td></tr>
           </tbody>
         </table>
-      </section>
+      </ReportSection>
 
-      <section>
-        <h2>Energy Flow &amp; Utilization</h2>
+      <ReportSection title="Where your energy comes from and goes">
         <div className="energy-donut-grid">
           <EnergyDonut title="Demand Supply Sources" centre={`${((insights.renewableFrac ?? 0) * 100).toFixed(0)}% renewable`} slices={insights.demandSupply} />
           <EnergyDonut title="Solar Utilization Breakdown" centre={`${(d.selfConsumptionFrac === null ? 0 : d.selfConsumptionFrac * 100).toFixed(0)}% on site`} slices={insights.solarDestination} />
         </div>
         <p className="report-note">Values are derived from hourly dispatch flows. Battery storage acts as a delivery buffer for generated energy.</p>
-      </section>
+      </ReportSection>
 
       {outputs.annual && (
-        <section>
-          <h2>Chronological Annual Assessment</h2>
+        <ReportSection title="The whole year">
           <p className="report-note">
             {outputs.annual.metadata.intervalCount.toLocaleString()} hourly intervals were evaluated with battery state carried chronologically. Weather and load provenance: {outputs.annual.metadata.provenance.weatherSource} / {outputs.annual.metadata.provenance.loadSource}.
           </p>
@@ -309,21 +296,19 @@ export default async function ReportPage({
             </table>
             </div>
           )}
-        </section>
+        </ReportSection>
       )}
 
-      <section>
-        <h2>Battery Storage Performance</h2>
+      <ReportSection title="How the battery is used">
         <p>
           The battery state of charge operated smoothly between {(d.minSocFrac * 100).toFixed(0)}% and{" "}
           {(d.maxSocFrac * 100).toFixed(0)}% across the representative 24-hour cycle, delivering{" "}
           {d.batteryThroughputKwhDay.toFixed(1)} kWh/day of throughput. The safety reserve threshold of{" "}
           {(inputs.battery.reserveFrac * 100).toFixed(0)}% was preserved throughout operation, maintaining emergency backup capacity.
         </p>
-      </section>
+      </ReportSection>
 
-      <section>
-        <h2>Key Financial &amp; Environmental Metrics</h2>
+      <ReportSection title="Money and environment figures">
         <table className="report-table">
           <tbody>
             <tr><th>On-Site Solar Self-Consumption</th><td>{d.selfConsumptionFrac === null ? "N/A" : `${(d.selfConsumptionFrac * 100).toFixed(0)}%`}</td></tr>
@@ -344,28 +329,23 @@ export default async function ReportPage({
             <tr><th>Estimated CO₂ Avoided</th><td>{f.co2AvoidedKgYear === null ? "Emissions factor not configured" : `${f.co2AvoidedKgYear.toFixed(0)} kg/year`}</td></tr>
           </tbody>
         </table>
-      </section>
+      </ReportSection>
 
-      {outputs.warnings.length > 0 && (
-        <section>
-          <h2>Design Considerations &amp; Advisories</h2>
-          <ul>
-            {outputs.warnings.map((w) => (
-              <li key={w.code}>
-                <strong>{w.severity.toUpperCase()}:</strong> {w.message}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <section>
-        <h2>Calculation provenance</h2>
+      <ReportSection title="How this was calculated">
+        <table className="report-meta">
+          <tbody>
+            <tr><th>Organization</th><td>{run.organizationName}</td></tr>
+            <tr><th>Site location</th><td>{run.siteName} ({run.countryCode}, {run.timezone})</td></tr>
+            <tr><th>Option</th><td>{run.scenarioName} (version {run.assumptionVersion})</td></tr>
+            <tr><th>Estimate</th><td><strong>{run.authority === "authoritative" ? "Final estimate" : "Quick estimate"}</strong>, calculated {run.completedAt?.toISOString().slice(0, 10) ?? "-"}</td></tr>
+            <tr><th>Reference</th><td>{run.id}</td></tr>
+          </tbody>
+        </table>
         <p>
           This assessment for {run.siteName} was prepared using StimaPulse.
           All calculations enforce energy conservation principles. Authoritative runs include a chronological annual assessment; representative-day-derived annual inputs are labeled in their provenance and must not be mistaken for measured weather. This report is recorded under Data Record ID <strong>{run.id}</strong>. It is a software-modeled assessment, not an engineering certification or sign-off; a qualified engineer must review the design, site survey and equipment data before procurement or construction.
         </p>
-      </section>
+      </ReportSection>
     </main>
   );
 }

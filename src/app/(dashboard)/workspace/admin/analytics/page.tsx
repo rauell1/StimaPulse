@@ -108,7 +108,7 @@ export default async function AnalyticsPage() {
   return (
     <div style={{ padding: "2rem", maxWidth: 1100, margin: "0 auto", display: "flex", flexDirection: "column", gap: "2.5rem" }}>
       <header>
-        <h1 style={{ margin: "0 0 0.5rem", fontSize: "1.5rem", fontWeight: 600, color: "var(--fg)" }}>Platform Analytics</h1>
+        <h1 style={{ margin: "0 0 0.5rem", fontSize: "1.5rem", fontWeight: 600, color: "var(--fg)" }}>Analytics</h1>
         <p style={{ margin: 0, color: "var(--muted)", fontSize: "0.95rem" }}>Key performance indicators and growth metrics.</p>
       </header>
 

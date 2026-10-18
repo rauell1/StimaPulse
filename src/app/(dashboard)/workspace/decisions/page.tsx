@@ -226,7 +226,15 @@ export default async function DecisionsPage({
   // These tasks are Pro features (see PREMIUM_ACTIONS in lib/authz/policy.ts).
   // On Free, show why and how to upgrade instead of a form that would be refused.
   const proSections = new Set(["procurement", "finance", "operations", "optimize", "fleet"]);
-  const proLocked = effectivePlan(context.organization) === "free" && proSections.has(activeSection ?? "");
+  const isFree = effectivePlan(context.organization) === "free";
+  const proLocked = isFree && proSections.has(activeSection ?? "");
+  const proHeadings: Record<string, string> = {
+    procurement: "Supplier quotes are part of Pro.",
+    finance: "Project cost checks are part of Pro.",
+    operations: "Equipment monitoring is part of Pro.",
+    optimize: "Comparing system sizes is part of Pro.",
+    fleet: "Vehicles and chargers are part of Pro.",
+  };
   const sectionHref = (section: string) => `/workspace/decisions?section=${section}${requestedScenarioId ? `&scenario=${encodeURIComponent(requestedScenarioId)}` : ""}`;
   const selectedScenario = summary.scenarioOptions.find((item) => item.id === requestedScenarioId);
   const selectedScenarioId = selectedScenario?.id;
@@ -288,12 +296,12 @@ export default async function DecisionsPage({
 
       {context.organization.role !== "viewer" ? <div>
           <nav className="delivery-toc" aria-label="Project tasks">
-            {sections.map(section => <Link key={section.id} href={sectionHref(section.id)} aria-current={activeSection === section.id ? "page" : undefined}>{section.label}</Link>)}
+            {sections.map(section => <Link key={section.id} href={sectionHref(section.id)} aria-current={activeSection === section.id ? "page" : undefined}>{section.label}{isFree && proSections.has(section.id) ? <span className="pro-badge">Pro</span> : null}</Link>)}
           </nav>
           <div className="settings-grid simple-task-grid">
         {proLocked ? (
         <section className="settings-card">
-          <p className="eyebrow">Pro</p><h2>{sections.find(section => section.id === activeSection)?.label} is part of Pro.</h2>
+          <p className="eyebrow">Pro</p><h2>{proHeadings[activeSection ?? ""] ?? "This is part of Pro."}</h2>
           <p className="ws-muted">On the Free plan you can plan projects, compare options and share web reports. Pro adds supplier quotes, cost checks, system size comparison and monitoring for your whole organization.</p>
           <p><Link className="primary-button" href="/workspace/subscription">See Pro and request it</Link></p>
         </section>
