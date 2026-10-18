@@ -1681,3 +1681,19 @@ body:has(.cookie-banner-panel) { padding-bottom:var(--cookie-banner-space, 340px
 .proposal-hero-chips li { padding:6px 12px; border-radius:999px; background:#ffffff26; font-weight:600; font-size:14px; }
 .delivery-toc a .pro-badge { margin-left:8px; }
 .secondary-button .pro-badge, .text-link .pro-badge { margin-left:8px; }
+
+/* Admin: pages grouped by task */
+.admin-nav { display:flex; flex-wrap:wrap; gap:12px 20px; align-items:flex-start; margin:0 0 24px; padding:14px 16px; border:1px solid var(--line); border-radius:12px; background:#fff; }
+.admin-nav a { display:inline-flex; align-items:center; min-height:36px; padding:6px 10px; border-radius:8px; color:var(--ink); font-size:13px; font-weight:600; text-decoration:none; }
+.admin-nav a:hover, .admin-nav a:focus-visible { background:var(--soft); }
+.admin-nav a.active { background:var(--ink); color:#fff; }
+.admin-nav-hub { border:1px solid var(--line); }
+.admin-nav-group span { display:block; margin:0 0 2px 10px; color:var(--muted); font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+.admin-nav-group ul { display:flex; flex-wrap:wrap; gap:2px; margin:0; padding:0; list-style:none; }
+@media (max-width: 700px) {
+  .admin-nav { display:grid; gap:10px; }
+  .admin-nav-group ul { overflow-x:auto; flex-wrap:nowrap; padding-bottom:4px; }
+  .admin-nav a { white-space:nowrap; }
+}
+.admin-risk { display:inline-block; margin-top:4px; padding:2px 8px; border-radius:999px; background:var(--warning-surface); color:var(--warning); font-size:11px; font-weight:700; }
+.admin-responsive a:focus-visible, .admin-responsive input:focus-visible, .admin-responsive select:focus-visible, .admin-responsive textarea:focus-visible, .admin-responsive button:focus-visible { outline:3px solid var(--moss) !important; outline-offset:2px; }

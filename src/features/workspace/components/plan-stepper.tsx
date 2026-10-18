@@ -1,7 +1,8 @@
 "use client";
 
 import { useEquipmentCatalog } from "@/features/equipment/use-equipment-catalog";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import { SolarStudyControls } from "./solar-study-controls";
 import { ApplianceLoadBuilder } from "./appliance-load-builder";
 import { solarStudySchema } from "@/domain/solar-science";
@@ -28,20 +29,15 @@ import { solarResourceFor } from "@/domain/solar-resource";
 import type { ApprovedTariffRate } from "@/domain/market-data";
 import type { ReviewedTariffProfile } from "@/domain/tariffs";
 import { analyzeSizingSensitivityReport, DEFAULT_SIZING_CATALOG, type SizingCatalog } from "@/domain/sizing";
-import { TariffInspector } from "./tariff-inspector";
 import { EV_FLEET_PRESETS } from "@/domain/mobility";
 import { localeForCountry } from "@/lib/format";
-import { PreviewPanel } from "./preview-panel";
 import { SaveScenarioForm, type SiteOption } from "./save-scenario-form";
 import { ProjectDocuments, type ProjectDocumentAsset } from "./project-documents";
-import { SolarLookup } from "./solar-lookup";
 import { BatteryPerformanceSummary } from "./battery-performance";
 import { tariffEvidencePreset } from "../tariff-evidence-preset";
 import { EquipmentCompatibility } from "./equipment-compatibility";
 import { EquipmentSelection } from "./equipment-selection";
 import { WorkbookSizingOptions } from "./workbook-sizing-options";
-import { BomDetails } from "./bom-details";
-import { MeasuredLoadImport } from "./measured-load-import";
 import { MarketFeedbackPrompt } from "./market-feedback";
 import { NumberField, RooftopShadingControl, SeasonalSolarEditor, Toggle, isFlatSolarOverride } from "./assessment-controls";
 import { latestFuelPrices } from "@/domain/fuel-prices";
@@ -54,22 +50,33 @@ function suggestedAssessmentName(projectName: string | undefined) {
   return `${projectName} plan, ${month}`;
 }
 
+// Parts that are not on screen when the assessment opens load on demand,
+// which keeps the first load of /workspace/plan smaller.
+const PreviewPanel = dynamic(() => import("./preview-panel").then((m) => m.PreviewPanel), { loading: () => <p role="status">Preparing your estimate…</p> });
+const TariffInspector = dynamic(() => import("./tariff-inspector").then((m) => m.TariffInspector));
+const SolarLookup = dynamic(() => import("./solar-lookup").then((m) => m.SolarLookup));
+const BomDetails = dynamic(() => import("./bom-details").then((m) => m.BomDetails));
+const MeasuredLoadImport = dynamic(() => import("./measured-load-import").then((m) => m.MeasuredLoadImport));
+
 function RecommendationCard({ draft, catalog }: { draft: PlanDraft; catalog: SizingCatalog }) {
-  let sizing;
-  let errorMessage: string | null = null;
-  try {
-    sizing = resolveAutomaticDraft(draft, catalog).sizing;
-  } catch (error) {
-    errorMessage = error instanceof Error ? error.message : "Check the design inputs.";
-  }
-  if (!sizing) {
+  // Sizing and the sensitivity cases are the heaviest work on this step;
+  // recompute them only when the draft or catalog changes.
+  const result = useMemo(() => {
+    try {
+      const sizing = resolveAutomaticDraft(draft, catalog).sizing;
+      return { sizing, report: analyzeSizingSensitivityReport(draftToSizingRequest(draft), catalog), errorMessage: null };
+    } catch (error) {
+      return { sizing: null, report: null, errorMessage: error instanceof Error ? error.message : "Check the design inputs." };
+    }
+  }, [draft, catalog]);
+  const { sizing, errorMessage } = result;
+  if (!sizing || !result.report) {
     return <p className="auth-error" role="alert">A buildable recommendation is not available: {errorMessage}</p>;
   }
   const battery = sizing.battery.product
     ? `${sizing.battery.modules} x ${sizing.battery.product.model}`
     : "No battery required";
-  const { cases: sensitivity, excluded: sensitivityExcluded } =
-    analyzeSizingSensitivityReport(draftToSizingRequest(draft), catalog);
+  const { cases: sensitivity, excluded: sensitivityExcluded } = result.report;
   const market = marketFor(draft.countryCode);
   const locale = localeForCountry(draft.countryCode);
   const cost = draft.autoCost && sizing.cost.total > 0
@@ -280,12 +287,10 @@ export function PlanStepper({
   const projectCountry = sites.find(site => site.id === selectedSiteId)?.countryCode;
   const inverterBrands = [...new Set(catalog.inverters.filter(inv => !inv.profile).map((inv) => inv.brand))].sort();
 
-  let topLevelSizing;
-  try {
-    if (equipmentCatalog.ready) topLevelSizing = resolveAutomaticDraft(draft, catalog).sizing;
-  } catch {
-    // leave undefined
-  }
+  const topLevelSizing = useMemo(() => {
+    if (!equipmentCatalog.ready) return undefined;
+    try { return resolveAutomaticDraft(draft, catalog).sizing; } catch { return undefined; }
+  }, [draft, catalog, equipmentCatalog.ready]);
 
   return (
     <>

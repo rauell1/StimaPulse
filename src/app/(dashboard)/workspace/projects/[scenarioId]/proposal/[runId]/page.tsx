@@ -71,6 +71,6 @@ export default async function ProposalPage({ params }: { params: Promise<{ scena
       extra={<PrintReportButton />}
     />
     <div className="no-print"><ProjectJourney scenarioId={scenarioId} projectName={run.scenarioName} siteName={run.siteName} stage="proposal" proposalRunId={run.id} /></div>
-    <ProposalDocument model={model} hero={hero} />
+    <ProposalDocument model={model} hero={hero} figureSrc={(id) => `/api/runs/${run.id}/figures/${encodeURIComponent(id)}?c=${model.color}`} />
   </main>;
 }
