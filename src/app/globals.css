@@ -2,8 +2,8 @@
 
 :root {
   /* Design tokens. Use these instead of literal values; see docs/DESIGN_TOKENS.md. */
-  --font-body:"Avenir Next","Segoe UI",Arial,sans-serif;
-  --font-display:Georgia,"Times New Roman",serif;
+  --font-body:var(--font-inter),"Segoe UI",Arial,sans-serif;
+  --font-display:Georgia,var(--font-gelasio),"Times New Roman",serif;
 
   /* Brand and neutrals */
   --ink:#13241f;
@@ -44,8 +44,9 @@
   --info-surface:#e0f2fe;
 
   /* Type scale */
-  --text-3xs:10px;
-  --text-2xs:11px;
+  /* Smallest sizes: 11px is only for uppercase, letter-spaced labels; readable text starts at 12px. */
+  --text-3xs:11px;
+  --text-2xs:12px;
   --text-xs:12px;
   --text-sm:13px;
   --text-md:14px;

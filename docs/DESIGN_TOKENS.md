@@ -12,7 +12,7 @@ proposals stay visually consistent.
 | Brand and neutrals | `--ink`, `--muted`, `--line`, `--line-strong`, `--line-input`, `--paper`, `--surface`, `--surface-muted`, `--soft`, `--acid`, `--acid-deep`, `--moss`, `--moss-tint`, `--moss-ring` | Text, borders, page and card backgrounds, brand accents |
 | On ink surfaces | `--on-ink`, `--on-ink-soft`, `--on-ink-muted`, `--on-ink-line`, `--on-ink-wash` | Text and dividers on dark (`--ink`) panels |
 | Status | `--success`, `--warning`, `--danger`, `--info` and their `-surface` tints; `--danger-line`, `--danger-wash` | Status text, badges and notices |
-| Type | `--text-3xs` (10px) to `--text-6xl` (32px), plus `--text-lead` (17px) | Every `font-size`, including inside the `font` shorthand |
+| Type | `--text-3xs` (11px) to `--text-6xl` (32px), plus `--text-lead` (17px) | Every `font-size`, including inside the `font` shorthand. `--text-3xs` is only for uppercase, letter-spaced labels; readable text starts at `--text-2xs` (12px) |
 | Spacing | `--space-1` (4px) to `--space-16` (64px) | Padding, margins and gaps in new rules |
 | Radii | `--radius-xs` (4px), `--radius-sm` (8px), `--radius-md` (12px), `--radius-lg` (16px), `--radius-xl` (20px), `--radius-pill` | Corner rounding |
 
@@ -22,6 +22,16 @@ proposals stay visually consistent.
 Chart series colours (for example in `results-dashboard.module.css` and
 `battery-health-view.module.css`) are a data palette, not brand tokens. Keep a
 chart's series colour and its legend swatch in the same class.
+
+## Fonts
+
+`src/app/layout.tsx` self-hosts the fonts with `next/font`, so no request goes
+to Google from the browser and `font-src 'self'` still holds.
+
+- `--font-body` is Inter, the same face as the OG and share images.
+- `--font-display` is Georgia where it is installed (Windows, macOS, iOS) and
+  Gelasio elsewhere. Gelasio is metric-compatible with Georgia and is not
+  preloaded, so devices with Georgia never download it.
 
 ## Rules
 
