@@ -314,11 +314,11 @@ export function PlanStepper({
       {/* Column A: Inputs */}
       <div className="calc-col calc-col-inputs" hidden={step !== 0}>
         <div className="calc-col-header">
-          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <div className="calc-col-title">
             <span className="calc-col-num">1</span>
             <h2 id="assessment-step-0" tabIndex={-1}>Your power needs</h2>
           </div>
-          <span style={{ textAlign: "right" }}>Start with your electricity bill</span>
+          <span className="calc-col-hint">Start with your electricity bill</span>
         </div>
         <div className="calc-section assessment-project-section">
           {sites.length > 0 ? (
@@ -357,14 +357,14 @@ export function PlanStepper({
           />
           <ProjectDocuments assets={orgAssets} onExtracted={applyDocumentAnalysis} />
           {uploadError && (
-            <p style={{ color: "red", fontSize: 13, marginTop: 12 }}>
+            <p className="plan-upload-error" role="alert">
               Error: {uploadError}
             </p>
           )}
           {documentSummary && (
-            <div role="status" style={{ background: "var(--soft)", border: "1px solid var(--line)", borderRadius: 8, fontSize: 13, marginTop: 12, padding: 12 }}>
+            <div role="status" className="plan-brief">
               <strong>AI project brief</strong>
-              <p style={{ margin: "6px 0 0" }}>{documentSummary}</p>
+              <p>{documentSummary}</p>
             </div>
           )}
         </div>
@@ -425,7 +425,7 @@ export function PlanStepper({
                   if (!approved) return null;
                   const applied = draft.offPeakPriceMajor === approved.rateMajor;
                   return (
-                    <div className={`approved-tariff-note${applied ? " applied" : ""}`} style={{ marginBottom: "12px" }}>
+                    <div className={`approved-tariff-note is-spaced${applied ? " applied" : ""}`}>
                       <strong>{applied ? "Using the reviewed price" : "Reviewed price on record"}</strong>
                       <p>{approved.rateMajor} {market.currency}/kWh &middot; {approved.sourceTitle} &middot; v{approved.version}</p>
                       {!applied && (
@@ -437,7 +437,7 @@ export function PlanStepper({
 
                 <Toggle label="Can sell extra solar to the grid" checked={draft.exportAllowed} onChange={(v) => update("exportAllowed", v)} />
                 {draft.exportAllowed && (
-                  <div className="calc-export-fields" style={{ padding: "10px 12px", background: "#f8faf6", borderRadius: "8px", border: "1px solid #dbe3d6", marginTop: "4px" }}>
+                  <div className="calc-export-fields is-boxed">
                     <div className="calc-grid-2col">
                       <label>
                         <span className="field-name">Export limit</span>
@@ -463,7 +463,7 @@ export function PlanStepper({
                     {draft.exportCapMode === "pct-of-pv" && (
                       <NumberField label="Export limit" suffix="% of PV capacity" value={draft.exportCapPctOfPv ?? 20} step={5} max={100} onChange={(v) => update("exportCapPctOfPv", v)} hint="e.g. 20% reflects rooftop solar policy." />
                     )}
-                    <label style={{ marginTop: "6px" }}>
+                    <label className="calc-export-netting">
                       <span className="field-name">How exported power is paid</span>
                       <select value={draft.netting} onChange={(e) => update("netting", e.target.value as PlanDraft["netting"])}>
                         <option value="feed-in">Feed-in credit (each kWh compensated)</option>
@@ -646,25 +646,25 @@ export function PlanStepper({
       {/* Column B: Equipment */}
       <div className="calc-col calc-col-equipment" hidden={step !== 1}>
         <div className="calc-col-header">
-          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <div className="calc-col-title">
             <span className="calc-col-num">2</span>
             <h2 id="assessment-step-1" tabIndex={-1}>Your system</h2>
           </div>
-          <span style={{ textAlign: "right" }}>Suggested from your answers</span>
+          <span className="calc-col-hint">Suggested from your answers</span>
         </div>
         <div className="calc-section-body">
           {equipmentCatalog.ready && <RecommendationCard draft={draft} catalog={catalog} />}
           <h3 className="system-change-title">Change the system</h3>
           <Toggle label="Suggest a system for me" checked={draft.autoSize} onChange={(v) => update("autoSize", v)} />
           {!draft.autoSize && (
-            <div className="ws-form" style={{ marginTop: 8 }}>
+            <div className="ws-form plan-manual-sizing">
               
-              <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-end', marginBottom: '8px', flexWrap: 'wrap' }}>
-                <div style={{ flex: 1, minWidth: '150px' }}>
+              <div className="plan-size-choice">
+                <div>
                   <NumberField label="Solar array size" suffix="kWp DC" value={draft.pvKwp} step={0.5} onChange={(v) => update("pvKwp", v)} />
                 </div>
-                <div style={{ paddingBottom: '12px', color: '#666', fontWeight: 500 }}>OR</div>
-                <div style={{ flex: 1, minWidth: '150px' }}>
+                <div className="plan-size-or">OR</div>
+                <div>
                   <label>
                     <span className="field-name">Work out from roof area <small>(m²)</small></span>
                     <input 
@@ -688,9 +688,9 @@ export function PlanStepper({
           {equipmentCatalog.ready && <EquipmentSelection draft={draft} catalog={catalog} onChange={patch => setDraft({ ...draft, ...patch })} />}
           <WorkbookSizingOptions draft={draft} onChange={(patch) => setDraft({ ...draft, ...patch })} />
 
-          <details className="engineering-details" style={{ marginTop: 8 }}>
+          <details className="engineering-details is-spaced">
             <summary>Engineering options</summary>
-            <div className="ws-form" style={{ padding: 16, maxWidth: "none" }}>
+            <div className="ws-form is-full">
               <label><span className="field-name">Architecture</span><select value={draft.architecture} onChange={(e) => update("architecture", e.target.value as PlanDraft["architecture"])}><option value="auto">Automatic</option><option value="hybrid">Hybrid</option><option value="grid-tied">Grid-tied</option><option value="off-grid">Off-grid</option></select></label>
               <label><span className="field-name">Phase</span><select value={draft.phase} onChange={(e) => update("phase", e.target.value as PlanDraft["phase"])}><option value="auto">Automatic</option><option value="1P">Single phase</option><option value="3P">Three phase</option></select></label>
               <label><span className="field-name">Inverter brand</span><select value={draft.preferredBrand} onChange={(e) => update("preferredBrand", e.target.value)}><option value="auto">Best catalog match</option>{inverterBrands.map((brand) => <option key={brand} value={brand}>{brand}</option>)}</select></label>
@@ -702,9 +702,9 @@ export function PlanStepper({
             </div>
           </details>
 
-          <details className="engineering-details" style={{ marginTop: 8 }}>
+          <details className="engineering-details is-spaced">
             <summary>Cost and return assumptions</summary>
-            <div className="ws-form" style={{ padding: 16, maxWidth: "none" }}>
+            <div className="ws-form is-full">
               <Toggle label="Use catalog budget rates" checked={draft.autoCost} onChange={(v) => update("autoCost", v)} />
               {(!draft.autoCost || draft.countryCode !== "KE") && (
                 <>
@@ -718,9 +718,9 @@ export function PlanStepper({
             </div>
           </details>
 
-          <details className="engineering-details" style={{ marginTop: 8 }}>
+          <details className="engineering-details is-spaced">
             <summary>Financing</summary>
-            <div className="ws-form" style={{ padding: 16, maxWidth: "none" }}>
+            <div className="ws-form is-full">
               <NumberField label="Loan share" suffix="%" value={draft.debtFractionPct} max={100} step={5} onChange={(v) => update("debtFractionPct", v)} hint="Percentage of capital cost financed by debt. Set to 0 for fully equity-funded." />
               <NumberField label="Yearly interest rate" suffix="%/year" value={draft.loanInterestRatePct} max={50} step={0.5} onChange={(v) => update("loanInterestRatePct", v)} />
               <NumberField label="Loan term" suffix="years" value={draft.loanTermYears} min={1} max={30} onChange={(v) => update("loanTermYears", Math.round(v))} />
@@ -730,9 +730,9 @@ export function PlanStepper({
             </div>
           </details>
 
-          <details className="engineering-details" style={{ marginTop: 8 }}>
+          <details className="engineering-details is-spaced">
             <summary>Generator backup</summary>
-            <div className="ws-form" style={{ padding: 16, maxWidth: "none" }}>
+            <div className="ws-form is-full">
               <Toggle label="Generator available" checked={draft.hasGenerator} onChange={(v) => {
                 update("hasGenerator", v);
                 // Start Kenyan plans from the current EPRA diesel price rather than zero.
@@ -752,11 +752,11 @@ export function PlanStepper({
       {/* Column C: Results */}
       <div className="calc-col calc-col-results" hidden={step !== 2}>
         <div className="calc-col-header">
-          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <div className="calc-col-title">
             <span className="calc-col-num">3</span>
             <h2 id="assessment-step-2" tabIndex={-1}>Review and calculate</h2>
           </div>
-          <span style={{ textAlign: "right" }}>Estimates, not a final quote</span>
+          <span className="calc-col-hint">Estimates, not a final quote</span>
         </div>
         <div className="calc-actions">
             <SaveScenarioForm

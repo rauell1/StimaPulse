@@ -53,11 +53,11 @@ export function MeasuredLoadImport({ onImport }: { onImport: (profile: { hourlyK
           <label className="form-label">
             Measured demand CSV
           </label>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '4px', marginBottom: '8px' }}>
-            <label htmlFor="csv-file-input" className="secondary-button" style={{ cursor: 'pointer', margin: 0 }}>
+          <div className="measured-file-row">
+            <label htmlFor="csv-file-input" className="secondary-button">
               Choose File
             </label>
-            <span style={{ fontSize: '0.875rem', color: '#666' }}>
+            <span className="measured-file-name">
               {preview?.source || "No file chosen"}
             </span>
           </div>
@@ -65,7 +65,7 @@ export function MeasuredLoadImport({ onImport }: { onImport: (profile: { hourlyK
             id="csv-file-input"
             type="file"
             accept=".csv,text/csv"
-            style={{ display: 'none' }}
+            hidden
             onChange={async (e) => {
               const file = e.target.files?.[0];
               const id = ++request.current;
@@ -103,12 +103,12 @@ export function MeasuredLoadImport({ onImport }: { onImport: (profile: { hourlyK
             {preview.warnings.map((w) => (
               <p key={w} role="note" className="warning-note">{w}</p>
             ))}
-            <details style={{ marginTop: 8 }}>
-              <summary style={{ fontSize: 12, cursor: "pointer", color: "var(--moss)" }}>
+            <details className="measured-details">
+              <summary>
                 Daily energy and electrical measurements
               </summary>
-              <div style={{ overflowX: "auto", marginTop: 8 }}>
-                <table className="report-table" style={{ fontSize: 11 }}>
+              <div className="measured-details-tables">
+                <table className="report-table">
                   <caption>Observed daily energy; partial days are not extrapolated</caption>
                   <thead>
                     <tr><th>Date</th><th>kWh</th><th>Hours covered</th></tr>
@@ -123,7 +123,7 @@ export function MeasuredLoadImport({ onImport }: { onImport: (profile: { hourlyK
                     ))}
                   </tbody>
                 </table>
-                <table className="report-table" style={{ fontSize: 11, marginTop: 12 }}>
+                <table className="report-table">
                   <caption>Electrical readings (source units); averages are sample averages</caption>
                   <thead>
                     <tr><th>Metric</th><th>Minimum</th><th>Average</th><th>Maximum</th></tr>
@@ -143,8 +143,7 @@ export function MeasuredLoadImport({ onImport }: { onImport: (profile: { hourlyK
             </details>
             <button
               type="button"
-              className="primary-button"
-              style={{ marginTop: 12, width: "100%", justifySelf: "stretch" }}
+              className="primary-button measured-apply"
               onClick={() => {
                 onImport(preview);
                 setMessage(`Applied reviewed profile from ${preview.source}.`);

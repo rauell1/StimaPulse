@@ -99,19 +99,19 @@ export default async function SupplierExchangePage({
 
   return (
     <div>
-      <header style={{ marginBottom: "32px" }}>
+      <header className="exchange-rfq-header">
         <p className="eyebrow"><span /> Request for Quotation</p>
         <h1>{rfq.title}</h1>
         <p className="ws-muted">Status: {rfq.status.toUpperCase()} | Closes: {rfq.closesAt?.toLocaleDateString() ?? "TBD"}</p>
       </header>
 
-      <section className="card" style={{ marginBottom: "32px" }}>
+      <section className="card exchange-specs">
         <h2>Project Specifications</h2>
-        <p className="ws-muted" style={{ marginBottom: "16px" }}>
+        <p className="ws-muted">
           The client has requested bids based on the following configurations.
         </p>
-        <div style={{ background: "var(--bg-subtle)", padding: "16px", borderRadius: "8px" }}>
-          <pre style={{ whiteSpace: "pre-wrap", fontSize: "0.875rem" }}>
+        <div className="exchange-spec-box">
+          <pre>
             {JSON.stringify(rfq.lines, null, 2)}
           </pre>
         </div>
@@ -121,7 +121,7 @@ export default async function SupplierExchangePage({
         <h2>Submit Your Quotation</h2>
         {existingQuote ? (
           <div>
-            <p style={{ color: "var(--success-color)", fontWeight: 500, marginBottom: "16px" }}>
+            <p className="exchange-sealed">
               ✓ You have already submitted a quote for this RFQ.
             </p>
             <p className="ws-muted">Your bid is securely sealed until the client closes the RFQ.</p>
@@ -131,7 +131,7 @@ export default async function SupplierExchangePage({
             <input type="hidden" name="rfqId" value={rfqId} />
             <input type="hidden" name="token" value={token} />
             
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
+            <div className="exchange-pair">
               <label>
                 Currency
                 <select name="currency" required defaultValue={rfq.evaluationCurrency}>
@@ -148,7 +148,7 @@ export default async function SupplierExchangePage({
               </label>
             </div>
 
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
+            <div className="exchange-pair">
               <label>
                 Lead Time (Days)
                 <input type="number" name="leadTimeDays" min="1" required placeholder="e.g. 45" />
@@ -165,11 +165,11 @@ export default async function SupplierExchangePage({
               <textarea name="quoteData" rows={6} required placeholder='{"solarCapacityKw": 100, "totalPrice": 120000}'></textarea>
             </label>
             
-            <p className="ws-muted" style={{ fontSize: "0.875rem", marginTop: "16px" }}>
+            <p className="ws-muted exchange-seal-note">
               By submitting this form, your quotation is cryptographically sealed and recorded under your verified identity ({session.user.email}). Competing suppliers cannot see this bid.
             </p>
             
-            <button type="submit" className="primary-button" style={{ marginTop: "24px" }}>
+            <button type="submit" className="primary-button exchange-submit">
               Submit Sealed Bid
             </button>
           </form>

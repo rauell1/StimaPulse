@@ -117,7 +117,7 @@ export default async function BoreholePage({
         <div>
           <p className="eyebrow">
             <Link href="/workspace/water">← Water & Pumping</Link>
-            <span style={{ margin: "0 6px" }}>·</span>
+            <span className="eyebrow-sep" aria-hidden="true">·</span>
             {siteName}
           </p>
           <h1>{borehole.name}</h1>
@@ -200,7 +200,7 @@ export default async function BoreholePage({
             </dl>
             {borehole.geologicalNotes && (
               <div className="borehole-notes">
-                <p className="eyebrow" style={{ marginBottom: 4 }}><span />Geological notes</p>
+                <p className="eyebrow is-tight"><span />Geological notes</p>
                 <p>{borehole.geologicalNotes}</p>
               </div>
             )}
@@ -217,7 +217,7 @@ export default async function BoreholePage({
             </dl>
             {borehole.aquiferInformation && (
               <div className="borehole-notes">
-                <p className="eyebrow" style={{ marginBottom: 4 }}><span />Aquifer information</p>
+                <p className="eyebrow is-tight"><span />Aquifer information</p>
                 <p>{borehole.aquiferInformation}</p>
               </div>
             )}
@@ -367,7 +367,7 @@ export default async function BoreholePage({
           </Section>
 
           <Section title="Battery vs water-storage comparison" eyebrow="Scenario analysis">
-            <p className="ws-muted" style={{ marginBottom: 16 }}>
+            <p className="ws-muted is-spaced">
               Should you store electricity in batteries and pump later, or pump during daylight and store the resulting water? This analysis compares four strategies using your planning assumptions.
             </p>
             <StorageScenarios
@@ -399,7 +399,7 @@ export default async function BoreholePage({
             <>
               {latestTest && (
                 <div className="test-pumping-summary">
-                  <p className="eyebrow" style={{ marginBottom: 8 }}><span />Latest test · {latestTest.testDate}</p>
+                  <p className="eyebrow is-snug"><span />Latest test · {latestTest.testDate}</p>
                   <dl className="borehole-dl-grid">
                     <Kv label="Test discharge" value={fmt(latestTest.pumpingRateM3H, "m³/h")} />
                     <Kv label="SWL" value={fmt(latestTest.staticWaterLevelM, "m")} />
@@ -420,7 +420,7 @@ export default async function BoreholePage({
               )}
               {tests.length > 1 && (
                 <>
-                  <p className="eyebrow" style={{ margin: "20px 0 8px" }}><span />All test records</p>
+                  <p className="eyebrow is-section"><span />All test records</p>
                   <div className="water-table-wrap">
                     <table className="report-table">
                       <thead>
@@ -503,7 +503,7 @@ export default async function BoreholePage({
               {/* Planned vs actual comparison */}
               {latestTest && readings.some((r) => r.flowM3H != null) && (
                 <div className="planned-vs-actual">
-                  <p className="eyebrow" style={{ marginBottom: 8 }}><span />Planned vs actual</p>
+                  <p className="eyebrow is-snug"><span />Planned vs actual</p>
                   {(() => {
                     const latestReading = readings.find((r) => r.flowM3H != null);
                     if (!latestReading?.flowM3H) return null;

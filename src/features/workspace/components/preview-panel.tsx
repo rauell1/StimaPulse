@@ -43,8 +43,7 @@ function Chart({ result }: { result: PreviewResult }) {
             key={h} 
             x={x(h)} 
             y={height - 10} 
-            className="tick"
-            style={{ textAnchor: h === 0 ? "start" : h === 23 ? "end" : "middle" }}
+            className={h === 0 ? "tick is-start" : h === 23 ? "tick is-end" : "tick"}
           >
             {h}h
           </text>
@@ -172,12 +171,12 @@ export function PreviewPanel({ draft, catalog = DEFAULT_SIZING_CATALOG }: { draf
           </>
         )}
         {lcoeMinor !== null && (
-          <div style={{ flexBasis: "100%", borderTop: "1px solid var(--line)", paddingTop: 10, marginTop: 4 }}>
+          <div className="preview-lcoe">
             <dt>LCOE</dt>
             <dd>
               {money(lcoeMinor)}/kWh
               {gridPriceMinor !== null && (
-                <span style={{ marginLeft: 8, fontSize: "0.85em", color: lcoeMinor < gridPriceMinor ? "var(--moss)" : "#a52d2d" }}>
+                <span className={lcoeMinor < gridPriceMinor ? "preview-lcoe-delta" : "preview-lcoe-delta is-above"}>
                   {lcoeMinor < gridPriceMinor
                     ? `${money(gridPriceMinor - lcoeMinor)}/kWh below grid`
                     : `${money(lcoeMinor - gridPriceMinor)}/kWh above grid`}
@@ -201,10 +200,10 @@ export function PreviewPanel({ draft, catalog = DEFAULT_SIZING_CATALOG }: { draf
             </div>
         )}
         {payback !== null && (
-          <div style={{ flexBasis: "100%", fontSize: "0.82em", color: "var(--muted)", paddingTop: 6, display: "flex", gap: 20 }}>
+          <div className="preview-sensitivity">
             <span>±10% solar-resource sensitivity:</span>
-            <span>Cautious (-10%): <strong style={{ color: "var(--ink)" }}>{paybackCautious !== null ? `${paybackCautious.toFixed(1)} yr` : "n/a"}</strong></span>
-            <span>Favourable (+10%): <strong style={{ color: "var(--ink)" }}>{paybackFavourable !== null ? `${paybackFavourable.toFixed(1)} yr` : "n/a"}</strong></span>
+            <span>Cautious (-10%): <strong>{paybackCautious !== null ? `${paybackCautious.toFixed(1)} yr` : "n/a"}</strong></span>
+            <span>Favourable (+10%): <strong>{paybackFavourable !== null ? `${paybackFavourable.toFixed(1)} yr` : "n/a"}</strong></span>
           </div>
         )}
       </dl>

@@ -75,13 +75,13 @@ export default async function WaterPage({
               )}
             </div>
             {boreholes.length === 0 ? (
-              <div style={{ textAlign: "center", padding: "56px 24px", background: "var(--surface-muted)", borderRadius: "12px", marginTop: "16px" }}>
-                <h3 style={{ margin: "0 0 12px", fontSize: "18px", fontFamily: "var(--font-display)" }}>No boreholes registered</h3>
-                <p className="ws-muted" style={{ marginBottom: "24px", maxWidth: "400px", marginInline: "auto" }}>Add your first borehole to track its expected yield and field tests.</p>
+              <div className="water-empty">
+                <h3>No boreholes registered</h3>
+                <p className="ws-muted">Add your first borehole to track its expected yield and field tests.</p>
                 {canWrite && (
-                  <details style={{ display: "inline-block" }}>
-                    <summary className="primary-button" style={{ display: "inline-flex", cursor: "pointer", listStyle: "none" }}>+ Add borehole</summary>
-                    <div style={{ textAlign: "left", marginTop: "16px" }}>
+                  <details>
+                    <summary className="primary-button">+ Add borehole</summary>
+                    <div className="water-empty-form">
                       <BoreholeForm sites={enabledSites} />
                     </div>
                   </details>
