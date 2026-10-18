@@ -35,7 +35,8 @@ export default function PrivacyPage() {
           <li><strong>Procurement information:</strong> supplier bids, RFQ specifications, cryptographic invite tokens, and securely uploaded attachments.</li>
           <li><strong>Messages and subscriptions:</strong> waitlist or newsletter choices, confirmation status, and support correspondence.</li>
           <li><strong>Technical information:</strong> session data, IP address, request details, error reports, and security or rate-limit records.</li>
-          <li><strong>Privacy choices:</strong> analytics preferences and related browser-storage records.</li>
+          <li><strong>Privacy choices:</strong> analytics and marketing preferences and related browser-storage records.</li>
+          <li><strong>Advertising information:</strong> if you accept marketing, the public pages you visit and whether you send an enquiry or join the waitlist or newsletter, shared with Meta through Meta Pixel.</li>
         </ul>
         <p>Do not enter confidential personal information into project names, site notes, or assistant prompts unless it is necessary for your work.</p>
       </section>
@@ -43,12 +44,12 @@ export default function PrivacyPage() {
       <section>
         <h2>3. Why we use it</h2>
         <p>We use this information to provide and secure accounts, group coworkers into workspaces, save and calculate projects, generate reports, manage B2B procurement workflows (like the Supplier Exchange), answer requested assistant questions, send requested emails, prevent abuse, diagnose faults, and improve the service.</p>
-        <p>Depending on where you live, our legal basis may be performance of a contract, our legitimate interests in operating a safe and reliable service, compliance with law, or your consent for optional analytics and email communications.</p>
+        <p>Depending on where you live, our legal basis may be performance of a contract, our legitimate interests in operating a safe and reliable service, compliance with law, or your consent for optional analytics, advertising and email communications.</p>
       </section>
 
       <section>
         <h2>4. Service providers and transfers</h2>
-        <p>We use specialist providers to operate StimaPulse, including Neon for database and authentication services, Vercel for hosting, Blob storage and optional analytics, Google for optional Google Analytics, Upstash for background job processing, and Resend for transactional or subscribed email. When you request certain features, relevant inputs may also be sent to NASA POWER for solar-resource data or to configured AI model providers to generate an assistant response.</p>
+        <p>We use specialist providers to operate StimaPulse, including Neon for database and authentication services, Vercel for hosting, Blob storage and optional analytics, Google for optional Google Analytics, Meta Platforms for optional advertising measurement and retargeting through Meta Pixel, Upstash for background job processing, and Resend for transactional or subscribed email. When you request certain features, relevant inputs may also be sent to NASA POWER for solar-resource data or to configured AI model providers to generate an assistant response.</p>
         <p>Document extraction is off unless the uploader confirms, for that file, that it is a non-confidential test document. Only then, and only after a clean malware scan, is the text of the PDF sent to the configured NVIDIA document endpoint. Files uploaded without that confirmation are stored and scanned but never sent to an AI provider. Original files are also streamed to our ClamAV scan worker for security checks. Structured extraction is saved with the file for later Auto-fill. Review extracted values against the original before using them in calculations.</p>
         <p>The current hosted NVIDIA endpoint is an evaluation service. Use only non-confidential test documents and prompts, without personal or sensitive information. Its <a href="https://assets.ngc.nvidia.com/products/api-catalog/legal/NVIDIA%20API%20Trial%20Terms%20of%20Service.pdf">API trial terms</a> include service-specific retention and security or abuse-monitoring exceptions; deleting data from StimaPulse does not establish deletion from provider systems. Production use requires a provider arrangement appropriate for the intended data.</p>
         <p>These providers may process information outside your country. We select providers and safeguards appropriate to the service and applicable law.</p>
@@ -63,7 +64,7 @@ export default function PrivacyPage() {
 
       <section>
         <h2>6. Your choices and rights</h2>
-        <p>Depending on applicable law, you may ask to access, correct, delete, restrict, object to, or receive a copy of your personal information. You may withdraw optional analytics through the privacy controls and unsubscribe from emails using the link in each message.</p>
+        <p>Depending on applicable law, you may ask to access, correct, delete, restrict, object to, or receive a copy of your personal information. You may withdraw optional analytics or marketing through the privacy controls and unsubscribe from emails using the link in each message.</p>
         <p>Signed-in users can request account deletion from Account settings. Other requests can be sent to <a href={`mailto:${contact}`}>{contact}</a>. You may also complain to your local data-protection authority, including Kenya&apos;s Office of the Data Protection Commissioner where applicable.</p>
       </section>
 

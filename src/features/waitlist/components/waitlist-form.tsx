@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useRef, useState } from "react";
+import { trackConversion } from "@/features/privacy-consent/engine/track-conversion";
 
 type Status = "idle" | "sending" | "done" | "error";
 
@@ -46,6 +47,7 @@ export function WaitlistForm({ buttonLabel = "Join the waitlist", successMessage
         return;
       }
       setStatus("done");
+      trackConversion("waitlist_signup");
       setMessage(successMessage);
     } catch {
       setStatus("error");

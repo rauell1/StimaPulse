@@ -3,11 +3,11 @@ export function buildContentSecurityPolicy(nonce: string, isDevelopment: boolean
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDevelopment ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
-    // Google Analytics 4 beacons (the script itself loads via 'strict-dynamic').
-    "img-src 'self' blob: data: https://*.google-analytics.com https://*.googletagmanager.com",
+    // Google Analytics 4 and Meta Pixel beacons (the scripts themselves load via 'strict-dynamic').
+    "img-src 'self' blob: data: https://*.google-analytics.com https://*.googletagmanager.com https://www.facebook.com",
     "font-src 'self'",
     // Client uploads use the Blob API, including multipart subpaths.
-    "connect-src 'self' https://vercel.com/api/blob https://vercel.com/api/blob/ https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com",
+    "connect-src 'self' https://vercel.com/api/blob https://vercel.com/api/blob/ https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://www.facebook.com",
     "worker-src 'self' blob:",
     "manifest-src 'self'",
     "object-src 'none'",

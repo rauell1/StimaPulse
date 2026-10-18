@@ -5,6 +5,7 @@ import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from "rea
 import { ESTIMATE_ASSUMPTIONS, EV_TYPES, estimateSolar, kwhFromBill, type EvTypeId, type TariffRates } from "../solar-estimate";
 import { COUNTIES } from "../counties";
 import styles from "../public.module.css";
+import { trackConversion } from "@/features/privacy-consent/engine/track-conversion";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const kes = (value: number) => `KES ${Math.round(value).toLocaleString("en-KE")}`;
@@ -42,6 +43,7 @@ export function SolarCalculator({ tariffs, defaultTariff, monthlyPeakSunHours, r
   const [quote, setQuote] = useState("");
   const resultsId = useId();
   const form = useRef<HTMLFormElement>(null);
+  const used = useRef(false);
   const results = useRef<HTMLDivElement>(null);
   // On a stacked layout the results sit below the whole form, so a summary bar follows the inputs until they come into view.
   const [summaryVisible, setSummaryVisible] = useState(false);
@@ -78,7 +80,7 @@ export function SolarCalculator({ tariffs, defaultTariff, monthlyPeakSunHours, r
   return <section className={`${styles.calculator} shell`} aria-labelledby="calculator-heading">
     <h2 id="calculator-heading">{heading}</h2>
     <div className={styles.calcLayout}>
-      <form ref={form} className={styles.calcForm} onSubmit={event => event.preventDefault()} aria-describedby="calculator-note">
+      <form ref={form} className={styles.calcForm} onSubmit={event => event.preventDefault()} onInput={() => { if (!used.current) { used.current = true; trackConversion("calculator_used"); } }} aria-describedby="calculator-note">
         <fieldset>
           <legend>Your electricity use</legend>
           <div className={styles.calcToggle} role="radiogroup" aria-label="Enter use as">
