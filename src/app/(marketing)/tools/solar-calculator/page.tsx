@@ -25,7 +25,7 @@ const faqs: Faq[] = [
 export default function SolarCalculatorPage() {
   const { tariffs, defaultTariff } = publicCalculatorTariffs();
   const { monthlyPeakSunHours } = solarResourceFor("KE");
-  return <GuidePage path="/tools/solar-calculator" eyebrow="Solar calculator" seoTitle={title} description={description}
+  return <GuidePage path="/tools/solar-calculator" eyebrow="Solar calculator" seoTitle={title} description={description} childrenFirst
     title="How much solar do you need? Find out in a minute."
     intro="Enter your KPLC bill, how much you use during daylight, the backup you want and any electric vehicles you charge. The calculator sizes the solar array, inverter and battery, and estimates savings against reviewed Kenya Power tariffs."
     faqs={faqs}

@@ -67,8 +67,6 @@ export default async function WorkspaceLayout({
   
   if (!context.organization && !context.degraded) {
     try {
-      const { data: session } = await auth.getSession();
-      
       if (userEmail && session?.user?.emailVerified === true) {
         
         claimAvailable =

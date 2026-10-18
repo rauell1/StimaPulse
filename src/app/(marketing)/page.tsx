@@ -6,11 +6,9 @@ import { HeroShowcase } from "@/features/marketing/components/hero-showcase";
 import { PublicShell } from "@/features/marketing/components/public-shell";
 import { SolarCalculator } from "@/features/marketing/components/solar-calculator";
 import { pageMetadata } from "@/features/marketing/metadata";
-import { GUIDES } from "@/features/marketing/guides";
 import { BUSINESS_TYPES, PLAN_OFFERS } from "@/features/marketing/offer";
 import { publicCalculatorTariffs } from "@/features/marketing/solar-estimate-rates";
 import { JsonLd, softwareLd } from "@/features/marketing/structured-data";
-import publicStyles from "@/features/marketing/public.module.css";
 import styles from "@/features/marketing/home.module.css";
 
 export const metadata: Metadata = pageMetadata({
@@ -36,7 +34,7 @@ const steps = [
   },
   {
     title: "Build a proper plan",
-    tag: "Free workspace",
+    tag: "Free plan, via waitlist",
     text: "Add your real power use, backup needs and equipment. Compare options side by side and keep every assumption visible.",
     points: ["Cost, savings and payback in KES", "Warnings when information is missing", "A report you can share with your team"],
     image: "/visuals/shots/system.jpg",
@@ -118,30 +116,12 @@ export default function Home() {
           {"points" in step && <ul>{step.points.map(point => <li key={point}>{point}</li>)}</ul>}
           {"image" in step && (
             <div className={styles.stepImageWrapper}>
-              <Image src={step.image} alt={step.imageAlt} width={500} height={312} loading="lazy" />
+              <Image src={step.image} alt={step.imageAlt} width={500} height={312} loading="eager" />
             </div>
           )}
           <Link className={styles.stepLink} href={step.href}>{step.link} <span aria-hidden="true">→</span></Link>
         </li>)}
       </ol>
-      <div className={styles.journeyCard}>
-        <div className={styles.journeyCardHead}>
-          <h3>The verified customer journey</h3>
-          <span>From initial electricity bill to bankable supplier quotes</span>
-        </div>
-        <figure>
-          <Image
-            src="/visuals/customer-journey.png"
-            alt="StimaPulse Customer Journey: from first visit to supplier-ready proposal"
-            width={1200}
-            height={600}
-            loading="lazy"
-          />
-          <figcaption>
-            Test free without an account, configure your real load profile, calculate on verified tariffs, and generate shareable boardroom proposals.
-          </figcaption>
-        </figure>
-      </div>
     </section>
 
     <section className={`${styles.section} shell`} aria-labelledby="questions-heading">
@@ -180,14 +160,6 @@ export default function Home() {
         </article>)}
       </div>
       <Link className={styles.more} href="/pricing">Compare plans in detail <span aria-hidden="true">→</span></Link>
-    </section>
-
-    <section className={`${styles.section} shell`} aria-labelledby="guides-heading">
-      <div className={styles.head}>
-        <p className="eyebrow"><span /> Guides</p>
-        <h2 id="guides-heading">Learn the basics in plain language.</h2>
-      </div>
-      <div className={publicStyles.related}><ul>{GUIDES.map(guide => <li key={guide.path}><Link href={guide.path}><strong>{guide.label}</strong><span>{guide.summary}</span></Link></li>)}</ul></div>
     </section>
 
     <section className={`${styles.final} shell`} aria-labelledby="final-heading">

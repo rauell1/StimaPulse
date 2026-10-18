@@ -83,7 +83,7 @@ body > main { flex:1 0 auto; }
 .site-footer-inner { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,2fr); gap:40px 64px; padding-block:52px 40px; }
 .site-footer-brand { display:grid; align-content:start; gap:14px; }
 .site-footer-brand p { max-width:320px; margin:0; color:var(--muted); font-size:12px; line-height:1.65; }
-.site-footer-nav { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:28px; }
+.site-footer-nav { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:28px; }
 .site-footer-nav h2 { margin:0 0 12px; font:800 10px var(--font-body); letter-spacing:.12em; text-transform:uppercase; color:var(--moss); }
 .site-footer-nav ul { display:grid; gap:2px; margin:0; padding:0; list-style:none; }
 .site-footer-nav a { display:inline-flex; align-items:center; min-height:32px; color:var(--muted); font-size:13px; font-weight:600; }
@@ -1838,3 +1838,61 @@ body:has(.cookie-banner-panel) { padding-bottom:var(--cookie-banner-space, 340px
 .engineering-rules ul { list-style: disc; }
 .engineering-rules h5 { margin: 14px 0 6px; font-size: 13px; font-weight: 700; color: var(--ink); }
 .engineering-rules .engineering-rules-checks { color: var(--ink); }
+
+/* Remaining workspace pages */
+.subscription-page > * { min-width: 0; }
+.subscription-table-wrap { max-width: 100%; -webkit-overflow-scrolling: touch; }
+.subscription-page:not(.admin-page) > section:not(.subscription-card) { display: grid; gap: 12px; align-content: start; }
+.subscription-page:not(.admin-page) > section:not(.subscription-card) > h2 { margin: 0; font: 600 22px/1.2 var(--font-display); letter-spacing: -.02em; }
+.subscription-page > .ws-header { padding-bottom: 0; }
+.subscription-page > .ws-header p.ws-muted { margin: 0; }
+.subscription-card h3 { margin: 0; font-size: 16px; }
+.support-reference small { font-size: 12px; }
+.simple-disclosure.compact-disclosure { margin-block: 0; }
+.simple-disclosure.compact-disclosure > summary { padding: 10px 0; font-size: 13px; font-weight: 600; line-height: 1.5; }
+.branding-form input[type="color"] { width: 64px; height: 44px; min-height: 44px; padding: 4px; cursor: pointer; }
+.branding-form input[type="file"] { padding: 6px; font-size: 13px; }
+.branding-form input[type="file"]::file-selector-button { min-height: 36px; margin-right: 12px; padding: 7px 14px; border: 1px solid #b8c4be; border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font: 700 13px var(--font-body); cursor: pointer; transition: background .15s ease, border-color .15s ease; }
+.branding-form input[type="file"]::file-selector-button:hover { border-color: var(--moss); background: var(--soft); }
+.branding-form .compact-disclosure > input { margin-block: 6px; }
+.micro-card h2:not(:first-child) { margin-top: 28px; }
+.micro-card > p { margin: 0 0 12px; }
+.ws-form.micro-fields { max-width: none; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); align-items: end; margin-block: 16px; }
+.micro-quote { margin-block: 12px; }
+.micro-card .micro-total { margin: 4px 0; font-size: 16px; color: var(--ink); }
+@media (max-width: 600px) {
+  .micro-quote .data-table { min-width: 0; }
+  .micro-quote .data-table th, .micro-quote .data-table td { padding: 8px; }
+}
+@media (max-width: 599px) {
+  .delivery-toc.equipment-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
+  .delivery-toc.equipment-tabs a { flex: none; white-space: nowrap; }
+}
+.privacy-dashboard { display: grid; gap: 20px; width: 100%; max-width: 1100px; min-width: 0; }
+.privacy-dashboard > * { min-width: 0; }
+.privacy-dashboard > .ws-header { padding-bottom: 0; }
+.privacy-dashboard > .ws-header p.ws-muted { margin: 0; }
+.privacy-dashboard-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.privacy-dashboard-tabs { display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--line); scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+.privacy-dashboard-tabs button { flex: none; min-height: 44px; padding: 10px 16px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--ink); font: 600 14px var(--font-body); white-space: nowrap; cursor: pointer; }
+.privacy-dashboard-tabs button:hover { color: var(--moss); }
+.privacy-dashboard-tabs button[aria-selected="true"] { border-bottom-color: var(--moss); color: var(--moss); }
+.privacy-dashboard-tabs button:focus-visible { outline: 3px solid var(--moss); outline-offset: -3px; }
+.privacy-records > p.ws-muted { margin: 0; }
+.privacy-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px; margin: 16px 0 24px; }
+.privacy-stat { min-width: 0; padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.privacy-stat p { margin: 0; }
+.privacy-stat .privacy-stat-label { color: var(--ink); font-size: 13px; font-weight: 700; }
+.privacy-stat .privacy-stat-value { margin: 4px 0; color: var(--ink); font: 600 28px/1.2 var(--font-display); }
+.privacy-stat .privacy-stat-note { color: var(--muted); font-size: 12px; }
+.privacy-log-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.privacy-log-head h2 { margin: 0 0 4px; }
+.privacy-log-head p { margin: 0; font-size: 13px; }
+.privacy-log-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.privacy-log-table table { font-size: 13px; }
+.privacy-log-date { display: block; font-weight: 600; color: var(--ink); }
+.privacy-log-id { color: var(--muted); font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; }
+.privacy-log-tcf { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; }
+.privacy-decision { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.privacy-decision.is-granted { background: var(--success-surface); color: var(--success); }
+.privacy-decision.is-denied { background: var(--soft); color: var(--ink); }

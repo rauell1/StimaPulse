@@ -2,7 +2,7 @@
 
 import { assistantErrorText } from "./error-text";
 
-import { Fragment, useId, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 
@@ -80,8 +80,11 @@ export interface PreviewAssistantContext {
   warnings: string[];
 }
 
-export function AssistantChat({ runId, preview, compact = false, suggestions = [] }: { runId?: string; preview?: PreviewAssistantContext; compact?: boolean; suggestions?: string[] }) {
+export function AssistantChat({ runId, preview, compact = false, suggestions = [], focusOnMount = false }: { runId?: string; preview?: PreviewAssistantContext; compact?: boolean; suggestions?: string[]; focusOnMount?: boolean }) {
   const [input, setInput] = useState("");
+  const questionRef = useRef<HTMLTextAreaElement>(null);
+  // The drawer loads this chat on first open; put the cursor in the question box then.
+  useEffect(() => { if (focusOnMount) questionRef.current?.focus(); }, [focusOnMount]);
   const questionId = useId();
   const transport = useMemo(() => new DefaultChatTransport({ api: "/api/assistant", body: { ...(runId ? { runId } : {}), ...(preview ? { preview } : {}) } }), [preview, runId]);
   const { messages, sendMessage, status, error } = useChat({
@@ -100,7 +103,7 @@ export function AssistantChat({ runId, preview, compact = false, suggestions = [
   return (
     <section className={`assistant-panel${compact ? " compact" : ""}`} aria-label="StimaPulse assistant">
       <div className="assistant-messages" role="log" aria-live="polite" aria-busy={busy}>
-        {messages.length === 0 && <div className="assistant-welcome"><p className="assistant-kicker">StimaPulse AI</p><h2>{compact ? "What would you like to understand?" : "How can I help?"}</h2><p>{preview ? "Ask about this planning preview. I will use the calculated values shown above and label them as non-authoritative." : "Ask about solar systems, battery behavior, EV charging or the selected calculation. Numerical answers come only from saved StimaPulse results."}</p>{suggestions.length > 0 && <div className="assistant-suggestions" aria-label="Suggested questions">{suggestions.map((suggestion) => <button key={suggestion} type="button" disabled={busy} onClick={() => void sendMessage({ text: suggestion })}>{suggestion}</button>)}</div>}</div>}
+        {messages.length === 0 && <div className="assistant-welcome">{!compact && <p className="assistant-kicker">StimaPulse AI</p>}<h2>{compact ? "What would you like to understand?" : "How can I help?"}</h2><p>{preview ? "Ask about this planning preview. I will use the calculated values shown above and label them as non-authoritative." : "Ask about solar systems, battery behavior, EV charging or the selected calculation. Numerical answers come only from saved StimaPulse results."}</p>{suggestions.length > 0 && <div className="assistant-suggestions" aria-label="Suggested questions">{suggestions.map((suggestion) => <button key={suggestion} type="button" disabled={busy} onClick={() => void sendMessage({ text: suggestion })}>{suggestion}</button>)}</div>}</div>}
         {messages.map((message) => {
           const text = message.parts.filter((part) => part.type === "text").map((part) => part.text).join("\n\n");
           const isAssistant = message.role === "assistant";
@@ -126,6 +129,7 @@ export function AssistantChat({ runId, preview, compact = false, suggestions = [
       <form className="assistant-form" onSubmit={submit}>
         <label htmlFor={questionId}>Your question</label>
         <textarea 
+          ref={questionRef}
           id={questionId} 
           value={input} 
           onChange={(event) => setInput(event.target.value)} 

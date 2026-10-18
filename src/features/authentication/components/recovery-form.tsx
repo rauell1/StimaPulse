@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { FormEvent, useEffect, useRef, useState } from "react";
-import { authClient } from "@/lib/auth-client";
 import { parseRecoveryEmail, parseResetPassword, PASSWORD_MIN_LENGTH } from "@/features/authentication/schemas/credentials";
 import { LogoMark } from "@/features/brand/logo";
 import { describeDevice } from "@/features/authentication/device-label";
+
+/** The auth client is large; load it only when a form actually talks to the auth service. */
+const loadAuthClient = () => import("@/lib/auth-client").then((module) => module.authClient);
 
 function AuthShell({ children }: { children: React.ReactNode }) {
   return <main id="main-content" tabIndex={-1} className="auth-page auth-page-single"><section className="auth-panel">
@@ -27,7 +29,7 @@ export function ForgotPasswordForm() {
     if (!parsed.data) return setError(parsed.error ?? "Enter a valid email address.");
     inFlight.current = true; setPending(true); setError("");
     try {
-      const result = await authClient.requestPasswordReset({ email: parsed.data.email, redirectTo: "/auth/reset-password" });
+      const result = await (await loadAuthClient()).requestPasswordReset({ email: parsed.data.email, redirectTo: "/auth/reset-password" });
       if (result.error) return setError("The recovery service is unavailable. Please try again.");
       setMessage("If an account exists for that address, a reset link has been sent.");
     } catch { setError("The recovery service is unavailable. Please try again."); }
@@ -59,7 +61,7 @@ export function ResetPasswordForm({ token }: { token: string | null }) {
     if (!parsed.data) return setError(parsed.error ?? "Check the form and try again.");
     inFlight.current = true; setPending(true); setError("");
     try {
-      const result = await authClient.resetPassword({ newPassword: parsed.data.password, token });
+      const result = await (await loadAuthClient()).resetPassword({ newPassword: parsed.data.password, token });
       if (result.error) return setError(result.error.message || "This reset link is invalid or expired.");
       setMessage("Your password has been reset. You can now sign in.");
     } catch { setError("The recovery service is unavailable. Please try again."); }
@@ -93,7 +95,7 @@ export function EmailVerificationForm() {
     if (!parsed.data) return setError("Enter a valid email address.");
     inFlight.current = true; setPending(true); setError(""); setMessage("");
     try {
-      const result = await authClient.emailOtp.sendVerificationOtp({ email: parsed.data.email, type: "email-verification" });
+      const result = await (await loadAuthClient()).emailOtp.sendVerificationOtp({ email: parsed.data.email, type: "email-verification" });
       if (result.error) return setError("Unable to send a verification code. Please try again.");
       setMessage("If the account needs verification, a code has been sent. Use the newest code in your inbox.");
     } catch { setError("The verification service is unavailable. Please try again."); }
@@ -106,7 +108,7 @@ export function EmailVerificationForm() {
     if (!parsed.data || !/^\d{6}$/.test(code)) return setError("Enter your email and the six-digit code.");
     inFlight.current = true; setPending(true); setError(""); setMessage("");
     try {
-      const result = await authClient.emailOtp.verifyEmail({ email: parsed.data.email, otp: code });
+      const result = await (await loadAuthClient()).emailOtp.verifyEmail({ email: parsed.data.email, otp: code });
       if (result.error) return setError("This verification code is invalid or expired. Request a new code.");
       setMessage("Email verified. You can now sign in.");
     } catch { setError("The verification service is unavailable. Please try again."); }
@@ -129,19 +131,19 @@ export function EmailVerificationForm() {
 export function VerificationControl({ email, verified }: { email: string; verified: boolean }) {
   const [status, setStatus] = useState(""); const [pending, setPending] = useState(false);
   if (verified) return <p className="account-status account-status-ok">Email verified</p>;
-  async function resend() { setPending(true); setStatus(""); try { const result = await authClient.emailOtp.sendVerificationOtp({ email, type: "email-verification" }); setStatus(result.error ? "Unable to send verification code." : "Verification code sent. Open email verification to enter it."); } catch { setStatus("Unable to send verification code."); } finally { setPending(false); } }
+  async function resend() { setPending(true); setStatus(""); try { const result = await (await loadAuthClient()).emailOtp.sendVerificationOtp({ email, type: "email-verification" }); setStatus(result.error ? "Unable to send verification code." : "Verification code sent. Open email verification to enter it."); } catch { setStatus("Unable to send verification code."); } finally { setPending(false); } }
   return <div className="account-warning"><p>Your email address is not verified.</p><button type="button" onClick={resend} disabled={pending}>{pending ? "Sending..." : "Resend verification code"}</button><Link href="/auth/verify-email">Open email verification</Link><p role="status" aria-live="polite">{status}</p></div>;
 }
 
 export function SessionManager() {
   const [sessions, setSessions] = useState<SessionRecord[]>([]); const [status, setStatus] = useState("Loading sessions...");
-  async function load() { try { const result = await authClient.listSessions(); if (result.error) return setStatus(result.error.message || "Unable to load sessions."); setSessions(result.data ?? []); setStatus(""); } catch { setStatus("Unable to load sessions."); } }
+  async function load() { try { const result = await (await loadAuthClient()).listSessions(); if (result.error) return setStatus(result.error.message || "Unable to load sessions."); setSessions(result.data ?? []); setStatus(""); } catch { setStatus("Unable to load sessions."); } }
   // The initial provider fetch intentionally hydrates client-only session state.
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { void load(); }, []);
-  async function revoke(token: string) { const result = await authClient.revokeSession({ token }); if (result.error) return setStatus(result.error.message || "Unable to revoke session."); await load(); }
-  async function revokeOthers() { const result = await authClient.revokeOtherSessions(); if (result.error) return setStatus(result.error.message || "Unable to sign out other sessions."); setStatus("Other sessions have been signed out."); await load(); }
-  async function revokeAll() { const result = await authClient.revokeSessions(); if (result.error) return setStatus(result.error.message || "Unable to sign out all sessions.");
+  async function revoke(token: string) { const result = await (await loadAuthClient()).revokeSession({ token }); if (result.error) return setStatus(result.error.message || "Unable to revoke session."); await load(); }
+  async function revokeOthers() { const result = await (await loadAuthClient()).revokeOtherSessions(); if (result.error) return setStatus(result.error.message || "Unable to sign out other sessions."); setStatus("Other sessions have been signed out."); await load(); }
+  async function revokeAll() { const result = await (await loadAuthClient()).revokeSessions(); if (result.error) return setStatus(result.error.message || "Unable to sign out all sessions.");
     // Discard cached authenticated content after revoking every session.
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.assign("/auth/sign-in");

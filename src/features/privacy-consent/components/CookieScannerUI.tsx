@@ -19,7 +19,7 @@ export function CookieScannerUI() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="text-base font-semibold text-white flex items-center gap-2">
-            <span>🔎</span> Automatic Cookie &amp; Script Scanner Inspector
+            Cookie and script scan
           </h3>
           <p className="text-xs text-slate-400">
             Real-time automated inspection of client cookies, local storage items, and third-party scripts.
@@ -31,12 +31,12 @@ export function CookieScannerUI() {
           onClick={rescanCookies}
           className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs transition-all shadow-md shadow-amber-500/20"
         >
-          🔄 Re-Scan Inventory
+          Scan again
         </button>
       </div>
 
       {/* Filter Input */}
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <input
           type="text"
           placeholder="Filter by name, provider, or category..."
@@ -50,8 +50,8 @@ export function CookieScannerUI() {
       </div>
 
       {/* Inventory Table */}
-      <div className="border border-slate-800 rounded-xl overflow-hidden">
-        <table className="w-full text-left text-xs border-collapse">
+      <div className="border border-slate-800 rounded-xl overflow-x-auto">
+        <table className="w-full min-w-[640px] text-left text-xs border-collapse">
           <thead className="bg-slate-950 text-slate-300 border-b border-slate-800">
             <tr>
               <th className="p-3">Name</th>

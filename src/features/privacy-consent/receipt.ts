@@ -1,9 +1,10 @@
-import { z } from "zod";
+// zod/mini keeps the same rules with a much smaller browser bundle; this file loads on every page.
+import * as z from "zod/mini";
 // Bumped when Google Analytics was added, so earlier analytics consent is asked again.
 export const CONSENT_POLICY_VERSION="2026-10-17";
-export const receiptSchema=z.object({policyVersion:z.literal(CONSENT_POLICY_VERSION),categories:z.object({
+export const receiptSchema=z.strictObject({policyVersion:z.literal(CONSENT_POLICY_VERSION),categories:z.strictObject({
   necessary:z.literal(true),functional:z.boolean(),analytics:z.boolean(),marketing:z.boolean(),uncategorized:z.boolean()
-}).strict()}).strict();
+})});
 
 export const CONSENT_STORAGE_KEY = "StimaPulse-privacy-consent-v2";
 

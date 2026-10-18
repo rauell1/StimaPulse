@@ -18,7 +18,7 @@ export default function ContactPage() {
       <h1>Tell us what you are trying to decide.</h1>
       <p>Whether you want workspace access, a Pro plan or help comparing supplier quotes, a few details are enough to start. For a quick answer on your own, the <Link href="/tools/solar-calculator">free calculator</Link> takes about a minute.</p>
     </header>
-    <section className={`${styles.callout} shell`}>
+    <section className={`${styles.callout} ${styles.contactPanel} shell`}>
       <div><h2>What helps us reply</h2><p>Your type of business and location, a recent electricity bill or monthly use, what must keep running in an outage, any generator or solar you already have, and any supplier quotes you have received.</p></div>
       <ContactForm />
     </section>
