@@ -31,7 +31,6 @@ export function ProposalDocument({ model, hero, figureSrc }: {
   /** Web-only plain summary for the cover: money first, then system size chips. */
   hero?: { figures: { label: string; value: string }[]; chips: string[] };
 }) {
-  const figureIds = new Set(model.sections.flatMap(section => section.figures ?? []).map(figure => figure.id));
   const figures = figureSrc ? null : renderDocumentFigures(model);
   const image = (id: string, alt: string) => <Image src={figureSrc ? figureSrc(id) : `data:image/png;base64,${Buffer.from(figures!.get(id)!).toString("base64")}`} alt={alt} width={1400} height={780} unoptimized loading="lazy" className="proposal-document-figure" />;
   const chapter = (section: DocumentSection, n: number) => <section id={n < 4 ? `chapter-${n + 1}` : undefined} className="proposal-document-chapter" key={section.title}>
@@ -62,7 +61,6 @@ export function ProposalDocument({ model, hero, figureSrc }: {
       </> : <div className="proposal-hero-kpis">{model.highlights?.map(h => <strong key={h.label}>{h.label}: {h.value}</strong>)}</div>}
     </header>
     <p className="report-preview-banner" role="note">{model.statusMessage}</p>
-    {figureIds.has("system-diagram") && <figure>{image("system-diagram", "Conceptual system overview")}</figure>}
     <section className="proposal-document-contents" aria-label="Proposal contents">
       <h2>Inside this proposal</h2>
       <ol>{model.sections.map((section, n) => <li key={section.title}><a href={`#chapter-${n + 1}`}>{section.title}</a></li>)}</ol>
