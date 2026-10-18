@@ -38,62 +38,13 @@ interface OrgRow {
 function PlanBadge({ tier }: { tier: string | null }) {
   const t = (tier ?? "free") as PlanTier;
 
-  const styles: Record<PlanTier | string, { background: string; color: string; border: string }> = {
-    free: {
-      background: "var(--surface-muted)",
-      color: "var(--muted)",
-      border: "1px solid var(--line)",
-    },
-    pro: {
-      background: "color-mix(in srgb, var(--moss) 15%, transparent)",
-      color: "var(--moss)",
-      border: "1px solid color-mix(in srgb, var(--moss) 40%, transparent)",
-    },
-  };
-
-  const s = styles[t] ?? styles.free;
-
-  return (
-    <span
-      style={{
-        display: "inline-block",
-        whiteSpace: "nowrap",
-        padding: "0.2rem 0.65rem",
-        borderRadius: 999,
-        fontSize: "0.75rem",
-        fontWeight: 600,
-        textTransform: "capitalize",
-        ...s,
-      }}
-    >
-      {t}
-    </span>
-  );
+  return <span className={t === "free" ? "admin-pill is-plan" : "admin-pill is-plan is-pro"}>{t}</span>;
 }
 
 function StatusBadge({ deletedAt }: { deletedAt: Date | null }) {
-  const suspended = !!deletedAt;
-  return (
-    <span
-      style={{
-        display: "inline-block",
-        whiteSpace: "nowrap",
-        padding: "0.2rem 0.65rem",
-        borderRadius: 999,
-        fontSize: "0.75rem",
-        fontWeight: 600,
-        background: suspended
-          ? "color-mix(in srgb, var(--warning) 15%, transparent)"
-          : "color-mix(in srgb, #22c55e 15%, transparent)",
-        color: suspended ? "var(--warning)" : "#16a34a",
-        border: suspended
-          ? "1px solid color-mix(in srgb, var(--warning) 40%, transparent)"
-          : "1px solid color-mix(in srgb, #22c55e 40%, transparent)",
-      }}
-    >
-      {suspended ? "Suspended" : "Workspace active"}
-    </span>
-  );
+  return deletedAt
+    ? <span className="admin-pill is-warn">Suspended</span>
+    : <span className="admin-pill is-ok">Workspace active</span>;
 }
 
 function formatDate(d: Date | null): string {
@@ -160,11 +111,11 @@ export default async function OrganizationsAdminPage() {
   return (
     <div className="admin-page">
       {/* Header */}
-      <div style={{ marginBottom: "2rem" }}>
-        <h1 style={{ fontSize: "1.5rem", fontWeight: 700, color: "var(--fg)", marginBottom: "0.5rem" }}>
+      <div className="admin-intro">
+        <h1>
           Organizations
         </h1>
-        <p style={{ color: "var(--muted)", fontSize: "0.95rem" }}>
+        <p className="admin-lede">
           Manage plans, confirmed external payments, expiry and workspace status for all organizations.
         </p>
       </div>
@@ -172,170 +123,93 @@ export default async function OrganizationsAdminPage() {
       {hasPermanentEnterpriseAccess(session.user) && <p className="field-hint">Your own account has permanent Pro access; plan badges show it for verified administrator owners.</p>}
       <Link className="text-link" href="/workspace/admin/plan-requests">Review plan requests and payment history</Link>
       {/* Summary strip */}
-      <div
-        style={{
-          display: "flex",
-          gap: "1rem",
-          marginBottom: "1.75rem",
-          flexWrap: "wrap",
-        }}
-      >
+      <div className="admin-stats is-fill">
         {[
           { label: "Organizations", value: orgs.length },
           { label: "Active", value: orgs.filter((o) => !o.deletedAt).length },
           { label: "Suspended", value: orgs.filter((o) => !!o.deletedAt).length },
           { label: "Pro", value: orgs.filter((o) => effectivePlan({ ...o, permanentEnterpriseAccess: o.ownerHasPermanentProAccess || (o.currentUserMember && hasPermanentEnterpriseAccess(session.user)) }) !== "free" && !o.deletedAt).length },
         ].map((stat) => (
-          <div
-            key={stat.label}
-            style={{
-              background: "var(--surface)",
-              border: "1px solid var(--line)",
-              borderRadius: "var(--radius-lg, 12px)",
-              padding: "0.875rem 1.25rem",
-              minWidth: 120,
-              flex: "1 1 120px",
-            }}
-          >
-            <div style={{ fontSize: "1.5rem", fontWeight: 700, color: "var(--fg)" }}>{stat.value}</div>
-            <div style={{ fontSize: "0.8rem", color: "var(--muted)", marginTop: 2 }}>{stat.label}</div>
+          <div key={stat.label} className="admin-stat">
+            <div className="admin-stat-value">{stat.value}</div>
+            <div className="admin-stat-label">{stat.label}</div>
           </div>
         ))}
       </div>
 
       {/* Error state */}
       {fetchError && (
-        <div
-          style={{
-            background: "color-mix(in srgb, var(--warning) 12%, transparent)",
-            border: "1px solid color-mix(in srgb, var(--warning) 40%, transparent)",
-            borderRadius: "var(--radius-lg, 12px)",
-            padding: "1rem 1.25rem",
-            color: "var(--warning)",
-            marginBottom: "1.5rem",
-            fontSize: "0.875rem",
-          }}
-        >
+        <div className="admin-alert">
           Failed to load organizations. Please refresh the page.
         </div>
       )}
 
       {/* Table */}
       {!fetchError && (
-        <div
-          style={{
-            background: "var(--surface)",
-            border: "1px solid var(--line)",
-            borderRadius: "var(--radius-lg, 12px)",
-            overflow: "hidden",
-          }}
-        >
-          <div style={{ overflowX: "auto" }}>
-            <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 1000 }}>
+        <div className="admin-table-card">
+          <div className="admin-table-scroll-x">
+            <table className="admin-table is-wide">
               <thead>
-                <tr style={{ background: "var(--surface-muted)", borderBottom: "1px solid var(--line)" }}>
+                <tr>
                   {["Workspace", "Owner emails", "Members", "Plan", "Expires", "Status", "Actions"].map((h) => (
-                    <th
-                      key={h}
-                      style={{
-                        padding: "0.75rem 1rem",
-                        textAlign: "left",
-                        fontSize: "0.75rem",
-                        fontWeight: 600,
-                        textTransform: "uppercase",
-                        letterSpacing: "0.05em",
-                        color: "var(--muted)",
-                        whiteSpace: "nowrap",
-                      }}
-                    >
-                      {h}
-                    </th>
+                    <th key={h}>{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {orgs.length === 0 && (
                   <tr>
-                    <td
-                      colSpan={7}
-                      style={{
-                        padding: "3rem 1rem",
-                        textAlign: "center",
-                        color: "var(--muted)",
-                        fontSize: "0.9rem",
-                      }}
-                    >
+                    <td colSpan={7} className="admin-table-empty">
                       No organizations found.
                     </td>
                   </tr>
                 )}
-                {orgs.map((org, i) => (
-                  <tr
-                    key={org.id}
-                    style={{
-                      verticalAlign: "top",
-                      borderBottom: i < orgs.length - 1 ? "1px solid var(--line)" : "none",
-                      opacity: org.deletedAt ? 0.7 : 1,
-                    }}
-                  >
+                {orgs.map((org) => (
+                  <tr key={org.id} className={org.deletedAt ? "is-dimmed" : undefined}>
                     {/* Workspace */}
-                    <td style={{ padding: "0.875rem 1rem" }}>
-                      <div style={{ fontWeight: 600, fontSize: "0.9rem", color: "var(--fg)" }}>{org.name}</div>
-                      <div style={{ fontSize: "0.75rem", color: "var(--muted)", marginTop: 2 }}>
+                    <td>
+                      <div className="is-strong">{org.name}</div>
+                      <div className="admin-cell-sub">
                         {formatDate(org.createdAt)}
                       </div>
                     </td>
 
                     {/* Workspace owner contacts */}
-                    <td style={{ padding: "0.875rem 1rem", fontSize: "0.85rem", color: "var(--muted)" }}>
-                      {org.ownerEmails.length ? org.ownerEmails.map(email => <div key={email} style={{ whiteSpace: "nowrap" }}>{email}</div>) : "No owner email available"}
+                    <td className="is-muted">
+                      {org.ownerEmails.length ? org.ownerEmails.map(email => <div key={email} className="is-nowrap">{email}</div>) : "No owner email available"}
                     </td>
 
                     {/* Members */}
-                    <td style={{ padding: "0.875rem 1rem", fontSize: "0.9rem", color: "var(--fg)", textAlign: "center" }}>
+                    <td className="is-center">
                       {Number(org.members)}
                     </td>
 
                     {/* Plan */}
-                    <td style={{ padding: "0.875rem 1rem" }}>
+                    <td>
                       <PlanBadge tier={effectivePlan({ ...org, permanentEnterpriseAccess: org.ownerHasPermanentProAccess || (org.currentUserMember && hasPermanentEnterpriseAccess(session.user)) })} />
                       {org.ownerHasPermanentProAccess ? <div><small>Permanent administrator access</small></div> : org.planExpiresAt && org.planExpiresAt <= new Date() && <div><small>Paid access expired</small></div>}
                     </td>
 
                     {/* Expires */}
-                    <td style={{ padding: "0.875rem 1rem", fontSize: "0.85rem", color: "var(--muted)", whiteSpace: "nowrap" }}>
+                    <td className="is-muted is-nowrap">
                       {org.ownerHasPermanentProAccess ? "No expiry" : org.planExpiresAt ? formatDate(new Date(org.planExpiresAt.getTime() - 1)) : "None"}
                     </td>
 
                     {/* Status */}
-                    <td style={{ padding: "0.875rem 1rem" }}>
+                    <td>
                       <StatusBadge deletedAt={org.deletedAt} />
                     </td>
 
                     {/* Actions */}
-                    <td style={{ padding: "0.875rem 1rem" }}>
+                    <td>
                       <OrganizationPlanDialog organizationName={org.name}>
-                        <div
-                          style={{
-                            marginTop: "0.5rem",
-                            padding: "1rem",
-                            background: "var(--surface-muted)",
-                            border: "1px solid var(--line)",
-                            borderRadius: "var(--radius-lg, 12px)",
-                            minWidth: 0,
-                            width: "100%",
-                            display: "flex",
-                            flexDirection: "column",
-                            gap: "0.75rem",
-                            zIndex: 10,
-                          }}
-                        >
+                        <div className="admin-subpanel">
                           <PlanForm action={confirmPlanPaymentAction} label="Save plan" confirmMessage={`Change the plan for ${org.name}? A paid plan records the payment details you entered.`}>
                             <input type="hidden" name="orgId" value={org.id} />
                             <PlanPaymentEditor defaultTier={effectivePlan(org)} expiry={toDateInputValue(org.planExpiresAt)} />
                           </PlanForm>
 
-                          <hr style={{ border: "none", borderTop: "1px solid var(--line)", margin: "0.25rem 0" }} />
+                          <hr className="admin-rule" />
 
                           {/* Suspend / Reinstate */}
                           {org.deletedAt ? (
@@ -343,16 +217,7 @@ export default async function OrganizationsAdminPage() {
                               <input type="hidden" name="orgId" value={org.id} />
                               <ConfirmSubmitButton
                                 confirmMessage={`Reinstate ${org.name}? Its members can use the workspace again.`}
-                                style={{
-                                  fontSize: "0.8rem",
-                                  padding: "0.4rem 0.9rem",
-                                  border: "1px solid color-mix(in srgb, #22c55e 40%, transparent)",
-                                  borderRadius: 6,
-                                  background: "color-mix(in srgb, #22c55e 12%, transparent)",
-                                  color: "#16a34a",
-                                  cursor: "pointer",
-                                  fontWeight: 600,
-                                }}
+                                className="admin-action is-ok"
                               >
                                 Reinstate workspace
                               </ConfirmSubmitButton>
@@ -362,16 +227,7 @@ export default async function OrganizationsAdminPage() {
                               <input type="hidden" name="orgId" value={org.id} />
                               <ConfirmSubmitButton
                                 confirmMessage={`Suspend ${org.name}? Every member loses access to this workspace until you reinstate it. Their data is kept.`}
-                                style={{
-                                  fontSize: "0.8rem",
-                                  padding: "0.4rem 0.9rem",
-                                  border: "1px solid color-mix(in srgb, var(--warning) 40%, transparent)",
-                                  borderRadius: 6,
-                                  background: "color-mix(in srgb, var(--warning) 12%, transparent)",
-                                  color: "var(--warning)",
-                                  cursor: "pointer",
-                                  fontWeight: 600,
-                                }}
+                                className="admin-action is-warn"
                               >
                                 Suspend workspace
                               </ConfirmSubmitButton>

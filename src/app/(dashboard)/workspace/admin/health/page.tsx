@@ -113,32 +113,27 @@ export default async function HealthPage() {
     <div className="admin-page">
       <header>
         <h1>System health</h1>
-        <p style={{ margin: 0, color: "var(--muted)" }}>Live database, Redis and delivery-provider checks. Each card describes the capability verified; refresh to check again.</p>
-        <p style={{ fontSize: "0.8rem", color: "var(--muted)", marginTop: "0.5rem" }}>Last checked: <LocalTime date={new Date().toISOString()} /></p>
+        <p className="admin-lede">Live database, Redis and delivery-provider checks. Each card describes the capability verified; refresh to check again.</p>
+        <p className="admin-note">Last checked: <LocalTime date={new Date().toISOString()} /></p>
         <details className="simple-disclosure">
         <summary>Troubleshooting</summary>
-        <p style={{ fontSize: "0.875rem", color: "var(--muted)" }}>Scheduled error alerts go to the platform administrators. The monitor must be scheduled in cron-job.org; opening this page does not send email.</p>
-        <p style={{ fontSize: "0.875rem", color: "var(--muted)" }}>Missing scanner details: update the Windows worker or start the Docker Desktop scanner using scripts/scan-worker/docker/windows.ps1. Keep the PC awake and Docker Desktop running. Waiting calculations: check the one-minute job reconciliation schedule and QStash delivery logs. Failed jobs need their underlying error fixed before retrying.</p>
+        <p className="admin-muted-copy">Scheduled error alerts go to the platform administrators. The monitor must be scheduled in cron-job.org; opening this page does not send email.</p>
+        <p className="admin-muted-copy">Missing scanner details: update the Windows worker or start the Docker Desktop scanner using scripts/scan-worker/docker/windows.ps1. Keep the PC awake and Docker Desktop running. Waiting calculations: check the one-minute job reconciliation schedule and QStash delivery logs. Failed jobs need their underlying error fixed before retrying.</p>
         </details>
       </header>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%,260px), 1fr))", gap: "1rem" }}>
+      <div className="admin-check-grid">
         {checks.map(check => {
-          const bg = check.status === "ok" ? "var(--surface, #fff)" : check.status === "configured" ? "#e0f2fe" : check.status === "warning" ? "#fef9c3" : "#fee2e2";
-          const fg = check.status === "ok" ? "#166534" : check.status === "configured" ? "#075985" : check.status === "warning" ? "#854d0e" : "#991b1b";
           return (
-            <div key={check.name} style={{ background: bg, color: check.status === "ok" ? "var(--ink)" : fg, padding: "1.25rem", borderRadius: "var(--radius-lg, 12px)", border: `1px solid ${fg}40`, borderLeft: `4px solid ${fg}` }}>
-              <div style={{ fontWeight: 700, marginBottom: "0.5rem" }}>{check.name}</div>
-              <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", fontSize: "0.875rem", fontWeight: 600 }}>
-                <span style={{ display: "inline-block", width: 8, height: 8, borderRadius: "50%", background: fg }}></span>
-                <span style={{ color: fg }}>{STATUS_LABEL[check.status] ?? check.status}</span>
-              </div>
-              <div style={{ fontSize: "0.8rem", marginTop: "0.5rem", opacity: 0.9 }}>{check.details}</div>
+            <div key={check.name} className={`admin-check is-${check.status}`}>
+              <div className="admin-check-name">{check.name}</div>
+              <div className="admin-check-status">{STATUS_LABEL[check.status] ?? check.status}</div>
+              <div className="admin-check-details">{check.details}</div>
             </div>
           );
         })}
       </div>
       <section className="ws-card" aria-labelledby="price-updates-heading">
-        <h2 id="price-updates-heading" style={{ fontSize: "1.1rem", margin: "0 0 .5rem" }}>Electricity price updates</h2>
+        <h2 id="price-updates-heading" className="admin-section-heading">Electricity price updates</h2>
         <p>StimaTracker is the trusted price source. Scheduled checks run through cron-job.org twice each month. Base price checks do not make older monthly adjustments current.</p>
         <details className="simple-disclosure">
           <summary>Quick cron-job.org test</summary>
@@ -149,10 +144,10 @@ export default async function HealthPage() {
         </details>
       </section>
       <section className="ws-card" aria-labelledby="failed-jobs-heading">
-        <h2 id="failed-jobs-heading" style={{ fontSize: "1.1rem", margin: "0 0 .5rem" }}>Failed background jobs</h2>
+        <h2 id="failed-jobs-heading" className="admin-section-heading">Failed background jobs</h2>
         <p>Review the recorded failure and Vercel or QStash delivery logs before retrying. A retry requires a verified administrator who signed in within the last 30 minutes. Up to 50 recent failures are shown.</p>
         {failedJobsUnavailable ? <p role="alert">Failed-job details are unavailable. Check database connectivity.</p> : !failedJobs.length ? <p><span className="admin-status">No failed background jobs</span></p> :
-          <div style={{ display: "grid", gap: "1rem" }}>{failedJobs.map(job => <article key={job.id} style={{ border: "1px solid var(--line)", borderRadius: 12, padding: "1rem", overflowWrap: "anywhere" }}>
+          <div className="admin-job-list">{failedJobs.map(job => <article key={job.id} className="admin-job">
             <h3>{job.organization} - {job.kind}</h3>
             <p>Job: {job.id}<br />Record: {job.entityId}<br />Execution attempts: {job.attempts}; delivery attempts: {job.dispatchAttempts}. Record status: {job.entityStatus ?? "missing"}.</p>
             <p>Failure: {job.failureCode ?? "No detailed failure code was saved. Inspect provider and application logs using the record ID."}</p>

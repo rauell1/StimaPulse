@@ -31,6 +31,7 @@ import type {
   CostBook,
 } from "@/domain/sizing/catalog";
 import { BulkPriceBar, SearchBox, blankBattery, blankEvCharger, blankInverter, blankPanel } from "./catalog-editor-controls";
+import "./catalog-editor.css";
 
 type Tab = "inverters" | "panels" | "batteries" | "ev-chargers" | "costs" | "history";
 
@@ -141,13 +142,13 @@ function InverterRow({
   if (!editing) {
     return (
       <tr>
-        <td className="admin-cell"><code style={{ fontSize: 11 }}>{inv.id}</code></td>
+        <td className="admin-cell"><code>{inv.id}</code></td>
         <td className="admin-cell">{inv.brand}</td>
         <td className="admin-cell">{inv.model}</td>
         <td className="admin-cell">{inv.architecture}</td>
         <td className="admin-cell">{inv.phase}</td>
-        <td className="admin-cell" style={{ textAlign: "right" }}>{inv.ratedAcKw} kW</td>
-        <td className="admin-cell" style={{ textAlign: "right" }}>{fmt(inv.price)}</td>
+        <td className="admin-cell admin-num">{inv.ratedAcKw} kW</td>
+        <td className="admin-cell admin-num">{fmt(inv.price)}</td>
         <td className="admin-cell">
           <span className={`conf-badge conf-${inv.confidence}`}>{inv.confidence}</span>
         </td>
@@ -256,11 +257,11 @@ function PanelRow({
   if (!editing) {
     return (
       <tr>
-        <td className="admin-cell"><code style={{ fontSize: 11 }}>{panel.id}</code></td>
+        <td className="admin-cell"><code>{panel.id}</code></td>
         <td className="admin-cell">{panel.brand}</td>
         <td className="admin-cell">{panel.model}</td>
-        <td className="admin-cell" style={{ textAlign: "right" }}>{panel.watts} W</td>
-        <td className="admin-cell" style={{ textAlign: "right" }}>{fmt(panel.price)}</td>
+        <td className="admin-cell admin-num">{panel.watts} W</td>
+        <td className="admin-cell admin-num">{fmt(panel.price)}</td>
         <td className="admin-cell">
           <span className={`conf-badge conf-${panel.confidence}`}>{panel.confidence}</span>
         </td>
@@ -344,12 +345,12 @@ function BatteryRow({
   if (!editing) {
     return (
       <tr>
-        <td className="admin-cell"><code style={{ fontSize: 11 }}>{battery.id}</code></td>
+        <td className="admin-cell"><code>{battery.id}</code></td>
         <td className="admin-cell">{battery.brand}</td>
         <td className="admin-cell">{battery.model}</td>
         <td className="admin-cell">{battery.batteryClass}</td>
-        <td className="admin-cell" style={{ textAlign: "right" }}>{battery.moduleKwh} kWh</td>
-        <td className="admin-cell" style={{ textAlign: "right" }}>{fmt(battery.price)}</td>
+        <td className="admin-cell admin-num">{battery.moduleKwh} kWh</td>
+        <td className="admin-cell admin-num">{fmt(battery.price)}</td>
         <td className="admin-cell">
           <span className={`conf-badge conf-${battery.confidence}`}>{battery.confidence}</span>
         </td>
@@ -440,12 +441,12 @@ function EvChargerRow({
   if (!editing) {
     return (
       <tr>
-        <td className="admin-cell"><code style={{ fontSize: 11 }}>{charger.id}</code></td>
+        <td className="admin-cell"><code>{charger.id}</code></td>
         <td className="admin-cell">{charger.brand}</td>
         <td className="admin-cell">{charger.model}</td>
         <td className="admin-cell">{charger.type}</td>
-        <td className="admin-cell" style={{ textAlign: "right" }}>{charger.ratedKw} kW</td>
-        <td className="admin-cell" style={{ textAlign: "right" }}>{fmt(charger.price)}</td>
+        <td className="admin-cell admin-num">{charger.ratedKw} kW</td>
+        <td className="admin-cell admin-num">{fmt(charger.price)}</td>
         <td className="admin-cell">
           <span className={`conf-badge conf-${charger.confidence}`}>{charger.confidence}</span>
         </td>
@@ -517,7 +518,7 @@ function CostBookEditor({ costBook }: { costBook: CostBook }) {
       <p className="admin-section-title">
         Balance-of-system rates, in {costBook.currency} ({costBook.region})
       </p>
-      <p style={{ fontSize: 13, color: "var(--text-muted, #666)", margin: "0 0 16px" }}>
+      <p className="admin-hint">
         These rates apply to every quote the engine produces. Currency, region,
         and source identify the cost book and are not editable here.
       </p>
@@ -525,7 +526,7 @@ function CostBookEditor({ costBook }: { costBook: CostBook }) {
       <div className="admin-edit-grid">
         {COST_MONEY_FIELDS.map((field) => (
           <label key={field.key}>
-            {field.label} <span style={{ fontWeight: 400, opacity: 0.7 }}>({field.per})</span>
+            {field.label} <span className="admin-field-unit">({field.per})</span>
             <input
               type="number"
               value={draft[field.key]}
@@ -534,7 +535,7 @@ function CostBookEditor({ costBook }: { costBook: CostBook }) {
           </label>
         ))}
         <label>
-          Installation <span style={{ fontWeight: 400, opacity: 0.7 }}>(fraction = {pct(draft.installationFrac)})</span>
+          Installation <span className="admin-field-unit">(fraction = {pct(draft.installationFrac)})</span>
           <input
             type="number"
             step="0.01"
@@ -543,7 +544,7 @@ function CostBookEditor({ costBook }: { costBook: CostBook }) {
           />
         </label>
         <label>
-          VAT <span style={{ fontWeight: 400, opacity: 0.7 }}>(fraction = {pct(draft.vatFrac)})</span>
+          VAT <span className="admin-field-unit">(fraction = {pct(draft.vatFrac)})</span>
           <input
             type="number"
             step="0.01"
@@ -555,7 +556,7 @@ function CostBookEditor({ costBook }: { costBook: CostBook }) {
 
       {error && <p className="admin-error">{error}</p>}
       {saved && !error && (
-        <p style={{ color: "#2f6d55", fontSize: 13, margin: "6px 0 0", fontWeight: 600 }}>
+        <p className="admin-ok is-inline">
           Saved. New assessments use these rates immediately.
         </p>
       )}
@@ -768,41 +769,6 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
 
   return (
     <div className="admin-editor">
-      <style>{`
-        .admin-editor { font-size: 14px; }
-        .admin-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 20px; border-bottom: 1px solid var(--line, #ddd); }
-        .admin-tabs > span { flex-wrap: wrap; }
-        @media (max-width: 700px) { .admin-tabs > span { margin-left: 0 !important; flex-basis: 100%; } .admin-tab { padding: 8px 12px !important; } }
-        .admin-tab { min-height: 44px; padding: 8px 20px; border: none; background: none; cursor: pointer; border-bottom: 3px solid transparent; font-weight: 600; font-size: 14px; color: var(--text-muted, #666); }
-        .admin-tab.active { border-bottom-color: var(--accent, #2a7a50); color: var(--accent, #2a7a50); }
-        .admin-table-wrap { overflow-x: auto; }
-        table { width: 100%; border-collapse: collapse; }
-        .admin-cell { padding: 8px 10px; border-bottom: 1px solid var(--line, #eee); white-space: nowrap; }
-        th.admin-cell { background: var(--surface-2, #f5f5f5); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
-        .admin-edit-row td { background: var(--surface-2, #f9f9f9); padding: 16px; }
-        .admin-edit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
-        .admin-edit-grid label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; }
-        .admin-edit-grid input, .admin-edit-grid select { padding: 5px 8px; border: 1px solid var(--line, #ccc); border-radius: 4px; font-size: 13px; background: var(--surface, #fff); color: var(--text, #111); }
-        .admin-edit-actions { margin-top: 12px; display: flex; gap: 8px; }
-        .admin-btn { padding: 5px 12px; border-radius: 4px; border: 1px solid var(--line, #ccc); cursor: pointer; font-size: 13px; background: var(--surface, #fff); color: var(--text, #111); }
-        .admin-btn:disabled { opacity: .5; cursor: default; }
-        .admin-btn-primary { background: var(--accent, #2a7a50); color: #fff; border-color: transparent; font-weight: 600; }
-        .admin-btn-danger { color: #c0392b; border-color: var(--line); }
-        td.admin-cell:last-child { white-space: nowrap; }
-        .conf-badge { padding: 2px 7px; border-radius: 10px; font-size: 11px; font-weight: 600; text-transform: capitalize; white-space: nowrap; }
-        .conf-confirmed { background: #d4edda; color: #155724; }
-        .conf-indicative { background: #fff3cd; color: #856404; }
-        .conf-estimated { background: var(--soft); color: var(--muted); }
-        .admin-error { color: #c0392b; font-size: 13px; margin: 6px 0 0; }
-        .admin-add-bar { margin-bottom: 12px; }
-        .admin-search { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-        .admin-search input { flex: 1 1 280px; max-width: 420px; padding: 6px 10px; border: 1px solid var(--line, #ccc); border-radius: 6px; font-size: 13px; background: var(--surface, #fff); color: var(--text, #111); }
-        .admin-bulk { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; padding: 8px 10px; border: 1px dashed var(--line, #ddd); border-radius: 6px; }
-        .admin-bulk label { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
-        .admin-bulk input { width: 90px; padding: 5px 8px; border: 1px solid var(--line, #ccc); border-radius: 6px; font-size: 13px; background: var(--surface, #fff); color: var(--text, #111); }
-        .admin-search-count { font-size: 12px; color: var(--text-muted, #666); font-variant-numeric: tabular-nums; }
-        .admin-section-title { font-size: 13px; font-weight: 700; color: var(--text-muted, #666); margin: 0 0 4px; }
-      `}</style>
 
       <div className="admin-tabs">
         <button className={`admin-tab${tab === "inverters" ? " active" : ""}`} onClick={() => setTab("inverters")}>
@@ -823,11 +789,11 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
         <button className={`admin-tab${tab === "history" ? " active" : ""}`} onClick={() => setTab("history")}>
           History ({auditLog.length})
         </button>
-        <span style={{ marginLeft: "auto", alignSelf: "center", paddingBottom: 6, display: "flex", gap: 6, alignItems: "center" }}>
-          <button className="admin-btn" style={{ color: "#a52d2d", borderColor: "#eec8c8", background: "#fef8f8" }} onClick={async () => { if (confirm("Reset your catalog back to system defaults?\n\nThis will permanently delete all custom product pricing and cost rates for your organization. You cannot undo this action.")) { setExportError(null); start(async () => { const res = await resetCatalogAction(); if (res.error) { setExportError(res.error); return; } window.location.reload(); }); } }} disabled={pending}>
+        <span className="admin-tab-tools">
+          <button className="admin-btn admin-btn-reset" onClick={async () => { if (confirm("Reset your catalog back to system defaults?\n\nThis will permanently delete all custom product pricing and cost rates for your organization. You cannot undo this action.")) { setExportError(null); start(async () => { const res = await resetCatalogAction(); if (res.error) { setExportError(res.error); return; } window.location.reload(); }); } }} disabled={pending}>
             Reset to System Defaults
           </button>
-          <span style={{ color: "var(--line)", margin: "0 4px" }}>|</span>
+          <span className="admin-tab-divider" aria-hidden="true">|</span>
           <button className="admin-btn" onClick={exportCatalog} disabled={exporting || importing}>
             {exporting ? "Exporting..." : "Export JSON"}
           </button>
@@ -842,7 +808,7 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
             ref={fileInput}
             type="file"
             accept="application/json,.json"
-            style={{ display: "none" }}
+            hidden
             onChange={(e) => {
               const file = e.target.files?.[0];
               if (!file) return;
@@ -860,12 +826,12 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
       {exportError && <p className="admin-error">{exportError}</p>}
       {bulkError && <p className="admin-error">{bulkError}</p>}
       {bulkNotice && (
-        <p style={{ color: "#2f6d55", fontSize: 13, fontWeight: 600, margin: "0 0 10px" }}>
+        <p className="admin-ok">
           {bulkNotice}
         </p>
       )}
       {importNotice && (
-        <p style={{ color: "#2f6d55", fontSize: 13, fontWeight: 600, margin: "0 0 10px" }}>
+        <p className="admin-ok">
           {importNotice}
         </p>
       )}
@@ -892,7 +858,7 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
             noun="inverter"
           />
           {addingInverter && (
-            <div style={{ background: "var(--surface-2, #f9f9f9)", padding: 16, borderRadius: 8, marginBottom: 16, border: "1px solid var(--line, #ddd)" }}>
+            <div className="admin-new-item">
               <p className="admin-section-title">New Inverter</p>
               <div className="admin-edit-grid">
                 <label>ID<input placeholder="e.g. deye-hv-75" value={newInv.id} onChange={(e) => setInv("id", e.target.value)} /></label>
@@ -924,7 +890,7 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
               <thead>
                 <tr>
                   {["ID", "Brand", "Model", "Arch", "Phase", "AC kW", "Price (KES)", "Confidence", ""].map((h) => (
-                    <th key={h} className="admin-cell" style={{ textAlign: h === "AC kW" || h === "Price (KES)" ? "right" : "left" }}>{h}</th>
+                    <th key={h} className={h === "AC kW" || h === "Price (KES)" ? "admin-cell is-num" : "admin-cell"}>{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -966,7 +932,7 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
             noun="panel"
           />
           {addingPanel && (
-            <div style={{ background: "var(--surface-2, #f9f9f9)", padding: 16, borderRadius: 8, marginBottom: 16, border: "1px solid var(--line, #ddd)" }}>
+            <div className="admin-new-item">
               <p className="admin-section-title">New Panel</p>
               <div className="admin-edit-grid">
                 <label>ID<input placeholder="e.g. jinko-650" value={newPanel.id} onChange={(e) => setPnl("id", e.target.value)} /></label>
@@ -992,7 +958,7 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
               <thead>
                 <tr>
                   {["ID", "Brand", "Model", "Watts", "Price (KES)", "Confidence", ""].map((h) => (
-                    <th key={h} className="admin-cell" style={{ textAlign: h === "Watts" || h === "Price (KES)" ? "right" : "left" }}>{h}</th>
+                    <th key={h} className={h === "Watts" || h === "Price (KES)" ? "admin-cell is-num" : "admin-cell"}>{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -1034,7 +1000,7 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
             noun="battery"
           />
           {addingBattery && (
-            <div style={{ background: "var(--surface-2, #f9f9f9)", padding: 16, borderRadius: 8, marginBottom: 16, border: "1px solid var(--line, #ddd)" }}>
+            <div className="admin-new-item">
               <p className="admin-section-title">New Battery</p>
               <div className="admin-edit-grid">
                 <label>ID<input placeholder="e.g. dyness-stack100-v2" value={newBattery.id} onChange={(e) => setBatt("id", e.target.value)} /></label>
@@ -1063,7 +1029,7 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
               <thead>
                 <tr>
                   {["ID", "Brand", "Model", "Class", "kWh/module", "Price (KES)", "Confidence", ""].map((h) => (
-                    <th key={h} className="admin-cell" style={{ textAlign: h === "kWh/module" || h === "Price (KES)" ? "right" : "left" }}>{h}</th>
+                    <th key={h} className={h === "kWh/module" || h === "Price (KES)" ? "admin-cell is-num" : "admin-cell"}>{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -1091,7 +1057,7 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
             )}
           </div>
           {addingEvCharger && (
-            <div style={{ background: "var(--surface-2, #f9f9f9)", padding: 16, marginBottom: 16, borderRadius: 6, border: "1px solid var(--line, #eee)" }}>
+            <div className="admin-new-item">
               <h3 className="admin-section-title">New EV Charger</h3>
               <div className="admin-edit-grid">
                 <label>ID<input value={newEvCharger.id} onChange={(e) => setNewEvCharger((d) => ({ ...d, id: e.target.value }))} /></label>
@@ -1123,7 +1089,7 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
               <thead>
                 <tr>
                   {["ID", "Brand", "Model", "Type", "Rated Power", "Price (KES)", "Confidence", ""].map((h) => (
-                    <th key={h} className="admin-cell" style={{ textAlign: h === "Rated Power" || h === "Price (KES)" ? "right" : "left" }}>{h}</th>
+                    <th key={h} className={h === "Rated Power" || h === "Price (KES)" ? "admin-cell is-num" : "admin-cell"}>{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -1139,7 +1105,7 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
                 ))}
                 {shownEvChargers.length === 0 && (
                   <tr>
-                    <td className="admin-cell" colSpan={8} style={{ textAlign: "center", color: "#888", padding: "20px" }}>No EV chargers found.</td>
+                    <td className="admin-cell admin-cell-empty" colSpan={8}>No EV chargers found.</td>
                   </tr>
                 )}
               </tbody>
@@ -1153,7 +1119,7 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
       {tab === "history" && (
         <div className="admin-table-wrap">
           {auditLog.length === 0 ? (
-            <p style={{ fontSize: 13, color: "var(--text-muted, #666)" }}>
+            <p className="admin-hint">
               No edits have been recorded for this catalog row yet.
             </p>
           ) : (
@@ -1161,7 +1127,7 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
               <thead>
                 <tr>
                   {["When", "Who", "Action", "Type", "Item", "Detail"].map((h) => (
-                    <th key={h} className="admin-cell" style={{ textAlign: "left" }}>{h}</th>
+                    <th key={h} className="admin-cell">{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -1172,7 +1138,7 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
                     <td className="admin-cell">{row.actor}</td>
                     <td className="admin-cell">{row.action}</td>
                     <td className="admin-cell">{row.entity}</td>
-                    <td className="admin-cell"><code style={{ fontSize: 11 }}>{row.entityId}</code></td>
+                    <td className="admin-cell"><code>{row.entityId}</code></td>
                     <td className="admin-cell">{row.summary}</td>
                   </tr>
                 ))}

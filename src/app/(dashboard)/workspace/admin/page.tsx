@@ -33,13 +33,13 @@ export default async function AdminHubPage() {
   } catch { /* ignore */ }
 
   return (
-    <div className="admin-page" style={{ gap: "2.5rem" }}>
+    <div className="admin-page admin-page-roomy">
       {/* Header */}
-      <header style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
+      <header className="admin-stack">
         <div>
-          <h1 style={{ margin: "0 0 0.5rem", fontSize: "1.75rem", fontWeight: 600, color: "var(--fg)", letterSpacing: "-0.02em" }}>Admin Hub</h1>
-          <p style={{ margin: 0, color: "var(--muted)", fontSize: "0.95rem" }}>Run StimaPulse for every organization. Only platform administrators see this.</p>
-          <p role={reauthRequired ? "alert" : undefined} style={{ margin: "0.75rem 0 0", color: reauthRequired ? "var(--warning)" : "var(--muted)", fontSize: "0.85rem" }}>
+          <h1>Admin Hub</h1>
+          <p className="admin-lede">Run StimaPulse for every organization. Only platform administrators see this.</p>
+          <p role={reauthRequired ? "alert" : undefined} className={reauthRequired ? "admin-note is-warning" : "admin-note"}>
             {reauthRequired
               ? "Your sign-in is older than 30 minutes. Sign out and sign in again before making administrative changes."
               : "Administrative changes require a sign-in within the last 30 minutes and are recorded in the audit log, including refused attempts. Multi-factor authentication is not available from the current auth provider."}
@@ -47,7 +47,7 @@ export default async function AdminHubPage() {
         </div>
 
         {/* Quick stats strip */}
-        <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap" }}>
+        <div className="admin-stats">
           {[
             { label: "Workspaces", value: stats.orgs },
             { label: "VIP & Invites", value: stats.invites },
@@ -55,34 +55,34 @@ export default async function AdminHubPage() {
             { label: "Subscribers", value: stats.subscribers },
             { label: "Audit events", value: stats.recentEvents },
           ].map(stat => (
-            <div key={stat.label} style={{ display: "flex", flexDirection: "column", gap: "0.25rem", padding: "1rem 1.5rem", background: "var(--surface)", border: "1px solid var(--line)", borderRadius: "8px", minWidth: 120 }}>
-              <div style={{ fontSize: "1.5rem", fontWeight: 600, color: "var(--fg)" }}>{stat.value}</div>
-              <div style={{ fontSize: "0.8rem", color: "var(--muted)", fontWeight: 500 }}>{stat.label}</div>
+            <div key={stat.label} className="admin-stat">
+              <div className="admin-stat-value">{stat.value}</div>
+              <div className="admin-stat-label">{stat.label}</div>
             </div>
           ))}
         </div>
 
         {/* Priority Quick Actions for Onboarding & Revenue */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: "1rem", marginTop: "0.5rem" }}>
-          <Link href="/workspace/admin/invites" style={{ textDecoration: "none" }}>
-            <div style={{ background: "var(--surface)", border: "1.5px solid var(--moss)", borderRadius: "8px", padding: "1.25rem", display: "flex", flexDirection: "column", gap: "0.5rem", height: "100%", boxShadow: "0 1px 3px rgba(39,93,74,0.08)" }}>
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                <span style={{ fontWeight: 600, color: "var(--moss)", fontSize: "1rem" }}>⚡ Send VIP Invitation</span>
-                <span style={{ fontSize: "0.8rem", background: "rgba(39,93,74,0.12)", color: "var(--moss)", padding: "2px 8px", borderRadius: "999px", fontWeight: 600 }}>Tihada / Early Access</span>
+        <div className="admin-card-grid is-wide">
+          <Link href="/workspace/admin/invites" className="admin-card-link">
+            <div className="admin-card is-featured">
+              <div className="admin-card-head">
+                <span className="admin-card-title">⚡ Send VIP Invitation</span>
+                <span className="admin-badge">Tihada / Early Access</span>
               </div>
-              <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--muted)", lineHeight: 1.4 }}>
+              <p className="admin-card-text">
                 Generate and email a private onboarding link so a customer skips the waitlist and sets up their organization immediately.
               </p>
             </div>
           </Link>
 
-          <Link href="/workspace/admin/plan-requests" style={{ textDecoration: "none" }}>
-            <div style={{ background: "var(--surface)", border: "1px solid var(--line)", borderRadius: "8px", padding: "1.25rem", display: "flex", flexDirection: "column", gap: "0.5rem", height: "100%" }}>
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                <span style={{ fontWeight: 600, color: "var(--fg)", fontSize: "1rem" }}>💳 Plan Requests & M-Pesa</span>
-                <span style={{ fontSize: "0.8rem", color: "var(--muted)" }}>Billing</span>
+          <Link href="/workspace/admin/plan-requests" className="admin-card-link">
+            <div className="admin-card">
+              <div className="admin-card-head">
+                <span className="admin-card-title">💳 Plan Requests & M-Pesa</span>
+                <span className="admin-card-meta">Billing</span>
               </div>
-              <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--muted)", lineHeight: 1.4 }}>
+              <p className="admin-card-text">
                 Confirm external M-Pesa transaction reference codes and activate Pro subscriptions and calculation quotas.
               </p>
             </div>
@@ -91,18 +91,18 @@ export default async function AdminHubPage() {
       </header>
 
       {/* Pages grouped by task; risky actions are labelled */}
-      <div style={{ display: "flex", flexDirection: "column", gap: "2.5rem" }}>
+      <div className="admin-stack-lg">
         {ADMIN_GROUPS.map(group => (
           <section key={group.id} aria-labelledby={`admin-group-${group.id}`}>
-            <h2 id={`admin-group-${group.id}`} style={{ margin: "0 0 1rem", fontSize: "0.85rem", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--muted)" }}>
+            <h2 id={`admin-group-${group.id}`} className="admin-group-title">
               {group.label}
             </h2>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%,280px), 1fr))", gap: "1rem" }}>
+            <div className="admin-card-grid">
               {group.links.map(card => (
-                <Link key={card.href} href={card.href} style={{ textDecoration: "none", display: "block" }}>
-                  <div style={{ background: "var(--surface)", border: "1px solid var(--line)", borderRadius: "8px", padding: "1.25rem", display: "flex", flexDirection: "column", gap: "0.5rem", height: "100%" }}>
-                    <div style={{ fontWeight: 600, color: "var(--fg)", fontSize: "0.95rem" }}>{card.title}</div>
-                    <div style={{ fontSize: "0.85rem", color: "var(--muted)", lineHeight: 1.4 }}>{card.description}</div>
+                <Link key={card.href} href={card.href} className="admin-card-link">
+                  <div className="admin-card">
+                    <div className="admin-card-title">{card.title}</div>
+                    <div className="admin-card-text">{card.description}</div>
                     {card.risky && <span className="admin-risk">Careful: {card.risky}</span>}
                   </div>
                 </Link>

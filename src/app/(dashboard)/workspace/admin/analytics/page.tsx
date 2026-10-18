@@ -109,65 +109,64 @@ export default async function AnalyticsPage() {
     <div className="admin-page">
       <header>
         <h1>Analytics</h1>
-        <p style={{ margin: 0, color: "var(--muted)", fontSize: "0.95rem" }}>Key performance indicators and growth metrics.</p>
+        <p className="admin-lede">Key performance indicators and growth metrics.</p>
       </header>
 
       {stats.totalOrgs === null && (
-        <div role="status" style={{ padding: "1rem", border: "1px solid var(--warning)", borderRadius: "8px", background: "var(--surface)" }}>
+        <div role="status" className="admin-status-box">
           Analytics are temporarily unavailable. No zero values have been substituted for missing data.
         </div>
       )}
 
       {/* Primary KPI Grid */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%,240px), 1fr))", gap: "1rem" }}>
-        <div style={{ background: "var(--surface)", padding: "1.5rem", borderRadius: "8px", border: "1px solid var(--line)" }}>
-          <div style={{ color: "var(--muted)", fontWeight: 500, fontSize: "0.85rem", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.5rem" }}>Workspaces</div>
-          <div style={{ fontSize: "2rem", fontWeight: 600, color: "var(--fg)" }}>{stats.totalOrgs ?? "Unavailable"}</div>
-          <div style={{ fontSize: "0.8rem", color: "var(--moss)", marginTop: "0.5rem", fontWeight: 500 }}>{stats.newOrgs === null ? "No data" : `+${stats.newOrgs} this week`}</div>
+      <div className="admin-kpi-grid">
+        <div className="admin-panel">
+          <div className="admin-kpi-label">Workspaces</div>
+          <div className="admin-kpi-value">{stats.totalOrgs ?? "Unavailable"}</div>
+          <div className="admin-kpi-foot is-positive">{stats.newOrgs === null ? "No data" : `+${stats.newOrgs} this week`}</div>
         </div>
 
-        <div style={{ background: "var(--surface)", padding: "1.5rem", borderRadius: "8px", border: "1px solid var(--line)" }}>
-          <div style={{ color: "var(--muted)", fontWeight: 500, fontSize: "0.85rem", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.5rem" }}>Total users</div>
-          <div style={{ fontSize: "2rem", fontWeight: 600, color: "var(--fg)" }}>{stats.totalMembers ?? "Unavailable"}</div>
-          <div style={{ fontSize: "0.8rem", color: "var(--muted)", marginTop: "0.5rem", fontWeight: 500 }}>Active members</div>
+        <div className="admin-panel">
+          <div className="admin-kpi-label">Total users</div>
+          <div className="admin-kpi-value">{stats.totalMembers ?? "Unavailable"}</div>
+          <div className="admin-kpi-foot">Active members</div>
         </div>
 
-        <div style={{ background: "var(--surface)", padding: "1.5rem", borderRadius: "8px", border: "1px solid var(--line)" }}>
-          <div style={{ color: "var(--muted)", fontWeight: 500, fontSize: "0.85rem", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.5rem" }}>Waitlist sign-ups</div>
-          <div style={{ fontSize: "2rem", fontWeight: 600, color: "var(--fg)" }}>{stats.totalWaitlist ?? "Unavailable"}</div>
-          <div style={{ fontSize: "0.8rem", color: "var(--moss)", marginTop: "0.5rem", fontWeight: 500 }}>{stats.confirmedWaitlist === null ? "No data" : `${stats.confirmedWaitlist} confirmed emails`}</div>
+        <div className="admin-panel">
+          <div className="admin-kpi-label">Waitlist sign-ups</div>
+          <div className="admin-kpi-value">{stats.totalWaitlist ?? "Unavailable"}</div>
+          <div className="admin-kpi-foot is-positive">{stats.confirmedWaitlist === null ? "No data" : `${stats.confirmedWaitlist} confirmed emails`}</div>
         </div>
 
-        <div style={{ background: "var(--surface)", padding: "1.5rem", borderRadius: "8px", border: "1px solid var(--line)" }}>
-          <div style={{ color: "var(--muted)", fontWeight: 500, fontSize: "0.85rem", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.5rem" }}>Calculation runs</div>
-          <div style={{ fontSize: "2rem", fontWeight: 600, color: "var(--fg)" }}>{stats.totalRuns ?? "Unavailable"}</div>
-          <div style={{ fontSize: "0.8rem", color: "var(--moss)", marginTop: "0.5rem", fontWeight: 500 }}>{stats.newRuns === null ? "No data" : `+${stats.newRuns} this week`}</div>
+        <div className="admin-panel">
+          <div className="admin-kpi-label">Calculation runs</div>
+          <div className="admin-kpi-value">{stats.totalRuns ?? "Unavailable"}</div>
+          <div className="admin-kpi-foot is-positive">{stats.newRuns === null ? "No data" : `+${stats.newRuns} this week`}</div>
         </div>
       </div>
 
-      <div className="admin-analytics-grid" style={{ display: "grid", gridTemplateColumns: "minmax(0, 2fr) minmax(0, 1fr)", gap: "1.5rem" }}>
+      <div className="admin-analytics-grid">
         {/* Activity Chart */}
-        <div style={{ background: "var(--surface)", padding: "1.5rem", borderRadius: "8px", border: "1px solid var(--line)" }}>
-          <h3 style={{ margin: "0 0 1.5rem", fontSize: "0.95rem", fontWeight: 600, color: "var(--fg)" }}>Activity in the last 7 days</h3>
-          <div style={{ display: "flex", alignItems: "flex-end", gap: "1rem", height: 180, borderBottom: "1px solid var(--line)", paddingBottom: "0.5rem" }}>
-            {dailyRuns.map((d, i) => (
-              <div key={i} style={{ flex: 1, height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end", gap: "0.25rem" }}>
-                <span style={{ fontSize: "0.75rem", color: "var(--muted)", fontVariantNumeric: "tabular-nums" }}>{d.count}</span>
-                <div style={{ 
-                  width: "100%", 
-                  maxWidth: 40,
-                  height: `${(d.count / maxDailyRuns) * 100}%`, 
-                  minHeight: d.count > 0 ? "4px" : "0",
-                  background: "var(--moss)", 
-                  borderRadius: "4px 4px 0 0",
-                  transition: "height 0.3s ease"
-                }} title={`${d.count} runs`} />
-              </div>
-            ))}
+        <div className="admin-panel">
+          <h3 className="admin-panel-title">Activity in the last 7 days</h3>
+          <div className="admin-bars">
+            {dailyRuns.map((d, i) => {
+              // Bars are SVG geometry so their heights need no inline style; non-zero days keep a visible sliver.
+              const height = d.count > 0 ? Math.max((d.count / maxDailyRuns) * 100, 2) : 0;
+              return (
+                <div key={i} className="admin-bar">
+                  <span>{d.count}</span>
+                  <svg viewBox="0 0 10 100" preserveAspectRatio="none" role="img" aria-label={`${d.count} runs`}>
+                    <title>{`${d.count} runs`}</title>
+                    <rect x="0" y={100 - height} width="10" height={height} />
+                  </svg>
+                </div>
+              );
+            })}
           </div>
-          <div style={{ display: "flex", alignItems: "flex-start", gap: "1rem", paddingTop: "0.5rem" }}>
+          <div className="admin-bar-labels">
             {dailyRuns.map((d, i) => (
-              <div key={i} style={{ flex: 1, textAlign: "center", fontSize: "0.75rem", color: "var(--muted)" }}>
+              <div key={i}>
                 {d.day}
               </div>
             ))}
@@ -175,22 +174,20 @@ export default async function AnalyticsPage() {
         </div>
 
         {/* Secondary Metrics */}
-        <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
-          <div style={{ background: "var(--surface)", padding: "1.5rem", borderRadius: "8px", border: "1px solid var(--line)", flex: 1 }}>
-            <h3 style={{ margin: "0 0 1rem", fontSize: "0.95rem", fontWeight: 600, color: "var(--fg)" }}>Waitlist confirmation rate</h3>
-            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.5rem", fontSize: "0.85rem", fontWeight: 500 }}>
-              <span style={{ color: "var(--muted)" }}>Confirmed emails</span>
+        <div className="admin-stack">
+          <div className="admin-panel is-grow">
+            <h3 className="admin-panel-title is-tight">Waitlist confirmation rate</h3>
+            <div className="admin-meter-head">
+              <span>Confirmed emails</span>
               <span>{waitlistConversion === null ? "Unavailable" : `${waitlistConversion}%`}</span>
             </div>
-            <div style={{ height: "6px", background: "var(--line)", borderRadius: "3px", overflow: "hidden" }}>
-              <div style={{ height: "100%", width: `${waitlistConversion ?? 0}%`, background: "var(--moss)", borderRadius: "3px" }} />
-            </div>
+            <progress className="admin-meter" max={100} value={waitlistConversion ?? 0} aria-label="Confirmed emails" />
           </div>
 
-          <div style={{ background: "var(--surface)", padding: "1.5rem", borderRadius: "8px", border: "1px solid var(--line)", flex: 1 }}>
-            <div style={{ color: "var(--muted)", fontWeight: 500, fontSize: "0.85rem", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.5rem" }}>AI requests</div>
-            <div style={{ fontSize: "1.5rem", fontWeight: 600, color: "var(--fg)" }}>{stats.aiCalls ?? "Unavailable"} {stats.aiCalls !== null && <span style={{ fontSize: "0.9rem", color: "var(--muted)", fontWeight: 400 }}>calls</span>}</div>
-            <div style={{ fontSize: "0.8rem", color: "var(--muted)", marginTop: "0.25rem" }}>All time</div>
+          <div className="admin-panel is-grow">
+            <div className="admin-kpi-label">AI requests</div>
+            <div className="admin-kpi-value is-small">{stats.aiCalls ?? "Unavailable"} {stats.aiCalls !== null && <span className="admin-kpi-unit">calls</span>}</div>
+            <div className="admin-kpi-foot is-plain">All time</div>
           </div>
         </div>
       </div>

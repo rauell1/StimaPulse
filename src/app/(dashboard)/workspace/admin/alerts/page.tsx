@@ -42,15 +42,15 @@ export default async function AlertsPage() {
   }
 
   return (
-    <div className="admin-page" style={{ maxWidth: 720 }}>
+    <div className="admin-page is-narrow">
       <header>
         <h1>Banner for all users</h1>
-        <p style={{ margin: 0, color: "var(--muted)" }}>Write a short message (for example planned maintenance). Publishing shows it at the top of every workspace for every user until you remove it. Publishing and removing are recorded in the audit log.</p>
+        <p className="admin-lede">Write a short message (for example planned maintenance). Publishing shows it at the top of every workspace for every user until you remove it. Publishing and removing are recorded in the audit log.</p>
       </header>
 
-      <div style={{ background: "var(--surface)", border: "1px solid var(--line)", padding: "clamp(1rem, 4vw, 2rem)", borderRadius: "var(--radius-lg, 12px)" }}>
-        <form action={saveAlertAction} style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-          <label htmlFor="banner-message" style={{ fontWeight: 500, color: "var(--fg)" }}>Message</label>
+      <div className="admin-form-card">
+        <form action={saveAlertAction} className="admin-form">
+          <label htmlFor="banner-message">Message</label>
           <input 
             type="text" 
             id="banner-message"
@@ -58,9 +58,8 @@ export default async function AlertsPage() {
             name="message" 
             defaultValue={current} 
             placeholder="e.g. Scheduled maintenance in 2 hours"
-            style={{ width: "100%", padding: "0.75rem", border: "1px solid var(--line)", borderRadius: "8px", background: "var(--surface)", color: "var(--fg)" }}
           />
-          <div style={{ display: "flex", gap: "1rem", marginTop: "1rem" }}>
+          <div className="admin-form-actions">
             <ConfirmSubmitButton name="action" value="publish" className="primary-button" confirmMessage="Show this banner at the top of every workspace, for every signed-in user, now?">Publish banner</ConfirmSubmitButton>
             <ConfirmSubmitButton name="action" value="clear" className="danger-button" confirmMessage="Remove the banner for everyone now?">Remove banner</ConfirmSubmitButton>
           </div>
@@ -68,7 +67,7 @@ export default async function AlertsPage() {
       </div>
 
       {current && (
-        <div style={{ padding: "1rem", background: "var(--warning-surface)", color: "var(--warning)", borderRadius: "4px", border: "1px solid var(--warning)" }}>
+        <div className="admin-live-banner">
           <strong>Showing now:</strong> {current}
         </div>
       )}

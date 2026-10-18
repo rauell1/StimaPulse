@@ -33,17 +33,17 @@ export default async function InvitesPage() {
         </p>
       </header>
 
-      <section className="ws-card" style={{ border: "1.5px solid var(--moss, #275D4A)" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap", gap: "0.5rem" }}>
-          <h2 style={{ color: "var(--moss, #275D4A)", margin: 0 }}>⚡ Invite someone directly (VIP Onboarding)</h2>
-          <span style={{ fontSize: "0.78rem", background: "rgba(39,93,74,0.12)", color: "var(--moss)", padding: "2px 8px", borderRadius: "999px", fontWeight: 600 }}>Tihada VIP / Early Access</span>
+      <section className="ws-card admin-featured-card">
+        <div className="admin-featured-head">
+          <h2>⚡ Invite someone directly (VIP Onboarding)</h2>
+          <span className="admin-badge">Tihada VIP / Early Access</span>
         </div>
-        <p style={{ marginTop: "0.5rem" }}>
+        <p className="admin-featured-intro">
           Send a private invitation link to one email address. The recipient bypasses the public waitlist, creates their account, and names their organization. Links remain active for 7 days.
         </p>
         <NotificationForm direct />
-        <p style={{ fontSize: "0.85rem", color: "var(--muted)", marginTop: "1rem", borderTop: "1px solid var(--line)", paddingTop: "0.75rem" }}>
-          <strong>Next step after invite:</strong> Once the customer creates their workspace, go to <a href="/workspace/admin/plan-requests" style={{ color: "var(--moss)", fontWeight: 600, textDecoration: "underline" }}>Plan requests and payments</a> to record their M-Pesa reference and activate their Pro plan.
+        <p className="admin-next-step">
+          <strong>Next step after invite:</strong> Once the customer creates their workspace, go to <a href="/workspace/admin/plan-requests">Plan requests and payments</a> to record their M-Pesa reference and activate their Pro plan.
         </p>
       </section>
 
@@ -54,16 +54,7 @@ export default async function InvitesPage() {
       </section>
 
       {fetchError && (
-        <div
-          style={{
-            background: "var(--surface)",
-            border: "1px solid var(--warning)",
-            borderRadius: "var(--radius-lg, 12px)",
-            padding: "1rem",
-            marginBottom: "1.5rem",
-            color: "var(--warning)",
-          }}
-        >
+        <div className="admin-status-box" role="alert">
           {fetchError}
         </div>
       )}

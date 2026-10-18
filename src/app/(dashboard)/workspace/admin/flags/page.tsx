@@ -34,97 +34,44 @@ export default async function FeatureFlagsPage() {
       {/* Header */}
       <header>
         <h1>Feature flags</h1>
-        <p style={{ color: "var(--muted)", fontSize: "0.95rem" }}>
+        <p className="admin-lede">
           Planned features. You cannot switch them on or off here yet.
         </p>
       </header>
 
       {/* Info box */}
-      <div
-        style={{
-          background: "var(--surface-muted)",
-          border: "1px solid var(--line)",
-          borderLeft: "4px solid var(--moss)",
-          borderRadius: "var(--radius-lg, 12px)",
-          padding: "1rem 1.25rem",
-          fontSize: "0.875rem",
-          color: "var(--fg)",
-        }}
-      >
+      <div className="admin-callout">
         To change what an organization can use, set its plan on the{" "}
-        <Link href="/workspace/admin/organizations" style={{ color: "var(--moss)", textDecoration: "underline" }}>
+        <Link href="/workspace/admin/organizations">
           Organizations
         </Link>{" "}
         page.
       </div>
 
       {/* Table */}
-      <div className="admin-table-scroll"
-        style={{
-          background: "var(--surface)",
-          border: "1px solid var(--line)",
-          borderRadius: "var(--radius-lg, 12px)",
-          overflowX: "auto",
-        }}
-      >
-        <table style={{ width: "100%", borderCollapse: "collapse" }}>
+      <div className="admin-table-scroll admin-table-card is-scroll">
+        <table className="admin-table">
           <thead>
-            <tr style={{ background: "var(--surface-muted)", borderBottom: "1px solid var(--line)" }}>
+            <tr>
               {["Flag Key", "Label", "Description", "Status"].map((h) => (
-                <th
-                  key={h}
-                  style={{
-                    padding: "0.75rem 1rem",
-                    textAlign: "left",
-                    fontSize: "0.75rem",
-                    fontWeight: 600,
-                    textTransform: "uppercase",
-                    letterSpacing: "0.05em",
-                    color: "var(--muted)",
-                  }}
-                >
-                  {h}
-                </th>
+                <th key={h}>{h}</th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {EXAMPLE_FLAGS.map((flag, i) => (
-              <tr
-                key={flag.key}
-                style={{
-                  borderBottom: i < EXAMPLE_FLAGS.length - 1 ? "1px solid var(--line)" : "none",
-                }}
-              >
-                <td
-                  style={{
-                    padding: "0.875rem 1rem",
-                    fontFamily: "monospace",
-                    fontSize: "0.75rem",
-                    color: "var(--muted)",
-                  }}
-                >
+            {EXAMPLE_FLAGS.map((flag) => (
+              <tr key={flag.key}>
+                <td className="is-muted is-mono">
                   {flag.key}
                 </td>
-                <td style={{ padding: "0.875rem 1rem", fontSize: "0.9rem", fontWeight: 500, color: "var(--fg)" }}>
+                <td className="is-strong">
                   {flag.label}
                 </td>
-                <td style={{ padding: "0.875rem 1rem", fontSize: "0.875rem", color: "var(--muted)" }}>
+                <td className="is-muted">
                   {flag.description}
                 </td>
-                <td style={{ padding: "0.875rem 1rem" }}>
-                  <span
-                    style={{
-                      display: "inline-block",
-                      padding: "0.2rem 0.6rem",
-                      borderRadius: 999,
-                      fontSize: "0.75rem",
-                      fontWeight: 600,
-                      background: "var(--surface-muted)",
-                      color: "var(--muted)",
-                      border: "1px solid var(--line)",
-                    }}
-                  >
+                <td>
+                  <span className="admin-pill">
                     Coming soon
                   </span>
                 </td>
@@ -135,13 +82,7 @@ export default async function FeatureFlagsPage() {
       </div>
 
       {/* Footer note */}
-      <p
-        style={{
-          margin: 0,
-          fontSize: "0.8rem",
-          color: "var(--muted)",
-        }}
-      >
+      <p className="admin-footnote">
         Runtime feature flags are unavailable. Access remains governed by implemented plan and authorization policies; billing and impersonation are disabled.
       </p>
     </div>
