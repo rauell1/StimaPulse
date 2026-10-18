@@ -3,18 +3,13 @@
 import { useRef, useState, useTransition } from "react";
 import {
   upsertInverterAction,
-  deleteInverterAction,
   upsertPanelAction,
-  deletePanelAction,
   upsertBatteryAction,
-  deleteBatteryAction,
   exportCatalogAction,
   importCatalogAction,
-  upsertCostBookAction,
   adjustPricesAction,
   resetCatalogAction,
   upsertEvChargerAction,
-  deleteEvChargerAction,
 } from "./actions";
 import { matchesQuery } from "./matches-query";
 import { suggestDuplicateId } from "./duplicate-id";
@@ -23,14 +18,13 @@ import type {
   PanelProduct,
   BatteryProduct,
   EvChargerProduct,
-  Architecture,
-  Phase,
-  BatteryClass,
-  DataConfidence,
   CatalogAuditEntry,
   CostBook,
 } from "@/domain/sizing/catalog";
 import { BulkPriceBar, SearchBox, blankBattery, blankEvCharger, blankInverter, blankPanel } from "./catalog-editor-controls";
+import { BatteryFields, EvChargerFields, InverterFields, PanelFields } from "./catalog-fields";
+import { BatteryRow, EvChargerRow, InverterRow, PanelRow } from "./catalog-rows";
+import { CostBookEditor } from "./cost-book-editor";
 import "./catalog-editor.css";
 
 type Tab = "inverters" | "panels" | "batteries" | "ev-chargers" | "costs" | "history";
@@ -44,539 +38,6 @@ interface Props {
   auditLog: CatalogAuditEntry[];
   isReadOnly?: boolean;
 }
-
-/** The cost book rates an operator may edit, in display order. */
-const COST_MONEY_FIELDS: { key: EditableCostKey; label: string; per: string }[] = [
-  { key: "mountingPerKwp", label: "Mounting", per: "per kWp" },
-  { key: "mc4PerKwp", label: "MC4 connectors", per: "per kWp" },
-  { key: "dcCombinerPerInverter", label: "DC combiner", per: "per inverter" },
-  { key: "dcSpdPerInverter", label: "DC surge protection", per: "per inverter" },
-  { key: "dcIsolatorPerInverter", label: "DC isolator", per: "per inverter" },
-  { key: "mccbPerInverter", label: "MCCB", per: "per inverter" },
-  { key: "monitoringDonglePerInverter", label: "Monitoring dongle", per: "per inverter" },
-  { key: "acDistributionBoard", label: "AC distribution board", per: "per system" },
-  { key: "acSpd", label: "AC surge protection", per: "per system" },
-  { key: "earthing", label: "Earthing", per: "per system" },
-  { key: "containment", label: "Containment", per: "per system" },
-  { key: "transport", label: "Transport", per: "per system" },
-  { key: "permittingPerSystem", label: "Permitting & licensing", per: "per system" },
-  { key: "fireAndSafetyPerSystem", label: "Fire & safety", per: "per system" },
-  { key: "civilWorksPerSystem", label: "Civil works", per: "per system" },
-  { key: "generatorIntegrationPerSystem", label: "Generator integration", per: "per system" },
-  { key: "commissioningPerSystem", label: "Commissioning", per: "per system" },
-  { key: "batteryRackPerBank", label: "Battery rack", per: "per bank" },
-  { key: "batteryFusePerBank", label: "Battery fuse", per: "per bank" },
-  { key: "batteryConnectorPerBank", label: "Battery connector", per: "per bank" },
-];
-
-type EditableCostKey = keyof Omit<CostBook, "currency" | "region" | "source">;
-type EditableCostBook = Pick<CostBook, EditableCostKey>;
-
-function toEditableCostBook(book: CostBook): EditableCostBook {
-  const keys: EditableCostKey[] = [
-    ...COST_MONEY_FIELDS.map((field) => field.key),
-    "installationFrac",
-    "vatFrac",
-  ];
-  return Object.fromEntries(
-    keys.map((key) => [key, book[key]]),
-  ) as EditableCostBook;
-}
-
-/**
- * Parses a numeric field. An empty or malformed entry becomes NaN rather
- * than a silent 0, so the server rejects it with a field-specific message
- * instead of writing a wrong price.
- */
-function num(value: string): number {
-  if (value.trim() === "") return Number.NaN;
-  return Number(value);
-}
-
-const CONFIDENCE_OPTIONS: DataConfidence[] = ["confirmed", "indicative", "estimated"];
-const ARCH_OPTIONS: Architecture[] = ["hybrid", "grid-tied", "off-grid"];
-const PHASE_OPTIONS: Phase[] = ["1P", "3P"];
-const BATT_CLASS_OPTIONS: BatteryClass[] = ["LV", "HV", "none"];
-const BRANDS = ["Deye", "Solis", "Jinko", "GoodWe", "Huawei"] as const;
-
-function fmt(n: number) {
-  return n.toLocaleString();
-}
-
-// ── Inverter editor ──────────────────────────────────────────────────────────
-
-function InverterRow({
-  inv,
-  onSaved,
-  onDeleted,
-  onDuplicate,
-}: {
-  inv: InverterProduct;
-  onSaved: (updated: InverterProduct) => void;
-  onDeleted: () => void;
-  onDuplicate: () => void;
-}) {
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState<InverterProduct>({ ...inv });
-  const [pending, start] = useTransition();
-  const [error, setError] = useState<string | null>(null);
-
-  function save() {
-    start(async () => {
-      const res = await upsertInverterAction(draft, inv.id);
-      if (res.error) { setError(res.error); return; }
-      setEditing(false);
-      onSaved(draft);
-    });
-  }
-
-  function remove() {
-    if (!confirm(`Delete inverter "${inv.id}"?`)) return;
-    start(async () => {
-      const res = await deleteInverterAction(inv.id);
-      if (res.error) { setError(res.error); return; }
-      onDeleted();
-    });
-  }
-
-  if (!editing) {
-    return (
-      <tr>
-        <td className="admin-cell"><code>{inv.id}</code></td>
-        <td className="admin-cell">{inv.brand}</td>
-        <td className="admin-cell">{inv.model}</td>
-        <td className="admin-cell">{inv.architecture}</td>
-        <td className="admin-cell">{inv.phase}</td>
-        <td className="admin-cell admin-num">{inv.ratedAcKw} kW</td>
-        <td className="admin-cell admin-num">{fmt(inv.price)}</td>
-        <td className="admin-cell">
-          <span className={`conf-badge conf-${inv.confidence}`}>{inv.confidence}</span>
-        </td>
-        <td className="admin-cell">
-          <button className="admin-btn" onClick={() => setEditing(true)}>Edit</button>
-          <button className="admin-btn" onClick={onDuplicate}>Duplicate</button>
-          <button className="admin-btn admin-btn-danger" onClick={remove} disabled={pending}>Delete</button>
-        </td>
-      </tr>
-    );
-  }
-
-  const set = (k: keyof InverterProduct, v: unknown) =>
-    setDraft((d) => ({ ...d, [k]: v }));
-
-  return (
-    <tr className="admin-edit-row">
-      <td colSpan={9}>
-        <div className="admin-edit-grid">
-          <label>ID<input value={draft.id} onChange={(e) => set("id", e.target.value)} /></label>
-          <label>Brand
-            <select value={draft.brand} onChange={(e) => set("brand", e.target.value)}>
-              {BRANDS.map((b) => <option key={b}>{b}</option>)}
-            </select>
-          </label>
-          <label>Model<input value={draft.model} onChange={(e) => set("model", e.target.value)} /></label>
-          <label>Architecture
-            <select value={draft.architecture} onChange={(e) => set("architecture", e.target.value as Architecture)}>
-              {ARCH_OPTIONS.map((a) => <option key={a}>{a}</option>)}
-            </select>
-          </label>
-          <label>Phase
-            <select value={draft.phase} onChange={(e) => set("phase", e.target.value as Phase)}>
-              {PHASE_OPTIONS.map((p) => <option key={p}>{p}</option>)}
-            </select>
-          </label>
-          <label>Battery class
-            <select value={draft.batteryClass} onChange={(e) => set("batteryClass", e.target.value as BatteryClass)}>
-              {BATT_CLASS_OPTIONS.map((b) => <option key={b}>{b}</option>)}
-            </select>
-          </label>
-          <label>Rated AC kW<input type="number" value={draft.ratedAcKw} onChange={(e) => set("ratedAcKw", num(e.target.value))} /></label>
-          <label>Max PV kWp<input type="number" value={draft.maxPvKwp} onChange={(e) => set("maxPvKwp", num(e.target.value))} /></label>
-          <label>MPPTs<input type="number" value={draft.mpptCount} onChange={(e) => set("mpptCount", num(e.target.value))} /></label>
-          <label>Max parallel units<input type="number" value={draft.maxParallelUnits} onChange={(e) => set("maxParallelUnits", num(e.target.value))} /></label>
-          <label>Max batt A<input type="number" value={draft.maxBatteryCurrentA} onChange={(e) => set("maxBatteryCurrentA", num(e.target.value))} /></label>
-          <label>Batt V min<input type="number" value={draft.batteryVoltageMinV ?? ""} onChange={(e) => set("batteryVoltageMinV", e.target.value ? num(e.target.value) : null)} /></label>
-          <label>Batt V max<input type="number" value={draft.batteryVoltageMaxV ?? ""} onChange={(e) => set("batteryVoltageMaxV", e.target.value ? num(e.target.value) : null)} /></label>
-          <label>Efficiency<input type="number" step="0.001" value={draft.efficiencyFrac} onChange={(e) => set("efficiencyFrac", num(e.target.value))} /></label>
-          <label>Price (KES)<input type="number" value={draft.price} onChange={(e) => set("price", num(e.target.value))} /></label>
-          <label>Confidence
-            <select value={draft.confidence} onChange={(e) => set("confidence", e.target.value as DataConfidence)}>
-              {CONFIDENCE_OPTIONS.map((c) => <option key={c}>{c}</option>)}
-            </select>
-          </label>
-        </div>
-        {error && <p className="admin-error">{error}</p>}
-        <div className="admin-edit-actions">
-          <button className="admin-btn admin-btn-primary" onClick={save} disabled={pending}>{pending ? "Saving..." : "Save"}</button>
-          <button className="admin-btn" onClick={() => { setEditing(false); setDraft({ ...inv }); }}>Cancel</button>
-        </div>
-      </td>
-    </tr>
-  );
-}
-
-// ── Panel editor ─────────────────────────────────────────────────────────────
-
-function PanelRow({
-  panel,
-  onSaved,
-  onDeleted,
-  onDuplicate,
-}: {
-  panel: PanelProduct;
-  onSaved: (updated: PanelProduct) => void;
-  onDeleted: () => void;
-  onDuplicate: () => void;
-}) {
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState<PanelProduct>({ ...panel });
-  const [pending, start] = useTransition();
-  const [error, setError] = useState<string | null>(null);
-
-  function save() {
-    start(async () => {
-      const res = await upsertPanelAction(draft, panel.id);
-      if (res.error) { setError(res.error); return; }
-      setEditing(false);
-      onSaved(draft);
-    });
-  }
-
-  function remove() {
-    if (!confirm(`Delete panel "${panel.id}"?`)) return;
-    start(async () => {
-      const res = await deletePanelAction(panel.id);
-      if (res.error) { setError(res.error); return; }
-      onDeleted();
-    });
-  }
-
-  const set = (k: keyof PanelProduct, v: unknown) =>
-    setDraft((d) => ({ ...d, [k]: v }));
-
-  if (!editing) {
-    return (
-      <tr>
-        <td className="admin-cell"><code>{panel.id}</code></td>
-        <td className="admin-cell">{panel.brand}</td>
-        <td className="admin-cell">{panel.model}</td>
-        <td className="admin-cell admin-num">{panel.watts} W</td>
-        <td className="admin-cell admin-num">{fmt(panel.price)}</td>
-        <td className="admin-cell">
-          <span className={`conf-badge conf-${panel.confidence}`}>{panel.confidence}</span>
-        </td>
-        <td className="admin-cell">
-          <button className="admin-btn" onClick={() => setEditing(true)}>Edit</button>
-          <button className="admin-btn" onClick={onDuplicate}>Duplicate</button>
-          <button className="admin-btn admin-btn-danger" onClick={remove} disabled={pending}>Delete</button>
-        </td>
-      </tr>
-    );
-  }
-
-  return (
-    <tr className="admin-edit-row">
-      <td colSpan={7}>
-        <div className="admin-edit-grid">
-          <label>ID<input value={draft.id} onChange={(e) => set("id", e.target.value)} /></label>
-          <label>Brand<input value={draft.brand} onChange={(e) => set("brand", e.target.value)} /></label>
-          <label>Model<input value={draft.model} onChange={(e) => set("model", e.target.value)} /></label>
-          <label>Watts<input type="number" value={draft.watts} onChange={(e) => set("watts", num(e.target.value))} /></label>
-          <label>Vmp (V)<input type="number" step="0.01" value={draft.vmpV} onChange={(e) => set("vmpV", num(e.target.value))} /></label>
-          <label>Voc (V)<input type="number" step="0.01" value={draft.vocV} onChange={(e) => set("vocV", num(e.target.value))} /></label>
-          <label>Isc (A)<input type="number" step="0.01" value={draft.iscA} onChange={(e) => set("iscA", num(e.target.value))} /></label>
-          <label>Gamma (%/C)<input type="number" step="0.0001" value={draft.gammaFracPerC} onChange={(e) => set("gammaFracPerC", num(e.target.value))} /></label>
-          <label>Price (KES)<input type="number" value={draft.price} onChange={(e) => set("price", num(e.target.value))} /></label>
-          <label>Confidence
-            <select value={draft.confidence} onChange={(e) => set("confidence", e.target.value as DataConfidence)}>
-              {CONFIDENCE_OPTIONS.map((c) => <option key={c}>{c}</option>)}
-            </select>
-          </label>
-        </div>
-        {error && <p className="admin-error">{error}</p>}
-        <div className="admin-edit-actions">
-          <button className="admin-btn admin-btn-primary" onClick={save} disabled={pending}>{pending ? "Saving..." : "Save"}</button>
-          <button className="admin-btn" onClick={() => { setEditing(false); setDraft({ ...panel }); }}>Cancel</button>
-        </div>
-      </td>
-    </tr>
-  );
-}
-
-// ── Battery editor ───────────────────────────────────────────────────────────
-
-function BatteryRow({
-  battery,
-  onSaved,
-  onDeleted,
-  onDuplicate,
-}: {
-  battery: BatteryProduct;
-  onSaved: (updated: BatteryProduct) => void;
-  onDeleted: () => void;
-  onDuplicate: () => void;
-}) {
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState<BatteryProduct>({ ...battery });
-  const [pending, start] = useTransition();
-  const [error, setError] = useState<string | null>(null);
-
-  function save() {
-    start(async () => {
-      const res = await upsertBatteryAction(draft, battery.id);
-      if (res.error) { setError(res.error); return; }
-      setEditing(false);
-      onSaved(draft);
-    });
-  }
-
-  function remove() {
-    if (!confirm(`Delete battery "${battery.id}"?`)) return;
-    start(async () => {
-      const res = await deleteBatteryAction(battery.id);
-      if (res.error) { setError(res.error); return; }
-      onDeleted();
-    });
-  }
-
-  const set = (k: keyof BatteryProduct, v: unknown) =>
-    setDraft((d) => ({ ...d, [k]: v }));
-
-  if (!editing) {
-    return (
-      <tr>
-        <td className="admin-cell"><code>{battery.id}</code></td>
-        <td className="admin-cell">{battery.brand}</td>
-        <td className="admin-cell">{battery.model}</td>
-        <td className="admin-cell">{battery.batteryClass}</td>
-        <td className="admin-cell admin-num">{battery.moduleKwh} kWh</td>
-        <td className="admin-cell admin-num">{fmt(battery.price)}</td>
-        <td className="admin-cell">
-          <span className={`conf-badge conf-${battery.confidence}`}>{battery.confidence}</span>
-        </td>
-        <td className="admin-cell">
-          <button className="admin-btn" onClick={() => setEditing(true)}>Edit</button>
-          <button className="admin-btn" onClick={onDuplicate}>Duplicate</button>
-          <button className="admin-btn admin-btn-danger" onClick={remove} disabled={pending}>Delete</button>
-        </td>
-      </tr>
-    );
-  }
-
-  return (
-    <tr className="admin-edit-row">
-      <td colSpan={8}>
-        <div className="admin-edit-grid">
-          <label>ID<input value={draft.id} onChange={(e) => set("id", e.target.value)} /></label>
-          <label>Brand<input value={draft.brand} onChange={(e) => set("brand", e.target.value)} /></label>
-          <label>Model<input value={draft.model} onChange={(e) => set("model", e.target.value)} /></label>
-          <label>Class
-            <select value={draft.batteryClass} onChange={(e) => set("batteryClass", e.target.value as Exclude<BatteryClass, "none">)}>
-              {["LV", "HV"].map((c) => <option key={c}>{c}</option>)}
-            </select>
-          </label>
-          <label>Module kWh<input type="number" step="0.01" value={draft.moduleKwh} onChange={(e) => set("moduleKwh", num(e.target.value))} /></label>
-          <label>Module V<input type="number" step="0.1" value={draft.moduleVoltageV} onChange={(e) => set("moduleVoltageV", num(e.target.value))} /></label>
-          <label>Min modules/bank<input type="number" value={draft.minModulesPerBank} onChange={(e) => set("minModulesPerBank", num(e.target.value))} /></label>
-          <label>Max modules/bank<input type="number" value={draft.maxModulesPerBank} onChange={(e) => set("maxModulesPerBank", num(e.target.value))} /></label>
-          <label>Max banks<input type="number" value={draft.maxBanks} onChange={(e) => set("maxBanks", num(e.target.value))} /></label>
-          <label>Max cont C<input type="number" step="0.1" value={draft.maxContinuousC} onChange={(e) => set("maxContinuousC", num(e.target.value))} /></label>
-          <label>Price (KES)<input type="number" value={draft.price} onChange={(e) => set("price", num(e.target.value))} /></label>
-          <label>BDU price (KES)<input type="number" value={draft.bduPrice} onChange={(e) => set("bduPrice", num(e.target.value))} /></label>
-          <label>Confidence
-            <select value={draft.confidence} onChange={(e) => set("confidence", e.target.value as DataConfidence)}>
-              {CONFIDENCE_OPTIONS.map((c) => <option key={c}>{c}</option>)}
-            </select>
-          </label>
-        </div>
-        {error && <p className="admin-error">{error}</p>}
-        <div className="admin-edit-actions">
-          <button className="admin-btn admin-btn-primary" onClick={save} disabled={pending}>{pending ? "Saving..." : "Save"}</button>
-          <button className="admin-btn" onClick={() => { setEditing(false); setDraft({ ...battery }); }}>Cancel</button>
-        </div>
-      </td>
-    </tr>
-  );
-}
-
-// ── Cost book editor ─────────────────────────────────────────────────────────
-
-function EvChargerRow({
-  charger,
-  onSaved,
-  onDeleted,
-  onDuplicate,
-}: {
-  charger: EvChargerProduct;
-  onSaved: (updated: EvChargerProduct) => void;
-  onDeleted: () => void;
-  onDuplicate: () => void;
-}) {
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState<EvChargerProduct>({ ...charger });
-  const [pending, start] = useTransition();
-  const [error, setError] = useState<string | null>(null);
-
-  function save() {
-    start(async () => {
-      const res = await upsertEvChargerAction(draft, charger.id);
-      if (res.error) { setError(res.error); return; }
-      setEditing(false);
-      onSaved(draft);
-    });
-  }
-
-  function remove() {
-    if (!confirm(`Delete EV charger "${charger.id}"?`)) return;
-    start(async () => {
-      const res = await deleteEvChargerAction(charger.id);
-      if (res.error) { setError(res.error); return; }
-      onDeleted();
-    });
-  }
-
-  const set = (k: keyof EvChargerProduct, v: unknown) =>
-    setDraft((d) => ({ ...d, [k]: v }));
-
-  if (!editing) {
-    return (
-      <tr>
-        <td className="admin-cell"><code>{charger.id}</code></td>
-        <td className="admin-cell">{charger.brand}</td>
-        <td className="admin-cell">{charger.model}</td>
-        <td className="admin-cell">{charger.type}</td>
-        <td className="admin-cell admin-num">{charger.ratedKw} kW</td>
-        <td className="admin-cell admin-num">{fmt(charger.price)}</td>
-        <td className="admin-cell">
-          <span className={`conf-badge conf-${charger.confidence}`}>{charger.confidence}</span>
-        </td>
-        <td className="admin-cell">
-          <button className="admin-btn" onClick={() => setEditing(true)}>Edit</button>
-          <button className="admin-btn" onClick={onDuplicate}>Duplicate</button>
-          <button className="admin-btn admin-btn-danger" onClick={remove} disabled={pending}>Delete</button>
-        </td>
-      </tr>
-    );
-  }
-
-  return (
-    <tr className="admin-edit-row">
-      <td colSpan={8}>
-        <div className="admin-edit-grid">
-          <label>ID<input value={draft.id} onChange={(e) => set("id", e.target.value)} /></label>
-          <label>Brand<input value={draft.brand} onChange={(e) => set("brand", e.target.value)} /></label>
-          <label>Model<input value={draft.model} onChange={(e) => set("model", e.target.value)} /></label>
-          <label>Type
-            <select value={draft.type} onChange={(e) => set("type", e.target.value as "AC" | "DC")}>
-              {["AC", "DC"].map((c) => <option key={c}>{c}</option>)}
-            </select>
-          </label>
-          <label>Rated Power (kW)<input type="number" step="0.1" value={draft.ratedKw} onChange={(e) => set("ratedKw", num(e.target.value))} /></label>
-          <label>Ports<input type="number" value={draft.ports} onChange={(e) => set("ports", num(e.target.value))} /></label>
-          <label>Price (KES)<input type="number" value={draft.price} onChange={(e) => set("price", num(e.target.value))} /></label>
-          <label>Confidence
-            <select value={draft.confidence} onChange={(e) => set("confidence", e.target.value as DataConfidence)}>
-              {CONFIDENCE_OPTIONS.map((c) => <option key={c}>{c}</option>)}
-            </select>
-          </label>
-        </div>
-        {error && <p className="admin-error">{error}</p>}
-        <div className="admin-edit-actions">
-          <button className="admin-btn admin-btn-primary" onClick={save} disabled={pending}>{pending ? "Saving..." : "Save"}</button>
-          <button className="admin-btn" onClick={() => { setEditing(false); setDraft({ ...charger }); }}>Cancel</button>
-        </div>
-      </td>
-    </tr>
-  );
-}
-
-function CostBookEditor({ costBook }: { costBook: CostBook }) {
-  const [draft, setDraft] = useState<EditableCostBook>(toEditableCostBook(costBook));
-  const [pending, start] = useTransition();
-  const [error, setError] = useState<string | null>(null);
-  const [saved, setSaved] = useState(false);
-
-  const set = (k: EditableCostKey, v: number) => {
-    setSaved(false);
-    setDraft((d) => ({ ...d, [k]: v }));
-  };
-
-  function save() {
-    setError(null);
-    start(async () => {
-      const res = await upsertCostBookAction(draft);
-      if (res.error) { setError(res.error); return; }
-      setSaved(true);
-    });
-  }
-
-  const pct = (value: number) =>
-    Number.isFinite(value) ? `${(value * 100).toFixed(1)}%` : "-";
-
-  return (
-    <div>
-      <p className="admin-section-title">
-        Balance-of-system rates, in {costBook.currency} ({costBook.region})
-      </p>
-      <p className="admin-hint">
-        These rates apply to every quote the engine produces. Currency, region,
-        and source identify the cost book and are not editable here.
-      </p>
-
-      <div className="admin-edit-grid">
-        {COST_MONEY_FIELDS.map((field) => (
-          <label key={field.key}>
-            {field.label} <span className="admin-field-unit">({field.per})</span>
-            <input
-              type="number"
-              value={draft[field.key]}
-              onChange={(e) => set(field.key, num(e.target.value))}
-            />
-          </label>
-        ))}
-        <label>
-          Installation <span className="admin-field-unit">(fraction = {pct(draft.installationFrac)})</span>
-          <input
-            type="number"
-            step="0.01"
-            value={draft.installationFrac}
-            onChange={(e) => set("installationFrac", num(e.target.value))}
-          />
-        </label>
-        <label>
-          VAT <span className="admin-field-unit">(fraction = {pct(draft.vatFrac)})</span>
-          <input
-            type="number"
-            step="0.01"
-            value={draft.vatFrac}
-            onChange={(e) => set("vatFrac", num(e.target.value))}
-          />
-        </label>
-      </div>
-
-      {error && <p className="admin-error">{error}</p>}
-      {saved && !error && (
-        <p className="admin-ok is-inline">
-          Saved. New assessments use these rates immediately.
-        </p>
-      )}
-      <div className="admin-edit-actions">
-        <button className="admin-btn admin-btn-primary" onClick={save} disabled={pending}>
-          {pending ? "Saving..." : "Save rates"}
-        </button>
-        <button
-          className="admin-btn"
-          onClick={() => { setDraft(toEditableCostBook(costBook)); setError(null); setSaved(false); }}
-          disabled={pending}
-        >
-          Undo Changes</button>
-        
-      </div>
-    </div>
-  );
-}
-
-// ── Main editor ──────────────────────────────────────────────────────────────
 
 export function CatalogEditor({ inverters: initInverters, panels: initPanels, batteries: initBatteries, evChargers: initEvChargers, costBook, auditLog }: Props) {
   const [tab, setTab] = useState<Tab>("inverters");
@@ -766,6 +227,8 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
     setNewPanel((d) => ({ ...d, [k]: v }));
   const setBatt = (k: keyof BatteryProduct, v: unknown) =>
     setNewBattery((d) => ({ ...d, [k]: v }));
+  const setEv = (k: keyof EvChargerProduct, v: unknown) =>
+    setNewEvCharger((d) => ({ ...d, [k]: v }));
 
   return (
     <div className="admin-editor">
@@ -860,24 +323,7 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
           {addingInverter && (
             <div className="admin-new-item">
               <p className="admin-section-title">New Inverter</p>
-              <div className="admin-edit-grid">
-                <label>ID<input placeholder="e.g. deye-hv-75" value={newInv.id} onChange={(e) => setInv("id", e.target.value)} /></label>
-                <label>Brand<select value={newInv.brand} onChange={(e) => setInv("brand", e.target.value)}>{BRANDS.map((b) => <option key={b}>{b}</option>)}</select></label>
-                <label>Model<input value={newInv.model} onChange={(e) => setInv("model", e.target.value)} /></label>
-                <label>Architecture<select value={newInv.architecture} onChange={(e) => setInv("architecture", e.target.value as Architecture)}>{ARCH_OPTIONS.map((a) => <option key={a}>{a}</option>)}</select></label>
-                <label>Phase<select value={newInv.phase} onChange={(e) => setInv("phase", e.target.value as Phase)}>{PHASE_OPTIONS.map((p) => <option key={p}>{p}</option>)}</select></label>
-                <label>Battery class<select value={newInv.batteryClass} onChange={(e) => setInv("batteryClass", e.target.value as BatteryClass)}>{BATT_CLASS_OPTIONS.map((b) => <option key={b}>{b}</option>)}</select></label>
-                <label>Rated AC kW<input type="number" value={newInv.ratedAcKw} onChange={(e) => setInv("ratedAcKw", num(e.target.value))} /></label>
-                <label>Max PV kWp<input type="number" value={newInv.maxPvKwp} onChange={(e) => setInv("maxPvKwp", num(e.target.value))} /></label>
-                <label>MPPTs<input type="number" value={newInv.mpptCount} onChange={(e) => setInv("mpptCount", num(e.target.value))} /></label>
-                <label>Max parallel<input type="number" value={newInv.maxParallelUnits} onChange={(e) => setInv("maxParallelUnits", num(e.target.value))} /></label>
-                <label>Max batt A<input type="number" value={newInv.maxBatteryCurrentA} onChange={(e) => setInv("maxBatteryCurrentA", num(e.target.value))} /></label>
-                <label>Batt V min<input type="number" value={newInv.batteryVoltageMinV ?? ""} onChange={(e) => setInv("batteryVoltageMinV", e.target.value ? num(e.target.value) : null)} /></label>
-                <label>Batt V max<input type="number" value={newInv.batteryVoltageMaxV ?? ""} onChange={(e) => setInv("batteryVoltageMaxV", e.target.value ? num(e.target.value) : null)} /></label>
-                <label>Efficiency<input type="number" step="0.001" value={newInv.efficiencyFrac} onChange={(e) => setInv("efficiencyFrac", num(e.target.value))} /></label>
-                <label>Price (KES)<input type="number" value={newInv.price} onChange={(e) => setInv("price", num(e.target.value))} /></label>
-                <label>Confidence<select value={newInv.confidence} onChange={(e) => setInv("confidence", e.target.value as DataConfidence)}>{CONFIDENCE_OPTIONS.map((c) => <option key={c}>{c}</option>)}</select></label>
-              </div>
+              <InverterFields value={newInv} set={setInv} idPlaceholder="e.g. deye-hv-75" />
               {addError && <p className="admin-error">{addError}</p>}
               <div className="admin-edit-actions">
                 <button className="admin-btn admin-btn-primary" onClick={saveNewInverter} disabled={pending}>{pending ? "Saving..." : "Save"}</button>
@@ -934,18 +380,7 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
           {addingPanel && (
             <div className="admin-new-item">
               <p className="admin-section-title">New Panel</p>
-              <div className="admin-edit-grid">
-                <label>ID<input placeholder="e.g. jinko-650" value={newPanel.id} onChange={(e) => setPnl("id", e.target.value)} /></label>
-                <label>Brand<input value={newPanel.brand} onChange={(e) => setPnl("brand", e.target.value)} /></label>
-                <label>Model<input value={newPanel.model} onChange={(e) => setPnl("model", e.target.value)} /></label>
-                <label>Watts<input type="number" value={newPanel.watts} onChange={(e) => setPnl("watts", num(e.target.value))} /></label>
-                <label>Vmp (V)<input type="number" step="0.01" value={newPanel.vmpV} onChange={(e) => setPnl("vmpV", num(e.target.value))} /></label>
-                <label>Voc (V)<input type="number" step="0.01" value={newPanel.vocV} onChange={(e) => setPnl("vocV", num(e.target.value))} /></label>
-                <label>Isc (A)<input type="number" step="0.01" value={newPanel.iscA} onChange={(e) => setPnl("iscA", num(e.target.value))} /></label>
-                <label>Gamma (%/C)<input type="number" step="0.0001" value={newPanel.gammaFracPerC} onChange={(e) => setPnl("gammaFracPerC", num(e.target.value))} /></label>
-                <label>Price (KES)<input type="number" value={newPanel.price} onChange={(e) => setPnl("price", num(e.target.value))} /></label>
-                <label>Confidence<select value={newPanel.confidence} onChange={(e) => setPnl("confidence", e.target.value as DataConfidence)}>{CONFIDENCE_OPTIONS.map((c) => <option key={c}>{c}</option>)}</select></label>
-              </div>
+              <PanelFields value={newPanel} set={setPnl} idPlaceholder="e.g. jinko-650" />
               {addError && <p className="admin-error">{addError}</p>}
               <div className="admin-edit-actions">
                 <button className="admin-btn admin-btn-primary" onClick={saveNewPanel} disabled={pending}>{pending ? "Saving..." : "Save"}</button>
@@ -1002,21 +437,7 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
           {addingBattery && (
             <div className="admin-new-item">
               <p className="admin-section-title">New Battery</p>
-              <div className="admin-edit-grid">
-                <label>ID<input placeholder="e.g. dyness-stack100-v2" value={newBattery.id} onChange={(e) => setBatt("id", e.target.value)} /></label>
-                <label>Brand<input value={newBattery.brand} onChange={(e) => setBatt("brand", e.target.value)} /></label>
-                <label>Model<input value={newBattery.model} onChange={(e) => setBatt("model", e.target.value)} /></label>
-                <label>Class<select value={newBattery.batteryClass} onChange={(e) => setBatt("batteryClass", e.target.value as "LV" | "HV")}>{["LV", "HV"].map((c) => <option key={c}>{c}</option>)}</select></label>
-                <label>Module kWh<input type="number" step="0.01" value={newBattery.moduleKwh} onChange={(e) => setBatt("moduleKwh", num(e.target.value))} /></label>
-                <label>Module V<input type="number" step="0.1" value={newBattery.moduleVoltageV} onChange={(e) => setBatt("moduleVoltageV", num(e.target.value))} /></label>
-                <label>Min mod/bank<input type="number" value={newBattery.minModulesPerBank} onChange={(e) => setBatt("minModulesPerBank", num(e.target.value))} /></label>
-                <label>Max mod/bank<input type="number" value={newBattery.maxModulesPerBank} onChange={(e) => setBatt("maxModulesPerBank", num(e.target.value))} /></label>
-                <label>Max banks<input type="number" value={newBattery.maxBanks} onChange={(e) => setBatt("maxBanks", num(e.target.value))} /></label>
-                <label>Max cont C<input type="number" step="0.1" value={newBattery.maxContinuousC} onChange={(e) => setBatt("maxContinuousC", num(e.target.value))} /></label>
-                <label>Price (KES)<input type="number" value={newBattery.price} onChange={(e) => setBatt("price", num(e.target.value))} /></label>
-                <label>BDU price (KES)<input type="number" value={newBattery.bduPrice} onChange={(e) => setBatt("bduPrice", num(e.target.value))} /></label>
-                <label>Confidence<select value={newBattery.confidence} onChange={(e) => setBatt("confidence", e.target.value as DataConfidence)}>{CONFIDENCE_OPTIONS.map((c) => <option key={c}>{c}</option>)}</select></label>
-              </div>
+              <BatteryFields value={newBattery} set={setBatt} idPlaceholder="e.g. dyness-stack100-v2" />
               {addError && <p className="admin-error">{addError}</p>}
               <div className="admin-edit-actions">
                 <button className="admin-btn admin-btn-primary" onClick={saveNewBattery} disabled={pending}>{pending ? "Saving..." : "Save"}</button>
@@ -1059,24 +480,7 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
           {addingEvCharger && (
             <div className="admin-new-item">
               <h3 className="admin-section-title">New EV Charger</h3>
-              <div className="admin-edit-grid">
-                <label>ID<input value={newEvCharger.id} onChange={(e) => setNewEvCharger((d) => ({ ...d, id: e.target.value }))} /></label>
-                <label>Brand<input value={newEvCharger.brand} onChange={(e) => setNewEvCharger((d) => ({ ...d, brand: e.target.value }))} /></label>
-                <label>Model<input value={newEvCharger.model} onChange={(e) => setNewEvCharger((d) => ({ ...d, model: e.target.value }))} /></label>
-                <label>Type
-                  <select value={newEvCharger.type} onChange={(e) => setNewEvCharger((d) => ({ ...d, type: e.target.value as "AC" | "DC" }))}>
-                    {["AC", "DC"].map((c) => <option key={c}>{c}</option>)}
-                  </select>
-                </label>
-                <label>Rated Power (kW)<input type="number" step="0.1" value={newEvCharger.ratedKw} onChange={(e) => setNewEvCharger((d) => ({ ...d, ratedKw: num(e.target.value) }))} /></label>
-                <label>Ports<input type="number" value={newEvCharger.ports} onChange={(e) => setNewEvCharger((d) => ({ ...d, ports: num(e.target.value) }))} /></label>
-                <label>Price (KES)<input type="number" value={newEvCharger.price} onChange={(e) => setNewEvCharger((d) => ({ ...d, price: num(e.target.value) }))} /></label>
-                <label>Confidence
-                  <select value={newEvCharger.confidence} onChange={(e) => setNewEvCharger((d) => ({ ...d, confidence: e.target.value as DataConfidence }))}>
-                    {CONFIDENCE_OPTIONS.map((c) => <option key={c}>{c}</option>)}
-                  </select>
-                </label>
-              </div>
+              <EvChargerFields value={newEvCharger} set={setEv} />
               {addError && <p className="admin-error">{addError}</p>}
               <div className="admin-edit-actions">
                 <button className="admin-btn admin-btn-primary" onClick={saveNewEvCharger} disabled={pending}>{pending ? "Saving..." : "Save"}</button>

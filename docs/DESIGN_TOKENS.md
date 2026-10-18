@@ -46,6 +46,20 @@ to Google from the browser and `font-src 'self'` still holds.
 - Do not reference variables that are not defined in `globals.css`; an
   undefined variable silently falls back and drifts off-brand.
 
+## Shared components
+
+Repeated markup lives in small components that render the classes above, so
+pages stay consistent without copying it:
+
+- `workspace/admin/admin-ui.tsx`: `AdminPill` (status and plan labels),
+  `AdminStats` (headline count tiles) and `AdminKpi` (labelled figures).
+- `features/water/components/borehole-ui.tsx`: `Section` (titled card) and
+  `Kv` (label and value), used by every borehole tab.
+- `admin/catalog/catalog-fields.tsx`: one field grid per catalog product,
+  shared by the add form and the row editor.
+- `features/decision-platform/components/record-details.tsx`: `StatusBadge`
+  and `RecordDetails` for the record lists on the quotes and costs page.
+
 ## Remaining inline styles
 
 These are deliberate and carry an ESLint exception with the reason:

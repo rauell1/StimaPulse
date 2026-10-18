@@ -7,6 +7,7 @@ import { db } from "@/db";
 import { organizations, waitlistEntries, emailSubscribers, auditEvents, accessInvitations } from "@/db/schema";
 import { count, eq } from "drizzle-orm";
 import { ADMIN_GROUPS } from "./admin-groups";
+import { AdminStats } from "./admin-ui";
 
 export const dynamic = "force-dynamic";
 
@@ -47,20 +48,13 @@ export default async function AdminHubPage() {
         </div>
 
         {/* Quick stats strip */}
-        <div className="admin-stats">
-          {[
-            { label: "Workspaces", value: stats.orgs },
-            { label: "VIP & Invites", value: stats.invites },
-            { label: "Waitlist", value: stats.waitlist },
-            { label: "Subscribers", value: stats.subscribers },
-            { label: "Audit events", value: stats.recentEvents },
-          ].map(stat => (
-            <div key={stat.label} className="admin-stat">
-              <div className="admin-stat-value">{stat.value}</div>
-              <div className="admin-stat-label">{stat.label}</div>
-            </div>
-          ))}
-        </div>
+        <AdminStats stats={[
+          { label: "Workspaces", value: stats.orgs },
+          { label: "VIP & Invites", value: stats.invites },
+          { label: "Waitlist", value: stats.waitlist },
+          { label: "Subscribers", value: stats.subscribers },
+          { label: "Audit events", value: stats.recentEvents },
+        ]} />
 
         {/* Priority Quick Actions for Onboarding & Revenue */}
         <div className="admin-card-grid is-wide">

@@ -4,6 +4,7 @@ import { useState, useMemo } from "react";
 import type { AccessOverview } from "@/features/access-invitations/service";
 import { NotificationForm, RevokeForm } from "./notification-form";
 import { LocalTime } from "@/components/local-time";
+import { AdminPill } from "../admin-ui";
 
 export function InvitesTable({ entries }: { entries: AccessOverview[] }) {
   const [search, setSearch] = useState("");
@@ -104,9 +105,9 @@ export function InvitesTable({ entries }: { entries: AccessOverview[] }) {
                       {entry.email}
                     </td>
                     <td>
-                      <span className={entry.hasOrganization ? "admin-pill is-moss is-strong" : isConfirmed ? "admin-pill is-moss" : "admin-pill"}>
+                      <AdminPill tones={entry.hasOrganization ? ["moss", "strong"] : isConfirmed ? ["moss"] : []}>
                         {accessStatus}
-                      </span>
+                      </AdminPill>
                     </td>
                     <td className="is-muted">
                       {entry.notifiedAt ? (

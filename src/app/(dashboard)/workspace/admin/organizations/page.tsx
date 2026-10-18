@@ -13,6 +13,7 @@ import { PlanPaymentEditor, OrganizationPlanDialog } from "@/features/billing/or
 import { confirmPlanPaymentAction } from "@/features/billing/actions";
 import { ConfirmSubmitButton } from "@/features/operations/confirm-submit-button";
 import { suspendOrgAction, reinstateOrgAction } from "./actions";
+import { AdminPill, AdminStats } from "../admin-ui";
 
 export const dynamic = "force-dynamic";
 
@@ -38,13 +39,13 @@ interface OrgRow {
 function PlanBadge({ tier }: { tier: string | null }) {
   const t = (tier ?? "free") as PlanTier;
 
-  return <span className={t === "free" ? "admin-pill is-plan" : "admin-pill is-plan is-pro"}>{t}</span>;
+  return <AdminPill tones={t === "free" ? ["plan"] : ["plan", "pro"]}>{t}</AdminPill>;
 }
 
 function StatusBadge({ deletedAt }: { deletedAt: Date | null }) {
   return deletedAt
-    ? <span className="admin-pill is-warn">Suspended</span>
-    : <span className="admin-pill is-ok">Workspace active</span>;
+    ? <AdminPill tones={["warn"]}>Suspended</AdminPill>
+    : <AdminPill tones={["ok"]}>Workspace active</AdminPill>;
 }
 
 function formatDate(d: Date | null): string {
@@ -123,19 +124,12 @@ export default async function OrganizationsAdminPage() {
       {hasPermanentEnterpriseAccess(session.user) && <p className="field-hint">Your own account has permanent Pro access; plan badges show it for verified administrator owners.</p>}
       <Link className="text-link" href="/workspace/admin/plan-requests">Review plan requests and payment history</Link>
       {/* Summary strip */}
-      <div className="admin-stats is-fill">
-        {[
+      <AdminStats fill stats={[
           { label: "Organizations", value: orgs.length },
           { label: "Active", value: orgs.filter((o) => !o.deletedAt).length },
           { label: "Suspended", value: orgs.filter((o) => !!o.deletedAt).length },
           { label: "Pro", value: orgs.filter((o) => effectivePlan({ ...o, permanentEnterpriseAccess: o.ownerHasPermanentProAccess || (o.currentUserMember && hasPermanentEnterpriseAccess(session.user)) }) !== "free" && !o.deletedAt).length },
-        ].map((stat) => (
-          <div key={stat.label} className="admin-stat">
-            <div className="admin-stat-value">{stat.value}</div>
-            <div className="admin-stat-label">{stat.label}</div>
-          </div>
-        ))}
-      </div>
+      ]} />
 
       {/* Error state */}
       {fetchError && (

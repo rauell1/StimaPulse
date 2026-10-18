@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { isSuperAdmin } from "@/lib/admin";
+import { AdminPill } from "../admin-ui";
 
 export const dynamic = "force-dynamic";
 
@@ -71,9 +72,9 @@ export default async function FeatureFlagsPage() {
                   {flag.description}
                 </td>
                 <td>
-                  <span className="admin-pill">
+                  <AdminPill>
                     Coming soon
-                  </span>
+                  </AdminPill>
                 </td>
               </tr>
             ))}

@@ -5,6 +5,7 @@ import { db } from "@/db";
 import { organizations, organizationMembers, waitlistEntries, emailSubscribers, calculationRuns, apiUsage } from "@/db/schema";
 import { count, gte, eq, sql } from "drizzle-orm";
 import { logger } from "@/lib/observability/logger";
+import { AdminKpi } from "../admin-ui";
 
 export const dynamic = "force-dynamic";
 
@@ -120,29 +121,10 @@ export default async function AnalyticsPage() {
 
       {/* Primary KPI Grid */}
       <div className="admin-kpi-grid">
-        <div className="admin-panel">
-          <div className="admin-kpi-label">Workspaces</div>
-          <div className="admin-kpi-value">{stats.totalOrgs ?? "Unavailable"}</div>
-          <div className="admin-kpi-foot is-positive">{stats.newOrgs === null ? "No data" : `+${stats.newOrgs} this week`}</div>
-        </div>
-
-        <div className="admin-panel">
-          <div className="admin-kpi-label">Total users</div>
-          <div className="admin-kpi-value">{stats.totalMembers ?? "Unavailable"}</div>
-          <div className="admin-kpi-foot">Active members</div>
-        </div>
-
-        <div className="admin-panel">
-          <div className="admin-kpi-label">Waitlist sign-ups</div>
-          <div className="admin-kpi-value">{stats.totalWaitlist ?? "Unavailable"}</div>
-          <div className="admin-kpi-foot is-positive">{stats.confirmedWaitlist === null ? "No data" : `${stats.confirmedWaitlist} confirmed emails`}</div>
-        </div>
-
-        <div className="admin-panel">
-          <div className="admin-kpi-label">Calculation runs</div>
-          <div className="admin-kpi-value">{stats.totalRuns ?? "Unavailable"}</div>
-          <div className="admin-kpi-foot is-positive">{stats.newRuns === null ? "No data" : `+${stats.newRuns} this week`}</div>
-        </div>
+        <AdminKpi label="Workspaces" value={stats.totalOrgs ?? "Unavailable"} footTone="positive" foot={stats.newOrgs === null ? "No data" : `+${stats.newOrgs} this week`} />
+        <AdminKpi label="Total users" value={stats.totalMembers ?? "Unavailable"} foot="Active members" />
+        <AdminKpi label="Waitlist sign-ups" value={stats.totalWaitlist ?? "Unavailable"} footTone="positive" foot={stats.confirmedWaitlist === null ? "No data" : `${stats.confirmedWaitlist} confirmed emails`} />
+        <AdminKpi label="Calculation runs" value={stats.totalRuns ?? "Unavailable"} footTone="positive" foot={stats.newRuns === null ? "No data" : `+${stats.newRuns} this week`} />
       </div>
 
       <div className="admin-analytics-grid">
@@ -184,11 +166,7 @@ export default async function AnalyticsPage() {
             <progress className="admin-meter" max={100} value={waitlistConversion ?? 0} aria-label="Confirmed emails" />
           </div>
 
-          <div className="admin-panel is-grow">
-            <div className="admin-kpi-label">AI requests</div>
-            <div className="admin-kpi-value is-small">{stats.aiCalls ?? "Unavailable"} {stats.aiCalls !== null && <span className="admin-kpi-unit">calls</span>}</div>
-            <div className="admin-kpi-foot is-plain">All time</div>
-          </div>
+          <AdminKpi grow small label="AI requests" value={<>{stats.aiCalls ?? "Unavailable"} {stats.aiCalls !== null && <span className="admin-kpi-unit">calls</span>}</>} footTone="plain" foot="All time" />
         </div>
       </div>
     </div>
