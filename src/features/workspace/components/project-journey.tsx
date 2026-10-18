@@ -28,11 +28,14 @@ export function ProjectJourney({
 }) {
   const pathname = usePathname();
   const isOverviewPage = !!(pathname && pathname.endsWith(scenarioId));
+  // With a final calculation, "3. Results" is its own page (the report), so
+  // scrolling the overview no longer highlights it.
+  const tracksScroll = isOverviewPage && !proposalRunId;
   const [scrolledStage, setScrolledStage] = useState<ProjectStage>(initialStage);
-  const activeStage = isOverviewPage ? scrolledStage : initialStage;
+  const activeStage = tracksScroll ? scrolledStage : initialStage;
 
   useEffect(() => {
-    if (!isOverviewPage) return;
+    if (!tracksScroll) return;
 
     const handleHashChange = () => {
       const hash = window.location.hash;
@@ -60,12 +63,18 @@ export function ProjectJourney({
       window.removeEventListener("hashchange", handleHashChange);
       window.removeEventListener("scroll", handleScroll);
     };
-  }, [isOverviewPage, scenarioId, proposalRunId]);
+  }, [tracksScroll, scenarioId]);
 
   const stages = [
     { id: "overview", label: "1. Project", href: `/workspace/projects/${scenarioId}` },
     { id: "assessment", label: "2. Assessment", href: `/workspace/projects/${scenarioId}/assessment` },
-    { id: "recommendation", label: "3. Results", href: `/workspace/projects/${scenarioId}#recommendation` },
+    {
+      id: "recommendation",
+      label: "3. Results",
+      // The latest final (authoritative) report; before one exists, the
+      // project page explains what is still needed.
+      href: proposalRunId ? `/workspace/projects/${scenarioId}/report/${proposalRunId}` : `/workspace/projects/${scenarioId}#recommendation`,
+    },
     {
       id: "proposal",
       label: "4. Proposal",

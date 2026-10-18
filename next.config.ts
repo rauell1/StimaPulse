@@ -46,6 +46,7 @@ const nextConfig: NextConfig = {
     "/og/**": ["./src/features/marketing/og-fonts/*.otf"],
     "/workspace/projects/*/proposal/*": ["./src/lib/reports/fonts/NotoSans-Regular.ttf", "./node_modules/@napi-rs/canvas*/**/*"],
     "/api/runs/*/export/*": ["./src/lib/reports/fonts/NotoSans-Regular.ttf", "./node_modules/@napi-rs/canvas*/**/*"],
+    "/api/runs/*/figures/*": ["./src/lib/reports/fonts/NotoSans-Regular.ttf", "./node_modules/@napi-rs/canvas*/**/*"],
     "/api/scan-worker": [
       "./node_modules/@napi-rs/canvas*/**/*",
       "./node_modules/pdf-parse/dist/**/*",

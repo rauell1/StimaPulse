@@ -1,0 +1,1084 @@
+{
+  "capturedAt": "2026-10-17",
+  "base": "https://stimapulse.com",
+  "commit": "b454a65",
+  "account": "Platform admin account (Pro organization). The Free E2E account returned 401 Invalid email or password, so no Free-plan baseline exists.",
+  "testData": "Read-only. Existing completed option (project 'FRED', run 048aab22, calculated 2026-10-14) in the admin's own organization. All non-GET requests were blocked in the browser, so nothing was saved. No test organization could be created: the product allows one organization per user and has no admin tool to create one.",
+  "devices": {
+    "desktop": "1440x900",
+    "pixel7": "Playwright Pixel 7",
+    "w320": "320x640 touch"
+  },
+  "journey": {
+    "signInApiMs": 497,
+    "firstFinishedCalculation": "Not measured: needs a new calculation, which needs the test organization. The 17 Oct walkthrough recorded two blocked Calculate attempts (6 required fields) before it succeeded.",
+    "clicksHomeToReport": "Home > Review recommendation > Calculation history badge (3 clicks, and the first badge opened the quick estimate). '3. Results' on the project page links to the project summary.",
+    "clicksHomeToProposal": "Home > Review recommendation > Open proposal (2 clicks)"
+  },
+  "pageHeightsPx": {
+    "desktop:new-assessment": 3243,
+    "desktop:project-option": 2048,
+    "desktop:report": 14635,
+    "desktop:proposal": 11825,
+    "pixel7:new-assessment": 5174,
+    "pixel7:project-option": 2921,
+    "pixel7:report": 20973,
+    "pixel7:proposal": 10723,
+    "w320:new-assessment": 6605,
+    "w320:project-option": 3072,
+    "w320:report": 24428,
+    "w320:proposal": 11930
+  },
+  "consoleErrors": 0,
+  "overflowingControlsAt320": 0,
+  "lighthouseMobile": {
+    "home": {
+      "performance": 87,
+      "lcpMs": 2606,
+      "cls": 0,
+      "tbtMs": 418,
+      "fcpMs": 888,
+      "ttfbMs": 31,
+      "jsKb": 209,
+      "finalUrl": "/workspace"
+    },
+    "project": {
+      "performance": 92,
+      "lcpMs": 2291,
+      "cls": 0,
+      "tbtMs": 295,
+      "fcpMs": 941,
+      "ttfbMs": 31,
+      "jsKb": 213,
+      "finalUrl": "/workspace/projects/{scenarioId}"
+    },
+    "report": {
+      "performance": 82,
+      "lcpMs": 3032,
+      "cls": 0,
+      "tbtMs": 478,
+      "fcpMs": 1364,
+      "ttfbMs": 31,
+      "jsKb": 230,
+      "finalUrl": "/workspace/projects/{scenarioId}/report/{runId}"
+    },
+    "proposal": {
+      "performance": 50,
+      "lcpMs": 9004,
+      "cls": 0,
+      "tbtMs": 340,
+      "fcpMs": 7385,
+      "ttfbMs": 34,
+      "jsKb": 216,
+      "finalUrl": "/workspace/projects/{scenarioId}/proposal/{runId}"
+    }
+  },
+  "lighthouseNote": "Lighthouse navigation runs (mobile emulation, median of 2). INP needs real interaction, so total blocking time (tbtMs) is recorded as the lab proxy for INP.",
+  "serverTiming": {
+    "home": {
+      "status": 200,
+      "ttfbMedianMs": 324,
+      "fullHtmlMedianMs": 328,
+      "htmlKb": 49
+    },
+    "projects": {
+      "status": 200,
+      "ttfbMedianMs": 193,
+      "fullHtmlMedianMs": 235,
+      "htmlKb": 70
+    },
+    "project": {
+      "status": 200,
+      "ttfbMedianMs": 214,
+      "fullHtmlMedianMs": 254,
+      "htmlKb": 69
+    },
+    "report": {
+      "status": 200,
+      "ttfbMedianMs": 187,
+      "fullHtmlMedianMs": 268,
+      "htmlKb": 607
+    },
+    "proposal": {
+      "status": 200,
+      "ttfbMedianMs": 193,
+      "fullHtmlMedianMs": 1457,
+      "htmlKb": 2331
+    },
+    "quotes": {
+      "status": 200,
+      "ttfbMedianMs": 218,
+      "fullHtmlMedianMs": 221,
+      "htmlKb": 46
+    },
+    "plan": {
+      "status": 200,
+      "ttfbMedianMs": 205,
+      "fullHtmlMedianMs": 211,
+      "htmlKb": 182
+    }
+  },
+  "serverTimingNote": "Median of 5 authenticated GETs from the cloud runner. fullHtmlMedianMs includes the streamed body; htmlKb is the HTML document size.",
+  "htmlFindings": {
+    "proposal": "2.33 MB HTML, of which 28 base64 data images total 2.0 MB",
+    "report": "0.6 MB HTML, 18 inline SVG charts (93 KB) and 450 KB inline RSC payload"
+  },
+  "bundles": {
+    "/account": {
+      "firstLoadJsKb": 1071,
+      "firstLoadJsGzipKb": 300
+    },
+    "/account/delete": {
+      "firstLoadJsKb": 1065,
+      "firstLoadJsGzipKb": 298
+    },
+    "/account/deleted": {
+      "firstLoadJsKb": 1065,
+      "firstLoadJsGzipKb": 298
+    },
+    "/account/deletion-pending": {
+      "firstLoadJsKb": 1065,
+      "firstLoadJsGzipKb": 298
+    },
+    "/auth/[view]": {
+      "firstLoadJsKb": 1065,
+      "firstLoadJsGzipKb": 298
+    },
+    "/auth/invite": {
+      "firstLoadJsKb": 1069,
+      "firstLoadJsGzipKb": 300
+    },
+    "/auth/register": {
+      "firstLoadJsKb": 1069,
+      "firstLoadJsGzipKb": 300
+    },
+    "/auth/sign-in": {
+      "firstLoadJsKb": 1071,
+      "firstLoadJsGzipKb": 300
+    },
+    "/workspace": {
+      "firstLoadJsKb": 1292,
+      "firstLoadJsGzipKb": 360
+    },
+    "/workspace/account": {
+      "firstLoadJsKb": 1295,
+      "firstLoadJsGzipKb": 361
+    },
+    "/workspace/admin": {
+      "firstLoadJsKb": 1292,
+      "firstLoadJsGzipKb": 360
+    },
+    "/workspace/admin/alerts": {
+      "firstLoadJsKb": 1292,
+      "firstLoadJsGzipKb": 360
+    },
+    "/workspace/admin/analytics": {
+      "firstLoadJsKb": 1292,
+      "firstLoadJsGzipKb": 360
+    },
+    "/workspace/admin/audiences": {
+      "firstLoadJsKb": 1292,
+      "firstLoadJsGzipKb": 360
+    },
+    "/workspace/admin/audit": {
+      "firstLoadJsKb": 1293,
+      "firstLoadJsGzipKb": 360
+    },
+    "/workspace/admin/catalog": {
+      "firstLoadJsKb": 1337,
+      "firstLoadJsGzipKb": 368
+    },
+    "/workspace/admin/directory": {
+      "firstLoadJsKb": 1292,
+      "firstLoadJsGzipKb": 360
+    },
+    "/workspace/admin/flags": {
+      "firstLoadJsKb": 1292,
+      "firstLoadJsGzipKb": 360
+    },
+    "/workspace/admin/health": {
+      "firstLoadJsKb": 1294,
+      "firstLoadJsGzipKb": 361
+    },
+    "/workspace/admin/invites": {
+      "firstLoadJsKb": 1294,
+      "firstLoadJsGzipKb": 361
+    },
+    "/workspace/admin/newsletters": {
+      "firstLoadJsKb": 1295,
+      "firstLoadJsGzipKb": 361
+    },
+    "/workspace/admin/organizations": {
+      "firstLoadJsKb": 1304,
+      "firstLoadJsGzipKb": 363
+    },
+    "/workspace/admin/plan-requests": {
+      "firstLoadJsKb": 1293,
+      "firstLoadJsGzipKb": 360
+    },
+    "/workspace/admin/support": {
+      "firstLoadJsKb": 1293,
+      "firstLoadJsGzipKb": 360
+    },
+    "/workspace/admin/usage": {
+      "firstLoadJsKb": 1293,
+      "firstLoadJsGzipKb": 360
+    },
+    "/workspace/assistant": {
+      "firstLoadJsKb": 1292,
+      "firstLoadJsGzipKb": 360
+    },
+    "/workspace/decisions": {
+      "firstLoadJsKb": 1339,
+      "firstLoadJsGzipKb": 373
+    },
+    "/workspace/decisions/optimization/[studyId]": {
+      "firstLoadJsKb": 1308,
+      "firstLoadJsGzipKb": 365
+    },
+    "/workspace/electricity-prices": {
+      "firstLoadJsKb": 1292,
+      "firstLoadJsGzipKb": 360
+    },
+    "/workspace/equipment": {
+      "firstLoadJsKb": 1463,
+      "firstLoadJsGzipKb": 401
+    },
+    "/workspace/microinverters": {
+      "firstLoadJsKb": 1302,
+      "firstLoadJsGzipKb": 364
+    },
+    "/workspace/organization": {
+      "firstLoadJsKb": 1310,
+      "firstLoadJsGzipKb": 366
+    },
+    "/workspace/plan": {
+      "firstLoadJsKb": 1649,
+      "firstLoadJsGzipKb": 455
+    },
+    "/workspace/privacy-compliance": {
+      "firstLoadJsKb": 1316,
+      "firstLoadJsGzipKb": 366
+    },
+    "/workspace/projects": {
+      "firstLoadJsKb": 1308,
+      "firstLoadJsGzipKb": 364
+    },
+    "/workspace/projects/[scenarioId]": {
+      "firstLoadJsKb": 1305,
+      "firstLoadJsGzipKb": 364
+    },
+    "/workspace/projects/[scenarioId]/assessment": {
+      "firstLoadJsKb": 1651,
+      "firstLoadJsGzipKb": 456
+    },
+    "/workspace/projects/[scenarioId]/proposal/[runId]": {
+      "firstLoadJsKb": 1309,
+      "firstLoadJsGzipKb": 366
+    },
+    "/workspace/projects/[scenarioId]/report/[runId]": {
+      "firstLoadJsKb": 1357,
+      "firstLoadJsGzipKb": 380
+    },
+    "/workspace/projects/compare": {
+      "firstLoadJsKb": 1292,
+      "firstLoadJsGzipKb": 360
+    },
+    "/workspace/simulate": {
+      "firstLoadJsKb": 1479,
+      "firstLoadJsGzipKb": 409
+    },
+    "/workspace/subscription": {
+      "firstLoadJsKb": 1293,
+      "firstLoadJsGzipKb": 360
+    },
+    "/workspace/support": {
+      "firstLoadJsKb": 1293,
+      "firstLoadJsGzipKb": 360
+    },
+    "/workspace/team": {
+      "firstLoadJsKb": 1293,
+      "firstLoadJsGzipKb": 360
+    },
+    "/workspace/water": {
+      "firstLoadJsKb": 1312,
+      "firstLoadJsGzipKb": 364
+    },
+    "/workspace/water/[boreholeId]": {
+      "firstLoadJsKb": 1336,
+      "firstLoadJsGzipKb": 372
+    },
+    "/workspace/water/[boreholeId]/records/[recordId]": {
+      "firstLoadJsKb": 1293,
+      "firstLoadJsGzipKb": 360
+    }
+  },
+  "bundlesNote": "First-load client JS per route from .next/diagnostics/route-bundle-stats.json (npm run build, Next 16 Turbopack), uncompressed and gzip level 6.",
+  "routes": [
+    {
+      "profile": "desktop",
+      "name": "home",
+      "route": "/workspace",
+      "finalUrl": "/workspace",
+      "status": 200,
+      "loadMs": 2674,
+      "ttfbMs": 37,
+      "domContentLoadedMs": 1120,
+      "pageHeightPx": 953,
+      "h1": "Good to see you, [name].",
+      "overflowingControls": [],
+      "overflowCount": 0,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "screenshot": "baseline/desktop/home.jpg"
+    },
+    {
+      "profile": "desktop",
+      "name": "projects",
+      "route": "/workspace/projects",
+      "finalUrl": "/workspace/projects",
+      "status": 200,
+      "loadMs": 1837,
+      "ttfbMs": 38,
+      "domContentLoadedMs": 455,
+      "pageHeightPx": 1395,
+      "h1": "Your projects.",
+      "overflowingControls": [],
+      "overflowCount": 0,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "screenshot": "baseline/desktop/projects.jpg"
+    },
+    {
+      "profile": "desktop",
+      "name": "new-assessment",
+      "route": "/workspace/plan",
+      "finalUrl": "/workspace/plan",
+      "status": 200,
+      "loadMs": 2009,
+      "ttfbMs": 40,
+      "domContentLoadedMs": 746,
+      "pageHeightPx": 3243,
+      "h1": "Tell us about the project.",
+      "overflowingControls": [],
+      "overflowCount": 0,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "screenshot": "baseline/desktop/new-assessment.jpg"
+    },
+    {
+      "profile": "desktop",
+      "name": "project-option",
+      "route": "/workspace/projects/{scenarioId}",
+      "finalUrl": "/workspace/projects/{scenarioId}",
+      "status": 200,
+      "loadMs": 1756,
+      "ttfbMs": 34,
+      "domContentLoadedMs": 440,
+      "pageHeightPx": 2048,
+      "h1": "FRED",
+      "overflowingControls": [],
+      "overflowCount": 0,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "screenshot": "baseline/desktop/project-option.jpg"
+    },
+    {
+      "profile": "desktop",
+      "name": "report",
+      "route": "/workspace/projects/{scenarioId}/report/{runId}",
+      "finalUrl": "/workspace/projects/{scenarioId}/report/{runId}",
+      "status": 200,
+      "loadMs": 2055,
+      "ttfbMs": 39,
+      "domContentLoadedMs": 624,
+      "pageHeightPx": 14635,
+      "h1": "System Assessment & Engineering Report",
+      "overflowingControls": [],
+      "overflowCount": 0,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "screenshot": "baseline/desktop/report.jpg"
+    },
+    {
+      "profile": "desktop",
+      "name": "proposal",
+      "route": "/workspace/projects/{scenarioId}/proposal/{runId}",
+      "finalUrl": "/workspace/projects/{scenarioId}/proposal/{runId}",
+      "status": 200,
+      "loadMs": 2926,
+      "ttfbMs": 36,
+      "domContentLoadedMs": 1649,
+      "pageHeightPx": 11825,
+      "h1": "Solar and storage proposal for FRED",
+      "overflowingControls": [],
+      "overflowCount": 0,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "screenshot": "baseline/desktop/proposal.jpg"
+    },
+    {
+      "profile": "desktop",
+      "name": "quotes",
+      "route": "/workspace/decisions?scenario={scenarioId}",
+      "finalUrl": "/workspace/decisions",
+      "status": 200,
+      "loadMs": 1791,
+      "ttfbMs": 34,
+      "domContentLoadedMs": 330,
+      "pageHeightPx": 953,
+      "h1": "Get supplier quotes and check costs.",
+      "overflowingControls": [],
+      "overflowCount": 0,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "screenshot": "baseline/desktop/quotes.jpg"
+    },
+    {
+      "profile": "desktop",
+      "name": "compare",
+      "route": "/workspace/projects/compare",
+      "finalUrl": "/workspace/projects",
+      "status": 200,
+      "loadMs": 2129,
+      "ttfbMs": 34,
+      "domContentLoadedMs": 260,
+      "pageHeightPx": 1395,
+      "h1": "Your projects.",
+      "overflowingControls": [],
+      "overflowCount": 0,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "screenshot": "baseline/desktop/compare.jpg"
+    },
+    {
+      "profile": "desktop",
+      "name": "electricity-prices",
+      "route": "/workspace/electricity-prices",
+      "finalUrl": "/workspace/electricity-prices",
+      "status": 200,
+      "loadMs": 1700,
+      "ttfbMs": 34,
+      "domContentLoadedMs": 452,
+      "pageHeightPx": 1200,
+      "h1": "Are the price updates working?",
+      "overflowingControls": [],
+      "overflowCount": 0,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "screenshot": "baseline/desktop/electricity-prices.jpg"
+    },
+    {
+      "profile": "desktop",
+      "name": "water",
+      "route": "/workspace/water",
+      "finalUrl": "/workspace/water",
+      "status": 200,
+      "loadMs": 1437,
+      "ttfbMs": 35,
+      "domContentLoadedMs": 334,
+      "pageHeightPx": 1697,
+      "h1": "Water-energy intelligence.",
+      "overflowingControls": [],
+      "overflowCount": 0,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "screenshot": "baseline/desktop/water.jpg"
+    },
+    {
+      "profile": "desktop",
+      "name": "simulate",
+      "route": "/workspace/simulate",
+      "finalUrl": "/workspace/simulate",
+      "status": 200,
+      "loadMs": 1526,
+      "ttfbMs": 35,
+      "domContentLoadedMs": 286,
+      "pageHeightPx": 1917,
+      "h1": "Run the day before you build it.",
+      "overflowingControls": [],
+      "overflowCount": 0,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "screenshot": "baseline/desktop/simulate.jpg"
+    },
+    {
+      "profile": "desktop",
+      "name": "assistant",
+      "route": "/workspace/assistant",
+      "finalUrl": "/workspace",
+      "status": 200,
+      "loadMs": 2001,
+      "ttfbMs": 34,
+      "domContentLoadedMs": 234,
+      "pageHeightPx": 953,
+      "h1": "Good to see you, [name].",
+      "overflowingControls": [],
+      "overflowCount": 0,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "screenshot": "baseline/desktop/assistant.jpg"
+    },
+    {
+      "profile": "desktop",
+      "name": "account",
+      "route": "/account",
+      "finalUrl": "/account",
+      "status": 200,
+      "loadMs": 1133,
+      "ttfbMs": 35,
+      "domContentLoadedMs": 284,
+      "pageHeightPx": 4919,
+      "h1": "Your account",
+      "overflowingControls": [],
+      "overflowCount": 0,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "screenshot": "baseline/desktop/account.jpg"
+    },
+    {
+      "profile": "desktop",
+      "name": "workspace-account",
+      "route": "/workspace/account",
+      "finalUrl": "/workspace/account",
+      "status": 200,
+      "loadMs": 1447,
+      "ttfbMs": 37,
+      "domContentLoadedMs": 262,
+      "pageHeightPx": 5159,
+      "h1": "Your account",
+      "overflowingControls": [],
+      "overflowCount": 0,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "screenshot": "baseline/desktop/workspace-account.jpg"
+    },
+    {
+      "profile": "desktop",
+      "name": "subscription",
+      "route": "/workspace/subscription",
+      "finalUrl": "/workspace/subscription",
+      "status": 200,
+      "loadMs": 1475,
+      "ttfbMs": 34,
+      "domContentLoadedMs": 406,
+      "pageHeightPx": 1441,
+      "h1": "Plan and usage",
+      "overflowingControls": [],
+      "overflowCount": 0,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "screenshot": "baseline/desktop/subscription.jpg"
+    },
+    {
+      "profile": "pixel7",
+      "name": "home",
+      "route": "/workspace",
+      "finalUrl": "/workspace",
+      "status": 200,
+      "loadMs": 1982,
+      "ttfbMs": 46,
+      "domContentLoadedMs": 950,
+      "pageHeightPx": 946,
+      "h1": "Good to see you, [name].",
+      "overflowingControls": [],
+      "overflowCount": 0,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "screenshot": "baseline/pixel7/home.jpg"
+    },
+    {
+      "profile": "pixel7",
+      "name": "projects",
+      "route": "/workspace/projects",
+      "finalUrl": "/workspace/projects",
+      "status": 200,
+      "loadMs": 1364,
+      "ttfbMs": 38,
+      "domContentLoadedMs": 398,
+      "pageHeightPx": 2519,
+      "h1": "Your projects.",
+      "overflowingControls": [],
+      "overflowCount": 0,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "screenshot": "baseline/pixel7/projects.jpg"
+    },
+    {
+      "profile": "pixel7",
+      "name": "new-assessment",
+      "route": "/workspace/plan",
+      "finalUrl": "/workspace/plan",
+      "status": 200,
+      "loadMs": 1349,
+      "ttfbMs": 37,
+      "domContentLoadedMs": 334,
+      "pageHeightPx": 5174,
+      "h1": "Tell us about the project.",
+      "overflowingControls": [],
+      "overflowCount": 0,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "screenshot": "baseline/pixel7/new-assessment.jpg"
+    },
+    {
+      "profile": "pixel7",
+      "name": "project-option",
+      "route": "/workspace/projects/{scenarioId}",
+      "finalUrl": "/workspace/projects/{scenarioId}",
+      "status": 200,
+      "loadMs": 1429,
+      "ttfbMs": 43,
+      "domContentLoadedMs": 471,
+      "pageHeightPx": 2921,
+      "h1": "FRED",
+      "overflowingControls": [],
+      "overflowCount": 0,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "screenshot": "baseline/pixel7/project-option.jpg"
+    },
+    {
+      "profile": "pixel7",
+      "name": "report",
+      "route": "/workspace/projects/{scenarioId}/report/{runId}",
+      "finalUrl": "/workspace/projects/{scenarioId}/report/{runId}",
+      "status": 200,
+      "loadMs": 1466,
+      "ttfbMs": 34,
+      "domContentLoadedMs": 436,
+      "pageHeightPx": 20973,
+      "h1": "System Assessment & Engineering Report",
+      "overflowingControls": [],
+      "overflowCount": 0,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "screenshot": "baseline/pixel7/report.jpg"
+    },
+    {
+      "profile": "pixel7",
+      "name": "proposal",
+      "route": "/workspace/projects/{scenarioId}/proposal/{runId}",
+      "finalUrl": "/workspace/projects/{scenarioId}/proposal/{runId}",
+      "status": 200,
+      "loadMs": 3432,
+      "ttfbMs": 34,
+      "domContentLoadedMs": 2322,
+      "pageHeightPx": 10723,
+      "h1": "Solar and storage proposal for FRED",
+      "overflowingControls": [],
+      "overflowCount": 0,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "screenshot": "baseline/pixel7/proposal.jpg"
+    },
+    {
+      "profile": "pixel7",
+      "name": "quotes",
+      "route": "/workspace/decisions?scenario={scenarioId}",
+      "finalUrl": "/workspace/decisions",
+      "status": 200,
+      "loadMs": 1734,
+      "ttfbMs": 36,
+      "domContentLoadedMs": 660,
+      "pageHeightPx": 1210,
+      "h1": "Get supplier quotes and check costs.",
+      "overflowingControls": [],
+      "overflowCount": 0,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "screenshot": "baseline/pixel7/quotes.jpg"
+    },
+    {
+      "profile": "pixel7",
+      "name": "compare",
+      "route": "/workspace/projects/compare",
+      "finalUrl": "/workspace/projects",
+      "status": 200,
+      "loadMs": 1872,
+      "ttfbMs": 49,
+      "domContentLoadedMs": 364,
+      "pageHeightPx": 2519,
+      "h1": "Your projects.",
+      "overflowingControls": [],
+      "overflowCount": 0,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "screenshot": "baseline/pixel7/compare.jpg"
+    },
+    {
+      "profile": "pixel7",
+      "name": "electricity-prices",
+      "route": "/workspace/electricity-prices",
+      "finalUrl": "/workspace/electricity-prices",
+      "status": 200,
+      "loadMs": 1264,
+      "ttfbMs": 34,
+      "domContentLoadedMs": 343,
+      "pageHeightPx": 1813,
+      "h1": "Are the price updates working?",
+      "overflowingControls": [],
+      "overflowCount": 0,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "screenshot": "baseline/pixel7/electricity-prices.jpg"
+    },
+    {
+      "profile": "pixel7",
+      "name": "water",
+      "route": "/workspace/water",
+      "finalUrl": "/workspace/water",
+      "status": 200,
+      "loadMs": 1209,
+      "ttfbMs": 38,
+      "domContentLoadedMs": 319,
+      "pageHeightPx": 2528,
+      "h1": "Water-energy intelligence.",
+      "overflowingControls": [],
+      "overflowCount": 0,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "screenshot": "baseline/pixel7/water.jpg"
+    },
+    {
+      "profile": "pixel7",
+      "name": "simulate",
+      "route": "/workspace/simulate",
+      "finalUrl": "/workspace/simulate",
+      "status": 200,
+      "loadMs": 1220,
+      "ttfbMs": 43,
+      "domContentLoadedMs": 267,
+      "pageHeightPx": 3234,
+      "h1": "Run the day before you build it.",
+      "overflowingControls": [],
+      "overflowCount": 0,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "screenshot": "baseline/pixel7/simulate.jpg"
+    },
+    {
+      "profile": "pixel7",
+      "name": "assistant",
+      "route": "/workspace/assistant",
+      "finalUrl": "/workspace",
+      "status": 200,
+      "loadMs": 1911,
+      "ttfbMs": 34,
+      "domContentLoadedMs": 260,
+      "pageHeightPx": 946,
+      "h1": "Good to see you, [name].",
+      "overflowingControls": [],
+      "overflowCount": 0,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "screenshot": "baseline/pixel7/assistant.jpg"
+    },
+    {
+      "profile": "pixel7",
+      "name": "account",
+      "route": "/account",
+      "finalUrl": "/account",
+      "status": 200,
+      "loadMs": 1111,
+      "ttfbMs": 79,
+      "domContentLoadedMs": 231,
+      "pageHeightPx": 7931,
+      "h1": "Your account",
+      "overflowingControls": [],
+      "overflowCount": 0,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "screenshot": "baseline/pixel7/account.jpg"
+    },
+    {
+      "profile": "pixel7",
+      "name": "workspace-account",
+      "route": "/workspace/account",
+      "finalUrl": "/workspace/account",
+      "status": 200,
+      "loadMs": 1203,
+      "ttfbMs": 34,
+      "domContentLoadedMs": 354,
+      "pageHeightPx": 8329,
+      "h1": "Your account",
+      "overflowingControls": [],
+      "overflowCount": 0,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "screenshot": "baseline/pixel7/workspace-account.jpg"
+    },
+    {
+      "profile": "pixel7",
+      "name": "subscription",
+      "route": "/workspace/subscription",
+      "finalUrl": "/workspace/subscription",
+      "status": 200,
+      "loadMs": 1226,
+      "ttfbMs": 35,
+      "domContentLoadedMs": 265,
+      "pageHeightPx": 2130,
+      "h1": "Plan and usage",
+      "overflowingControls": [],
+      "overflowCount": 0,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "screenshot": "baseline/pixel7/subscription.jpg"
+    },
+    {
+      "profile": "w320",
+      "name": "home",
+      "route": "/workspace",
+      "finalUrl": "/workspace",
+      "status": 200,
+      "loadMs": 1985,
+      "ttfbMs": 54,
+      "domContentLoadedMs": 939,
+      "pageHeightPx": 1115,
+      "h1": "Good to see you, [name].",
+      "overflowingControls": [],
+      "overflowCount": 0,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "screenshot": "baseline/w320/home.jpg"
+    },
+    {
+      "profile": "w320",
+      "name": "projects",
+      "route": "/workspace/projects",
+      "finalUrl": "/workspace/projects",
+      "status": 200,
+      "loadMs": 1383,
+      "ttfbMs": 61,
+      "domContentLoadedMs": 437,
+      "pageHeightPx": 2731,
+      "h1": "Your projects.",
+      "overflowingControls": [],
+      "overflowCount": 0,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "screenshot": "baseline/w320/projects.jpg"
+    },
+    {
+      "profile": "w320",
+      "name": "new-assessment",
+      "route": "/workspace/plan",
+      "finalUrl": "/workspace/plan",
+      "status": 200,
+      "loadMs": 1350,
+      "ttfbMs": 60,
+      "domContentLoadedMs": 346,
+      "pageHeightPx": 6605,
+      "h1": "Tell us about the project.",
+      "overflowingControls": [],
+      "overflowCount": 0,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "screenshot": "baseline/w320/new-assessment.jpg"
+    },
+    {
+      "profile": "w320",
+      "name": "project-option",
+      "route": "/workspace/projects/{scenarioId}",
+      "finalUrl": "/workspace/projects/{scenarioId}",
+      "status": 200,
+      "loadMs": 1417,
+      "ttfbMs": 54,
+      "domContentLoadedMs": 421,
+      "pageHeightPx": 3072,
+      "h1": "FRED",
+      "overflowingControls": [],
+      "overflowCount": 0,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "screenshot": "baseline/w320/project-option.jpg"
+    },
+    {
+      "profile": "w320",
+      "name": "report",
+      "route": "/workspace/projects/{scenarioId}/report/{runId}",
+      "finalUrl": "/workspace/projects/{scenarioId}/report/{runId}",
+      "status": 200,
+      "loadMs": 1656,
+      "ttfbMs": 55,
+      "domContentLoadedMs": 424,
+      "pageHeightPx": 24428,
+      "h1": "System Assessment & Engineering Report",
+      "overflowingControls": [],
+      "overflowCount": 0,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "screenshot": "baseline/w320/report.jpg"
+    },
+    {
+      "profile": "w320",
+      "name": "proposal",
+      "route": "/workspace/projects/{scenarioId}/proposal/{runId}",
+      "finalUrl": "/workspace/projects/{scenarioId}/proposal/{runId}",
+      "status": 200,
+      "loadMs": 2990,
+      "ttfbMs": 54,
+      "domContentLoadedMs": 1843,
+      "pageHeightPx": 11930,
+      "h1": "Solar and storage proposal for FRED",
+      "overflowingControls": [],
+      "overflowCount": 0,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "screenshot": "baseline/w320/proposal.jpg"
+    },
+    {
+      "profile": "w320",
+      "name": "quotes",
+      "route": "/workspace/decisions?scenario={scenarioId}",
+      "finalUrl": "/workspace/decisions",
+      "status": 200,
+      "loadMs": 1601,
+      "ttfbMs": 55,
+      "domContentLoadedMs": 441,
+      "pageHeightPx": 1384,
+      "h1": "Get supplier quotes and check costs.",
+      "overflowingControls": [],
+      "overflowCount": 0,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "screenshot": "baseline/w320/quotes.jpg"
+    },
+    {
+      "profile": "w320",
+      "name": "compare",
+      "route": "/workspace/projects/compare",
+      "finalUrl": "/workspace/projects",
+      "status": 200,
+      "loadMs": 1803,
+      "ttfbMs": 56,
+      "domContentLoadedMs": 345,
+      "pageHeightPx": 2731,
+      "h1": "Your projects.",
+      "overflowingControls": [],
+      "overflowCount": 0,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "screenshot": "baseline/w320/compare.jpg"
+    },
+    {
+      "profile": "w320",
+      "name": "electricity-prices",
+      "route": "/workspace/electricity-prices",
+      "finalUrl": "/workspace/electricity-prices",
+      "status": 200,
+      "loadMs": 1211,
+      "ttfbMs": 54,
+      "domContentLoadedMs": 352,
+      "pageHeightPx": 2288,
+      "h1": "Are the price updates working?",
+      "overflowingControls": [],
+      "overflowCount": 0,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "screenshot": "baseline/w320/electricity-prices.jpg"
+    },
+    {
+      "profile": "w320",
+      "name": "water",
+      "route": "/workspace/water",
+      "finalUrl": "/workspace/water",
+      "status": 200,
+      "loadMs": 1248,
+      "ttfbMs": 56,
+      "domContentLoadedMs": 343,
+      "pageHeightPx": 2682,
+      "h1": "Water-energy intelligence.",
+      "overflowingControls": [],
+      "overflowCount": 0,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "screenshot": "baseline/w320/water.jpg"
+    },
+    {
+      "profile": "w320",
+      "name": "simulate",
+      "route": "/workspace/simulate",
+      "finalUrl": "/workspace/simulate",
+      "status": 200,
+      "loadMs": 1388,
+      "ttfbMs": 84,
+      "domContentLoadedMs": 414,
+      "pageHeightPx": 3666,
+      "h1": "Run the day before you build it.",
+      "overflowingControls": [],
+      "overflowCount": 0,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "screenshot": "baseline/w320/simulate.jpg"
+    },
+    {
+      "profile": "w320",
+      "name": "assistant",
+      "route": "/workspace/assistant",
+      "finalUrl": "/workspace",
+      "status": 200,
+      "loadMs": 1879,
+      "ttfbMs": 55,
+      "domContentLoadedMs": 343,
+      "pageHeightPx": 1115,
+      "h1": "Good to see you, [name].",
+      "overflowingControls": [],
+      "overflowCount": 0,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "screenshot": "baseline/w320/assistant.jpg"
+    },
+    {
+      "profile": "w320",
+      "name": "account",
+      "route": "/account",
+      "finalUrl": "/account",
+      "status": 200,
+      "loadMs": 1353,
+      "ttfbMs": 54,
+      "domContentLoadedMs": 403,
+      "pageHeightPx": 9067,
+      "h1": "Your account",
+      "overflowingControls": [],
+      "overflowCount": 0,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "screenshot": "baseline/w320/account.jpg"
+    },
+    {
+      "profile": "w320",
+      "name": "workspace-account",
+      "route": "/workspace/account",
+      "finalUrl": "/workspace/account",
+      "status": 200,
+      "loadMs": 1260,
+      "ttfbMs": 55,
+      "domContentLoadedMs": 378,
+      "pageHeightPx": 10942,
+      "h1": "Your account",
+      "overflowingControls": [],
+      "overflowCount": 0,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "screenshot": "baseline/w320/workspace-account.jpg"
+    },
+    {
+      "profile": "w320",
+      "name": "subscription",
+      "route": "/workspace/subscription",
+      "finalUrl": "/workspace/subscription",
+      "status": 200,
+      "loadMs": 1291,
+      "ttfbMs": 54,
+      "domContentLoadedMs": 350,
+      "pageHeightPx": 2570,
+      "h1": "Plan and usage",
+      "overflowingControls": [],
+      "overflowCount": 0,
+      "consoleErrors": [],
+      "failedRequests": [],
+      "screenshot": "baseline/w320/subscription.jpg"
+    }
+  ]
+}

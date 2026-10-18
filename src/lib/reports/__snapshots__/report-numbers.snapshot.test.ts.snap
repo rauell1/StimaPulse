@@ -1,0 +1,1442 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`report numbers > stay identical for a saved run 1`] = `
+{
+  "dispatch": {
+    "baselinePeakImportKw": 1.8367346938775504,
+    "batteryThroughputKwhDay": 13.845357093389765,
+    "clippedKwhDay": 0,
+    "conservationResidualKwh": 0,
+    "curtailedKwhDay": 14.129454740459622,
+    "demandChargeSavingMonthMinor": 0,
+    "demandChargeSavingYearMinor": 0,
+    "evKwhDay": 0,
+    "evUnservedKwhDay": 0,
+    "generatorKwhDay": 0,
+    "gridExportKwhDay": 0,
+    "gridImportKwhDay": 4.639236718323584,
+    "loadKwhDay": 19.999999999999993,
+    "maxSocFrac": 1,
+    "minSocFrac": 0.1,
+    "peakImportKw": 0.9399754173250164,
+    "renewableFrac": 0.7680381640838208,
+    "selfConsumptionFrac": 0.4580307052554059,
+    "solarKwhDay": 26.0705816316,
+    "unservedKwhDay": 0,
+  },
+  "financial": {
+    "baselineCostDayMinor": 56633,
+    "co2AvoidedKgYear": null,
+    "currency": "KES",
+    "dieselDisplacedLitersYear": null,
+    "discountedPaybackYears": 16.641825478406577,
+    "irrFrac": 0.11460691910237067,
+    "lcoeMinorPerKwh": 1943.50225734258,
+    "lifetimeSavingsMinor": 339263908,
+    "mirrFrac": 0.10538526855629216,
+    "npvMinor": 13162983,
+    "savingsDayMinor": 45035,
+    "savingsYear1Minor": 16437775,
+    "simplePaybackYears": 7.570414491568285,
+    "systemCostDayMinor": 11598,
+  },
+  "findings": [
+    [
+      "warning",
+      "14.1 kWh/day is curtailed. Export permission: disabled.",
+    ],
+    [
+      "info",
+      "4.6 kWh/day is imported; battery reserve is 10%.",
+    ],
+    [
+      "warning",
+      "The panel count does not form equal full strings. Confirm the actual wiring and each MPPT layout with an installer. Exact PV voltage compatibility needs inverter limits and the panel Voc temperature coefficient. MPPT current compatibility needs panel Imp and both inverter current limits. Battery communications compatibility needs the exact BMS protocol and approved inverter protocols.",
+    ],
+    [
+      "warning",
+      "Tariff source: fixture: indicative KE ToU. No bill review evidence is saved.",
+    ],
+  ],
+  "sections": [
+    {
+      "rows": [],
+      "tables": [],
+      "title": "Executive recommendation",
+    },
+    {
+      "rows": [
+        [
+          "Solar array",
+          "6.0 kWp",
+        ],
+        [
+          "Inverter",
+          "5.0 kW",
+        ],
+        [
+          "Usable battery storage",
+          "10.0 kWh",
+        ],
+        [
+          "Renewable energy share",
+          "77%",
+        ],
+        [
+          "Indicative turnkey cost including VAT",
+          "KES 1,911,948.00",
+        ],
+      ],
+      "tables": [],
+      "title": "Proposed system",
+    },
+    {
+      "rows": [
+        [
+          "Site demand",
+          "20.0 kWh/day",
+        ],
+        [
+          "EV charging energy delivered",
+          "0.0 kWh/day",
+        ],
+        [
+          "Solar AC generation",
+          "26.1 kWh/day",
+        ],
+        [
+          "Grid imports",
+          "4.6 kWh/day",
+        ],
+        [
+          "Grid exports",
+          "0.0 kWh/day",
+        ],
+        [
+          "Generator energy",
+          "0.0 kWh/day",
+        ],
+        [
+          "Curtailed energy",
+          "14.1 kWh/day",
+        ],
+        [
+          "Inverter clipping",
+          "0.0 kWh/day",
+        ],
+        [
+          "Battery throughput",
+          "13.8 kWh/day",
+        ],
+        [
+          "Battery charge range",
+          "10% to 100%",
+        ],
+        [
+          "Battery safety reserve",
+          "10%",
+        ],
+        [
+          "EV chargers",
+          "0 × 0.0 kW",
+        ],
+        [
+          "Unserved site energy",
+          "0.0 kWh/day",
+        ],
+        [
+          "Unmet EV scheduling energy",
+          "0.0 kWh/day",
+        ],
+      ],
+      "tables": [
+        [
+          [
+            "Direct solar",
+            "6.7",
+          ],
+          [
+            "Battery delivery",
+            "8.6",
+          ],
+          [
+            "Grid import",
+            "4.6",
+          ],
+        ],
+        [
+          [
+            "Used directly",
+            "6.7",
+          ],
+          [
+            "Battery charging",
+            "5.2",
+          ],
+          [
+            "Curtailed",
+            "14.1",
+          ],
+        ],
+      ],
+      "title": "Daily energy and resilience",
+    },
+    {
+      "rows": [
+        [
+          "Investment used in the model",
+          "KES 1,200,000.00",
+        ],
+        [
+          "Modelled first-year saving",
+          "KES 164,377.75",
+        ],
+        [
+          "Year-one net operating saving",
+          "KES 144,377.75",
+        ],
+        [
+          "Lifetime savings",
+          "KES 3,392,639.08",
+        ],
+        [
+          "Undiscounted lifetime net cash flow",
+          "KES 2,192,639.08",
+        ],
+        [
+          "Net present value",
+          "KES 131,629.83",
+        ],
+        [
+          "Simple payback",
+          "7.6 years",
+        ],
+        [
+          "Internal rate of return",
+          "11.5%",
+        ],
+        [
+          "Levelized energy cost",
+          "KES 19.44 per kWh",
+        ],
+        [
+          "Baseline daily operating cost",
+          "KES 566.33",
+        ],
+        [
+          "System daily operating cost",
+          "KES 115.98",
+        ],
+        [
+          "Daily operating saving",
+          "KES 450.35",
+        ],
+        [
+          "Discounted payback",
+          "16.6 years",
+        ],
+        [
+          "Modified internal rate of return",
+          "10.5%",
+        ],
+        [
+          "Annual avoided emissions",
+          "No sourced emissions factor supplied",
+        ],
+        [
+          "Annual diesel displaced",
+          "Not available from this run",
+        ],
+      ],
+      "tables": [
+        [
+          [
+            "0",
+            "KES 0.00",
+            "KES 0.00",
+            "KES 0.00",
+            "-KES 1,200,000.00",
+            "-KES 1,200,000.00",
+          ],
+          [
+            "1",
+            "KES 164,377.75",
+            "KES 20,000.00",
+            "KES 0.00",
+            "KES 144,377.75",
+            "-KES 1,055,622.25",
+          ],
+          [
+            "2",
+            "KES 168,462.54",
+            "KES 20,000.00",
+            "KES 0.00",
+            "KES 148,462.54",
+            "-KES 907,159.71",
+          ],
+          [
+            "3",
+            "KES 172,648.83",
+            "KES 20,000.00",
+            "KES 0.00",
+            "KES 152,648.83",
+            "-KES 754,510.88",
+          ],
+          [
+            "4",
+            "KES 176,939.15",
+            "KES 20,000.00",
+            "KES 0.00",
+            "KES 156,939.15",
+            "-KES 597,571.73",
+          ],
+          [
+            "5",
+            "KES 181,336.09",
+            "KES 20,000.00",
+            "KES 0.00",
+            "KES 161,336.09",
+            "-KES 436,235.63",
+          ],
+          [
+            "6",
+            "KES 185,842.29",
+            "KES 20,000.00",
+            "KES 0.00",
+            "KES 165,842.29",
+            "-KES 270,393.34",
+          ],
+          [
+            "7",
+            "KES 190,460.48",
+            "KES 20,000.00",
+            "KES 0.00",
+            "KES 170,460.48",
+            "-KES 99,932.86",
+          ],
+          [
+            "8",
+            "KES 195,193.42",
+            "KES 20,000.00",
+            "KES 0.00",
+            "KES 175,193.42",
+            "KES 75,260.55",
+          ],
+          [
+            "9",
+            "KES 200,043.97",
+            "KES 20,000.00",
+            "KES 0.00",
+            "KES 180,043.97",
+            "KES 255,304.53",
+          ],
+          [
+            "10",
+            "KES 205,015.07",
+            "KES 20,000.00",
+            "KES 400,000.00",
+            "-KES 214,984.93",
+            "KES 40,319.60",
+          ],
+          [
+            "11",
+            "KES 210,109.69",
+            "KES 20,000.00",
+            "KES 0.00",
+            "KES 190,109.69",
+            "KES 230,429.29",
+          ],
+          [
+            "12",
+            "KES 215,330.92",
+            "KES 20,000.00",
+            "KES 0.00",
+            "KES 195,330.92",
+            "KES 425,760.21",
+          ],
+          [
+            "13",
+            "KES 220,681.89",
+            "KES 20,000.00",
+            "KES 0.00",
+            "KES 200,681.89",
+            "KES 626,442.10",
+          ],
+          [
+            "14",
+            "KES 226,165.84",
+            "KES 20,000.00",
+            "KES 0.00",
+            "KES 206,165.84",
+            "KES 832,607.93",
+          ],
+          [
+            "15",
+            "KES 231,786.06",
+            "KES 20,000.00",
+            "KES 0.00",
+            "KES 211,786.06",
+            "KES 1,044,393.99",
+          ],
+          [
+            "16",
+            "KES 237,545.94",
+            "KES 20,000.00",
+            "KES 0.00",
+            "KES 217,545.94",
+            "KES 1,261,939.93",
+          ],
+          [
+            "17",
+            "KES 243,448.96",
+            "KES 20,000.00",
+            "KES 0.00",
+            "KES 223,448.96",
+            "KES 1,485,388.89",
+          ],
+          [
+            "18",
+            "KES 249,498.66",
+            "KES 20,000.00",
+            "KES 0.00",
+            "KES 229,498.66",
+            "KES 1,714,887.55",
+          ],
+          [
+            "19",
+            "KES 255,698.71",
+            "KES 20,000.00",
+            "KES 0.00",
+            "KES 235,698.71",
+            "KES 1,950,586.26",
+          ],
+          [
+            "20",
+            "KES 262,052.82",
+            "KES 20,000.00",
+            "KES 0.00",
+            "KES 242,052.82",
+            "KES 2,192,639.08",
+          ],
+        ],
+      ],
+      "title": "Investment and operating savings",
+    },
+    {
+      "rows": [],
+      "tables": [
+        [
+          [
+            "warning",
+            "Some solar energy cannot be used",
+            "14.1 kWh/day is curtailed. Export permission: disabled.",
+            "Review daytime demand, battery charging limits and permitted exports. Do not assume export revenue without approval.",
+          ],
+          [
+            "info",
+            "Grid energy is still required",
+            "4.6 kWh/day is imported; battery reserve is 10%.",
+            "Review the hourly import periods alongside battery charge, demand and discharge limits. Imports alone do not identify an equipment fault.",
+          ],
+          [
+            "warning",
+            "Equipment compatibility is not assessed",
+            "The panel count does not form equal full strings. Confirm the actual wiring and each MPPT layout with an installer. Exact PV voltage compatibility needs inverter limits and the panel Voc temperature coefficient. MPPT current compatibility needs panel Imp and both inverter current limits. Battery communications compatibility needs the exact BMS protocol and approved inverter protocols.",
+            "Confirm the exact datasheets, firmware, BMS pairing, wiring and protection with the installer.",
+          ],
+          [
+            "warning",
+            "Electricity prices need confirmation",
+            "Tariff source: fixture: indicative KE ToU. No bill review evidence is saved.",
+            "Review a current bill and record the applicable prices before relying on savings.",
+          ],
+        ],
+      ],
+      "title": "Decision checks before procurement",
+    },
+    {
+      "rows": [
+        [
+          "Architecture",
+          "hybrid",
+        ],
+        [
+          "Supply phase",
+          "1P",
+        ],
+        [
+          "PV modules",
+          "17 × 620 W",
+        ],
+        [
+          "PV strings",
+          "3 strings; 7 panels per string",
+        ],
+        [
+          "DC/AC ratio",
+          "1.32",
+        ],
+        [
+          "Inverter units",
+          "1",
+        ],
+        [
+          "Battery modules",
+          "3",
+        ],
+        [
+          "Battery nameplate energy",
+          "15.4 kWh",
+        ],
+        [
+          "Battery end-of-life design energy",
+          "11.1 kWh",
+        ],
+        [
+          "End-of-life backup",
+          "4.2 hours",
+        ],
+        [
+          "Catalog version",
+          "sizing-catalog-2026-08-23-r6",
+        ],
+      ],
+      "tables": [
+        [
+          [
+            "pvString",
+            "10",
+            "1",
+            "17.8",
+            "0.61",
+            "Pass",
+          ],
+          [
+            "dcMain",
+            "6",
+            "1",
+            "41.1",
+            "0.75",
+            "Pass",
+          ],
+          [
+            "acOutput",
+            "6",
+            "1",
+            "36.6",
+            "2.32",
+            "Pass",
+          ],
+          [
+            "battery",
+            "25",
+            "2",
+            "185.0",
+            "0.95",
+            "Pass",
+          ],
+        ],
+      ],
+      "title": "Equipment and engineering schedule",
+    },
+    {
+      "rows": [
+        [
+          "Inverter model",
+          "Deye SUN-8K-SG01LP1-EU",
+        ],
+        [
+          "Panel model",
+          "Jinko 620W Bifacial TOPCon",
+        ],
+        [
+          "Battery model",
+          "Dyness DL5.0C / B51100",
+        ],
+      ],
+      "tables": [
+        [
+          [
+            "Deye SUN-8K-SG01LP1-EU",
+            "Catalog confidence: confirmed",
+            "https://www.deyeinverter.com/product/hybrid-inverter-1phase/",
+            "Catalog snapshot",
+          ],
+          [
+            "Jinko 620W Bifacial TOPCon",
+            "Catalog confidence: confirmed",
+            "No datasheet source recorded",
+            "Catalog snapshot",
+          ],
+          [
+            "Dyness DL5.0C / B51100",
+            "Catalog confidence: confirmed",
+            "https://www.dyness-battery.com/products/",
+            "Catalog snapshot",
+          ],
+        ],
+        [
+          [
+            "not-assessed",
+            "The panel count does not form equal full strings. Confirm the actual wiring and each MPPT layout with an installer.",
+          ],
+          [
+            "not-assessed",
+            "Exact PV voltage compatibility needs inverter limits and the panel Voc temperature coefficient.",
+          ],
+          [
+            "not-assessed",
+            "MPPT current compatibility needs panel Imp and both inverter current limits.",
+          ],
+          [
+            "not-assessed",
+            "Battery communications compatibility needs the exact BMS protocol and approved inverter protocols.",
+          ],
+        ],
+      ],
+      "title": "Equipment evidence and procurement confirmation",
+    },
+    {
+      "rows": [
+        [
+          "Equipment",
+          "KES 710,992.00",
+        ],
+        [
+          "Balance of system",
+          "KES 787,400.00",
+        ],
+        [
+          "Installation and commissioning",
+          "KES 149,839.00",
+        ],
+        [
+          "Subtotal before VAT",
+          "KES 1,648,231.00",
+        ],
+        [
+          "VAT",
+          "KES 263,717.00",
+        ],
+        [
+          "Total turnkey estimate",
+          "KES 1,911,948.00",
+        ],
+        [
+          "BOM review status",
+          "draft",
+        ],
+        [
+          "BOM version",
+          "sizing-catalog-2026-08-23-r6",
+        ],
+      ],
+      "tables": [
+        [
+          [
+            "Solar module
+Jinko 620W Bifacial TOPCon (620 W)
+Source: solar_sizing_calculator_Final.xlsx; effective 2026-08-23",
+            "17 module",
+            "KES 11,900.00",
+            "KES 202,300.00",
+            "confirmed",
+          ],
+          [
+            "Inverter
+Deye SUN-8K-SG01LP1-EU (8 kW AC, 1P)
+Source: solar_sizing_calculator_Final.xlsx; effective 2026-08-23",
+            "1 unit",
+            "KES 162,900.00",
+            "KES 162,900.00",
+            "confirmed",
+          ],
+          [
+            "Battery module
+Dyness DL5.0C / B51100 (5.12 kWh)
+Source: solar_sizing_calculator_Final.xlsx; effective 2026-08-23",
+            "3 module",
+            "KES 115,263.90",
+            "KES 345,791.70",
+            "confirmed",
+          ],
+          [
+            "PV string cable
+10 mm² copper
+Source: solar_sizing_calculator_Final.xlsx; effective 2026-08-23",
+            "150 m",
+            "KES 268.00",
+            "KES 40,200.00",
+            "indicative",
+          ],
+          [
+            "DC main cable
+6 mm² copper, 1 parallel run(s)
+Source: solar_sizing_calculator_Final.xlsx; effective 2026-08-23",
+            "16 m",
+            "KES 140.00",
+            "KES 2,240.00",
+            "indicative",
+          ],
+          [
+            "AC output cable
+6 mm² copper, 1 parallel run(s)
+Source: solar_sizing_calculator_Final.xlsx; effective 2026-08-23",
+            "20 m",
+            "KES 238.00",
+            "KES 4,760.00",
+            "indicative",
+          ],
+          [
+            "Battery interconnect cable
+25 mm² copper, 2 parallel run(s)
+Source: solar_sizing_calculator_Final.xlsx; effective 2026-08-23",
+            "12 m",
+            "KES 754.00",
+            "KES 9,048.00",
+            "indicative",
+          ],
+          [
+            "PV mounting structure
+Regional cost-book allowance
+Source: solar_sizing_calculator_Final.xlsx; effective 2026-08-23",
+            "10.54 kWp",
+            "KES 14,000.00",
+            "KES 147,560.00",
+            "indicative",
+          ],
+          [
+            "PV connectors
+MC4 connector allowance
+Source: solar_sizing_calculator_Final.xlsx; effective 2026-08-23",
+            "10.54 kWp",
+            "KES 250.00",
+            "KES 2,635.00",
+            "indicative",
+          ],
+          [
+            "DC combiner
+Per-inverter allowance
+Source: solar_sizing_calculator_Final.xlsx; effective 2026-08-23",
+            "1 unit",
+            "KES 75,000.00",
+            "KES 75,000.00",
+            "indicative",
+          ],
+          [
+            "DC surge protection
+Per-inverter allowance
+Source: solar_sizing_calculator_Final.xlsx; effective 2026-08-23",
+            "1 unit",
+            "KES 18,000.00",
+            "KES 18,000.00",
+            "indicative",
+          ],
+          [
+            "DC isolator switch
+Suntree 4P 32A 1000VDC per inverter unit
+Source: solar_sizing_calculator_Final.xlsx; effective 2026-08-23",
+            "1 unit",
+            "KES 4,080.00",
+            "KES 4,080.00",
+            "confirmed",
+          ],
+          [
+            "Wi-Fi monitoring dongle
+Remote monitoring per inverter
+Source: solar_sizing_calculator_Final.xlsx; effective 2026-08-23",
+            "1 unit",
+            "KES 18,000.00",
+            "KES 18,000.00",
+            "confirmed",
+          ],
+          [
+            "AC distribution board
+System allowance
+Source: solar_sizing_calculator_Final.xlsx; effective 2026-08-23",
+            "1 lot",
+            "KES 145,000.00",
+            "KES 145,000.00",
+            "indicative",
+          ],
+          [
+            "Inverter MCCB protection
+Per-inverter allowance
+Source: solar_sizing_calculator_Final.xlsx; effective 2026-08-23",
+            "1 unit",
+            "KES 75,000.00",
+            "KES 75,000.00",
+            "indicative",
+          ],
+          [
+            "AC surge protection
+System allowance
+Source: solar_sizing_calculator_Final.xlsx; effective 2026-08-23",
+            "1 lot",
+            "KES 22,000.00",
+            "KES 22,000.00",
+            "indicative",
+          ],
+          [
+            "Earthing and bonding
+System allowance
+Source: solar_sizing_calculator_Final.xlsx; effective 2026-08-23",
+            "1 lot",
+            "KES 65,000.00",
+            "KES 65,000.00",
+            "indicative",
+          ],
+          [
+            "Cable containment
+System allowance
+Source: solar_sizing_calculator_Final.xlsx; effective 2026-08-23",
+            "1 lot",
+            "KES 60,000.00",
+            "KES 60,000.00",
+            "indicative",
+          ],
+          [
+            "Battery rack or cabinet
+Per-bank allowance
+Source: solar_sizing_calculator_Final.xlsx; effective 2026-08-23",
+            "1 unit",
+            "KES 45,000.00",
+            "KES 45,000.00",
+            "indicative",
+          ],
+          [
+            "Battery main fuse
+Per-bank protection fuse
+Source: solar_sizing_calculator_Final.xlsx; effective 2026-08-23",
+            "1 unit",
+            "KES 5,397.00",
+            "KES 5,397.00",
+            "confirmed",
+          ],
+          [
+            "Battery main connector
+Per-bank interconnection pair
+Source: solar_sizing_calculator_Final.xlsx; effective 2026-08-23",
+            "1 pair",
+            "KES 3,480.00",
+            "KES 3,480.00",
+            "confirmed",
+          ],
+          [
+            "Transport and delivery
+Project allowance
+Source: solar_sizing_calculator_Final.xlsx; effective 2026-08-23",
+            "1 lot",
+            "KES 45,000.00",
+            "KES 45,000.00",
+            "indicative",
+          ],
+          [
+            "Installation and labour
+10% of equipment and BOS
+Source: solar_sizing_calculator_Final.xlsx; effective 2026-08-23",
+            "1 lot",
+            "KES 149,839.17",
+            "KES 149,839.17",
+            "indicative",
+          ],
+        ],
+      ],
+      "title": "Itemized quotation and scope",
+    },
+    {
+      "rows": [
+        [
+          "Continuous discharge power",
+          "8 kW",
+        ],
+        [
+          "Essential load power",
+          "Covered",
+        ],
+        [
+          "Backup duration",
+          "Target covered at end of life",
+        ],
+        [
+          "Solar recharge",
+          "not-assessed",
+        ],
+        [
+          "Assessed daytime load",
+          "Not assessed",
+        ],
+        [
+          "Battery life assumption",
+          "Not assessed",
+        ],
+      ],
+      "tables": [],
+      "title": "Battery performance",
+    },
+    {
+      "rows": [
+        [
+          "Analysis period",
+          "20 years",
+        ],
+        [
+          "Discount rate",
+          "10.0%",
+        ],
+        [
+          "Peak sun hours",
+          "5.5",
+        ],
+        [
+          "Solar resource",
+          "fixture (fixture-1)",
+        ],
+        [
+          "Engine",
+          "Saved engine 1",
+        ],
+        [
+          "Country",
+          "KE",
+        ],
+        [
+          "Site timezone",
+          "Africa/Nairobi",
+        ],
+        [
+          "Tariff source",
+          "fixture: indicative KE ToU",
+        ],
+        [
+          "Tariff version",
+          "fixture-1",
+        ],
+        [
+          "Export settlement",
+          "feed-in",
+        ],
+        [
+          "Export permitted",
+          "No",
+        ],
+        [
+          "Export credit",
+          "No export compensation",
+        ],
+        [
+          "Annual maintenance",
+          "KES 20,000.00",
+        ],
+        [
+          "Tariff escalation",
+          "3.0% per year",
+        ],
+        [
+          "Maintenance escalation",
+          "0.0% per year",
+        ],
+        [
+          "PV degradation",
+          "0.5% per year",
+        ],
+        [
+          "Price verification",
+          "No saved bill review evidence",
+        ],
+      ],
+      "tables": [
+        [
+          [
+            "0:00",
+            "18:00",
+            "KES 25.00",
+          ],
+          [
+            "18:00",
+            "22:00",
+            "KES 35.00",
+          ],
+          [
+            "22:00",
+            "24:00",
+            "KES 25.00",
+          ],
+        ],
+        [
+          [
+            "10",
+            "KES 400,000.00",
+          ],
+        ],
+      ],
+      "title": "Assumptions, electricity prices and evidence",
+    },
+    {
+      "rows": [],
+      "tables": [
+        [
+          [
+            "0",
+            "0.00",
+            "0.41",
+            "0.00",
+            "0.00",
+            "50.0%",
+            "KES 25.00",
+          ],
+          [
+            "1",
+            "0.00",
+            "0.31",
+            "0.00",
+            "0.00",
+            "50.0%",
+            "KES 25.00",
+          ],
+          [
+            "2",
+            "0.00",
+            "0.31",
+            "0.00",
+            "0.00",
+            "50.0%",
+            "KES 25.00",
+          ],
+          [
+            "3",
+            "0.00",
+            "0.31",
+            "0.00",
+            "0.00",
+            "50.0%",
+            "KES 25.00",
+          ],
+          [
+            "4",
+            "0.00",
+            "0.41",
+            "0.00",
+            "0.00",
+            "50.0%",
+            "KES 25.00",
+          ],
+          [
+            "5",
+            "0.00",
+            "0.61",
+            "0.00",
+            "0.00",
+            "50.0%",
+            "KES 25.00",
+          ],
+          [
+            "6",
+            "0.08",
+            "1.02",
+            "0.00",
+            "0.00",
+            "50.0%",
+            "KES 25.00",
+          ],
+          [
+            "7",
+            "0.68",
+            "1.12",
+            "0.00",
+            "0.00",
+            "50.0%",
+            "KES 25.00",
+          ],
+          [
+            "8",
+            "1.68",
+            "0.82",
+            "0.00",
+            "0.87",
+            "58.3%",
+            "KES 25.00",
+          ],
+          [
+            "9",
+            "2.77",
+            "0.61",
+            "0.00",
+            "2.16",
+            "79.0%",
+            "KES 25.00",
+          ],
+          [
+            "10",
+            "3.66",
+            "0.61",
+            "0.00",
+            "2.19",
+            "100.0%",
+            "KES 25.00",
+          ],
+          [
+            "11",
+            "4.15",
+            "0.61",
+            "0.00",
+            "0.00",
+            "100.0%",
+            "KES 25.00",
+          ],
+          [
+            "12",
+            "4.15",
+            "0.61",
+            "0.00",
+            "0.00",
+            "100.0%",
+            "KES 25.00",
+          ],
+          [
+            "13",
+            "3.66",
+            "0.61",
+            "0.00",
+            "0.00",
+            "100.0%",
+            "KES 25.00",
+          ],
+          [
+            "14",
+            "2.77",
+            "0.61",
+            "0.00",
+            "0.00",
+            "100.0%",
+            "KES 25.00",
+          ],
+          [
+            "15",
+            "1.68",
+            "0.71",
+            "0.00",
+            "0.00",
+            "100.0%",
+            "KES 25.00",
+          ],
+          [
+            "16",
+            "0.68",
+            "0.92",
+            "0.00",
+            "-0.24",
+            "97.5%",
+            "KES 25.00",
+          ],
+          [
+            "17",
+            "0.08",
+            "1.22",
+            "0.00",
+            "-1.14",
+            "85.6%",
+            "KES 25.00",
+          ],
+          [
+            "18",
+            "0.00",
+            "1.63",
+            "0.00",
+            "-1.63",
+            "68.6%",
+            "KES 35.00",
+          ],
+          [
+            "19",
+            "0.00",
+            "1.84",
+            "0.00",
+            "-1.84",
+            "49.4%",
+            "KES 35.00",
+          ],
+          [
+            "20",
+            "0.00",
+            "1.73",
+            "0.00",
+            "-1.73",
+            "31.3%",
+            "KES 35.00",
+          ],
+          [
+            "21",
+            "0.00",
+            "1.43",
+            "0.00",
+            "-1.43",
+            "16.5%",
+            "KES 35.00",
+          ],
+          [
+            "22",
+            "0.00",
+            "0.92",
+            "0.00",
+            "-0.62",
+            "10.0%",
+            "KES 25.00",
+          ],
+          [
+            "23",
+            "0.00",
+            "0.61",
+            "0.00",
+            "0.00",
+            "10.0%",
+            "KES 25.00",
+          ],
+        ],
+        [
+          [
+            "0",
+            "0.41",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+          ],
+          [
+            "1",
+            "0.31",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+          ],
+          [
+            "2",
+            "0.31",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+          ],
+          [
+            "3",
+            "0.31",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+          ],
+          [
+            "4",
+            "0.41",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+          ],
+          [
+            "5",
+            "0.61",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+          ],
+          [
+            "6",
+            "0.94",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+          ],
+          [
+            "7",
+            "0.44",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+          ],
+          [
+            "8",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+          ],
+          [
+            "9",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+          ],
+          [
+            "10",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.87",
+            "0.00",
+          ],
+          [
+            "11",
+            "0.00",
+            "0.00",
+            "0.00",
+            "3.54",
+            "0.00",
+          ],
+          [
+            "12",
+            "0.00",
+            "0.00",
+            "0.00",
+            "3.54",
+            "0.00",
+          ],
+          [
+            "13",
+            "0.00",
+            "0.00",
+            "0.00",
+            "3.05",
+            "0.00",
+          ],
+          [
+            "14",
+            "0.00",
+            "0.00",
+            "0.00",
+            "2.16",
+            "0.00",
+          ],
+          [
+            "15",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.97",
+            "0.00",
+          ],
+          [
+            "16",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+          ],
+          [
+            "17",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+          ],
+          [
+            "18",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+          ],
+          [
+            "19",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+          ],
+          [
+            "20",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+          ],
+          [
+            "21",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+          ],
+          [
+            "22",
+            "0.30",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+          ],
+          [
+            "23",
+            "0.61",
+            "0.00",
+            "0.00",
+            "0.00",
+            "0.00",
+          ],
+        ],
+        [],
+      ],
+      "title": "Hourly dispatch and charging schedules",
+    },
+    {
+      "rows": [
+        [
+          "Email",
+          "contact@example.test",
+        ],
+      ],
+      "tables": [],
+      "title": "Delivery plan and next steps",
+    },
+    {
+      "rows": [
+        [
+          "Prepared by",
+          "Issuing organization",
+        ],
+        [
+          "Prepared for",
+          "Main campus",
+        ],
+        [
+          "Project option",
+          "Option A",
+        ],
+        [
+          "Assessment date (UTC)",
+          "2026-10-07T18:01:00.000Z",
+        ],
+        [
+          "Status",
+          "Final estimate",
+        ],
+        [
+          "Run ID",
+          "11111111-1111-4111-8111-111111111111",
+        ],
+        [
+          "Assumption version",
+          "1",
+        ],
+      ],
+      "tables": [
+        [],
+      ],
+      "title": "Assessment record and calculation provenance",
+    },
+  ],
+}
+`;

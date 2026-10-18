@@ -19,7 +19,7 @@ export default async function DeleteAccountPage({
 
   if (!verified.ok || query.invalid) {
     return (
-      <main className="auth-page auth-page-single">
+      <main id="main-content" tabIndex={-1} className="auth-page auth-page-single">
         <section className="auth-panel">
           <Link className="brand" href="/" aria-label="StimaPulse home">
             <LogoMark size={28} />
@@ -40,7 +40,7 @@ export default async function DeleteAccountPage({
   }
 
   return (
-    <main className="auth-page auth-page-single">
+    <main id="main-content" tabIndex={-1} className="auth-page auth-page-single">
       <section className="auth-panel account-delete-confirm">
         <Link className="brand" href="/" aria-label="StimaPulse home">
           <LogoMark size={28} />

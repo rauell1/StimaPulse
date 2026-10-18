@@ -23,7 +23,7 @@ export default function ExchangeLayout({
         </div>
       </header>
 
-      <main className="exchange-main shell" style={{ padding: "48px 24px", flexGrow: 1, maxWidth: "1000px", margin: "0 auto", width: "100%" }}>
+      <main id="main-content" tabIndex={-1} className="exchange-main shell" style={{ padding: "48px 24px", flexGrow: 1, maxWidth: "1000px", margin: "0 auto", width: "100%" }}>
         {children}
       </main>
 

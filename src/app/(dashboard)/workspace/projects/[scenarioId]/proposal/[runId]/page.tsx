@@ -1,5 +1,4 @@
 import { effectivePlan } from "@/lib/billing/plans";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ProposalDocument } from "@/features/workspace/components/proposal-document";
 import { PrintReportButton } from "@/features/workspace/components/print-report-button";
@@ -10,6 +9,10 @@ import { getRunRecord } from "@/features/workspace/run-queries";
 import { getDocumentBrand } from "@/features/workspace/document-brand";
 import { safeQuery } from "@/features/workspace/safe-query";
 import { buildRunDocument } from "@/lib/reports/run-document";
+import { DocumentToolbar } from "@/features/workspace/components/document-toolbar";
+import { ShareProposalButton } from "@/features/workspace/components/share-proposal";
+import { SUPPORTED_MARKETS } from "@/features/workspace/schemas";
+import { formatMoneyMinor } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -26,19 +29,48 @@ export default async function ProposalPage({ params }: { params: Promise<{ scena
   const { run, brand } = query.data;
   if (!run || !brand || run.scenarioId !== scenarioId || run.status !== "succeeded" || !run.outputs) notFound();
   const model = buildRunDocument(run, brand);
+  const { inputs, outputs } = run;
+  const market = SUPPORTED_MARKETS.find((item) => item.currency === inputs.site.currency);
+  const money = (minor: number) => formatMoneyMinor(minor, inputs.site.currency, market?.minorUnitExponent ?? 2, market?.countryCode);
+  const hasPrice = outputs.financial.baselineCostDayMinor !== 0;
+  const payback = outputs.financial.simplePaybackYears;
+  const firstYear = model.highlights?.find((item) => item.label === "First-year saving")?.value ?? money(outputs.financial.savingsYear1Minor);
+  const hero = {
+    figures: [
+      { label: "Upfront cost", value: money(inputs.financial.capexMinor) },
+      { label: "First-year saving", value: hasPrice ? firstYear : "Add electricity prices" },
+      { label: "Time to recover the cost", value: !hasPrice ? "Add electricity prices" : payback === null ? `More than ${inputs.financial.analysisYears} years` : `${payback.toFixed(1)} years` },
+    ],
+    chips: [
+      inputs.pv.dcKwp > 0 ? `${inputs.pv.dcKwp.toFixed(1)} kW of solar` : "No solar panels",
+      inputs.battery.usableKwh > 0 ? `${inputs.battery.usableKwh.toFixed(1)} kWh battery` : "No battery",
+      ...(inputs.inverter.acKw > 0 ? [`${inputs.inverter.acKw.toFixed(1)} kW inverter`] : []),
+    ],
+  };
+  const free = effectivePlan(organization) === "free";
   return <main className="report proposal-report">
-    <div className="report-toolbar no-print">
-      <Link className="text-link" href={`/workspace/projects/${scenarioId}`}>Back to project</Link>
-      {effectivePlan(organization) !== "free" ? <>
-      <a className="primary-button" href={`/api/runs/${run.id}/export/docx`}>Download Word</a>
-      <a className="oauth-button" href={`/api/runs/${run.id}/export/pdf`}>Download PDF</a>
-      </> : <Link className="oauth-button" href="/workspace/subscription">Upgrade for Word and PDF proposals</Link>}
-      <PrintReportButton />
-      <Link className="oauth-button" href={`/workspace/decisions?section=procurement&scenario=${scenarioId}`}>Request supplier quotes</Link>
-      <Link className="oauth-button" href={`/workspace/projects/${scenarioId}/report/${run.id}`}>Full engineering report</Link>
-      <Link className="oauth-button" href={`?ai=true&run=${run.id}`} scroll={false}>Ask about this proposal</Link>
-    </div>
+    <DocumentToolbar
+      primary={free
+        ? <ShareProposalButton title={model.title} />
+        : { label: "Request supplier quotes", href: `/workspace/decisions?section=procurement&scenario=${scenarioId}` }}
+      items={[
+        ...(free
+          ? [
+              { label: "Word document", href: "/workspace/subscription", pro: true },
+              { label: "PDF document", href: "/workspace/subscription", pro: true },
+              { label: "Request supplier quotes", href: `/workspace/decisions?section=procurement&scenario=${scenarioId}`, pro: true },
+            ]
+          : [
+              { label: "Download Word", href: `/api/runs/${run.id}/export/docx`, download: true },
+              { label: "Download PDF", href: `/api/runs/${run.id}/export/pdf`, download: true },
+            ]),
+        { label: "Your system report", href: `/workspace/projects/${scenarioId}/report/${run.id}` },
+        { label: "Ask StimaPulse AI about this proposal", href: `?ai=true&run=${run.id}`, scroll: false },
+        { label: "Back to the project", href: `/workspace/projects/${scenarioId}` },
+      ]}
+      extra={<PrintReportButton />}
+    />
     <div className="no-print"><ProjectJourney scenarioId={scenarioId} projectName={run.scenarioName} siteName={run.siteName} stage="proposal" proposalRunId={run.id} /></div>
-    <ProposalDocument model={model} />
+    <ProposalDocument model={model} hero={hero} figureSrc={(id) => `/api/runs/${run.id}/figures/${encodeURIComponent(id)}?c=${model.color}`} />
   </main>;
 }

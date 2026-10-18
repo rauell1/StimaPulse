@@ -20,17 +20,27 @@ export function TariffEvidenceFields({
   preset,
   changeTariffHref,
   uploadHint = "No web link? Describe the bill above and keep a photo of it with your project documents.",
+  defaultEffectiveFrom = "",
 }: {
   preset?: TariffEvidencePreset | null;
   changeTariffHref?: string;
   /** Where a photo or scan of a paper bill can be added. */
   uploadHint?: string;
+  /** The bill month when it is known (YYYY-MM-DD), used to prefill "Prices apply from". */
+  defaultEffectiveFrom?: string;
 }) {
   const [useCustomSource, setUseCustomSource] = useState(!preset);
   const [reviewed, setReviewed] = useState(false);
   // Today in UTC: the server rejects review dates after its own UTC date.
-  const [custom, setCustom] = useState(() => ({ tariffSourceDescription: "", tariffSourceUrl: "", tariffReviewedAt: new Date().toISOString().slice(0, 10), tariffEffectiveFrom: "", tariffEffectiveTo: "" }));
-  function edit(key: keyof typeof custom, value: string) { setCustom(previous => ({ ...previous, [key]: value })); setReviewed(false); }
+  const [custom, setCustom] = useState(() => ({ tariffSourceDescription: "", tariffSourceUrl: "", tariffReviewedAt: new Date().toISOString().slice(0, 10), tariffEffectiveFrom: defaultEffectiveFrom, tariffEffectiveTo: "" }));
+  // Editing the source clears the confirmation; say so instead of doing it silently.
+  const [untickedByEdit, setUntickedByEdit] = useState(false);
+  function edit(key: keyof typeof custom, value: string) {
+    setCustom(previous => ({ ...previous, [key]: value }));
+    if (reviewed) setUntickedByEdit(true);
+    setReviewed(false);
+  }
+  function confirm(checked: boolean) { setReviewed(checked); if (checked) setUntickedByEdit(false); }
 
   return (
     <fieldset className={styles.fieldset}>
@@ -44,7 +54,7 @@ export function TariffEvidenceFields({
           </div>
           <div className={styles.actions}>
             <label className={styles.confirmation}>
-              <input name="tariffReviewed" type="checkbox" required checked={reviewed} onChange={event => setReviewed(event.target.checked)} />
+              <input name="tariffReviewed" type="checkbox" required data-missing-label="Tick that the price matches your bill" checked={reviewed} onChange={event => confirm(event.target.checked)} />
               <span>Matches my bill</span>
             </label>
             {changeTariffHref ? <Link className={styles.secondaryAction} href={changeTariffHref}>Change tariff</Link> : null}
@@ -70,7 +80,7 @@ export function TariffEvidenceFields({
           <div className={styles.grid}>
             <label className={`${styles.field} ${styles.source}`}>
               <span>Where the prices come from</span>
-              <input name="tariffSourceDescription" value={custom.tariffSourceDescription} onChange={event => edit("tariffSourceDescription", event.target.value)} type="text" maxLength={200} required placeholder="e.g. KPLC bill for September 2026, account ending 1234" />
+              <input name="tariffSourceDescription" data-missing-label="Where the prices come from" value={custom.tariffSourceDescription} onChange={event => edit("tariffSourceDescription", event.target.value)} type="text" maxLength={200} required placeholder="e.g. KPLC bill for September 2026, account ending 1234" />
               <FieldError name="tariffSourceDescription" />
             </label>
             <label className={`${styles.field} ${styles.source}`}>
@@ -81,12 +91,12 @@ export function TariffEvidenceFields({
             </label>
             <label className={styles.field}>
               <span>Date checked</span>
-              <input name="tariffReviewedAt" value={custom.tariffReviewedAt} onChange={event => edit("tariffReviewedAt", event.target.value)} type="date" required />
+              <input name="tariffReviewedAt" data-missing-label="Date checked" value={custom.tariffReviewedAt} onChange={event => edit("tariffReviewedAt", event.target.value)} type="date" required />
               <FieldError name="tariffReviewedAt" />
             </label>
             <label className={styles.field}>
               <span>Prices apply from</span>
-              <input name="tariffEffectiveFrom" value={custom.tariffEffectiveFrom} onChange={event => edit("tariffEffectiveFrom", event.target.value)} type="date" required />
+              <input name="tariffEffectiveFrom" data-missing-label="Prices apply from" value={custom.tariffEffectiveFrom} onChange={event => edit("tariffEffectiveFrom", event.target.value)} type="date" required />
               <FieldError name="tariffEffectiveFrom" />
             </label>
             <label className={styles.field}>
@@ -95,10 +105,11 @@ export function TariffEvidenceFields({
               <FieldError name="tariffEffectiveTo" />
             </label>
             <label className={styles.checkbox}>
-              <input name="tariffReviewed" type="checkbox" required checked={reviewed} onChange={event => setReviewed(event.target.checked)} />
+              <input name="tariffReviewed" type="checkbox" required data-missing-label="Tick that you checked the prices" checked={reviewed} onChange={event => confirm(event.target.checked)} />
               <span>I checked these prices and the currency against this source.</span>
               <FieldError name="tariffReviewed" />
             </label>
+            {untickedByEdit && <p className={styles.description} role="status">You changed the price details, so the tick was cleared. Tick it again once they match your source.</p>}
           </div>
         </div>
       )}

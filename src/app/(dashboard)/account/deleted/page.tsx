@@ -8,7 +8,7 @@ export const metadata = {
 
 export default function AccountDeletedPage() {
   return (
-    <main className="auth-page auth-page-single">
+    <main id="main-content" tabIndex={-1} className="auth-page auth-page-single">
       <section className="auth-panel">
         <Link className="brand" href="/" aria-label="StimaPulse home">
           <LogoMark size={28} />

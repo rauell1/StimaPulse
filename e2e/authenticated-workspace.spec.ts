@@ -11,9 +11,11 @@ test.beforeEach(() => {
 
 for (const [route, heading] of [
   ["/workspace/decisions", "Choose the option you want quotes or costs for"],
-  ["/workspace/simulate", "Run the day before you build it."],
-  ["/workspace/water", "Water-energy intelligence."],
+  ["/workspace/simulate", "Try a change without saving"],
+  ["/workspace/water", "Plan borehole pumping"],
   ["/workspace/account", "Your account"],
+  ["/workspace/projects/compare", "Compare two options"],
+  ["/workspace/electricity-prices", "Electricity prices we use"],
 ] as const) {
   test(`${route} renders its authenticated surface without page errors`, async ({ page }) => {
     const errors: string[] = [];
@@ -54,6 +56,19 @@ test("workspace shell exposes task navigation and skip link targets ws-main", as
     await expect(navigation.getByRole("link", { name: /^equipment/i })).toBeVisible();
     await expect(navigation.getByRole("link", { name: /try an idea/i })).toBeVisible();
   }
+});
+
+test("/account opens the workspace account page for organization members", async ({ page }) => {
+  await page.goto("/account");
+  await expect(page).toHaveURL(/\/workspace\/account$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Your account", exact: true })).toBeVisible();
+});
+
+test("StimaPulse AI is reachable from the sidebar", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/workspace/projects");
+  await page.getByRole("navigation", { name: "Workspace navigation" }).getByRole("link", { name: /ask stimapulse ai/i }).click();
+  await expect(page.locator("#assistant-dialog")).toBeVisible();
 });
 
 test("plan page loads scenario form with labeled controls", async ({ page }) => {
