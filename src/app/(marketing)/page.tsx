@@ -6,9 +6,10 @@ import { HeroShowcase } from "@/features/marketing/components/hero-showcase";
 import { PublicShell } from "@/features/marketing/components/public-shell";
 import { SolarCalculator } from "@/features/marketing/components/solar-calculator";
 import { pageMetadata } from "@/features/marketing/metadata";
-import { BUSINESS_TYPES, PLAN_OFFERS } from "@/features/marketing/offer";
+import { BUSINESS_TYPES } from "@/features/marketing/offer";
 import { publicCalculatorTariffs } from "@/features/marketing/solar-estimate-rates";
 import { JsonLd, softwareLd } from "@/features/marketing/structured-data";
+import { PLANS } from "@/lib/billing/plans";
 import styles from "@/features/marketing/home.module.css";
 
 export const metadata: Metadata = pageMetadata({
@@ -27,8 +28,8 @@ const steps = [
     title: "Estimate in a minute",
     tag: "Free, no account",
     text: "Enter your monthly KPLC bill. See the solar size, battery for backup, monthly savings and payback straight away.",
-    image: "/visuals/shots/calculate.jpg",
-    imageAlt: "StimaPulse instant solar and battery estimate calculator",
+    image: "/visuals/steps/estimate.jpg",
+    imageAlt: "Calculator estimate: a 16.74 kWp solar array, 15 kW hybrid inverter, 6 kWh usable battery and about KES 49,900 a month in savings",
     href: "#estimate",
     link: "Try the calculator",
   },
@@ -37,17 +38,17 @@ const steps = [
     tag: "Free plan, via waitlist",
     text: "Add your real power use, backup needs and equipment. Compare options side by side and keep every assumption visible.",
     points: ["Cost, savings and payback in KES", "Warnings when information is missing", "A report you can share with your team"],
-    image: "/visuals/shots/system.jpg",
-    imageAlt: "StimaPulse system sizing and power needs workspace",
+    image: "/visuals/steps/plan.jpg",
+    imageAlt: "Workspace suggested system: about 10.5 kW of solar, a 13.8 kWh battery and a budget price, with equipment checks for the installer",
     href: "/how-it-works",
     link: "How the workspace works",
   },
   {
     title: "Buy the right system once",
     tag: "Pro",
-    text: "Ask suppliers to quote against the same requirements, then compare their prices, equipment and warranties like for like.",
-    image: "/visuals/shots/quotes.jpg",
-    imageAlt: "StimaPulse supplier quote comparison and procurement",
+    text: "Send each supplier a secure link to quote against the same requirements, then compare their quotes side by side.",
+    image: "/visuals/steps/quotes.jpg",
+    imageAlt: "A draft supplier quote request for a cold store solar and battery system, with a secure link to invite a supplier",
     href: "/articles/compare-solar-quotes-kenya",
     link: "How to compare quotes",
   },
@@ -116,7 +117,7 @@ export default function Home() {
           {"points" in step && <ul>{step.points.map(point => <li key={point}>{point}</li>)}</ul>}
           {"image" in step && (
             <div className={styles.stepImageWrapper}>
-              <Image src={step.image} alt={step.imageAlt} width={500} height={312} loading="eager" />
+              <Image src={step.image} alt={step.imageAlt} width={880} height={550} sizes="(max-width: 620px) calc(100vw - 80px), 400px" loading="eager" />
             </div>
           )}
           <Link className={styles.stepLink} href={step.href}>{step.link} <span aria-hidden="true">→</span></Link>
@@ -147,19 +148,9 @@ export default function Home() {
       </div>
     </section>
 
-    <section className={`${styles.section} shell`} aria-labelledby="plans-heading">
-      <div className={styles.head}>
-        <p className="eyebrow"><span /> Pricing</p>
-        <h2 id="plans-heading">Start free. Upgrade when you are ready to buy.</h2>
-      </div>
-      <div className={styles.plans}>
-        {PLAN_OFFERS.map(plan => <article key={plan.id} className={plan.id === "pro" ? `${styles.plan} ${styles.planFeatured}` : styles.plan}>
-          <h3>{plan.name}</h3>
-          <p className={styles.price}>{plan.price}<small>{plan.priceNote}</small></p>
-          <ul>{plan.features.map(feature => <li key={feature}>{feature}</li>)}</ul>
-        </article>)}
-      </div>
-      <Link className={styles.more} href="/pricing">Compare plans in detail <span aria-hidden="true">→</span></Link>
+    <section className={`${styles.pricingTeaser} shell`} aria-label="Pricing">
+      <p><strong>Start free.</strong> The calculator needs no account and the Free plan includes {PLANS.free.calculationsPerMonth} saved calculations a month. Pro adds supplier quotes and Word and PDF reports.</p>
+      <Link className={styles.more} href="/pricing">See pricing <span aria-hidden="true">→</span></Link>
     </section>
 
     <section className={`${styles.final} shell`} aria-labelledby="final-heading">

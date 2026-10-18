@@ -95,17 +95,17 @@ export function HeroShowcase() {
                 <span />
                 <span />
               </div>
-              <span className={styles.browserUrl}>stimapulse.com/workspace/decisions/quotes</span>
+              <span className={styles.browserUrl}>stimapulse.com/workspace/decisions</span>
             </div>
             <Image
-              src="/visuals/shots/quotes.jpg"
-              alt="StimaPulse supplier quote comparison matrix"
+              src="/visuals/shots/procurement.jpg"
+              alt="StimaPulse quotes and costs page with a draft supplier quote request and a secure supplier invite"
               width={960}
               height={540}
             />
             <div className={styles.screenshotMeta}>
-              <strong>Like-for-like supplier quote comparison</strong>
-              <span>Check equipment and warranties</span>
+              <strong>Supplier quote requests</strong>
+              <span>A secure link for each supplier</span>
             </div>
           </div>
         )}
