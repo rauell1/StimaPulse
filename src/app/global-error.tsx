@@ -7,11 +7,12 @@
  */
 export default function GlobalError({
   error,
-  reset,
+  retry,
 }: {
-  error: Error & { digest?: string };
-  reset: () => void;
+  error: unknown;
+  retry: () => void;
 }) {
+  const digest = error instanceof Error && "digest" in error && typeof error.digest === "string" ? error.digest : null;
   return (
     <html lang="en">
       <body
@@ -29,10 +30,10 @@ export default function GlobalError({
           <h1 style={{ marginBottom: 8 }}>StimaPulse hit a problem.</h1>
           <p style={{ color: "#64736d" }}>
             Please try again.
-            {error.digest ? ` Reference: ${error.digest}` : ""}
+            {digest ? ` Reference: ${digest}` : ""}
           </p>
           <button
-            onClick={reset}
+            onClick={() => retry()}
             style={{
               marginTop: 16,
               padding: "12px 20px",

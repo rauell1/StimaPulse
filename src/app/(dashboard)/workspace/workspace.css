@@ -121,7 +121,7 @@
 .workspace-onboarding { max-width:520px; padding:80px 0 }
 .workspace-onboarding h1 { margin:0 0 14px; font:600 clamp(36px,4.5vw,52px)/1 var(--font-display); letter-spacing:-.05em }
 .workspace-onboarding .ws-form { margin-top:26px }
-.ws-loading { padding:80px 0 }
+.ws-loading { padding:0 0 var(--space-10) }
 .plan-shell { display:grid; grid-template-columns:280px 1fr; gap:40px; align-items:start }
 .plan-steps { list-style:none; margin:0; padding:0; border:1px solid var(--line); border-radius:var(--radius-md); overflow:hidden; background:var(--surface) }
 .plan-steps button { display:flex; align-items:center; gap:12px; width:100%; padding:13px 16px; border:0; border-bottom:1px solid var(--line); background:transparent; text-align:left; font:600 var(--text-sm) var(--font-body); color:var(--muted); cursor:pointer }
@@ -1399,10 +1399,10 @@ details.engineering-details {
 .sim-number-field{display:block!important;margin:20px 0!important}
 .sim-number-field input{display:block;width:100%;min-height:44px;margin-top:8px;padding:9px 12px;border:1px solid var(--line-input);border-radius:var(--radius-sm);background:var(--surface-muted);color:var(--ink);font-size:var(--text-md);font-weight:700}
 .workspace-error{max-width:720px;margin-top:40px;padding:30px}
-.workspace-error h2{font-size:var(--text-5xl)}
 .workspace-error>p:not(.eyebrow){max-width:620px;color:var(--muted);line-height:1.65}
-.workspace-error .primary-button{margin-top:12px}
-.workspace-error-reference{font:700 var(--text-2xs)/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;word-break:break-all}
+.workspace-error h1{margin:0 0 var(--space-3);font:600 var(--text-5xl)/1.15 var(--font-display);letter-spacing:-.02em}
+.workspace-error-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3) var(--space-6);margin-top:var(--space-3)}
+.workspace-error-reference{margin:var(--space-3) 0 0;font:700 var(--text-2xs)/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;word-break:break-all}
 /* Focus-managed assistant drawer */
 .assistant-trigger{position:fixed;right:24px;bottom:24px;z-index:90;display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:12px 20px;border:1px solid var(--on-ink-line);border-radius:var(--radius-pill);background:var(--ink);color:var(--on-ink);box-shadow:0 12px 36px #00000038;font:700 var(--text-sm) var(--font-body);cursor:pointer}
 .assistant-trigger:hover{transform:translateY(-1px);box-shadow:0 16px 42px #00000047}
@@ -1623,10 +1623,18 @@ body:has(.workspace-page) > .skip-link[href="#main-content"]{display:none}
 }
 .ws-skeleton{display:grid;gap:16px}
 .ws-skeleton-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:16px}
-.ws-skeleton-block{border-radius:var(--radius-md);background:linear-gradient(90deg,var(--soft) 0%,#f4f6f2 50%,var(--soft) 100%);background-size:200% 100%;animation:ws-shimmer 1.4s ease-in-out infinite}
+.ws-skeleton-block{border-radius:var(--radius-md);background:linear-gradient(90deg,var(--line) 0%,var(--soft) 50%,var(--line) 100%);background-size:200% 100%;animation:ws-shimmer 1.4s ease-in-out infinite}
 .ws-skeleton-stat{height:88px}
 .ws-skeleton-card{height:160px}
 .ws-skeleton-title{width:min(420px,80%);height:48px}
+.ws-skeleton-header{display:grid;gap:var(--space-3)}
+.ws-skeleton-eyebrow{width:132px;height:14px}
+.ws-skeleton-line{width:min(560px,90%);height:18px}
+.ws-skeleton-stepper{height:58px}
+.ws-skeleton-tabs{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.ws-skeleton-pill{width:136px;height:46px;border-radius:var(--radius-sm)}
+.ws-skeleton-list{display:grid;gap:var(--space-3)}
+.ws-skeleton-list-row{height:76px}
 @media (prefers-reduced-motion:reduce) {
   .ws-skeleton-block{animation:none}
 }
