@@ -23,7 +23,7 @@ export default async function UsagePage() {
   return (
     <div style={{ maxWidth: 800, display: "flex", flexDirection: "column", gap: "2rem" }}>
       <header>
-        <h1 style={{ margin: "0 0 0.5rem", fontSize: "1.5rem", color: "var(--fg)" }}>AI & API Usage Tracking</h1>
+        <h1 style={{ margin: "0 0 0.5rem", fontSize: "1.5rem", color: "var(--fg)" }}>AI usage</h1>
         <p style={{ margin: 0, color: "var(--muted)" }}>Model IDs reflect provider responses when available. Token counts come from the provider; missing counts are shown as Not reported.</p>
       </header>
 

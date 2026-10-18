@@ -30,8 +30,8 @@ export default async function PlanRequestsPage() {
         <p>Current plan: {PLANS[effectivePlan({ planTier: String(row.plan_tier), planExpiresAt: row.plan_expires_at ? new Date(String(row.plan_expires_at)) : null })].name}.
           {row.plan_expires_at ? ` Recorded paid access through ${new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "Africa/Nairobi" }).format(new Date(new Date(String(row.plan_expires_at)).getTime() - 1))}.` : ""}</p>
         {row.status === "pending" && <>
-          <details><summary>Record payment and activate</summary><PlanForm action={confirmPlanPaymentAction} label="Confirm payment and activate"><input type="hidden" name="orgId" value={String(row.organization_id)} /><input type="hidden" name="requestId" value={String(row.id)} /><input type="hidden" name="planTier" value="pro" /><PaymentFields /></PlanForm></details>
-          <PlanForm action={declinePlanRequestAction} label="Decline request"><input type="hidden" name="requestId" value={String(row.id)} /></PlanForm>
+          <details><summary>Record payment and activate</summary><PlanForm action={confirmPlanPaymentAction} label="Confirm payment and activate" confirmMessage={`Record this payment for ${String(row.name)} and switch them to Pro now? The payment reference can only be used once.`}><input type="hidden" name="orgId" value={String(row.organization_id)} /><input type="hidden" name="requestId" value={String(row.id)} /><input type="hidden" name="planTier" value="pro" /><PaymentFields /></PlanForm></details>
+          <PlanForm action={declinePlanRequestAction} label="Decline request" confirmMessage={`Decline the plan request from ${String(row.name)}? Their plan stays as it is.`}><input type="hidden" name="requestId" value={String(row.id)} /></PlanForm>
         </>}
       </section>)}</div>
     </section>

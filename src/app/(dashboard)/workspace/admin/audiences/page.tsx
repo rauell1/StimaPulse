@@ -27,7 +27,7 @@ export default async function AudiencesPage() {
   return (
     <div className={styles.container}>
       <header className={styles.header}>
-        <h1>Audiences & Logs</h1>
+        <h1>Waitlist and subscribers</h1>
         <p>View all waitlist registrations and newsletter subscriptions.</p>
       </header>
 
