@@ -149,7 +149,7 @@ export function TariffInspector({
     <div className={styles.container} aria-label="Tariff Inspector and Schedule Selector">
       <div className={styles.header}>
         <div className={styles.titleGroup}>
-          <h3>Electricity Tariffs &amp; Pass-Through Surcharges ({countryCode})</h3>
+          <h3>Electricity prices and surcharges ({countryCode})</h3>
           <p>
             Kenya Power prices from StimaTracker. Base prices apply from {activeProfile.effectiveFrom}; monthly bill adjustments are dated separately.
           </p>

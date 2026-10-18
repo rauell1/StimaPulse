@@ -34,11 +34,11 @@ export function BomDetails({ sizing }: { sizing: BuildableSystem }) {
       <BatteryPerformanceSummary sizing={sizing} />
       <EquipmentCompatibility sizing={sizing} />
       <section className="bom-section" aria-labelledby="bom-items-title">
-        <h4 id="bom-items-title">1. Versioned installer bill of materials</h4>
-        <p className="bom-provenance">
-          Catalog {bom.version} · Source: {bom.source} · Review: {bom.reviewStatus ?? "legacy-unreviewed"}
+        <h4 id="bom-items-title">1. Bill of materials</h4>
+        <p className="bom-provenance"><small>
+          Price list {bom.version} · Source: {bom.source} · Review: {(bom.reviewStatus ?? "legacy-unreviewed").replaceAll("-", " ")}
           {bom.effectiveFrom ? ` · Effective ${bom.effectiveFrom}` : ""}
-        </p>
+        </small></p>
         <div className="data-table-wrap" tabIndex={0} aria-label="Scrollable bill of materials">
           <table className="data-table">
             <caption className="visually-hidden">Itemized equipment and pricing in {cost.currency}</caption>

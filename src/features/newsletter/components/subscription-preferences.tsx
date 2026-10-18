@@ -45,7 +45,7 @@ export function SubscriptionPreferences({
   return (
     <section className="ws-card account-newsletter">
       <h2>Email preferences</h2>
-      <p>
+      <p className="ws-muted">
         Receive relevant, brand-tailored updates about StimaPulse. You control
         exactly what arrives, and can turn it all off at any time.
       </p>

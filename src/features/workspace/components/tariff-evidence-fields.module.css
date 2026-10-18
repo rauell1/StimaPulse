@@ -11,7 +11,7 @@
   margin: 0;
   padding: 0;
   color: var(--ink);
-  font: 600 18px/1.25 var(--font-display);
+  font: 700 15px/1.3 var(--font-body);
 }
 
 .description {

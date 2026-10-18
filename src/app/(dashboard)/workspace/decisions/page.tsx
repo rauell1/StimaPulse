@@ -292,7 +292,7 @@ export default async function DecisionsPage({
       </header>
 
       <ProjectJourney scenarioId={selectedScenario.id} projectName={selectedScenario.name} siteName={selectedScenario.siteName} stage="delivery" proposalRunId={proposalRunId} />
-      <p><Link className="text-link" href="/workspace/decisions">Switch to a different project option</Link></p>
+      <p className="delivery-switch"><Link className="text-link" href="/workspace/decisions">Change project option</Link></p>
 
       {context.organization.role !== "viewer" ? <div>
           <nav className="delivery-toc" aria-label="Project tasks">

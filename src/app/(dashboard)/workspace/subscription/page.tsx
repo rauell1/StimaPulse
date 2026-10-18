@@ -35,7 +35,7 @@ export default async function SubscriptionPage() {
   const remaining = Math.max(0, allowance.calculationsPerMonth - used);
   const remainingShare = allowance.calculationsPerMonth > 0 ? Math.round((remaining / allowance.calculationsPerMonth) * 100) : 0;
   return <main className="subscription-page">
-    <header><p className="eyebrow"><span /> Billing</p><h1>Plan and usage</h1><p className="ws-muted">View your plan access and the workspace calculation allowance.</p></header>
+    <header className="ws-header"><p className="eyebrow"><span /> Billing</p><h1>Plan and usage</h1><p className="ws-muted">View your plan access and the workspace calculation allowance.</p></header>
     <section className="subscription-summary" aria-label="Current plan">
       <div><p className="subscription-label">Current plan</p><h2>{allowance.name}</h2><p className="subscription-org">{org.name}</p><p className="ws-muted">{permanent ? "Permanent Pro access for your verified platform administrator account. No payment or renewal is required." : expired ? "Paid access expired. Free allowances now apply." : plan === "free" ? "No subscription payment is required." : org.planExpiresAt ? `Valid through ${date(new Date(org.planExpiresAt.getTime() - 1))}. Contact us to renew.` : "Existing paid access has no recorded expiry. Contact an administrator to confirm its renewal date."}</p></div>
       <div><p className="subscription-label">Calculations remaining this month</p><p className="subscription-usage"><strong>{remaining}</strong> of {allowance.calculationsPerMonth}</p><div className="subscription-meter" role="meter" aria-label="Calculations remaining this month" aria-valuemin={0} aria-valuemax={allowance.calculationsPerMonth} aria-valuenow={remaining}><span style={{ width: `${remainingShare}%` }} /></div><p className="ws-muted">{Math.max(0, allowance.calculationsPerDay - daily)} remaining today. Monthly allowance resets {date(nextMonth())} at 3:00 AM Nairobi time.</p></div>
@@ -52,6 +52,6 @@ export default async function SubscriptionPage() {
     <p className="subscription-note">Payments are handled externally. Requesting a plan does not charge you or activate paid access. Once payment is confirmed, an administrator records it and your organization receives an email. After expiry, you keep your projects and results with Free allowances.</p>
     {requests.rows.length > 0 && <section><h2>Recent requests</h2><ul>{requests.rows.map(row => <li key={String(row.id)}>{date(String(row.created_at))}: {PLANS.pro.name} - {String(row.status)}</li>)}</ul></section>}
     {payments && payments.rows.length > 0 && <section><h2>Payment confirmations</h2><p>External payments confirmed by a StimaPulse administrator. These acknowledgements are not tax invoices.</p><ul>{payments.rows.map(row => <li key={String(row.id)}>{date(String(row.confirmed_at))}: <a href={`/api/billing/receipts/${row.id}`}>Download payment confirmation (PDF)</a></li>)}</ul></section>}
-    <Link href="/workspace/projects">Back to projects</Link>
+    <Link className="text-link" href="/workspace/projects">Back to projects</Link>
   </main>;
 }

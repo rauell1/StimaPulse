@@ -157,7 +157,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
   return (
     <main>
       <header className="ws-header">
-        <p className="eyebrow"><span /> {scenario.siteName}</p>
+        <p className="eyebrow"><span /> {scenario.siteName && scenario.siteName.trim().toLowerCase() !== scenario.name.trim().toLowerCase() ? scenario.siteName : "Project option"}</p>
         <div className="project-header-row">
           <div>
             <h1>{scenario.name}</h1>
@@ -213,7 +213,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
           </div>
         ) : (
           <>
-            {resultRecord?.inputs && <ResultSummary inputs={resultRecord.inputs} outputs={outputs} showExplanation={false} />}
+            {resultRecord?.inputs && <ResultSummary inputs={resultRecord.inputs} outputs={outputs} showExplanation={false} showHeading={false} />}
 
             {/* System Hardware Configuration */}
             {resolvedDraft && (

@@ -38,6 +38,17 @@ function money(minor: number, currency: string): string {
   );
 }
 
+const SOURCE_WORDS: Record<string, string> = {
+  "monthly-representative-days": "a typical day for each month",
+  "representative-day-repeat": "one typical day repeated",
+};
+function plainSource(value: string) {
+  return SOURCE_WORDS[value] ?? value.replaceAll("-", " ");
+}
+function kwh1(value: number) {
+  return value.toLocaleString("en", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+}
+
 export default async function ReportPage({
   params,
 }: {
@@ -192,17 +203,17 @@ export default async function ReportPage({
       <ReportSection title="What we assumed">
         <table className="report-table">
           <tbody>
-            <tr><th>Solar Resource</th><td><SolarProvenanceBadge source={inputs.solarResource.source} /> {inputs.solarResource.peakSunHours} Peak Sun Hours (kWh/m²/day) · Ambient Temp: {inputs.solarResource.ambientTempC} °C · Source: {inputs.solarResource.source}{inputs.solarResource.monthlyPeakSunHours ? ` · Seasonal profile: ${inputs.solarResource.monthlyPeakSunHours.map((value, index) => `${MONTH_NAMES[index].slice(0, 3)} ${value.toFixed(1)}`).join(", ")}${inputs.solarResource.tiltDeg !== undefined ? ` at ${inputs.solarResource.tiltDeg}° tilt` : ""}` : ""}{inputs.pv.snowLossMonths.length > 0 ? ` · Snow derate ${(inputs.pv.snowLossFrac * 100).toFixed(0)}% (${inputs.pv.snowLossMonths.join(", ")})` : ""}{inputs.solarResource.shadeFactorByMonthHour ? ` · Rooftop shading: ${Math.round(shadingLossFrac(inputs.solarResource.shadeFactorByMonthHour, inputs.solarResource.monthlyPeakSunHours ?? []) * 100)}% annual loss` : ""}</td></tr>
-            <tr><th>PV Array</th><td>{inputs.pv.dcKwp.toFixed(1)} kWp DC · Soiling Loss: {(inputs.pv.soilingLossFrac * 100).toFixed(0)}% · System Losses: {(inputs.pv.otherLossFrac * 100).toFixed(0)}% · Annual Degradation: {(inputs.pv.degradationFracPerYear * 100).toFixed(1)}%/yr</td></tr>
-            <tr><th>Inverter Capacity</th><td>{inputs.inverter.acKw.toFixed(1)} kW AC · Efficiency: {(inputs.inverter.efficiencyFrac * 100).toFixed(0)}%</td></tr>
-            <tr><th>Battery Storage</th><td>{inputs.battery.usableKwh.toFixed(1)} kWh Usable · Max Charge/Discharge: {inputs.battery.maxChargeKw}/{inputs.battery.maxDischargeKw} kW · Round-Trip Efficiency: {(inputs.battery.roundTripEffFrac * 100).toFixed(0)}% · Reserve Threshold: {(inputs.battery.reserveFrac * 100).toFixed(0)}%</td></tr>
-            <tr><th>Grid Connection</th><td>{inputs.grid.available ? `Grid Connected · Export: ${inputs.grid.exportAllowed ? `Enabled${inputs.grid.exportLimitKw !== undefined ? ` (capped at ${inputs.grid.exportLimitKw.toFixed(1)} kW)` : ""}` : "Disabled"}${inputs.grid.outageHours.length ? ` · Scheduled Outages: Hours ${inputs.grid.outageHours.join(", ")}` : ""}` : "Off-Grid Standalone"}</td></tr>
+            <tr><th>Solar resource</th><td><SolarProvenanceBadge source={inputs.solarResource.source} /> {inputs.solarResource.peakSunHours} peak sun hours (kWh/m²/day) · Daytime temperature: {inputs.solarResource.ambientTempC} °C · Source: {inputs.solarResource.source}{inputs.solarResource.monthlyPeakSunHours ? ` · Seasonal profile: ${inputs.solarResource.monthlyPeakSunHours.map((value, index) => `${MONTH_NAMES[index].slice(0, 3)} ${value.toFixed(1)}`).join(", ")}${inputs.solarResource.tiltDeg !== undefined ? ` at ${inputs.solarResource.tiltDeg}° tilt` : ""}` : ""}{inputs.pv.snowLossMonths.length > 0 ? ` · Snow derate ${(inputs.pv.snowLossFrac * 100).toFixed(0)}% (${inputs.pv.snowLossMonths.join(", ")})` : ""}{inputs.solarResource.shadeFactorByMonthHour ? ` · Rooftop shading: ${Math.round(shadingLossFrac(inputs.solarResource.shadeFactorByMonthHour, inputs.solarResource.monthlyPeakSunHours ?? []) * 100)}% annual loss` : ""}</td></tr>
+            <tr><th>PV array</th><td>{inputs.pv.dcKwp.toFixed(1)} kWp DC · Soiling Loss: {(inputs.pv.soilingLossFrac * 100).toFixed(0)}% · System Losses: {(inputs.pv.otherLossFrac * 100).toFixed(0)}% · Annual Degradation: {(inputs.pv.degradationFracPerYear * 100).toFixed(1)}%/yr</td></tr>
+            <tr><th>Inverter capacity</th><td>{inputs.inverter.acKw.toFixed(1)} kW AC · Efficiency: {(inputs.inverter.efficiencyFrac * 100).toFixed(0)}%</td></tr>
+            <tr><th>Battery storage</th><td>{inputs.battery.usableKwh.toFixed(1)} kWh Usable · Max Charge/Discharge: {inputs.battery.maxChargeKw}/{inputs.battery.maxDischargeKw} kW · Round-Trip Efficiency: {(inputs.battery.roundTripEffFrac * 100).toFixed(0)}% · Reserve Threshold: {(inputs.battery.reserveFrac * 100).toFixed(0)}%</td></tr>
+            <tr><th>Grid connection</th><td>{inputs.grid.available ? `Grid Connected · Export: ${inputs.grid.exportAllowed ? `Enabled${inputs.grid.exportLimitKw !== undefined ? ` (capped at ${inputs.grid.exportLimitKw.toFixed(1)} kW)` : ""}` : "Disabled"}${inputs.grid.outageHours.length ? ` · Scheduled Outages: Hours ${inputs.grid.outageHours.join(", ")}` : ""}` : "Off-Grid Standalone"}</td></tr>
             {inputs.generator && (
-              <tr><th>Backup Generator</th><td>{inputs.generator.ratedKw.toFixed(1)} kW · Consumption: {inputs.generator.litersPerKwh} L/kWh · Fuel Cost: {money(inputs.generator.fuelCostPerLMinor, currency)}/L</td></tr>
+              <tr><th>Backup generator</th><td>{inputs.generator.ratedKw.toFixed(1)} kW · Consumption: {inputs.generator.litersPerKwh} L/kWh · Fuel Cost: {money(inputs.generator.fuelCostPerLMinor, currency)}/L</td></tr>
             )}
-            <tr><th>Electricity Tariff</th><td>{inputs.tariff.windows.map((w) => `${String(w.startHour).padStart(2, "0")}:00-${String(w.endHour).padStart(2, "0")}:00 @ ${money(w.pricePerKwhMinor, currency)}/kWh`).join(" · ")}{inputs.tariff.exportPricePerKwhMinor !== null ? ` · Export: ${money(inputs.tariff.exportPricePerKwhMinor, currency)}/kWh (${inputs.tariff.netting === "net-metering" ? "monthly net metering" : "feed-in credit"})` : ""}</td></tr>
-            <tr><th>Electric Vehicle Charging</th><td>{inputs.ev.sessions.length === 0 ? "No active EV profile configured" : `${inputs.ev.chargers.count} × ${inputs.ev.chargers.powerKw} kW chargers · ${inputs.ev.sessions.map((s) => `${s.energyKwh} kWh ${s.flexible ? "flexible" : "fixed"} (${String(s.arrivalHour).padStart(2, "0")}:00-${String(s.departureHour).padStart(2, "0")}:00)`).join(" · ")}`}</td></tr>
-            <tr><th>Financial Assumptions</th><td>Capital Expenditure: {money(inputs.financial.capexMinor, currency)} · Annual O&amp;M: {money(inputs.financial.omPerYearMinor, currency)}/yr · Discount Rate: {(inputs.financial.discountRateFrac * 100).toFixed(1)}% over {inputs.financial.analysisYears} Years</td></tr>
+            <tr><th>Electricity tariff</th><td>{inputs.tariff.windows.map((w) => `${String(w.startHour).padStart(2, "0")}:00-${String(w.endHour).padStart(2, "0")}:00 @ ${money(w.pricePerKwhMinor, currency)}/kWh`).join(" · ")}{inputs.tariff.exportPricePerKwhMinor !== null ? ` · Export: ${money(inputs.tariff.exportPricePerKwhMinor, currency)}/kWh (${inputs.tariff.netting === "net-metering" ? "monthly net metering" : "feed-in credit"})` : ""}</td></tr>
+            <tr><th>Electric vehicle charging</th><td>{inputs.ev.sessions.length === 0 ? "No active EV profile configured" : `${inputs.ev.chargers.count} × ${inputs.ev.chargers.powerKw} kW chargers · ${inputs.ev.sessions.map((s) => `${s.energyKwh} kWh ${s.flexible ? "flexible" : "fixed"} (${String(s.arrivalHour).padStart(2, "0")}:00-${String(s.departureHour).padStart(2, "0")}:00)`).join(" · ")}`}</td></tr>
+            <tr><th>Financial assumptions</th><td>Capital Expenditure: {money(inputs.financial.capexMinor, currency)} · Annual O&amp;M: {money(inputs.financial.omPerYearMinor, currency)}/yr · Discount Rate: {(inputs.financial.discountRateFrac * 100).toFixed(1)}% over {inputs.financial.analysisYears} years</td></tr>
           </tbody>
         </table>
       </ReportSection>
@@ -222,20 +233,20 @@ export default async function ReportPage({
       <ReportSection title="A typical day">
         <table className="report-table">
           <tbody>
-            <tr><th>Solar Generation</th><td>{d.solarKwhDay.toFixed(1)} kWh/day{d.clippedKwhDay > 0 ? ` (${d.clippedKwhDay.toFixed(1)} kWh clipped by inverter limit)` : ""}</td></tr>
-            <tr><th>Site Base Demand</th><td>{d.loadKwhDay.toFixed(1)} kWh/day</td></tr>
-            <tr><th>EV Charging Demand</th><td>{evServedKwh.toFixed(1)} kWh/day{d.evUnservedKwhDay > 0 ? ` (${d.evUnservedKwhDay.toFixed(1)} kWh unserved due to window constraints)` : ""}</td></tr>
-            <tr><th>Grid Energy Import</th><td>{d.gridImportKwhDay.toFixed(1)} kWh/day</td></tr>
+            <tr><th>Solar generation</th><td>{d.solarKwhDay.toFixed(1)} kWh/day{d.clippedKwhDay > 0 ? ` (${d.clippedKwhDay.toFixed(1)} kWh clipped by inverter limit)` : ""}</td></tr>
+            <tr><th>Site base demand</th><td>{d.loadKwhDay.toFixed(1)} kWh/day</td></tr>
+            <tr><th>EV charging demand</th><td>{evServedKwh.toFixed(1)} kWh/day{d.evUnservedKwhDay > 0 ? ` (${d.evUnservedKwhDay.toFixed(1)} kWh unserved due to window constraints)` : ""}</td></tr>
+            <tr><th>Grid energy import</th><td>{d.gridImportKwhDay.toFixed(1)} kWh/day</td></tr>
             <tr><th>Peak Import Demand (before battery)</th><td>{d.baselinePeakImportKw === undefined ? "-" : `${d.baselinePeakImportKw.toFixed(1)} kW`}</td></tr>
             <tr><th>Peak Import Demand (with battery)</th><td>{d.peakImportKw === undefined ? "-" : `${d.peakImportKw.toFixed(1)} kW`}</td></tr>
             {inputs.tariff.demandChargePerKwMinor !== undefined && d.demandChargeSavingMonthMinor !== undefined && (
               <tr><th>Demand Charge Saving (est.)</th><td>{money(d.demandChargeSavingMonthMinor, currency)}/month on the representative day</td></tr>
             )}
-            <tr><th>Grid Energy Export</th><td>{d.gridExportKwhDay.toFixed(1)} kWh/day</td></tr>
-            <tr><th>Self-Consumption Ratio</th><td>{d.selfConsumptionFrac === null ? "N/A" : `${(d.selfConsumptionFrac * 100).toFixed(0)}%`}</td></tr>
-            <tr><th>Generator Contribution</th><td>{d.generatorKwhDay.toFixed(1)} kWh/day</td></tr>
+            <tr><th>Grid energy export</th><td>{d.gridExportKwhDay.toFixed(1)} kWh/day</td></tr>
+            <tr><th>Self-consumption ratio</th><td>{d.selfConsumptionFrac === null ? "N/A" : `${(d.selfConsumptionFrac * 100).toFixed(0)}%`}</td></tr>
+            <tr><th>Generator contribution</th><td>{d.generatorKwhDay.toFixed(1)} kWh/day</td></tr>
             <tr><th>Curtailed Solar{inputs.grid.exportLimitKw !== undefined ? " (export cap)" : ""}</th><td>{d.curtailedKwhDay.toFixed(1)} kWh/day</td></tr>
-            <tr><th>Unserved Energy</th><td>{d.unservedKwhDay.toFixed(1)} kWh/day</td></tr>
+            <tr><th>Unserved energy</th><td>{d.unservedKwhDay.toFixed(1)} kWh/day</td></tr>
           </tbody>
         </table>
       </ReportSection>
@@ -251,38 +262,38 @@ export default async function ReportPage({
       {outputs.annual && (
         <ReportSection title="The whole year">
           <p className="report-note">
-            {outputs.annual.metadata.intervalCount.toLocaleString()} hourly intervals were evaluated with battery state carried chronologically. Weather and load provenance: {outputs.annual.metadata.provenance.weatherSource} / {outputs.annual.metadata.provenance.loadSource}.
+            {outputs.annual.metadata.intervalCount.toLocaleString()} hourly intervals were evaluated with battery state carried chronologically. Weather data: {plainSource(outputs.annual.metadata.provenance.weatherSource)}. Electricity use: {plainSource(outputs.annual.metadata.provenance.loadSource)}.
           </p>
           <table className="report-table">
             <tbody>
-              <tr><th>Annual Solar Generation</th><td>{outputs.annual.annual.solarKwh.toFixed(0)} kWh</td></tr>
-              <tr><th>Annual Demand Charges</th><td>{outputs.annual.annual.demandChargeMinor > 0 ? `${money(outputs.annual.annual.demandChargeMinor, currency)} billed on monthly peak import` : "None"}</td></tr>
-              <tr><th>Annual Export Credit</th><td>{outputs.annual.annual.exportCreditMinor > 0 ? money(outputs.annual.annual.exportCreditMinor, currency) : "None"}</td></tr>
-              <tr><th>Annual Self-Consumption</th><td>{outputs.annual.annual.selfConsumptionFrac === null ? "N/A" : `${(outputs.annual.annual.selfConsumptionFrac * 100).toFixed(1)}%`}</td></tr>
-              <tr><th>Annual Curtailed Energy</th><td>{outputs.annual.annual.curtailedKwh.toFixed(0)} kWh{inputs.grid.exportLimitKw !== undefined ? ` (export capped at ${inputs.grid.exportLimitKw.toFixed(1)} kW)` : ""}</td></tr>
+              <tr><th>Annual solar generation</th><td>{Math.round(outputs.annual.annual.solarKwh).toLocaleString("en")} kWh</td></tr>
+              <tr><th>Annual demand charges</th><td>{outputs.annual.annual.demandChargeMinor > 0 ? `${money(outputs.annual.annual.demandChargeMinor, currency)} billed on monthly peak import` : "None"}</td></tr>
+              <tr><th>Annual export credit</th><td>{outputs.annual.annual.exportCreditMinor > 0 ? money(outputs.annual.annual.exportCreditMinor, currency) : "None"}</td></tr>
+              <tr><th>Annual self-consumption</th><td>{outputs.annual.annual.selfConsumptionFrac === null ? "N/A" : `${(outputs.annual.annual.selfConsumptionFrac * 100).toFixed(1)}%`}</td></tr>
+              <tr><th>Annual curtailed energy</th><td>{Math.round(outputs.annual.annual.curtailedKwh).toLocaleString("en")} kWh{inputs.grid.exportLimitKw !== undefined ? ` (export capped at ${inputs.grid.exportLimitKw.toFixed(1)} kW)` : ""}</td></tr>
               <tr><th>Seasonality vs flat year-round</th><td>{seasonalityFrac === null ? "N/A" : `${(seasonalityFrac * 100).toFixed(0)}% of the representative day x 365${seasonalityFrac < 0.97 ? " - winter months produce less than the preview day" : seasonalityFrac > 1.03 ? " - peak months produce more than the preview day" : " - matches the representative day"}`}</td></tr>
-              <tr><th>Annual Grid Import</th><td>{outputs.annual.annual.gridImportKwh.toFixed(0)} kWh</td></tr>
-              <tr><th>Annual Generator Energy</th><td>{outputs.annual.annual.generatorKwh.toFixed(0)} kWh</td></tr>
-              <tr><th>Annual Unserved Energy</th><td>{outputs.annual.annual.unservedKwh.toFixed(1)} kWh</td></tr>
-              <tr><th>Modeled Grid Outages</th><td>{outputs.annual.annual.outageHours.toFixed(0)} hours</td></tr>
-              <tr><th>Equivalent Battery Cycles</th><td>{outputs.annual.annual.equivalentBatteryCycles.toFixed(1)}</td></tr>
-              <tr><th>Annual Renewable Fraction</th><td>{outputs.annual.annual.renewableFrac === null ? "N/A" : `${(outputs.annual.annual.renewableFrac * 100).toFixed(1)}%`}</td></tr>
-              <tr><th>Discounted Lifecycle Cost</th><td>{money(outputs.annual.financial.discountedLifecycleCostMinor, currency)}</td></tr>
+              <tr><th>Annual grid import</th><td>{Math.round(outputs.annual.annual.gridImportKwh).toLocaleString("en")} kWh</td></tr>
+              <tr><th>Annual generator energy</th><td>{Math.round(outputs.annual.annual.generatorKwh).toLocaleString("en")} kWh</td></tr>
+              <tr><th>Annual unserved energy</th><td>{outputs.annual.annual.unservedKwh.toFixed(1)} kWh</td></tr>
+              <tr><th>Modeled grid outages</th><td>{outputs.annual.annual.outageHours.toFixed(0)} hours</td></tr>
+              <tr><th>Equivalent battery cycles</th><td>{outputs.annual.annual.equivalentBatteryCycles.toFixed(1)}</td></tr>
+              <tr><th>Annual renewable fraction</th><td>{outputs.annual.annual.renewableFrac === null ? "N/A" : `${(outputs.annual.annual.renewableFrac * 100).toFixed(1)}%`}</td></tr>
+              <tr><th>Discounted lifecycle cost</th><td>{money(outputs.annual.financial.discountedLifecycleCostMinor, currency)}</td></tr>
             </tbody>
           </table>
           {outputs.annual.months && (
             <div style={{ overflowX: "auto" }}>
-            <table className="report-table">
-              <caption>Monthly energy balance (kWh). Solar is AC output before storage losses; load excludes EV demand.</caption>
+            <table className="report-table report-table-numbers">
+              <caption>Monthly energy balance (kWh). Solar is AC output before storage losses; Load + EV is site use plus EV charging.</caption>
               <thead><tr><th>Month</th><th>Solar AC</th><th>Load + EV</th><th>Grid import</th><th>Grid export</th><th>Generator</th><th>Curtailment</th><th>Unserved</th></tr></thead>
               <tbody>{outputs.annual.months.map(month => <tr key={month.month}>
-                <th>{MONTH_NAMES[month.month - 1]}</th><td>{month.solarKwh.toFixed(1)}</td><td>{(month.loadKwh + month.evKwh).toFixed(1)}</td><td>{month.gridImportKwh.toFixed(1)}</td><td>{month.gridExportKwh.toFixed(1)}</td><td>{month.generatorKwh.toFixed(1)}</td><td>{month.curtailedKwh.toFixed(1)}</td><td>{month.unservedKwh.toFixed(1)}</td>
+                <th>{MONTH_NAMES[month.month - 1]}</th><td>{kwh1(month.solarKwh)}</td><td>{kwh1(month.loadKwh + month.evKwh)}</td><td>{kwh1(month.gridImportKwh)}</td><td>{kwh1(month.gridExportKwh)}</td><td>{kwh1(month.generatorKwh)}</td><td>{kwh1(month.curtailedKwh)}</td><td>{kwh1(month.unservedKwh)}</td>
               </tr>)}</tbody>
             </table>
-            <table className="report-table" style={{ marginTop: "12px" }}>
-              <caption>Monthly peak import &amp; demand charges</caption>
+            {outputs.annual.months.some(month => month.demandChargeMinor > 0) && <table className="report-table report-table-numbers" style={{ marginTop: "12px" }}>
+              <caption>Monthly peak import and demand charges</caption>
               <thead>
-                <tr><th>Month</th><th>Peak Import</th><th>Demand Charge</th></tr>
+                <tr><th>Month</th><th>Peak import</th><th>Demand charge</th></tr>
               </thead>
               <tbody>
                 {outputs.annual.months.map((month) => (
@@ -293,7 +304,7 @@ export default async function ReportPage({
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table>}
             </div>
           )}
         </ReportSection>
@@ -311,20 +322,20 @@ export default async function ReportPage({
       <ReportSection title="Money and environment figures">
         <table className="report-table">
           <tbody>
-            <tr><th>On-Site Solar Self-Consumption</th><td>{d.selfConsumptionFrac === null ? "N/A" : `${(d.selfConsumptionFrac * 100).toFixed(0)}%`}</td></tr>
-            <tr><th>Renewable Fraction</th><td>{d.renewableFrac === null ? "N/A" : `${(d.renewableFrac * 100).toFixed(0)}%`}</td></tr>
+            <tr><th>On-site solar self-consumption</th><td>{d.selfConsumptionFrac === null ? "N/A" : `${(d.selfConsumptionFrac * 100).toFixed(0)}%`}</td></tr>
+            <tr><th>Renewable fraction</th><td>{d.renewableFrac === null ? "N/A" : `${(d.renewableFrac * 100).toFixed(0)}%`}</td></tr>
             {f.baselineCostDayMinor > 0 ? (
               <>
-                <tr><th>Baseline Operating Cost</th><td>{money(f.baselineCostDayMinor, currency)}/day</td></tr>
-                <tr><th>Optimized System Operating Cost</th><td>{money(f.systemCostDayMinor, currency)}/day</td></tr>
+                <tr><th>Baseline operating cost</th><td>{money(f.baselineCostDayMinor, currency)}/day</td></tr>
+                <tr><th>Optimized system operating cost</th><td>{money(f.systemCostDayMinor, currency)}/day</td></tr>
                 <tr><th>Estimated Year-1 Savings</th><td>{money(f.savingsYear1Minor, currency)}</td></tr>
                 <tr><th>Net Present Value (NPV)</th><td>{money(f.npvMinor, currency)} ({inputs.financial.analysisYears} yr @ {(inputs.financial.discountRateFrac * 100).toFixed(0)}%)</td></tr>
                 <tr><th>Internal Rate of Return (IRR)</th><td>{f.irrFrac === null ? "N/A" : `${(f.irrFrac * 100).toFixed(1)}%`}</td></tr>
                 <tr><th>Levelized Cost of Energy (LCOE)</th><td>{f.lcoeMinorPerKwh === null ? "N/A" : `${money(Math.round(f.lcoeMinorPerKwh), currency)}/kWh`}</td></tr>
-                <tr><th>Simple Payback Period</th><td>{f.simplePaybackYears === null ? "Payback not reached within analysis timeframe" : `${f.simplePaybackYears.toFixed(1)} Years`}</td></tr>
+                <tr><th>Simple payback period</th><td>{f.simplePaybackYears === null ? "Payback not reached within analysis timeframe" : `${f.simplePaybackYears.toFixed(1)} Years`}</td></tr>
               </>
             ) : (
-              <tr><th>Commercial Financial Summary</th><td>No electricity tariff was entered for financial modeling.</td></tr>
+              <tr><th>Commercial financial summary</th><td>No electricity tariff was entered for financial modeling.</td></tr>
             )}
             <tr><th>Estimated CO₂ Avoided</th><td>{f.co2AvoidedKgYear === null ? "Emissions factor not configured" : `${f.co2AvoidedKgYear.toFixed(0)} kg/year`}</td></tr>
           </tbody>

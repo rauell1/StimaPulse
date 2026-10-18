@@ -31,7 +31,7 @@ export function ContinueHero({
         <div>
           <p className="eyebrow"><span /> Next step</p>
           <h2>{view.primary ? "Continue your project." : "Your results are on the way."}</h2>
-          <p className="ws-muted">{optionLabel(scenario.siteName, scenario.name)}</p>
+          <p className="continue-hero-name">{optionLabel(scenario.siteName, scenario.name)}</p>
         </div>
         <div className="scenario-toolbar">
           {view.primary ? (
