@@ -1824,3 +1824,17 @@ body:has(.cookie-banner-panel) { padding-bottom:var(--cookie-banner-space, 340px
 .admin-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .admin-nowrap { white-space: nowrap; }
 .subscription-table-wrap table { min-width: 640px; }
+
+/* Equipment and calculation details: every block is the same card, aligned to one edge */
+.bom-details-container { display: grid; gap: 16px; }
+.bom-details-container > .bom-section,
+.bom-details-container > .compatibility-panel,
+.bom-details-container > .battery-performance { margin: 0; padding: 18px 20px; border: 1px solid var(--line); border-radius: 12px; background: #fff; min-width: 0; }
+.bom-details-container .bom-section h4 { margin: 0 0 4px; }
+.bom-details-container .bom-provenance { margin: 0 0 12px; }
+.bom-details-container .status-pill { font-size: 11px; letter-spacing: 0; text-transform: none; }
+.cost-breakdown dt { font-size: 10px; }
+.engineering-rules { font-size: 13px; }
+.engineering-rules ul { list-style: disc; }
+.engineering-rules h5 { margin: 14px 0 6px; font-size: 13px; font-weight: 700; color: var(--ink); }
+.engineering-rules .engineering-rules-checks { color: var(--ink); }
