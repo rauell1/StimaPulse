@@ -1874,7 +1874,7 @@ body:has(.workspace-page) > .skip-link[href="#main-content"]{display:none}
 .workspace-main-column { padding-bottom:96px }
 .workspace-sidebar { padding-bottom:104px }
 body:has(.cookie-banner-panel) .assistant-trigger { display:none }
-body:has(.cookie-banner-panel) { padding-bottom:var(--cookie-banner-space, 340px) }
+body:has(.cookie-banner-panel) { padding-bottom:var(--cookie-banner-space, 240px) }
 /* Report and proposal: one primary action, the rest under "More" */
 .doc-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:16px }
 .doc-toolbar .primary-button { border:0 }

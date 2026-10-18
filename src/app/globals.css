@@ -88,6 +88,10 @@ body > main { flex:1 0 auto; }
 .site-footer-nav ul { display:grid; gap:2px; margin:0; padding:0; list-style:none; }
 .site-footer-nav a { display:inline-flex; align-items:center; min-height:32px; color:var(--muted); font-size:13px; font-weight:600; }
 .site-footer-nav a:hover,.site-footer-nav a:focus-visible { color:var(--ink); }
+.footer-cookie-settings { display:inline-flex; align-items:center; min-height:32px; padding:0; border:0; background:none; color:var(--muted); font-size:13px; font-weight:600; cursor:pointer; }
+.footer-cookie-settings:hover,.footer-cookie-settings:focus-visible { color:var(--ink); }
+/* The footer link replaces the floating trigger, and the calculator summary bar takes its corner while shown. */
+body:has(.footer-cookie-settings) .consent-trigger, body:has([data-calc-summary]) .consent-trigger { display:none; }
 .site-footer-base { grid-column:1/-1; display:grid; gap:8px; padding-top:26px; border-top:1px solid var(--line); }
 .site-footer-base p { margin:0; max-width:760px; color:var(--muted); font-size:11px; line-height:1.6; }
 @media(max-width:860px){ .site-footer-inner{ grid-template-columns:1fr; gap:32px; } }
@@ -553,7 +557,7 @@ body > main { flex:1 0 auto; }
 /* Public pages read better ragged-right than justified. */
 .public-main :is(p,li,dd,blockquote),.site-footer :is(p,li){text-align:left}
 @keyframes calc-progress-slide { 0% { transform:translateX(-100%); } 100% { transform:translateX(290%); } }
-body:has(.cookie-banner-panel) { padding-bottom:var(--cookie-banner-space, 340px); }
+body:has(.cookie-banner-panel) { padding-bottom:var(--cookie-banner-space, 240px); }
 @media (min-width: 768px) { body:has(.cookie-banner-panel) { --cookie-banner-space: 220px; } }
 .report p, .report li { text-align: start; text-align-last: auto; hyphens: manual; }
 .report-meta tbody th, .report-table tbody th { white-space: normal; }
