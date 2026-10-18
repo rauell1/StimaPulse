@@ -20,6 +20,7 @@ import { AssistantWidget } from "@/features/assistant/assistant-widget";
 import { WorkspaceHelpGuide } from "@/features/help/workspace-help-guide";
 import { OrganizationSwitcher } from "@/features/workspace/components/organization-switcher";
 import { exitImpersonationAction } from "./admin/directory/actions";
+import "./workspace.css";
 
 export const dynamic = "force-dynamic";
 
