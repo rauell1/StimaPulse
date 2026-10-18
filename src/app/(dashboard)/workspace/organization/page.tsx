@@ -7,7 +7,7 @@ import { getWorkspaceContext } from "@/features/workspace/queries";
 import { resolveActor } from "@/lib/authz/membership";
 import { OrganizationBrandingForm } from "./branding-form";
 
-export const metadata = { title: "Organization Settings" };
+export const metadata = { title: "Organization settings" };
 
 export default async function OrganizationSettingsPage() {
   const { data: session } = await auth.getSession();
@@ -28,12 +28,12 @@ export default async function OrganizationSettingsPage() {
 
   return (
     <main className="workspace-content">
-      <header>
+      <header className="ws-header">
         <p className="eyebrow"><span /> Settings</p>
         <h1>Organization details</h1>
         <p className="ws-muted">Manage your organization&apos;s brand and contact information used on proposals and reports.</p>
       </header>
-      
+
       <section className="ws-card">
         <OrganizationBrandingForm organization={{ name: org.name, logoUrl: org.logoUrl, brandColor: org.brandColor,
           contactEmail: org.contactEmail, websiteUrl: org.websiteUrl, address: org.address }} />

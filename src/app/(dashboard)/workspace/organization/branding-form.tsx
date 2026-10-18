@@ -16,7 +16,7 @@ export function OrganizationBrandingForm({ organization: org }: { organization: 
   useEffect(() => () => { if (filePreview) URL.revokeObjectURL(filePreview); }, [filePreview]);
   const preview = removeLogo ? null : filePreview || url || (org.logoUrl?.startsWith("data:") ? org.logoUrl : null);
 
-  return <form action={action} className="ws-form">
+  return <form action={action} className="ws-form branding-form">
     <div className="ws-field"><label htmlFor="name">Organization name</label>
       <input id="name" name="name" defaultValue={org.name} maxLength={200} required /></div>
     <div className="ws-field">
@@ -34,7 +34,7 @@ export function OrganizationBrandingForm({ organization: org }: { organization: 
         }} />
       <p className="field-hint">Choose a PNG or JPG from your device, up to 2 MB. It is saved when you select Save changes.</p>
       <input type="hidden" name="savedLogo" value={org.logoUrl?.startsWith("data:image/png;base64,") ? org.logoUrl : ""} />
-      <details><summary>Use a logo link instead</summary>
+      <details className="simple-disclosure compact-disclosure"><summary>Use a logo link instead</summary>
         <label htmlFor="logoUrl">Logo link</label>
         <input id="logoUrl" name="logoUrl" type="url" value={url} maxLength={2048} disabled={pending || removeLogo || Boolean(filePreview)}
           onChange={event => setUrl(event.target.value)} placeholder="https://example.com/logo.png" />
@@ -45,7 +45,7 @@ export function OrganizationBrandingForm({ organization: org }: { organization: 
           onChange={event => { setRemoveLogo(event.target.checked); setFileError(""); }} style={{ width: "auto" }} /> Remove current logo
       </label>}
     </div>
-    <div className="ws-field"><label htmlFor="brandColor">Brand colour</label>
+    <div className="ws-field"><label htmlFor="brandColor">Brand color</label>
       <input id="brandColor" name="brandColor" type="color" defaultValue={org.brandColor || "#275D4A"} /></div>
     <div className="ws-field"><label htmlFor="contactEmail">Contact email (optional)</label>
       <input id="contactEmail" name="contactEmail" type="email" defaultValue={org.contactEmail || ""} maxLength={254} /></div>
