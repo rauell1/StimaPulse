@@ -42,13 +42,13 @@ export default async function AlertsPage() {
   }
 
   return (
-    <div style={{ maxWidth: 600, display: "flex", flexDirection: "column", gap: "2rem" }}>
+    <div className="admin-page" style={{ maxWidth: 720 }}>
       <header>
-        <h1 style={{ margin: "0 0 0.5rem", fontSize: "1.5rem", color: "var(--fg)" }}>Banner for all users</h1>
+        <h1>Banner for all users</h1>
         <p style={{ margin: 0, color: "var(--muted)" }}>Write a short message (for example planned maintenance). Publishing shows it at the top of every workspace for every user until you remove it. Publishing and removing are recorded in the audit log.</p>
       </header>
 
-      <div style={{ background: "var(--surface)", border: "1px solid var(--line)", padding: "2rem", borderRadius: "var(--radius-lg, 12px)" }}>
+      <div style={{ background: "var(--surface)", border: "1px solid var(--line)", padding: "clamp(1rem, 4vw, 2rem)", borderRadius: "var(--radius-lg, 12px)" }}>
         <form action={saveAlertAction} style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
           <label htmlFor="banner-message" style={{ fontWeight: 500, color: "var(--fg)" }}>Message</label>
           <input 
@@ -58,11 +58,11 @@ export default async function AlertsPage() {
             name="message" 
             defaultValue={current} 
             placeholder="e.g. Scheduled maintenance in 2 hours"
-            style={{ width: "100%", padding: "0.75rem", border: "1px solid var(--line)", borderRadius: "4px", background: "var(--surface)", color: "var(--fg)" }}
+            style={{ width: "100%", padding: "0.75rem", border: "1px solid var(--line)", borderRadius: "8px", background: "var(--surface)", color: "var(--fg)" }}
           />
           <div style={{ display: "flex", gap: "1rem", marginTop: "1rem" }}>
             <ConfirmSubmitButton name="action" value="publish" className="primary-button" confirmMessage="Show this banner at the top of every workspace, for every signed-in user, now?">Publish banner</ConfirmSubmitButton>
-            <ConfirmSubmitButton name="action" value="clear" className="danger-button" confirmMessage="Remove the banner for everyone now?" style={{ background: "var(--danger-surface)", color: "var(--danger)", border: "none", borderRadius: "4px", padding: "0 1rem", fontWeight: 700 }}>Remove banner</ConfirmSubmitButton>
+            <ConfirmSubmitButton name="action" value="clear" className="danger-button" confirmMessage="Remove the banner for everyone now?">Remove banner</ConfirmSubmitButton>
           </div>
         </form>
       </div>

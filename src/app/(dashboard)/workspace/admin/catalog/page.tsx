@@ -37,10 +37,11 @@ export default async function AdminCatalogPage() {
           Saved changes apply to every new assessment immediately.
         </p>
         <p className="admin-catalog-version">
-          Serving <code>{catalog.version}</code>
-          {governance.operatorEditedAt
-            ? ` · last edited ${new Date(governance.operatorEditedAt).toLocaleString()}`
-            : " · no operator edits yet"}
+          <span title={`Catalog version ${catalog.version}`}>
+            {governance.operatorEditedAt
+              ? `Prices last edited ${new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Nairobi" }).format(new Date(governance.operatorEditedAt))} EAT`
+              : "Using the standard catalog, no edits yet"}
+          </span>
         </p>
       </header>
 

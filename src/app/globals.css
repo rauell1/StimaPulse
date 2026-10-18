@@ -1534,7 +1534,7 @@ body:has(.workspace-page) > .skip-link[href="#main-content"]{display:none}
 @media(max-width:640px){.wizard-fields{grid-template-columns:minmax(0,1fr)}}
 
 /* Small screens: allow content to shrink rather than hiding oversized layouts. */
-#ws-main, .admin-responsive, .admin-responsive > div { min-width:0; max-width:100%; }
+#ws-main, .admin-responsive, :where(.admin-responsive > div) { min-width:0; max-width:100%; }
 .admin-table-scroll { max-width:100%; overflow-x:auto; }
 .admin-table-scroll table { min-width:640px; }
 @media(max-width:700px) {
@@ -1543,7 +1543,8 @@ body:has(.workspace-page) > .skip-link[href="#main-content"]{display:none}
   .admin-responsive button { min-height:44px; }
   .organization-plan-dialog h2 { min-width:0; overflow-wrap:anywhere; }
   .admin-responsive :is(input,select,textarea) { max-width:100%; min-width:0; }
-  .admin-responsive :is(td,th) { overflow-wrap:anywhere; }
+  .admin-responsive td { overflow-wrap:break-word; }
+  .admin-responsive th { white-space:nowrap; }
   .review-reject-form { width:min(320px,calc(100vw - 40px)); }
   .record-json > div { grid-template-columns:minmax(0,1fr); gap:4px; }
   .project-card-grid > *, .water-asset-grid > * { min-width:0; }
@@ -1694,7 +1695,7 @@ body:has(.cookie-banner-panel) { padding-bottom:var(--cookie-banner-space, 340px
 .secondary-button .pro-badge, .text-link .pro-badge { margin-left:8px; }
 
 /* Admin: pages grouped by task */
-.admin-nav { display:flex; flex-wrap:wrap; gap:12px 20px; align-items:flex-start; margin:0 0 24px; padding:14px 16px; border:1px solid var(--line); border-radius:12px; background:#fff; }
+.admin-nav { display:flex; flex-wrap:wrap; gap:12px 20px; align-items:flex-start; margin:16px 0 24px; padding:14px 16px; border:1px solid var(--line); border-radius:12px; background:#fff; }
 .admin-nav a { display:inline-flex; align-items:center; min-height:36px; padding:6px 10px; border-radius:8px; color:var(--ink); font-size:13px; font-weight:600; text-decoration:none; }
 .admin-nav a:hover, .admin-nav a:focus-visible { background:var(--soft); }
 .admin-nav a.active { background:var(--ink); color:#fff; }
@@ -1702,11 +1703,13 @@ body:has(.cookie-banner-panel) { padding-bottom:var(--cookie-banner-space, 340px
 .admin-nav-group span { display:block; margin:0 0 2px 10px; color:var(--muted); font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
 .admin-nav-group ul { display:flex; flex-wrap:wrap; gap:2px; margin:0; padding:0; list-style:none; }
 @media (max-width: 700px) {
-  .admin-nav { display:grid; gap:10px; }
+  .admin-nav { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; }
+  .admin-nav > * { min-width:0; }
+  .admin-nav-hub { justify-self:start; }
   .admin-nav-group ul { overflow-x:auto; flex-wrap:nowrap; padding-bottom:4px; }
   .admin-nav a { white-space:nowrap; }
 }
-.admin-risk { display:inline-block; margin-top:4px; padding:2px 8px; border-radius:999px; background:var(--warning-surface); color:var(--warning); font-size:11px; font-weight:700; }
+.admin-risk { display:inline-block; align-self:flex-start; margin-top:4px; padding:2px 8px; border-radius:999px; background:var(--warning-surface); color:var(--warning); font-size:11px; font-weight:700; }
 .admin-responsive a:focus-visible, .admin-responsive input:focus-visible, .admin-responsive select:focus-visible, .admin-responsive textarea:focus-visible, .admin-responsive button:focus-visible { outline:3px solid var(--moss) !important; outline-offset:2px; }
 
 /* Optional extras inside assessment sections share one compact card style */
@@ -1807,3 +1810,17 @@ body:has(.cookie-banner-panel) { padding-bottom:var(--cookie-banner-space, 340px
 .report .proposal-document-chapter { margin-top: 0; }
 .report-meta tbody th, .report-table tbody th { white-space: normal; }
 .report-table-numbers td { text-align: right; font-variant-numeric: tabular-nums; } .report-table-numbers thead th:not(:first-child) { text-align: right; }
+
+/* Admin pages share one width, spacing and heading size */
+.admin-page { width: min(100%, 1100px); padding: 8px 0 80px; display: grid; gap: 24px; align-content: start; }
+.admin-page > * { min-width: 0; }
+.admin-responsive .admin-page h1 { margin: 0 0 6px; font: 600 28px/1.15 var(--font-display); letter-spacing: -.02em; }
+.admin-section-title { margin: 0 0 12px; color: var(--muted); font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.admin-status { display: inline-block; padding: 2px 10px; border-radius: 999px; background: var(--soft); color: var(--ink); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.admin-action-details > summary { display: inline-flex; align-items: center; min-height: 40px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; list-style: none; }
+.admin-action-details > summary::-webkit-details-marker { display: none; }
+.admin-action-details[open] > summary { margin-bottom: 12px; }
+.ws-card form { margin-top: 14px; }
+.admin-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.admin-nowrap { white-space: nowrap; }
+.subscription-table-wrap table { min-width: 640px; }

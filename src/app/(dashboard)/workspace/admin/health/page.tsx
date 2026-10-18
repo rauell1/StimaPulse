@@ -30,6 +30,14 @@ async function checkDatabase(): Promise<{ status: "ok" | "error"; latencyMs: num
   }
 }
 
+const STATUS_LABEL: Record<string, string> = { ok: "OK", configured: "Configured, not verified", warning: "Warning", error: "Not working" };
+/** Display-only timestamp, e.g. "18 Oct 2026, 01:57". Stored values are unchanged. */
+function when(value: string | Date | null | undefined) {
+  if (!value) return "not reported";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? String(value) : new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Nairobi" }).format(date) + " EAT";
+}
+
 export default async function HealthPage() {
   const { data: session } = await auth.getSession();
   if (!session?.user) redirect("/auth/sign-in");
@@ -59,11 +67,11 @@ export default async function HealthPage() {
     const scanner = report.scanner;
     checks.push({ name: "Local scan worker", status: scanner.state === "online" && !report.reasons.some(r => r.startsWith("scanner")) ? "ok" : report.reasons.some(r => r.startsWith("scanner")) ? "error" : "warning",
       details: scanner.state === "never_reported" ? "No heartbeat received yet. Start the worker on the scanner PC."
-        : `${scanner.state === "online" ? "Online" : "Offline (expected while the scanner PC is off or signed out)"}; last seen ${scanner.lastSeenAt}; ${scanner.engine ?? "engine not reported"}; definitions ${scanner.definitionsAt ?? "not reported; update the worker"}${scanner.definitionsAt && scanner.definitionsStale ? " (STALE)" : ""}${scanner.lastError ? `; last error ${scanner.lastError}` : ""}. Pending files: ${queue.pending_scans}.` });
+        : `${scanner.state === "online" ? "Online" : "Offline (expected while the scanner PC is off or signed out)"}; last seen ${when(scanner.lastSeenAt)}; ${scanner.engine ?? "engine not reported"}; definitions ${scanner.definitionsAt ? when(scanner.definitionsAt) : "not reported; update the worker"}${scanner.definitionsAt && scanner.definitionsStale ? " (out of date)" : ""}${scanner.lastError ? `; last error ${scanner.lastError}` : ""}. Pending files: ${queue.pending_scans}.` });
     checks.push({ name: "Document jobs", status: report.reasons.some(r => !r.startsWith("scanner") && !r.startsWith("maintenance")) ? "warning" : "ok",
       details: `Overdue scans: ${queue.overdue_scans}; failed scans (24 h): ${queue.recent_failed_scans}; interrupted analyses: ${queue.interrupted_analyses}; failed analyses (24 h): ${queue.recent_failed_analyses}.` });
     checks.push({ name: "Daily maintenance", status: report.maintenance.state === "ok" ? "ok" : report.maintenance.state === "never_reported" ? "warning" : "error",
-      details: report.maintenance.lastRunAt ? `Last run ${report.maintenance.lastRunAt}: ${report.maintenance.state}${report.maintenance.failedTasks.length ? ` (${report.maintenance.failedTasks.join(", ")})` : ""}` : "No run recorded since heartbeat tracking began." });
+      details: report.maintenance.lastRunAt ? `Last run ${when(report.maintenance.lastRunAt)}: ${report.maintenance.state}${report.maintenance.failedTasks.length ? ` (${report.maintenance.failedTasks.join(", ")})` : ""}` : "No run recorded since heartbeat tracking began." });
   } catch {
     // Keep dependency failure visible without leaking database errors.
     checks.push({ name: "Document jobs", status: "error", details: "Queue and heartbeat query unavailable. Check database connectivity and migrations." });
@@ -97,39 +105,42 @@ export default async function HealthPage() {
     name: "Electricity price updates",
     status: priceStatus?.healthy ? "ok" : "error",
     details: priceStatus
-      ? `${priceStatus.message} Last attempt: ${priceStatus.lastAttemptAt ?? "not yet"}; last success: ${priceStatus.lastSuccessfulAt ?? "not yet"}; last price publication: ${priceStatus.lastPricesChangedAt ?? "not yet"}.`
+      ? `${priceStatus.message} Last attempt: ${priceStatus.lastAttemptAt ? when(priceStatus.lastAttemptAt) : "not yet"}; last success: ${priceStatus.lastSuccessfulAt ? when(priceStatus.lastSuccessfulAt) : "not yet"}; last price publication: ${priceStatus.lastPricesChangedAt ? when(priceStatus.lastPricesChangedAt) : "not yet"}.`
       : "Price check status is unavailable. Try refreshing.",
   });
 
   return (
-    <div style={{ maxWidth: 1000, display: "flex", flexDirection: "column", gap: "2rem" }}>
+    <div className="admin-page">
       <header>
-        <h1 style={{ margin: "0 0 0.5rem", fontSize: "1.5rem", color: "var(--fg)" }}>System health</h1>
+        <h1>System health</h1>
         <p style={{ margin: 0, color: "var(--muted)" }}>Live database, Redis and delivery-provider checks. Each card describes the capability verified; refresh to check again.</p>
         <p style={{ fontSize: "0.8rem", color: "var(--muted)", marginTop: "0.5rem" }}>Last checked: <LocalTime date={new Date().toISOString()} /></p>
-        <p style={{ fontSize: "0.875rem", color: "var(--muted)" }}>Scheduled error alerts go to info@rauell.systems and royokola3@gmail.com. The monitor must be scheduled in cron-job.org; opening this page does not send email.</p>
+        <details className="simple-disclosure">
+        <summary>Troubleshooting</summary>
+        <p style={{ fontSize: "0.875rem", color: "var(--muted)" }}>Scheduled error alerts go to the platform administrators. The monitor must be scheduled in cron-job.org; opening this page does not send email.</p>
         <p style={{ fontSize: "0.875rem", color: "var(--muted)" }}>Missing scanner details: update the Windows worker or start the Docker Desktop scanner using scripts/scan-worker/docker/windows.ps1. Keep the PC awake and Docker Desktop running. Waiting calculations: check the one-minute job reconciliation schedule and QStash delivery logs. Failed jobs need their underlying error fixed before retrying.</p>
+        </details>
       </header>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%,260px), 1fr))", gap: "1rem" }}>
         {checks.map(check => {
-          const bg = check.status === "ok" ? "#dcfce7" : check.status === "configured" ? "#e0f2fe" : check.status === "warning" ? "#fef9c3" : "#fee2e2";
+          const bg = check.status === "ok" ? "var(--surface, #fff)" : check.status === "configured" ? "#e0f2fe" : check.status === "warning" ? "#fef9c3" : "#fee2e2";
           const fg = check.status === "ok" ? "#166534" : check.status === "configured" ? "#075985" : check.status === "warning" ? "#854d0e" : "#991b1b";
           return (
-            <div key={check.name} style={{ background: bg, color: fg, padding: "1.25rem", borderRadius: "var(--radius-lg, 12px)", border: `1px solid ${fg}40` }}>
+            <div key={check.name} style={{ background: bg, color: check.status === "ok" ? "var(--ink)" : fg, padding: "1.25rem", borderRadius: "var(--radius-lg, 12px)", border: `1px solid ${fg}40`, borderLeft: `4px solid ${fg}` }}>
               <div style={{ fontWeight: 700, marginBottom: "0.5rem" }}>{check.name}</div>
               <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", fontSize: "0.875rem", fontWeight: 600 }}>
                 <span style={{ display: "inline-block", width: 8, height: 8, borderRadius: "50%", background: fg }}></span>
-                {check.status === "configured" ? "CONFIGURED (NOT VERIFIED)" : check.status.toUpperCase()}
+                <span style={{ color: fg }}>{STATUS_LABEL[check.status] ?? check.status}</span>
               </div>
               <div style={{ fontSize: "0.8rem", marginTop: "0.5rem", opacity: 0.9 }}>{check.details}</div>
             </div>
           );
         })}
       </div>
-      <section aria-labelledby="price-updates-heading">
-        <h2 id="price-updates-heading">Electricity price updates</h2>
+      <section className="ws-card" aria-labelledby="price-updates-heading">
+        <h2 id="price-updates-heading" style={{ fontSize: "1.1rem", margin: "0 0 .5rem" }}>Electricity price updates</h2>
         <p>StimaTracker is the trusted price source. Scheduled checks run through cron-job.org twice each month. Base price checks do not make older monthly adjustments current.</p>
-        <details>
+        <details className="simple-disclosure">
           <summary>Quick cron-job.org test</summary>
           <p>Choose Test run in cron-job.org, then refresh this page. The last success should advance. The job response must be JSON with job &ldquo;kplc-tariff-sync&rdquo; and status &ldquo;ok&rdquo;, not a website page.</p>
           <p>A successful test proves the endpoint worked. Confirm the job is enabled with the correct schedule in cron-job.org.</p>
@@ -137,10 +148,10 @@ export default async function HealthPage() {
           {priceStatus?.lastError && <p>Check result: {priceStatus.lastError}. Current published prices are preserved.</p>}
         </details>
       </section>
-      <section style={{ marginTop: "2rem" }} aria-labelledby="failed-jobs-heading">
-        <h2 id="failed-jobs-heading">Failed background jobs</h2>
+      <section className="ws-card" aria-labelledby="failed-jobs-heading">
+        <h2 id="failed-jobs-heading" style={{ fontSize: "1.1rem", margin: "0 0 .5rem" }}>Failed background jobs</h2>
         <p>Review the recorded failure and Vercel or QStash delivery logs before retrying. A retry requires a verified administrator who signed in within the last 30 minutes. Up to 50 recent failures are shown.</p>
-        {failedJobsUnavailable ? <p role="alert">Failed-job details are unavailable. Check database connectivity.</p> : !failedJobs.length ? <p>No failed background jobs.</p> :
+        {failedJobsUnavailable ? <p role="alert">Failed-job details are unavailable. Check database connectivity.</p> : !failedJobs.length ? <p><span className="admin-status">No failed background jobs</span></p> :
           <div style={{ display: "grid", gap: "1rem" }}>{failedJobs.map(job => <article key={job.id} style={{ border: "1px solid var(--line)", borderRadius: 12, padding: "1rem", overflowWrap: "anywhere" }}>
             <h3>{job.organization} - {job.kind}</h3>
             <p>Job: {job.id}<br />Record: {job.entityId}<br />Execution attempts: {job.attempts}; delivery attempts: {job.dispatchAttempts}. Record status: {job.entityStatus ?? "missing"}.</p>

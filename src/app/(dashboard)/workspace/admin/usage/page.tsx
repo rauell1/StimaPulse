@@ -8,6 +8,11 @@ import { desc } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
 
+function tokens(value: string | number | null) {
+  const n = Number(value);
+  return Number.isFinite(n) ? n.toLocaleString("en") : String(value);
+}
+
 export default async function UsagePage() {
   const { data: session } = await auth.getSession();
   if (!session?.user) redirect("/auth/sign-in");
@@ -21,9 +26,9 @@ export default async function UsagePage() {
   }
 
   return (
-    <div style={{ maxWidth: 800, display: "flex", flexDirection: "column", gap: "2rem" }}>
+    <div className="admin-page">
       <header>
-        <h1 style={{ margin: "0 0 0.5rem", fontSize: "1.5rem", color: "var(--fg)" }}>AI usage</h1>
+        <h1>AI usage</h1>
         <p style={{ margin: 0, color: "var(--muted)" }}>Model IDs reflect provider responses when available. Token counts come from the provider; missing counts are shown as Not reported.</p>
       </header>
 
@@ -33,9 +38,9 @@ export default async function UsagePage() {
             <tr style={{ background: "var(--surface-muted)", borderBottom: "1px solid var(--line)", color: "var(--muted)" }}>
               <th style={{ padding: "0.75rem 1rem", fontWeight: 600 }}>Model</th>
               <th style={{ padding: "0.75rem 1rem", fontWeight: 600 }}>Date</th>
-              <th style={{ padding: "0.75rem 1rem", fontWeight: 600 }}>Prompt Tokens</th>
-              <th style={{ padding: "0.75rem 1rem", fontWeight: 600 }}>Completion Tokens</th>
-              <th style={{ padding: "0.75rem 1rem", fontWeight: 600 }}>Total Tokens</th>
+              <th className="admin-num" style={{ padding: "0.75rem 1rem", fontWeight: 600 }}>Prompt tokens</th>
+              <th className="admin-num" style={{ padding: "0.75rem 1rem", fontWeight: 600 }}>Reply tokens</th>
+              <th className="admin-num" style={{ padding: "0.75rem 1rem", fontWeight: 600 }}>Total tokens</th>
             </tr>
           </thead>
           <tbody>
@@ -47,10 +52,10 @@ export default async function UsagePage() {
               usageLogs.map(log => (
                 <tr key={log.id} style={{ borderBottom: "1px solid var(--line)" }}>
                   <td style={{ padding: "0.75rem 1rem" }}>{log.model}</td>
-                  <td style={{ padding: "0.75rem 1rem" }}><LocalTime date={log.createdAt.toISOString()} /></td>
-                  <td style={{ padding: "0.75rem 1rem" }}>{log.promptTokens === "0" && log.completionTokens === "0" ? "Not reported" : log.promptTokens}</td>
-                  <td style={{ padding: "0.75rem 1rem" }}>{log.promptTokens === "0" && log.completionTokens === "0" ? "Not reported" : log.completionTokens}</td>
-                  <td style={{ padding: "0.75rem 1rem" }}>{log.promptTokens === "0" && log.completionTokens === "0" && log.totalTokens === "0" ? "Not reported" : log.totalTokens}</td>
+                  <td className="admin-nowrap" style={{ padding: "0.75rem 1rem" }}><LocalTime date={log.createdAt.toISOString()} /></td>
+                  <td className="admin-num" style={{ padding: "0.75rem 1rem" }}>{log.promptTokens === "0" && log.completionTokens === "0" ? <span className="field-hint">Not reported</span> : tokens(log.promptTokens)}</td>
+                  <td className="admin-num" style={{ padding: "0.75rem 1rem" }}>{log.promptTokens === "0" && log.completionTokens === "0" ? <span className="field-hint">Not reported</span> : tokens(log.completionTokens)}</td>
+                  <td className="admin-num" style={{ padding: "0.75rem 1rem" }}>{log.promptTokens === "0" && log.completionTokens === "0" && log.totalTokens === "0" ? <span className="field-hint">Not reported</span> : tokens(log.totalTokens)}</td>
                 </tr>
               ))
             )}

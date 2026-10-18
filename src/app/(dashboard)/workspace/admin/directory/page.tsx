@@ -30,11 +30,11 @@ export default async function DirectoryPage() {
   }
 
   return (
-    <div style={{ maxWidth: 900, display: "flex", flexDirection: "column", gap: "2rem" }}>
+    <div className="admin-page">
       <header>
-        <h1 style={{ margin: "0 0 0.5rem", fontSize: "1.5rem", color: "var(--fg)" }}>Directory</h1>
+        <h1>Directory</h1>
         <p style={{ margin: 0, color: "var(--muted)" }}>
-          Every workspace with its member count and creation date. Viewing the product as a workspace is switched off until scoped access and audit controls exist.
+          Every workspace with its member count and creation date.
         </p>
       </header>
 
@@ -46,24 +46,20 @@ export default async function DirectoryPage() {
               <th style={{ padding: "0.75rem 1rem", fontWeight: 600 }}>Domain</th>
               <th style={{ padding: "0.75rem 1rem", fontWeight: 600 }}>Members</th>
               <th style={{ padding: "0.75rem 1rem", fontWeight: 600 }}>Created</th>
-              <th style={{ padding: "0.75rem 1rem", fontWeight: 600, textAlign: "right" }}>Actions</th>
             </tr>
           </thead>
           <tbody>
             {orgs.length === 0 ? (
               <tr>
-                <td colSpan={5} style={{ padding: "2rem", textAlign: "center", color: "var(--muted)" }}>No workspaces found.</td>
+                <td colSpan={4} style={{ padding: "2rem", textAlign: "center", color: "var(--muted)" }}>No workspaces found.</td>
               </tr>
             ) : (
               orgs.map(org => (
                 <tr key={org.id} style={{ borderBottom: "1px solid var(--line)" }}>
                   <td style={{ padding: "0.75rem 1rem", fontWeight: 500, color: "var(--fg)" }}>{org.name}</td>
-                  <td style={{ padding: "0.75rem 1rem", color: "var(--muted)" }}>{org.domain || "N/A"}</td>
+                  <td style={{ padding: "0.75rem 1rem", color: "var(--muted)" }}>{org.domain || "None"}</td>
                   <td style={{ padding: "0.75rem 1rem" }}>{Number(org.members)}</td>
-                  <td style={{ padding: "0.75rem 1rem" }}>{org.createdAt.toISOString().slice(0, 10)}</td>
-                  <td style={{ padding: "0.75rem 1rem", textAlign: "right" }}>
-                    <span>Impersonation unavailable</span>
-                  </td>
+                  <td className="admin-nowrap" style={{ padding: "0.75rem 1rem" }}>{new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" }).format(org.createdAt)}</td>
                 </tr>
               ))
             )}

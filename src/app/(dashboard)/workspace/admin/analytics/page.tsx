@@ -106,9 +106,9 @@ export default async function AnalyticsPage() {
   const maxDailyRuns = Math.max(...dailyRuns.map(d => d.count), 1); // prevent div by 0
 
   return (
-    <div style={{ padding: "2rem", maxWidth: 1100, margin: "0 auto", display: "flex", flexDirection: "column", gap: "2.5rem" }}>
+    <div className="admin-page">
       <header>
-        <h1 style={{ margin: "0 0 0.5rem", fontSize: "1.5rem", fontWeight: 600, color: "var(--fg)" }}>Analytics</h1>
+        <h1>Analytics</h1>
         <p style={{ margin: 0, color: "var(--muted)", fontSize: "0.95rem" }}>Key performance indicators and growth metrics.</p>
       </header>
 
@@ -127,19 +127,19 @@ export default async function AnalyticsPage() {
         </div>
 
         <div style={{ background: "var(--surface)", padding: "1.5rem", borderRadius: "8px", border: "1px solid var(--line)" }}>
-          <div style={{ color: "var(--muted)", fontWeight: 500, fontSize: "0.85rem", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.5rem" }}>Total Users</div>
+          <div style={{ color: "var(--muted)", fontWeight: 500, fontSize: "0.85rem", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.5rem" }}>Total users</div>
           <div style={{ fontSize: "2rem", fontWeight: 600, color: "var(--fg)" }}>{stats.totalMembers ?? "Unavailable"}</div>
           <div style={{ fontSize: "0.8rem", color: "var(--muted)", marginTop: "0.5rem", fontWeight: 500 }}>Active members</div>
         </div>
 
         <div style={{ background: "var(--surface)", padding: "1.5rem", borderRadius: "8px", border: "1px solid var(--line)" }}>
-          <div style={{ color: "var(--muted)", fontWeight: 500, fontSize: "0.85rem", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.5rem" }}>Waitlist Signups</div>
+          <div style={{ color: "var(--muted)", fontWeight: 500, fontSize: "0.85rem", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.5rem" }}>Waitlist sign-ups</div>
           <div style={{ fontSize: "2rem", fontWeight: 600, color: "var(--fg)" }}>{stats.totalWaitlist ?? "Unavailable"}</div>
           <div style={{ fontSize: "0.8rem", color: "var(--moss)", marginTop: "0.5rem", fontWeight: 500 }}>{stats.confirmedWaitlist === null ? "No data" : `${stats.confirmedWaitlist} confirmed emails`}</div>
         </div>
 
         <div style={{ background: "var(--surface)", padding: "1.5rem", borderRadius: "8px", border: "1px solid var(--line)" }}>
-          <div style={{ color: "var(--muted)", fontWeight: 500, fontSize: "0.85rem", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.5rem" }}>Calculation Runs</div>
+          <div style={{ color: "var(--muted)", fontWeight: 500, fontSize: "0.85rem", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.5rem" }}>Calculation runs</div>
           <div style={{ fontSize: "2rem", fontWeight: 600, color: "var(--fg)" }}>{stats.totalRuns ?? "Unavailable"}</div>
           <div style={{ fontSize: "0.8rem", color: "var(--moss)", marginTop: "0.5rem", fontWeight: 500 }}>{stats.newRuns === null ? "No data" : `+${stats.newRuns} this week`}</div>
         </div>
@@ -148,10 +148,11 @@ export default async function AnalyticsPage() {
       <div className="admin-analytics-grid" style={{ display: "grid", gridTemplateColumns: "minmax(0, 2fr) minmax(0, 1fr)", gap: "1.5rem" }}>
         {/* Activity Chart */}
         <div style={{ background: "var(--surface)", padding: "1.5rem", borderRadius: "8px", border: "1px solid var(--line)" }}>
-          <h3 style={{ margin: "0 0 1.5rem", fontSize: "0.95rem", fontWeight: 600, color: "var(--fg)" }}>Activity (Last 7 Days)</h3>
+          <h3 style={{ margin: "0 0 1.5rem", fontSize: "0.95rem", fontWeight: 600, color: "var(--fg)" }}>Activity in the last 7 days</h3>
           <div style={{ display: "flex", alignItems: "flex-end", gap: "1rem", height: 180, borderBottom: "1px solid var(--line)", paddingBottom: "0.5rem" }}>
             {dailyRuns.map((d, i) => (
-              <div key={i} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: "0.5rem" }}>
+              <div key={i} style={{ flex: 1, height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end", gap: "0.25rem" }}>
+                <span style={{ fontSize: "0.75rem", color: "var(--muted)", fontVariantNumeric: "tabular-nums" }}>{d.count}</span>
                 <div style={{ 
                   width: "100%", 
                   maxWidth: 40,
@@ -176,9 +177,9 @@ export default async function AnalyticsPage() {
         {/* Secondary Metrics */}
         <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
           <div style={{ background: "var(--surface)", padding: "1.5rem", borderRadius: "8px", border: "1px solid var(--line)", flex: 1 }}>
-            <h3 style={{ margin: "0 0 1rem", fontSize: "0.95rem", fontWeight: 600, color: "var(--fg)" }}>Waitlist Conversion</h3>
+            <h3 style={{ margin: "0 0 1rem", fontSize: "0.95rem", fontWeight: 600, color: "var(--fg)" }}>Waitlist confirmation rate</h3>
             <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.5rem", fontSize: "0.85rem", fontWeight: 500 }}>
-              <span style={{ color: "var(--muted)" }}>Confirmed Emails</span>
+              <span style={{ color: "var(--muted)" }}>Confirmed emails</span>
               <span>{waitlistConversion === null ? "Unavailable" : `${waitlistConversion}%`}</span>
             </div>
             <div style={{ height: "6px", background: "var(--line)", borderRadius: "3px", overflow: "hidden" }}>
@@ -187,9 +188,9 @@ export default async function AnalyticsPage() {
           </div>
 
           <div style={{ background: "var(--surface)", padding: "1.5rem", borderRadius: "8px", border: "1px solid var(--line)", flex: 1 }}>
-            <div style={{ color: "var(--muted)", fontWeight: 500, fontSize: "0.85rem", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.5rem" }}>AI & API Usage</div>
+            <div style={{ color: "var(--muted)", fontWeight: 500, fontSize: "0.85rem", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.5rem" }}>AI requests</div>
             <div style={{ fontSize: "1.5rem", fontWeight: 600, color: "var(--fg)" }}>{stats.aiCalls ?? "Unavailable"} {stats.aiCalls !== null && <span style={{ fontSize: "0.9rem", color: "var(--muted)", fontWeight: 400 }}>calls</span>}</div>
-            <div style={{ fontSize: "0.8rem", color: "var(--muted)", marginTop: "0.25rem" }}>Total infrastructure requests</div>
+            <div style={{ fontSize: "0.8rem", color: "var(--muted)", marginTop: "0.25rem" }}>All time</div>
           </div>
         </div>
       </div>
