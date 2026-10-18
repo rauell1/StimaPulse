@@ -79,7 +79,6 @@ export function HeroShowcase() {
               alt="StimaPulse boardroom proposal and bankable financial model"
               width={960}
               height={540}
-              priority
             />
             <div className={styles.screenshotMeta}>
               <strong>Board-ready engineering and financial report</strong>
