@@ -91,7 +91,7 @@ export function ProjectJourney({
       <nav className="workspace-breadcrumbs" aria-label="Breadcrumb">
         <ol>
           <li><Link href="/workspace/projects">Projects</Link></li>
-          {siteName && <li>{siteName}</li>}
+          {siteName && siteName.trim().toLowerCase() !== projectName.trim().toLowerCase() && <li>{siteName}</li>}
           <li><Link href={`/workspace/projects/${scenarioId}`}>{projectName}</Link></li>
           <li aria-current="page">{currentStage}</li>
         </ol>

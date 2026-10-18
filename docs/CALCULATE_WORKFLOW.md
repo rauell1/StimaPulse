@@ -10,7 +10,7 @@
   solar, a 13.8 kWh battery, about KES 1.9 million"). Exact models,
   compatibility, battery performance and sizing notes are under "View
   details".
-- **Step 3, Review and calculate:** "Name and confirm your electricity price"
+- **Step 3, Review and calculate:** "Before you calculate" (name the assessment, then confirm your electricity price)
   comes first. The name is prefilled from the project ("Main campus plan,
   Oct 2026"), "Date checked" with today and, for Kenya, "Prices apply from"
   with the current bill-adjustment month. The estimate follows, with every

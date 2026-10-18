@@ -74,16 +74,16 @@ export function SolarLookup({
     <form action={action} className="solar-lookup">
       <div className="solar-lookup-fields">
         <label>
-          Latitude
+          <span className="field-name">Latitude</span>
           <input name="latitude" type="number" step="0.0001" min={-90} max={90} placeholder="-1.2921" />
         </label>
         <label>
-          Longitude
+          <span className="field-name">Longitude</span>
           <input name="longitude" type="number" step="0.0001" min={-180} max={180} placeholder="36.8219" />
         </label>
         {googleAvailable && (
           <label>
-            Data source
+            <span className="field-name">Data source</span>
             <select
               name="provider"
               value={provider}

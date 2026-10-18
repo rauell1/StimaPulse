@@ -36,10 +36,11 @@ export default async function SimulatePage({ searchParams }: { searchParams: Pro
   const catalog = await loadSizingCatalog(organization.id, catalogCountry);
   return (
     <main>
-      <header className="ws-header">
-        <p className="ws-muted">Test a change without saving it. Your saved projects and their reports are not affected.</p>
-        {scenario ? <Link className="text-link" href={`/workspace/projects/${scenario.id}`}>Back to project</Link> : null}
-      </header>
+      {scenario ? (
+        <header className="ws-header">
+          <Link className="text-link" href={`/workspace/projects/${scenario.id}`}>Back to project</Link>
+        </header>
+      ) : null}
       <SimulationCockpit
         initialDraft={initialDraft}
         scenarioId={scenario?.id}

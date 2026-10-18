@@ -73,8 +73,8 @@ async function ProjectsListContent({
       {portfolioRuns.length > 0 && (
         <section className="ws-stats workspace-section-spaced" aria-label="Portfolio totals">
           <article><strong>{portfolioRuns.length}</strong><span>assessed options</span></article>
-          <article><strong>{totals.solarKwhDay.toFixed(0)}</strong><span>solar kWh/day</span></article>
-          <article><strong>{totals.co2AvoidedKgYear.toFixed(0)}</strong><span>kg CO2 avoided/year</span></article>
+          <article><strong>{Math.round(totals.solarKwhDay).toLocaleString("en")}</strong><span>solar kWh/day</span></article>
+          {totals.co2AvoidedKgYear > 0 && <article><strong>{Math.round(totals.co2AvoidedKgYear).toLocaleString("en")}</strong><span>kg CO₂ avoided/year</span></article>}
         </section>
       )}
 
@@ -169,7 +169,7 @@ async function ProjectsListContent({
               <li key={scenario.id}>
                 <div>
                   <h3><Link href={`/workspace/projects/${scenario.id}`}>{scenario.name}</Link></h3>
-                  <p>{scenario.siteName} · {{ draft: "Draft", active: "Saved", archived: "Archived" }[scenario.status] ?? scenario.status}</p>
+                  <p>{scenario.siteName && scenario.siteName.trim().toLowerCase() !== scenario.name.trim().toLowerCase() ? `${scenario.siteName} · ` : ""}{{ draft: "Draft", active: "Saved", archived: "Archived" }[scenario.status] ?? scenario.status}</p>
                 </div>
                 {compareWith && compareWith !== scenario.id ? (
                   <Link className="text-link" href={`/workspace/projects/compare?a=${compareWith}&b=${scenario.id}`}>Compare with this</Link>

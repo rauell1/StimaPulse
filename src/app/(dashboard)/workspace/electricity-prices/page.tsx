@@ -25,7 +25,7 @@ export default async function ElectricityPricesPage() {
       <p>{catalog.updatedAt ? `Published ${dateLabel(catalog.updatedAt)} from StimaTracker.` : "Showing dated built-in prices until the first automatic update."} Monthly bill adjustments are from {adjustmentsMonth}.</p>
       {catalog.source === "unavailable" && <p role="alert">Live prices are unavailable right now, so these are the built-in prices.</p>}
       {status && <p className="ws-muted">Last checked for changes: {dateLabel(status.lastSuccessfulAt ?? null)}.</p>}
-      <div style={{ overflowX: "auto" }}><table>
+      <div style={{ overflowX: "auto" }}><table className="report-table prices-table">
         <thead><tr><th scope="col">Customer class</th><th scope="col">Regular KES/kWh</th><th scope="col">Off-peak KES/kWh</th></tr></thead>
         <tbody>{catalog.profiles.map(profile => <tr key={profile.slug}>
           <th scope="row">{profile.customerClass}</th>
@@ -34,7 +34,7 @@ export default async function ElectricityPricesPage() {
         </tr>)}</tbody>
       </table></div>
       <p>Saved assessments and reports keep the prices they were calculated with. To use a newer price, edit the assessment and calculate again.</p>
-      <p><a href="https://www.stimatracker.com/" target="_blank" rel="noopener noreferrer">View StimaTracker</a></p>
+      <p><a className="text-link" href="https://www.stimatracker.com/" target="_blank" rel="noopener noreferrer">View StimaTracker</a></p>
     </section>
   </main>;
 }

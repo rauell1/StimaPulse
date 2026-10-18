@@ -27,9 +27,18 @@ const documentLabels: Record<string, string> = {
   solarTargetCapacityKw: "Proposed solar capacity (kW)", batteryTargetCapacityKwh: "Proposed battery storage (kWh)",
   utilityTariffRate: "Electricity price per kWh", inverterCapacityKw: "Inverter capacity (kW)",
   countryCode: "Country", projectSummary: "Project summary", openQuestions: "Please check these details",
+  evChargerCount: "EV chargers", evChargerPowerKw: "EV charger power (kW)", batteryPowerKw: "Battery power (kW)",
+  siteName: "Site name", budget: "Budget",
 };
+const unitWords: Record<string, string> = { Ev: "EV", Kw: "(kW)", Kwh: "(kWh)", Pv: "PV" };
 function documentFieldLabel(key: string) {
-  return documentLabels[key] ?? key.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/^./, c => c.toUpperCase());
+  if (documentLabels[key]) return documentLabels[key];
+  const words = key.replace(/([a-z])([A-Z])/g, "$1 $2").split(" ").map(word => unitWords[word.charAt(0).toUpperCase() + word.slice(1)] ?? word.toLowerCase());
+  const label = words.join(" ");
+  return label.charAt(0).toUpperCase() + label.slice(1);
+}
+function isEmptyValue(value: unknown) {
+  return value === undefined || value === null || (typeof value === "string" && value.trim() === "") || (Array.isArray(value) && value.length === 0);
 }
 
 export function AutoFillButton({ assetId, onExtracted }: { assetId: string, onExtracted: (data: ProjectDocumentExtraction) => void }) {
@@ -115,7 +124,7 @@ export function AutoFillButton({ assetId, onExtracted }: { assetId: string, onEx
           <p className={styles.reviewNote}>Existing equipment and proposed additions are different inputs. A proposal deadline is not a completion date.</p>
           <ul className={styles.details}>
             {Object.entries(result).map(([key, value]) => {
-              if (value === undefined || value === null || key === "sourceEvidence") return null;
+              if (isEmptyValue(value) || key === "sourceEvidence") return null;
               const display = Array.isArray(value) ? value.join("; ") : String(value);
               return <li key={key}><strong>{documentFieldLabel(key)}:</strong> {display}</li>;
             })}

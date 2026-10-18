@@ -104,25 +104,17 @@ export function EngineeringEvidence() {
     <section className={styles.evidenceCard} aria-label="Engineering evidence and reference comparison">
       <div className={styles.cardHead}>
         <h2>Engineering evidence review</h2>
-        <div style={{ fontSize: "0.9375rem", lineHeight: "1.6", color: "var(--muted)", maxWidth: "850px" }}>
-          <p style={{ marginBottom: "12px" }}>
-            This section is a <strong>technical auditing sandbox</strong> built for solar engineers to verify the underlying math and independently assess whether StimaPulse is accurate enough for their use case. Because this is a safe, client-side sandbox, <em>any changes you make here stay in your browser and will never alter or break your saved client proposal</em>.
-          </p>
-          <ul style={{ listStyleType: "disc", paddingLeft: "24px", display: "flex", flexDirection: "column", gap: "8px" }}>
-            <li><strong>Granular Transparency:</strong> Audit and stress-test the raw physics variables (like minimum state of charge or degradation rates) that are normally abstracted away by the Auto-size features.</li>
-            <li><strong>Third-Party Verification:</strong> Cross-check StimaPulse&apos;s dispatch results against established tools. Paste a CSV report from PVsyst or HOMER below to run a month-by-month arithmetic comparison.</li>
-          </ul>
-        </div>
+        <p className="ws-muted">Check the assumptions behind a result, or compare it with a PVsyst or HOMER export. Changes here stay in your browser and do not change saved proposals.</p>
       </div>
 
-      <details className={styles.disclosure} open>
+      <details className={styles.disclosure}>
         <summary className={styles.disclosureSummary}>
-          <span>Battery and Modelling Assumptions</span>
+          <span>Battery and modelling assumptions</span>
           <small>Storage, degradation, lifetime parameters, and grid export policy</small>
         </summary>
         <div className={styles.disclosureBody}>
           <div className={styles.sectionGroup}>
-            <h3 className={styles.groupHeading}>Battery Storage Parameters</h3>
+            <h3 className={styles.groupHeading}>Battery storage</h3>
             <div className={styles.fieldsGrid}>
               {BATTERY_FIELDS.map((f) => (
                 <div key={f.key} className={styles.field}>
@@ -145,7 +137,7 @@ export function EngineeringEvidence() {
           </div>
 
           <div className={styles.sectionGroup}>
-            <h3 className={styles.groupHeading}>Degradation and Lifetimes</h3>
+            <h3 className={styles.groupHeading}>Degradation and lifetimes</h3>
             <div className={styles.fieldsGrid}>
               {LIFETIME_FIELDS.map((f) => (
                 <div key={f.key} className={styles.field}>
@@ -168,7 +160,7 @@ export function EngineeringEvidence() {
           </div>
 
           <div className={styles.sectionGroup}>
-            <h3 className={styles.groupHeading}>Grid Export Policy</h3>
+            <h3 className={styles.groupHeading}>Grid export policy</h3>
             <label className={styles.checkboxRow}>
               <input
                 type="checkbox"
@@ -228,7 +220,7 @@ export function EngineeringEvidence() {
 
       <details className={styles.disclosure}>
         <summary className={styles.disclosureSummary}>
-          <span>Annual Reference Comparison</span>
+          <span>Annual reference comparison</span>
           <small>Cross-check annual dispatch against PVsyst or external CSV schedules</small>
         </summary>
         <div className={styles.disclosureBody}>

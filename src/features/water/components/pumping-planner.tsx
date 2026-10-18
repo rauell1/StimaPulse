@@ -41,8 +41,8 @@ export function PumpingPlanner({ defaultFlow, defaultMotorEff }: { defaultFlow?:
 
       {"tdh" in result ? (
         <div style={{ background: "var(--ink)", color: "#fff", padding: "32px", borderRadius: "16px" }}>
-          <h3 style={{ margin: "0 0 24px", fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.1em", color: "var(--acid)" }}>Engineering Outputs</h3>
-          <dl style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "24px", margin: 0 }}>
+          <h3 style={{ margin: "0 0 24px", fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.1em", color: "var(--acid)" }}>Results</h3>
+          <dl className="water-results-grid">
             <div><dt style={{ fontSize: "11px", color: "#9fb0aa", marginBottom: "6px" }}>Total dynamic head</dt><dd style={{ margin: 0, fontSize: "28px", fontWeight: 600, fontFamily: "var(--font-display)" }}>{result.tdh.toFixed(1)} m</dd></div>
             <div><dt style={{ fontSize: "11px", color: "#9fb0aa", marginBottom: "6px" }}>Electrical power</dt><dd style={{ margin: 0, fontSize: "28px", fontWeight: 600, fontFamily: "var(--font-display)" }}>{result.electricalPowerKw.toFixed(2)} kW</dd></div>
             <div><dt style={{ fontSize: "11px", color: "#9fb0aa", marginBottom: "6px" }}>Daily pump energy</dt><dd style={{ margin: 0, fontSize: "28px", fontWeight: 600, fontFamily: "var(--font-display)" }}>{result.dailyEnergyKwh.toFixed(1)} kWh</dd></div>

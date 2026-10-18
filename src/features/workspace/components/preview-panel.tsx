@@ -112,7 +112,7 @@ export function PreviewPanel({ draft, catalog = DEFAULT_SIZING_CATALOG }: { draf
 
   return (
     <div className="preview-panel">
-      <ResultSummary inputs={previewInputs} outputs={outcome.result} showExplanation={false} />
+      <ResultSummary inputs={previewInputs} outputs={outcome.result} showExplanation={false} showHeading={false} />
       <p className="plan-step-note">Requested backup time: {draft.backupHours} hours. This is a target, not a guarantee.</p>
       <details className="simple-disclosure">
         <summary>View energy and calculation details</summary>

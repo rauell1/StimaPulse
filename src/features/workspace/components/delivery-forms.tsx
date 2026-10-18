@@ -150,7 +150,7 @@ export function RfqForm({
       {(pending) => (
         <>
           <label>Project option<select name="scenarioId" defaultValue={selectedScenarioId} required disabled={!hasScenarios}><SelectOptions options={scenarioOptions} /></select><FieldError name="scenarioId" /></label>
-          <label>Request title<input name="title" required /><FieldError name="title" /></label>
+          <label>Request title<input name="title" required placeholder="For example: 50 kW rooftop system" /><FieldError name="title" /></label>
           <label>Quote currency<select name="currency" required defaultValue="KES"><CurrencyOptions /></select><FieldError name="currency" /></label>
           <button className="primary-button" disabled={!hasScenarios || pending} type="submit">{pending ? "Creating…" : "Prepare supplier request"}</button>
         </>

@@ -70,7 +70,7 @@ export function EquipmentEditor({ catalog, region, canEdit, assets = [] }: { cat
         <strong>{product.brand} {product.model}</strong><p>User supplied · Revision {product.profile!.revision} · Effective {product.profile!.effectiveFrom}</p>
         {product.profile!.datasheetUrl && <a href={product.profile!.datasheetUrl} target="_blank" rel="noopener noreferrer">Datasheet reference</a>}
         {product.profile!.datasheetAssetId && <a href={`/api/uploads/${product.profile!.datasheetAssetId}`}>Download private datasheet</a>}
-        {canEdit && <button type="button" className="btn btn-secondary" onClick={() => { setSourceId(product.id); populate(product); }}>Edit as new revision</button>}
+        {canEdit && <button type="button" className="secondary-button" onClick={() => { setSourceId(product.id); populate(product); }}>Edit as new revision</button>}
         <details><summary>Revision history</summary><ul>{products.filter(item => item.profile?.profileId === product.profile!.profileId).map(item => <li key={item.id}>Revision {item.profile!.revision}: {item.model}, effective {item.profile!.effectiveFrom}, recorded {item.profile!.recordedAt}</li>)}</ul></details>
       </li>)}</ul>
       <Link href="/workspace/plan" className="text-link">Select equipment in an assessment</Link>
