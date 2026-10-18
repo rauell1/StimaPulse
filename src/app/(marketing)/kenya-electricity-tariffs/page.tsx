@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { GuidePage, type Faq } from "@/features/marketing/components/guide-page";
 import { pageMetadata } from "@/features/marketing/metadata";
+import { formatArticleDate } from "@/features/marketing/articles";
 import { JsonLd, absoluteUrl } from "@/features/marketing/structured-data";
 import styles from "@/features/marketing/public.module.css";
 import { latestFuelPrices, previousFuelPrices } from "@/domain/fuel-prices";
@@ -25,6 +26,8 @@ const fuelRows = [
   { label: "Kerosene", price: fuel.keroseneMinor, previous: previousFuel?.keroseneMinor ?? null },
 ];
 const change = (minor: number) => minor === 0 ? "No change" : `${minor > 0 ? "Up" : "Down"} ${kes(Math.abs(minor))}`;
+/** Reads an ISO date such as 2026-10-07 as "7 October 2026". */
+const date = (iso: string) => /^\d{4}-\d{2}-\d{2}/.test(iso) ? formatArticleDate(iso.slice(0, 10)) : iso;
 const hour = (h: number) => `${String(h % 24).padStart(2, "0")}:00`;
 
 /** Groups energy windows by price, joining the overnight band across midnight, so a time-of-use day reads as peak and off-peak. */
@@ -64,28 +67,28 @@ export default function KenyaTariffsPage() {
     ]}>
     <section className={`${styles.tariffs} shell`} aria-labelledby="tariff-table-heading">
       <h2 id="tariff-table-heading">Reviewed KPLC tariff rates</h2>
-      <p>Base energy rates per kWh by customer class, with an estimated all-in rate that adds the fuel cost charge, levies and 16% VAT at the values from the last review{reviewed ? ` (${reviewed})` : ""}. Surcharges change monthly; always confirm current gazetted rates with Kenya Power or EPRA before making financial commitments.</p>
-      <div className={styles.tableScroll}><table>
+      <p>Base energy rates per kWh by customer class, with an estimated all-in rate that adds the fuel cost charge, levies and 16% VAT at the values from the last review{reviewed ? ` (${date(reviewed)})` : ""}. Surcharges change monthly; always confirm current gazetted rates with Kenya Power or EPRA before making financial commitments.</p>
+      <p className={styles.swipeHint}>Swipe the table to see all columns.</p><div className={styles.tableScroll}><table className={styles.tariffTable}>
         <thead><tr><th scope="col">Customer class</th><th scope="col">Base energy rate</th><th scope="col">Estimated all-in rate</th><th scope="col">Demand charge</th><th scope="col">Effective / source</th></tr></thead>
         <tbody>{PROFILES.map(profile => { const priced = bands(profile); const surcharges = profile.structure.surcharges; return <tr key={profile.slug}>
           <th scope="row">{profile.customerClass}</th>
-          <td>{priced.map(band => <div key={band.price}>{kes(band.price)}/kWh<small>{band.ranges}</small></div>)}</td>
-          <td>{surcharges ? priced.map(band => <div key={band.price}>{kes(computeAllInRate(band.price, surcharges))}/kWh<small>{band.ranges}</small></div>) : "Not estimated"}</td>
-          <td>{profile.structure.demandChargeMinorPerKwMonth ? <>{kes(profile.structure.demandChargeMinorPerKwMonth)}<small>per kVA of maximum demand per month</small></> : "None"}</td>
-          <td>From {profile.effectiveFrom}<small><a href={profile.sourceUrl} rel="noopener noreferrer" target="_blank">{profile.sourceTitle}</a></small><small>Reviewed {profile.lastReviewed}</small></td>
+          <td>{priced.map(band => <div key={band.price}><span className={styles.nowrap}>{kes(band.price)}/kWh</span><small className={styles.nowrap}>{band.ranges}</small></div>)}</td>
+          <td>{surcharges ? priced.map(band => <div key={band.price}><span className={styles.nowrap}>{kes(computeAllInRate(band.price, surcharges))}/kWh</span><small className={styles.nowrap}>{band.ranges}</small></div>) : "Not estimated"}</td>
+          <td>{profile.structure.demandChargeMinorPerKwMonth ? <><span className={styles.nowrap}>{kes(profile.structure.demandChargeMinorPerKwMonth)}</span><small>per kVA of maximum demand per month</small></> : "None"}</td>
+          <td><span className={styles.nowrap}>From {date(profile.effectiveFrom)}</span><small><a href={profile.sourceUrl} rel="noopener noreferrer" target="_blank">{profile.sourceTitle}</a></small><small>Reviewed {date(profile.lastReviewed)}</small></td>
         </tr>; })}</tbody>
       </table></div>
     </section>
     <section className={`${styles.tariffs} shell`} aria-labelledby="fuel-table-heading">
       <h2 id="fuel-table-heading">EPRA pump prices for generator and vehicle comparisons</h2>
-      <p>Solar, battery and EV savings are often measured against a diesel generator or a petrol vehicle. These are EPRA&apos;s maximum Nairobi pump prices for the current pricing cycle ({fuel.effectiveFrom} to {fuelEnd}), which StimaPulse uses for diesel and petrol comparisons. Prices change on the 15th of every month and differ slightly by town.</p>
-      <div className={styles.tableScroll}><table>
+      <p>Solar, battery and EV savings are often measured against a diesel generator or a petrol vehicle. These are EPRA&apos;s maximum Nairobi pump prices for the current pricing cycle ({date(fuel.effectiveFrom)} to {date(fuelEnd)}), which StimaPulse uses for diesel and petrol comparisons. Prices change on the 15th of every month and differ slightly by town.</p>
+      <p className={styles.swipeHint}>Swipe the table to see all columns.</p><div className={styles.tableScroll}><table className={styles.tariffTable}>
         <thead><tr><th scope="col">Fuel</th><th scope="col">Price per litre</th><th scope="col">Previous cycle</th><th scope="col">Source</th></tr></thead>
         <tbody>{fuelRows.map(row => <tr key={row.label}>
           <th scope="row">{row.label}</th>
-          <td>{kes(row.price)}</td>
-          <td>{row.previous === null ? "Not reviewed" : <>{kes(row.previous)}<small>{change(row.price - row.previous)}</small></>}</td>
-          <td>From {fuel.effectiveFrom}<small><a href={fuel.sourceUrl} rel="noopener noreferrer" target="_blank">{fuel.sourceTitle}</a></small><small>Reviewed {fuel.lastReviewed}</small></td>
+          <td><span className={styles.nowrap}>{kes(row.price)}</span></td>
+          <td>{row.previous === null ? "Not reviewed" : <><span className={styles.nowrap}>{kes(row.previous)}</span><small>{change(row.price - row.previous)}</small></>}</td>
+          <td><span className={styles.nowrap}>From {date(fuel.effectiveFrom)}</span><small><a href={fuel.sourceUrl} rel="noopener noreferrer" target="_blank">{fuel.sourceTitle}</a></small><small>Reviewed {date(fuel.lastReviewed)}</small></td>
         </tr>)}</tbody>
       </table></div>
     </section>

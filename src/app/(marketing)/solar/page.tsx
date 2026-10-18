@@ -31,9 +31,9 @@ export default function SolarByCountyPage() {
       { kicker: "Data", title: "Each county's own solar resource", text: "County pages use NASA POWER long-term modelled solar and temperature data for the county town, so output and sizing reflect local conditions." },
       { kicker: "Climate", title: "Design points by climate zone", text: "Coastal corrosion, dust in arid areas, rainy-season dips in the highlands and lightning around the lake basin each change how a system should be specified." },
     ]}>
-    {ZONES.map(zone => <section key={zone} className={`${styles.related} shell`} aria-labelledby={`zone-${zone}`}>
+    {ZONES.map(zone => <section key={zone} className={`${styles.countyList} shell`} aria-labelledby={`zone-${zone}`}>
       <h2 id={`zone-${zone}`}>{ZONE_LABEL[zone]} counties</h2>
-      <ul>{COUNTIES.filter(county => county.zone === zone).map(county => <li key={county.slug}><Link href={`/solar/${county.slug}`}><strong>{county.name}</strong><span>Solar resource, system output and savings for {county.town}.</span></Link></li>)}</ul>
+      <ul>{COUNTIES.filter(county => county.zone === zone).map(county => <li key={county.slug}><Link href={`/solar/${county.slug}`}><strong>{county.name}</strong><span>Data for {county.town}</span></Link></li>)}</ul>
     </section>)}
     <JsonLd data={{ "@type": "ItemList", name: "Solar planning by Kenyan county", itemListElement: COUNTIES.map((county, index) => ({ "@type": "ListItem", position: index + 1, name: `Solar in ${county.name} County`, url: absoluteUrl(`/solar/${county.slug}`) })) }} />
   </GuidePage>;

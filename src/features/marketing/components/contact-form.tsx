@@ -87,7 +87,7 @@ export function ContactForm() {
       <div className={styles.formGroup}>
         <label htmlFor="projectType">Type of business</label>
         <select id="projectType" name="projectType" required>
-          <option value="">Choose one...</option>
+          <option value="">Choose one</option>
           <option value="shop_office">Shop or office</option>
           <option value="hotel_lodge">Hotel or lodge</option>
           <option value="factory_workshop">Factory or workshop</option>
@@ -101,7 +101,7 @@ export function ContactForm() {
       <div className={styles.formGroup}>
         <label htmlFor="projectStage">Where are you now?</label>
         <select id="projectStage" name="projectStage" required>
-          <option value="">Choose one...</option>
+          <option value="">Choose one</option>
           <option value="exploratory">Just exploring or budgeting</option>
           <option value="planning">Planning a system</option>
           <option value="rfq_ready">Comparing supplier quotes</option>
@@ -116,7 +116,7 @@ export function ContactForm() {
       <div className={styles.formGroup}>
         <label htmlFor="hasRfq">Do you already have a supplier quote?</label>
         <select id="hasRfq" name="hasRfq" required>
-          <option value="">Please select...</option>
+          <option value="">Choose one</option>
           <option value="yes">Yes</option>
           <option value="no">No</option>
         </select>
@@ -140,7 +140,7 @@ export function ContactForm() {
         disabled={status === "sending"}
         aria-busy={status === "sending"}
       >
-        {status === "sending" ? "Sending…" : "Send"}
+        {status === "sending" ? "Sending…" : "Send my question"}
       </button>
 
       {status === "error" && (

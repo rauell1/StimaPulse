@@ -8,10 +8,10 @@ import styles from "../home.module.css";
 type TabId = "video" | "proposal" | "quotes" | "estimate";
 
 const TABS: { id: TabId; label: string; badge: string }[] = [
-  { id: "video", label: "24s Walkthrough", badge: "Live Tour" },
-  { id: "proposal", label: "Boardroom Proposal", badge: "Deliverable" },
-  { id: "quotes", label: "Quote Comparison", badge: "Decision Tool" },
-  { id: "estimate", label: "The 4 Answers", badge: "First Look" },
+  { id: "video", label: "Walkthrough", badge: "Live tour" },
+  { id: "proposal", label: "Proposal", badge: "Deliverable" },
+  { id: "quotes", label: "Quotes", badge: "Decision tool" },
+  { id: "estimate", label: "Estimate", badge: "First look" },
 ];
 
 export function HeroShowcase() {
@@ -20,8 +20,8 @@ export function HeroShowcase() {
   return (
     <aside className={styles.showcase} aria-label="StimaPulse product showcase">
       <div className={styles.showcaseTop}>
-        <span>Interactive Product Preview</span>
-        <strong>Real Kenyan Data</strong>
+        <span>Interactive product preview</span>
+        <strong>Real Kenyan data</strong>
       </div>
 
       <div className={styles.showcaseTabs} role="tablist" aria-label="Product previews">
@@ -56,7 +56,7 @@ export function HeroShowcase() {
               Your browser does not support the video tag.
             </video>
             <div className={styles.videoMeta}>
-              <span>24s Walkthrough: from bill to bankable proposal</span>
+              <span>24-second walkthrough: from bill to bankable proposal</span>
               <a href="/visuals/video/stimapulse-promo.mp4" target="_blank" rel="noopener noreferrer" className={styles.videoFullLink}>
                 Watch full size
               </a>
@@ -76,14 +76,14 @@ export function HeroShowcase() {
             </div>
             <Image
               src="/visuals/shots/proposal.jpg"
-              alt="StimaPulse Boardroom Proposal and Bankable Financial Model"
+              alt="StimaPulse boardroom proposal and bankable financial model"
               width={960}
               height={540}
               priority
             />
             <div className={styles.screenshotMeta}>
-              <strong>Board-Ready Engineering and Financial Report</strong>
-              <span>Word &amp; PDF Export</span>
+              <strong>Board-ready engineering and financial report</strong>
+              <span>Word and PDF export</span>
             </div>
           </div>
         )}
@@ -100,13 +100,13 @@ export function HeroShowcase() {
             </div>
             <Image
               src="/visuals/shots/quotes.jpg"
-              alt="StimaPulse Supplier Quote Comparison Matrix"
+              alt="StimaPulse supplier quote comparison matrix"
               width={960}
               height={540}
             />
             <div className={styles.screenshotMeta}>
-              <strong>Apples-to-Apples Supplier Quote Matrix</strong>
-              <span>Verify Hardware &amp; Warranty</span>
+              <strong>Like-for-like supplier quote comparison</strong>
+              <span>Check equipment and warranties</span>
             </div>
           </div>
         )}
@@ -145,9 +145,9 @@ export function HeroShowcase() {
       </div>
 
       <div className={styles.showcaseFooter}>
-        <span>Reviewed KPLC SC3 and CI1 Tariffs</span>
-        <span>EPRA Fuel Index</span>
-        <span>47 Counties Solar Data</span>
+        <span>Reviewed KPLC SC3 and CI1 tariffs</span>
+        <span>EPRA fuel prices</span>
+        <span>Solar data for 47 counties</span>
       </div>
     </aside>
   );

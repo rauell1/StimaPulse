@@ -83,7 +83,7 @@ body > main { flex:1 0 auto; }
 .site-footer-inner { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,2fr); gap:40px 64px; padding-block:52px 40px; }
 .site-footer-brand { display:grid; align-content:start; gap:14px; }
 .site-footer-brand p { max-width:320px; margin:0; color:var(--muted); font-size:12px; line-height:1.65; }
-.site-footer-nav { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:28px; }
+.site-footer-nav { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:28px; }
 .site-footer-nav h2 { margin:0 0 12px; font:800 10px var(--font-body); letter-spacing:.12em; text-transform:uppercase; color:var(--moss); }
 .site-footer-nav ul { display:grid; gap:2px; margin:0; padding:0; list-style:none; }
 .site-footer-nav a { display:inline-flex; align-items:center; min-height:32px; color:var(--muted); font-size:13px; font-weight:600; }
