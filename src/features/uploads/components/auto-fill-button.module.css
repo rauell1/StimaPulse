@@ -13,10 +13,10 @@
   min-height: 36px;
   padding: 7px 13px;
   border: 1px solid var(--line);
-  border-radius: 7px;
-  background: #fff;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
   color: var(--ink);
-  font: 700 12px var(--font-body);
+  font: 700 var(--text-xs) var(--font-body);
   cursor: pointer;
 }
 
@@ -30,17 +30,17 @@
   max-width: 520px;
   margin: 0;
   color: #9f2929;
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .review {
   min-width: 0;
   padding: 18px;
   border: 1px solid #b9d4c8;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: #f2f8f5;
   color: var(--ink);
-  font-size: 12px;
+  font-size: var(--text-xs);
   line-height: 1.55;
   overflow-wrap: anywhere;
 }
@@ -48,7 +48,7 @@
 .reviewTitle {
   margin: 0 0 7px;
   color: var(--moss);
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 800;
 }
 

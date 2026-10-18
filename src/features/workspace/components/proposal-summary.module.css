@@ -2,8 +2,8 @@
   margin: 2rem 0;
   padding: clamp(1rem, 3vw, 2rem);
   border: 1px solid var(--line);
-  border-radius: 14px;
-  background: #fafbf8;
+  border-radius: var(--radius-md);
+  background: var(--surface-muted);
 }
 .summary h3 {
   margin-top: 1.8rem;
@@ -17,7 +17,7 @@
   padding: 1rem;
   background: white;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
 }
 .cards dt,
 .cards small {
@@ -32,7 +32,7 @@
   display: flex;
   height: 22px;
   margin: 1rem 0;
-  border-radius: 5px;
+  border-radius: var(--radius-xs);
   overflow: hidden;
   background: #e2e6df;
 }

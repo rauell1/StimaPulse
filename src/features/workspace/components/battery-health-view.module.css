@@ -1,10 +1,10 @@
 .container {
   margin: 2rem 0;
   padding: clamp(1rem, 3vw, 2rem);
-  border: 1px solid var(--line, #d5dfda);
-  border-radius: 16px;
-  background: var(--surface, #fafbf8);
-  color: var(--ink, #14251f);
+  border: 1px solid var(--line, var(--line-strong));
+  border-radius: var(--radius-lg);
+  background: var(--surface, var(--surface-muted));
+  color: var(--ink, var(--ink));
 }
 
 .header {
@@ -20,7 +20,7 @@
   margin: 0 0 0.25rem 0;
   font-size: 1.35rem;
   font-weight: 700;
-  color: #13241f;
+  color: var(--ink);
 }
 
 .titleArea p {
@@ -35,9 +35,9 @@
   align-items: center;
   gap: 0.85rem;
   padding: 0.6rem 1.1rem;
-  border-radius: 9999px;
+  border-radius: var(--radius-pill);
   border: 1px solid rgba(0, 0, 0, 0.08);
-  background: #ffffff;
+  background: var(--surface);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 }
 
@@ -50,7 +50,7 @@
   border-radius: 50%;
   font-weight: 800;
   font-size: 1.15rem;
-  color: #ffffff;
+  color: var(--on-ink);
 }
 
 .scoreMeta {
@@ -80,9 +80,9 @@
 
 .kpiCard {
   padding: 0.9rem;
-  border: 1px solid var(--line, #d5dfda);
-  border-radius: 12px;
-  background: #ffffff;
+  border: 1px solid var(--line, var(--line-strong));
+  border-radius: var(--radius-md);
+  background: var(--surface);
 }
 
 .kpiLabel {
@@ -96,7 +96,7 @@
   display: block;
   font-size: 1.25rem;
   font-weight: 700;
-  color: #13241f;
+  color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
 
@@ -109,9 +109,9 @@
 
 .chartCard {
   padding: 1.25rem;
-  border: 1px solid var(--line, #d5dfda);
-  border-radius: 14px;
-  background: #ffffff;
+  border: 1px solid var(--line, var(--line-strong));
+  border-radius: var(--radius-md);
+  background: var(--surface);
   margin: 1.5rem 0;
 }
 
@@ -127,7 +127,7 @@
 .chartTitle {
   font-size: 1rem;
   font-weight: 600;
-  color: #13241f;
+  color: var(--ink);
   margin: 0;
 }
 
@@ -149,7 +149,7 @@
   display: inline-block;
   width: 12px;
   height: 12px;
-  border-radius: 3px;
+  border-radius: var(--radius-xs);
 }
 
 .svgWrapper {
@@ -169,8 +169,8 @@
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 1.25rem;
   padding: 1.25rem;
-  border: 1px solid var(--line, #d5dfda);
-  border-radius: 14px;
+  border: 1px solid var(--line, var(--line-strong));
+  border-radius: var(--radius-md);
   background: rgba(255, 255, 255, 0.7);
   margin-top: 1.5rem;
 }
@@ -193,31 +193,31 @@
 .controlVal {
   font-family: monospace;
   font-weight: 700;
-  color: #136f52;
+  color: var(--success);
 }
 
 .slider {
   width: 100%;
   height: 6px;
-  border-radius: 3px;
+  border-radius: var(--radius-xs);
   background: #e2eae6;
   outline: none;
   cursor: pointer;
-  accent-color: #136f52;
+  accent-color: var(--success);
 }
 
 .select {
   padding: 0.45rem 0.65rem;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   border: 1px solid #c9d7d1;
-  background: #ffffff;
+  background: var(--surface);
   font-size: 0.85rem;
-  color: #13241f;
+  color: var(--ink);
   outline: none;
 }
 
 .select:focus {
-  border-color: #136f52;
+  border-color: var(--success);
 }
 
 .controlHint {
@@ -230,7 +230,7 @@
 .warrantyBox {
   margin-top: 1.5rem;
   padding: 1.1rem;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   border: 1px solid;
 }
 
@@ -243,7 +243,7 @@
 .warrantyModerate {
   border-color: #fed7aa;
   background: #fffbeb;
-  color: #92400e;
+  color: var(--warning);
 }
 
 .warrantyHigh {
@@ -266,7 +266,7 @@
 
 .riskBadge {
   padding: 0.2rem 0.6rem;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   font-size: 0.72rem;
   font-weight: 800;
   text-transform: uppercase;
@@ -280,7 +280,7 @@
 
 .riskBadgeMod {
   background: #fef3c7;
-  color: #92400e;
+  color: var(--warning);
 }
 
 .riskBadgeHigh {
@@ -301,7 +301,7 @@
 
 @media print {
   .container {
-    background: #ffffff;
+    background: var(--surface);
     border: none;
     padding: 0;
     break-inside: avoid;
