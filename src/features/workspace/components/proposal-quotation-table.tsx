@@ -10,26 +10,15 @@ function moneyMajor(amount: number, currency: string): string {
   return formatCurrencyAmount(amount, currency, market?.countryCode, 2);
 }
 
-function cleanCatalogSource(source: string | undefined): string {
-  if (!source) return "StimaPulse Verified Catalog";
-  if (source.includes("solar_sizing_calculator")) {
-    return "StimaPulse Verified Equipment Catalog (Nairobi EPC Benchmark)";
-  }
-  return source.replace(/\.(xlsx|csv)$/i, "").replace(/[_-]/g, " ");
-}
-
 export function ProposalQuotationTable({ sizing, currency }: { sizing: BuildableSystem; currency: string }) {
   const [showItemized, setShowItemized] = useState(false);
   const { bom, cost } = sizing;
-  const catalogSource = cleanCatalogSource(bom.source);
 
   return (
     <div className="proposal-quotation">
       <div className="proposal-quotation-controls no-print">
         <p className="proposal-quotation-note">
-          Indicative component pricing from {catalogSource}
-          {bom.effectiveFrom ? `, effective ${bom.effectiveFrom}` : ""}.
-          All amounts in {currency}. Prices are estimates and require supplier confirmation before procurement.
+          Indicative component pricing. All amounts in {currency}. Prices are estimates and require supplier confirmation before procurement.
         </p>
         <label className="proposal-itemized-toggle">
           <input 
@@ -103,7 +92,7 @@ export function ProposalQuotationTable({ sizing, currency }: { sizing: Buildable
         </table>
       </div>
       <p className="report-note">
-        Catalog review status: {bom.reviewStatus ?? "unreviewed"}. Prices are ex-works unless stated.
+        Prices are ex-works unless stated.
         A qualified installer must carry out a site survey and issue a final bill of quantities before any purchasing commitment.
       </p>
     </div>

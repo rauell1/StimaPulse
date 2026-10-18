@@ -35,10 +35,7 @@ export function BomDetails({ sizing }: { sizing: BuildableSystem }) {
       <EquipmentCompatibility sizing={sizing} />
       <section className="bom-section" aria-labelledby="bom-items-title">
         <h4 id="bom-items-title">1. Bill of materials</h4>
-        <p className="bom-provenance"><small>
-          Price list {bom.version} · Source: {bom.source} · Review: {(bom.reviewStatus ?? "legacy-unreviewed").replaceAll("-", " ")}
-          {bom.effectiveFrom ? ` · Effective ${bom.effectiveFrom}` : ""}
-        </small></p>
+        <p className="bom-provenance">Indicative prices. Confirm with your supplier before buying.</p>
         <div className="data-table-wrap" tabIndex={0} aria-label="Scrollable bill of materials">
           <table className="data-table">
             <caption className="visually-hidden">Itemized equipment and pricing in {cost.currency}</caption>
@@ -48,7 +45,6 @@ export function BomDetails({ sizing }: { sizing: BuildableSystem }) {
                 <th scope="col" className="num">Quantity</th>
                 <th scope="col" className="num">Unit price</th>
                 <th scope="col" className="num">Total ({cost.currency})</th>
-                <th scope="col">Pricing evidence</th>
               </tr>
             </thead>
             <tbody>
@@ -62,11 +58,10 @@ export function BomDetails({ sizing }: { sizing: BuildableSystem }) {
                   <td className="num">{formatNumber(item.quantity)} {item.unit}</td>
                   <td className="num">{formatCurrency(item.unitPrice, "")}</td>
                   <td className="num"><strong>{formatCurrency(item.total, "")}</strong></td>
-                  <td>{item.confidence}<br /><small>{item.source}<br />Effective: {item.effectiveFrom ?? bom.effectiveFrom ?? "Not recorded"}</small></td>
                 </tr>
               ))}
               <tr className="table-total">
-                <th scope="row" colSpan={4}>BOM subtotal before VAT</th>
+                <th scope="row" colSpan={3}>Subtotal before VAT</th>
                 <td className="num">{formatCurrency(bom.subtotal, cost.currency)}</td>
               </tr>
             </tbody>

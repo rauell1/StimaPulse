@@ -622,223 +622,169 @@ exports[`report numbers > stay identical for a saved run 1`] = `
           "Total turnkey estimate",
           "KES 1,911,948.00",
         ],
-        [
-          "BOM review status",
-          "draft",
-        ],
-        [
-          "BOM version",
-          "sizing-catalog-2026-08-23-r6",
-        ],
       ],
       "tables": [
         [
           [
             "Solar module
-Jinko 620W Bifacial TOPCon (620 W)
-Source: solar_sizing_calculator_Final.xlsx; effective 2026-08-23",
+Jinko 620W Bifacial TOPCon (620 W)",
             "17 module",
             "KES 11,900.00",
             "KES 202,300.00",
-            "confirmed",
           ],
           [
             "Inverter
-Deye SUN-8K-SG01LP1-EU (8 kW AC, 1P)
-Source: solar_sizing_calculator_Final.xlsx; effective 2026-08-23",
+Deye SUN-8K-SG01LP1-EU (8 kW AC, 1P)",
             "1 unit",
             "KES 162,900.00",
             "KES 162,900.00",
-            "confirmed",
           ],
           [
             "Battery module
-Dyness DL5.0C / B51100 (5.12 kWh)
-Source: solar_sizing_calculator_Final.xlsx; effective 2026-08-23",
+Dyness DL5.0C / B51100 (5.12 kWh)",
             "3 module",
             "KES 115,263.90",
             "KES 345,791.70",
-            "confirmed",
           ],
           [
             "PV string cable
-10 mm² copper
-Source: solar_sizing_calculator_Final.xlsx; effective 2026-08-23",
+10 mm² copper",
             "150 m",
             "KES 268.00",
             "KES 40,200.00",
-            "indicative",
           ],
           [
             "DC main cable
-6 mm² copper, 1 parallel run(s)
-Source: solar_sizing_calculator_Final.xlsx; effective 2026-08-23",
+6 mm² copper, 1 parallel run(s)",
             "16 m",
             "KES 140.00",
             "KES 2,240.00",
-            "indicative",
           ],
           [
             "AC output cable
-6 mm² copper, 1 parallel run(s)
-Source: solar_sizing_calculator_Final.xlsx; effective 2026-08-23",
+6 mm² copper, 1 parallel run(s)",
             "20 m",
             "KES 238.00",
             "KES 4,760.00",
-            "indicative",
           ],
           [
             "Battery interconnect cable
-25 mm² copper, 2 parallel run(s)
-Source: solar_sizing_calculator_Final.xlsx; effective 2026-08-23",
+25 mm² copper, 2 parallel run(s)",
             "12 m",
             "KES 754.00",
             "KES 9,048.00",
-            "indicative",
           ],
           [
             "PV mounting structure
-Regional cost-book allowance
-Source: solar_sizing_calculator_Final.xlsx; effective 2026-08-23",
+Regional cost-book allowance",
             "10.54 kWp",
             "KES 14,000.00",
             "KES 147,560.00",
-            "indicative",
           ],
           [
             "PV connectors
-MC4 connector allowance
-Source: solar_sizing_calculator_Final.xlsx; effective 2026-08-23",
+MC4 connector allowance",
             "10.54 kWp",
             "KES 250.00",
             "KES 2,635.00",
-            "indicative",
           ],
           [
             "DC combiner
-Per-inverter allowance
-Source: solar_sizing_calculator_Final.xlsx; effective 2026-08-23",
+Per-inverter allowance",
             "1 unit",
             "KES 75,000.00",
             "KES 75,000.00",
-            "indicative",
           ],
           [
             "DC surge protection
-Per-inverter allowance
-Source: solar_sizing_calculator_Final.xlsx; effective 2026-08-23",
+Per-inverter allowance",
             "1 unit",
             "KES 18,000.00",
             "KES 18,000.00",
-            "indicative",
           ],
           [
             "DC isolator switch
-Suntree 4P 32A 1000VDC per inverter unit
-Source: solar_sizing_calculator_Final.xlsx; effective 2026-08-23",
+Suntree 4P 32A 1000VDC per inverter unit",
             "1 unit",
             "KES 4,080.00",
             "KES 4,080.00",
-            "confirmed",
           ],
           [
             "Wi-Fi monitoring dongle
-Remote monitoring per inverter
-Source: solar_sizing_calculator_Final.xlsx; effective 2026-08-23",
+Remote monitoring per inverter",
             "1 unit",
             "KES 18,000.00",
             "KES 18,000.00",
-            "confirmed",
           ],
           [
             "AC distribution board
-System allowance
-Source: solar_sizing_calculator_Final.xlsx; effective 2026-08-23",
+System allowance",
             "1 lot",
             "KES 145,000.00",
             "KES 145,000.00",
-            "indicative",
           ],
           [
             "Inverter MCCB protection
-Per-inverter allowance
-Source: solar_sizing_calculator_Final.xlsx; effective 2026-08-23",
+Per-inverter allowance",
             "1 unit",
             "KES 75,000.00",
             "KES 75,000.00",
-            "indicative",
           ],
           [
             "AC surge protection
-System allowance
-Source: solar_sizing_calculator_Final.xlsx; effective 2026-08-23",
+System allowance",
             "1 lot",
             "KES 22,000.00",
             "KES 22,000.00",
-            "indicative",
           ],
           [
             "Earthing and bonding
-System allowance
-Source: solar_sizing_calculator_Final.xlsx; effective 2026-08-23",
+System allowance",
             "1 lot",
             "KES 65,000.00",
             "KES 65,000.00",
-            "indicative",
           ],
           [
             "Cable containment
-System allowance
-Source: solar_sizing_calculator_Final.xlsx; effective 2026-08-23",
+System allowance",
             "1 lot",
             "KES 60,000.00",
             "KES 60,000.00",
-            "indicative",
           ],
           [
             "Battery rack or cabinet
-Per-bank allowance
-Source: solar_sizing_calculator_Final.xlsx; effective 2026-08-23",
+Per-bank allowance",
             "1 unit",
             "KES 45,000.00",
             "KES 45,000.00",
-            "indicative",
           ],
           [
             "Battery main fuse
-Per-bank protection fuse
-Source: solar_sizing_calculator_Final.xlsx; effective 2026-08-23",
+Per-bank protection fuse",
             "1 unit",
             "KES 5,397.00",
             "KES 5,397.00",
-            "confirmed",
           ],
           [
             "Battery main connector
-Per-bank interconnection pair
-Source: solar_sizing_calculator_Final.xlsx; effective 2026-08-23",
+Per-bank interconnection pair",
             "1 pair",
             "KES 3,480.00",
             "KES 3,480.00",
-            "confirmed",
           ],
           [
             "Transport and delivery
-Project allowance
-Source: solar_sizing_calculator_Final.xlsx; effective 2026-08-23",
+Project allowance",
             "1 lot",
             "KES 45,000.00",
             "KES 45,000.00",
-            "indicative",
           ],
           [
             "Installation and labour
-10% of equipment and BOS
-Source: solar_sizing_calculator_Final.xlsx; effective 2026-08-23",
+10% of equipment and BOS",
             "1 lot",
             "KES 149,839.17",
             "KES 149,839.17",
-            "indicative",
           ],
         ],
       ],
