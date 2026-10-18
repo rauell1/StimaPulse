@@ -181,6 +181,8 @@ export default async function ReportPage({
         </p>
         <table className="report-table">
           <tbody>
+            {f.baselineCostDayMinor > 0 && <tr><th>Daily energy cost</th><td>{money(f.baselineCostDayMinor, currency)} today, {money(f.systemCostDayMinor, currency)} with the system</td></tr>}
+            <tr><th>Net present value</th><td>{money(f.npvMinor, currency)} over {inputs.financial.analysisYears} years at a {(inputs.financial.discountRateFrac * 100).toFixed(0)}% discount rate</td></tr>
             <tr><th>Simple payback</th><td>{f.simplePaybackYears === null ? "Not available from this run" : `${f.simplePaybackYears.toFixed(1)} years`}</td></tr>
             <tr><th>Internal rate of return</th><td>{f.irrFrac === null ? "Not available from this run" : `${(f.irrFrac * 100).toFixed(1)}%`}</td></tr>
             <tr><th>Levelized energy cost</th><td>{f.lcoeMinorPerKwh === null ? "Not available from this run" : `${money(f.lcoeMinorPerKwh, currency)} per kWh`}</td></tr>
@@ -189,6 +191,7 @@ export default async function ReportPage({
             <tr><th>Resilience result</th><td>{d.unservedKwhDay <= 0.001 ? "Modeled demand was served for the representative day" : `${d.unservedKwhDay.toFixed(1)} kWh/day remained unserved`}</td></tr>
           </tbody>
         </table>
+        {f.baselineCostDayMinor <= 0 && <p className="report-note">No electricity price was entered, so savings, payback and returns were not calculated.</p>}
         <p className="report-note">These values are modeled results, not a guarantee. Procurement, tariffs, financing, installation conditions, and measured demand should be confirmed before investment approval.</p>
       </ReportSection>
 
@@ -317,29 +320,6 @@ export default async function ReportPage({
           {d.batteryThroughputKwhDay.toFixed(1)} kWh/day of throughput. The safety reserve threshold of{" "}
           {(inputs.battery.reserveFrac * 100).toFixed(0)}% was preserved throughout operation, maintaining emergency backup capacity.
         </p>
-      </ReportSection>
-
-      <ReportSection title="Money and environment figures">
-        <table className="report-table">
-          <tbody>
-            <tr><th>On-site solar self-consumption</th><td>{d.selfConsumptionFrac === null ? "N/A" : `${(d.selfConsumptionFrac * 100).toFixed(0)}%`}</td></tr>
-            <tr><th>Renewable fraction</th><td>{d.renewableFrac === null ? "N/A" : `${(d.renewableFrac * 100).toFixed(0)}%`}</td></tr>
-            {f.baselineCostDayMinor > 0 ? (
-              <>
-                <tr><th>Baseline operating cost</th><td>{money(f.baselineCostDayMinor, currency)}/day</td></tr>
-                <tr><th>Optimized system operating cost</th><td>{money(f.systemCostDayMinor, currency)}/day</td></tr>
-                <tr><th>Estimated Year-1 Savings</th><td>{money(f.savingsYear1Minor, currency)}</td></tr>
-                <tr><th>Net Present Value (NPV)</th><td>{money(f.npvMinor, currency)} ({inputs.financial.analysisYears} yr @ {(inputs.financial.discountRateFrac * 100).toFixed(0)}%)</td></tr>
-                <tr><th>Internal Rate of Return (IRR)</th><td>{f.irrFrac === null ? "N/A" : `${(f.irrFrac * 100).toFixed(1)}%`}</td></tr>
-                <tr><th>Levelized Cost of Energy (LCOE)</th><td>{f.lcoeMinorPerKwh === null ? "N/A" : `${money(Math.round(f.lcoeMinorPerKwh), currency)}/kWh`}</td></tr>
-                <tr><th>Simple payback period</th><td>{f.simplePaybackYears === null ? "Payback not reached within analysis timeframe" : `${f.simplePaybackYears.toFixed(1)} Years`}</td></tr>
-              </>
-            ) : (
-              <tr><th>Commercial financial summary</th><td>No electricity tariff was entered for financial modeling.</td></tr>
-            )}
-            <tr><th>Estimated CO₂ Avoided</th><td>{f.co2AvoidedKgYear === null ? "Emissions factor not configured" : `${f.co2AvoidedKgYear.toFixed(0)} kg/year`}</td></tr>
-          </tbody>
-        </table>
       </ReportSection>
 
       <ReportSection title="How this was calculated">
