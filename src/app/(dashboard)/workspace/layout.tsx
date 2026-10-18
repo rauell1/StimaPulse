@@ -5,7 +5,6 @@ import { cookies } from "next/headers";
 import { systemAlerts } from "@/db/schema";
 import { db } from "@/db";
 import { eq } from "drizzle-orm";
-import { auth } from "@/lib/auth";
 
 import { logger } from "@/lib/observability/logger";
 import { getWorkspaceContext } from "@/features/workspace/queries";
@@ -33,9 +32,8 @@ export default async function WorkspaceLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   // Independent lookups run together rather than one after another.
-  const [context, { data: session }, globalAlertMessage] = await Promise.all([
+  const [context, globalAlertMessage] = await Promise.all([
     getWorkspaceContext(),
-    auth.getSession(),
     // System alert banner (guarded because the table may not exist yet)
     Promise.resolve()
       .then(() => db().select().from(systemAlerts).where(eq(systemAlerts.isActive, true)).limit(1))
@@ -43,7 +41,7 @@ export default async function WorkspaceLayout({
       // If the system_alerts table doesn't exist yet or DB is unavailable, skip the banner silently.
       .catch(() => null),
   ]);
-  const userEmail = session?.user?.email;
+  const userEmail = context?.user?.email ?? undefined;
 
   // Admin impersonation banner
   let impersonation: { orgId: string; orgName: string } | null = null;
@@ -67,7 +65,7 @@ export default async function WorkspaceLayout({
   
   if (!context.organization && !context.degraded) {
     try {
-      if (userEmail && session?.user?.emailVerified === true) {
+      if (userEmail && context.user?.emailVerified === true) {
         
         claimAvailable =
           (await findClaimableImport(normalizeEmailForClaim(userEmail))) !== null;
@@ -123,7 +121,7 @@ export default async function WorkspaceLayout({
             )}
             <details className="account-menu">
               <summary aria-label="Account menu">
-                <span className="account-menu-name">{session?.user?.name || userEmail || "Account"}</span>
+                <span className="account-menu-name">{context.user?.name || userEmail || "Account"}</span>
               </summary>
               <div className="account-menu-panel">
                 {userEmail && <p className="account-menu-email">{userEmail}</p>}

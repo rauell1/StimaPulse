@@ -26,6 +26,8 @@ import { selectWorkspaceOrganization } from "./workspace-context";
 export interface WorkspaceContext {
   authUserId: string;
   displayName: string;
+  /** Signed-in user details for the workspace chrome, so the layout needs no second session lookup. */
+  user?: { email: string | null; emailVerified: boolean; name: string | null };
   organization: { id: string; name: string; role: OrganizationRole; planTier: string; planExpiresAt: Date | null; permanentEnterpriseAccess?: boolean } | null;
   organizations: { id: string; name: string; role: OrganizationRole; planTier: string; planExpiresAt: Date | null; permanentEnterpriseAccess?: boolean }[];
   /** True when the database was unreachable - UI must show a degraded state. */
@@ -66,6 +68,7 @@ export const getWorkspaceContext = cache(
     const base = {
       authUserId: user.id,
       displayName: user.name?.split(" ")[0] || "there",
+      user: { email: user.email ?? null, emailVerified: user.emailVerified === true, name: user.name ?? null },
     };
     try {
       const rows = await db()

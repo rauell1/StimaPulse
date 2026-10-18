@@ -35,124 +35,106 @@ export function PolicyGeneratorWizard() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="p-6 bg-slate-900/60 border border-slate-800 rounded-2xl space-y-4">
-        <h2 className="text-lg font-semibold text-white flex items-center gap-2">
+    <div className="privacy-stack">
+      <div className="privacy-panel">
+        <h2 className="privacy-panel-title">
           Policy templates
         </h2>
-        <p className="text-xs text-slate-400">
+        <p className="ws-muted">
           Customize privacy document templates. Review them against actual processing and applicable requirements before publication.
         </p>
 
         {/* Configuration Form */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-          <div>
-            <label className="block text-slate-300 font-medium mb-1">Company or app name</label>
+        <div className="privacy-form-grid">
+          <label className="privacy-field">
+            <span>Company or app name</span>
             <input
               type="text"
               value={config.companyName}
               onChange={(e) => handleChange("companyName", e.target.value)}
-              className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-100 outline-none focus:ring-1 focus:ring-amber-500"
             />
-          </div>
+          </label>
 
-          <div>
-            <label className="block text-slate-300 font-medium mb-1">Website domain</label>
+          <label className="privacy-field">
+            <span>Website domain</span>
             <input
               type="text"
               value={config.websiteDomain}
               onChange={(e) => handleChange("websiteDomain", e.target.value)}
-              className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-100 outline-none focus:ring-1 focus:ring-amber-500"
             />
-          </div>
+          </label>
 
-          <div>
-            <label className="block text-slate-300 font-medium mb-1">Contact email</label>
+          <label className="privacy-field">
+            <span>Contact email</span>
             <input
               type="email"
               value={config.contactEmail}
               onChange={(e) => handleChange("contactEmail", e.target.value)}
-              className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-100 outline-none focus:ring-1 focus:ring-amber-500"
             />
-          </div>
+          </label>
 
-          <div>
-            <label className="block text-slate-300 font-medium mb-1">DPO email</label>
+          <label className="privacy-field">
+            <span>DPO email</span>
             <input
               type="email"
               value={config.dpoEmail}
               onChange={(e) => handleChange("dpoEmail", e.target.value)}
-              className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-100 outline-none focus:ring-1 focus:ring-amber-500"
             />
-          </div>
+          </label>
 
-          <div>
-            <label className="block text-slate-300 font-medium mb-1">Effective date</label>
+          <label className="privacy-field">
+            <span>Effective date</span>
             <input
               type="date"
               value={config.effectiveDate}
               onChange={(e) => handleChange("effectiveDate", e.target.value)}
-              className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-100 outline-none focus:ring-1 focus:ring-amber-500"
             />
-          </div>
+          </label>
 
-          <div>
-            <label className="block text-slate-300 font-medium mb-1">Data retention (months)</label>
+          <label className="privacy-field">
+            <span>Data retention (months)</span>
             <input
               type="number"
               value={config.dataRetentionMonths}
               onChange={(e) => handleChange("dataRetentionMonths", parseInt(e.target.value) || 24)}
-              className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-100 outline-none focus:ring-1 focus:ring-amber-500"
             />
-          </div>
+          </label>
         </div>
       </div>
 
       {/* Preview Section */}
-      <div className="bg-slate-900/60 border border-slate-800 rounded-2xl overflow-hidden">
+      <div className="privacy-panel privacy-preview">
         {/* Sub Header */}
-        <div className="p-4 border-b border-slate-800 bg-slate-950/60 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex gap-2">
+        <div className="privacy-panel-head">
+          <div className="privacy-doc-tabs" role="group" aria-label="Document">
             <button
               type="button"
               onClick={() => setActiveDoc("privacy")}
-              className={`px-4 py-2 rounded-xl text-xs font-semibold border transition-all ${
-                activeDoc === "privacy"
-                  ? "bg-amber-500 text-slate-950 border-amber-400"
-                  : "bg-slate-900 text-slate-300 border-slate-800 hover:bg-slate-800"
-              }`}
+              aria-pressed={activeDoc === "privacy"}
             >
-              Privacy Policy
+              Privacy policy
             </button>
             <button
               type="button"
               onClick={() => setActiveDoc("cookie")}
-              className={`px-4 py-2 rounded-xl text-xs font-semibold border transition-all ${
-                activeDoc === "cookie"
-                  ? "bg-amber-500 text-slate-950 border-amber-400"
-                  : "bg-slate-900 text-slate-300 border-slate-800 hover:bg-slate-800"
-              }`}
+              aria-pressed={activeDoc === "cookie"}
             >
-              Cookie Statement
+              Cookie statement
             </button>
             <button
               type="button"
               onClick={() => setActiveDoc("terms")}
-              className={`px-4 py-2 rounded-xl text-xs font-semibold border transition-all ${
-                activeDoc === "terms"
-                  ? "bg-amber-500 text-slate-950 border-amber-400"
-                  : "bg-slate-900 text-slate-300 border-slate-800 hover:bg-slate-800"
-              }`}
+              aria-pressed={activeDoc === "terms"}
             >
-              Terms of Service
+              Terms of service
             </button>
           </div>
 
-          <div className="flex gap-2 text-xs">
+          <div>
             <button
               type="button"
               onClick={() => handleCopy("markdown")}
-              className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 font-medium"
+              className="secondary-button"
             >
               {copied === "markdown" ? "Markdown copied" : "Copy Markdown"}
             </button>
@@ -160,7 +142,7 @@ export function PolicyGeneratorWizard() {
         </div>
 
         {/* Content Render */}
-        <div className="p-6 max-h-[500px] overflow-y-auto bg-slate-950 font-mono text-xs text-slate-300 whitespace-pre-wrap leading-relaxed">
+        <div className="privacy-doc-text">
           {currentContent}
         </div>
       </div>

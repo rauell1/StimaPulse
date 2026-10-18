@@ -1896,3 +1896,35 @@ body:has(.cookie-banner-panel) { padding-bottom:var(--cookie-banner-space, 340px
 .privacy-decision { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; }
 .privacy-decision.is-granted { background: var(--success-surface); color: var(--success); }
 .privacy-decision.is-denied { background: var(--soft); color: var(--ink); }
+
+/* Privacy page: cookie scan and policy templates */
+.privacy-stack { display: grid; gap: 20px; min-width: 0; }
+.privacy-panel { display: grid; gap: 14px; min-width: 0; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); }
+.privacy-panel > p.ws-muted { margin: 0; font-size: 14px; }
+.privacy-panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.privacy-panel-head p.ws-muted { margin: 4px 0 0; font-size: 14px; }
+.privacy-panel-title { margin: 0; color: var(--ink); font: 600 18px/1.3 var(--font-display); }
+.privacy-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.privacy-filter input, .privacy-field input { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font: 14px var(--font-body); }
+.privacy-filter input { max-width: 360px; }
+.privacy-filter input:focus-visible, .privacy-field input:focus-visible { outline: 3px solid var(--moss); outline-offset: 1px; }
+.privacy-filter .ws-muted { font-size: 13px; }
+.privacy-table { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-md); -webkit-overflow-scrolling: touch; }
+.privacy-table table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 13px; text-align: left; }
+.privacy-table th { padding: 10px 12px; background: var(--surface-muted); color: var(--ink); font-weight: 700; border-bottom: 1px solid var(--line); }
+.privacy-table td { padding: 10px 12px; color: var(--ink); border-bottom: 1px solid var(--line); vertical-align: top; }
+.privacy-table tr:last-child td { border-bottom: 0; }
+.privacy-mono { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
+.privacy-capitalize { text-transform: capitalize; }
+.privacy-category { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--soft); color: var(--ink); font-size: 12px; font-weight: 700; text-transform: capitalize; }
+.privacy-category.is-analytics { background: #eaf1fb; color: #1f4b7a; }
+.privacy-category.is-marketing { background: #f3eefa; color: #533078; }
+.privacy-category.is-functional, .privacy-category.is-uncategorized { background: var(--warning-surface); color: var(--warning); }
+.privacy-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px; }
+.privacy-field { display: grid; gap: 6px; min-width: 0; color: var(--ink); font-size: 13px; font-weight: 700; }
+.privacy-doc-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.privacy-doc-tabs button { min-height: 40px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font: 600 13px var(--font-body); cursor: pointer; }
+.privacy-doc-tabs button:hover { border-color: var(--moss); }
+.privacy-doc-tabs button[aria-pressed="true"] { border-color: var(--moss); background: var(--moss); color: #fff; }
+.privacy-doc-tabs button:focus-visible { outline: 3px solid var(--moss); outline-offset: 2px; }
+.privacy-doc-text { max-height: 500px; overflow-y: auto; padding: 18px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-muted); color: var(--ink); font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; }
