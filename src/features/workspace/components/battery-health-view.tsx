@@ -83,14 +83,14 @@ export function BatteryHealthView({ inputs, outputs }: BatteryHealthViewProps) {
   }
 
   // Visual Score Styling
-  const scoreColor =
+  const scoreTone =
     health.healthScore >= 85
-      ? "#10b981"
+      ? styles.toneExcellent
       : health.healthScore >= 70
-        ? "#0d9488"
+        ? styles.toneGood
         : health.healthScore >= 50
-          ? "#f59e0b"
-          : "#ef4444";
+          ? styles.toneFair
+          : styles.tonePoor;
 
   // Chart Geometry (viewBox: 680 x 240)
   const W = 680;
@@ -141,12 +141,12 @@ export function BatteryHealthView({ inputs, outputs }: BatteryHealthViewProps) {
           </p>
         </div>
         <div className={styles.scoreBadge}>
-          <div className={styles.scoreCircle} style={{ background: scoreColor }}>
+          <div className={`${styles.scoreCircle} ${scoreTone}`}>
             {health.healthScore}
           </div>
           <div className={styles.scoreMeta}>
             <span className={styles.scoreLabel}>Health Index</span>
-            <span className={styles.scoreGrade} style={{ color: scoreColor }}>
+            <span className={`${styles.scoreGrade} ${scoreTone}`}>
               {health.healthGrade}
             </span>
           </div>
@@ -201,23 +201,15 @@ export function BatteryHealthView({ inputs, outputs }: BatteryHealthViewProps) {
           <h4 className={styles.chartTitle}>15-Year Capacity Retention Trajectory</h4>
           <div className={styles.legend}>
             <span className={styles.legendItem}>
-              <span className={styles.legendColor} style={{ background: "#10b981" }} />
+              <span className={`${styles.legendColor} ${styles.legendRetention}`} />
               Combined Retention
             </span>
             <span className={styles.legendItem}>
-              <span className={styles.legendColor} style={{ background: "#3b82f6" }} />
+              <span className={`${styles.legendColor} ${styles.legendCalendar}`} />
               Calendar Baseline
             </span>
             <span className={styles.legendItem}>
-              <span
-                className={styles.legendColor}
-                style={{
-                  background: "transparent",
-                  borderTop: "2px dashed #ef4444",
-                  height: "0",
-                  width: "14px",
-                }}
-              />
+              <span className={`${styles.legendColor} ${styles.legendEol}`} />
               80% Warranty EoL
             </span>
           </div>
@@ -423,7 +415,7 @@ export function BatteryHealthView({ inputs, outputs }: BatteryHealthViewProps) {
             ))}
           </ul>
         ) : (
-          <p style={{ margin: 0, fontSize: "0.85rem", lineHeight: 1.5 }}>
+          <p className={styles.compliantNote}>
             Operational profile is well within standard manufacturer guidelines (DoD &le; {(BATTERY_CHEMISTRIES[chemistry].maxRecommendedDoD * 100).toFixed(0)}%, C-rate &le; {BATTERY_CHEMISTRIES[chemistry].maxContinuousCRate}C, and ambient temperature &le; 30°C). Standard 5 to 10-year manufacturer warranties are fully preserved.
           </p>
         )}

@@ -223,3 +223,10 @@
   color: var(--danger);
   font-weight: 700;
 }
+
+/* Formerly inline styles */
+.fieldWide { grid-column: 1 / -1 }
+.warningList { margin: var(--space-1) 0 0; padding-left: 18px }
+.disclosureNote { margin: 0; color: var(--muted); font-size: var(--text-xs); line-height: 1.5 }
+.sourceNote { margin: 14px 0 6px; font-size: var(--text-sm); font-weight: 600 }
+.buttonRow.isSpaced { margin-top: 14px }

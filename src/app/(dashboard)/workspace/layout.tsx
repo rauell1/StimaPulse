@@ -161,8 +161,8 @@ export default async function WorkspaceLayout({
           {claimAvailable && <V1ClaimCard />}
           <LegalAcceptanceCard />
           <OnboardingForm />
-          <p style={{ marginTop: "2rem", textAlign: "center", fontSize: "0.85rem" }}>
-            <Link href="/account" style={{ color: "var(--muted)" }}>
+          <p className="onboarding-account-link">
+            <Link href="/account">
               Account settings, privacy and deletion
             </Link>
           </p>

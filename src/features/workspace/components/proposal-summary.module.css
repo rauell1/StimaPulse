@@ -87,3 +87,11 @@
 .summary td {
   white-space: nowrap;
 }
+
+/* Cost categories share one colour for the bar segment and its table key */
+svg.bar { display: block; width: 100% }
+.tone0 { background: #235c48; fill: #235c48 }
+.tone1 { background: #586e95; fill: #586e95 }
+.tone2 { background: #b27631; fill: #b27631 }
+.tone3 { background: #866493; fill: #866493 }
+.esg { margin-top: 1.5rem }

@@ -461,8 +461,8 @@ export default async function DecisionsPage({
                   <RecordDetails history={rfqHistory[rfq.id] ?? []} payload={{ status: rfq.status, lines: rfq.lines }} />
                   
                   {summary.recentSupplierQuotes.filter(q => q.rfqId === rfq.id).length > 0 && (
-                    <div style={{ padding: "12px", background: "var(--bg-body)", marginTop: "12px", borderRadius: "6px" }}>
-                      <h5 style={{ margin: "0 0 12px 0" }}>Submitted Quotations</h5>
+                    <div className="rfq-quotes">
+                      <h5>Submitted Quotations</h5>
                       <table className="report-table">
                         <thead>
                           <tr>

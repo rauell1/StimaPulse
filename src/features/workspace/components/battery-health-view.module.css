@@ -316,3 +316,15 @@
     min-width: 0;
   }
 }
+
+/* Score tones and legend swatches (formerly inline styles) */
+.toneExcellent { --score: #10b981 }
+.toneGood { --score: #0d9488 }
+.toneFair { --score: #f59e0b }
+.tonePoor { --score: #ef4444 }
+.scoreCircle.toneExcellent, .scoreCircle.toneGood, .scoreCircle.toneFair, .scoreCircle.tonePoor { background: var(--score) }
+.scoreGrade.toneExcellent, .scoreGrade.toneGood, .scoreGrade.toneFair, .scoreGrade.tonePoor { color: var(--score) }
+.legendRetention { background: #10b981 }
+.legendCalendar { background: #3b82f6 }
+.legendColor.legendEol { width: 14px; height: 0; border-top: 2px dashed #ef4444; background: transparent }
+.compliantNote { margin: 0; font-size: var(--text-sm); line-height: 1.5 }

@@ -8,7 +8,7 @@ export function WorkbookSizingOptions({ draft, onChange }: { draft: PlanDraft; o
   const extras = draft.quotationExtras ?? [];
   return <details className="engineering-details engineering-details-spaced">
     <summary>Battery performance and quotation options</summary>
-    <div className="ws-form" style={{ padding: 16, maxWidth: "none" }}>
+    <div className="ws-form is-wide is-padded">
       <label><span className="field-name">Average load while solar is available (kW)</span><input type="number" min="0" max="100000" step="0.1" value={draft.daytimeLoadKw ?? ""} placeholder="Enter surveyed daytime load" onChange={e => onChange({ daytimeLoadKw: e.target.value === "" ? null : Number(e.target.value) })} /></label>
       <p>Recharge uses the lowest month of the selected solar profile. Leave daytime load blank to keep recharge unassessed.</p>
       <NumberField label="Battery cycles per day" value={draft.batteryCyclesPerDay ?? 1} min={0} max={10} step={0.1} onChange={v => onChange({ batteryCyclesPerDay: v })} />
@@ -26,7 +26,7 @@ export function WorkbookSizingOptions({ draft, onChange }: { draft: PlanDraft; o
       <p>Use complete installed prices in the catalog currency; the installation percentage is not added again to these items. Keep placeholders estimated until the supplier confirms them.</p>
       {extras.map((item, index) => {
         const edit = (patch: Partial<typeof item>) => onChange({ quotationExtras: extras.map((current, i) => i === index ? { ...current, ...patch } : current) });
-        return <fieldset key={item.id} style={{ minWidth: 0 }}><legend>Item {index + 1}</legend>
+        return <fieldset key={item.id} className="ws-fieldset-fluid"><legend>Item {index + 1}</legend>
           <label>Description<input value={item.description} maxLength={240} onChange={e => edit({ description: e.target.value })} /></label>
           <NumberField label="Quantity" value={item.quantity} min={0} max={1000000} step={0.1} onChange={v => edit({ quantity: v })} />
           <label>Unit<input value={item.unit} maxLength={30} onChange={e => edit({ unit: e.target.value })} /></label>

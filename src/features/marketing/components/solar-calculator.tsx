@@ -170,8 +170,12 @@ export function SolarCalculator({ tariffs, defaultTariff, monthlyPeakSunHours, r
           <figure className={styles.calcChart}>
             <figcaption>Monthly solar generation against your monthly use ({num(monthlyUse)} kWh)</figcaption>
             <div className={styles.calcBars} role="img" aria-label={`Solar generation ranges from ${num(lowest.generationKwh)} kWh in ${MONTHS[lowest.month - 1]} to ${num(highest.generationKwh)} kWh in ${MONTHS[highest.month - 1]}, against ${num(monthlyUse)} kWh of monthly use.`}>
-              <span className={styles.calcUseLine} style={{ bottom: `${monthlyUse / peakMonth * 100}%` }} aria-hidden="true"><em>Your use</em></span>
-              {estimate.months.map(m => <span key={m.month} className={styles.calcBar} title={`${MONTHS[m.month - 1]}: ${num(m.generationKwh)} kWh generated, ${num(m.usedKwh)} kWh used, ${kes(m.savingsKes)} saved`}><span style={{ height: `${m.generationKwh / peakMonth * 100}%` }} /></span>)}
+              {/* Bars and the use line are SVG geometry in percentages, so the chart needs no inline style. */}
+              <svg className={styles.calcUseLine} aria-hidden="true">
+                <line x1="0" x2="100%" y1={`${100 - monthlyUse / peakMonth * 100}%`} y2={`${100 - monthlyUse / peakMonth * 100}%`} />
+                <svg x="0" y={`${100 - monthlyUse / peakMonth * 100}%`} overflow="visible"><rect x="0" y="-10" width="52" height="15" rx="4" /><text x="6" y="1">Your use</text></svg>
+              </svg>
+              {estimate.months.map(m => <span key={m.month} className={styles.calcBar} title={`${MONTHS[m.month - 1]}: ${num(m.generationKwh)} kWh generated, ${num(m.usedKwh)} kWh used, ${kes(m.savingsKes)} saved`}><svg aria-hidden="true"><rect x="0" y={`${100 - Math.max(m.generationKwh / peakMonth * 100, 1.5)}%`} width="100%" height="100%" rx="4" /></svg></span>)}
             </div>
             <div className={styles.calcAxis} aria-hidden="true">{MONTHS.map(month => <span key={month}>{month.slice(0, 1)}</span>)}</div>
             <details><summary>Show monthly table</summary><div className={styles.tableScroll}><table>

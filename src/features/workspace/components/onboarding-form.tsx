@@ -37,8 +37,8 @@ export function OnboardingForm() {
         <button className="primary-button" disabled={pending} aria-busy={pending}>
           {pending ? "Creating…" : "Create organization"}
         </button>
-        <div style={{ marginTop: "1.75rem", padding: "1rem", background: "var(--soft, #f7f9f8)", border: "1px solid var(--line, #e2e8e5)", borderRadius: "8px", fontSize: "0.85rem", color: "var(--muted, #55625c)", lineHeight: 1.5 }}>
-          <strong style={{ color: "var(--moss, #275D4A)", display: "block", marginBottom: "0.25rem" }}>⚡ Upgraded via M-Pesa or Tihada?</strong>
+        <div className="onboarding-upgrade-note">
+          <strong>⚡ Upgraded via M-Pesa or Tihada?</strong>
           Once your workspace is created, open <strong>Plan and usage</strong> in the sidebar to review your tier. Our platform team is automatically alerted to verify your payment reference and activate your Pro plan.
         </div>
       </form>

@@ -1,0 +1,57 @@
+# Design tokens and styling rules
+
+StimaPulse styles live in stylesheets, not in `style` attributes. Every
+stylesheet uses the tokens defined in the `:root` block of
+`src/app/globals.css`, so the public site, the workspace, admin pages and
+proposals stay visually consistent.
+
+## Tokens
+
+| Group | Tokens | Use |
+| --- | --- | --- |
+| Brand and neutrals | `--ink`, `--muted`, `--line`, `--line-strong`, `--line-input`, `--paper`, `--surface`, `--surface-muted`, `--soft`, `--acid`, `--acid-deep`, `--moss`, `--moss-tint`, `--moss-ring` | Text, borders, page and card backgrounds, brand accents |
+| On ink surfaces | `--on-ink`, `--on-ink-soft`, `--on-ink-muted`, `--on-ink-line`, `--on-ink-wash` | Text and dividers on dark (`--ink`) panels |
+| Status | `--success`, `--warning`, `--danger`, `--info` and their `-surface` tints; `--danger-line`, `--danger-wash` | Status text, badges and notices |
+| Type | `--text-3xs` (10px) to `--text-6xl` (32px), plus `--text-lead` (17px) | Every `font-size`, including inside the `font` shorthand |
+| Spacing | `--space-1` (4px) to `--space-16` (64px) | Padding, margins and gaps in new rules |
+| Radii | `--radius-xs` (4px), `--radius-sm` (8px), `--radius-md` (12px), `--radius-lg` (16px), `--radius-xl` (20px), `--radius-pill` | Corner rounding |
+
+`--fg`, `--wash` and `--lime` are aliases kept for older rules; prefer `--ink`,
+`--soft` and `--acid` in new code.
+
+Chart series colours (for example in `results-dashboard.module.css` and
+`battery-health-view.module.css`) are a data palette, not brand tokens. Keep a
+chart's series colour and its legend swatch in the same class.
+
+## Rules
+
+- Write styles in a stylesheet: a component's `*.module.css`, `workspace.css`
+  for workspace-wide patterns, or `admin/admin.css` for admin pages.
+- Do not use the `style` prop. ESLint enforces this with
+  `react/forbid-dom-props` and `react/forbid-component-props`.
+- For values computed at runtime, use SVG geometry attributes (`height`,
+  `width`, `y`, `stroke-dasharray`, `fill`), `<progress>` or `<meter>`. CSS
+  overrides SVG presentation attributes, so do not also set those properties
+  in a stylesheet rule for the same element.
+- Do not reference variables that are not defined in `globals.css`; an
+  undefined variable silently falls back and drifts off-brand.
+
+## Remaining inline styles
+
+These are deliberate and carry an ESLint exception with the reason:
+
+- `src/app/og/[[...path]]/route.tsx`: Open Graph images render through Satori,
+  which only reads inline styles.
+- `src/app/global-error.tsx`: renders when the root layout and its stylesheet
+  failed to load.
+- `src/features/workspace/components/proposal-document.tsx`: each
+  organization's brand colour (customer proposals keep the customer's
+  branding) and table widths taken from the saved document model, set as CSS
+  custom properties.
+
+The Content Security Policy in `src/lib/security/csp.ts` still allows
+`'unsafe-inline'` for styles. Removing it also needs the proposal values above
+to move to a nonce-bearing `<style>` element. `next/image` also renders an
+inline `style` on every `<img>` (`color:transparent`, plus layout styles with
+`fill` or a blur placeholder), so images need a replacement or a policy
+decision before that change.

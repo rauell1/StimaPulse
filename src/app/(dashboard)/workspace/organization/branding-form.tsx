@@ -22,7 +22,7 @@ export function OrganizationBrandingForm({ organization: org }: { organization: 
     <div className="ws-field">
       <label htmlFor="logoFile">Organization logo (optional)</label>
       {preview && <Image src={preview} alt="Organization logo preview" width={160} height={100} unoptimized
-        style={{ objectFit: "contain", objectPosition: "left center", maxWidth: "100%" }} />}
+        className="branding-logo-preview" />}
       <input id="logoFile" name="logoFile" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg"
         disabled={pending || removeLogo} onChange={event => {
           const selected = event.target.files?.[0] ?? null;
@@ -40,9 +40,9 @@ export function OrganizationBrandingForm({ organization: org }: { organization: 
           onChange={event => setUrl(event.target.value)} placeholder="https://example.com/logo.png" />
         <p className="field-hint">A selected file takes priority over this link.</p>
       </details>
-      {org.logoUrl && <label style={{ display: "flex", alignItems: "center", gap: 8 }}>
+      {org.logoUrl && <label className="branding-remove-logo">
         <input type="checkbox" name="removeLogo" checked={removeLogo} disabled={pending}
-          onChange={event => { setRemoveLogo(event.target.checked); setFileError(""); }} style={{ width: "auto" }} /> Remove current logo
+          onChange={event => { setRemoveLogo(event.target.checked); setFileError(""); }} /> Remove current logo
       </label>}
     </div>
     <div className="ws-field"><label htmlFor="brandColor">Brand color</label>

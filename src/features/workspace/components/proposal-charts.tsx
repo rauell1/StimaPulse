@@ -349,7 +349,7 @@ function CashflowChart({
           ) : null;
         })}
       </svg>
-      <p className="report-note" style={{ paddingLeft: `${PL}px`, paddingRight: `${PR}px`, maxWidth: "520px" }}>
+      <p className="report-note chart-axis-note">
         Horizontal axis displays project timeline in years.{" "}
         {cumulative
           ? "Reflects initial CAPEX at Year 0 followed by cumulative net operational savings and major equipment overhaul cycles."

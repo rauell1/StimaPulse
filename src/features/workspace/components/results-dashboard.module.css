@@ -22,3 +22,9 @@
 .details > summary { padding: .6rem 0; min-height: 44px; cursor: pointer; font-weight: 600; }
 .details > summary:focus-visible { outline: 3px solid #276bba; outline-offset: 3px; }
 @media print { .details::details-content { content-visibility: visible; } }
+
+/* Legend swatches; the chart series use the same colours */
+.keySolar { background: #1c6451 }
+.keyDemand { background: #465c80 }
+.keyImport { background: #a35d24 }
+.keyExport { background: #8655a0 }

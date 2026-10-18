@@ -151,7 +151,9 @@
 .solar-seasonal { display:grid; gap:10px; width:100%; box-sizing:border-box }
 .solar-seasonal-strip { display:flex; gap:2px; align-items:flex-end; height:96px; padding:8px 2px 0; width:100%; box-sizing:border-box; overflow:hidden }
 .solar-seasonal-col { flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:2px; height:100%; overflow:hidden }
-.solar-seasonal-bar { width:100%; max-width:18px; border-radius:3px 3px 0 0; min-height:4px; transition:background .15s ease }
+.solar-seasonal-bar { flex:1 1 0; width:100%; max-width:18px; min-height:4px; fill:#c9d2cc; transition:fill .15s ease }
+.solar-seasonal-bar.is-selected { fill:#2f7d5b }
+.solar-seasonal-bar.is-snow { fill:#9db8d2 }
 .solar-seasonal-col:hover .solar-seasonal-bar { filter:brightness(.94) }
 .solar-seasonal-value { font-size:var(--text-3xs); font-weight:800; color:var(--muted); line-height:1; letter-spacing:-0.03em; white-space:nowrap; text-align:center }
 .solar-seasonal-month { font-size:var(--text-3xs); font-weight:700; color:var(--muted); text-transform:uppercase; line-height:1; letter-spacing:-0.02em; white-space:nowrap; text-align:center }
@@ -233,13 +235,16 @@
 .energy-donut-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px }
 .energy-donut-card { border:1px solid #dfe4dc; border-radius:var(--radius-md); padding:18px 20px; background:#fbfcfa }
 .energy-donut-card h3 { margin:0 0 12px; font:600 var(--text-lead) var(--font-display) }
-.energy-donut { width:min(180px,62vw); aspect-ratio:1; border-radius:50%; display:grid; place-items:center; margin:0 auto 16px }
-.energy-donut > div { width:58%; aspect-ratio:1; border-radius:50%; background:var(--surface); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:8px; box-shadow:0 0 0 1px rgba(0,0,0,.04) }
+.energy-donut { width:min(180px,62vw); aspect-ratio:1; border-radius:50%; display:grid; place-items:center; margin:0 auto 16px; position:relative }
+.energy-donut > svg { position:absolute; inset:0; width:100%; height:100% }
+.energy-donut circle { fill:none; stroke-width:21 }
+.energy-donut .energy-donut-track { stroke:#e5e7e1 }
+.energy-donut > div { position:relative; width:58%; aspect-ratio:1; border-radius:50%; background:var(--surface); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:8px; box-shadow:0 0 0 1px rgba(0,0,0,.04) }
 .energy-donut strong { font:700 var(--text-lg) var(--font-display) }
 .energy-donut span { color:var(--muted); font-size:var(--text-2xs); margin-top:3px }
 .energy-donut-legend { list-style:none; padding:10px 0 0; margin:0; border-top:1px solid #e7eae4; display:grid; gap:8px }
 .energy-donut-legend li { display:grid; grid-template-columns:10px 1fr auto auto; gap:8px; align-items:center; font-size:var(--text-xs)}
-.energy-donut-legend i { width:10px; height:10px; border-radius:50% }
+.energy-donut-legend svg { display:block; width:10px; height:10px }
 .energy-donut-legend small { color:var(--muted); min-width:62px; text-align:right }
 .energy-insights { margin-top:24px; padding:24px }
 .energy-insights > .sim-section-head { margin-bottom:16px }
@@ -1718,8 +1723,10 @@ body:has(.workspace-page) > .skip-link[href="#main-content"]{display:none}
 .subscription-org { font-weight: 700 }
 .subscription-usage { color: var(--muted); font-size: var(--text-base)}
 .subscription-usage strong { color: var(--ink); font: 600 34px/1.1 var(--font-display); letter-spacing: -.02em; margin-right: 4px }
-.subscription-meter { height: 8px; border-radius: var(--radius-pill); background: var(--soft); overflow: hidden; margin: 4px 0 2px }
-.subscription-meter span { display: block; height: 100%; border-radius: inherit; background: var(--moss) }
+.subscription-meter { display: block; width: 100%; height: 8px; margin: 4px 0 2px; border: 0; border-radius: var(--radius-pill); background: var(--soft); overflow: hidden; appearance: none }
+.subscription-meter::-webkit-meter-bar { height: 8px; border: 0; border-radius: var(--radius-pill); background: var(--soft) }
+.subscription-meter::-webkit-meter-optimum-value, .subscription-meter::-webkit-meter-suboptimum-value, .subscription-meter::-webkit-meter-even-less-good-value { border-radius: var(--radius-pill); background: var(--moss) }
+.subscription-meter::-moz-meter-bar { border-radius: var(--radius-pill); background: var(--moss) }
 .subscription-note { max-width: 80ch; margin: 0; color: var(--muted); font-size: var(--text-md); line-height: 1.65 }
 .subscription-card { display: grid; gap: 10px; align-content: start }
 .subscription-card.is-current { border-color: var(--moss); box-shadow: 0 0 0 1px var(--moss) }
@@ -2227,3 +2234,35 @@ body:has(.cookie-banner-panel) { padding-bottom:var(--cookie-banner-space, 240px
 .preview-lcoe-delta.is-above { color: var(--danger) }
 .preview-kpis > .preview-sensitivity { display: flex; flex-basis: 100%; gap: var(--space-5); padding-top: 6px; color: var(--muted); font-size: .82em }
 .preview-sensitivity strong { color: var(--ink) }
+
+/* Small components (formerly inline styles) */
+.local-time-pending { opacity: 0 }
+.ws-scroll-x { overflow-x: auto }
+.report-table.is-spaced { margin-top: var(--space-3) }
+.rfq-quotes { margin-top: var(--space-3); padding: var(--space-3); border-radius: var(--radius-sm); background: var(--paper) }
+.rfq-quotes h5 { margin: 0 0 var(--space-3) }
+.onboarding-account-link { margin-top: var(--space-8); font-size: var(--text-sm); text-align: center }
+.onboarding-account-link a { color: var(--muted) }
+.branding-logo-preview { max-width: 100%; object-fit: contain; object-position: left center }
+.branding-remove-logo { display: flex; align-items: center; gap: var(--space-2) }
+.branding-remove-logo input { width: auto }
+.onboarding-upgrade-note { margin-top: 28px; padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--soft); color: var(--muted); font-size: var(--text-sm); line-height: 1.5 }
+.onboarding-upgrade-note > strong:first-child { display: block; margin-bottom: var(--space-1); color: var(--moss) }
+.inline-delete-form .site-delete-link { padding: 0; border: 0; background: none; color: var(--danger); cursor: pointer }
+.inline-delete-form .auth-error { margin-top: var(--space-1) }
+.run-delete-form { display: inline-block }
+.danger-button.is-small { padding: var(--space-1) var(--space-3); border-radius: var(--radius-xl); font-size: var(--text-xs) }
+.organization-plan-dialog { width: min(36rem, calc(100vw - 2rem)); max-height: 85dvh; padding: var(--space-5); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); color: var(--ink); overflow-y: auto }
+.organization-plan-dialog > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4) }
+.job-retry { display: grid; gap: var(--space-2) }
+.job-retry label { display: flex; align-items: start; gap: var(--space-2) }
+.ws-form.is-wide { max-width: none }
+.ws-form.is-wide.is-padded { padding: var(--space-4) }
+.ws-fieldset-fluid { min-width: 0 }
+.water-grid-form.is-near { margin-top: var(--space-3) }
+.sim-axis-label.is-day { fill: var(--ink); font-size: var(--text-lg); font-weight: 700; opacity: .3 }
+/* Aligns a chart note with the plot area of proposal charts (PL and PR in proposal-charts.tsx) */
+.report-note.chart-axis-note { max-width: 520px; padding: 0 32px 0 52px }
+
+/* Organization logo on a proposal cover; white so any logo reads on the brand colour */
+.proposal-cover .proposal-cover-logo { width: auto; max-width: 180px; height: auto; max-height: 80px; padding: var(--space-2); border-radius: var(--radius-sm); background: #fff; object-fit: contain }

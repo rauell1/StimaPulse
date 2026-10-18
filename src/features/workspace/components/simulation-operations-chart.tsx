@@ -31,7 +31,7 @@ export function SimulationOperationsChart({ result, cursor, dayNumber, onPick }:
 
   return <figure className="sim-chart">
     <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`Calculated 24-hour state for day ${dayNumber}`}>
-      <text x={pad.left + 16} y={pad.top + 20} className="sim-axis-label" style={{ fontSize: "16px", fontWeight: 700, fill: "var(--ink)", opacity: 0.3 }}>DAY {dayNumber}</text>
+      <text x={pad.left + 16} y={pad.top + 20} className="sim-axis-label is-day">DAY {dayNumber}</text>
       {[0, 0.25, 0.5, 0.75, 1].map(ratio => <line key={ratio} x1={pad.left} x2={width - pad.right} y1={pad.top + innerHeight * ratio} y2={pad.top + innerHeight * ratio} className="sim-gridline" />)}
       <polyline className="sim-line sim-line-solar" points={points(point => point.solarAcKw, yPower)} />
       <polyline className="sim-line sim-line-load" points={points(point => point.loadKw + point.evKw, yPower)} />

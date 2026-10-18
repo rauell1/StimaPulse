@@ -52,12 +52,11 @@ export function DeleteRunButton({ runId }: { runId: string }) {
     {},
   );
   return (
-    <form action={action} style={{ display: "inline-block" }}>
+    <form action={action} className="run-delete-form">
       <input type="hidden" name="runId" value={runId} />
       <button
         type="submit"
-        className="danger-button"
-        style={{ padding: "4px 12px", fontSize: "12px", borderRadius: "20px" }}
+        className="danger-button is-small"
         disabled={pending}
         aria-busy={pending}
         onClick={(event) => {
