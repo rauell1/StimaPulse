@@ -36,7 +36,11 @@ export function AssistantWidget() {
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
-    if (isOpen && !dialog.open) dialog.showModal();
+    if (isOpen && !dialog.open) {
+      dialog.showModal();
+      // Start in the question box rather than on the maximize button.
+      dialog.querySelector<HTMLTextAreaElement>(".assistant-form textarea")?.focus();
+    }
     if (!isOpen && dialog.open) dialog.close();
   }, [isOpen]);
 
@@ -72,7 +76,6 @@ export function AssistantWidget() {
           <div>
             <span className="assistant-status-dot" aria-hidden="true" />
             <h2 id={titleId}>StimaPulse AI</h2>
-            <small>Assistant</small>
           </div>
           <div className="assistant-drawer-header-actions">
             <button
@@ -92,6 +95,7 @@ export function AssistantWidget() {
           {chatLoaded && <AssistantChat
             runId={runId}
             compact
+            focusOnMount
             suggestions={[
               "Why is the battery discharging at 19:00?",
               "How is LCOE calculated?",

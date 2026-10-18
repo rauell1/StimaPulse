@@ -38,7 +38,7 @@ export function PolicyGeneratorWizard() {
     <div className="space-y-6">
       <div className="p-6 bg-slate-900/60 border border-slate-800 rounded-2xl space-y-4">
         <h2 className="text-lg font-semibold text-white flex items-center gap-2">
-          <span>📄</span> Legal Policy Generator Wizard
+          Policy templates
         </h2>
         <p className="text-xs text-slate-400">
           Customize privacy document templates. Review them against actual processing and applicable requirements before publication.
@@ -47,7 +47,7 @@ export function PolicyGeneratorWizard() {
         {/* Configuration Form */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
           <div>
-            <label className="block text-slate-300 font-medium mb-1">Company / App Name</label>
+            <label className="block text-slate-300 font-medium mb-1">Company or app name</label>
             <input
               type="text"
               value={config.companyName}
@@ -57,7 +57,7 @@ export function PolicyGeneratorWizard() {
           </div>
 
           <div>
-            <label className="block text-slate-300 font-medium mb-1">Website Domain</label>
+            <label className="block text-slate-300 font-medium mb-1">Website domain</label>
             <input
               type="text"
               value={config.websiteDomain}
@@ -67,7 +67,7 @@ export function PolicyGeneratorWizard() {
           </div>
 
           <div>
-            <label className="block text-slate-300 font-medium mb-1">Contact Email</label>
+            <label className="block text-slate-300 font-medium mb-1">Contact email</label>
             <input
               type="email"
               value={config.contactEmail}
@@ -77,7 +77,7 @@ export function PolicyGeneratorWizard() {
           </div>
 
           <div>
-            <label className="block text-slate-300 font-medium mb-1">DPO Email</label>
+            <label className="block text-slate-300 font-medium mb-1">DPO email</label>
             <input
               type="email"
               value={config.dpoEmail}
@@ -87,7 +87,7 @@ export function PolicyGeneratorWizard() {
           </div>
 
           <div>
-            <label className="block text-slate-300 font-medium mb-1">Effective Date</label>
+            <label className="block text-slate-300 font-medium mb-1">Effective date</label>
             <input
               type="date"
               value={config.effectiveDate}
@@ -97,7 +97,7 @@ export function PolicyGeneratorWizard() {
           </div>
 
           <div>
-            <label className="block text-slate-300 font-medium mb-1">Data Retention (Months)</label>
+            <label className="block text-slate-300 font-medium mb-1">Data retention (months)</label>
             <input
               type="number"
               value={config.dataRetentionMonths}
@@ -154,7 +154,7 @@ export function PolicyGeneratorWizard() {
               onClick={() => handleCopy("markdown")}
               className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 font-medium"
             >
-              {copied === "markdown" ? "✓ Copied Markdown!" : "Copy Markdown"}
+              {copied === "markdown" ? "Markdown copied" : "Copy Markdown"}
             </button>
           </div>
         </div>
