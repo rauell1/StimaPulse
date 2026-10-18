@@ -102,8 +102,6 @@ export async function renderPdfDocument(model: RunDocument): Promise<Uint8Array>
     const lines = wrap(h.value, font, 13, cardWidth - 24); lines.forEach((line, k) => text(line, x + 12, y - 43 - k * 17, 13, brand));
   });
   y -= 100;
-  const diagram = images.get("system-diagram");
-  if (diagram) { const imageHeight = CW * 780 / 1400; ensure(imageHeight + 30); page.drawImage(diagram, { x: M, y: y - imageHeight, width: CW, height: imageHeight }); y -= imageHeight + 25; }
   draw(model.statusMessage, 10);
   // Reserve contents pages only after the complete cover, using the same row
   // heights as the final rendering. This keeps all chapter page numbers stable.
