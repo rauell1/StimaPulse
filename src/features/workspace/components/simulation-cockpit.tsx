@@ -295,14 +295,14 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
         <header className="sim-heading">
           <div><p className="eyebrow"><span /> Try an idea</p><h1>Try a change without saving</h1><p>Start a temporary simulation or open a saved option.</p></div>
           <div className="sim-heading-tools">
-            <label>Scenario<select value="" onChange={(event) => openScenario(event.target.value)}><option value="">New temporary simulation</option>{scenarios.map((scenario) => <option key={scenario.id} value={scenario.id}>{scenario.siteName}: {scenario.name}</option>)}</select></label>
+            <label>Saved option<select value="" onChange={(event) => openScenario(event.target.value)}><option value="">New temporary simulation</option>{scenarios.map((scenario) => <option key={scenario.id} value={scenario.id}>{scenario.siteName}: {scenario.name}</option>)}</select></label>
           </div>
         </header>
         <section className="sim-session-empty" aria-labelledby="simulation-session-title">
           <p className="sim-overline">{checking ? "Checking this browser tab" : sessionStatus === "expired" ? "Session expired" : "No active simulation"}</p>
           <h2 id="simulation-session-title">{checking ? "Looking for a recent simulation..." : sessionStatus === "expired" ? "Your unsaved simulation has expired." : "Start with a clean simulation."}</h2>
           {!checking && <p>{sessionStatus === "expired" ? "It was cleared after 30 minutes without activity. Saved scenarios are never removed by this timeout." : "Unsaved simulations stay in this browser tab and expire after 30 minutes without activity. Your saved scenarios remain available."}</p>}
-          {!checking && <div className="sim-session-actions"><button type="button" className="primary-button" onClick={startTemporarySession}>Start new simulation</button><Link href="/workspace/plan">Create and save a scenario</Link></div>}
+          {!checking && <div className="sim-session-actions"><button type="button" className="primary-button" onClick={startTemporarySession}>Start new simulation</button><Link href="/workspace/plan">Save as a project option</Link></div>}
         </section>
       </div>
     );
@@ -365,18 +365,18 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
       <header className="sim-heading">
         <div><p className="eyebrow"><span /> Try an idea</p><h1>Try a change without saving</h1><p>{scenarioName ? `${siteName}: ${scenarioName}` : `Fresh temporary simulation, day ${dayNumber}`}</p></div>
         <div className="sim-heading-tools">
-          <label>Scenario<select value={scenarioId ?? ""} onChange={(event) => openScenario(event.target.value)}><option value="">New temporary simulation</option>{scenarios.map((scenario) => <option key={scenario.id} value={scenario.id}>{scenario.siteName}: {scenario.name}</option>)}</select></label>
+          <label>Saved option<select value={scenarioId ?? ""} onChange={(event) => openScenario(event.target.value)}><option value="">New temporary simulation</option>{scenarios.map((scenario) => <option key={scenario.id} value={scenario.id}>{scenario.siteName}: {scenario.name}</option>)}</select></label>
           <span className="preview-authority">Quick estimate, made in your browser</span>
         </div>
       </header>
 
       <section className={`sim-session-bar ${isSavedScenario ? "saved" : "temporary"}`} aria-label="Simulation session status">
-        <div><strong>{isSavedScenario ? "Saved scenario" : `Temporary simulation, day ${dayNumber}`}</strong><span>{isSavedScenario ? "This scenario remains available in your workspace." : `Single-day session. Expires after inactivity, with about ${remainingMinutes} minutes remaining.`}</span></div>
+        <div><strong>{isSavedScenario ? "Saved option" : `Temporary simulation, day ${dayNumber}`}</strong><span>{isSavedScenario ? "This option remains available in your workspace." : `Single-day session. Expires after inactivity, with about ${remainingMinutes} minutes remaining.`}</span></div>
         <div className="sim-session-actions">
           {isSavedScenario ? (
-            <Link className="primary-button" href={`/workspace/projects/${scenarioId}`}>View Scenario & Reports →</Link>
+            <Link className="primary-button" href={`/workspace/projects/${scenarioId}`}>Back to project option →</Link>
           ) : (
-            <Link className="primary-button" href="/workspace/plan">Save to generate full PDF report</Link>
+            <Link className="primary-button" href="/workspace/plan">Save as a project option</Link>
           )}
           <button type="button" onClick={() => window.print()}>Print / Save PDF</button>
           {!isSavedScenario && <button type="button" onClick={discardTemporarySession}>Discard session</button>}

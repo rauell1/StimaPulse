@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { type ReactNode, useId, useMemo, useState } from "react";
 import { ESTIMATE_ASSUMPTIONS, EV_TYPES, estimateSolar, kwhFromBill, type EvTypeId, type TariffRates } from "../solar-estimate";
+import { COUNTIES } from "../counties";
 import styles from "../public.module.css";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -17,7 +18,7 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
 
 /** Interactive first-look estimate; the server page supplies reviewed tariff rates and the market's monthly solar resource. */
 /** Starting values, so a business-focused page can open with a typical business bill and load instead of a household's. */
-export interface CalculatorStart { bill?: string; daytimeShare?: number; essentialKw?: string; backupHours?: string }
+export interface CalculatorStart { bill?: string; daytimeShare?: number; essentialKw?: string; backupHours?: string; countySlug?: string }
 
 export function SolarCalculator({ tariffs, defaultTariff, monthlyPeakSunHours, resourceLabel = "Kenya's average monthly solar resource", heading = "Estimate your system", start = {} }: {
   tariffs: readonly TariffRates[]; defaultTariff: string; monthlyPeakSunHours: readonly number[];
@@ -29,6 +30,7 @@ export function SolarCalculator({ tariffs, defaultTariff, monthlyPeakSunHours, r
   const [bill, setBill] = useState(start.bill ?? "15000");
   const [kwh, setKwh] = useState("500");
   const [tariffSlug, setTariffSlug] = useState(defaultTariff);
+  const [countySlug, setCountySlug] = useState(start.countySlug ?? "");
   const [daytimeShare, setDaytimeShare] = useState(start.daytimeShare ?? 50);
   const [essentialKw, setEssentialKw] = useState(start.essentialKw ?? "1.5");
   const [backupHours, setBackupHours] = useState(start.backupHours ?? "4");
@@ -52,6 +54,8 @@ export function SolarCalculator({ tariffs, defaultTariff, monthlyPeakSunHours, r
   const highest = estimate.months.reduce((high, m) => m.generationKwh > high.generationKwh ? m : high, estimate.months[0]);
   const monthlyUse = estimate.dailyUseKwh * 365 / 12;
   const hasLoad = estimate.dailyUseKwh > 0;
+  const selectedCounty = countySlug ? COUNTIES.find(c => c.slug === countySlug) : undefined;
+  const benchmarkTurnkeyKes = Math.round(estimate.pvKwp * 115_000 + estimate.batteryUsableKwh * 52_000);
 
   return <section className={`${styles.calculator} shell`} aria-labelledby="calculator-heading">
     <h2 id="calculator-heading">{heading}</h2>
@@ -67,6 +71,21 @@ export function SolarCalculator({ tariffs, defaultTariff, monthlyPeakSunHours, r
             ? <Field label="Average monthly KPLC bill (KES)" hint={`About ${num(monthlyKwh)} kWh a month at ${kes(rates.averageMinor / 100)}/kWh all-in.`}>{id => <input id={id} inputMode="decimal" value={bill} onChange={e => setBill(e.target.value)} />}</Field>
             : <Field label="Average monthly use (kWh)" hint="Shown on your bill as units consumed.">{id => <input id={id} inputMode="decimal" value={kwh} onChange={e => setKwh(e.target.value)} />}</Field>}
           <Field label="Tariff class">{id => <select id={id} value={rates.slug} onChange={e => setTariffSlug(e.target.value)}>{tariffs.map(t => <option key={t.slug} value={t.slug}>{t.label}</option>)}</select>}</Field>
+          <Field label="Kenyan county (optional)" hint="Select your county to view its local solar resource and weather profile.">
+            {id => (
+              <>
+                <select id={id} value={countySlug} onChange={e => setCountySlug(e.target.value)}>
+                  <option value="">Kenya national average</option>
+                  {COUNTIES.map(c => <option key={c.slug} value={c.slug}>{c.name}</option>)}
+                </select>
+                {selectedCounty && (
+                  <span className={styles.countyTip}>
+                    Planning in {selectedCounty.name}? <Link href={`/solar/${selectedCounty.slug}`}>View local {selectedCounty.town} solar resource guide →</Link>
+                  </span>
+                )}
+              </>
+            )}
+          </Field>
           <Field label={`Use during daylight (6am to 6pm): ${daytimeShare}%`} hint="Homes are often 30 to 50%, offices, shops and schools 60 to 80%.">{id => <input id={id} type="range" min={0} max={100} step={5} value={daytimeShare} onChange={e => setDaytimeShare(Number(e.target.value))} />}</Field>
         </fieldset>
         <fieldset>
@@ -91,7 +110,22 @@ export function SolarCalculator({ tariffs, defaultTariff, monthlyPeakSunHours, r
         <fieldset>
           <legend>Targets</legend>
           <Field label={`Cover ${coverage}% of the use solar can serve`}>{id => <input id={id} type="range" min={20} max={100} step={5} value={coverage} onChange={e => setCoverage(Number(e.target.value))} />}</Field>
-          <Field label="Supplier quote, optional (KES)" hint="Enter a total installed price to see simple payback.">{id => <input id={id} inputMode="decimal" placeholder="e.g. 850000" value={quote} onChange={e => setQuote(e.target.value)} />}</Field>
+          <Field label="Supplier quote, optional (KES)" hint="Enter a total installed price to see simple payback.">
+            {id => (
+              <>
+                <input id={id} inputMode="decimal" placeholder="e.g. 850000" value={quote} onChange={e => setQuote(e.target.value)} />
+                {benchmarkTurnkeyKes > 0 && !quote.trim() && (
+                  <button
+                    type="button"
+                    className={styles.quoteBenchmarkButton}
+                    onClick={() => setQuote(String(benchmarkTurnkeyKes))}
+                  >
+                    Use market benchmark (~{kes(benchmarkTurnkeyKes)})
+                  </button>
+                )}
+              </>
+            )}
+          </Field>
         </fieldset>
       </form>
 
@@ -103,7 +137,17 @@ export function SolarCalculator({ tariffs, defaultTariff, monthlyPeakSunHours, r
             <div><dt>Battery</dt><dd>{estimate.batteryUsableKwh > 0 ? `${num(estimate.batteryUsableKwh, 1)} kWh usable` : "None"}</dd><small>{estimate.batteryUsableKwh > 0 ? `About ${num(estimate.batteryNominalKwh, 1)} kWh nominal lithium (LiFePO₄)` : "Add essential load for backup"}</small></div>
             <div><dt>Estimated savings</dt><dd>{kes(estimate.annualSavingsKes / 12)}/month</dd><small>{num(estimate.billOffsetPct)}% of energy charges, {kes(estimate.annualSavingsKes)} a year</small></div>
             <div><dt>Solar generation</dt><dd>{num(estimate.annualGenerationKwh)} kWh/year</dd><small>{num(estimate.annualUsedKwh)} kWh used on site</small></div>
-            <div><dt>Simple payback</dt><dd>{estimate.paybackYears !== null ? `${num(estimate.paybackYears, 1)} years` : "Add a quote"}</dd><small>{estimate.evDailyKwh > 0 ? `Includes ${num(estimate.evDailyKwh, 1)} kWh/day of EV charging` : "Before financing and maintenance"}</small></div>
+            <div>
+              <dt>Simple payback</dt>
+              <dd>{estimate.paybackYears !== null ? `${num(estimate.paybackYears, 1)} years` : "Add a quote"}</dd>
+              <small>
+                {estimate.paybackYears !== null
+                  ? (estimate.evDailyKwh > 0 ? `Includes ${num(estimate.evDailyKwh, 1)} kWh/day of EV charging` : "Before financing and maintenance")
+                  : benchmarkTurnkeyKes > 0 && estimate.annualSavingsKes > 0
+                    ? `~${num(benchmarkTurnkeyKes / estimate.annualSavingsKes, 1)} yrs with typical turnkey cost (~${kes(benchmarkTurnkeyKes)})`
+                    : "Before financing and maintenance"}
+              </small>
+            </div>
           </dl>
           <figure className={styles.calcChart}>
             <figcaption>Monthly solar generation against your monthly use ({num(monthlyUse)} kWh)</figcaption>

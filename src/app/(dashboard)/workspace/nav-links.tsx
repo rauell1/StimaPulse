@@ -45,7 +45,11 @@ export function WorkspaceNavLinks({ role, isSuperAdmin = false }: { role: Organi
   }
 
   const platformDestinations: Destination[] = isSuperAdmin
-    ? [{ href: "/workspace/admin", label: "Admin hub", description: "Platform management", exact: true }]
+    ? [
+        { href: "/workspace/admin", label: "Admin hub", description: "Platform management", exact: true },
+        { href: "/workspace/admin/invites", label: "Invitations", description: "VIP early access and member setup links" },
+        { href: "/workspace/admin/plan-requests", label: "Plan & payments", description: "Confirm external payments and tier upgrades" },
+      ]
     : [];
   const allDestinations = [...WORK_DESTINATIONS, ...TOOL_DESTINATIONS, ...adminDestinations, ...platformDestinations];
 

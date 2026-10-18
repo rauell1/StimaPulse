@@ -43,6 +43,10 @@ export async function notifyAccessAction(_previous: NotificationState, formData:
     } else result = await notifyConfirmedUsers();
     await recordPlatformAction(actor, "admin.access-notifications.completed", { ...result, ...target });
     revalidatePath("/workspace/admin/invites");
+    if (scope === "single") {
+      if (result.sent === 1) return { message: `1 notification sent: Invitation delivered successfully to ${email}. Their private link is active for 7 days.` };
+      return { message: `${email} already has an active workspace or valid invitation. Check the table below.` };
+    }
     return { message: `${result.sent} notification(s) sent. ${result.skipped} already notified or set up. ${result.failed} need attention. Check notification status before resending.` };
   } catch (error) {
     unstable_rethrow(error);

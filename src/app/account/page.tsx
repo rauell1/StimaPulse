@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import WorkspaceAccountPage from "../(dashboard)/workspace/account/page";
 import { getWorkspaceContext } from "@/features/workspace/queries";
+import "../(dashboard)/workspace/workspace.css";
 
 export { metadata } from "../(dashboard)/workspace/account/page";
 

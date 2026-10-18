@@ -1858,6 +1858,8 @@ body:has(.workspace-page) > .skip-link[href="#main-content"]{display:none}
 .missing-fields p { margin:0 0 4px; font-weight:600 }
 .missing-fields ul { margin:0; padding-left:18px }
 .missing-fields .missing-fields-ready { font-weight:400; color:var(--moss) }
+.missing-field-link { background:none; border:none; padding:0; color:var(--moss); font:inherit; font-weight:600; text-decoration:underline; text-underline-offset:2px; cursor:pointer; text-align:left }
+.missing-field-link:hover, .missing-field-link:focus-visible { color:var(--ink) }
 .installer-checks { margin-top:12px }
 .calc-progress { display:grid; gap:6px; margin-bottom:16px }
 .calc-progress h2 { margin:6px 0 0; font-size:20px }
