@@ -26,13 +26,13 @@ export default async function InvitesPage() {
   }
 
   return (
-    <div style={{ padding: "2rem", maxWidth: 900, margin: "0 auto" }}>
-      <h1 style={{ fontSize: "1.5rem", fontWeight: 700, marginBottom: "0.5rem", color: "var(--fg)" }}>
-        Invitations and setup
-      </h1>
-      <p style={{ color: "var(--muted)", marginBottom: "1.5rem", fontSize: "0.9rem" }}>
+    <div className="admin-page">
+      <header>
+      <h1>Invitations and setup</h1>
+      <p className="ws-muted">
         Send confirmed users a private account invitation or a link to finish their organization and first system. Users with an organization are skipped. Public registration can stay closed.
       </p>
+      </header>
 
       <section className="ws-card">
         <h2>Help confirmed users get started</h2>
@@ -123,10 +123,10 @@ export default async function InvitesPage() {
                       </span>
                     </td>
                     <td style={{ padding: "0.75rem 1rem" }}>
-                      {entry.notifiedAt ? <LocalTime date={entry.notifiedAt} /> : "Not sent"}
+                      {entry.notifiedAt ? <span className="admin-nowrap"><LocalTime date={entry.notifiedAt} /></span> : "Not sent"}
                     </td>
                     <td style={{ padding: "0.75rem 1rem" }}>
-                      {entry.hasOrganization ? <span className="field-hint">Already set up</span> : isConfirmed ? <NotificationForm email={entry.email} sent={Boolean(entry.notifiedAt) || entry.deliveryPending} /> : <span className="field-hint">Awaiting email confirmation</span>}
+                      {entry.hasOrganization ? <span>Already set up</span> : isConfirmed ? <NotificationForm email={entry.email} sent={Boolean(entry.notifiedAt) || entry.deliveryPending} /> : <span className="field-hint">Awaiting email confirmation</span>}
                       {!entry.hasAccount && !entry.usedAt && !entry.revokedAt && entry.notifiedAt && <RevokeForm email={entry.email} />}
                     </td>
                   </tr>

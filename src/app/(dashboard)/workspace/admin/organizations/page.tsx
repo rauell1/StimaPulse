@@ -57,6 +57,7 @@ function PlanBadge({ tier }: { tier: string | null }) {
     <span
       style={{
         display: "inline-block",
+        whiteSpace: "nowrap",
         padding: "0.2rem 0.65rem",
         borderRadius: 999,
         fontSize: "0.75rem",
@@ -76,6 +77,7 @@ function StatusBadge({ deletedAt }: { deletedAt: Date | null }) {
     <span
       style={{
         display: "inline-block",
+        whiteSpace: "nowrap",
         padding: "0.2rem 0.65rem",
         borderRadius: 999,
         fontSize: "0.75rem",
@@ -156,7 +158,7 @@ export default async function OrganizationsAdminPage() {
   }
 
   return (
-    <div style={{ padding: "2rem", maxWidth: 1100, margin: "0 auto" }}>
+    <div className="admin-page">
       {/* Header */}
       <div style={{ marginBottom: "2rem" }}>
         <h1 style={{ fontSize: "1.5rem", fontWeight: 700, color: "var(--fg)", marginBottom: "0.5rem" }}>
@@ -167,8 +169,8 @@ export default async function OrganizationsAdminPage() {
         </p>
       </div>
 
-      {hasPermanentEnterpriseAccess(session.user) && <p>Your account has permanent Pro access with no payment or expiry. Plan badges include permanent Pro access for verified administrator owners. Organization subscriptions apply to other workspace users.</p>}
-      <Link href="/workspace/admin/plan-requests">Review plan requests and payment history</Link>
+      {hasPermanentEnterpriseAccess(session.user) && <p className="field-hint">Your own account has permanent Pro access; plan badges show it for verified administrator owners.</p>}
+      <Link className="text-link" href="/workspace/admin/plan-requests">Review plan requests and payment history</Link>
       {/* Summary strip */}
       <div
         style={{
@@ -179,7 +181,7 @@ export default async function OrganizationsAdminPage() {
         }}
       >
         {[
-          { label: "Total Orgs", value: orgs.length },
+          { label: "Organizations", value: orgs.length },
           { label: "Active", value: orgs.filter((o) => !o.deletedAt).length },
           { label: "Suspended", value: orgs.filter((o) => !!o.deletedAt).length },
           { label: "Pro", value: orgs.filter((o) => effectivePlan({ ...o, permanentEnterpriseAccess: o.ownerHasPermanentProAccess || (o.currentUserMember && hasPermanentEnterpriseAccess(session.user)) }) !== "free" && !o.deletedAt).length },
@@ -214,7 +216,7 @@ export default async function OrganizationsAdminPage() {
             fontSize: "0.875rem",
           }}
         >
-          ⚠️ Failed to load organizations. Please refresh the page.
+          Failed to load organizations. Please refresh the page.
         </div>
       )}
 
@@ -302,7 +304,7 @@ export default async function OrganizationsAdminPage() {
 
                     {/* Expires */}
                     <td style={{ padding: "0.875rem 1rem", fontSize: "0.85rem", color: "var(--muted)", whiteSpace: "nowrap" }}>
-                      {org.ownerHasPermanentProAccess ? "No expiry" : org.planExpiresAt ? formatDate(new Date(org.planExpiresAt.getTime() - 1)) : "-"}
+                      {org.ownerHasPermanentProAccess ? "No expiry" : org.planExpiresAt ? formatDate(new Date(org.planExpiresAt.getTime() - 1)) : "None"}
                     </td>
 
                     {/* Status */}
@@ -352,7 +354,7 @@ export default async function OrganizationsAdminPage() {
                                   fontWeight: 600,
                                 }}
                               >
-                                ✓ Reinstate workspace
+                                Reinstate workspace
                               </ConfirmSubmitButton>
                             </form>
                           ) : (
@@ -371,7 +373,7 @@ export default async function OrganizationsAdminPage() {
                                   fontWeight: 600,
                                 }}
                               >
-                                ⊘ Suspend workspace
+                                Suspend workspace
                               </ConfirmSubmitButton>
                             </form>
                           )}

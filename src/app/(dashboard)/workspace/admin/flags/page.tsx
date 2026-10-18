@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { isSuperAdmin } from "@/lib/admin";
@@ -29,16 +30,14 @@ export default async function FeatureFlagsPage() {
   }
 
   return (
-    <div style={{ padding: "2rem", maxWidth: 900, margin: "0 auto" }}>
+    <div className="admin-page">
       {/* Header */}
-      <div style={{ marginBottom: "2rem" }}>
-        <h1 style={{ fontSize: "1.5rem", fontWeight: 700, color: "var(--fg)", marginBottom: "0.5rem" }}>
-          Feature Flags
-        </h1>
+      <header>
+        <h1>Feature flags</h1>
         <p style={{ color: "var(--muted)", fontSize: "0.95rem" }}>
-          Feature flag examples. Runtime toggles are not implemented.
+          Planned features. You cannot switch them on or off here yet.
         </p>
-      </div>
+      </header>
 
       {/* Info box */}
       <div
@@ -48,19 +47,15 @@ export default async function FeatureFlagsPage() {
           borderLeft: "4px solid var(--moss)",
           borderRadius: "var(--radius-lg, 12px)",
           padding: "1rem 1.25rem",
-          marginBottom: "2rem",
           fontSize: "0.875rem",
           color: "var(--fg)",
         }}
       >
-        <strong>ℹ️ Note:</strong> For now, use the{" "}
-        <a
-          href="/workspace/admin/organizations"
-          style={{ color: "var(--moss)", textDecoration: "underline" }}
-        >
-          Organization Management
-        </a>{" "}
-        page to manually set plan tiers which implicitly controls feature access.
+        To change what an organization can use, set its plan on the{" "}
+        <Link href="/workspace/admin/organizations" style={{ color: "var(--moss)", textDecoration: "underline" }}>
+          Organizations
+        </Link>{" "}
+        page.
       </div>
 
       {/* Table */}
@@ -105,8 +100,8 @@ export default async function FeatureFlagsPage() {
                   style={{
                     padding: "0.875rem 1rem",
                     fontFamily: "monospace",
-                    fontSize: "0.825rem",
-                    color: "var(--fg)",
+                    fontSize: "0.75rem",
+                    color: "var(--muted)",
                   }}
                 >
                   {flag.key}
@@ -130,7 +125,7 @@ export default async function FeatureFlagsPage() {
                       border: "1px solid var(--line)",
                     }}
                   >
-                    Coming Soon
+                    Coming soon
                   </span>
                 </td>
               </tr>
@@ -142,10 +137,9 @@ export default async function FeatureFlagsPage() {
       {/* Footer note */}
       <p
         style={{
-          marginTop: "1.25rem",
+          margin: 0,
           fontSize: "0.8rem",
           color: "var(--muted)",
-          fontStyle: "italic",
         }}
       >
         Runtime feature flags are unavailable. Access remains governed by implemented plan and authorization policies; billing and impersonation are disabled.

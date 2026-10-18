@@ -21,6 +21,12 @@ type AuditRow = {
   organizationReferenced?: boolean;
 };
 
+/** Display-only label for stored codes such as "admin.organization.plan.denied" or "calculation_run". */
+function plainCode(code: string) {
+  const words = code.replace(/[._-]+/g, " ").trim().toLowerCase();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
 export default async function AuditPage({
   searchParams,
 }: {
@@ -98,7 +104,7 @@ export default async function AuditPage({
         <input
           name="q"
           defaultValue={q ?? ""}
-          placeholder="Filter by action (e.g. scenario.delete)"
+          placeholder="Filter by action code, for example scenario.delete"
           style={{
             padding: "8px 12px",
             borderRadius: 8,
@@ -160,7 +166,7 @@ export default async function AuditPage({
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.8125rem" }}>
             <thead>
               <tr style={{ borderBottom: "1px solid var(--line)", background: "var(--surface-muted)" }}>
-                {["Time", "Organization", "Action", "Subject", "User ID"].map((col) => (
+                {["Time", "Organization", "Action", "Subject", "User"].map((col) => (
                   <th
                     key={col}
                     style={{
@@ -205,26 +211,12 @@ export default async function AuditPage({
 
                   {/* Action - pill badge */}
                   <td style={{ padding: "0.65rem 1rem" }}>
-                    <code
-                      style={{
-                        display: "inline-block",
-                        padding: "2px 8px",
-                        borderRadius: 6,
-                        fontSize: "0.75rem",
-                        fontFamily: "monospace",
-                        background: "rgba(45,106,79,0.1)",
-                        color: "var(--moss)",
-                        border: "1px solid rgba(45,106,79,0.2)",
-                        whiteSpace: "nowrap",
-                      }}
-                    >
-                      {event.action}
-                    </code>
+                    <span title={event.action} style={{ fontWeight: 600 }}>{plainCode(event.action)}</span>
                   </td>
 
                   {/* Subject */}
                   <td style={{ padding: "0.65rem 1rem", color: "var(--fg)" }}>
-                    <span>{event.subjectType}</span>
+                    <span title={event.subjectType}>{plainCode(event.subjectType)}</span>
                     {event.subjectId && (
                       <span style={{ color: "var(--muted)", fontSize: "0.75rem", marginLeft: 4 }}>
                         · {event.subjectId.slice(0, 8)}…

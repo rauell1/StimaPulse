@@ -38,9 +38,9 @@ export function NewsletterForm() {
       <div className={styles.formGroup}>
         <label htmlFor="target">Who receives it</label>
         <select id="target" name="target" className={styles.select} required>
-          <option value="both">Both (Waitlist & Newsletter Subscribers)</option>
-          <option value="waitlist">Waitlist (Confirmed only)</option>
-          <option value="newsletter">Newsletter Subscribers (Confirmed only)</option>
+          <option value="both">Waitlist and newsletter subscribers</option>
+          <option value="waitlist">Waitlist (confirmed only)</option>
+          <option value="newsletter">Newsletter subscribers (confirmed only)</option>
         </select>
       </div>
 
@@ -50,7 +50,7 @@ export function NewsletterForm() {
       </div>
 
       <div className={styles.formGroup}>
-        <label htmlFor="body">Message (plain text; basic HTML allowed)</label>
+        <label htmlFor="body">Message <small className="field-hint">Plain text; basic HTML is allowed</small></label>
         <textarea id="body" name="body" className={styles.textarea} required rows={10} placeholder="Write your update here..."></textarea>
       </div>
 

@@ -9,6 +9,11 @@ import styles from "./audiences.module.css";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Audiences - Admin" };
 
+const SOURCE_LABEL: Record<string, string> = { landing: "Website" };
+function joined(date: Date) {
+  return new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" }).format(date);
+}
+
 export default async function AudiencesPage() {
   const { data: session } = await auth.getSession();
   if (!session?.user) redirect("/auth/sign-in");
@@ -56,8 +61,8 @@ export default async function AudiencesPage() {
                         {entry.status}
                       </span>
                     </td>
-                    <td>{entry.source}</td>
-                    <td>{entry.createdAt.toISOString().slice(0, 10)}</td>
+                    <td>{SOURCE_LABEL[entry.source] ?? entry.source}</td>
+                    <td className="admin-nowrap">{joined(entry.createdAt)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -66,7 +71,7 @@ export default async function AudiencesPage() {
         </section>
 
         <section className={styles.card}>
-          <h2>Newsletter Subscribers ({subscribers.length})</h2>
+          <h2>Newsletter subscribers ({subscribers.length})</h2>
           <div className={styles.tableWrapper}>
             <table className={styles.table}>
               <thead>
@@ -88,7 +93,7 @@ export default async function AudiencesPage() {
                         {sub.status}
                       </span>
                     </td>
-                    <td>{sub.createdAt.toISOString().slice(0, 10)}</td>
+                    <td className="admin-nowrap">{joined(sub.createdAt)}</td>
                   </tr>
                 ))}
               </tbody>

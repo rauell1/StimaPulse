@@ -31,7 +31,7 @@ export default async function AdminHubPage() {
   } catch { /* ignore */ }
 
   return (
-    <div className="shell" style={{ maxWidth: 1000, display: "flex", flexDirection: "column", gap: "3rem", padding: "2rem 0" }}>
+    <div className="admin-page" style={{ gap: "2.5rem" }}>
       {/* Header */}
       <header style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
         <div>

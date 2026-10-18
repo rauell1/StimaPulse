@@ -153,8 +153,8 @@ function InverterRow({
         </td>
         <td className="admin-cell">
           <button className="admin-btn" onClick={() => setEditing(true)}>Edit</button>
-          <button className="admin-btn" onClick={onDuplicate}>Dup</button>
-          <button className="admin-btn admin-btn-danger" onClick={remove} disabled={pending}>Del</button>
+          <button className="admin-btn" onClick={onDuplicate}>Duplicate</button>
+          <button className="admin-btn admin-btn-danger" onClick={remove} disabled={pending}>Delete</button>
         </td>
       </tr>
     );
@@ -266,8 +266,8 @@ function PanelRow({
         </td>
         <td className="admin-cell">
           <button className="admin-btn" onClick={() => setEditing(true)}>Edit</button>
-          <button className="admin-btn" onClick={onDuplicate}>Dup</button>
-          <button className="admin-btn admin-btn-danger" onClick={remove} disabled={pending}>Del</button>
+          <button className="admin-btn" onClick={onDuplicate}>Duplicate</button>
+          <button className="admin-btn admin-btn-danger" onClick={remove} disabled={pending}>Delete</button>
         </td>
       </tr>
     );
@@ -355,8 +355,8 @@ function BatteryRow({
         </td>
         <td className="admin-cell">
           <button className="admin-btn" onClick={() => setEditing(true)}>Edit</button>
-          <button className="admin-btn" onClick={onDuplicate}>Dup</button>
-          <button className="admin-btn admin-btn-danger" onClick={remove} disabled={pending}>Del</button>
+          <button className="admin-btn" onClick={onDuplicate}>Duplicate</button>
+          <button className="admin-btn admin-btn-danger" onClick={remove} disabled={pending}>Delete</button>
         </td>
       </tr>
     );
@@ -451,8 +451,8 @@ function EvChargerRow({
         </td>
         <td className="admin-cell">
           <button className="admin-btn" onClick={() => setEditing(true)}>Edit</button>
-          <button className="admin-btn" onClick={onDuplicate}>Dup</button>
-          <button className="admin-btn admin-btn-danger" onClick={remove} disabled={pending}>Del</button>
+          <button className="admin-btn" onClick={onDuplicate}>Duplicate</button>
+          <button className="admin-btn admin-btn-danger" onClick={remove} disabled={pending}>Delete</button>
         </td>
       </tr>
     );
@@ -787,11 +787,12 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
         .admin-btn { padding: 5px 12px; border-radius: 4px; border: 1px solid var(--line, #ccc); cursor: pointer; font-size: 13px; background: var(--surface, #fff); color: var(--text, #111); }
         .admin-btn:disabled { opacity: .5; cursor: default; }
         .admin-btn-primary { background: var(--accent, #2a7a50); color: #fff; border-color: transparent; font-weight: 600; }
-        .admin-btn-danger { color: #c0392b; border-color: #c0392b; }
-        .conf-badge { padding: 2px 7px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+        .admin-btn-danger { color: #c0392b; border-color: var(--line); }
+        td.admin-cell:last-child { white-space: nowrap; }
+        .conf-badge { padding: 2px 7px; border-radius: 10px; font-size: 11px; font-weight: 600; text-transform: capitalize; white-space: nowrap; }
         .conf-confirmed { background: #d4edda; color: #155724; }
         .conf-indicative { background: #fff3cd; color: #856404; }
-        .conf-estimated { background: #f8d7da; color: #721c24; }
+        .conf-estimated { background: var(--soft); color: var(--muted); }
         .admin-error { color: #c0392b; font-size: 13px; margin: 6px 0 0; }
         .admin-add-bar { margin-bottom: 12px; }
         .admin-search { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
@@ -879,7 +880,7 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
             onChange={setQuery}
             shown={shownInverters.length}
             total={inverters.length}
-            placeholder="Filter by id, brand, model, kW, phase"
+            placeholder="Search brand, model, kW or phase"
           />
           <BulkPriceBar
             value={bulkPct}
@@ -953,7 +954,7 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
             onChange={setQuery}
             shown={shownPanels.length}
             total={panels.length}
-            placeholder="Filter by id, brand, model, watts"
+            placeholder="Search brand, model or watts"
           />
           <BulkPriceBar
             value={bulkPct}
@@ -1021,7 +1022,7 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
             onChange={setQuery}
             shown={shownBatteries.length}
             total={batteries.length}
-            placeholder="Filter by id, brand, model, class, kWh"
+            placeholder="Search brand, model, class or kWh"
           />
           <BulkPriceBar
             value={bulkPct}
