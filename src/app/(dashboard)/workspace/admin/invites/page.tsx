@@ -2,9 +2,8 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { isSuperAdmin } from "@/lib/admin";
 import { listAccessRecipients, type AccessOverview } from "@/features/access-invitations/service";
-import { NotificationForm, RevokeForm } from "./notification-form";
-import { LocalTime } from "@/components/local-time";
-
+import { NotificationForm } from "./notification-form";
+import { InvitesTable } from "./invites-table";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -69,87 +68,7 @@ export default async function InvitesPage() {
         </div>
       )}
 
-      {!fetchError && entries.length === 0 && (
-        <p style={{ color: "var(--muted)" }}>No invitations or waitlist entries yet.</p>
-      )}
-
-      {entries.length > 0 && (
-        <div
-          style={{
-            border: "1px solid var(--line)",
-            borderRadius: "var(--radius-lg, 12px)",
-            overflowX: "auto",
-            background: "var(--surface)",
-          }}
-        >
-          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.875rem" }}>
-            <thead>
-              <tr style={{ borderBottom: "1px solid var(--line)", background: "var(--surface-muted)" }}>
-                {["Email", "Access", "Last notification", "Actions"].map((col) => (
-                  <th
-                    key={col}
-                    style={{
-                      padding: "0.75rem 1rem",
-                      textAlign: "left",
-                      fontWeight: 600,
-                      color: "var(--muted)",
-                      whiteSpace: "nowrap",
-                    }}
-                  >
-                    {col}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {entries.map((entry, idx) => {
-                const isConfirmed = entry.status === "confirmed" || entry.status === "direct";
-                const accessStatus = entry.hasOrganization ? "Ready" : entry.hasAccount ? "Account created" : entry.revokedAt ? "Revoked" : entry.usedAt ? "Link used - resend" : entry.notifiedAt && entry.expired ? "Expired" : entry.notifiedAt ? "Invited" : entry.deliveryPending ? "Pending delivery" : entry.status === "pending" ? "Awaiting confirmation" : "Not invited";
-                return (
-                  <tr
-                    key={entry.email}
-                    style={{
-                      borderBottom: idx < entries.length - 1 ? "1px solid var(--line)" : "none",
-                    }}
-                  >
-                    <td style={{ padding: "0.75rem 1rem", color: "var(--fg)" }}>
-                      {entry.email}
-                    </td>
-                    <td style={{ padding: "0.75rem 1rem" }}>
-                      <span
-                        style={{
-                          display: "inline-block",
-                          padding: "2px 10px",
-                          borderRadius: 999,
-                          fontSize: "0.75rem",
-                          fontWeight: 600,
-                          background: isConfirmed ? "rgba(45,106,79,0.12)" : "var(--surface-muted)",
-                          color: isConfirmed ? "var(--moss)" : "var(--muted)",
-                          border: `1px solid ${isConfirmed ? "var(--moss)" : "var(--line)"}`,
-                        }}
-                      >
-                        {accessStatus}
-                      </span>
-                    </td>
-                    <td style={{ padding: "0.75rem 1rem" }}>
-                      {entry.notifiedAt ? <span className="admin-nowrap"><LocalTime date={entry.notifiedAt} /></span> : "Not sent"}
-                    </td>
-                    <td style={{ padding: "0.75rem 1rem" }}>
-                      {entry.hasOrganization ? <span>Already set up</span> : isConfirmed ? <NotificationForm email={entry.email} sent={Boolean(entry.notifiedAt) || entry.deliveryPending} /> : <span className="field-hint">Awaiting email confirmation</span>}
-                      {!entry.hasAccount && !entry.usedAt && !entry.revokedAt && entry.notifiedAt && <RevokeForm email={entry.email} />}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      <p style={{ marginTop: "1rem", color: "var(--muted)", fontSize: "0.8rem" }}>
-        {entries.length} entr{entries.length === 1 ? "y" : "ies"} total ·{" "}
-        {entries.filter((e) => e.status === "confirmed").length} confirmed
-      </p>
+      <InvitesTable entries={entries} />
     </div>
   );
 }

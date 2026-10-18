@@ -3,13 +3,18 @@ import { requireCurrentLegalAcceptance, LegalAcceptanceError } from "@/features/
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { and, eq, isNull } from "drizzle-orm";
+import { after } from "next/server";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import { auth } from "@/lib/auth";
 import { db } from "@/db";
 import { organizations, organizationMembers, sites, auditEvents } from "@/db/schema";
 import { resolveActor } from "@/lib/authz/membership";
 import { can } from "@/lib/authz/policy";
 import { logger } from "@/lib/observability/logger";
+import { configuredAdminEmails } from "@/lib/config/runtime";
+import { sendEmail } from "@/lib/email/client";
+import { renderAdminUserAlert } from "@/lib/email/templates";
+import { publicAppOrigin } from "@/lib/config/public-origin";
 import {
   organizationInputSchema,
   siteInputSchema,
@@ -85,6 +90,35 @@ export async function createOrganizationAction(
       reason: error instanceof Error ? error.message : "unknown",
     });
     return { error: "We couldn't create the organization. Please try again." };
+  }
+
+  const orgName = parsed.data.name;
+  try {
+    after(async () => {
+      try {
+        const userResult = await db().execute(sql`SELECT email, to_jsonb(u)->>'name' as name FROM neon_auth."user" u WHERE u.id::text=${authUserId} LIMIT 1`);
+        const user = userResult.rows[0] as { email?: string; name?: string } | undefined;
+        const admins = configuredAdminEmails();
+        const alert = renderAdminUserAlert({
+          kind: "organization-created",
+          userName: user?.name || "Member",
+          userEmail: user?.email || "unknown",
+          organizationName: orgName,
+          baseUrl: publicAppOrigin(),
+        });
+        for (const admin of admins) {
+          await sendEmail({
+            to: admin,
+            ...alert,
+            idempotencyKey: `admin-new-org/${organizationId}`,
+          });
+        }
+      } catch (err) {
+        logger.error("Failed to notify admin of new organization", { error: err instanceof Error ? err.message : String(err) });
+      }
+    });
+  } catch {
+    // If called outside request scope, do not block organization creation
   }
 
   revalidatePath("/workspace");

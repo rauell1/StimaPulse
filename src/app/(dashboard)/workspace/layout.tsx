@@ -159,9 +159,13 @@ export default async function WorkspaceLayout({
       ) : (
         <div className="workspace-standalone shell" id="ws-main" tabIndex={-1}>
           {claimAvailable && <V1ClaimCard />}
-          <p><Link href="/account">Account settings, privacy and deletion</Link></p>
           <LegalAcceptanceCard />
           <OnboardingForm />
+          <p style={{ marginTop: "2rem", textAlign: "center", fontSize: "0.85rem" }}>
+            <Link href="/account" style={{ color: "var(--muted)" }}>
+              Account settings, privacy and deletion
+            </Link>
+          </p>
         </div>
       )}
 

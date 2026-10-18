@@ -361,3 +361,41 @@ export function renderCustomerNotice(input: { kind: "plan-renewal" | "plan-expir
   const url = `${publicAppOrigin(input.baseUrl)}${admin ? "/workspace/admin/support" : support ? "/workspace/support" : "/workspace/subscription"}`;
   return { subject: `StimaPulse: ${heading}`, html: layout({ heading, previewText: heading, baseUrl: input.baseUrl, footerLinks: [], bodyHtml: lines.map(line => `<tr><td style="padding-bottom:14px">${escapeHtml(line)}</td></tr>`).join(""), cta: { label: support ? "View support request" : "View plan and usage", url } }), text: `${heading}\n\n${lines.join("\n\n")}\n\n${url}${textFooter([], input.baseUrl)}` };
 }
+
+export function renderAdminUserAlert(input: {
+  kind: "account-created" | "organization-created";
+  userName: string;
+  userEmail: string;
+  organizationName?: string;
+  baseUrl: string;
+}): BrandedEmail {
+  const isOrg = input.kind === "organization-created";
+  const heading = isOrg ? "New organization onboarded" : "New VIP account registered";
+  const subject = isOrg
+    ? `[StimaPulse] New workspace: ${input.organizationName ?? "Organization"}`
+    : `[StimaPulse] New user registered: ${input.userName} (${input.userEmail})`;
+  const lines = isOrg
+    ? [
+        `Organization: ${input.organizationName}.`,
+        `Owner: ${input.userName} (${input.userEmail}).`,
+        "This organization was just set up. If this buyer purchased via Tihada M-Pesa, confirm their payment reference in Plan requests & payments to activate their Pro plan.",
+      ]
+    : [
+        `Name: ${input.userName}.`,
+        `Email: ${input.userEmail}.`,
+        "This user accepted their private invitation and created their account. They will now proceed to name their organization.",
+      ];
+  const url = `${publicAppOrigin(input.baseUrl)}${isOrg ? "/workspace/admin/plan-requests" : "/workspace/admin/invites"}`;
+  return {
+    subject,
+    html: layout({
+      heading,
+      previewText: subject,
+      baseUrl: input.baseUrl,
+      footerLinks: [],
+      bodyHtml: lines.map((line) => `<tr><td style="padding-bottom:14px">${escapeHtml(line)}</td></tr>`).join(""),
+      cta: { label: isOrg ? "Review & Activate Pro" : "View Invitations", url },
+    }),
+    text: `${heading}\n\n${lines.join("\n\n")}\n\n${url}${textFooter([], input.baseUrl)}`,
+  };
+}

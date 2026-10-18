@@ -4,6 +4,11 @@ import { consumeInvitation } from "@/features/access-invitations/service";
 import { readBoundedText, RequestBodyError } from "@/lib/security/request-body";
 import { signUpSchema } from "@/features/authentication/schemas/credentials";
 import { signUpRateLimiter, getClientIp, rateLimitKey, rateLimitUnavailableResponse, tooManyRequestsResponse } from "@/lib/security/rate-limit";
+import { after } from "next/server";
+import { configuredAdminEmails } from "@/lib/config/runtime";
+import { sendEmail } from "@/lib/email/client";
+import { renderAdminUserAlert } from "@/lib/email/templates";
+import { logger } from "@/lib/observability/logger";
 
 export const runtime = "nodejs";
 const handler = auth.handler();
@@ -38,6 +43,34 @@ export async function POST(request: Request) {
     if (!response.ok) return failure("Account setup did not finish. If you already have an account, sign in. Otherwise ask for a new invitation.", 400);
     await recordSignupAcceptance(response, manifest, "private-invitation");
     response.headers.set("Cache-Control", "no-store");
+
+    const userName = parsed.data.name;
+    const userEmail = parsed.data.email;
+    try {
+      after(async () => {
+        try {
+          const admins = configuredAdminEmails();
+          const alert = renderAdminUserAlert({
+            kind: "account-created",
+            userName,
+            userEmail,
+            baseUrl: origin,
+          });
+          for (const admin of admins) {
+            await sendEmail({
+              to: admin,
+              ...alert,
+              idempotencyKey: `admin-new-account/${userEmail}`,
+            });
+          }
+        } catch (err) {
+          logger.error("Failed to notify admin of new account", { error: err instanceof Error ? err.message : String(err) });
+        }
+      });
+    } catch {
+      // If called outside request scope (e.g. in certain test runners), do not block signup
+    }
+
     return response;
   } catch {
     return failure("Account setup could not finish. If the account was created, sign in and review the terms; otherwise ask for a new invitation.", 503);
