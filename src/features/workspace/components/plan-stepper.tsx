@@ -369,6 +369,7 @@ export function PlanStepper({
           )}
         </div>
 
+        <div className="assessment-section-column">
         {/* Section: Grid & Tariff */}
         <details className="calc-section" open>
           <summary>Electricity supply and price</summary>
@@ -476,85 +477,8 @@ export function PlanStepper({
           </div>
         </details>
 
-        {/* Section: Electricity use and backup */}
-        <details className="calc-section" open>
-          <summary>Electricity use and backup</summary>
-          <div className="calc-section-body">
-            <NumberField label="Daily electricity use" hint="Find the kWh used on your electricity bill and divide by the number of days. Starting values are estimates; replace them with your own." suffix="kWh/day" value={draft.dailyLoadKwh} step={1} onChange={(v) => update("dailyLoadKwh", v)} />
-            <ApplianceLoadBuilder onApply={profile=>{ update("measuredLoadKwByHour",profile.hourlyKw);update("measuredLoadSource",profile.source);update("dailyLoadKwh",profile.dailyKwh);update("peakLoadKw",profile.peakKw); }} />
-            <NumberField label="Highest power needed" suffix="kW" value={draft.peakLoadKw} step={0.5} onChange={(v) => update("peakLoadKw", v)} hint="Everything that can run at the same time." />
-            <NumberField label="Power needed during an outage" suffix="kW" value={draft.essentialLoadKw} step={0.5} max={draft.peakLoadKw} onChange={(v) => update("essentialLoadKw", v)} hint="Only what must keep running in a power cut." />
-            <NumberField label="How long should backup last?" suffix="hours" value={draft.backupHours} step={0.5} max={168} onChange={(v) => update("backupHours", v)} />
-            <label>
-              <span className="field-name">When do you use most electricity?</span>
-              <select value={draft.loadShape} onChange={(e) => update("loadShape", e.target.value as LoadShapeId)}>
-                {Object.entries(LOAD_SHAPES).map(([id, s]) => (
-                  <option key={id} value={id}>{s.label}</option>
-                ))}
-              </select>
-              <small className="field-hint">Used unless you upload meter readings.</small>
-            </label>
-            <MeasuredLoadImport onImport={(profile) => {
-              update("measuredLoadKwByHour", profile.hourlyKw);
-              update("measuredLoadSource", profile.source);
-              update("dailyLoadKwh", profile.dailyKwh);
-              update("peakLoadKw", profile.peakKw);
-            }} />
-            {draft.measuredLoadSource ? <p className="report-note">Using load profile from {draft.measuredLoadSource}.</p> : null}
-
-            {/* EV Charging - optional toggle */}
-            <div className="calc-ev-toggle">
-              <Toggle
-                label="EV charging on site"
-                checked={showEv}
-                onChange={(v) => {
-                  setShowEv(v);
-                  if (!v) {
-                    update("evChargerCount", 0);
-                    update("evDaytimeFlexibleKwh", 0);
-                    update("evEveningKwh", 0);
-                  }
-                }}
-              />
-              {showEv && (
-                <div className="calc-ev-fields">
-                  <label>
-                    <span className="field-name">Typical charging setup</span>
-                    <select
-                      defaultValue=""
-                      onChange={(e) => {
-                        const preset = EV_FLEET_PRESETS.find((p) => p.id === e.target.value);
-                        if (preset) {
-                          update("evChargerCount", preset.chargerCount);
-                          update("evChargerPowerKw", preset.chargerPowerKw);
-                          update("evDaytimeFlexibleKwh", preset.daytimeFlexibleKwh);
-                          update("evEveningKwh", preset.eveningKwh);
-                        }
-                      }}
-                    >
-                      <option value="">Custom configuration</option>
-                      {EV_FLEET_PRESETS.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.name} ({p.chargerCount}x {p.chargerPowerKw} kW)
-                        </option>
-                      ))}
-                    </select>
-                    <small className="field-hint">
-                      Pre-configured operating profiles for Kenyan boda stages and commercial EV delivery depots.
-                    </small>
-                  </label>
-                  <NumberField label="Number of chargers" value={draft.evChargerCount} onChange={(v) => update("evChargerCount", Math.round(v))} />
-                  <NumberField label="Charger power" suffix="kW" value={draft.evChargerPowerKw} step={0.5} onChange={(v) => update("evChargerPowerKw", v)} />
-                  <NumberField label="Daytime solar charging" suffix="kWh/day, 08:00-17:00" value={draft.evDaytimeFlexibleKwh} onChange={(v) => update("evDaytimeFlexibleKwh", v)} hint="Sessions eligible to shift into solar surplus hours." />
-                  <NumberField label="Evening charging" suffix="kWh/day, 18:00-23:00" value={draft.evEveningKwh} onChange={(v) => update("evEveningKwh", v)} hint="Fixed sessions not eligible for solar shifting." />
-                </div>
-              )}
-            </div>
-          </div>
-        </details>
-
         {/* Section: Site & Solar */}
-        <details className="calc-section" open>
+        <details className="calc-section assessment-location-section" open>
           <summary>Location and sunshine</summary>
           <div className="calc-section-body">
             <p className="field-hint">Sunlight starts with a regional estimate. Review it if you have measurements for this location.</p>
@@ -639,6 +563,83 @@ export function PlanStepper({
             </details>
           </div>
         </details>
+        </div>
+
+        {/* Section: Electricity use and backup */}
+        <details className="calc-section" open>
+          <summary>Electricity use and backup</summary>
+          <div className="calc-section-body">
+            <NumberField label="Daily electricity use" hint="Find the kWh used on your electricity bill and divide by the number of days. Starting values are estimates; replace them with your own." suffix="kWh/day" value={draft.dailyLoadKwh} step={1} onChange={(v) => update("dailyLoadKwh", v)} />
+            <ApplianceLoadBuilder onApply={profile=>{ update("measuredLoadKwByHour",profile.hourlyKw);update("measuredLoadSource",profile.source);update("dailyLoadKwh",profile.dailyKwh);update("peakLoadKw",profile.peakKw); }} />
+            <NumberField label="Highest power needed" suffix="kW" value={draft.peakLoadKw} step={0.5} onChange={(v) => update("peakLoadKw", v)} hint="Everything that can run at the same time." />
+            <NumberField label="Power needed during an outage" suffix="kW" value={draft.essentialLoadKw} step={0.5} max={draft.peakLoadKw} onChange={(v) => update("essentialLoadKw", v)} hint="Only what must keep running in a power cut." />
+            <NumberField label="How long should backup last?" suffix="hours" value={draft.backupHours} step={0.5} max={168} onChange={(v) => update("backupHours", v)} />
+            <label>
+              <span className="field-name">When do you use most electricity?</span>
+              <select value={draft.loadShape} onChange={(e) => update("loadShape", e.target.value as LoadShapeId)}>
+                {Object.entries(LOAD_SHAPES).map(([id, s]) => (
+                  <option key={id} value={id}>{s.label}</option>
+                ))}
+              </select>
+              <small className="field-hint">Used unless you upload meter readings.</small>
+            </label>
+            <MeasuredLoadImport onImport={(profile) => {
+              update("measuredLoadKwByHour", profile.hourlyKw);
+              update("measuredLoadSource", profile.source);
+              update("dailyLoadKwh", profile.dailyKwh);
+              update("peakLoadKw", profile.peakKw);
+            }} />
+            {draft.measuredLoadSource ? <p className="report-note">Using load profile from {draft.measuredLoadSource}.</p> : null}
+
+            {/* EV Charging - optional toggle */}
+            <div className="calc-ev-toggle">
+              <Toggle
+                label="EV charging on site"
+                checked={showEv}
+                onChange={(v) => {
+                  setShowEv(v);
+                  if (!v) {
+                    update("evChargerCount", 0);
+                    update("evDaytimeFlexibleKwh", 0);
+                    update("evEveningKwh", 0);
+                  }
+                }}
+              />
+              {showEv && (
+                <div className="calc-ev-fields">
+                  <label>
+                    <span className="field-name">Typical charging setup</span>
+                    <select
+                      defaultValue=""
+                      onChange={(e) => {
+                        const preset = EV_FLEET_PRESETS.find((p) => p.id === e.target.value);
+                        if (preset) {
+                          update("evChargerCount", preset.chargerCount);
+                          update("evChargerPowerKw", preset.chargerPowerKw);
+                          update("evDaytimeFlexibleKwh", preset.daytimeFlexibleKwh);
+                          update("evEveningKwh", preset.eveningKwh);
+                        }
+                      }}
+                    >
+                      <option value="">Enter my own numbers</option>
+                      {EV_FLEET_PRESETS.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.name} ({p.chargerCount}x {p.chargerPowerKw} kW)
+                        </option>
+                      ))}
+                    </select>
+                    <small className="field-hint">Or pick a typical setup, such as a boda boda charging stage or a delivery depot.</small>
+                  </label>
+                  <NumberField label="Number of chargers" value={draft.evChargerCount} onChange={(v) => update("evChargerCount", Math.round(v))} />
+                  <NumberField label="Charger power" suffix="kW" value={draft.evChargerPowerKw} step={0.5} onChange={(v) => update("evChargerPowerKw", v)} />
+                  <NumberField label="Daytime solar charging" suffix="kWh/day, 08:00-17:00" value={draft.evDaytimeFlexibleKwh} onChange={(v) => update("evDaytimeFlexibleKwh", v)} hint="Charging that can move to the sunny hours." />
+                  <NumberField label="Evening charging" suffix="kWh/day, 18:00-23:00" value={draft.evEveningKwh} onChange={(v) => update("evEveningKwh", v)} hint="Charging that has to happen in the evening." />
+                </div>
+              )}
+            </div>
+          </div>
+        </details>
+
         </div>
       </div>
 

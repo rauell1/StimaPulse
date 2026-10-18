@@ -876,6 +876,8 @@ details.engineering-details {
   letter-spacing: 0;
 }
 .calc-section-body label input[type="number"],
+.calc-section-body label input[type="text"],
+.calc-section-body label input:not([type]),
 .calc-section-body label select {
   width: 100%;
   box-sizing: border-box;
@@ -891,6 +893,8 @@ details.engineering-details {
   letter-spacing: 0;
 }
 .calc-section-body label input[type="number"]:focus,
+.calc-section-body label input[type="text"]:focus,
+.calc-section-body label input:not([type]):focus,
 .calc-section-body label select:focus {
   border-color: var(--moss);
   box-shadow: 0 0 0 3px #275d4a14;
@@ -1401,7 +1405,8 @@ body:has(.workspace-page) > .skip-link[href="#main-content"]{display:none}
 .guided-assessment .calc-col { min-height: 0; max-height: none; }
 .guided-assessment .calc-col[hidden] { display: none; }
 .assessment-section-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 16px; padding: 16px; }
-.assessment-section-grid > .calc-section { min-width: 0; margin: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; }
+.assessment-section-column { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.assessment-section-grid > .calc-section, .assessment-section-column > .calc-section { min-width: 0; margin: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; }
 .assessment-section-grid > .assessment-upload-section { grid-column: 1 / -1; padding: 20px; }
 .assessment-project-section { margin: 16px 16px 0; padding: 20px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
 .assessment-step-actions { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; max-width: 1180px; margin: 20px auto; }
@@ -1424,6 +1429,8 @@ body:has(.workspace-page) > .skip-link[href="#main-content"]{display:none}
 @media (max-width: 900px) {
   .assessment-section-grid { grid-template-columns: 1fr; padding: 12px; }
   .assessment-section-grid > .assessment-upload-section { grid-column: auto; }
+  .assessment-section-column { display: contents; }
+  .assessment-location-section { order: 1; }
   .assessment-project-section { margin: 12px 12px 0; }
 }
 @media print {
@@ -1697,3 +1704,44 @@ body:has(.cookie-banner-panel) { padding-bottom:var(--cookie-banner-space, 340px
 }
 .admin-risk { display:inline-block; margin-top:4px; padding:2px 8px; border-radius:999px; background:var(--warning-surface); color:var(--warning); font-size:11px; font-weight:700; }
 .admin-responsive a:focus-visible, .admin-responsive input:focus-visible, .admin-responsive select:focus-visible, .admin-responsive textarea:focus-visible, .admin-responsive button:focus-visible { outline:3px solid var(--moss) !important; outline-offset:2px; }
+
+/* Optional extras inside assessment sections share one compact card style */
+.calc-section-body > .simple-disclosure,
+.calc-section-body .solar-override {
+  margin: 0;
+  padding: 0;
+  border: 1px solid #dce2d8;
+  border-radius: 10px;
+  background: #fff;
+  overflow: hidden;
+}
+.calc-section-body > .simple-disclosure > summary,
+.calc-section-body .solar-override > summary {
+  padding: 11px 14px;
+  background: #f1f5ee;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  list-style: none;
+}
+.calc-section-body > .simple-disclosure > summary::-webkit-details-marker,
+.calc-section-body .solar-override > summary::-webkit-details-marker { display: none; }
+.calc-section-body > .simple-disclosure > summary::after,
+.calc-section-body .solar-override > summary::after { content: "+"; float: right; color: var(--moss); font-weight: 700; }
+.calc-section-body > .simple-disclosure[open] > summary::after,
+.calc-section-body .solar-override[open] > summary::after { content: "\2212"; }
+.calc-section-body > .simple-disclosure[open] > summary,
+.calc-section-body .solar-override[open] > summary { border-bottom: 1px solid #dce4d7; }
+.calc-section-body > .simple-disclosure[open],
+.calc-section-body .solar-override[open] { padding: 0 14px 14px; }
+.calc-section-body > .simple-disclosure[open] > summary,
+.calc-section-body .solar-override[open] > summary { margin: 0 -14px; }
+.calc-section-body > .simple-disclosure > :not(summary),
+.calc-section-body .solar-override > :not(summary) { margin-top: 12px; }
+
+/* Equipment list rows: name across the top, four numbers in a 2x2 grid */
+.appliance-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.appliance-row .appliance-name { grid-column: 1 / -1; }
+.appliance-row .link-button { grid-column: 1 / -1; justify-self: start; }
+.appliance-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.appliance-actions .oauth-button { width: auto; padding: 10px 14px; }
