@@ -83,7 +83,7 @@ export function AuthForm({ registrationsEnabled = false }: { registrationsEnable
         <p className="eyebrow"><span /> Secure project access</p>
         <h1>Welcome back.</h1>
         <p className="auth-intro">
-          Plan solar, storage, and charging infrastructure with one clear engineering model.
+          Plan solar, backup and EV charging, then compare supplier quotes.
         </p>
 
         {view === "waitlist" ? (

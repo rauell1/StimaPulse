@@ -55,7 +55,7 @@ export default function HowItWorksPage() {
       <p>StimaPulse breaks a big energy purchase into small, clear steps. Start with a free estimate, build a plan you can share, then compare supplier quotes on the same basis.</p>
     </header>
 
-    <section className="shell" aria-labelledby="business-heading">
+    <section className={`${styles.section} ${styles.afterCalculator} shell`} aria-labelledby="business-heading">
       <div className={styles.head}>
         <p className="eyebrow"><span /> For businesses</p>
         <h2 id="business-heading">Five steps, and you can stop after any of them.</h2>
@@ -74,33 +74,32 @@ export default function HowItWorksPage() {
       </div>
     </section>
 
-    <section className={`${styles.section} shell`} aria-labelledby="supplier-heading">
-      <div className={styles.head}>
-        <p className="eyebrow"><span /> For suppliers and installers</p>
-        <h2 id="supplier-heading">Quote once, against a clear request.</h2>
-        <p>When a business invites you to quote, StimaPulse gives you the requirements in one place instead of a long email thread.</p>
-      </div>
-      <ol className={styles.steps}>
-        {supplierSteps.map(([title, text], index) => <li key={title}>
-          <span className={styles.stepNum} aria-hidden="true">{index + 1}</span>
-          <h3>{title}</h3>
-          <p>{text}</p>
-        </li>)}
-      </ol>
-    </section>
-
     <section className={`${styles.why} shell`} aria-labelledby="limits-heading">
       <div className={styles.head}>
         <p className="eyebrow"><span /> What to expect</p>
         <h2 id="limits-heading">Honest about what it does today.</h2>
         <p>StimaPulse is planning software. It helps you decide and buy well; it does not replace the people who build the system.</p>
       </div>
-      <div className={styles.whyGrid}>
+      <div className={`${styles.whyGrid} ${styles.whyGridThree}`}>
         <article><h3>Estimates, clearly labelled</h3><p>Results use reviewed KPLC tariffs and Kenyan solar data. They are planning figures, and the report says what still needs checking on site.</p></article>
         <article><h3>A licensed professional still signs off</h3><p>A site survey, electrical protection design, installation and commissioning remain the job of qualified, licensed professionals.</p></article>
-        <article><h3>Coming next</h3><p>Automatic searches for the best system size, and live monitoring connections to inverters and meters, are being added. Until then the product says clearly when they are unavailable.</p></article>
         <article><h3>See how we calculate</h3><p>The methods, data sources and limits behind every number are published on the <Link href="/methodology">methodology page</Link>.</p></article>
       </div>
+    </section>
+
+    <section className={`${styles.section} shell`} aria-labelledby="supplier-heading">
+      <div className={styles.head}>
+        <p className="eyebrow"><span /> For suppliers and installers</p>
+        <h2 id="supplier-heading">Quote once, against a clear request.</h2>
+        <p>When a business invites you to quote, StimaPulse gives you the requirements in one place instead of a long email thread.</p>
+      </div>
+      <ol className={`${styles.steps} ${styles.stepsFour}`}>
+        {supplierSteps.map(([title, text], index) => <li key={title}>
+          <span className={styles.stepNum} aria-hidden="true">{index + 1}</span>
+          <h3>{title}</h3>
+          <p>{text}</p>
+        </li>)}
+      </ol>
     </section>
 
     <NextStep />
