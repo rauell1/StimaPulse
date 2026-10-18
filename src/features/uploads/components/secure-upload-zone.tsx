@@ -2,7 +2,6 @@
 
 import { useState, useRef } from "react";
 import { createUploadPath } from "../actions";
-import { upload } from "@vercel/blob/client";
 import { AI_DATA_USE_ATTESTATION, ALLOWED_MIME_TYPES, MAX_UPLOAD_SIZE } from "../schemas";
 
 export interface SecureUploadZoneProps {
@@ -50,6 +49,8 @@ export function SecureUploadZone({ onUploadSuccess, onUploadError, allowAiAnalys
     setProgress(0);
 
     try {
+      // Loaded on first upload so the blob client does not weigh down the assessment page.
+      const { upload } = await import("@vercel/blob/client");
       const newBlob = await upload(await createUploadPath(), file, {
         access: "private",
         contentType: file.type,

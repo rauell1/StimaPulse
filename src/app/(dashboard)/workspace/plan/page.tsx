@@ -37,17 +37,22 @@ export default async function PlanPage({
   }
 
   const planData = await safeQuery("assessment plan", () =>
-    Promise.all([listSites(organization.id), listApprovedTariffs(organization.id), loadSizingCatalog(organization.id), loadKplcCatalog()]),
+    Promise.all([
+      listSites(organization.id),
+      listApprovedTariffs(organization.id),
+      loadSizingCatalog(organization.id),
+      loadKplcCatalog(),
+      db().select().from(uploadedAssets)
+        .where(eq(uploadedAssets.organizationId, organization.id))
+        .orderBy(desc(uploadedAssets.createdAt))
+        .limit(10),
+    ]),
   );
   if (!planData.ok) return <DegradedNotice />;
-  const [allSites, approvedTariffs, catalog, tariffCatalog] = planData.data;
+  const [allSites, approvedTariffs, catalog, tariffCatalog, orgAssets] = planData.data;
   const energySites = allSites.filter(hasEnergySystems);
   const initialSiteId = energySites.find(site => site.id === params.site)?.id ?? energySites[0]?.id;
 
-  const orgAssets = await db().select().from(uploadedAssets)
-    .where(eq(uploadedAssets.organizationId, context.organization!.id))
-    .orderBy(desc(uploadedAssets.createdAt))
-    .limit(10);
 
   if (energySites.length === 0) {
     return (
