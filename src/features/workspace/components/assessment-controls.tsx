@@ -1,11 +1,13 @@
 "use client";
 
+import { useState } from "react";
+
 import { MONTH_NAMES, solarResourceFor } from "@/domain/solar-resource";
 import { shadeGridFor, shadingLossFrac, SHADE_PRESETS } from "@/domain/shading";
 import { seasonalProfileFor, type PlanDraft } from "@/features/workspace/plan-draft";
 
 export function NumberField({
-  label, value, onChange, min = 0, max, step = 1, suffix, hint,
+  label, value, onChange, min = 0, max, step = 1, suffix, hint, placeholder, blankWhenZero = false,
 }: {
   label: string;
   value: number;
@@ -15,11 +17,29 @@ export function NumberField({
   step?: number;
   suffix?: string;
   hint?: string;
+  placeholder?: string;
+  /** Shows an empty box (with the placeholder) instead of 0 until a value is entered. */
+  blankWhenZero?: boolean;
 }) {
+  const display = (n: number) => (!Number.isFinite(n) || (blankWhenZero && n === 0) ? "" : String(n));
+  // Keep what the person typed (for example "0." on the way to "0.5") and
+  // only replace it when the value changes from outside the field.
+  const [text, setText] = useState(() => display(value));
+  const [shownValue, setShownValue] = useState(value);
+  if (value !== shownValue) {
+    setShownValue(value);
+    setText(display(value));
+  }
   return <label>
     <span className="field-name">{label}{suffix ? <small> ({suffix})</small> : null}</span>
-    <input type="number" value={Number.isFinite(value) ? value : ""} min={min} max={max} step={step}
-      onChange={event => { const next = event.target.valueAsNumber; onChange(Number.isFinite(next) ? next : 0); }} />
+    <input type="number" value={blankWhenZero ? text : Number.isFinite(value) ? value : ""} min={min} max={max} step={step} placeholder={placeholder}
+      onChange={event => {
+        const next = event.target.valueAsNumber;
+        const parsed = Number.isFinite(next) ? next : 0;
+        setText(event.target.value);
+        setShownValue(parsed);
+        onChange(parsed);
+      }} />
     {hint ? <small className="field-hint">{hint}</small> : null}
   </label>;
 }

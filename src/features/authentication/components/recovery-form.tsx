@@ -1,10 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { usePrivacyConsent } from "@/features/privacy-consent/context/PrivacyConsentContext";
-import { analyticsAllowed, CONSENT_STORAGE_KEY } from "@/features/privacy-consent/receipt";
-import { Analytics } from "@vercel/analytics/next";
-import { GoogleAnalytics } from "@/features/privacy-consent/components/GoogleAnalytics";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { parseRecoveryEmail, parseResetPassword, PASSWORD_MIN_LENGTH } from "@/features/authentication/schemas/credentials";
@@ -153,11 +149,3 @@ export function SessionManager() {
   return <section className="ws-card account-sessions"><h2>Active sessions</h2><p>Review devices with access to your account and revoke anything you do not recognize.</p><p role="status" aria-live="polite">{status}</p><ul>{sessions.map((session) => <li key={session.id}><div><strong>{describeDevice(session.userAgent)}, last used {new Date(session.updatedAt ?? session.createdAt ?? session.expiresAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}</strong><span>{session.ipAddress ? `IP address ${session.ipAddress}` : "IP address unavailable"}</span></div><button type="button" onClick={() => revoke(session.token)}>Revoke</button></li>)}</ul><div className="account-actions"><button type="button" onClick={revokeOthers}>Sign out other sessions</button><button type="button" onClick={revokeAll}>Sign out everywhere</button></div></section>;
 }
 
-export function ConsentAnalytics() {
-  const { categories, hasConsented } = usePrivacyConsent();
-  if (!hasConsented || !categories.analytics) return null;
-  return <><Analytics beforeSend={(event) => {
-    try { return analyticsAllowed(localStorage.getItem(CONSENT_STORAGE_KEY)) ? event : null; }
-    catch { return null; }
-  }} /><GoogleAnalytics /></>;
-}

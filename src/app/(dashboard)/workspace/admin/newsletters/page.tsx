@@ -15,7 +15,7 @@ export default async function NewslettersPage() {
   return (
     <div className={styles.container}>
       <header className={styles.header}>
-        <h1>Send Newsletter</h1>
+        <h1>Newsletters</h1>
         <p>Draft a message and send it to your targeted audiences.</p>
       </header>
 

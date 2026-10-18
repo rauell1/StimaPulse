@@ -32,18 +32,18 @@ export const dynamic = "force-dynamic";
 export default async function WorkspaceLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const context = await getWorkspaceContext();
-  const { data: session } = await auth.getSession();
+  // Independent lookups run together rather than one after another.
+  const [context, { data: session }, globalAlertMessage] = await Promise.all([
+    getWorkspaceContext(),
+    auth.getSession(),
+    // System alert banner (guarded because the table may not exist yet)
+    Promise.resolve()
+      .then(() => db().select().from(systemAlerts).where(eq(systemAlerts.isActive, true)).limit(1))
+      .then((activeAlert) => activeAlert[0]?.message ?? null)
+      // If the system_alerts table doesn't exist yet or DB is unavailable, skip the banner silently.
+      .catch(() => null),
+  ]);
   const userEmail = session?.user?.email;
-
-  // System alert banner (guarded because the table may not exist yet)
-  let globalAlertMessage: string | null = null;
-  try {
-    const activeAlert = await db().select().from(systemAlerts).where(eq(systemAlerts.isActive, true)).limit(1);
-    globalAlertMessage = activeAlert[0]?.message ?? null;
-  } catch {
-    // If the system_alerts table doesn't exist yet or DB is unavailable, skip the banner silently.
-  }
 
   // Admin impersonation banner
   let impersonation: { orgId: string; orgName: string } | null = null;
@@ -86,10 +86,10 @@ export default async function WorkspaceLayout({
       {/* Admin impersonation banner: purple and prominent */}
       {impersonation && (
         <div className="workspace-banner workspace-banner-impersonation" role="status">
-          <span>🔍 ADMIN VIEW: You are browsing as <strong>{impersonation.orgName}</strong></span>
+          <span>Administrator view: you are looking at <strong>{impersonation.orgName}</strong> as that workspace.</span>
           <form action={exitImpersonationAction}>
             <button type="submit">
-              Exit Impersonation
+              Exit and return to your workspace
             </button>
           </form>
         </div>

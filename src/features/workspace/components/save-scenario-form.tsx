@@ -1,6 +1,8 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { FormWithState } from "./form-with-state";
+import { MissingFields } from "./missing-fields";
 import { FieldError } from "./field-feedback";
 import { TariffEvidenceFields, type TariffEvidencePreset } from "./tariff-evidence-fields";
 import { calculateScenarioAction } from "@/features/workspace/scenario-actions";
@@ -21,6 +23,7 @@ export function SaveScenarioForm({
   draft,
   scenarioId,
   name, onNameChange, siteId, draftKey, onPublishingChange,
+  estimate, defaultEffectiveFrom,
 }: {
   sites: SiteOption[];
   disabled?: boolean;
@@ -32,6 +35,10 @@ export function SaveScenarioForm({
   siteId: string;
   draftKey: string;
   onPublishingChange: (publishing: boolean) => void;
+  /** The estimate, shown between the confirmation fields and the Calculate button. */
+  estimate?: ReactNode;
+  /** The bill month when known, to prefill "Prices apply from". */
+  defaultEffectiveFrom?: string;
 }) {
   if (sites.length === 0) {
     return (
@@ -54,26 +61,36 @@ export function SaveScenarioForm({
       {scenarioId && <input type="hidden" name="scenarioId" value={scenarioId} />}
       {/* The project is chosen at the top of step 1; it is submitted from here. */}
       <input type="hidden" name="siteId" value={siteId} />
-      <p className="ws-muted">Project: <strong>{sites.find(site => site.id === siteId)?.name ?? "Choose a project in step 1"}</strong></p>
-      <FieldError name="siteId" />
-      <label>
-        Assessment name
-        <input
-          name="name"
-          required
-          maxLength={200}
-          value={name}
-          onChange={event => onNameChange(event.target.value)}
-          placeholder="e.g. Main building backup plan"
-        />
-        <FieldError name="name" />
-      </label>
+      <section className="assessment-confirm" aria-labelledby="assessment-confirm-title">
+        <h3 id="assessment-confirm-title">Name and confirm your electricity price</h3>
+        <p className="ws-muted">Project: <strong>{sites.find(site => site.id === siteId)?.name ?? "Choose a project in step 1"}</strong></p>
+        <FieldError name="siteId" />
+        <label>
+          Assessment name
+          <input
+            name="name"
+            required
+            data-missing-label="Assessment name"
+            maxLength={200}
+            value={name}
+            onChange={event => onNameChange(event.target.value)}
+            placeholder="e.g. Main building backup plan"
+          />
+          <FieldError name="name" />
+        </label>
 
-      <TariffEvidenceFields key={JSON.stringify([draft.countryCode, draft.offPeakPriceMajor, draft.peakPriceMajor, draft.demandChargePerKwMajor, tariffPreset])} preset={tariffPreset} uploadHint="No web link? Describe the bill above. You can add a photo of it under Upload your bill or documents in step 1." />
-      <p>Calculating saves your inputs and prepares server results. You can leave this page and return to your project.</p>
-      <button className="primary-button" disabled={pending || disabled} aria-busy={pending}>
-        {pending ? "Starting calculation..." : "Calculate my system"}
-      </button>
+        <TariffEvidenceFields key={JSON.stringify([draft.countryCode, draft.offPeakPriceMajor, draft.peakPriceMajor, draft.demandChargePerKwMajor, tariffPreset])} preset={tariffPreset} defaultEffectiveFrom={defaultEffectiveFrom} uploadHint="No web link? Describe the bill above. You can add a photo of it under Upload your bill or documents in step 1." />
+      </section>
+
+      {estimate}
+
+      <div className="calculate-row">
+        <button className="primary-button" disabled={pending || disabled} aria-busy={pending}>
+          {pending ? "Starting calculation..." : "Calculate my system"}
+        </button>
+        <MissingFields />
+      </div>
+      <p className="field-hint">Calculating saves your inputs and takes about two minutes. You can leave this page; your results open on your project when they are ready.</p>
       {scenarioId && (
         <small className="field-hint">
           Changed inputs create a new version. Matching inputs reuse an active or completed calculation; earlier results remain available.

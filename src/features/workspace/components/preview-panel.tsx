@@ -1,8 +1,8 @@
 "use client";
 
 import { DEFAULT_SIZING_CATALOG, type SizingCatalog } from "@/domain/sizing/catalog";
-import { resultWarning } from "../result-warning";
 import { ResultSummary } from "./result-summary";
+import { explainCalculation } from "@/domain/calculation-explanation";
 import { useMemo } from "react";
 import { yieldSensitivity } from "@/domain/yield-sensitivity";
 import { runPreview } from "@/domain/engine";
@@ -91,7 +91,7 @@ export function PreviewPanel({ draft, catalog = DEFAULT_SIZING_CATALOG }: { draf
     );
   }
 
-  const { dispatch, financial, warnings } = outcome.result;
+  const { dispatch, financial } = outcome.result;
   const activeDraft = outcome.activeDraft;
   const sizing = outcome.sizing;
   if (!activeDraft || !sizing) return null;
@@ -112,8 +112,8 @@ export function PreviewPanel({ draft, catalog = DEFAULT_SIZING_CATALOG }: { draf
 
   return (
     <div className="preview-panel">
-      <ResultSummary inputs={previewInputs} outputs={outcome.result} />
-      <p className="plan-step-note">Requested backup time: {draft.backupHours} hours. This is a target, not a guarantee. Check equipment warnings before choosing a system.</p>
+      <ResultSummary inputs={previewInputs} outputs={outcome.result} showExplanation={false} />
+      <p className="plan-step-note">Requested backup time: {draft.backupHours} hours. This is a target, not a guarantee.</p>
       <details className="simple-disclosure">
         <summary>View energy and calculation details</summary>
       <p className="preview-authority" role="note">
@@ -225,17 +225,7 @@ export function PreviewPanel({ draft, catalog = DEFAULT_SIZING_CATALOG }: { draf
         </p>
       )}
 
-      {warnings.length > 0 && (
-        <ul className="preview-warnings" aria-label="Validation warnings">
-          {warnings.map((w) => (
-            <li key={w.code} className={`sev-${w.severity}`}>
-              {resultWarning(w, previewInputs, outcome.result)}
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {sizing.warnings.length > 0 ? <ul className="preview-warnings" aria-label="Equipment checks">{sizing.warnings.map((warning) => <li key={warning} className="sev-warning">{warning}</li>)}</ul> : null}
+      <InstallerChecks findings={explainCalculation(previewInputs, outcome.result)} equipmentChecks={sizing.warnings} />
     </div>
   );
 }
@@ -320,5 +310,32 @@ function SolarDispositionPanel({
         <p key={note} className="plan-step-note" role="note">{note}</p>
       ))}
     </section>
+  );
+}
+
+/**
+ * Every caution for this estimate, listed once: the calculation's own
+ * findings plus equipment checks from sizing.
+ */
+function InstallerChecks({ findings, equipmentChecks }: { findings: ReturnType<typeof explainCalculation>; equipmentChecks: readonly string[] }) {
+  const extra = equipmentChecks.filter((check) => !findings.some((finding) => finding.evidence.includes(check) || finding.title === check));
+  const count = findings.length + extra.length;
+  if (count === 0) return null;
+  const urgent = findings.filter((finding) => finding.severity === "error").length;
+  return (
+    <details className="simple-disclosure installer-checks">
+      <summary>Check with your installer ({count}){urgent > 0 ? `, ${urgent} before buying` : ""}</summary>
+      <p className="ws-muted">These come from this estimate, not from measurements at your site.</p>
+      <ul className="calculation-findings">
+        {findings.map((finding, index) => (
+          <li key={`f${index}`}>
+            <strong>{finding.severity === "error" ? "Resolve before buying: " : ""}{finding.title}</strong>
+            <p>{finding.evidence}</p>
+            <p><strong>Next step:</strong> {finding.action}</p>
+          </li>
+        ))}
+        {extra.map((check) => <li key={check}><strong>Equipment check</strong><p>{check}</p></li>)}
+      </ul>
+    </details>
   );
 }

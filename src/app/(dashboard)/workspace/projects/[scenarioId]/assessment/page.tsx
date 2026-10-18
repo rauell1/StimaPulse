@@ -59,8 +59,7 @@ export default async function ProjectAssessmentPage({
         <h1>Complete the assessment.</h1>
         <p className="ws-muted">
           Answer the guided questions to update {scenario.name}. Engineering
-          assumptions remain available inside the relevant steps. Your work saves
-          automatically as you go.
+          assumptions remain available inside the relevant steps.
         </p>
       </header>
       <ProjectJourney scenarioId={scenario.id} projectName={scenario.name} siteName={scenario.siteName} stage="assessment" proposalRunId={scenario.latestRun?.id} />

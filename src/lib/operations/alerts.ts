@@ -42,7 +42,7 @@ export async function monitorOperations(options: { test?: boolean } = {}) {
   const codes = [...new Set(reasons)].sort();
   const fingerprint = options.test ? "test" : codes.length ? createHash("sha256").update(JSON.stringify(codes)).digest("hex") : "ok";
   const event: AlertEvent = { id: randomUUID(), fingerprint, checkedAt: new Date().toISOString(),
-    lines: codes.map(code => OPERATIONS_GUIDANCE[code] ?? "An operational check needs attention. Review Environment Health.") };
+    lines: codes.map(code => OPERATIONS_GUIDANCE[code] ?? "An operational check needs attention. Review System health in the Admin hub.") };
   if (options.test) event.lines.unshift("This is a test of administrator error notifications. No jobs or files were changed.");
   if (options.test && !codes.length) event.lines.push("The monitored operational checks are currently healthy.");
   const totals = { sent: 0, suppressed: 0, failed: 0 };

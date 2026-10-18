@@ -6,6 +6,7 @@ import { systemAlerts, platformAuditEvents } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { assertPrivileged, auditPrivilegedFailure } from "@/lib/privileged-access";
+import { ConfirmSubmitButton } from "@/features/operations/confirm-submit-button";
 
 export const dynamic = "force-dynamic";
 
@@ -43,13 +44,13 @@ export default async function AlertsPage() {
   return (
     <div style={{ maxWidth: 600, display: "flex", flexDirection: "column", gap: "2rem" }}>
       <header>
-        <h1 style={{ margin: "0 0 0.5rem", fontSize: "1.5rem", color: "var(--fg)" }}>System Alerts</h1>
-        <p style={{ margin: 0, color: "var(--muted)" }}>Publish a banner that will appear across all workspaces.</p>
+        <h1 style={{ margin: "0 0 0.5rem", fontSize: "1.5rem", color: "var(--fg)" }}>Banner for all users</h1>
+        <p style={{ margin: 0, color: "var(--muted)" }}>Write a short message (for example planned maintenance). Publishing shows it at the top of every workspace for every user until you remove it. Publishing and removing are recorded in the audit log.</p>
       </header>
 
       <div style={{ background: "var(--surface)", border: "1px solid var(--line)", padding: "2rem", borderRadius: "var(--radius-lg, 12px)" }}>
         <form action={saveAlertAction} style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-          <label htmlFor="banner-message" style={{ fontWeight: 500, color: "var(--fg)" }}>Banner Message</label>
+          <label htmlFor="banner-message" style={{ fontWeight: 500, color: "var(--fg)" }}>Message</label>
           <input 
             type="text" 
             id="banner-message"
@@ -60,15 +61,15 @@ export default async function AlertsPage() {
             style={{ width: "100%", padding: "0.75rem", border: "1px solid var(--line)", borderRadius: "4px", background: "var(--surface)", color: "var(--fg)" }}
           />
           <div style={{ display: "flex", gap: "1rem", marginTop: "1rem" }}>
-            <button type="submit" name="action" value="publish" className="primary-button">Publish Alert</button>
-            <button type="submit" name="action" value="clear" className="danger-button" style={{ background: "var(--danger-surface)", color: "var(--danger)", border: "none", borderRadius: "4px", padding: "0 1rem", fontWeight: 700 }}>Clear Active Alert</button>
+            <ConfirmSubmitButton name="action" value="publish" className="primary-button" confirmMessage="Show this banner at the top of every workspace, for every signed-in user, now?">Publish banner</ConfirmSubmitButton>
+            <ConfirmSubmitButton name="action" value="clear" className="danger-button" confirmMessage="Remove the banner for everyone now?" style={{ background: "var(--danger-surface)", color: "var(--danger)", border: "none", borderRadius: "4px", padding: "0 1rem", fontWeight: 700 }}>Remove banner</ConfirmSubmitButton>
           </div>
         </form>
       </div>
 
       {current && (
         <div style={{ padding: "1rem", background: "var(--warning-surface)", color: "var(--warning)", borderRadius: "4px", border: "1px solid var(--warning)" }}>
-          <strong>Currently Active:</strong> {current}
+          <strong>Showing now:</strong> {current}
         </div>
       )}
     </div>
