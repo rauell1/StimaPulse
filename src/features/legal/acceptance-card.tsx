@@ -4,7 +4,8 @@ import Link from "next/link";
 import type { LegalOperator } from "./operator";
 import { LEGAL_DOCUMENTS } from "./documents";
 type State = { manifest?: { hash: string; operator: LegalOperator; documents: typeof LEGAL_DOCUMENTS }; receiptExists?: boolean; accepted?: boolean; acceptedAt?: string | null; error?: string };
-export function LegalAcceptanceCard() {
+/** With `onlyWhenNeeded`, the card stays hidden unless the current terms still need accepting. */
+export function LegalAcceptanceCard({ onlyWhenNeeded = false }: { onlyWhenNeeded?: boolean } = {}) {
   const [state, setState] = useState<State | null>(null);
   const [terms, setTerms] = useState(false);
   const [privacy, setPrivacy] = useState(false);
@@ -31,6 +32,7 @@ export function LegalAcceptanceCard() {
     } catch { setMessage("Acceptance was not recorded. Check your connection and try again."); }
     finally { setBusy(false); }
   }
+  if (onlyWhenNeeded && (!state || state.accepted)) return null;
   return <section className="ws-card legal-acceptance" aria-label="Legal documents and acceptance">
     <h2>Legal documents</h2><p className="ws-muted">Terms acceptance is separate from optional analytics and marketing choices.</p>
     <ul className="legal-acceptance-docs">{Object.values(state?.manifest?.documents ?? LEGAL_DOCUMENTS).map(doc => <li key={doc.version}><Link href={doc.path} target="_blank" rel="noopener noreferrer">{doc.title}</Link> <small>{doc.version}</small></li>)}</ul>

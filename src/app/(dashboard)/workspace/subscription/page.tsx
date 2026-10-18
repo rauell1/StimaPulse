@@ -42,7 +42,7 @@ export default async function SubscriptionPage() {
     </section>
     <p className="subscription-note">Your draft and planning preview do not use your calculation allowance. Choosing Calculate results uses one calculation, even if you later cancel it or it does not finish. Opening saved results does not use another calculation. Everyone uses the same calculation method.</p>
     {pending && <section className="subscription-summary"><div><h2>Request pending</h2><p>We are reviewing your request for {PLANS.pro.name}. We will arrange payment with you directly.</p></div>{manage && <PlanForm action={cancelPlanRequestAction} label="Cancel request"><input type="hidden" name="requestId" value={String(pending.id)} /></PlanForm>}</section>}
-    <LegalAcceptanceCard />
+    <LegalAcceptanceCard onlyWhenNeeded />
     <div className="subscription-plans">{Object.entries(PLANS).map(([tier, item]) => <section className={`subscription-card${tier === plan ? " is-current" : ""}`} key={tier}>
       <div className="subscription-card-head"><h2>{item.name}</h2>{tier === plan && <span className="subscription-badge">Current plan</span>}</div><p>{item.description}</p><p className="subscription-allowance"><strong>{item.calculationsPerMonth}</strong> calculations per month</p>
       {tier === "free" ? <p className="ws-muted">Planning previews, saved results and data exports.</p> : <p className="ws-muted">Word and PDF proposals, custom tariffs, optimization, procurement, fleet and financial tools.</p>}
