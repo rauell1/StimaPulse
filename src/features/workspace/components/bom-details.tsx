@@ -11,8 +11,17 @@ function formatCurrency(amount: number, currency: string): string {
     : formatNumber(amount, null, { maximumFractionDigits: 0 });
 }
 
+/** "252 module" reads as "252 modules"; short unit symbols such as m or kWh stay as they are. */
+function quantityLabel(quantity: number, unit: string) {
+  const plural = quantity !== 1 && /^[a-z]{3,}$/.test(unit) && !unit.endsWith("s");
+  return `${formatNumber(quantity)} ${plural ? `${unit}s` : unit}`;
+}
+
 export function BomDetails({ sizing }: { sizing: BuildableSystem }) {
-  const { cost, bom, cables, constraints, warnings } = sizing;
+  const { cost, bom, cables, constraints } = sizing;
+  // Compatibility results already have their own card above, so they are not repeated in the notes.
+  const shownChecks = new Set((sizing.equipmentCompatibility ?? []).map(check => check.message));
+  const warnings = sizing.warnings.filter(warning => !shownChecks.has(warning.replace(/^(Not assessed|Compatibility failed): /, "")));
   const cableCircuits = [
     { name: "PV string run", result: cables.pvString },
     { name: "DC main trunk", result: cables.dcMain },
@@ -26,7 +35,7 @@ export function BomDetails({ sizing }: { sizing: BuildableSystem }) {
     ["Balance of system", cost.bos],
     ["Installation and labour", cost.installation],
     ["VAT", cost.vat],
-    ["Total turnkey CAPEX", cost.total],
+    ["Total installed cost", cost.total],
   ] as const;
 
   return (
@@ -55,7 +64,7 @@ export function BomDetails({ sizing }: { sizing: BuildableSystem }) {
                     <span className="item-name">{item.description}</span>
                     <span className="item-spec">{item.specification}</span>
                   </th>
-                  <td className="num">{formatNumber(item.quantity)} {item.unit}</td>
+                  <td className="num">{quantityLabel(item.quantity, item.unit)}</td>
                   <td className="num">{formatCurrency(item.unitPrice, "")}</td>
                   <td className="num"><strong>{formatCurrency(item.total, "")}</strong></td>
                 </tr>
@@ -70,19 +79,20 @@ export function BomDetails({ sizing }: { sizing: BuildableSystem }) {
       </section>
 
       <section className="bom-section" aria-labelledby="cost-breakdown-title">
-        <h4 id="cost-breakdown-title">2. Turnkey cost breakdown ({cost.currency})</h4>
+        <h4 id="cost-breakdown-title">2. Cost breakdown ({cost.currency})</h4>
         <dl className="cost-breakdown">
           {costItems.map(([label, amount]) => (
             <div key={label}>
               <dt>{label}</dt>
-              <dd>{formatCurrency(amount, label === "Total turnkey CAPEX" ? cost.currency : "")}</dd>
+              <dd>{formatCurrency(amount, label === "Total installed cost" ? cost.currency : "")}</dd>
             </div>
           ))}
         </dl>
       </section>
 
       <section className="bom-section" aria-labelledby="cable-schedule-title">
-        <h4 id="cable-schedule-title">3. IEC 60364-5-52 cable engineering schedule</h4>
+        <h4 id="cable-schedule-title">3. Cable sizes</h4>
+        <p className="bom-provenance">Sized to IEC 60364-5-52 for current and voltage drop.</p>
         <div className="data-table-wrap" tabIndex={0} aria-label="Scrollable cable engineering schedule">
           <table className="data-table">
             <caption className="visually-hidden">Cable sizing calculations and compliance status</caption>
@@ -110,7 +120,7 @@ export function BomDetails({ sizing }: { sizing: BuildableSystem }) {
                     <td className="num">{item.result.actualDropPct.toFixed(2)}% (limit {item.result.maxDropPct}%)</td>
                     <td>
                       <span className={`status-pill ${failed ? "warning" : "success"}`}>
-                        {failed ? "Review needed" : "Checks passed"}
+                        {failed ? "Review needed" : "Passed"}
                       </span>
                     </td>
                   </tr>
@@ -122,11 +132,16 @@ export function BomDetails({ sizing }: { sizing: BuildableSystem }) {
       </section>
 
       <section className="bom-section engineering-rules" aria-labelledby="engineering-rules-title">
-        <h4 id="engineering-rules-title">Design rationale and engineering rules</h4>
+        <h4 id="engineering-rules-title">How the system was sized</h4>
         <ul>
           {constraints.map((constraint) => <li key={constraint}>{constraint}</li>)}
-          {warnings.map((warning) => <li className="warning" key={warning}>{warning}</li>)}
         </ul>
+        {warnings.length > 0 && <>
+          <h5>Also check with your installer</h5>
+          <ul className="engineering-rules-checks">
+            {warnings.map((warning) => <li key={warning}>{warning}</li>)}
+          </ul>
+        </>}
       </section>
     </div>
   );
