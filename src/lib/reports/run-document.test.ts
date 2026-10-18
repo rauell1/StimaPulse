@@ -60,7 +60,8 @@ describe("saved run document exports", () => {
         expect(word.includes(escape(line).replace(/&#x27;/g, "&apos;")), `Word proposal missing: ${line}`).toBe(true);
       }
     }
-    expect(imageSources).toHaveLength(model.sections.flatMap(s => s.figures ?? []).length + 1);
+    // The web cover no longer repeats the system diagram; it appears once, as a numbered figure.
+    expect(imageSources).toHaveLength(model.sections.flatMap(s => s.figures ?? []).length);
     const parser = new PDFParse({ data: await renderPdfDocument(model) });
     try {
       const { text } = await parser.getText();
