@@ -14,23 +14,23 @@ export const metadata: Metadata = pageMetadata({
 
 const businessSteps = [
   {
-    title: "Estimate from your bill",
-    tag: "Free calculator",
+    title: "Quick estimate",
+    tag: "Level 1 · Free calculator",
     text: "Enter your monthly KPLC bill, your tariff and how much power you use in daylight. You get a first answer on system size, backup, savings and payback.",
   },
   {
-    title: "Describe your power needs",
-    tag: "Workspace",
-    text: "In the workspace, add your location, your monthly use or an equipment list, the tariff you are on and what must keep running in an outage. Your draft saves as you go.",
+    title: "Quick quote",
+    tag: "Level 2 · Single screen",
+    text: "Need transparent pricing right away? Enter your essential loads and backup hours for a complete, itemized bill of materials and turnkey cost.",
   },
   {
-    title: "Choose and compare a system",
-    tag: "Workspace",
-    text: "Pick solar, battery and inverter options and see the upfront cost, first-year savings and payback. Compare alternatives side by side, with warnings when information is missing.",
+    title: "Full assessment",
+    tag: "Level 3 · Engineering depth",
+    text: "Model complex sites with an 8,760-hour hourly dispatch simulation, equipment compatibility checks, and custom solar shading.",
   },
   {
-    title: "Share a clear report",
-    tag: "Web report free, Word and PDF on Pro",
+    title: "Share a clear proposal",
+    tag: "Deliverable",
     text: "Every saved result keeps its assumptions, charts and equipment checks together, so a director, board or lender can see what the numbers rest on.",
   },
   {

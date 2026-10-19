@@ -185,7 +185,16 @@ export function SolarCalculator({ tariffs, defaultTariff, monthlyPeakSunHours, r
               <tbody>{estimate.months.map(m => <tr key={m.month}><th scope="row">{MONTHS[m.month - 1]}</th><td>{num(m.generationKwh)}</td><td>{num(m.usedKwh)}</td><td>{kes(m.savingsKes)}</td></tr>)}</tbody>
             </table></div></details>
           </figure>
-          <div className={styles.calcNext}><p>Next: turn this into a full plan with your real load, equipment options and supplier quotes.</p><Link className="primary-button" href="/how-it-works">Plan it properly <span aria-hidden="true">→</span></Link></div>
+          <div className={styles.calcNext}>
+            <div>
+              <strong>Want the full picture? Create a workspace</strong>
+              <p>Ready to go deeper? Get a single-screen quick quote with a bill of materials, or start a full engineering simulation.</p>
+            </div>
+            <div className={styles.calcNextActions}>
+              <Link className="primary-button" href="/workspace/quick-sizing">Get a quick quote <span aria-hidden="true">→</span></Link>
+              <Link className={styles.calcNextSecondary} href="/workspace/plan">Full assessment <span aria-hidden="true">→</span></Link>
+            </div>
+          </div>
         </>}
         <p id="calculator-note" className={styles.calcNote}>Estimate only. It uses {resourceLabel}, a {Math.round(ESTIMATE_ASSUMPTIONS.performanceRatio * 100)}% performance ratio and reviewed KPLC all-in energy rates. Fixed and demand charges, shading, export credit and tariff changes are not included.</p>
       </div>
