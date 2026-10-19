@@ -8,6 +8,7 @@ import { DegradedNotice } from "@/features/workspace/components/degraded-notice"
 import { SimulationCockpit } from "@/features/workspace/components/simulation-cockpit";
 import Link from "next/link";
 import { EngineeringEvidence } from "@/features/workspace/components/engineering-evidence";
+import { LevelStepBack } from "@/features/workspace/components/level-badge";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Simulation" };
@@ -50,6 +51,7 @@ export default async function SimulatePage({ searchParams }: { searchParams: Pro
         catalog={catalog}
       />
       <EngineeringEvidence />
+      <LevelStepBack href="/workspace#quick-estimate" />
     </main>
   );
 }

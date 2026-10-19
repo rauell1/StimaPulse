@@ -187,8 +187,8 @@ export function SolarCalculator({ tariffs, defaultTariff, monthlyPeakSunHours, r
           </figure>
           <div className={styles.calcNext}>
             <div>
-              <strong>Ready to go deeper?</strong>
-              <p>Get a single-screen quick quote with a bill of materials, or start a full engineering simulation.</p>
+              <strong>Want the full picture? Create a workspace</strong>
+              <p>Ready to go deeper? Get a single-screen quick quote with a bill of materials, or start a full engineering simulation.</p>
             </div>
             <div className={styles.calcNextActions}>
               <Link className="primary-button" href="/workspace/quick-sizing">Get a quick quote <span aria-hidden="true">→</span></Link>

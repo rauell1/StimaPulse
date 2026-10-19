@@ -31,6 +31,7 @@ describe("Marketing homepage and how it works depth levels (PR 7)", () => {
       "utf-8",
     );
 
+    expect(source).toContain("Want the full picture? Create a workspace");
     expect(source).toContain("Ready to go deeper?");
     expect(source).toContain("/workspace/quick-sizing");
     expect(source).toContain("Get a quick quote");
