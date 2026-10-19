@@ -29,16 +29,16 @@
   justify-self: end;
   max-width: 520px;
   margin: 0;
-  color: #9f2929;
+  color: light-dark(#9f2929, #f88e86);
   font-size: var(--text-xs);
 }
 
 .review {
   min-width: 0;
   padding: 18px;
-  border: 1px solid #b9d4c8;
+  border: 1px solid light-dark(#b9d4c8, #4a5550);
   border-radius: var(--radius-md);
-  background: #f2f8f5;
+  background: light-dark(#f2f8f5, #1c1e1d);
   color: var(--ink);
   font-size: var(--text-xs);
   line-height: 1.55;
@@ -64,7 +64,7 @@
   gap: 7px 22px;
   margin: 14px 0 0;
   padding: 14px 0 0;
-  border-top: 1px solid #cdded6;
+  border-top: 1px solid light-dark(#cdded6, #404743);
   list-style: none;
 }
 
@@ -86,7 +86,7 @@
   gap: 10px;
   margin-top: 18px;
   padding-top: 14px;
-  border-top: 1px solid #cdded6;
+  border-top: 1px solid light-dark(#cdded6, #404743);
   color: var(--ink);
   font-weight: 600;
 }

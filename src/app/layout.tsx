@@ -15,6 +15,8 @@ const gelasio = Gelasio({ subsets: ["latin"], variable: "--font-gelasio", displa
 
 export const viewport: Viewport = {
   themeColor: "#13241F",
+  // Pages follow the device light or dark setting; see docs/DESIGN_TOKENS.md.
+  colorScheme: "light dark",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,

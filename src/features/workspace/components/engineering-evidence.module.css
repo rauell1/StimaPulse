@@ -35,7 +35,7 @@
   font-size: var(--text-sm);
   font-weight: 700;
   color: var(--ink, var(--ink));
-  background: #f1f5f2;
+  background: light-dark(#f1f5f2, #1e201f);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -45,7 +45,7 @@
 }
 
 .disclosureSummary:hover {
-  background: #e6ede8;
+  background: light-dark(#e6ede8, #252826);
 }
 
 .disclosureSummary::-webkit-details-marker {
@@ -155,9 +155,9 @@
 .warningNotice {
   padding: 12px 16px;
   border-radius: var(--radius-sm);
-  background: #fff8eb;
-  border: 1px solid #f6d89e;
-  color: #8c5310;
+  background: light-dark(#fff8eb, #1e1c16);
+  border: 1px solid light-dark(#f6d89e, #4c4028);
+  color: light-dark(#8c5310, #dc9e63);
   font-size: var(--text-xs);
   line-height: 1.5;
   margin: 0;
@@ -167,7 +167,7 @@
   padding: 12px 16px;
   border-radius: var(--radius-sm);
   background: var(--success-surface);
-  border: 1px solid #bbf7d0;
+  border: 1px solid light-dark(#bbf7d0, #263e2f);
   color: var(--success);
   font-size: var(--text-xs);
   line-height: 1.5;
@@ -215,7 +215,7 @@
 }
 
 .diffPositive {
-  color: #1b663e;
+  color: light-dark(#1b663e, #7ec698);
   font-weight: 700;
 }
 

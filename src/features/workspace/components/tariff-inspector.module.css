@@ -82,13 +82,13 @@
 }
 
 .card:hover {
-  border-color: #9cb5a8;
+  border-color: light-dark(#9cb5a8, #5b6660);
   transform: translateY(-1px);
 }
 
 .cardActive {
   border-color: var(--moss, var(--moss));
-  background: #f4faf6;
+  background: light-dark(#f4faf6, #1b1d1b);
   box-shadow: 0 0 0 1px var(--moss, var(--moss));
 }
 
@@ -120,8 +120,8 @@
 
 .badgeVerified {
   background: #d9f95f33;
-  color: #214f3e;
-  border: 1px solid #214f3e33;
+  color: light-dark(#214f3e, #98c9b4);
+  border: 1px solid light-dark(#214f3e33, #98c9b433);
 }
 
 .cardRates {
@@ -172,17 +172,17 @@
 .rateBadgeNight {
   padding: 2px 6px;
   border-radius: var(--radius-xs);
-  background: #eef6f2;
-  color: #245b48;
-  border: 1px solid #245b4824;
+  background: light-dark(#eef6f2, #1d211f);
+  color: light-dark(#245b48, #8dc5ae);
+  border: 1px solid light-dark(#245b4824, #8dc5ae24);
 }
 
 .rateBadgeDay {
   padding: 2px 6px;
   border-radius: var(--radius-xs);
-  background: #fdf3e7;
-  color: #b35e12;
-  border: 1px solid #b35e1224;
+  background: light-dark(#fdf3e7, #231e19);
+  color: light-dark(#b35e12, #e08a4d);
+  border: 1px solid light-dark(#b35e1224, #e08a4d24);
 }
 
 .timelineBar {
@@ -208,7 +208,7 @@
 }
 
 .windowPeak {
-  background: #d9822b;
+  background: light-dark(#d9822b, #77491d);
   color: var(--on-ink);
   display: flex;
   align-items: center;
@@ -263,7 +263,7 @@
   width: 9px;
   height: 9px;
   border-radius: 2px;
-  background: #d9822b;
+  background: light-dark(#d9822b, #77491d);
 }
 
 .breakdownTable {
@@ -289,7 +289,7 @@
   text-align: left;
   font-weight: 600;
   color: var(--muted, var(--muted));
-  background: #fbfcfb;
+  background: light-dark(#fbfcfb, #191a19);
 }
 
 .breakdownTable td {
@@ -302,7 +302,7 @@
 .breakdownTable tr:last-child td {
   border-bottom: 0;
   font-weight: 700;
-  background: #f4faf6;
+  background: light-dark(#f4faf6, #1b1d1b);
 }
 
 .sourceFooter {

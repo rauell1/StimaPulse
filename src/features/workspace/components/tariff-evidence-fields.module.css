@@ -54,7 +54,7 @@
   min-height: 44px;
   padding: 9px 14px;
   border-radius: var(--radius-sm);
-  background: var(--moss);
+  background: var(--moss-fill);
   color: var(--on-ink);
   font-size: var(--text-sm);
   font-weight: 800;

@@ -1,6 +1,6 @@
-.section { margin-block: 2rem; padding: clamp(1rem, 3vw, 2rem); border: 1px solid #d8e3df; border-radius: 1rem; background: var(--surface); }
+.section { margin-block: 2rem; padding: clamp(1rem, 3vw, 2rem); border: 1px solid light-dark(#d8e3df, #3a3f3d); border-radius: 1rem; background: var(--surface); }
 .section dl { margin-block: 1.5rem; }
-.section dl > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 1rem; padding-block: .7rem; border-bottom: 1px solid #d8e3df; }
+.section dl > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 1rem; padding-block: .7rem; border-bottom: 1px solid light-dark(#d8e3df, #3a3f3d); }
 .section dt { font-weight: 700; }
 .section dd { margin: 0; overflow-wrap: anywhere; }
 .section th, .section td { padding: .8rem 1rem; text-align: left; }

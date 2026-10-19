@@ -18,7 +18,7 @@
   display: inline-block;
   padding: 0.25rem 0.65rem;
   border-radius: var(--radius-pill);
-  background: #10b981;
+  background: light-dark(#10b981, #156446);
   color: var(--on-ink);
   font-size: 0.75rem;
   font-weight: 700;
@@ -36,7 +36,7 @@
 
 .hero p {
   font-size: 1.05rem;
-  color: #4a5d54;
+  color: light-dark(#4a5d54, #a3b8ae);
   line-height: 1.6;
   max-width: 800px;
   margin: 0 0 1.25rem 0;
@@ -65,7 +65,7 @@
 
 .linkBtn:hover {
   background: var(--success-surface);
-  border-color: #10b981;
+  border-color: light-dark(#10b981, #377156);
 }
 
 .endpointCard {
@@ -84,8 +84,8 @@
   justify-content: space-between;
   gap: 0.75rem;
   padding: 1rem 1.25rem;
-  background: #fafbf9;
-  border-bottom: 1px solid #eef2f0;
+  background: light-dark(#fafbf9, #1a1b1a);
+  border-bottom: 1px solid light-dark(#eef2f0, #2b2d2c);
 }
 
 .methodBadge {
@@ -98,13 +98,13 @@
 }
 
 .methodGet {
-  background: #dbeafe;
-  color: #1d4ed8;
+  background: light-dark(#dbeafe, #232932);
+  color: light-dark(#1d4ed8, #88adfa);
 }
 
 .methodPost {
-  background: #d1fae5;
-  color: #065f46;
+  background: light-dark(#d1fae5, #152920);
+  color: light-dark(#065f46, #7dc8aa);
 }
 
 .pathTitle {
@@ -126,7 +126,7 @@
 
 .endpointDesc {
   font-size: 0.92rem;
-  color: #4a5d54;
+  color: light-dark(#4a5d54, #a3b8ae);
   margin: 0 0 1.25rem 0;
   line-height: 1.55;
 }
@@ -136,7 +136,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #556860;
+  color: light-dark(#556860, #9db2a9);
   margin: 1.25rem 0 0.5rem 0;
 }
 
@@ -178,7 +178,7 @@
 .interactiveArea {
   margin-top: 1.5rem;
   padding-top: 1.25rem;
-  border-top: 1px solid #eef2f0;
+  border-top: 1px solid light-dark(#eef2f0, #2b2d2c);
 }
 
 .execBtn {
@@ -201,7 +201,7 @@
 }
 
 .execBtn:disabled {
-  background: #94a3b8;
+  background: light-dark(#94a3b8, #4e5661);
   cursor: not-allowed;
 }
 

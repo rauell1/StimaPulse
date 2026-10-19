@@ -8,9 +8,9 @@
   position: fixed;
   bottom: 20px;
   left: 20px;
-  background-color: var(--ink);
+  background-color: var(--panel);
   color: var(--paper);
-  border: 1px solid #D8D6C8;
+  border: 1px solid light-dark(#D8D6C8, #4a4943);
   border-radius: var(--radius-sm);
   padding: 8px 14px;
   font-size: var(--text-sm);
@@ -27,7 +27,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background-color: #E0A800;
+  background-color: light-dark(#E0A800, #6c510d);
   box-shadow: 0 0 6px #E0A800;
 }
 
@@ -46,7 +46,7 @@
   max-width: 340px;
   background: var(--surface);
   color: var(--ink);
-  border: 1px solid #D8D6C8;
+  border: 1px solid light-dark(#D8D6C8, #4a4943);
   border-radius: var(--radius-md);
   padding: 16px 18px;
   box-shadow: 0 10px 30px rgba(19, 36, 31, 0.15);
@@ -75,7 +75,7 @@
   background: transparent;
   border: none;
   font-size: var(--text-xl);
-  color: #4F5E58;
+  color: light-dark(#4F5E58, #a5b6af);
   cursor: pointer;
   line-height: 1;
   padding: 0 4px;
@@ -88,7 +88,7 @@
 .installText {
   font-size: var(--text-xs);
   line-height: 1.45;
-  color: #4F5E58;
+  color: light-dark(#4F5E58, #a5b6af);
 }
 
 .installActions {
@@ -100,8 +100,8 @@
 .installButton {
   flex: 1;
   background: var(--acid);
-  color: var(--ink);
-  border: 1px solid rgba(19, 36, 31, 0.2);
+  color: var(--on-acid);
+  border: 1px solid light-dark(rgba(19, 36, 31, 0.2), #c1d7d033);
   border-radius: var(--radius-sm);
   padding: 7px 12px;
   font-size: var(--text-xs);
@@ -117,8 +117,8 @@
 
 .dismissButton {
   background: transparent;
-  border: 1px solid #D8D6C8;
-  color: #4F5E58;
+  border: 1px solid light-dark(#D8D6C8, #4a4943);
+  color: light-dark(#4F5E58, #a5b6af);
   border-radius: var(--radius-sm);
   padding: 7px 10px;
   font-size: var(--text-xs);
@@ -126,14 +126,14 @@
 }
 
 .dismissButton:hover {
-  background: rgba(19, 36, 31, 0.04);
+  background: light-dark(rgba(19, 36, 31, 0.04), #c1d7d00a);
 }
 
 .updateBanner {
   position: fixed;
   top: 16px;
   right: 16px;
-  background: var(--ink);
+  background: var(--panel);
   color: var(--paper);
   border: 1px solid var(--acid);
   border-radius: var(--radius-sm);
@@ -149,7 +149,7 @@
 
 .updateButton {
   background: var(--acid);
-  color: var(--ink);
+  color: var(--on-acid);
   border: none;
   border-radius: var(--radius-xs);
   padding: 4px 10px;

@@ -17,7 +17,7 @@
 
 .helpTrigger:hover {
   background: var(--soft, var(--surface-muted));
-  border-color: #b9c7bf;
+  border-color: light-dark(#b9c7bf, #595f5b);
 }
 
 .helpTrigger:focus-visible {
@@ -51,7 +51,7 @@
 .backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(14, 26, 22, 0.45);
+  background: light-dark(rgba(14, 26, 22, 0.45), #cbdbd573);
   backdrop-filter: blur(2px);
   z-index: 1000;
 }
@@ -117,7 +117,7 @@
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--moss, var(--moss));
-  background: #eaf3ed;
+  background: light-dark(#eaf3ed, #202421);
   padding: 2px 7px;
   border-radius: var(--radius-pill);
 }
@@ -146,7 +146,7 @@
 .searchBar {
   padding: 14px min(24px, 5vw) 10px;
   background: var(--surface);
-  border-bottom: 1px solid #edf1ee;
+  border-bottom: 1px solid light-dark(#edf1ee, #2d2e2d);
   flex: none;
 }
 
@@ -198,7 +198,7 @@
 }
 
 .chip:hover {
-  border-color: #9cb5a8;
+  border-color: light-dark(#9cb5a8, #5b6660);
   color: var(--ink, var(--ink));
 }
 
@@ -231,7 +231,7 @@
 }
 
 .sectionCard:hover {
-  border-color: #b0c2b8;
+  border-color: light-dark(#b0c2b8, #5d6561);
   box-shadow: 0 3px 12px rgba(20, 37, 31, 0.04);
 }
 
@@ -240,7 +240,7 @@
   font-size: var(--text-sm);
   font-weight: 700;
   color: var(--ink, var(--ink));
-  background: #f4f7f4;
+  background: light-dark(#f4f7f4, #1d1e1d);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -251,7 +251,7 @@
 }
 
 .sectionSummary:hover {
-  background: #e9efe9;
+  background: light-dark(#e9efe9, #232623);
 }
 
 .sectionSummary::-webkit-details-marker {
@@ -277,7 +277,7 @@
   letter-spacing: 0.06em;
   padding: 2px 7px;
   border-radius: var(--radius-pill);
-  background: #dde8e1;
+  background: light-dark(#dde8e1, #282d2a);
   color: var(--moss, var(--moss));
   white-space: nowrap;
 }
@@ -329,7 +329,7 @@
   padding: 6px 8px;
   background: var(--surface-muted);
   border-radius: var(--radius-sm);
-  border: 1px solid #edf1ee;
+  border: 1px solid light-dark(#edf1ee, #2d2e2d);
 }
 
 .term {
@@ -348,9 +348,9 @@
 .proTip {
   padding: 8px 12px;
   border-left: 3px solid var(--moss, var(--moss));
-  background: #f0f7f3;
+  background: light-dark(#f0f7f3, #1d201e);
   font-size: var(--text-xs);
-  color: #174f3b;
+  color: light-dark(#174f3b, #93cbb2);
   border-radius: 0 6px 6px 0;
   overflow-wrap: break-word;
 }
@@ -362,7 +362,7 @@
   align-items: center;
   gap: 6px;
   padding: 6px 12px;
-  border: 1px solid #b8c9bf;
+  border: 1px solid light-dark(#b8c9bf, #575e5a);
   border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--moss, var(--moss));
@@ -382,7 +382,7 @@
 }
 
 .askAiButton:hover {
-  background: #f0f7f3;
+  background: light-dark(#f0f7f3, #1d201e);
   border-color: var(--moss, var(--moss));
 }
 

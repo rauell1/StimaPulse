@@ -35,16 +35,16 @@ export function CookieBanner() {
 
   if (!isBannerVisible) return null;
 
-  // Light themes use the site's paper surface; dark themes use its ink surface.
+  // Light themes use the site's surface; dark themes use the dark green panel, which stays dark in both colour schemes.
   const night = theme === "dark" || theme === "glassmorphism";
   const tone = night
     ? {
-        panel: "bg-[var(--ink)] text-[var(--paper)] border-white/15 shadow-[0_12px_32px_#0000003d]",
+        panel: "bg-[var(--panel)] text-[#f5f4ed] border-white/15 shadow-[0_12px_32px_#0000003d]",
         body: "text-white/75",
         link: "text-[var(--acid)] hover:text-white",
         badge: "bg-white/10 text-[var(--acid)] border-white/15",
-        field: "bg-white/10 border-white/20 text-[var(--paper)]",
-        secondary: "bg-transparent text-[var(--paper)] border-white/30 hover:bg-white/10",
+        field: "bg-white/10 border-white/20 text-[#f5f4ed]",
+        secondary: "bg-transparent text-[#f5f4ed] border-white/30 hover:bg-white/10",
         tertiary: "text-[var(--acid)] hover:text-white",
         rule: "border-white/15",
       }
@@ -53,8 +53,8 @@ export function CookieBanner() {
         body: "text-[var(--muted)]",
         link: "text-[var(--moss)] hover:text-[var(--ink)]",
         badge: "bg-[var(--soft)] text-[var(--moss)] border-[var(--line)]",
-        field: "bg-[var(--surface-muted)] border-[#cfd8d3] text-[var(--ink)]",
-        secondary: "bg-[var(--surface)] text-[var(--ink)] border-[#b8c4be] hover:bg-[var(--surface-muted)]",
+        field: "bg-[var(--surface-muted)] border-[var(--line-strong)] text-[var(--ink)]",
+        secondary: "bg-[var(--surface)] text-[var(--ink)] border-[var(--line-input)] hover:bg-[var(--surface-muted)]",
         tertiary: "text-[var(--moss)] hover:text-[var(--ink)]",
         rule: "border-[var(--line)]",
       };
@@ -118,15 +118,15 @@ export function CookieBanner() {
 
       {/* CCPA Specific Direct Opt-Out Toggle */}
       {region === "US-CA" && (
-        <div className="mb-3 md:mb-4 p-3 bg-[var(--warning-surface)] border border-[#e4dcb8] rounded-[var(--radius-sm)] flex items-center justify-between gap-3 text-xs!">
+        <div className="mb-3 md:mb-4 p-3 bg-[var(--warning-surface)] border border-[light-dark(#e4dcb8,#5a4f2a)] rounded-[var(--radius-sm)] flex items-center justify-between gap-3 text-xs!">
           <span className="text-[var(--warning)] font-semibold!">{t.ccpaDoNotSell}</span>
           <button
             type="button"
             onClick={() => toggleCcpaOptOut(!ccpaOptOut)}
             className={`px-3 py-1 rounded-[var(--radius-sm)] text-xs! font-bold! border transition-colors ${
               ccpaOptOut
-                ? "bg-[var(--ink)] text-white border-[var(--ink)]"
-                : "bg-[var(--surface)] text-[var(--ink)] border-[#b8c4be] hover:bg-[var(--surface-muted)]"
+                ? "bg-[var(--panel)] text-white border-[var(--panel)]"
+                : "bg-[var(--surface)] text-[var(--ink)] border-[var(--line-input)] hover:bg-[var(--surface-muted)]"
             }`}
           >
             {ccpaOptOut ? "Opted Out" : "Opt Out"}
@@ -139,7 +139,7 @@ export function CookieBanner() {
         <button
           type="button"
           onClick={acceptAll}
-          className="md:flex-1 md:min-w-[120px] min-h-[44px] px-3 md:px-4 py-2.5 rounded-[var(--radius-sm)] bg-[var(--acid)] hover:brightness-95 text-[var(--ink)] font-extrabold! text-xs! transition"
+          className="md:flex-1 md:min-w-[120px] min-h-[44px] px-3 md:px-4 py-2.5 rounded-[var(--radius-sm)] bg-[var(--acid)] hover:brightness-95 text-[var(--on-acid)] font-extrabold! text-xs! transition"
         >
           {t.acceptAll}
         </button>

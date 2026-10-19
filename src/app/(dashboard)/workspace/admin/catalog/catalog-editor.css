@@ -21,7 +21,7 @@
 .admin-editor .admin-edit-actions { display: flex; gap: var(--space-2); margin-top: var(--space-3) }
 .admin-editor .admin-btn { padding: 5px var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-xs); background: var(--surface); color: var(--ink); font-size: var(--text-sm); cursor: pointer }
 .admin-editor .admin-btn:disabled { opacity: .5; cursor: default }
-.admin-editor .admin-btn-primary { border-color: transparent; background: var(--moss); color: var(--on-ink); font-weight: 600 }
+.admin-editor .admin-btn-primary { border-color: transparent; background: var(--moss-fill); color: var(--on-ink); font-weight: 600 }
 .admin-editor .admin-btn-danger { border-color: var(--line); color: var(--danger) }
 .admin-editor .admin-btn-reset { border-color: var(--danger-line); background: var(--danger-surface); color: var(--danger) }
 .admin-editor .conf-badge { padding: 2px 7px; border-radius: var(--radius-md); font-size: var(--text-2xs); font-weight: 600; text-transform: capitalize; white-space: nowrap }

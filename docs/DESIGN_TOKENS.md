@@ -16,12 +16,34 @@ proposals stay visually consistent.
 | Spacing | `--space-1` (4px) to `--space-16` (64px) | Padding, margins and gaps in new rules |
 | Radii | `--radius-xs` (4px), `--radius-sm` (8px), `--radius-md` (12px), `--radius-lg` (16px), `--radius-xl` (20px), `--radius-pill` | Corner rounding |
 
+| Roles that hold in both themes | `--panel` (dark green blocks, active states, dark buttons), `--moss-fill` (moss behind white text), `--on-acid` (text on lime) | Use these instead of `--ink` as a background, `--moss` behind white text, or `--ink` on lime |
+
 `--fg`, `--wash` and `--lime` are aliases kept for older rules; prefer `--ink`,
 `--soft` and `--acid` in new code.
 
 Chart series colours (for example in `results-dashboard.module.css` and
 `battery-health-view.module.css`) are a data palette, not brand tokens. Keep a
 chart's series colour and its legend swatch in the same class.
+
+## Dark mode
+
+Pages follow the device's light or dark setting. `globals.css` defines the
+light token values in `:root` and the dark values in a
+`@media screen and (prefers-color-scheme:dark)` block, so printing always uses
+the light values.
+
+- Use tokens for every colour. A literal colour must be written as
+  `light-dark(<light>, <dark>)`; the build turns this into variables that work
+  in older browsers too.
+- Text on lime and anything on `--panel` must stay readable in both themes:
+  use `--on-acid` and the `--on-ink` set there, not `--ink`.
+- `.theme-light` keeps a subtree in light colours (the lime closing section on
+  the home page). It repeats the light token values; a test keeps them equal
+  to `:root`.
+- Chart colours set as SVG attributes get their dark counterparts from the
+  attribute rules at the end of `workspace.css`. Add a rule there when a chart
+  introduces a new colour.
+- The header logo keeps its brand colour in both themes.
 
 ## Fonts
 

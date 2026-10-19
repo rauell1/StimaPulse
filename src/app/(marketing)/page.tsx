@@ -153,7 +153,7 @@ export default function Home() {
       <Link className={styles.more} href="/pricing">See pricing <span aria-hidden="true">→</span></Link>
     </section>
 
-    <section className={`${styles.final} shell`} aria-labelledby="final-heading">
+    <section className={`${styles.final} theme-light shell`} aria-labelledby="final-heading">
       <div>
         <h2 id="final-heading">Start with this month&apos;s bill.</h2>
         <p>One minute, no account, and you will know whether solar and backup are worth a closer look.</p>
