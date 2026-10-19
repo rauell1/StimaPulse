@@ -148,10 +148,23 @@ export default async function ReportPage({
       )}
 
       <header className="report-head">
-        <p className="eyebrow">{run.authority === "authoritative" ? "Final estimate" : "Quick estimate"}</p>
+        <p className="eyebrow">{run.authority === "authoritative" ? "Final assessment" : "Quick estimate"}</p>
         <h1>Your system report</h1>
         <p className="report-head-line">{optionLabel(run.siteName, run.scenarioName)} · calculated {run.completedAt?.toISOString().slice(0, 10) ?? "-"}</p>
+        <p className="report-head-summary">Hour-by-hour engineering simulation and financial projection for your site. Ready for installer procurement and client review.</p>
       </header>
+
+      <aside className="report-next-step-card no-print" aria-label="Next steps">
+        <div className="report-next-step-content">
+          <strong>Next step: Prepare client delivery</strong>
+          <p>Review the proposal document to present to your client, or export the bill of materials for equipment suppliers.</p>
+        </div>
+        <div className="report-next-step-actions">
+          <Link className="primary-button" href={`/workspace/projects/${scenarioId}/proposal/${run.id}`}>
+            Open client proposal →
+          </Link>
+        </div>
+      </aside>
 
       <ResultsDashboard inputs={inputs} outputs={outputs} />
       <SolarScienceSummary outputs={outputs} />
@@ -203,7 +216,7 @@ export default async function ReportPage({
         </ReportSection>
       )}
 
-      <ReportSection title="What we assumed">
+      <ReportSection title="What we assumed (engineering assumptions)" defaultOpen={false}>
         <table className="report-table">
           <tbody>
             <tr><th>Solar resource</th><td><SolarProvenanceBadge source={inputs.solarResource.source} /> {inputs.solarResource.peakSunHours} peak sun hours (kWh/m²/day) · Daytime temperature: {inputs.solarResource.ambientTempC} °C · Source: {inputs.solarResource.source}{inputs.solarResource.monthlyPeakSunHours ? ` · Seasonal profile: ${inputs.solarResource.monthlyPeakSunHours.map((value, index) => `${MONTH_NAMES[index].slice(0, 3)} ${value.toFixed(1)}`).join(", ")}${inputs.solarResource.tiltDeg !== undefined ? ` at ${inputs.solarResource.tiltDeg}° tilt` : ""}` : ""}{inputs.pv.snowLossMonths.length > 0 ? ` · Snow derate ${(inputs.pv.snowLossFrac * 100).toFixed(0)}% (${inputs.pv.snowLossMonths.join(", ")})` : ""}{inputs.solarResource.shadeFactorByMonthHour ? ` · Rooftop shading: ${Math.round(shadingLossFrac(inputs.solarResource.shadeFactorByMonthHour, inputs.solarResource.monthlyPeakSunHours ?? []) * 100)}% annual loss` : ""}</td></tr>
