@@ -1,6 +1,6 @@
 /* Business-first public pages: homepage, pricing and shared section patterns. */
 .hero>*{min-width:0}
-.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(320px,.9fr);gap:clamp(40px,6vw,88px);align-items:center;padding-block:clamp(56px,8vw,104px) clamp(40px,5vw,64px)}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(320px,.9fr);gap:clamp(40px,6vw,88px);align-items:center;padding-block:clamp(32px,3.5vw,52px) clamp(28px,3vw,44px)}
 .hero h1{margin:0;font:600 clamp(42px,5.6vw,76px)/1 var(--font-display);letter-spacing:-.045em}
 .hero h1 em{color:var(--moss);font-style:italic}
 .lede{max-width:640px;margin:24px 0 0;color:var(--muted);font-size:clamp(17px,1.5vw,19px);line-height:1.65}
@@ -105,6 +105,8 @@
 .showcaseTop strong{color:var(--acid)}
 .showcaseTabs{display:flex;flex-wrap:nowrap;gap:6px;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;padding:10px 18px;background:#0f1d19;border-bottom:1px solid #ffffff1a}
 .showcaseTab{flex:none;display:inline-flex;align-items:center;padding:7px 14px;border-radius:var(--radius-sm);background:transparent;border:0;color:var(--on-ink-soft);font-size:var(--text-sm);font-weight:700;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s}
+/* On phones the four tabs sit in a 2 by 2 grid instead of a row that runs off the screen. */
+@media(max-width:520px){.showcaseTabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}.showcaseTab{justify-content:center}}
 .showcaseTab:hover{color:var(--on-ink);background:var(--on-ink-wash)}
 .showcaseTabActive{color:var(--on-acid)!important;background:var(--acid)!important}
 .showcaseContent{padding:18px 20px 20px}
