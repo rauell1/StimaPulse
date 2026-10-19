@@ -33,7 +33,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
     id: "catalog",
     label: "Catalog",
     links: [
-      { href: "/workspace/admin/catalog", title: "Equipment catalog and prices", description: "Inverters, panels, batteries and chargers used by every new assessment.", risky: "Changes every new assessment" },
+      { href: "/workspace/admin/catalog", title: "Equipment catalog and prices", description: "Inverters, panels, batteries and chargers used by every full assessment.", risky: "Changes every full assessment" },
       { href: "/workspace/electricity-prices", title: "Electricity prices", description: "The base prices suggested to customers." },
     ],
   },

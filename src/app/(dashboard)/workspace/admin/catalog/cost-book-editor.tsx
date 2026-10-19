@@ -110,7 +110,7 @@ export function CostBookEditor({ costBook }: { costBook: CostBook }) {
       {error && <p className="admin-error">{error}</p>}
       {saved && !error && (
         <p className="admin-ok is-inline">
-          Saved. New assessments use these rates immediately.
+          Saved. Full assessments use these rates immediately.
         </p>
       )}
       <div className="admin-edit-actions">

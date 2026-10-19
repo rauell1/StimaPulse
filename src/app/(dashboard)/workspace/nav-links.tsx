@@ -11,8 +11,8 @@ import { isDestinationActive, type NavDestination as Destination } from "./nav-a
 const WORK_DESTINATIONS: readonly Destination[] = [
   { href: "/workspace", label: "Home", description: "Your projects and next step", exact: true },
   { href: "/workspace/projects", label: "Projects", description: "Sites, options, and reports", also: ["/workspace/decisions"] },
-  { href: "/workspace/plan", label: "New assessment", description: "Step-by-step project planning", emphasized: true },
-  { href: "/workspace/quick-sizing", label: "Quick sizing", description: "Size and quote on one screen" },
+  { href: "/workspace/quick-sizing", label: "Quick quote", description: "Equipment, price and payback on one screen" },
+  { href: "/workspace/plan", label: "Full assessment", description: "Calculated, saved and ready for a proposal", emphasized: true },
 ];
 
 const TOOL_DESTINATIONS: readonly Destination[] = [

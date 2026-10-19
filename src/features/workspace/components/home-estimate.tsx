@@ -6,6 +6,7 @@ import type { SizingCatalog } from "@/domain/sizing";
 import { formatCurrencyAmount, formatNumber } from "@/lib/format";
 import { estimateInputs, runQuickSizing } from "../quick-sizing";
 import { NumberField } from "./assessment-controls";
+import { LevelEyebrow, LevelNote } from "./level-badge";
 import styles from "./home-estimate.module.css";
 
 const num = (value: number, digits = 1) => formatNumber(value, "KE", { maximumFractionDigits: digits });
@@ -37,11 +38,12 @@ export function HomeEstimate({ catalog, defaultTariffMajor }: { catalog: SizingC
     answer = `${num(sizing.pv.actualKwp)} kWp of solar panels with ${inverter}${battery} costs about ${formatCurrencyAmount(sizing.cost.total, "KES")} installed, including VAT.${payback}`;
   } else if (kw >= 1) answer = result.error;
 
-  return <section className={`ws-card ${styles.card}`} aria-labelledby="home-estimate-title">
+  return <section id="quick-estimate" className={`ws-card ${styles.card}`} aria-labelledby="home-estimate-title">
     <div className={styles.intro}>
-      <p className="eyebrow"><span /> Quick estimate</p>
+      <LevelEyebrow level={1} />
       <h2 id="home-estimate-title">What would a solar system cost?</h2>
       <p className="ws-muted">Answer three questions. StimaPulse picks the equipment from your catalog and prices it.</p>
+      <LevelNote level={1} />
     </div>
     <div className={`ws-form ${styles.questions}`}>
       <NumberField label="System size" suffix="kW" value={kw} min={1} step={1} hint="Roughly your peak power use." onChange={setKw} />

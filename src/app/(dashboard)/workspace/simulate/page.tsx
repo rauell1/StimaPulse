@@ -10,7 +10,7 @@ import Link from "next/link";
 import { EngineeringEvidence } from "@/features/workspace/components/engineering-evidence";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Try an idea" };
+export const metadata = { title: "Simulation" };
 
 export default async function SimulatePage({ searchParams }: { searchParams: Promise<{ scenario?: string; country?: string }> }) {
   const context = await getWorkspaceContext();

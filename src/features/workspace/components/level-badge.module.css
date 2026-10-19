@@ -1,0 +1,41 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  font: 700 var(--text-2xs) var(--font-body);
+  color: var(--moss);
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--acid);
+}
+
+.note {
+  margin: var(--space-2) 0 0;
+  font: 400 var(--text-xs)/1.5 var(--font-body);
+  color: var(--muted);
+}
+
+.stepBack {
+  margin: var(--space-2) 0 0;
+  font: 500 var(--text-xs)/1.5 var(--font-body);
+  color: var(--muted);
+}
+
+.stepBack a {
+  color: var(--moss);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.stepBack a:hover,
+.stepBack a:focus-visible {
+  color: var(--ink);
+}

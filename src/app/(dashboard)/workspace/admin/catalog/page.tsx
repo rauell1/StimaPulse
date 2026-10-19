@@ -34,7 +34,7 @@ export default async function AdminCatalogPage() {
         <h1>Catalog and prices</h1>
         <p>
           Edit inverters, panels, and batteries in the live sizing catalog.
-          Saved changes apply to every new assessment immediately.
+          Saved changes apply to every full assessment immediately.
         </p>
         <p className="admin-catalog-version">
           <span title={`Catalog version ${catalog.version}`}>

@@ -18,7 +18,7 @@ export default async function ElectricityPricesPage() {
     <header className="ws-header">
       <p className="eyebrow"><span /> Quotes and costs · Prices and sources</p>
       <h1>Electricity prices we use</h1>
-      <p className="ws-muted">These are the Kenya Power base prices StimaPulse suggests when you start a new assessment. You always confirm the price from your own bill before calculating.</p>
+      <p className="ws-muted">These are the Kenya Power base prices StimaPulse suggests when you start a full assessment. You always confirm the price from your own bill before calculating.</p>
     </header>
     <section className="ws-card">
       <h2>Current base prices</h2>

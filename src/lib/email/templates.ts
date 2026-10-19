@@ -321,7 +321,7 @@ export function renderAnnouncement(input: {
 
 export function renderOrganizationSetup(input: { signInUrl: string }): BrandedEmail {
   const heading = "Finish setting up your StimaPulse workspace";
-  const copy = "Your StimaPulse account is ready, but you have not set up an organization yet. Sign in with your existing account, name your organization, then choose New assessment to enter your site and energy needs and plan your system. You do not need a second account.";
+  const copy = "Your StimaPulse account is ready, but you have not set up an organization yet. Sign in with your existing account, name your organization, then choose Full assessment to enter your site and energy needs and plan your system. You do not need a second account.";
   return {
     subject: "Set up your organization and first system on StimaPulse",
     html: layout({ previewText: heading, heading,
