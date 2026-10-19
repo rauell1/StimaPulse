@@ -12,6 +12,7 @@ const WORK_DESTINATIONS: readonly Destination[] = [
   { href: "/workspace", label: "Home", description: "Your projects and next step", exact: true },
   { href: "/workspace/projects", label: "Projects", description: "Sites, options, and reports", also: ["/workspace/decisions"] },
   { href: "/workspace/plan", label: "New assessment", description: "Step-by-step project planning", emphasized: true },
+  { href: "/workspace/quick-sizing", label: "Quick sizing", description: "Size and quote on one screen" },
 ];
 
 const TOOL_DESTINATIONS: readonly Destination[] = [
