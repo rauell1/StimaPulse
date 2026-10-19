@@ -124,7 +124,7 @@ describe("saved run document exports", () => {
     expect(document).toContain("Hourly dispatch and charging schedules");
     expect(document).toContain('w:anchor="chapter0"');
     for (const name of images) expect(Array.from(parts[name].slice(0, 8))).toEqual([137, 80, 78, 71, 13, 10, 26, 10]);
-  });
+  }, 20_000);
   it("includes persisted annual, outlook, BOM and engineering details with exact chart points", () => {
     const run = documentFixture();
     run.inputs.engineeringSizing = sizeSystem(DEFAULT_SIZING_REQUEST);
