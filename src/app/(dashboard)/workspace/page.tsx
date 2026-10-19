@@ -9,6 +9,9 @@ import { DegradedNotice } from "@/features/workspace/components/degraded-notice"
 import { ContinueHero } from "@/features/workspace/components/continue-hero";
 import { optionLabel } from "@/features/workspace/option-label";
 import { SkeletonCards } from "@/features/workspace/components/page-skeleton";
+import { HomeEstimate } from "@/features/workspace/components/home-estimate";
+import { listApprovedTariffs } from "@/features/decision-platform/queries";
+import { loadSizingCatalog } from "@/features/workspace/sizing-catalog-source";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Home" };
@@ -25,10 +28,12 @@ async function HomeContent({ organizationId }: { organizationId: string }) {
       getOverviewStats(organizationId),
       mostActionableScenario(organizationId),
       listRecentScenarios(organizationId, RECENT_OPTIONS),
+      loadSizingCatalog(organizationId, "KE"),
+      listApprovedTariffs(organizationId),
     ]),
   );
   if (!result.ok) return <DegradedNotice />;
-  const [stats, heroScenario, recentOptions] = result.data;
+  const [stats, heroScenario, recentOptions, catalog, approvedTariffs] = result.data;
   // One row (and one next-step link) per project, newest option first, and
   // never the option the "Next step" card already shows.
   const seenProjects = new Set<string>(heroScenario ? [heroScenario.siteId] : []);
@@ -56,6 +61,7 @@ async function HomeContent({ organizationId }: { organizationId: string }) {
   return (
     <>
       <ContinueHero scenario={heroScenario} fallback={fallback} />
+      <HomeEstimate catalog={catalog} defaultTariffMajor={approvedTariffs.KE?.rateMajor ?? 0} />
 
       {recent.length > 0 && (
         <section className="saved-assessments" aria-label="Your projects">

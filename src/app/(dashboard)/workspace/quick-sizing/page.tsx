@@ -7,11 +7,12 @@ import { DegradedNotice } from "@/features/workspace/components/degraded-notice"
 import { hasEnergySystems } from "@/features/workspace/systems";
 import { loadSizingCatalog } from "@/features/workspace/sizing-catalog-source";
 import { defaultDraft } from "@/features/workspace/plan-draft";
+import { estimateInputs, questionsFromQuery } from "@/features/workspace/quick-sizing";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Quick sizing" };
 
-export default async function QuickSizingPage() {
+export default async function QuickSizingPage({ searchParams }: { searchParams: Promise<{ kw?: string; backup?: string; tariff?: string }> }) {
   const context = await getWorkspaceContext();
   const organization = context?.organization;
   if (!context || !organization) redirect("/auth/sign-in");
@@ -22,6 +23,13 @@ export default async function QuickSizingPage() {
   if (!data.ok) return <DegradedNotice />;
   const [sites, approvedTariffs, catalog] = data.data;
   const tariff = approvedTariffs.KE?.rateMajor ?? 0;
+  const questions = questionsFromQuery(await searchParams);
+  let initialInputs;
+  try {
+    initialInputs = questions ? estimateInputs(catalog, { ...questions, tariffMajor: questions.tariffMajor || tariff }) : undefined;
+  } catch {
+    initialInputs = undefined;
+  }
   const projects = sites.filter(site => hasEnergySystems(site) && site.countryCode === "KE").map(site => ({ id: site.id, name: site.name }));
 
   return (
@@ -33,7 +41,7 @@ export default async function QuickSizingPage() {
           Enter a size or a load and choose the equipment. The system, engineering checks, bill of materials and payback update as you type, using your catalog prices.
         </p>
       </header>
-      <QuickSizing catalog={catalog} baseDraft={defaultDraft()} defaultTariffMajor={tariff} projects={projects} />
+      <QuickSizing catalog={catalog} baseDraft={defaultDraft()} defaultTariffMajor={tariff} initialInputs={initialInputs} projects={projects} />
     </main>
   );
 }

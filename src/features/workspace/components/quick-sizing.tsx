@@ -4,13 +4,12 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import type { BuildableSystem, SizingCatalog } from "@/domain/sizing";
-import { sizeSystem } from "@/domain/sizing";
+import type { SizingCatalog } from "@/domain/sizing";
 import { formatCurrencyAmount, formatNumber } from "@/lib/format";
-import { draftToSizingRequest, type PlanDraft } from "../plan-draft";
+import type { PlanDraft } from "../plan-draft";
 import {
-  batteryOptions, brandOptions, classOptions, defaultQuickInputs, inverterOptions, quickDraft, quickSavings,
-  reconcileEquipment, storageCost, suggestedUnits, type InverterClass, type QuickInputs,
+  batteryOptions, brandOptions, classOptions, defaultQuickInputs, inverterOptions, reconcileEquipment,
+  runQuickSizing, suggestedUnits, type InverterClass, type QuickInputs,
 } from "../quick-sizing";
 import { NumberField, Toggle } from "./assessment-controls";
 import styles from "./quick-sizing.module.css";
@@ -23,14 +22,16 @@ const kes = (amount: number) => formatCurrencyAmount(amount, "KES");
 const num = (value: number, digits = 1) => formatNumber(value, "KE", { maximumFractionDigits: digits });
 
 /** The installer sizing sheet: one screen from size or load to equipment, checks, quotation and payback. */
-export function QuickSizing({ catalog, baseDraft, defaultTariffMajor, projects }: {
+export function QuickSizing({ catalog, baseDraft, defaultTariffMajor, initialInputs, projects }: {
   catalog: SizingCatalog;
   baseDraft: PlanDraft;
   defaultTariffMajor: number;
+  /** Answers carried over from the estimate on Home. */
+  initialInputs?: QuickInputs;
   projects: QuickSizingProject[];
 }) {
   const router = useRouter();
-  const [inputs, setInputs] = useState<QuickInputs>(() => defaultQuickInputs(catalog, defaultTariffMajor));
+  const [inputs, setInputs] = useState<QuickInputs>(() => initialInputs ?? defaultQuickInputs(catalog, defaultTariffMajor));
   const [projectId, setProjectId] = useState(projects[0]?.id ?? "");
   const [handoff, setHandoff] = useState<{ busy: boolean; error: string | null }>({ busy: false, error: null });
 
@@ -43,20 +44,9 @@ export function QuickSizing({ catalog, baseDraft, defaultTariffMajor, projects }
   const batteries = batteryOptions(catalog, inverter);
   const panels = catalog.panels.filter(item => !item.profile);
 
-  const result = useMemo((): { draft: PlanDraft; sizing: BuildableSystem } | { error: string } => {
-    try {
-      const draft = quickDraft(inputs, catalog, baseDraft);
-      return { draft, sizing: sizeSystem(draftToSizingRequest(draft), catalog) };
-    } catch (error) {
-      return { error: error instanceof Error ? error.message : "This combination cannot be sized." };
-    }
-  }, [inputs, catalog, baseDraft]);
+  const result = useMemo(() => runQuickSizing(inputs, catalog, baseDraft), [inputs, catalog, baseDraft]);
   const sizing = "sizing" in result ? result.sizing : null;
-  const savings = sizing && inputs.tariffMajor > 0 ? quickSavings({
-    pvKwp: sizing.pv.actualKwp, capex: sizing.cost.total, storageCost: storageCost(sizing),
-    replacementYear: sizing.batteryPerformance?.replacementYear ?? null, yieldKwhPerKwpDay: inputs.yieldKwhPerKwpDay,
-    selfUseFrac: inputs.selfUsePct / 100, tariffMajor: inputs.tariffMajor, escalationFrac: inputs.escalationPct / 100,
-  }) : null;
+  const savings = "savings" in result ? result.savings : null;
 
   async function continueToSave() {
     if (!("draft" in result) || !projectId) return;
