@@ -25,32 +25,34 @@ const BUSINESS_TARIFF = "kplc-sc3-tou";
 
 const steps = [
   {
-    title: "Estimate in a minute",
-    tag: "Free, no account",
-    text: "Enter your monthly KPLC bill. See the solar size, battery for backup, monthly savings and payback straight away.",
+    title: "Quick estimate",
+    tag: "Level 1 · Free, no account",
+    text: "Enter your monthly KPLC bill or kWh. In one minute, get an instant ballpark on solar size, battery storage, and monthly savings.",
+    points: ["Instant ballpark in 60 seconds", "Reviewed KPLC commercial tariffs", "Zero sign-up required"],
     image: "/visuals/steps/estimate.jpg",
-    imageAlt: "Calculator estimate: a 16.74 kWp solar array, 15 kW hybrid inverter, 6 kWh usable battery and about KES 49,900 a month in savings",
+    imageAlt: "Calculator estimate: solar array, hybrid inverter, usable battery and monthly savings",
     href: "#estimate",
     link: "Try the calculator",
   },
   {
-    title: "Build a proper plan",
-    tag: "Free plan, via waitlist",
-    text: "Add your real power use, backup needs and equipment. Compare options side by side and keep every assumption visible.",
-    points: ["Cost, savings and payback in KES", "Warnings when information is missing", "A report you can share with your team"],
+    title: "Quick quote",
+    tag: "Level 2 · Single screen",
+    text: "Need transparent equipment pricing right now? Enter your essential loads and backup hours for an instant bill of materials and turnkey cost.",
+    points: ["Single-screen sizing in 2 minutes", "Itemized hardware bill of materials", "Estimated turnkey cost in KES"],
     image: "/visuals/steps/plan.jpg",
-    imageAlt: "Workspace suggested system: about 10.5 kW of solar, a 13.8 kWh battery and a budget price, with equipment checks for the installer",
-    href: "/how-it-works",
-    link: "How the workspace works",
+    imageAlt: "Quick quote: single-screen sizing, bill of materials, equipment selection and turnkey price",
+    href: "/workspace/quick-sizing",
+    link: "Get a quick quote",
   },
   {
-    title: "Buy the right system once",
-    tag: "Pro",
-    text: "Send each supplier a secure link to quote against the same requirements, then compare their quotes side by side.",
+    title: "Full assessment",
+    tag: "Level 3 · Engineering depth",
+    text: "Ready for procurement, bank financing, or installer sign-off? Run an 8,760-hour dispatch simulation with custom tariffs and client proposals.",
+    points: ["8,760-hour annual hourly dispatch", "Interactive simulation & installer checks", "Professional client proposal & PDF export"],
     image: "/visuals/steps/quotes.jpg",
-    imageAlt: "A draft supplier quote request for a cold store solar and battery system, with a secure link to invite a supplier",
-    href: "/articles/compare-solar-quotes-kenya",
-    link: "How to compare quotes",
+    imageAlt: "Full assessment: hourly dispatch simulation, equipment compatibility checks, and client proposal",
+    href: "/workspace/plan",
+    link: "Start full assessment",
   },
 ] as const;
 
@@ -104,9 +106,9 @@ export default function Home() {
 
     <section className={`${styles.section} ${styles.afterCalculator} shell`} aria-labelledby="steps-heading">
       <div className={styles.head}>
-        <p className="eyebrow"><span /> How it works</p>
-        <h2 id="steps-heading">From your bill to the right system, in three steps.</h2>
-        <p>Start free. Go further only when you are ready to plan and buy.</p>
+        <p className="eyebrow"><span /> Choose how deep to go</p>
+        <h2 id="steps-heading">Three ways to use StimaPulse.</h2>
+        <p>Start free with a quick estimate. Move to a single-screen quick quote or a full engineering assessment whenever you are ready.</p>
       </div>
       <ol className={styles.steps}>
         {steps.map((step, index) => <li key={step.title}>
