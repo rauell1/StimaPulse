@@ -1,0 +1,10 @@
+.greeting {
+  padding: var(--space-4) 0 var(--space-2);
+}
+
+.greeting h1 {
+  margin: 0;
+  font: 600 clamp(22px, 2.5vw, 28px)/1.2 var(--font-display);
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
