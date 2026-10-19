@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_SIZING_CATALOG as catalog, sizeSystem } from "@/domain/sizing";
 import { draftToSizingRequest } from "./plan-draft";
-import { classOptions, defaultQuickInputs, inverterOptions, quickDraft, quickSavings, reconcileEquipment, storageCost } from "./quick-sizing";
+import { classOptions, defaultQuickInputs, estimateInputs, inverterOptions, questionsFromQuery, quickDraft, quickSavings, reconcileEquipment, runQuickSizing, storageCost } from "./quick-sizing";
 
 describe("quick sizing", () => {
   it("reproduces the sizing workbook's financial case", () => {
@@ -46,5 +46,30 @@ describe("quick sizing", () => {
     const inputs = reconcileEquipment({ ...defaultQuickInputs(catalog), brand: "Jinko", inverterClass: "HV" }, catalog);
     expect(classOptions(catalog, "Jinko")).toContain(inputs.inverterClass);
     expect(inverterOptions(catalog, "Jinko", inputs.inverterClass).map(item => item.id)).toContain(inputs.inverterId);
+  });
+
+  it("gives Home and the full page the same system for the three answers", () => {
+    const answers = { kw: 20, backupHours: 4, tariffMajor: 22 };
+    const inputs = estimateInputs(catalog, answers);
+    const result = runQuickSizing(inputs, catalog);
+    if (!("sizing" in result)) throw new Error(result.error);
+    expect(result.sizing.inverter.acKw).toBeGreaterThanOrEqual(20);
+    expect(result.sizing.inverter.product.id).toBe(inputs.inverterId);
+    expect(result.sizing.battery.nameplateKwh).toBeGreaterThan(0);
+    expect(result.savings?.paybackYears).toBeGreaterThan(0);
+    expect(runQuickSizing(estimateInputs(catalog, answers), catalog)).toEqual(result);
+  });
+
+  it("drops the battery when no backup is needed", () => {
+    const result = runQuickSizing(estimateInputs(catalog, { kw: 10, backupHours: 0, tariffMajor: 0 }), catalog);
+    if (!("sizing" in result)) throw new Error(result.error);
+    expect(result.sizing.battery.nameplateKwh).toBe(0);
+    expect(result.savings).toBeNull();
+  });
+
+  it("only accepts sensible answers from the address bar", () => {
+    expect(questionsFromQuery({ kw: "12", backup: "4", tariff: "22.5" })).toEqual({ kw: 12, backupHours: 4, tariffMajor: 22.5 });
+    expect(questionsFromQuery({ kw: "12" })).toEqual({ kw: 12, backupHours: 0, tariffMajor: 0 });
+    for (const query of [{}, { kw: "0" }, { kw: "abc" }, { kw: "5000" }, { kw: "5", backup: "-1" }, { kw: "5", tariff: "x" }]) expect(questionsFromQuery(query)).toBeNull();
   });
 });

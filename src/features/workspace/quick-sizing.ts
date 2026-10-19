@@ -1,6 +1,6 @@
 import { irrFrac } from "@/domain/engine/financial";
-import type { BatteryProduct, BuildableSystem, InverterProduct, SizingCatalog } from "@/domain/sizing";
-import { defaultDraft, type PlanDraft } from "./plan-draft";
+import { sizeSystem, type BatteryProduct, type BuildableSystem, type InverterProduct, type SizingCatalog } from "@/domain/sizing";
+import { defaultDraft, draftToSizingRequest, type PlanDraft } from "./plan-draft";
 
 /**
  * The one-screen installer sizing sheet, laid out like the sizing workbook
@@ -91,6 +91,43 @@ export function defaultQuickInputs(catalog: SizingCatalog, tariffMajor = 0): Qui
   }, catalog);
 }
 
+export interface QuickQuestions {
+  /** System size, kW AC. */
+  kw: number;
+  /** Hours the battery should carry half of the system's power; 0 = no battery. */
+  backupHours: number;
+  tariffMajor: number;
+}
+
+/**
+ * The three-question estimate on Home: the engine picks the equipment for a
+ * system size and backup time, and the full Quick sizing page opens on the
+ * same choices, so both screens show the same system and price.
+ */
+export function estimateInputs(catalog: SizingCatalog, questions: QuickQuestions): QuickInputs {
+  const kw = Math.max(1, questions.kw);
+  const backupHours = Math.max(0, questions.backupHours);
+  const essentialLoadKw = backupHours > 0 ? Math.round(kw * 5) / 10 : 0;
+  const peakLoadKw = Math.round((kw / 1.25) * 100) / 100;
+  const sizing = sizeSystem(draftToSizingRequest({ ...defaultDraft(), dailyLoadKwh: Math.round(kw * 4.3), peakLoadKw, essentialLoadKw, backupHours }), catalog);
+  const inverter = sizing.inverter.product;
+  return reconcileEquipment({
+    ...defaultQuickInputs(catalog, questions.tariffMajor),
+    targetKw: kw, peakLoadKw, dailyLoadKwh: Math.round(kw * 4.3), essentialLoadKw, backupHours,
+    brand: inverter.brand, inverterClass: inverterClassOf(inverter), inverterId: inverter.id, inverterUnits: sizing.inverter.units,
+    batteryId: sizing.battery.product?.id ?? null,
+  }, catalog);
+}
+
+/** Reads the three answers from a URL query, or null when they are missing or out of range. */
+export function questionsFromQuery(query: { kw?: string; backup?: string; tariff?: string }): QuickQuestions | null {
+  const kw = Number(query.kw), backupHours = Number(query.backup ?? 0), tariffMajor = Number(query.tariff ?? 0);
+  if (!Number.isFinite(kw) || kw < 1 || kw > 1000) return null;
+  if (!Number.isFinite(backupHours) || backupHours < 0 || backupHours > 48) return null;
+  if (!Number.isFinite(tariffMajor) || tariffMajor < 0 || tariffMajor > 1000) return null;
+  return { kw, backupHours, tariffMajor };
+}
+
 /** Units the workbook suggests for a directly entered size: enough for 95% of the target. */
 export function suggestedUnits(inputs: QuickInputs, inverter: InverterProduct): number {
   const targetKw = inputs.method === "direct" ? inputs.targetKw : inputs.peakLoadKw * 1.25;
@@ -177,6 +214,24 @@ export function quickSavings(input: {
     flows.push(flow);
   }
   return { year1: flows[1] ?? 0, paybackYears, netSavings: cumulative + input.capex, irr: irrFrac(flows) };
+}
+
+export type QuickResult = { draft: PlanDraft; sizing: BuildableSystem; savings: QuickSavings | null } | { error: string };
+
+/** Sizes the inputs and, when a tariff is known, adds the quick savings case. */
+export function runQuickSizing(inputs: QuickInputs, catalog: SizingCatalog, base: PlanDraft = defaultDraft()): QuickResult {
+  try {
+    const draft = quickDraft(inputs, catalog, base);
+    const sizing = sizeSystem(draftToSizingRequest(draft), catalog);
+    const savings = inputs.tariffMajor > 0 ? quickSavings({
+      pvKwp: sizing.pv.actualKwp, capex: sizing.cost.total, storageCost: storageCost(sizing),
+      replacementYear: sizing.batteryPerformance?.replacementYear ?? null, yieldKwhPerKwpDay: inputs.yieldKwhPerKwpDay,
+      selfUseFrac: inputs.selfUsePct / 100, tariffMajor: inputs.tariffMajor, escalationFrac: inputs.escalationPct / 100,
+    }) : null;
+    return { draft, sizing, savings };
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : "This combination cannot be sized." };
+  }
 }
 
 /** Storage equipment and its rack, fuse, connector and cable lines, as the workbook's storage subtotal. */
