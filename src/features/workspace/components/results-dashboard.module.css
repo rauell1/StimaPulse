@@ -24,7 +24,9 @@
 @media print { .details::details-content { content-visibility: visible; } }
 
 /* Legend swatches; the chart series use the same colours */
-.keySolar { background: #1c6451 }
-.keyDemand { background: #465c80 }
-.keyImport { background: #a35d24 }
-.keyExport { background: #8655a0 }
+.keySolar { background: var(--series-solar) }
+.keyDemand { background: var(--ink) }
+.keyImport { background: var(--series-grid) }
+.keyExport { background: var(--series-export) }
+/* Phones and tablets: the chart scrolls at 620px, so its 10-11 unit labels would render at about 8px. */
+@media screen and (max-width: 1024px) { .chart text { font-size: 13px; } }

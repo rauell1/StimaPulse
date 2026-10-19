@@ -324,7 +324,12 @@
 .tonePoor { --score: light-dark(#ef4444, #8e322f) }
 .scoreCircle.toneExcellent, .scoreCircle.toneGood, .scoreCircle.toneFair, .scoreCircle.tonePoor { background: var(--score) }
 .scoreGrade.toneExcellent, .scoreGrade.toneGood, .scoreGrade.toneFair, .scoreGrade.tonePoor { color: var(--score) }
-.legendRetention { background: light-dark(#10b981, #156446) }
-.legendCalendar { background: light-dark(#3b82f6, #2d5493) }
-.legendColor.legendEol { width: 14px; height: 0; border-top: 2px dashed light-dark(#ef4444, #964944); background: transparent }
+.legendRetention { background: var(--series-battery) }
+.legendCalendar { background: var(--series-grid) }
+.legendColor.legendEol { width: 14px; height: 0; border-top: 2px dashed var(--series-unserved); background: transparent }
 .compliantNote { margin: 0; font-size: var(--text-sm); line-height: 1.5 }
+
+/* Phones and tablets: the chart scrolls at 580px, so its 10-11 unit labels would render at about 9px. */
+@media screen and (max-width: 1024px) {
+  .chartSvg text { font-size: 13px; }
+}

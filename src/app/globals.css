@@ -29,6 +29,14 @@
   --moss-fill:#275d4a;
   /* Text on lime (acid) buttons and badges, in both themes. */
   --on-acid:#13241f;
+  /* Chart series (src/domain/chart-palette.ts); a data palette, not brand colours. */
+  --series-solar:#eda100;
+  --series-battery:#1baf7a;
+  --series-grid:#2a78d6;
+  --series-generator:#eb6834;
+  --series-export:#6250d6;
+  --series-unserved:#e34948;
+  --series-curtailed:#a3a39a;
 
   /* Text and lines on ink (dark) surfaces */
   --on-ink:#fff;
@@ -121,6 +129,13 @@
     --info:#8fd0f5;
     --info-surface:#0f2432;
     --shadow-card:0 12px 32px #00000066;
+    --series-solar:#c98500;
+    --series-battery:#199e70;
+    --series-grid:#3987e5;
+    --series-generator:#d95926;
+    --series-export:#9085e9;
+    --series-unserved:#e66767;
+    --series-curtailed:#6b6c64;
   }
 }
 .theme-light {
@@ -146,6 +161,13 @@
   --panel:#13241f;
   --moss-fill:#275d4a;
   --on-acid:#13241f;
+  --series-solar:#eda100;
+  --series-battery:#1baf7a;
+  --series-grid:#2a78d6;
+  --series-generator:#eb6834;
+  --series-export:#6250d6;
+  --series-unserved:#e34948;
+  --series-curtailed:#a3a39a;
   --on-ink:#fff;
   --on-ink-soft:#b0beb8;
   --on-ink-muted:#9fb0aa;

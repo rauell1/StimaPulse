@@ -1,4 +1,5 @@
 import type { HourFlow, PreviewResult } from "./schema";
+import { SERIES_COLOR } from "./chart-palette";
 
 export interface EnergySlice {
   label: string;
@@ -27,15 +28,7 @@ export interface SolarDisposition {
   exportLimitKw: number | null;
 }
 
-const COLORS = {
-  solar: "#84a900",
-  battery: "#168568",
-  grid: "#397eb8",
-  generator: "#a86b2d",
-  unserved: "#a63a32",
-  export: "#6e8f9c",
-  curtailed: "#b8b9ad",
-};
+const COLORS = SERIES_COLOR;
 
 function total(hours: HourFlow[], read: (hour: HourFlow) => number): number {
   return hours.reduce((sum, hour) => sum + read(hour), 0);

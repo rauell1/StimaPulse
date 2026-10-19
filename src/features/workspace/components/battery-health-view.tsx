@@ -10,6 +10,7 @@ import {
 import { formatMoneyMinor } from "@/lib/format";
 import { SUPPORTED_MARKETS } from "@/features/workspace/schemas";
 import styles from "./battery-health-view.module.css";
+import { SERIES_COLOR } from "@/domain/chart-palette";
 
 interface BatteryHealthViewProps {
   inputs: PreviewInputs;
@@ -219,8 +220,8 @@ export function BatteryHealthView({ inputs, outputs }: BatteryHealthViewProps) {
           <svg className={styles.chartSvg} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="15-year battery capacity retention curve showing degradation from 100% down to 80% EoL threshold">
             <defs>
               <linearGradient id="retentionGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#10b981" stopOpacity="0.25" />
-                <stop offset="100%" stopColor="#10b981" stopOpacity="0.02" />
+                <stop offset="0%" stopColor={SERIES_COLOR.battery} stopOpacity="0.25" />
+                <stop offset="100%" stopColor={SERIES_COLOR.battery} stopOpacity="0.02" />
               </linearGradient>
             </defs>
 
@@ -251,8 +252,8 @@ export function BatteryHealthView({ inputs, outputs }: BatteryHealthViewProps) {
             })}
 
             {/* 80% EoL Threshold Line */}
-            <line x1={PAD_L} y1={eolY} x2={W - PAD_R} y2={eolY} stroke="#ef4444" strokeWidth="1.5" strokeDasharray="5,4" />
-            <text x={W - PAD_R - 4} y={eolY - 6} textAnchor="end" fontSize="10" fill="#dc2626" fontWeight="bold">
+            <line x1={PAD_L} y1={eolY} x2={W - PAD_R} y2={eolY} stroke={SERIES_COLOR.unserved} strokeWidth="1.5" strokeDasharray="5,4" />
+            <text x={W - PAD_R - 4} y={eolY - 6} textAnchor="end" fontSize="10" fill="#657870" fontWeight="bold">
               80% End-of-Life Limit
             </text>
 
@@ -260,10 +261,10 @@ export function BatteryHealthView({ inputs, outputs }: BatteryHealthViewProps) {
             <polygon points={areaPoints} fill="url(#retentionGrad)" />
 
             {/* Calendar Loss Line */}
-            <polyline fill="none" stroke="#3b82f6" strokeWidth="1.5" strokeDasharray="3,3" points={calPolyPoints} opacity="0.8" />
+            <polyline fill="none" stroke={SERIES_COLOR.grid} strokeWidth="1.5" strokeDasharray="3,3" points={calPolyPoints} opacity="0.8" />
 
             {/* Combined Retention Polyline */}
-            <polyline fill="none" stroke="#10b981" strokeWidth="2.5" points={retentionPolyPoints} />
+            <polyline fill="none" stroke={SERIES_COLOR.battery} strokeWidth="2.5" points={retentionPolyPoints} />
 
             {/* Data Dots on Years */}
             {health.degradationCurve.map((pt) => {
@@ -273,11 +274,11 @@ export function BatteryHealthView({ inputs, outputs }: BatteryHealthViewProps) {
               const isReplacement = pt.year === health.recommendedReplacementYear;
               return (
                 <g key={pt.year}>
-                  <circle cx={cx} cy={cy} r={isReplacement ? 5 : 3.5} fill={isReplacement ? "#ef4444" : "#10b981"} stroke="#ffffff" strokeWidth="1.5">
+                  <circle cx={cx} cy={cy} r={isReplacement ? 5 : 3.5} fill={isReplacement ? SERIES_COLOR.unserved : SERIES_COLOR.battery} stroke="#ffffff" strokeWidth="1.5">
                     <title>{`Year ${pt.year}: ${(pt.retentionFrac * 100).toFixed(1)}% (${pt.remainingKwh.toFixed(1)} kWh remaining)`}</title>
                   </circle>
                   {isReplacement && (
-                    <text x={cx} y={cy - 10} textAnchor="middle" fontSize="10" fontWeight="bold" fill="#dc2626">
+                    <text x={cx} y={cy - 10} textAnchor="middle" fontSize="10" fontWeight="bold" fill="#657870">
                       Overhaul Year {pt.year}
                     </text>
                   )}

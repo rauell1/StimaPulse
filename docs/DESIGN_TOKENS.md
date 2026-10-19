@@ -21,9 +21,15 @@ proposals stay visually consistent.
 `--fg`, `--wash` and `--lime` are aliases kept for older rules; prefer `--ink`,
 `--soft` and `--acid` in new code.
 
-Chart series colours (for example in `results-dashboard.module.css` and
-`battery-health-view.module.css`) are a data palette, not brand tokens. Keep a
-chart's series colour and its legend swatch in the same class.
+Charts share one series palette in `src/domain/chart-palette.ts` (solar,
+battery, grid, generator, export, unserved, curtailed), exposed to CSS as
+`--series-*`. Demand is drawn in the text colour. The order keeps every
+neighbouring pair distinct for colour-blind readers in both themes; check any
+change with a palette validator before shipping it. Legend text stays in the
+text colours; only the swatch carries the series colour. Chart text is sized in
+viewBox units, so `workspace.css` steps label sizes up on tablets and phones to
+keep them at about 10-12px. Status colours (good, warning, danger) are not
+series colours.
 
 ## Dark mode
 

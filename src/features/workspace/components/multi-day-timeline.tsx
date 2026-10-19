@@ -6,12 +6,13 @@ import type {
   MultiDayPoint,
   MultiDayResult,
 } from "@/features/workspace/multi-day";
+import { DEMAND_COLOR, SERIES_COLOR } from "@/domain/chart-palette";
 
 const LINE_COLORS = {
-  solar: "#8aa915",
-  demand: "#172a22",
-  grid: "#477da9",
-  soc: "#2f7b5e",
+  solar: SERIES_COLOR.solar,
+  demand: DEMAND_COLOR,
+  grid: SERIES_COLOR.grid,
+  soc: SERIES_COLOR.battery,
 };
 
 function dayPoints(data: MultiDayResult, day: number): MultiDayPoint[] {
@@ -113,6 +114,7 @@ function DailySummary({ data }: { data: MultiDayResult }) {
     ...data.daily.flatMap((day) => [day.solarKwh, day.demandKwh, day.gridImportKwh]),
   );
   const groupW = innerW / data.days;
+  const labelStep = Math.ceil(data.days / 10);
   const barW = Math.max(2, Math.min(9, groupW * 0.22));
   const yEnergy = (value: number) => pad.top + innerH - (value / maxEnergy) * innerH;
   const ySoc = (value: number) => pad.top + innerH - value * innerH;
@@ -142,14 +144,16 @@ function DailySummary({ data }: { data: MultiDayResult }) {
               <rect x={centre - barW * 0.5} y={yEnergy(day.demandKwh)} width={barW} height={pad.top + innerH - yEnergy(day.demandKwh)} fill={LINE_COLORS.demand} />
               <rect x={centre + barW * 0.6} y={yEnergy(day.gridImportKwh)} width={barW} height={pad.top + innerH - yEnergy(day.gridImportKwh)} fill={LINE_COLORS.grid} />
               <line x1={centre + barW * 2} x2={centre + barW * 2} y1={ySoc(day.minSocFrac)} y2={ySoc(day.maxSocFrac)} className="sim-soc-range" />
-              {(index % Math.ceil(data.days / 10) === 0 || index === data.days - 1) && (
-                <text x={centre} y={height - 8} className="sim-axis-label">D{day.day}</text>
+              {/* About ten day labels; one that would crowd the final day's label is skipped. */}
+              {((index % labelStep === 0 && data.days - 1 - index >= labelStep) || index === data.days - 1) && (
+                <text x={centre} y={height - 8} className="sim-axis-label" textAnchor={index === data.days - 1 && index > 0 ? "end" : undefined}>D{day.day}</text>
               )}
             </g>
           );
         })}
-        <text x={pad.left} y={12} className="sim-axis-label" textAnchor="start">{maxEnergy.toFixed(0)} kWh/day</text>
-        <text x={width - pad.right} y={12} className="sim-axis-label" textAnchor="end">SOC range</text>
+        {/* Hanging from the top edge, so larger label sizes on phones stay inside the chart. */}
+        <text x={pad.left} y={4} className="sim-axis-label" textAnchor="start" dominantBaseline="hanging">{maxEnergy.toFixed(0)} kWh/day</text>
+        <text x={width - pad.right} y={4} className="sim-axis-label" textAnchor="end" dominantBaseline="hanging">SOC range</text>
       </svg>
       <div className="sim-day-picker" aria-label="Select day details">
         {data.daily.map((day) => (

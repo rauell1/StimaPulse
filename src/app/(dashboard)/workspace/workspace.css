@@ -171,14 +171,14 @@
 .preview-chart svg { width:100%; height:auto; background:var(--surface-muted); border:1px solid var(--line); border-radius:var(--radius-md)}
 .preview-chart .axis { stroke:var(--line); stroke-width:1 }
 .preview-chart .tick { font-size:var(--text-3xs); fill:var(--muted); text-anchor:middle }
-.chart-solar { fill:none; stroke:var(--acid-deep); stroke-width:2.5 }
+.chart-solar { fill:none; stroke:var(--series-solar); stroke-width:2.5 }
 .chart-load { fill:none; stroke:var(--ink); stroke-width:2; stroke-dasharray:5 4 }
-.chart-soc { fill:none; stroke:var(--moss); stroke-width:2 }
+.chart-soc { fill:none; stroke:var(--series-battery); stroke-width:2 }
 .preview-chart figcaption { display:flex; gap:18px; margin-top:8px; font-size:var(--text-2xs); color:var(--muted) }
 .key:before { content:""; display:inline-block; width:14px; height:3px; margin-right:6px; vertical-align:middle; border-radius:2px }
-.key-solar:before { background:var(--acid-deep) }
+.key-solar:before { background:var(--series-solar) }
 .key-load:before { background:var(--ink) }
-.key-soc:before { background:var(--moss) }
+.key-soc:before { background:var(--series-battery) }
 .preview-kpis { display:flex; flex-wrap:wrap; gap:1px; background:var(--line); border:1px solid var(--line); border-radius:var(--radius-md); overflow:hidden; margin:0 0 18px }
 .preview-kpis>div { background:var(--surface); padding:14px 16px; flex:1 1 130px }
 .preview-kpis dt { font-size:var(--text-3xs); text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin-bottom:5px }
@@ -305,16 +305,13 @@
 .proposal-chart svg { display:block; width:100%; height:auto }
 .proposal-chart-legend { display:flex; flex-wrap:wrap; gap:6px 16px; padding:8px 16px 12px; font-size:var(--text-2xs); font-weight:700 }
 .pcl-solar::before,.pcl-demand::before,.pcl-soc::before,.pcl-savings::before,.pcl-payback::before { content:""; display:inline-block; width:10px; height:3px; border-radius:var(--radius-pill); margin-right:5px; vertical-align:middle }
-.pcl-solar::before { background:var(--acid-deep) }
-.pcl-demand::before { background:#1a2218 }
-.pcl-soc::before { background:var(--moss); border-top:2px dashed var(--moss); height:0 }
+.pcl-solar::before { background:var(--series-solar) }
+.pcl-demand::before { background:var(--ink) }
+.pcl-soc::before { background:var(--series-battery); border-top:2px dashed var(--series-battery); height:0 }
 .pcl-savings::before { background:var(--success) }
 .pcl-payback::before { background:var(--acid-deep) }
-.pcl-solar { color:light-dark(#6d8a2a, #8ead4f) }
-.pcl-demand { color:light-dark(#1a2218, #cad5c8) }
-.pcl-soc { color:var(--moss) }
-.pcl-savings { color:var(--success) }
-.pcl-payback { color:light-dark(#5a7a1a, #92b65b) }
+/* Legend text stays in the text colour; the swatch carries the series colour. */
+.pcl-solar,.pcl-demand,.pcl-soc,.pcl-savings,.pcl-payback { color:var(--muted) }
 .proposal-quotation { margin-top:18px }
 .proposal-quotation-note { font-size:var(--text-xs); color:var(--muted); margin-bottom:14px }
 .proposal-quotation-controls { display:flex; align-items:flex-start; justify-content:space-between; gap:18px; margin-bottom:14px }
@@ -1050,15 +1047,15 @@ details.engineering-details {
 .sim-explanation{margin:0;padding:14px 16px;border-left:3px solid var(--acid);background:light-dark(#f7faed, #1c1d18);color:var(--muted);font-size:var(--text-xs);line-height:1.65}
 .sim-explanation strong{color:var(--ink)}
 .power-flow{display:block;width:100%;max-width:520px;height:auto;margin:22px auto 8px}
-.pf-node-label{font-size:var(--text-3xs);font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+.pf-node-label{font-size:var(--text-3xs);font-weight:800;text-transform:uppercase;letter-spacing:.06em;fill:var(--muted)}
 .pf-node-value{font:600 var(--text-xs) var(--font-display);fill:var(--ink)}
 .pf-stream{animation:pf-flow .9s linear infinite}
 .pf-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 16px;margin:0}
 .pf-key{font-size:var(--text-3xs);font-weight:700;color:var(--muted)}
 .pf-key:before{content:"";display:inline-block;width:10px;height:10px;border-radius:var(--radius-xs);margin-right:6px;vertical-align:middle}
-.pf-key-solar:before{background:var(--acid-deep)}
-.pf-key-battery:before{background:var(--moss)}
-.pf-key-grid:before{background:light-dark(#7c8a99, #4e565e)}
+.pf-key-solar:before{background:var(--series-solar)}
+.pf-key-battery:before{background:var(--series-battery)}
+.pf-key-grid:before{background:var(--series-grid)}
 @media (prefers-reduced-motion:reduce) {
   .pf-stream{animation:none}
 }
@@ -1092,10 +1089,10 @@ details.engineering-details {
 .sim-chart svg{display:block;width:100%;height:auto;overflow:hidden;max-width:100%}
 .sim-gridline{stroke:#e7ebe8;stroke-width:1}
 .sim-line{fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
-.sim-line-solar{stroke:#8aa915}
+.sim-line-solar{stroke:var(--series-solar)}
 .sim-line-load{stroke:var(--ink)}
-.sim-line-grid{stroke:light-dark(#477da9, #71a9d7);stroke-dasharray:5 4}
-.sim-line-soc{stroke:var(--success);stroke-width:1.8}
+.sim-line-grid{stroke:var(--series-grid);stroke-dasharray:5 4}
+.sim-line-soc{stroke:var(--series-battery);stroke-width:1.8}
 .sim-cursor{stroke:light-dark(#b64135, #ee8677);stroke-width:1.5;stroke-dasharray:3 3}
 .sim-axis-label{fill:var(--muted);font:var(--text-3xs) var(--font-body);text-anchor:middle}
 .sim-axis-label:first-of-type{text-anchor:start}
@@ -1105,10 +1102,10 @@ details.engineering-details {
 .sim-chart figcaption{display:flex;flex-wrap:wrap;gap:16px;margin-top:8px}
 .sim-key{font-size:var(--text-3xs);color:var(--muted);white-space:nowrap;display:inline-flex;align-items:center}
 .sim-key:before{content:"";display:inline-block;width:13px;height:3px;margin-right:5px;vertical-align:middle;border-radius:2px}
-.sim-key.solar:before{background:light-dark(#8aa915, #4c5d15)}
+.sim-key.solar:before{background:var(--series-solar)}
 .sim-key.load:before{background:var(--ink)}
-.sim-key.grid:before{background:#477da9}
-.sim-key.soc:before{background:var(--success)}
+.sim-key.grid:before{background:var(--series-grid)}
+.sim-key.soc:before{background:var(--series-battery)}
 .sim-scrubber{margin-top:8px}
 .sim-scrubber input{width:100%;accent-color:var(--moss)}
 .sim-scrubber div{display:flex;justify-content:space-between;color:var(--muted);font-size:var(--text-3xs)}
@@ -1138,7 +1135,7 @@ details.engineering-details {
 .sim-day-card dd{margin:0;font:700 var(--text-3xs) var(--font-body);color:var(--ink)}
 .sim-daily-summary{display:grid;gap:12px}
 .sim-daily-summary svg g.selected rect{stroke:light-dark(#0f3325, #aed5c2);stroke-width:1.5}
-.sim-soc-range{stroke:var(--success);stroke-width:3;stroke-linecap:round}
+.sim-soc-range{stroke:var(--series-battery);stroke-width:3;stroke-linecap:round}
 .sim-day-picker{display:flex;flex-wrap:wrap;gap:4px}
 .sim-day-picker button{width:28px;height:28px;padding:0;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface);color:var(--muted);font:700 var(--text-3xs) var(--font-body);cursor:pointer}
 .sim-day-picker button.active{border-color:var(--panel);background:var(--panel);color:var(--on-ink)}
@@ -2325,3 +2322,47 @@ main [stop-color="#e2eae6" i]{stop-color:light-dark(#e2eae6,#2b3933)}
 main [stop-color="#f0f4f2" i]{stop-color:light-dark(#f0f4f2,#1d2a25)}
 main [stop-color="#ffffff" i]{stop-color:light-dark(#ffffff,#16201c)}
 main [stop-color="#fff" i]{stop-color:light-dark(#fff,#16201c)}
+/* Series palette (src/domain/chart-palette.ts): light value in the attribute, dark value here. */
+main [fill="#eda100" i]{fill:light-dark(#eda100,#c98500)}
+main [fill="#1baf7a" i]{fill:light-dark(#1baf7a,#199e70)}
+main [fill="#2a78d6" i]{fill:light-dark(#2a78d6,#3987e5)}
+main [fill="#eb6834" i]{fill:light-dark(#eb6834,#d95926)}
+main [fill="#6250d6" i]{fill:light-dark(#6250d6,#9085e9)}
+main [fill="#e34948" i]{fill:light-dark(#e34948,#e66767)}
+main [fill="#a3a39a" i]{fill:light-dark(#a3a39a,#6b6c64)}
+main [stroke="#eda100" i]{stroke:light-dark(#eda100,#c98500)}
+main [stroke="#1baf7a" i]{stroke:light-dark(#1baf7a,#199e70)}
+main [stroke="#2a78d6" i]{stroke:light-dark(#2a78d6,#3987e5)}
+main [stroke="#eb6834" i]{stroke:light-dark(#eb6834,#d95926)}
+main [stroke="#6250d6" i]{stroke:light-dark(#6250d6,#9085e9)}
+main [stroke="#e34948" i]{stroke:light-dark(#e34948,#e66767)}
+main [stroke="#a3a39a" i]{stroke:light-dark(#a3a39a,#6b6c64)}
+main [stop-color="#eda100" i]{stop-color:light-dark(#eda100,#c98500)}
+main [stop-color="#1baf7a" i]{stop-color:light-dark(#1baf7a,#199e70)}
+main [stop-color="#2a78d6" i]{stop-color:light-dark(#2a78d6,#3987e5)}
+main [stop-color="#eb6834" i]{stop-color:light-dark(#eb6834,#d95926)}
+main [stop-color="#6250d6" i]{stop-color:light-dark(#6250d6,#9085e9)}
+main [stop-color="#e34948" i]{stop-color:light-dark(#e34948,#e66767)}
+main [stop-color="#a3a39a" i]{stop-color:light-dark(#a3a39a,#6b6c64)}
+
+/* Readable chart labels on small screens. Chart text is sized in viewBox
+   units, so it shrinks with the chart; these steps keep labels at about
+   10-12px on tablets and phones. Desktop sizes are unchanged. */
+@media screen and (max-width:1024px) {
+  .sim-daily-summary > svg text, .sim-chart svg .sim-axis-label { font-size:17px }
+}
+@media screen and (max-width:640px) {
+  .sim-daily-summary > svg text, .sim-chart svg .sim-axis-label { font-size:34px }
+  .sim-chart svg .sim-axis-label.is-day { font-size:48px }
+  .preview-chart svg .tick { font-size:20px }
+  .proposal-chart svg text { font-size:18px }
+  .power-flow .pf-node-label { font-size:12px; letter-spacing:0 }
+  .power-flow .pf-node-value { font-size:15px }
+}
+@media screen and (max-width:380px) {
+  .sim-daily-summary > svg text, .sim-chart svg .sim-axis-label { font-size:42px }
+  .preview-chart svg .tick { font-size:25px }
+  .proposal-chart svg text { font-size:22px }
+  .power-flow .pf-node-label { font-size:13px; letter-spacing:0 }
+  .power-flow .pf-node-value { font-size:16px }
+}
