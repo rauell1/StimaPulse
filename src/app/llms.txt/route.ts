@@ -1,12 +1,19 @@
 import { ARTICLES } from "@/features/marketing/articles";
+import { PRO_CHECKOUT_URL, PRO_PRICE_KES } from "@/features/marketing/offer";
 
 const BODY = `# StimaPulse
 
 > Simple, clear energy decisions for businesses in Kenya. StimaPulse turns an
 > electricity bill into the solar, battery backup or EV charging system a
 > business needs, with cost, savings and payback against reviewed KPLC tariffs,
-> then helps it compare supplier quotes on the same basis. The calculator is
-> free; the workspace adds saved plans, shareable reports and quote comparison.
+> then helps it compare supplier quotes on the same basis. The calculator and
+> the Free workspace plan are free; Pro costs KES ${PRO_PRICE_KES} a month per
+> organization while StimaPulse is in testing.
+
+## Pricing
+- Free (KES 0): the public solar calculator with no account, plus a workspace with saved projects, web reports and data exports
+- Pro (KES ${PRO_PRICE_KES} a month per organization, testing price): Word and PDF reports, supplier quote requests and comparison, custom tariffs, finance tools and higher limits
+- Pay for one month of Pro by M-Pesa at ${PRO_CHECKOUT_URL}; each payment covers one month with no automatic renewal, and new customers get a private invitation by email
 
 ## Guides
 - /guides: Index of solar, storage and EV charging guides
@@ -26,7 +33,7 @@ ${ARTICLES.map(article => `- /articles/${article.slug}: ${article.title}`).join(
 ## Public pages
 - /: Product overview and the free business calculator
 - /how-it-works: Steps from a bill to an estimate, a saved plan, a report and supplier quotes
-- /pricing: Free and Pro plans and what each includes
+- /pricing: Free and Pro plans, prices and what each includes
 - /solutions: Guidance by business type (shops and offices, hotels, factories, farms, schools and clinics, fleets)
 - /solutions/schools: School decision pack, engagement path, supplier requirements, and engineering review boundary
 - /deliverables: What a business gets at each step, and which parts are free

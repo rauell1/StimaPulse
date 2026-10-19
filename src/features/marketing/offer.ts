@@ -1,10 +1,20 @@
 import { PLANS } from "@/lib/billing/plans";
 
+/** Pro's price while StimaPulse is in testing: one payment covers an organization for one month. */
+export const PRO_PRICE_KES = 250;
+
+/**
+ * Pro is paid by M-Pesa through Tihada; the product takes no payments itself.
+ * Tihada collects the buyer's email. An administrator sends new buyers a
+ * private invitation and records the payment in Plan requests and payments,
+ * which switches Pro on for the organization.
+ */
+export const PRO_CHECKOUT_URL = "https://tihada.com/stimapulse/stimapulse-pro-plan-1-month";
+
 /**
  * What a business gets on each plan, in public wording. Allowance numbers come
  * from the billing plans the product enforces, so the public pages cannot drift
- * from the real limits. Pro is priced and paid directly with StimaPulse; the
- * product does not take card or M-Pesa payments itself.
+ * from the real limits.
  */
 export const PLAN_OFFERS = [
   {
@@ -23,8 +33,8 @@ export const PLAN_OFFERS = [
   {
     id: "pro",
     name: PLANS.pro.name,
-    price: "Priced for your organization",
-    priceNote: "Arranged and paid directly with us",
+    price: `KES ${PRO_PRICE_KES}`,
+    priceNote: "A month per organization while StimaPulse is in testing",
     summary: "For businesses and advisers preparing to buy, or planning several sites.",
     features: [
       "Everything in Free",

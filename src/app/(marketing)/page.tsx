@@ -6,7 +6,7 @@ import { HeroShowcase } from "@/features/marketing/components/hero-showcase";
 import { PublicShell } from "@/features/marketing/components/public-shell";
 import { SolarCalculator } from "@/features/marketing/components/solar-calculator";
 import { pageMetadata } from "@/features/marketing/metadata";
-import { BUSINESS_TYPES } from "@/features/marketing/offer";
+import { BUSINESS_TYPES, PRO_PRICE_KES } from "@/features/marketing/offer";
 import { publicCalculatorTariffs } from "@/features/marketing/solar-estimate-rates";
 import { JsonLd, softwareLd } from "@/features/marketing/structured-data";
 import { PLANS } from "@/lib/billing/plans";
@@ -149,7 +149,7 @@ export default function Home() {
     </section>
 
     <section className={`${styles.pricingTeaser} shell`} aria-label="Pricing">
-      <p><strong>Start free.</strong> The calculator needs no account and the Free plan includes {PLANS.free.calculationsPerMonth} saved calculations a month. Pro adds supplier quotes and Word and PDF reports.</p>
+      <p><strong>Start free.</strong> The calculator needs no account and the Free plan includes {PLANS.free.calculationsPerMonth} saved calculations a month. Pro adds supplier quotes and Word and PDF reports for KES {PRO_PRICE_KES} a month while StimaPulse is in testing.</p>
       <Link className={styles.more} href="/pricing">See pricing <span aria-hidden="true">→</span></Link>
     </section>
 
