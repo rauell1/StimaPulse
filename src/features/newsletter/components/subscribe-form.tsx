@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useRef, useState } from "react";
+import { trackConversion } from "@/features/privacy-consent/engine/track-conversion";
 
 type Status = "idle" | "sending" | "done" | "error";
 
@@ -47,6 +48,7 @@ export function SubscribeForm() {
         return;
       }
       setStatus("done");
+      trackConversion("newsletter_signup");
       setMessage("Check your inbox to confirm your subscription.");
     } catch {
       setStatus("error");

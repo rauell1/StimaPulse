@@ -1,6 +1,7 @@
 "use client";
 
 import type { HourFlow } from "@/domain/schema";
+import { DEMAND_COLOR, SERIES_COLOR } from "@/domain/chart-palette";
 
 /**
  * Instantaneous power-flow diagram for one simulated hour.
@@ -24,11 +25,11 @@ const GRID: Point = { x: 372, y: 150 };
 const GEN: Point = { x: 210, y: 266 };
 
 const TONE = {
-  solar: "#a8bf2a",
-  battery: "#275d4a",
-  grid: "#7c8a99",
-  home: "#13241f",
-  gen: "#b5732a",
+  solar: SERIES_COLOR.solar,
+  battery: SERIES_COLOR.battery,
+  grid: SERIES_COLOR.grid,
+  home: DEMAND_COLOR,
+  gen: SERIES_COLOR.generator,
 } as const;
 
 function Flow({
@@ -80,7 +81,7 @@ function Node({
   return (
     <g opacity={dim ? 0.4 : 1}>
       <circle cx={at.x} cy={at.y} r={30} fill="#fff" stroke={color} strokeWidth={2.5} />
-      <text x={at.x} y={at.y - 4} textAnchor="middle" className="pf-node-label" fill={color}>
+      <text x={at.x} y={at.y - 4} textAnchor="middle" className="pf-node-label">
         {label}
       </text>
       <text x={at.x} y={at.y + 11} textAnchor="middle" className="pf-node-value">

@@ -1,13 +1,22 @@
 import { publicAppOrigin } from "@/lib/config/public-origin";
 import type { Metadata, Viewport } from "next";
+import { Gelasio, Inter } from "next/font/google";
 import { connection } from "next/server";
 import { ConsentAnalytics } from "@/features/privacy-consent/components/ConsentAnalytics";
 import { AdvancedPrivacyConsent } from "@/features/privacy-consent/components/AdvancedPrivacyConsent";
 import { PwaRegister } from "@/features/pwa/pwa-register";
 import "./globals.css";
 
+// Self-hosted brand fonts. Inter matches the OG and share images. Headings keep
+// Georgia where it is installed; Gelasio is metric-compatible with Georgia and
+// only downloads on devices without it (Android, Linux), so it is not preloaded.
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+const gelasio = Gelasio({ subsets: ["latin"], variable: "--font-gelasio", display: "swap", preload: false, weight: ["400", "500", "600", "700"], style: ["normal", "italic"] });
+
 export const viewport: Viewport = {
   themeColor: "#13241F",
+  // Pages follow the device light or dark setting; see docs/DESIGN_TOKENS.md.
+  colorScheme: "light dark",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -107,7 +116,7 @@ export default async function RootLayout({
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className="h-full antialiased"
+      className={`h-full antialiased ${inter.variable} ${gelasio.variable}`}
     >
       <body className="min-h-full flex flex-col">
         <a href="#main-content" className="skip-link">Skip to main content</a>

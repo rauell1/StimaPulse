@@ -1,10 +1,10 @@
 .container {
   margin: 2rem 0;
   padding: clamp(1rem, 3vw, 2rem);
-  border: 1px solid var(--line, #d5dfda);
-  border-radius: 16px;
-  background: var(--surface, #fafbf8);
-  color: var(--ink, #14251f);
+  border: 1px solid var(--line, var(--line-strong));
+  border-radius: var(--radius-lg);
+  background: var(--surface, var(--surface-muted));
+  color: var(--ink, var(--ink));
 }
 
 .header {
@@ -20,13 +20,13 @@
   margin: 0 0 0.25rem 0;
   font-size: 1.35rem;
   font-weight: 700;
-  color: #13241f;
+  color: var(--ink);
 }
 
 .titleArea p {
   margin: 0;
   font-size: 0.88rem;
-  color: #4a5d54;
+  color: light-dark(#4a5d54, #a3b8ae);
   line-height: 1.5;
 }
 
@@ -35,9 +35,9 @@
   align-items: center;
   gap: 0.85rem;
   padding: 0.6rem 1.1rem;
-  border-radius: 9999px;
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  background: #ffffff;
+  border-radius: var(--radius-pill);
+  border: 1px solid light-dark(rgba(0, 0, 0, 0.08), #f5f5f514);
+  background: var(--surface);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 }
 
@@ -50,7 +50,7 @@
   border-radius: 50%;
   font-weight: 800;
   font-size: 1.15rem;
-  color: #ffffff;
+  color: var(--on-ink);
 }
 
 .scoreMeta {
@@ -62,7 +62,7 @@
   font-size: 0.72rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #5c6e66;
+  color: light-dark(#5c6e66, #9bafa6);
   font-weight: 600;
 }
 
@@ -80,15 +80,15 @@
 
 .kpiCard {
   padding: 0.9rem;
-  border: 1px solid var(--line, #d5dfda);
-  border-radius: 12px;
-  background: #ffffff;
+  border: 1px solid var(--line, var(--line-strong));
+  border-radius: var(--radius-md);
+  background: var(--surface);
 }
 
 .kpiLabel {
   display: block;
   font-size: 0.78rem;
-  color: #556860;
+  color: light-dark(#556860, #9db2a9);
   margin-bottom: 0.3rem;
 }
 
@@ -96,22 +96,22 @@
   display: block;
   font-size: 1.25rem;
   font-weight: 700;
-  color: #13241f;
+  color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
 
 .kpiSub {
   display: block;
   font-size: 0.74rem;
-  color: #72847c;
+  color: light-dark(#72847c, #91a49c);
   margin-top: 0.2rem;
 }
 
 .chartCard {
   padding: 1.25rem;
-  border: 1px solid var(--line, #d5dfda);
-  border-radius: 14px;
-  background: #ffffff;
+  border: 1px solid var(--line, var(--line-strong));
+  border-radius: var(--radius-md);
+  background: var(--surface);
   margin: 1.5rem 0;
 }
 
@@ -127,7 +127,7 @@
 .chartTitle {
   font-size: 1rem;
   font-weight: 600;
-  color: #13241f;
+  color: var(--ink);
   margin: 0;
 }
 
@@ -142,14 +142,14 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  color: #3b4e45;
+  color: light-dark(#3b4e45, #aac0b5);
 }
 
 .legendColor {
   display: inline-block;
   width: 12px;
   height: 12px;
-  border-radius: 3px;
+  border-radius: var(--radius-xs);
 }
 
 .svgWrapper {
@@ -169,8 +169,8 @@
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 1.25rem;
   padding: 1.25rem;
-  border: 1px solid var(--line, #d5dfda);
-  border-radius: 14px;
+  border: 1px solid var(--line, var(--line-strong));
+  border-radius: var(--radius-md);
   background: rgba(255, 255, 255, 0.7);
   margin-top: 1.5rem;
 }
@@ -187,42 +187,42 @@
   align-items: center;
   font-size: 0.84rem;
   font-weight: 600;
-  color: #1b2f27;
+  color: light-dark(#1b2f27, #b9d2c7);
 }
 
 .controlVal {
   font-family: monospace;
   font-weight: 700;
-  color: #136f52;
+  color: var(--success);
 }
 
 .slider {
   width: 100%;
   height: 6px;
-  border-radius: 3px;
-  background: #e2eae6;
+  border-radius: var(--radius-xs);
+  background: light-dark(#e2eae6, #272a29);
   outline: none;
   cursor: pointer;
-  accent-color: #136f52;
+  accent-color: var(--success);
 }
 
 .select {
   padding: 0.45rem 0.65rem;
-  border-radius: 8px;
-  border: 1px solid #c9d7d1;
-  background: #ffffff;
+  border-radius: var(--radius-sm);
+  border: 1px solid light-dark(#c9d7d1, #474d4a);
+  background: var(--surface);
   font-size: 0.85rem;
-  color: #13241f;
+  color: var(--ink);
   outline: none;
 }
 
 .select:focus {
-  border-color: #136f52;
+  border-color: var(--success);
 }
 
 .controlHint {
   font-size: 0.73rem;
-  color: #63776e;
+  color: light-dark(#63776e, #96aba1);
   line-height: 1.4;
   margin: 0;
 }
@@ -230,26 +230,26 @@
 .warrantyBox {
   margin-top: 1.5rem;
   padding: 1.1rem;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   border: 1px solid;
 }
 
 .warrantyLow {
-  border-color: #c2e2d6;
-  background: #f0f9f5;
-  color: #144633;
+  border-color: light-dark(#c2e2d6, #3b4843);
+  background: light-dark(#f0f9f5, #1b1f1d);
+  color: light-dark(#144633, #9cceb6);
 }
 
 .warrantyModerate {
-  border-color: #fed7aa;
-  background: #fffbeb;
-  color: #92400e;
+  border-color: light-dark(#fed7aa, #4c3c2a);
+  background: light-dark(#fffbeb, #1c1a14);
+  color: var(--warning);
 }
 
 .warrantyHigh {
-  border-color: #fecaca;
-  background: #fef2f2;
-  color: #991b1b;
+  border-color: light-dark(#fecaca, #543f3f);
+  background: light-dark(#fef2f2, #221d1d);
+  color: light-dark(#991b1b, #fc9287);
 }
 
 .warrantyHeader {
@@ -266,7 +266,7 @@
 
 .riskBadge {
   padding: 0.2rem 0.6rem;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   font-size: 0.72rem;
   font-weight: 800;
   text-transform: uppercase;
@@ -274,18 +274,18 @@
 }
 
 .riskBadgeLow {
-  background: #d1fae5;
-  color: #065f46;
+  background: light-dark(#d1fae5, #152920);
+  color: light-dark(#065f46, #7dc8aa);
 }
 
 .riskBadgeMod {
-  background: #fef3c7;
-  color: #92400e;
+  background: light-dark(#fef3c7, #26210c);
+  color: var(--warning);
 }
 
 .riskBadgeHigh {
-  background: #fee2e2;
-  color: #991b1b;
+  background: light-dark(#fee2e2, #302424);
+  color: light-dark(#991b1b, #fc9287);
 }
 
 .riskList {
@@ -301,7 +301,7 @@
 
 @media print {
   .container {
-    background: #ffffff;
+    background: var(--surface);
     border: none;
     padding: 0;
     break-inside: avoid;
@@ -315,4 +315,21 @@
   .chartSvg {
     min-width: 0;
   }
+}
+
+/* Score tones and legend swatches (formerly inline styles) */
+.toneExcellent { --score: light-dark(#10b981, #156446) }
+.toneGood { --score: light-dark(#0d9488, #25615a) }
+.toneFair { --score: light-dark(#f59e0b, #754b0e) }
+.tonePoor { --score: light-dark(#ef4444, #8e322f) }
+.scoreCircle.toneExcellent, .scoreCircle.toneGood, .scoreCircle.toneFair, .scoreCircle.tonePoor { background: var(--score) }
+.scoreGrade.toneExcellent, .scoreGrade.toneGood, .scoreGrade.toneFair, .scoreGrade.tonePoor { color: var(--score) }
+.legendRetention { background: var(--series-battery) }
+.legendCalendar { background: var(--series-grid) }
+.legendColor.legendEol { width: 14px; height: 0; border-top: 2px dashed var(--series-unserved); background: transparent }
+.compliantNote { margin: 0; font-size: var(--text-sm); line-height: 1.5 }
+
+/* Phones and tablets: the chart scrolls at 580px, so its 10-11 unit labels would render at about 9px. */
+@media screen and (max-width: 1024px) {
+  .chartSvg text { font-size: 13px; }
 }

@@ -232,7 +232,7 @@ export function TariffInspector({
                       Demand: <strong>{(t.structure.demandChargeMinorPerKwMonth / 100).toLocaleString()} {currency}/kVA</strong>
                     </div>
                   ) : (
-                    <div style={{ color: "var(--moss, #275d4a)", fontWeight: 600 }}>
+                    <div className={styles.noDemand}>
                       No Demand Charge
                     </div>
                   )}
@@ -241,7 +241,7 @@ export function TariffInspector({
               {(() => {
                 const isApplied = checkMatchesDraft(t, rateMode);
                 return (
-                  <div style={{ marginTop: "0.5rem", fontSize: "0.72rem", color: isApplied ? "var(--moss, #275d4a)" : "var(--muted, #5c6b64)", fontWeight: 700 }}>
+                  <div className={isApplied ? `${styles.applyHint} ${styles.applied}` : styles.applyHint}>
                     {isApplied ? "Applied to Simulation" : isSelected ? "Selected (Click to Reapply)" : "Click to Apply"}
                   </div>
                 );
@@ -262,22 +262,19 @@ export function TariffInspector({
           </div>
           <div className={styles.timelineBar}>
             <div
-              className={styles.windowOffPeak}
-              style={{ width: "25%" }}
+              className={`${styles.windowOffPeak} ${styles.spanEarlyNight}`}
               title="00:00 - 06:00 Off-Peak (Night)"
             >
               <span className={styles.windowLabel}>Off-Peak</span>
             </div>
             <div
-              className={styles.windowPeak}
-              style={{ width: "66.67%" }}
+              className={`${styles.windowPeak} ${styles.spanDay}`}
               title="06:00 - 22:00 Peak (Day)"
             >
               <span className={styles.windowLabel}>Peak (Day)</span>
             </div>
             <div
-              className={styles.windowOffPeak}
-              style={{ width: "8.33%" }}
+              className={`${styles.windowOffPeak} ${styles.spanLateNight}`}
               title="22:00 - 24:00 Off-Peak (Night)"
               aria-label="22:00 - 24:00 Off-Peak (Night)"
             />
@@ -358,7 +355,7 @@ export function TariffInspector({
           Source: <a href="https://www.stimatracker.com/" target="_blank" rel="noopener noreferrer">StimaTracker</a>. Base schedule checked {activeProfile.lastReviewed}. Bill adjustments: {billMonth}.
         </span>
         <span>
-          Status: <strong style={{ color: "var(--moss, #275d4a)" }}>KPLC tariff schedule applied</strong>
+          Status: <strong className={styles.statusApplied}>KPLC tariff schedule applied</strong>
         </span>
       </div>
     </div>

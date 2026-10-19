@@ -22,8 +22,7 @@ export function SiteDeleteButton({ siteId }: { siteId: string }) {
     >
       <input type="hidden" name="siteId" value={siteId} />
       <button
-        className="text-link"
-        style={{ color: "#a52d2d", border: 0, background: "none", cursor: "pointer", padding: 0 }}
+        className="text-link site-delete-link"
         type="submit"
         disabled={pending}
         aria-busy={pending}
@@ -31,7 +30,7 @@ export function SiteDeleteButton({ siteId }: { siteId: string }) {
         {pending ? "Deleting…" : "Delete project"}
       </button>
       {state.error && (
-        <p className="auth-error" role="alert" aria-live="polite" style={{ marginTop: "4px" }}>
+        <p className="auth-error" role="alert" aria-live="polite">
           {state.error}
         </p>
       )}

@@ -143,7 +143,7 @@ export function StorageScenarios({ flowM3H = 5, tdhM = 95, hoursPerDay = 8 }: {
     <div className="storage-scenarios">
       <details className="storage-scenarios-inputs">
         <summary>Adjust assumptions</summary>
-        <div className="ws-form water-grid-form" style={{ marginTop: 12 }}>
+        <div className="ws-form water-grid-form is-near">
           {field("Design flow (m³/h)", flow, setFlow, 0.1, 0.1)}
           {field("Total dynamic head (m)", tdh, setTdh, 0.5, 0)}
           {field("Pumping hours/day", hours, setHours, 0.5, 0)}

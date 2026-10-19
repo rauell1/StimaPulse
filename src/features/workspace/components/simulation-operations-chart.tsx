@@ -31,15 +31,15 @@ export function SimulationOperationsChart({ result, cursor, dayNumber, onPick }:
 
   return <figure className="sim-chart">
     <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`Calculated 24-hour state for day ${dayNumber}`}>
-      <text x={pad.left + 16} y={pad.top + 20} className="sim-axis-label" style={{ fontSize: "16px", fontWeight: 700, fill: "var(--ink)", opacity: 0.3 }}>DAY {dayNumber}</text>
+      <text x={width - pad.right - 16} y={pad.top + 6} className="sim-axis-label is-day" textAnchor="end" dominantBaseline="hanging">DAY {dayNumber}</text>
       {[0, 0.25, 0.5, 0.75, 1].map(ratio => <line key={ratio} x1={pad.left} x2={width - pad.right} y1={pad.top + innerHeight * ratio} y2={pad.top + innerHeight * ratio} className="sim-gridline" />)}
       <polyline className="sim-line sim-line-solar" points={points(point => point.solarAcKw, yPower)} />
       <polyline className="sim-line sim-line-load" points={points(point => point.loadKw + point.evKw, yPower)} />
       <polyline className="sim-line sim-line-grid" points={points(point => point.gridImportKw, yPower)} />
       <polyline className="sim-line sim-line-soc" points={points(point => point.socFrac, ySoc)} />
       <line className="sim-cursor" x1={x(visibleCursor)} x2={x(visibleCursor)} y1={pad.top} y2={pad.top + innerHeight} />
-      {[0, 6, 12, 18, 23].map(tick => <text key={tick} x={x(tick)} y={height - 10} className="sim-axis-label">{formatHour(tick)}</text>)}
-      <text x={pad.left} y={12} className="sim-axis-label">{maxKw.toFixed(1)} kW max</text>
+      {[0, 6, 12, 18, 23].map(tick => <text key={tick} x={x(tick)} y={height - 10} className="sim-axis-label" textAnchor={tick === 0 ? "start" : tick === 23 ? "end" : "middle"}>{formatHour(tick)}</text>)}
+      <text x={pad.left} y={4} className="sim-axis-label" textAnchor="start" dominantBaseline="hanging">{maxKw.toFixed(1)} kW max</text>
     </svg>
     <div className="sim-chart-hit" aria-label="Select simulation hour">
       {result.hours.map(point => <button key={point.hour} type="button" onClick={() => onPick(point.hour)} aria-label={`View ${formatHour(point.hour)}`} />)}

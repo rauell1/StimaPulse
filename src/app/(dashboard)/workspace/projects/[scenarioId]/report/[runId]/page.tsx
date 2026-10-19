@@ -285,7 +285,7 @@ export default async function ReportPage({
             </tbody>
           </table>
           {outputs.annual.months && (
-            <div style={{ overflowX: "auto" }}>
+            <div className="ws-scroll-x">
             <table className="report-table report-table-numbers">
               <caption>Monthly energy balance (kWh). Solar is AC output before storage losses; Load + EV is site use plus EV charging.</caption>
               <thead><tr><th>Month</th><th>Solar AC</th><th>Load + EV</th><th>Grid import</th><th>Grid export</th><th>Generator</th><th>Curtailment</th><th>Unserved</th></tr></thead>
@@ -293,7 +293,7 @@ export default async function ReportPage({
                 <th>{MONTH_NAMES[month.month - 1]}</th><td>{kwh1(month.solarKwh)}</td><td>{kwh1(month.loadKwh + month.evKwh)}</td><td>{kwh1(month.gridImportKwh)}</td><td>{kwh1(month.gridExportKwh)}</td><td>{kwh1(month.generatorKwh)}</td><td>{kwh1(month.curtailedKwh)}</td><td>{kwh1(month.unservedKwh)}</td>
               </tr>)}</tbody>
             </table>
-            {outputs.annual.months.some(month => month.demandChargeMinor > 0) && <table className="report-table report-table-numbers" style={{ marginTop: "12px" }}>
+            {outputs.annual.months.some(month => month.demandChargeMinor > 0) && <table className="report-table report-table-numbers is-spaced">
               <caption>Monthly peak import and demand charges</caption>
               <thead>
                 <tr><th>Month</th><th>Peak import</th><th>Demand charge</th></tr>

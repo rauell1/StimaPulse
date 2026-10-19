@@ -26,8 +26,8 @@ export function PumpingPlanner({ defaultFlow, defaultMotorEff }: { defaultFlow?:
 
   const field = (label: string, value: number, set: (value: number) => void, max?: number) => <label>{label}<input type="number" min="0" max={max} step="0.1" value={value} onChange={(event) => set(Number(event.target.value))} /></label>;
   return (
-    <div className="water-planner" style={{ display: "grid", gridTemplateColumns: "1fr", gap: "32px", marginTop: "24px" }}>
-      <div className="ws-form water-grid-form" style={{ marginTop: 0 }}>
+    <div className="water-planner is-stacked">
+      <div className="ws-form water-grid-form">
         {field("Design flow (m³/h)", flow, setFlow)}
         {field("Pumping water level (m)", pwl, setPwl)}
         {field("Discharge elevation (m)", elevation, setElevation)}
@@ -40,21 +40,21 @@ export function PumpingPlanner({ defaultFlow, defaultMotorEff }: { defaultFlow?:
       </div>
 
       {"tdh" in result ? (
-        <div style={{ background: "var(--ink)", color: "#fff", padding: "32px", borderRadius: "16px" }}>
-          <h3 style={{ margin: "0 0 24px", fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.1em", color: "var(--acid)" }}>Results</h3>
+        <div className="water-results">
+          <h3>Results</h3>
           <dl className="water-results-grid">
-            <div><dt style={{ fontSize: "11px", color: "#9fb0aa", marginBottom: "6px" }}>Total dynamic head</dt><dd style={{ margin: 0, fontSize: "28px", fontWeight: 600, fontFamily: "var(--font-display)" }}>{result.tdh.toFixed(1)} m</dd></div>
-            <div><dt style={{ fontSize: "11px", color: "#9fb0aa", marginBottom: "6px" }}>Electrical power</dt><dd style={{ margin: 0, fontSize: "28px", fontWeight: 600, fontFamily: "var(--font-display)" }}>{result.electricalPowerKw.toFixed(2)} kW</dd></div>
-            <div><dt style={{ fontSize: "11px", color: "#9fb0aa", marginBottom: "6px" }}>Daily pump energy</dt><dd style={{ margin: 0, fontSize: "28px", fontWeight: 600, fontFamily: "var(--font-display)" }}>{result.dailyEnergyKwh.toFixed(1)} kWh</dd></div>
-            <div><dt style={{ fontSize: "11px", color: "#9fb0aa", marginBottom: "6px" }}>Daily production</dt><dd style={{ margin: 0, fontSize: "28px", fontWeight: 600, fontFamily: "var(--font-display)" }}>{result.dailyVolume.toFixed(1)} m³</dd></div>
-            <div><dt style={{ fontSize: "11px", color: "#9fb0aa", marginBottom: "6px" }}>Specific energy</dt><dd style={{ margin: 0, fontSize: "28px", fontWeight: 600, fontFamily: "var(--font-display)" }}>{result.specificEnergyKwhM3.toFixed(3)} kWh/m³</dd></div>
-            <div><dt style={{ fontSize: "11px", color: "#9fb0aa", marginBottom: "6px" }}>Storage autonomy</dt><dd style={{ margin: 0, fontSize: "28px", fontWeight: 600, fontFamily: "var(--font-display)", color: "var(--acid)" }}>{result.autonomy?.toFixed(1) ?? "-"} h</dd></div>
+            <div><dt>Total dynamic head</dt><dd>{result.tdh.toFixed(1)} m</dd></div>
+            <div><dt>Electrical power</dt><dd>{result.electricalPowerKw.toFixed(2)} kW</dd></div>
+            <div><dt>Daily pump energy</dt><dd>{result.dailyEnergyKwh.toFixed(1)} kWh</dd></div>
+            <div><dt>Daily production</dt><dd>{result.dailyVolume.toFixed(1)} m³</dd></div>
+            <div><dt>Specific energy</dt><dd>{result.specificEnergyKwhM3.toFixed(3)} kWh/m³</dd></div>
+            <div><dt>Storage autonomy</dt><dd className="is-highlight">{result.autonomy?.toFixed(1) ?? "-"} h</dd></div>
           </dl>
         </div>
       ) : (
         <p className="auth-error">{result.error}</p>
       )}
-      <p className="report-note" style={{ marginTop: "-16px" }}>Planning result only. Confirm the operating point against a manufacturer pump curve and field conditions before selection.</p>
+      <p className="report-note">Planning result only. Confirm the operating point against a manufacturer pump curve and field conditions before selection.</p>
     </div>
   );
 }

@@ -10,6 +10,7 @@ import {
 import { formatMoneyMinor } from "@/lib/format";
 import { SUPPORTED_MARKETS } from "@/features/workspace/schemas";
 import styles from "./battery-health-view.module.css";
+import { SERIES_COLOR } from "@/domain/chart-palette";
 
 interface BatteryHealthViewProps {
   inputs: PreviewInputs;
@@ -83,14 +84,14 @@ export function BatteryHealthView({ inputs, outputs }: BatteryHealthViewProps) {
   }
 
   // Visual Score Styling
-  const scoreColor =
+  const scoreTone =
     health.healthScore >= 85
-      ? "#10b981"
+      ? styles.toneExcellent
       : health.healthScore >= 70
-        ? "#0d9488"
+        ? styles.toneGood
         : health.healthScore >= 50
-          ? "#f59e0b"
-          : "#ef4444";
+          ? styles.toneFair
+          : styles.tonePoor;
 
   // Chart Geometry (viewBox: 680 x 240)
   const W = 680;
@@ -141,12 +142,12 @@ export function BatteryHealthView({ inputs, outputs }: BatteryHealthViewProps) {
           </p>
         </div>
         <div className={styles.scoreBadge}>
-          <div className={styles.scoreCircle} style={{ background: scoreColor }}>
+          <div className={`${styles.scoreCircle} ${scoreTone}`}>
             {health.healthScore}
           </div>
           <div className={styles.scoreMeta}>
             <span className={styles.scoreLabel}>Health Index</span>
-            <span className={styles.scoreGrade} style={{ color: scoreColor }}>
+            <span className={`${styles.scoreGrade} ${scoreTone}`}>
               {health.healthGrade}
             </span>
           </div>
@@ -201,23 +202,15 @@ export function BatteryHealthView({ inputs, outputs }: BatteryHealthViewProps) {
           <h4 className={styles.chartTitle}>15-Year Capacity Retention Trajectory</h4>
           <div className={styles.legend}>
             <span className={styles.legendItem}>
-              <span className={styles.legendColor} style={{ background: "#10b981" }} />
+              <span className={`${styles.legendColor} ${styles.legendRetention}`} />
               Combined Retention
             </span>
             <span className={styles.legendItem}>
-              <span className={styles.legendColor} style={{ background: "#3b82f6" }} />
+              <span className={`${styles.legendColor} ${styles.legendCalendar}`} />
               Calendar Baseline
             </span>
             <span className={styles.legendItem}>
-              <span
-                className={styles.legendColor}
-                style={{
-                  background: "transparent",
-                  borderTop: "2px dashed #ef4444",
-                  height: "0",
-                  width: "14px",
-                }}
-              />
+              <span className={`${styles.legendColor} ${styles.legendEol}`} />
               80% Warranty EoL
             </span>
           </div>
@@ -227,8 +220,8 @@ export function BatteryHealthView({ inputs, outputs }: BatteryHealthViewProps) {
           <svg className={styles.chartSvg} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="15-year battery capacity retention curve showing degradation from 100% down to 80% EoL threshold">
             <defs>
               <linearGradient id="retentionGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#10b981" stopOpacity="0.25" />
-                <stop offset="100%" stopColor="#10b981" stopOpacity="0.02" />
+                <stop offset="0%" stopColor={SERIES_COLOR.battery} stopOpacity="0.25" />
+                <stop offset="100%" stopColor={SERIES_COLOR.battery} stopOpacity="0.02" />
               </linearGradient>
             </defs>
 
@@ -259,8 +252,8 @@ export function BatteryHealthView({ inputs, outputs }: BatteryHealthViewProps) {
             })}
 
             {/* 80% EoL Threshold Line */}
-            <line x1={PAD_L} y1={eolY} x2={W - PAD_R} y2={eolY} stroke="#ef4444" strokeWidth="1.5" strokeDasharray="5,4" />
-            <text x={W - PAD_R - 4} y={eolY - 6} textAnchor="end" fontSize="10" fill="#dc2626" fontWeight="bold">
+            <line x1={PAD_L} y1={eolY} x2={W - PAD_R} y2={eolY} stroke={SERIES_COLOR.unserved} strokeWidth="1.5" strokeDasharray="5,4" />
+            <text x={W - PAD_R - 4} y={eolY - 6} textAnchor="end" fontSize="10" fill="#657870" fontWeight="bold">
               80% End-of-Life Limit
             </text>
 
@@ -268,10 +261,10 @@ export function BatteryHealthView({ inputs, outputs }: BatteryHealthViewProps) {
             <polygon points={areaPoints} fill="url(#retentionGrad)" />
 
             {/* Calendar Loss Line */}
-            <polyline fill="none" stroke="#3b82f6" strokeWidth="1.5" strokeDasharray="3,3" points={calPolyPoints} opacity="0.8" />
+            <polyline fill="none" stroke={SERIES_COLOR.grid} strokeWidth="1.5" strokeDasharray="3,3" points={calPolyPoints} opacity="0.8" />
 
             {/* Combined Retention Polyline */}
-            <polyline fill="none" stroke="#10b981" strokeWidth="2.5" points={retentionPolyPoints} />
+            <polyline fill="none" stroke={SERIES_COLOR.battery} strokeWidth="2.5" points={retentionPolyPoints} />
 
             {/* Data Dots on Years */}
             {health.degradationCurve.map((pt) => {
@@ -281,11 +274,11 @@ export function BatteryHealthView({ inputs, outputs }: BatteryHealthViewProps) {
               const isReplacement = pt.year === health.recommendedReplacementYear;
               return (
                 <g key={pt.year}>
-                  <circle cx={cx} cy={cy} r={isReplacement ? 5 : 3.5} fill={isReplacement ? "#ef4444" : "#10b981"} stroke="#ffffff" strokeWidth="1.5">
+                  <circle cx={cx} cy={cy} r={isReplacement ? 5 : 3.5} fill={isReplacement ? SERIES_COLOR.unserved : SERIES_COLOR.battery} stroke="#ffffff" strokeWidth="1.5">
                     <title>{`Year ${pt.year}: ${(pt.retentionFrac * 100).toFixed(1)}% (${pt.remainingKwh.toFixed(1)} kWh remaining)`}</title>
                   </circle>
                   {isReplacement && (
-                    <text x={cx} y={cy - 10} textAnchor="middle" fontSize="10" fontWeight="bold" fill="#dc2626">
+                    <text x={cx} y={cy - 10} textAnchor="middle" fontSize="10" fontWeight="bold" fill="#657870">
                       Overhaul Year {pt.year}
                     </text>
                   )}
@@ -423,7 +416,7 @@ export function BatteryHealthView({ inputs, outputs }: BatteryHealthViewProps) {
             ))}
           </ul>
         ) : (
-          <p style={{ margin: 0, fontSize: "0.85rem", lineHeight: 1.5 }}>
+          <p className={styles.compliantNote}>
             Operational profile is well within standard manufacturer guidelines (DoD &le; {(BATTERY_CHEMISTRIES[chemistry].maxRecommendedDoD * 100).toFixed(0)}%, C-rate &le; {BATTERY_CHEMISTRIES[chemistry].maxContinuousCRate}C, and ambient temperature &le; 30°C). Standard 5 to 10-year manufacturer warranties are fully preserved.
           </p>
         )}

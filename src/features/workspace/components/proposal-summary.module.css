@@ -2,8 +2,8 @@
   margin: 2rem 0;
   padding: clamp(1rem, 3vw, 2rem);
   border: 1px solid var(--line);
-  border-radius: 14px;
-  background: #fafbf8;
+  border-radius: var(--radius-md);
+  background: var(--surface-muted);
 }
 .summary h3 {
   margin-top: 1.8rem;
@@ -15,9 +15,9 @@
 }
 .cards div {
   padding: 1rem;
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
 }
 .cards dt,
 .cards small {
@@ -32,9 +32,9 @@
   display: flex;
   height: 22px;
   margin: 1rem 0;
-  border-radius: 5px;
+  border-radius: var(--radius-xs);
   overflow: hidden;
-  background: #e2e6df;
+  background: light-dark(#e2e6df, #2b2d2a);
 }
 .key {
   display: inline-block;
@@ -44,8 +44,8 @@
 }
 .warning {
   padding: 0.8rem;
-  border-left: 3px solid #a05e21;
-  background: #fff6e9;
+  border-left: 3px solid light-dark(#a05e21, #da945a);
+  background: light-dark(#fff6e9, #201c17);
 }
 .details {
   margin: 1rem 0;
@@ -62,7 +62,7 @@
   .summary {
     padding: 0;
     border: 0;
-    background: white;
+    background: var(--surface);
   }
   .cards,
   .bar {
@@ -87,3 +87,11 @@
 .summary td {
   white-space: nowrap;
 }
+
+/* Cost categories share one colour for the bar segment and its table key */
+svg.bar { display: block; width: 100% }
+.tone0 { background: #235c48; fill: #235c48 }
+.tone1 { background: #586e95; fill: #586e95 }
+.tone2 { background: light-dark(#b27631, #6f4d2a); fill: light-dark(#b27631, #6f4d2a) }
+.tone3 { background: #866493; fill: #866493 }
+.esg { margin-top: 1.5rem }

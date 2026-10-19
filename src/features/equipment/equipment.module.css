@@ -1,17 +1,17 @@
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: start; gap: 1.25rem; }
 .layout > section { min-width: 0; }
-.layout label { display: grid; min-width: 0; gap: .5rem; color: var(--ink); font-size: 13px; font-weight: 600; line-height: 1.5; }
-.layout p { margin: .75rem 0 1.25rem; color: var(--muted); font-size: 14px; line-height: 1.6; }
+.layout label { display: grid; min-width: 0; gap: .5rem; color: var(--ink); font-size: var(--text-sm); font-weight: 600; line-height: 1.5; }
+.layout p { margin: .75rem 0 1.25rem; color: var(--muted); font-size: var(--text-md); line-height: 1.6; }
 .layout label ~ h2 { margin-top: 1.5rem; }
 .layout input:not([type="checkbox"]), .layout select {
   width: 100%; min-width: 0; min-height: 46px;
-  border: 1px solid #c2cec8; border-radius: var(--radius-sm);
+  border: 1px solid var(--line-input); border-radius: var(--radius-sm);
   padding: 11px 12px; background: var(--surface-muted); color: var(--ink);
-  font: 14px var(--font-body); line-height: 1.5;
+  font: var(--text-md) var(--font-body); line-height: 1.5;
 }
 .layout input::placeholder { color: var(--muted); opacity: 1; }
 .layout input:focus, .layout select:focus {
-  border-color: var(--moss); box-shadow: 0 0 0 3px #275d4a14;
+  border-color: var(--moss); box-shadow: 0 0 0 3px var(--moss-tint);
 }
 .layout input:disabled, .layout select:disabled {
   background: var(--soft); color: var(--muted); cursor: not-allowed; opacity: .65;
@@ -20,9 +20,9 @@
 .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 .fields label { grid-template-rows: 1fr auto; align-items: end; }
 .form details { padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-muted); }
-.form summary { cursor: pointer; font-size: 14px; font-weight: 600; line-height: 1.5; }
+.form summary { cursor: pointer; font-size: var(--text-md); font-weight: 600; line-height: 1.5; }
 .form details[open] summary { margin-bottom: 1rem; }
-.form details > button { min-height: 44px; margin-top: .75rem; padding: 10px 14px; border: 1px solid #c2cec8; border-radius: var(--radius-sm); background: var(--surface); font-size: 14px; cursor: pointer; }
+.form details > button { min-height: 44px; margin-top: .75rem; padding: 10px 14px; border: 1px solid var(--line-input); border-radius: var(--radius-sm); background: var(--surface); font-size: var(--text-md); cursor: pointer; }
 .profiles { padding: 0; list-style: none; display: grid; gap: 1.25rem; }
 .profiles li { overflow-wrap: anywhere; }
 .profiles button { display: block; margin: .75rem 0; }
@@ -36,11 +36,11 @@
 .selection select, .selection input { width: 100%; max-width: 100%; min-width: 0; }
 
 .review { min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-muted); overflow-wrap: anywhere; }
-.review h3 { margin: 0 0 .5rem; font-size: 16px; font-weight: 700; }
+.review h3 { margin: 0 0 .5rem; font-size: var(--text-lg); font-weight: 700; }
 .review button { min-height: 44px; max-width: 100%; white-space: normal; }
 .review .confirm { font-weight: 400; }
 .suggestions, .warnings { padding: 0; margin: 1rem 0; list-style: none; display: grid; gap: .75rem; }
-.warnings { color: var(--muted); font-size: 13px; line-height: 1.6; }
+.warnings { color: var(--muted); font-size: var(--text-sm); line-height: 1.6; }
 .suggestions li { min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); }
 .suggestions .confirm { padding: 0; border: 0; background: transparent; }
-.suggestions blockquote { margin: .75rem 0 0; padding-left: .75rem; border-left: 3px solid var(--line); color: var(--muted); font-size: 13px; line-height: 1.6; white-space: pre-wrap; }
+.suggestions blockquote { margin: .75rem 0 0; padding-left: .75rem; border-left: 3px solid var(--line); color: var(--muted); font-size: var(--text-sm); line-height: 1.6; white-space: pre-wrap; }

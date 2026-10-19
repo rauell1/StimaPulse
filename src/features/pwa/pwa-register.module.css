@@ -8,12 +8,12 @@
   position: fixed;
   bottom: 20px;
   left: 20px;
-  background-color: #13241F;
-  color: #F5F4ED;
-  border: 1px solid #D8D6C8;
-  border-radius: 8px;
+  background-color: var(--panel);
+  color: var(--paper);
+  border: 1px solid light-dark(#D8D6C8, #4a4943);
+  border-radius: var(--radius-sm);
   padding: 8px 14px;
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 500;
   display: flex;
   align-items: center;
@@ -27,7 +27,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background-color: #E0A800;
+  background-color: light-dark(#E0A800, #6c510d);
   box-shadow: 0 0 6px #E0A800;
 }
 
@@ -35,8 +35,8 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background-color: #D4F464;
-  box-shadow: 0 0 6px #D4F464;
+  background-color: var(--acid);
+  box-shadow: 0 0 6px var(--acid);
 }
 
 .installCard {
@@ -44,10 +44,10 @@
   bottom: 24px;
   right: 24px;
   max-width: 340px;
-  background: #FFFFFF;
-  color: #13241F;
-  border: 1px solid #D8D6C8;
-  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid light-dark(#D8D6C8, #4a4943);
+  border-radius: var(--radius-md);
   padding: 16px 18px;
   box-shadow: 0 10px 30px rgba(19, 36, 31, 0.15);
   display: flex;
@@ -64,7 +64,7 @@
 }
 
 .installTitle {
-  font-size: 14px;
+  font-size: var(--text-md);
   font-weight: 600;
   display: flex;
   align-items: center;
@@ -74,21 +74,21 @@
 .closeButton {
   background: transparent;
   border: none;
-  font-size: 18px;
-  color: #4F5E58;
+  font-size: var(--text-xl);
+  color: light-dark(#4F5E58, #a5b6af);
   cursor: pointer;
   line-height: 1;
   padding: 0 4px;
 }
 
 .closeButton:hover {
-  color: #13241F;
+  color: var(--ink);
 }
 
 .installText {
-  font-size: 12px;
+  font-size: var(--text-xs);
   line-height: 1.45;
-  color: #4F5E58;
+  color: light-dark(#4F5E58, #a5b6af);
 }
 
 .installActions {
@@ -99,12 +99,12 @@
 
 .installButton {
   flex: 1;
-  background: #D4F464;
-  color: #13241F;
-  border: 1px solid rgba(19, 36, 31, 0.2);
-  border-radius: 6px;
+  background: var(--acid);
+  color: var(--on-acid);
+  border: 1px solid light-dark(rgba(19, 36, 31, 0.2), #c1d7d033);
+  border-radius: var(--radius-sm);
   padding: 7px 12px;
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 600;
   cursor: pointer;
   text-align: center;
@@ -117,28 +117,28 @@
 
 .dismissButton {
   background: transparent;
-  border: 1px solid #D8D6C8;
-  color: #4F5E58;
-  border-radius: 6px;
+  border: 1px solid light-dark(#D8D6C8, #4a4943);
+  color: light-dark(#4F5E58, #a5b6af);
+  border-radius: var(--radius-sm);
   padding: 7px 10px;
-  font-size: 12px;
+  font-size: var(--text-xs);
   cursor: pointer;
 }
 
 .dismissButton:hover {
-  background: rgba(19, 36, 31, 0.04);
+  background: light-dark(rgba(19, 36, 31, 0.04), #c1d7d00a);
 }
 
 .updateBanner {
   position: fixed;
   top: 16px;
   right: 16px;
-  background: #13241F;
-  color: #F5F4ED;
-  border: 1px solid #D4F464;
-  border-radius: 8px;
+  background: var(--panel);
+  color: var(--paper);
+  border: 1px solid var(--acid);
+  border-radius: var(--radius-sm);
   padding: 10px 16px;
-  font-size: 13px;
+  font-size: var(--text-sm);
   display: flex;
   align-items: center;
   gap: 12px;
@@ -148,12 +148,12 @@
 }
 
 .updateButton {
-  background: #D4F464;
-  color: #13241F;
+  background: var(--acid);
+  color: var(--on-acid);
   border: none;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   padding: 4px 10px;
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 600;
   cursor: pointer;
 }

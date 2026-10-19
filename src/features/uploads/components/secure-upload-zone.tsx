@@ -108,32 +108,20 @@ export function SecureUploadZone({ onUploadSuccess, onUploadError, allowAiAnalys
         onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
         onDragLeave={() => setIsDragging(false)}
         onDrop={handleDrop}
-        style={{
-          border: "2px dashed var(--line)",
-          padding: "24px 16px",
-          borderRadius: "12px",
-          textAlign: "center",
-          position: "relative",
-          background: isDragging ? "var(--soft)" : "#fff",
-          boxSizing: "border-box",
-          width: "100%",
-        }}
       >
         <input
           type="file"
           aria-label="Project document"
           ref={fileInputRef}
           onChange={handleFileChange}
-          style={{ display: "none" }}
+          hidden
           accept={ALLOWED_MIME_TYPES.join(",")}
         />
         
         {uploading ? (
           <div>
-            <p style={{ fontWeight: 600 }}>Uploading... {Math.round(progress)}%</p>
-            <div style={{ width: "100%", height: "8px", background: "var(--line)", borderRadius: "4px", marginTop: "12px", overflow: "hidden" }}>
-              <div style={{ width: `${progress}%`, height: "100%", background: "var(--moss)", transition: "width 0.2s" }} />
-            </div>
+            <p className="upload-zone-progress-label">Uploading... {Math.round(progress)}%</p>
+            <progress className="upload-progress" max={100} value={progress} aria-label="Upload progress" />
           </div>
         ) : (
           <div className="upload-zone-body">
@@ -145,13 +133,13 @@ export function SecureUploadZone({ onUploadSuccess, onUploadError, allowAiAnalys
           </div>
         )}
       </div>
-      {allowAiAnalysis && <label style={{ display: "flex", gap: "8px", alignItems: "flex-start", marginTop: "12px", fontSize: "13px" }}>
+      {allowAiAnalysis && <label className="upload-ai-consent">
         <input type="checkbox" checked={nonConfidential} disabled={uploading} onChange={event => setNonConfidential(event.target.checked)} />
         <span>
           Allow AI analysis: this is a non-confidential test document with no customer, personal or sensitive information.
         </span>
       </label>}
-      <p style={{ color: "var(--muted)", fontSize: "13px" }}>
+      <p className="upload-privacy-note">
         {allowAiAnalysis && nonConfidential
           ? "After a clean malware scan, PDF text will be sent to NVIDIA's hosted evaluation API for extraction."
           : "AI analysis is off for this upload. The file is stored and scanned, but its content is not sent to any AI provider; enter project values manually."}
@@ -159,11 +147,11 @@ export function SecureUploadZone({ onUploadSuccess, onUploadError, allowAiAnalys
       </p>
       
       {uploadedFiles.length > 0 && (
-        <div style={{ marginTop: "16px" }}>
-          <h4 style={{ fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--muted)", marginBottom: "8px" }}>Successfully Uploaded</h4>
-          <ul style={{ display: "flex", flexDirection: "column", gap: "8px", listStyle: "none", padding: 0, margin: 0 }}>
+        <div className="upload-done">
+          <h4>Successfully Uploaded</h4>
+          <ul>
             {uploadedFiles.map((name, i) => (
-              <li key={i} style={{ display: "flex", alignItems: "center", gap: "8px", background: "var(--soft)", padding: "12px 16px", borderRadius: "8px", fontSize: "14px", fontWeight: 500 }}>
+              <li key={i}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--moss)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
                 {name} (waiting for malware scan)
               </li>

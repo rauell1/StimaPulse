@@ -85,10 +85,9 @@ export function SeasonalSolarEditor({ draft, update }: {
         const isSnow = snowMonths.has(index + 1);
         return <div key={MONTH_NAMES[index]} className="solar-seasonal-col"
           title={`${MONTH_NAMES[index]}: ${value.toFixed(1)} kWh/m2/day${isSnow ? " - snow" : ""}`}>
-          <div className="solar-seasonal-bar" style={{
-            height: `${Math.max(4, (value / max) * 100)}%`,
-            background: isSelected ? "var(--accent, #2f7d5b)" : isSnow ? "#9db8d2" : "#c9d2cc",
-          }} />
+          <svg className={`solar-seasonal-bar${isSelected ? " is-selected" : isSnow ? " is-snow" : ""}`} viewBox="0 0 10 100" preserveAspectRatio="none" aria-hidden="true">
+            <rect x="0" y={100 - Math.max(4, (value / max) * 100)} width="10" height={Math.max(4, (value / max) * 100)} rx="1.5" />
+          </svg>
           <span className="solar-seasonal-value">{value.toFixed(1)}</span>
           <span className="solar-seasonal-month">{MONTH_NAMES[index].slice(0, 3)}</span>
         </div>;

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect } from "react";
 import { PublicShell } from "@/features/marketing/components/public-shell";
+import { describeError, reportClientError, supportReference } from "@/lib/observability/client-error-report";
 
 /**
  * Route-level error boundary.
@@ -13,36 +14,13 @@ import { PublicShell } from "@/features/marketing/components/public-shell";
  * field reports actionable. Every error is also beaconed to
  * /api/client-error so production client crashes reach server logs.
  */
-export default function RouteError({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
-  useEffect(() => {
-    console.error("route error", { digest: error.digest, message: error.message });
-    try {
-      const body = JSON.stringify({
-        digest: error.digest ?? null,
-        message: error.message?.slice(0, 500) ?? null,
-        stackTop: error.stack?.split("\n").slice(0, 3).join(" | ") ?? null,
-        path: window.location.pathname,
-      });
-      if (!navigator.sendBeacon?.("/api/client-error", body)) {
-        void fetch("/api/client-error", { method: "POST", body, keepalive: true });
-      }
-    } catch {
-      // Reporting must never cause a second failure.
-    }
-  }, [error]);
+export default function RouteError({ error, retry }: { error: unknown; retry: () => void }) {
+  useEffect(() => reportClientError(error), [error]);
 
+  const { digest, message } = describeError(error);
   // A digest means a server-side error (message is redacted by Next).
-  const detail = error.digest
-    ? `Reference: ${error.digest}`
-    : error.message
-      ? `Detail: ${error.message.slice(0, 300)}`
-      : "";
+  const detail = digest ? `Reference: ${digest}` : message ? `Detail: ${message.slice(0, 300)}` : "";
+  const reference = supportReference(digest);
 
   return (
     <PublicShell>
@@ -57,10 +35,11 @@ export default function RouteError({
         </p>
         {detail && <p className="fault-detail fault-ref">{detail}</p>}
         <div className="fault-actions">
-          <button className="primary-button" type="button" onClick={reset}>
+          {/* retry() re-fetches the failed segment rather than re-rendering it with the same server data. */}
+          <button className="primary-button" type="button" onClick={() => retry()}>
             Try again
           </button>
-          <Link className="text-link" href={`/workspace/support${error.digest && /^[a-zA-Z0-9_-]{1,100}$/.test(error.digest) ? `?reference=${encodeURIComponent(error.digest)}` : ""}`}>Report a problem</Link>
+          <Link className="text-link" href={`/workspace/support${reference ? `?reference=${encodeURIComponent(reference)}` : ""}`}>Report a problem</Link>
           <Link className="text-link" href="/">
             Back to home
           </Link>

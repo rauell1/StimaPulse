@@ -37,41 +37,40 @@ export function SupplierInviteControls({ rfqId }: { rfqId: string }) {
   }
 
   return (
-    <div style={{ marginTop: "12px", padding: "12px", background: "var(--bg-subtle)", borderRadius: "6px" }}>
-      <h5 style={{ margin: "0 0 8px 0" }}>Invite Supplier</h5>
-      <form onSubmit={handleInvite} style={{ display: "flex", gap: "8px" }}>
+    <div className="supplier-invite">
+      <h5>Invite Supplier</h5>
+      <form onSubmit={handleInvite} className="supplier-invite-form">
         <input 
           type="email" 
           value={email} 
           onChange={(e) => setEmail(e.target.value)} 
           placeholder="supplier@example.com" 
           required 
-          style={{ flexGrow: 1, padding: "6px 8px" }}
+          aria-label="Supplier email"
         />
-        <button type="submit" disabled={loading} className="primary-button" style={{ padding: "6px 12px", fontSize: "0.875rem" }}>
+        <button type="submit" disabled={loading} className="primary-button">
           {loading ? "Generating..." : "Create Secure Link"}
         </button>
       </form>
       
-      {error && <p className="form-error" style={{ fontSize: "0.75rem", marginTop: "8px" }}>{error}</p>}
+      {error && <p className="form-error" role="alert">{error}</p>}
       
       {inviteLink && (
-        <div style={{ marginTop: "12px", background: "var(--bg-card)", padding: "12px", border: "1px solid var(--border-subtle)", borderRadius: "4px" }}>
-          <p style={{ margin: "0 0 8px 0", fontSize: "0.875rem", fontWeight: 500 }}>Invitation generated successfully!</p>
-          <p style={{ margin: "0 0 8px 0", fontSize: "0.75rem" }} className="ws-muted">
+        <div className="supplier-invite-result">
+          <p className="supplier-invite-success">Invitation generated successfully!</p>
+          <p className="ws-muted">
             Send this secure link to the supplier. If they haven&apos;t opened it within 24 hours, our system will automatically email them a reminder.
           </p>
-          <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+          <div className="supplier-invite-link">
             <input 
               readOnly 
               value={inviteLink} 
-              style={{ flexGrow: 1, fontSize: "0.75rem", padding: "4px 8px", background: "var(--bg-body)" }} 
+              aria-label="Supplier invitation link"
               onClick={(e) => (e.target as HTMLInputElement).select()}
             />
             <button 
               type="button" 
               onClick={() => navigator.clipboard.writeText(inviteLink)}
-              style={{ fontSize: "0.75rem", cursor: "pointer", background: "none", border: "1px solid var(--border-subtle)", padding: "4px 8px", borderRadius: "4px" }}
             >
               Copy
             </button>

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { LogoMark } from "@/features/brand/logo";
 import { SiteNav } from "@/features/marketing/components/site-nav";
 import { GUIDES } from "@/features/marketing/guides";
+import { CookieSettingsLink } from "@/features/privacy-consent/components/CookieSettingsLink";
 
 /**
  * Public site chrome.
@@ -89,6 +90,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
                 {legalLinks.map((link) => (
                   <li key={link.href}><Link href={link.href}>{link.label}</Link></li>
                 ))}
+                <li><CookieSettingsLink /></li>
               </ul>
             </div>
           </nav>

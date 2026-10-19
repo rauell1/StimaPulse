@@ -2,6 +2,7 @@
 
 import { FormEvent, useRef, useState } from "react";
 import styles from "../public.module.css";
+import { trackConversion } from "@/features/privacy-consent/engine/track-conversion";
 
 type Status = "idle" | "sending" | "done" | "error";
 
@@ -44,6 +45,7 @@ export function ContactForm() {
       }
       
       setStatus("done");
+      trackConversion("contact_request");
       setMessage("Thank you. We have received your message and will reply shortly.");
     } catch {
       setStatus("error");

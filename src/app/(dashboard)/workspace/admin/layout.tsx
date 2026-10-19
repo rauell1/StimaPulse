@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { auth } from "@/lib/auth";
 import { isSuperAdmin } from "@/lib/admin";
 import { AdminNav } from "./admin-nav";
+import "./admin.css";
 
 // Navigation only: every admin page and action still checks access itself.
 // The catalog is also open to organization owners, who do not get this menu.

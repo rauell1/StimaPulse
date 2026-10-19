@@ -186,7 +186,7 @@ export function EngineeringEvidence() {
                   />
                 </div>
               ))}
-              <div className={styles.field} style={{ gridColumn: "1 / -1" }}>
+              <div className={`${styles.field} ${styles.fieldWide}`}>
                 <label className={styles.fieldLabel} htmlFor="assump-exportEvidence">
                   Export permission and tariff evidence
                 </label>
@@ -204,7 +204,7 @@ export function EngineeringEvidence() {
           {warnings.length > 0 ? (
             <div className={styles.warningNotice} role="note">
               <strong>Consistency warnings:</strong>
-              <ul style={{ margin: "4px 0 0", paddingLeft: "18px" }}>
+              <ul className={styles.warningList}>
                 {warnings.map((w) => (
                   <li key={w}>{w}</li>
                 ))}
@@ -224,7 +224,7 @@ export function EngineeringEvidence() {
           <small>Cross-check annual dispatch against PVsyst or external CSV schedules</small>
         </summary>
         <div className={styles.disclosureBody}>
-          <p style={{ margin: 0, fontSize: "12px", color: "var(--muted, #5c6b64)", lineHeight: 1.5 }}>
+          <p className={styles.disclosureNote}>
             CSV format: <code>month,solarKwh,loadKwh,gridImportKwh,gridExportKwh</code>. Supply all 12 months.
             <code>solarKwh</code> must mean AC inverter output before battery losses; PVsyst EArray and final delivered energy are different boundaries.
           </p>
@@ -306,7 +306,7 @@ export function EngineeringEvidence() {
 
           {result && (
             <div>
-              <p style={{ margin: "14px 0 6px", fontSize: "13px", fontWeight: 600 }}>
+              <p className={styles.sourceNote}>
                 Source: {source}. Differences are diagnostic, not a validation certificate. A zero reference has no percentage difference.
               </p>
               <div className={styles.tableWrap}>
@@ -340,7 +340,7 @@ export function EngineeringEvidence() {
                   </tbody>
                 </table>
               </div>
-              <div className={styles.buttonRow} style={{ marginTop: "14px" }}>
+              <div className={`${styles.buttonRow} ${styles.isSpaced}`}>
                 <button type="button" className="secondary-button" onClick={() => window.print()}>
                   Print review / Save PDF
                 </button>

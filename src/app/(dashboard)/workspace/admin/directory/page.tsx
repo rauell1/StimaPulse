@@ -33,33 +33,33 @@ export default async function DirectoryPage() {
     <div className="admin-page">
       <header>
         <h1>Directory</h1>
-        <p style={{ margin: 0, color: "var(--muted)" }}>
+        <p className="admin-lede">
           Every workspace with its member count and creation date.
         </p>
       </header>
 
-      <div className="admin-table-scroll" style={{ background: "var(--surface)", border: "1px solid var(--line)", borderRadius: "var(--radius-lg, 12px)", overflowX: "auto" }}>
-        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.875rem", textAlign: "left" }}>
+      <div className="admin-table-scroll admin-table-card is-scroll">
+        <table className="admin-table">
           <thead>
-            <tr style={{ background: "var(--surface-muted)", borderBottom: "1px solid var(--line)", color: "var(--muted)" }}>
-              <th style={{ padding: "0.75rem 1rem", fontWeight: 600 }}>Workspace</th>
-              <th style={{ padding: "0.75rem 1rem", fontWeight: 600 }}>Domain</th>
-              <th style={{ padding: "0.75rem 1rem", fontWeight: 600 }}>Members</th>
-              <th style={{ padding: "0.75rem 1rem", fontWeight: 600 }}>Created</th>
+            <tr>
+              <th>Workspace</th>
+              <th>Domain</th>
+              <th>Members</th>
+              <th>Created</th>
             </tr>
           </thead>
           <tbody>
             {orgs.length === 0 ? (
               <tr>
-                <td colSpan={4} style={{ padding: "2rem", textAlign: "center", color: "var(--muted)" }}>No workspaces found.</td>
+                <td colSpan={4} className="admin-table-empty">No workspaces found.</td>
               </tr>
             ) : (
               orgs.map(org => (
-                <tr key={org.id} style={{ borderBottom: "1px solid var(--line)" }}>
-                  <td style={{ padding: "0.75rem 1rem", fontWeight: 500, color: "var(--fg)" }}>{org.name}</td>
-                  <td style={{ padding: "0.75rem 1rem", color: "var(--muted)" }}>{org.domain || "None"}</td>
-                  <td style={{ padding: "0.75rem 1rem" }}>{Number(org.members)}</td>
-                  <td className="admin-nowrap" style={{ padding: "0.75rem 1rem" }}>{new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" }).format(org.createdAt)}</td>
+                <tr key={org.id}>
+                  <td className="is-strong">{org.name}</td>
+                  <td className="is-muted">{org.domain || "None"}</td>
+                  <td>{Number(org.members)}</td>
+                  <td className="admin-nowrap">{new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" }).format(org.createdAt)}</td>
                 </tr>
               ))
             )}

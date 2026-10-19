@@ -19,8 +19,8 @@ export function JobRetry({ id }: { id: string }) {
     } catch { setMessage("Could not confirm the retry. Refresh the page before trying again."); }
     finally { setPending(false); }
   }
-  return <div style={{ display: "grid", gap: "0.5rem" }}>
-    <label style={{ display: "flex", alignItems: "start", gap: "0.5rem" }}><input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} />I reviewed the failure and corrected its cause.</label>
+  return <div className="job-retry">
+    <label><input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} />I reviewed the failure and corrected its cause.</label>
     <button type="button" disabled={!confirmed || pending} onClick={retry} className="primary-button">{pending ? "Queuing…" : "Retry job"}</button>
     {message && <p role="status">{message}</p>}
   </div>;

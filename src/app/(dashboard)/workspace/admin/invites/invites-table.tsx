@@ -4,6 +4,7 @@ import { useState, useMemo } from "react";
 import type { AccessOverview } from "@/features/access-invitations/service";
 import { NotificationForm, RevokeForm } from "./notification-form";
 import { LocalTime } from "@/components/local-time";
+import { AdminPill } from "../admin-ui";
 
 export function InvitesTable({ entries }: { entries: AccessOverview[] }) {
   const [search, setSearch] = useState("");
@@ -29,28 +30,20 @@ export function InvitesTable({ entries }: { entries: AccessOverview[] }) {
   }), [entries]);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+    <div className="admin-stack-sm">
       {/* Search and Filter Controls */}
-      <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between" }}>
-        <div style={{ flex: "1 1 240px", maxWidth: "360px" }}>
+      <div className="admin-toolbar">
+        <div className="admin-search-field">
           <input
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Filter by customer email…"
-            style={{
-              width: "100%",
-              padding: "0.5rem 0.75rem",
-              borderRadius: "8px",
-              border: "1px solid var(--line)",
-              background: "var(--surface)",
-              color: "var(--fg)",
-              fontSize: "0.875rem",
-            }}
+            aria-label="Filter by customer email"
           />
         </div>
 
-        <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+        <div className="admin-chips">
           {[
             { id: "all", label: `All (${counts.all})` },
             { id: "ready", label: `Ready (${counts.ready})` },
@@ -61,16 +54,8 @@ export function InvitesTable({ entries }: { entries: AccessOverview[] }) {
               key={tab.id}
               type="button"
               onClick={() => setFilter(tab.id as typeof filter)}
-              style={{
-                padding: "4px 12px",
-                borderRadius: "999px",
-                fontSize: "0.8rem",
-                fontWeight: 600,
-                border: "1px solid var(--line)",
-                cursor: "pointer",
-                background: filter === tab.id ? "var(--moss, #275D4A)" : "var(--surface)",
-                color: filter === tab.id ? "#ffffff" : "var(--muted)",
-              }}
+              className="admin-chip"
+              aria-pressed={filter === tab.id}
             >
               {tab.label}
             </button>
@@ -80,39 +65,21 @@ export function InvitesTable({ entries }: { entries: AccessOverview[] }) {
 
       {/* Table Container */}
       {filtered.length === 0 ? (
-        <p style={{ color: "var(--muted)", padding: "1.5rem 0", margin: 0 }}>
+        <p className="admin-empty is-padded">
           No entries match your search or filter.
         </p>
       ) : (
-        <div
-          style={{
-            border: "1px solid var(--line)",
-            borderRadius: "var(--radius-lg, 12px)",
-            overflowX: "auto",
-            background: "var(--surface)",
-          }}
-        >
-          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.875rem" }}>
+        <div className="admin-table-card is-scroll">
+          <table className="admin-table">
             <thead>
-              <tr style={{ borderBottom: "1px solid var(--line)", background: "var(--surface-muted)" }}>
+              <tr>
                 {["Email", "Access Status", "Last Notification", "Actions"].map((col) => (
-                  <th
-                    key={col}
-                    style={{
-                      padding: "0.75rem 1rem",
-                      textAlign: "left",
-                      fontWeight: 600,
-                      color: "var(--muted)",
-                      whiteSpace: "nowrap",
-                    }}
-                  >
-                    {col}
-                  </th>
+                  <th key={col}>{col}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
-              {filtered.map((entry, idx) => {
+              {filtered.map((entry) => {
                 const isConfirmed = entry.status === "confirmed" || entry.status === "direct";
                 const accessStatus = entry.hasOrganization
                   ? "Ready"
@@ -133,36 +100,16 @@ export function InvitesTable({ entries }: { entries: AccessOverview[] }) {
                   : "Not invited";
 
                 return (
-                  <tr
-                    key={entry.email}
-                    style={{
-                      borderBottom: idx < filtered.length - 1 ? "1px solid var(--line)" : "none",
-                    }}
-                  >
-                    <td style={{ padding: "0.75rem 1rem", color: "var(--fg)", fontWeight: 500 }}>
+                  <tr key={entry.email}>
+                    <td className="is-strong">
                       {entry.email}
                     </td>
-                    <td style={{ padding: "0.75rem 1rem" }}>
-                      <span
-                        style={{
-                          display: "inline-block",
-                          padding: "2px 10px",
-                          borderRadius: 999,
-                          fontSize: "0.75rem",
-                          fontWeight: 600,
-                          background: entry.hasOrganization
-                            ? "rgba(39,93,74,0.18)"
-                            : isConfirmed
-                            ? "rgba(39,93,74,0.10)"
-                            : "var(--surface-muted)",
-                          color: entry.hasOrganization || isConfirmed ? "var(--moss, #275D4A)" : "var(--muted)",
-                          border: `1px solid ${entry.hasOrganization || isConfirmed ? "var(--moss, #275D4A)" : "var(--line)"}`,
-                        }}
-                      >
+                    <td>
+                      <AdminPill tones={entry.hasOrganization ? ["moss", "strong"] : isConfirmed ? ["moss"] : []}>
                         {accessStatus}
-                      </span>
+                      </AdminPill>
                     </td>
-                    <td style={{ padding: "0.75rem 1rem", color: "var(--muted)" }}>
+                    <td className="is-muted">
                       {entry.notifiedAt ? (
                         <span className="admin-nowrap">
                           <LocalTime date={entry.notifiedAt} />
@@ -171,10 +118,10 @@ export function InvitesTable({ entries }: { entries: AccessOverview[] }) {
                         "Not sent"
                       )}
                     </td>
-                    <td style={{ padding: "0.75rem 1rem" }}>
-                      <div style={{ display: "flex", gap: "0.5rem", alignItems: "center", flexWrap: "wrap" }}>
+                    <td>
+                      <div className="admin-row-actions">
                         {entry.hasOrganization ? (
-                          <span style={{ color: "var(--moss)", fontWeight: 600 }}>Active Workspace</span>
+                          <span className="admin-ok-text">Active Workspace</span>
                         ) : isConfirmed ? (
                           <NotificationForm email={entry.email} sent={Boolean(entry.notifiedAt) || entry.deliveryPending} />
                         ) : (
@@ -193,7 +140,7 @@ export function InvitesTable({ entries }: { entries: AccessOverview[] }) {
         </div>
       )}
 
-      <p style={{ margin: 0, color: "var(--muted)", fontSize: "0.8rem" }}>
+      <p className="admin-footnote">
         Showing {filtered.length} of {entries.length} total entries · {counts.ready} active workspaces · {counts.invited} awaiting setup
       </p>
     </div>

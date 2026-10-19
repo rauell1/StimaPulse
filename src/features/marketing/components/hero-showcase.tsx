@@ -14,8 +14,13 @@ const TABS: { id: TabId; label: string; badge: string }[] = [
   { id: "estimate", label: "Estimate", badge: "First look" },
 ];
 
+const VIDEO_SRC = "/visuals/video/stimapulse-promo.mp4";
+const VIDEO_POSTER = "/visuals/video/stimapulse-promo-poster.jpg";
+
 export function HeroShowcase() {
   const [activeTab, setActiveTab] = useState<TabId>("video");
+  // The poster and play button show until asked, so the 4 MB video never downloads on its own.
+  const [playing, setPlaying] = useState(false);
 
   return (
     <aside className={styles.showcase} aria-label="StimaPulse product showcase">
@@ -34,7 +39,7 @@ export function HeroShowcase() {
               role="tab"
               aria-selected={isSelected}
               className={isSelected ? `${styles.showcaseTab} ${styles.showcaseTabActive}` : styles.showcaseTab}
-              onClick={() => setActiveTab(tab.id)}
+              onClick={() => { setActiveTab(tab.id); setPlaying(false); }}
             >
               {tab.label}
             </button>
@@ -45,19 +50,32 @@ export function HeroShowcase() {
       <div className={styles.showcaseContent}>
         {activeTab === "video" && (
           <div className={styles.videoFrame}>
-            <video
-              src="/visuals/video/stimapulse-promo.mp4"
-              controls
-              playsInline
-              preload="metadata"
-              poster="/visuals/shots/home.jpg"
-              aria-label="24-second StimaPulse product video walkthrough"
-            >
-              Your browser does not support the video tag.
-            </video>
+            {playing ? (
+              // The walkthrough has no soundtrack; muted lets every browser start it straight away.
+              <video
+                ref={video => video?.focus()}
+                src={VIDEO_SRC}
+                poster={VIDEO_POSTER}
+                controls
+                autoPlay
+                muted
+                playsInline
+                aria-label="24-second StimaPulse product video walkthrough"
+              >
+                Your browser does not support the video tag.
+              </video>
+            ) : (
+              <button type="button" className={styles.videoPlay} onClick={() => setPlaying(true)}>
+                <Image src={VIDEO_POSTER} alt="" fill sizes="(max-width: 860px) 100vw, 560px" />
+                <span className={styles.videoPlayIcon} aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="28" height="28"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></svg>
+                </span>
+                <span className={styles.videoPlayLabel}>Play the walkthrough <span aria-hidden="true">·</span> 0:24</span>
+              </button>
+            )}
             <div className={styles.videoMeta}>
               <span>24-second walkthrough: from bill to bankable proposal</span>
-              <a href="/visuals/video/stimapulse-promo.mp4" target="_blank" rel="noopener noreferrer" className={styles.videoFullLink}>
+              <a href={VIDEO_SRC} target="_blank" rel="noopener noreferrer" className={styles.videoFullLink}>
                 Watch full size
               </a>
             </div>
@@ -95,17 +113,17 @@ export function HeroShowcase() {
                 <span />
                 <span />
               </div>
-              <span className={styles.browserUrl}>stimapulse.com/workspace/decisions/quotes</span>
+              <span className={styles.browserUrl}>stimapulse.com/workspace/decisions</span>
             </div>
             <Image
-              src="/visuals/shots/quotes.jpg"
-              alt="StimaPulse supplier quote comparison matrix"
+              src="/visuals/shots/procurement.jpg"
+              alt="StimaPulse quotes and costs page with a draft supplier quote request and a secure supplier invite"
               width={960}
               height={540}
             />
             <div className={styles.screenshotMeta}>
-              <strong>Like-for-like supplier quote comparison</strong>
-              <span>Check equipment and warranties</span>
+              <strong>Supplier quote requests</strong>
+              <span>A secure link for each supplier</span>
             </div>
           </div>
         )}

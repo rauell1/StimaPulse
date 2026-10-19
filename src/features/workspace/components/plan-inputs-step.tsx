@@ -1,0 +1,357 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import { LOAD_SHAPES, type LoadShapeId } from "@/domain/load-profiles";
+import { EV_FLEET_PRESETS } from "@/domain/mobility";
+import { solarResourceFor } from "@/domain/solar-resource";
+import { solarStudySchema } from "@/domain/solar-science";
+import { SecureUploadZone } from "@/features/uploads/components/secure-upload-zone";
+import { marketFor, type PlanDraft } from "@/features/workspace/plan-draft";
+import { SUPPORTED_MARKETS } from "@/features/workspace/schemas";
+import { ApplianceLoadBuilder } from "./appliance-load-builder";
+import { isFlatSolarOverride, NumberField, RooftopShadingControl, SeasonalSolarEditor, Toggle } from "./assessment-controls";
+import { MarketFeedbackPrompt } from "./market-feedback";
+import { ProjectDocuments } from "./project-documents";
+import { SolarStudyControls } from "./solar-study-controls";
+import type { PlanStepperState } from "./use-plan-stepper";
+
+const TariffInspector = dynamic(() => import("./tariff-inspector").then((m) => m.TariffInspector));
+const SolarLookup = dynamic(() => import("./solar-lookup").then((m) => m.SolarLookup));
+const MeasuredLoadImport = dynamic(() => import("./measured-load-import").then((m) => m.MeasuredLoadImport));
+
+/** Step 1 of the assessment: power use, prices, location and documents. */
+export function PlanInputsStep({ s }: { s: PlanStepperState }) {
+  const { sites, scenarioId, approvedTariffs, regionalTariffs, tariffUpdatedAt, surchargesEffectiveFrom, tariffSourceUnavailable, googleAvailable, eeaRestricted, orgAssets, step, draft, showEv, setShowEv, selectedSiteId, uploadError, setUploadError, documentSummary, handleUploadSuccess, applyDocumentAnalysis, market, projectCountry, update, changeMarket, changeProject } = s;
+  return (
+      <div className="calc-col calc-col-inputs" hidden={step !== 0}>
+        <div className="calc-col-header">
+          <div className="calc-col-title">
+            <span className="calc-col-num">1</span>
+            <h2 id="assessment-step-0" tabIndex={-1}>Your power needs</h2>
+          </div>
+          <span className="calc-col-hint">Start with your electricity bill</span>
+        </div>
+        <div className="calc-section assessment-project-section">
+          {sites.length > 0 ? (
+            <label className="assessment-project-field">
+              <span className="field-name">Project</span>
+              <select value={selectedSiteId} onChange={(e) => changeProject(e.target.value)} disabled={!!scenarioId} aria-describedby="assessment-project-hint">
+                {sites.map((site) => (
+                  <option key={site.id} value={site.id}>
+                    {site.name} ({site.systems.join(" + ")})
+                  </option>
+                ))}
+              </select>
+              <small className="field-hint" id="assessment-project-hint">
+                {scenarioId ? "This option belongs to this project." : "Choose which project this assessment is for."} Prices and sunlight use {market.label} ({market.currency}).
+              </small>
+            </label>
+          ) : null}
+          {projectCountry && projectCountry !== draft.countryCode ? (
+            <p className="report-note" role="status">
+              This assessment uses {market.label} while the project is in {marketFor(projectCountry).label}.{" "}
+              <button type="button" className="link-button" onClick={() => changeMarket(projectCountry)}>Use {marketFor(projectCountry).label}</button>
+            </p>
+          ) : null}
+        </div>
+
+        <div className="assessment-section-grid">
+
+        <div className="calc-section assessment-upload-section">
+          <h3 className="assessment-upload-title">Upload your bill or documents (optional)</h3>
+          <p className="assessment-upload-text">
+            A photo or PDF of your electricity bill helps fill in your answers. Check the details before using them.
+          </p>
+          <SecureUploadZone 
+            onUploadSuccess={() => { setUploadError(null); handleUploadSuccess(); }}
+            onUploadError={(e) => setUploadError(e)} 
+          />
+          <ProjectDocuments assets={orgAssets} onExtracted={applyDocumentAnalysis} />
+          {uploadError && (
+            <p className="plan-upload-error" role="alert">
+              Error: {uploadError}
+            </p>
+          )}
+          {documentSummary && (
+            <div role="status" className="plan-brief">
+              <strong>AI project brief</strong>
+              <p>{documentSummary}</p>
+            </div>
+          )}
+        </div>
+
+        <div className="assessment-section-column">
+        {/* Section: Grid & Tariff */}
+        <details className="calc-section" open>
+          <summary>Electricity supply and price</summary>
+          <MarketFeedbackPrompt market={market} />
+          <div className="calc-section-body">
+            <Toggle label="Grid connection available" checked={draft.gridAvailable} onChange={(v) => update("gridAvailable", v)} />
+            {draft.gridAvailable && (
+              <>
+                <div className="calc-grid-2col">
+                  <NumberField label="Electricity price" suffix={`${market.currency}/kWh`} value={draft.offPeakPriceMajor} step={0.5} onChange={(v) => update("offPeakPriceMajor", v)} blankWhenZero placeholder="From your bill" hint="The price per kWh on your electricity bill." />
+                  <NumberField label="Peak-hour price" suffix={`${market.currency}/kWh, ${draft.peakStartHour}:00-${draft.peakEndHour}:00`} value={draft.peakPriceMajor} step={0.5} onChange={(v) => update("peakPriceMajor", v)} hint="Leave 0 if you pay one price all day." />
+                </div>
+                <div className="calc-grid-2col">
+                  <NumberField label="Demand charge" suffix={`${market.currency}/kW/mo`} value={draft.demandChargePerKwMajor ?? 0} step={10} onChange={(v) => update("demandChargePerKwMajor", v === 0 ? null : v)} hint="Only if your bill charges per kW each month. Otherwise leave 0." />
+                  <NumberField label="Outage duration" suffix="hours" value={draft.outageDurationHours} max={24} onChange={(v) => update("outageDurationHours", Math.round(v))} hint="Typical power cut length. Leave 0 if power rarely goes off." />
+                </div>
+                {draft.outageDurationHours > 0 ? (
+                  <NumberField label="Outage start" suffix="hour of day" value={draft.outageStartHour} max={23} onChange={(v) => update("outageStartHour", Math.round(v))} />
+                ) : null}
+
+                {/* Collapsible Regional Tariff Inspector */}
+                <details className="calc-tariff-inspector-drawer">
+                  <summary className="calc-tariff-inspector-summary">
+                    <span>Look up official electricity prices</span>
+                    <small>Find your price in the official schedules, or check a bill total</small>
+                  </summary>
+                  <div className="calc-tariff-inspector-body">
+                    <TariffInspector
+                      profiles={regionalTariffs}
+                      updatedAt={tariffUpdatedAt}
+                      surchargesEffectiveFrom={surchargesEffectiveFrom}
+                      sourceUnavailable={tariffSourceUnavailable}
+                      countryCode={market.countryCode}
+                      currency={market.currency}
+                      offPeakPriceMajor={draft.offPeakPriceMajor}
+                      peakPriceMajor={draft.peakPriceMajor}
+                      demandChargePerKwMajor={draft.demandChargePerKwMajor}
+                      peakStartHour={draft.peakStartHour}
+                      peakEndHour={draft.peakEndHour}
+                      onApplyTariff={(tariff) => {
+                        update("offPeakPriceMajor", tariff.offPeakPriceMajor);
+                        update("peakPriceMajor", tariff.peakPriceMajor);
+                        update("demandChargePerKwMajor", tariff.demandChargePerKwMajor);
+                        update("peakStartHour", tariff.peakStartHour);
+                        update("peakEndHour", tariff.peakEndHour);
+                      }}
+                    />
+                  </div>
+                </details>
+
+                {(() => {
+                  const approved = approvedTariffs?.[market.countryCode];
+                  if (!approved) return null;
+                  const applied = draft.offPeakPriceMajor === approved.rateMajor;
+                  return (
+                    <div className={`approved-tariff-note is-spaced${applied ? " applied" : ""}`}>
+                      <strong>{applied ? "Using the reviewed price" : "Reviewed price on record"}</strong>
+                      <p>{approved.rateMajor} {market.currency}/kWh &middot; {approved.sourceTitle} &middot; v{approved.version}</p>
+                      {!applied && (
+                        <button type="button" className="link-button" onClick={() => update("offPeakPriceMajor", approved.rateMajor)}>Use this price</button>
+                      )}
+                    </div>
+                  );
+                })()}
+
+                <Toggle label="Can sell extra solar to the grid" checked={draft.exportAllowed} onChange={(v) => update("exportAllowed", v)} />
+                {draft.exportAllowed && (
+                  <div className="calc-export-fields is-boxed">
+                    <div className="calc-grid-2col">
+                      <label>
+                        <span className="field-name">Export limit</span>
+                        <select
+                          value={draft.exportCapMode}
+                          onChange={(e) => {
+                            const mode = e.target.value as PlanDraft["exportCapMode"];
+                            update("exportCapMode", mode);
+                            if (mode === "kw" && draft.exportCapKw === null) update("exportCapKw", 1);
+                            if (mode === "pct-of-pv" && draft.exportCapPctOfPv === null) update("exportCapPctOfPv", 20);
+                          }}
+                        >
+                          <option value="none">No export limit</option>
+                          <option value="kw">Fixed kW cap</option>
+                          <option value="pct-of-pv">% of PV capacity</option>
+                        </select>
+                      </label>
+                      <NumberField label="Feed-in rate" suffix={`${market.currency}/kWh`} value={draft.exportPricePerKwhMajor ?? 0} step={0.5} onChange={(v) => update("exportPricePerKwhMajor", v === 0 ? null : v)} hint="Compensation per kWh exported." />
+                    </div>
+                    {draft.exportCapMode === "kw" && (
+                      <NumberField label="Export limit" suffix="kW" value={draft.exportCapKw ?? 0} step={0.5} onChange={(v) => update("exportCapKw", v)} hint="Solar surplus above this threshold is curtailed." />
+                    )}
+                    {draft.exportCapMode === "pct-of-pv" && (
+                      <NumberField label="Export limit" suffix="% of PV capacity" value={draft.exportCapPctOfPv ?? 20} step={5} max={100} onChange={(v) => update("exportCapPctOfPv", v)} hint="e.g. 20% reflects rooftop solar policy." />
+                    )}
+                    <label className="calc-export-netting">
+                      <span className="field-name">How exported power is paid</span>
+                      <select value={draft.netting} onChange={(e) => update("netting", e.target.value as PlanDraft["netting"])}>
+                        <option value="feed-in">Feed-in credit (each kWh compensated)</option>
+                        <option value="net-metering">Net metering (exports offset imports)</option>
+                      </select>
+                    </label>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        </details>
+
+        {/* Section: Site & Solar */}
+        <details className="calc-section assessment-location-section" open>
+          <summary>Location and sunshine</summary>
+          <div className="calc-section-body">
+            <p className="field-hint">Sunlight starts with a regional estimate. Review it if you have measurements for this location.</p>
+            <SolarStudyControls draft={draft} update={update} />
+            <details className="simple-disclosure"><summary>Adjust sunlight estimates (optional)</summary><SeasonalSolarEditor draft={draft} update={update} /></details>
+            <details className="simple-disclosure">
+              <summary>Use a different market (advanced)</summary>
+              <label>
+                <span className="field-name">Market</span>
+                <select value={draft.countryCode} onChange={(e) => changeMarket(e.target.value)}>
+                  {SUPPORTED_MARKETS.map((m) => (
+                    <option key={m.countryCode} value={m.countryCode}>
+                      {m.label} ({m.currency})
+                    </option>
+                  ))}
+                </select>
+                <small className="field-hint">This normally follows the project&apos;s country. Change it only to assess the project under another market&apos;s prices and sunlight.</small>
+              </label>
+            </details>
+            <details className="solar-override">
+              <summary>Use your own sunlight measurements</summary>
+              <NumberField
+                label="Sun hours per day"
+                suffix="kWh/m2/day"
+                value={draft.peakSunHours}
+                step={0.1}
+                max={14}
+                onChange={(v) => {
+                  update("peakSunHours", v);
+                  update("monthlyPeakSunHours", new Array(12).fill(v));
+                  update("monthlyAmbientTempC", new Array(12).fill(draft.ambientTempC));
+                  update("solarSource", "user-input");
+                  update("solarDatasetVersion", null);
+                }}
+                hint="Applies a flat value across all months; the market seasonal profile is otherwise used."
+              />
+              <SolarLookup
+                googleAvailable={googleAvailable}
+                eeaRestricted={eeaRestricted}
+                onResult={(result) => {
+                  update("peakSunHours", result.peakSunHours);
+                  if (result.monthlyAmbientTempC) {
+                    update("ambientTempC", result.monthlyAmbientTempC[0]);
+                    update("monthlyAmbientTempC", result.monthlyAmbientTempC);
+                  }
+                  update("monthlyPeakSunHours", result.monthlyPeakSunHours);
+                  update("solarSource", result.source);
+                  update("solarDatasetVersion", result.datasetVersion);
+                  update("solarIrradianceBasis", result.irradianceBasis);
+                  update("solarStudy", solarStudySchema.parse({ ...draft.solarStudy, latitude: result.latitude, longitude: result.longitude, locationConfirmed:true }));
+                }}
+              />
+              <RooftopShadingControl draft={draft} update={update} />
+              <NumberField
+                label="Daytime temperature"
+                suffix="°C"
+                value={draft.ambientTempC}
+                min={-20}
+                max={55}
+                onChange={(v) => {
+                  update("ambientTempC", v);
+                  update("monthlyAmbientTempC", new Array(12).fill(v));
+                  update("solarSource", "user-input");
+                  update("solarDatasetVersion", null);
+                }}
+              />
+              {isFlatSolarOverride(draft) && (
+                <button
+                  type="button"
+                  className="link-button"
+                  onClick={() => {
+                    const seasonal = solarResourceFor(draft.countryCode);
+                    update("monthlyPeakSunHours", seasonal.monthlyPeakSunHours);
+                    update("monthlyAmbientTempC", seasonal.monthlyAmbientTempC);
+                    update("solarSource", null);
+                    update("solarDatasetVersion", null);
+                  }}
+                >
+                  Restore {market.label} seasonal profile
+                </button>
+              )}
+            </details>
+          </div>
+        </details>
+        </div>
+
+        {/* Section: Electricity use and backup */}
+        <details className="calc-section" open>
+          <summary>Electricity use and backup</summary>
+          <div className="calc-section-body">
+            <NumberField label="Daily electricity use" hint="Find the kWh used on your electricity bill and divide by the number of days. Starting values are estimates; replace them with your own." suffix="kWh/day" value={draft.dailyLoadKwh} step={1} onChange={(v) => update("dailyLoadKwh", v)} />
+            <ApplianceLoadBuilder onApply={profile=>{ update("measuredLoadKwByHour",profile.hourlyKw);update("measuredLoadSource",profile.source);update("dailyLoadKwh",profile.dailyKwh);update("peakLoadKw",profile.peakKw); }} />
+            <NumberField label="Highest power needed" suffix="kW" value={draft.peakLoadKw} step={0.5} onChange={(v) => update("peakLoadKw", v)} hint="Everything that can run at the same time." />
+            <NumberField label="Power needed during an outage" suffix="kW" value={draft.essentialLoadKw} step={0.5} max={draft.peakLoadKw} onChange={(v) => update("essentialLoadKw", v)} hint="Only what must keep running in a power cut." />
+            <NumberField label="How long should backup last?" suffix="hours" value={draft.backupHours} step={0.5} max={168} onChange={(v) => update("backupHours", v)} />
+            <label>
+              <span className="field-name">When do you use most electricity?</span>
+              <select value={draft.loadShape} onChange={(e) => update("loadShape", e.target.value as LoadShapeId)}>
+                {Object.entries(LOAD_SHAPES).map(([id, s]) => (
+                  <option key={id} value={id}>{s.label}</option>
+                ))}
+              </select>
+              <small className="field-hint">Used unless you upload meter readings.</small>
+            </label>
+            <MeasuredLoadImport onImport={(profile) => {
+              update("measuredLoadKwByHour", profile.hourlyKw);
+              update("measuredLoadSource", profile.source);
+              update("dailyLoadKwh", profile.dailyKwh);
+              update("peakLoadKw", profile.peakKw);
+            }} />
+            {draft.measuredLoadSource ? <p className="report-note">Using load profile from {draft.measuredLoadSource}.</p> : null}
+
+            {/* EV Charging - optional toggle */}
+            <div className="calc-ev-toggle">
+              <Toggle
+                label="EV charging on site"
+                checked={showEv}
+                onChange={(v) => {
+                  setShowEv(v);
+                  if (!v) {
+                    update("evChargerCount", 0);
+                    update("evDaytimeFlexibleKwh", 0);
+                    update("evEveningKwh", 0);
+                  }
+                }}
+              />
+              {showEv && (
+                <div className="calc-ev-fields">
+                  <label>
+                    <span className="field-name">Typical charging setup</span>
+                    <select
+                      defaultValue=""
+                      onChange={(e) => {
+                        const preset = EV_FLEET_PRESETS.find((p) => p.id === e.target.value);
+                        if (preset) {
+                          update("evChargerCount", preset.chargerCount);
+                          update("evChargerPowerKw", preset.chargerPowerKw);
+                          update("evDaytimeFlexibleKwh", preset.daytimeFlexibleKwh);
+                          update("evEveningKwh", preset.eveningKwh);
+                        }
+                      }}
+                    >
+                      <option value="">Enter my own numbers</option>
+                      {EV_FLEET_PRESETS.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.name} ({p.chargerCount}x {p.chargerPowerKw} kW)
+                        </option>
+                      ))}
+                    </select>
+                    <small className="field-hint">Or pick a typical setup, such as a boda boda charging stage or a delivery depot.</small>
+                  </label>
+                  <NumberField label="Number of chargers" value={draft.evChargerCount} onChange={(v) => update("evChargerCount", Math.round(v))} />
+                  <NumberField label="Charger power" suffix="kW" value={draft.evChargerPowerKw} step={0.5} onChange={(v) => update("evChargerPowerKw", v)} />
+                  <NumberField label="Daytime solar charging" suffix="kWh/day, 08:00-17:00" value={draft.evDaytimeFlexibleKwh} onChange={(v) => update("evDaytimeFlexibleKwh", v)} hint="Charging that can move to the sunny hours." />
+                  <NumberField label="Evening charging" suffix="kWh/day, 18:00-23:00" value={draft.evEveningKwh} onChange={(v) => update("evEveningKwh", v)} hint="Charging that has to happen in the evening." />
+                </div>
+              )}
+            </div>
+          </div>
+        </details>
+
+        </div>
+      </div>
+  );
+}

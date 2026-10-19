@@ -42,7 +42,7 @@ export function ProposalSummary({
       ] as const)
     : [];
   const subtotal = categories.reduce((sum, [, v]) => sum + v, 0);
-  const colours = ["#235c48", "#586e95", "#b27631", "#866493"];
+  const tones = [styles.tone0, styles.tone1, styles.tone2, styles.tone3];
   return (
     <section className={styles.summary}>
       <h2>Investment summary</h2>
@@ -83,7 +83,7 @@ export function ProposalSummary({
       (outputs.financial.dieselDisplacedLitersYear !== null &&
         outputs.financial.dieselDisplacedLitersYear !== undefined &&
         outputs.financial.dieselDisplacedLitersYear > 0) ? (
-        <div style={{ marginTop: "1.5rem" }}>
+        <div className={styles.esg}>
           <h3>Environmental & ESG impact</h3>
           <dl className={styles.cards}>
             {outputs.financial.co2AvoidedKgYear !== null && outputs.financial.co2AvoidedKgYear > 0 ? (
@@ -109,21 +109,24 @@ export function ProposalSummary({
       {sizing ? (
         <>
           <h3>What the installation costs</h3>
-          <div
+          <svg
             className={styles.bar}
+            viewBox="0 0 100 22"
+            preserveAspectRatio="none"
             role="img"
             aria-label="Installation cost composition. Exact amounts are listed below."
           >
-            {categories.map(([label, value], i) => (
-              <span
-                key={label}
-                style={{
-                  width: `${subtotal > 0 ? (Math.max(0, value) / subtotal) * 100 : 0}%`,
-                  background: colours[i],
-                }}
-              />
-            ))}
-          </div>
+            {(() => {
+              // Segment widths are SVG geometry, so the bar needs no inline style.
+              let offset = 0;
+              return categories.map(([label, value], i) => {
+                const share = subtotal > 0 ? (Math.max(0, value) / subtotal) * 100 : 0;
+                const rect = <rect key={label} className={tones[i]} x={offset} y="0" width={share} height="22" />;
+                offset += share;
+                return rect;
+              });
+            })()}
+          </svg>
           <div className={styles.scroll}>
             <table className="report-table">
               <caption>
@@ -134,10 +137,7 @@ export function ProposalSummary({
                 {categories.map(([label, value], i) => (
                   <tr key={label}>
                     <th>
-                      <span
-                        className={styles.key}
-                        style={{ background: colours[i] }}
-                      />
+                      <span className={`${styles.key} ${tones[i]}`} />
                       {label}
                     </th>
                     <td>{money(value * 10 ** exponent)}</td>

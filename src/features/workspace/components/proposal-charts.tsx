@@ -2,6 +2,7 @@ import { projectCashflows, chartScale } from "@/domain/project-cashflows";
 import type { HourFlow } from "@/domain/schema";
 import type { PreviewInputs } from "@/domain/schema";
 import type { FinancialSummary } from "@/domain/schema";
+import { DEMAND_COLOR, SERIES_COLOR } from "@/domain/chart-palette";
 
 const W = 560;
 const H = 196;
@@ -100,18 +101,18 @@ function DailyEnergyChart({ hours }: { hours: HourFlow[] }) {
             y={t.y + 4}
             textAnchor="start"
             fontSize="9"
-            fill="#275d4a"
+            fill="#6d7f6a"
           >
             {i * 25}%
           </text>
         ))}
         {/* Solar area fill */}
-        <polygon points={solarAreaPts} fill="#d9f95f" fillOpacity="0.3" />
+        <polygon points={solarAreaPts} fill={SERIES_COLOR.solar} fillOpacity="0.18" />
         {/* Solar line */}
         <polyline
           points={solarPts}
           fill="none"
-          stroke="#a8bf2a"
+          stroke={SERIES_COLOR.solar}
           strokeWidth="2"
           strokeLinejoin="round"
           strokeLinecap="round"
@@ -120,7 +121,7 @@ function DailyEnergyChart({ hours }: { hours: HourFlow[] }) {
         <polyline
           points={loadPts}
           fill="none"
-          stroke="#1a2218"
+          stroke={DEMAND_COLOR}
           strokeWidth="2"
           strokeLinejoin="round"
           strokeLinecap="round"
@@ -129,8 +130,8 @@ function DailyEnergyChart({ hours }: { hours: HourFlow[] }) {
         <polyline
           points={socPts}
           fill="none"
-          stroke="#275d4a"
-          strokeWidth="1.5"
+          stroke={SERIES_COLOR.battery}
+          strokeWidth="2"
           strokeDasharray="4 3"
           strokeLinejoin="round"
         />
@@ -349,7 +350,7 @@ function CashflowChart({
           ) : null;
         })}
       </svg>
-      <p className="report-note" style={{ paddingLeft: `${PL}px`, paddingRight: `${PR}px`, maxWidth: "520px" }}>
+      <p className="report-note chart-axis-note">
         Horizontal axis displays project timeline in years.{" "}
         {cumulative
           ? "Reflects initial CAPEX at Year 0 followed by cumulative net operational savings and major equipment overhaul cycles."

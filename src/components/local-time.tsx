@@ -35,7 +35,7 @@ export function LocalTime({
 
   // Prevent hydration mismatch by rendering a placeholder on the server
   if (!formatted) {
-    return <span style={{ opacity: 0 }}>...</span>;
+    return <span className="local-time-pending">...</span>;
   }
 
   return <span>{formatted}</span>;

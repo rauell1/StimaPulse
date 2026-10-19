@@ -29,33 +29,33 @@ export default async function UsagePage() {
     <div className="admin-page">
       <header>
         <h1>AI usage</h1>
-        <p style={{ margin: 0, color: "var(--muted)" }}>Model IDs reflect provider responses when available. Token counts come from the provider; missing counts are shown as Not reported.</p>
+        <p className="admin-lede">Model IDs reflect provider responses when available. Token counts come from the provider; missing counts are shown as Not reported.</p>
       </header>
 
-      <div className="admin-table-scroll" style={{ background: "var(--surface)", border: "1px solid var(--line)", borderRadius: "var(--radius-lg, 12px)", overflowX: "auto" }}>
-        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.875rem", textAlign: "left" }}>
+      <div className="admin-table-scroll admin-table-card is-scroll">
+        <table className="admin-table">
           <thead>
-            <tr style={{ background: "var(--surface-muted)", borderBottom: "1px solid var(--line)", color: "var(--muted)" }}>
-              <th style={{ padding: "0.75rem 1rem", fontWeight: 600 }}>Model</th>
-              <th style={{ padding: "0.75rem 1rem", fontWeight: 600 }}>Date</th>
-              <th className="admin-num" style={{ padding: "0.75rem 1rem", fontWeight: 600 }}>Prompt tokens</th>
-              <th className="admin-num" style={{ padding: "0.75rem 1rem", fontWeight: 600 }}>Reply tokens</th>
-              <th className="admin-num" style={{ padding: "0.75rem 1rem", fontWeight: 600 }}>Total tokens</th>
+            <tr>
+              <th>Model</th>
+              <th>Date</th>
+              <th className="admin-num">Prompt tokens</th>
+              <th className="admin-num">Reply tokens</th>
+              <th className="admin-num">Total tokens</th>
             </tr>
           </thead>
           <tbody>
             {usageLogs.length === 0 ? (
               <tr>
-                <td colSpan={5} style={{ padding: "2rem", textAlign: "center", color: "var(--muted)" }}>No completed AI responses have been recorded yet.</td>
+                <td colSpan={5} className="admin-table-empty">No completed AI responses have been recorded yet.</td>
               </tr>
             ) : (
               usageLogs.map(log => (
-                <tr key={log.id} style={{ borderBottom: "1px solid var(--line)" }}>
-                  <td style={{ padding: "0.75rem 1rem" }}>{log.model}</td>
-                  <td className="admin-nowrap" style={{ padding: "0.75rem 1rem" }}><LocalTime date={log.createdAt.toISOString()} /></td>
-                  <td className="admin-num" style={{ padding: "0.75rem 1rem" }}>{log.promptTokens === "0" && log.completionTokens === "0" ? <span className="field-hint">Not reported</span> : tokens(log.promptTokens)}</td>
-                  <td className="admin-num" style={{ padding: "0.75rem 1rem" }}>{log.promptTokens === "0" && log.completionTokens === "0" ? <span className="field-hint">Not reported</span> : tokens(log.completionTokens)}</td>
-                  <td className="admin-num" style={{ padding: "0.75rem 1rem" }}>{log.promptTokens === "0" && log.completionTokens === "0" && log.totalTokens === "0" ? <span className="field-hint">Not reported</span> : tokens(log.totalTokens)}</td>
+                <tr key={log.id}>
+                  <td>{log.model}</td>
+                  <td className="admin-nowrap"><LocalTime date={log.createdAt.toISOString()} /></td>
+                  <td className="admin-num">{log.promptTokens === "0" && log.completionTokens === "0" ? <span className="field-hint">Not reported</span> : tokens(log.promptTokens)}</td>
+                  <td className="admin-num">{log.promptTokens === "0" && log.completionTokens === "0" ? <span className="field-hint">Not reported</span> : tokens(log.completionTokens)}</td>
+                  <td className="admin-num">{log.promptTokens === "0" && log.completionTokens === "0" && log.totalTokens === "0" ? <span className="field-hint">Not reported</span> : tokens(log.totalTokens)}</td>
                 </tr>
               ))
             )}

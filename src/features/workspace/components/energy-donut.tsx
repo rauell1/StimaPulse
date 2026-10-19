@@ -1,15 +1,17 @@
 import type { EnergySlice } from "@/domain/energy-insights";
 
-function gradient(slices: EnergySlice[]): string {
-  const total = slices.reduce((sum, slice) => sum + slice.kwh, 0);
-  if (total <= 0) return "#e5e7e1";
+/**
+ * Ring segments as SVG strokes: each arc's length is a share of pathLength 100,
+ * so the chart needs no inline style. The track shows when there is no energy.
+ */
+function arcs(slices: EnergySlice[], total: number) {
   let offset = 0;
-  const stops = slices.map((slice) => {
-    const start = (offset / total) * 100;
-    offset += slice.kwh;
-    return `${slice.color} ${start.toFixed(3)}% ${(offset / total * 100).toFixed(3)}%`;
+  return slices.map((slice) => {
+    const share = total > 0 ? (slice.kwh / total) * 100 : 0;
+    const arc = { slice, share, offset };
+    offset += share;
+    return arc;
   });
-  return `conic-gradient(${stops.join(", ")})`;
 }
 
 export function EnergyDonut({ title, centre, slices }: { title: string; centre: string; slices: EnergySlice[] }) {
@@ -18,11 +20,18 @@ export function EnergyDonut({ title, centre, slices }: { title: string; centre: 
   return (
     <article className="energy-donut-card">
       <h3>{title}</h3>
-      <div className="energy-donut" style={{ background: gradient(slices) }} role="img" aria-label={`${title}: ${description}`}>
+      <div className="energy-donut" role="img" aria-label={`${title}: ${description}`}>
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <circle className="energy-donut-track" cx="50" cy="50" r="39.5" />
+          {arcs(slices, total).filter((arc) => arc.share > 0).map(({ slice, share, offset }) => (
+            <circle key={slice.label} cx="50" cy="50" r="39.5" pathLength={100} stroke={slice.color}
+              strokeDasharray={`${share} ${100 - share}`} strokeDashoffset={-offset} transform="rotate(-90 50 50)" />
+          ))}
+        </svg>
         <div><strong>{centre}</strong><span>{total.toFixed(1)} kWh</span></div>
       </div>
       <ul className="energy-donut-legend">
-        {slices.map((slice) => <li key={slice.label}><i style={{ background: slice.color }} /><span>{slice.label}</span><strong>{total > 0 ? (slice.kwh / total * 100).toFixed(0) : "0"}%</strong><small>{slice.kwh.toFixed(1)} kWh</small></li>)}
+        {slices.map((slice) => <li key={slice.label}><svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill={slice.color} /></svg><span>{slice.label}</span><strong>{total > 0 ? (slice.kwh / total * 100).toFixed(0) : "0"}%</strong><small>{slice.kwh.toFixed(1)} kWh</small></li>)}
       </ul>
     </article>
   );

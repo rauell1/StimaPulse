@@ -7,7 +7,8 @@ export function FloatingConsentTrigger() {
   const { openPreferenceCenter, isBannerVisible } = usePrivacyConsent();
   // Stay a compact icon so the label never covers navigation; it expands on hover or focus.
   const [focused, setFocused] = useState(false);
-  const expanded = isBannerVisible || focused;
+  // The open banner already offers its own customize action.
+  if (isBannerVisible) return null;
 
   return (
     <button
@@ -17,16 +18,16 @@ export function FloatingConsentTrigger() {
       onBlur={() => setFocused(false)}
       aria-label="Cookie Preferences"
       title="Manage Cookie Preferences & Privacy Rights"
-      className="group fixed bottom-4 left-4 z-40 flex h-10 items-center overflow-hidden rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 text-xs! font-bold! text-[var(--moss)] shadow-[var(--shadow-card)] transition-all duration-300 hover:border-[var(--moss)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--moss)] motion-reduce:transition-none"
+      className="consent-trigger group fixed bottom-4 left-4 z-40 flex h-10 items-center overflow-hidden rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 text-xs! font-bold! text-[var(--moss)] shadow-[var(--shadow-card)] transition-all duration-300 hover:border-[var(--moss)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--moss)] motion-reduce:transition-none"
     >
       <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M12 3a9 9 0 1 0 9 9 4 4 0 0 1-5-5 4 4 0 0 1-4-4Z" />
         <path d="M8.5 12.5h.01M12 16h.01M15.5 13.5h.01" />
       </svg>
       <span
-        aria-hidden={!expanded}
+        aria-hidden={!focused}
         className={`overflow-hidden whitespace-nowrap transition-all duration-300 motion-reduce:transition-none group-hover:ml-2 group-hover:max-w-32 group-hover:opacity-100 ${
-          expanded ? "ml-2 max-w-32 opacity-100" : "ml-0 max-w-0 opacity-0"
+          focused ? "ml-2 max-w-32 opacity-100" : "ml-0 max-w-0 opacity-0"
         }`}
       >
         Cookie Settings

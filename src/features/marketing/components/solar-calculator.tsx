@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { type ReactNode, useId, useMemo, useState } from "react";
+import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from "react";
 import { ESTIMATE_ASSUMPTIONS, EV_TYPES, estimateSolar, kwhFromBill, type EvTypeId, type TariffRates } from "../solar-estimate";
 import { COUNTIES } from "../counties";
 import styles from "../public.module.css";
+import { trackConversion } from "@/features/privacy-consent/engine/track-conversion";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const kes = (value: number) => `KES ${Math.round(value).toLocaleString("en-KE")}`;
@@ -40,6 +41,23 @@ export function SolarCalculator({ tariffs, defaultTariff, monthlyPeakSunHours, r
   const [evDaytime, setEvDaytime] = useState(true);
   const [coverage, setCoverage] = useState(100);
   const [quote, setQuote] = useState("");
+  const resultsId = useId();
+  const form = useRef<HTMLFormElement>(null);
+  const used = useRef(false);
+  const results = useRef<HTMLDivElement>(null);
+  // On a stacked layout the results sit below the whole form, so a summary bar follows the inputs until they come into view.
+  const [summaryVisible, setSummaryVisible] = useState(false);
+  useEffect(() => {
+    if (!form.current || !results.current || typeof IntersectionObserver === "undefined") return;
+    const inView = new Map<Element, boolean>();
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) inView.set(entry.target, entry.isIntersecting);
+      setSummaryVisible(Boolean(inView.get(form.current!)) && !inView.get(results.current!));
+    });
+    observer.observe(form.current);
+    observer.observe(results.current);
+    return () => observer.disconnect();
+  }, []);
 
   const rates = tariffs.find(t => t.slug === tariffSlug) ?? tariffs[0];
   const monthlyKwh = inputMode === "bill" ? kwhFromBill(parse(bill), rates) : parse(kwh);
@@ -56,11 +74,13 @@ export function SolarCalculator({ tariffs, defaultTariff, monthlyPeakSunHours, r
   const hasLoad = estimate.dailyUseKwh > 0;
   const selectedCounty = countySlug ? COUNTIES.find(c => c.slug === countySlug) : undefined;
   const benchmarkTurnkeyKes = Math.round(estimate.pvKwp * 115_000 + estimate.batteryUsableKwh * 52_000);
+  const benchmarkPayback = benchmarkTurnkeyKes > 0 && estimate.annualSavingsKes > 0 ? benchmarkTurnkeyKes / estimate.annualSavingsKes : null;
+  const summaryPayback = estimate.paybackYears !== null ? `${num(estimate.paybackYears, 1)} yr payback` : benchmarkPayback !== null ? `~${num(benchmarkPayback, 1)} yr payback` : null;
 
   return <section className={`${styles.calculator} shell`} aria-labelledby="calculator-heading">
     <h2 id="calculator-heading">{heading}</h2>
     <div className={styles.calcLayout}>
-      <form className={styles.calcForm} onSubmit={event => event.preventDefault()} aria-describedby="calculator-note">
+      <form ref={form} className={styles.calcForm} onSubmit={event => event.preventDefault()} onInput={() => { if (!used.current) { used.current = true; trackConversion("calculator_used"); } }} aria-describedby="calculator-note">
         <fieldset>
           <legend>Your electricity use</legend>
           <div className={styles.calcToggle} role="radiogroup" aria-label="Enter use as">
@@ -129,7 +149,7 @@ export function SolarCalculator({ tariffs, defaultTariff, monthlyPeakSunHours, r
         </fieldset>
       </form>
 
-      <div className={styles.calcResults} aria-live="polite">
+      <div ref={results} id={resultsId} className={styles.calcResults} aria-live="polite">
         {!hasLoad ? <p className={styles.calcEmpty}>Enter a bill, monthly use or EV charging to see an estimate.</p> : <>
           <dl className={styles.calcStats}>
             <div><dt>Solar array</dt><dd>{num(estimate.pvKwp, 2)} kWp</dd><small>{estimate.panelCount} × {ESTIMATE_ASSUMPTIONS.panelWatts} W panels, about {num(estimate.roofAreaM2)} m² of roof</small></div>
@@ -143,8 +163,8 @@ export function SolarCalculator({ tariffs, defaultTariff, monthlyPeakSunHours, r
               <small>
                 {estimate.paybackYears !== null
                   ? (estimate.evDailyKwh > 0 ? `Includes ${num(estimate.evDailyKwh, 1)} kWh/day of EV charging` : "Before financing and maintenance")
-                  : benchmarkTurnkeyKes > 0 && estimate.annualSavingsKes > 0
-                    ? `~${num(benchmarkTurnkeyKes / estimate.annualSavingsKes, 1)} yrs with typical turnkey cost (~${kes(benchmarkTurnkeyKes)})`
+                  : benchmarkPayback !== null
+                    ? `~${num(benchmarkPayback, 1)} yrs with typical turnkey cost (~${kes(benchmarkTurnkeyKes)})`
                     : "Before financing and maintenance"}
               </small>
             </div>
@@ -152,8 +172,12 @@ export function SolarCalculator({ tariffs, defaultTariff, monthlyPeakSunHours, r
           <figure className={styles.calcChart}>
             <figcaption>Monthly solar generation against your monthly use ({num(monthlyUse)} kWh)</figcaption>
             <div className={styles.calcBars} role="img" aria-label={`Solar generation ranges from ${num(lowest.generationKwh)} kWh in ${MONTHS[lowest.month - 1]} to ${num(highest.generationKwh)} kWh in ${MONTHS[highest.month - 1]}, against ${num(monthlyUse)} kWh of monthly use.`}>
-              <span className={styles.calcUseLine} style={{ bottom: `${monthlyUse / peakMonth * 100}%` }} aria-hidden="true"><em>Your use</em></span>
-              {estimate.months.map(m => <span key={m.month} className={styles.calcBar} title={`${MONTHS[m.month - 1]}: ${num(m.generationKwh)} kWh generated, ${num(m.usedKwh)} kWh used, ${kes(m.savingsKes)} saved`}><span style={{ height: `${m.generationKwh / peakMonth * 100}%` }} /></span>)}
+              {/* Bars and the use line are SVG geometry in percentages, so the chart needs no inline style. */}
+              <svg className={styles.calcUseLine} aria-hidden="true">
+                <line x1="0" x2="100%" y1={`${100 - monthlyUse / peakMonth * 100}%`} y2={`${100 - monthlyUse / peakMonth * 100}%`} />
+                <svg x="0" y={`${100 - monthlyUse / peakMonth * 100}%`} overflow="visible"><rect x="0" y="-10" width="52" height="15" rx="4" /><text x="6" y="1">Your use</text></svg>
+              </svg>
+              {estimate.months.map(m => <span key={m.month} className={styles.calcBar} title={`${MONTHS[m.month - 1]}: ${num(m.generationKwh)} kWh generated, ${num(m.usedKwh)} kWh used, ${kes(m.savingsKes)} saved`}><svg aria-hidden="true"><rect x="0" y={`${100 - Math.max(m.generationKwh / peakMonth * 100, 1.5)}%`} width="100%" height="100%" rx="4" /></svg></span>)}
             </div>
             <div className={styles.calcAxis} aria-hidden="true">{MONTHS.map(month => <span key={month}>{month.slice(0, 1)}</span>)}</div>
             <details><summary>Show monthly table</summary><div className={styles.tableScroll}><table>
@@ -166,5 +190,9 @@ export function SolarCalculator({ tariffs, defaultTariff, monthlyPeakSunHours, r
         <p id="calculator-note" className={styles.calcNote}>Estimate only. It uses {resourceLabel}, a {Math.round(ESTIMATE_ASSUMPTIONS.performanceRatio * 100)}% performance ratio and reviewed KPLC all-in energy rates. Fixed and demand charges, shading, export credit and tariff changes are not included.</p>
       </div>
     </div>
+    {hasLoad && summaryVisible && <a className={styles.calcSummary} data-calc-summary href={`#${resultsId}`}>
+      <span><strong>{num(estimate.pvKwp, 1)} kWp</strong> · {kes(estimate.annualSavingsKes / 12)}/month saved{summaryPayback && <> · {summaryPayback}</>}</span>
+      <span className={styles.calcSummaryAction}>See estimate <span aria-hidden="true">↓</span></span>
+    </a>}
   </section>;
 }

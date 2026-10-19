@@ -83,156 +83,86 @@ export default async function AuditPage({
   const events = allEvents.filter((e) => !q || e.action.includes(q));
 
   return (
-    <div style={{ padding: "2rem", maxWidth: 1100, margin: "0 auto" }}>
-      <h1 style={{ fontSize: "1.5rem", fontWeight: 700, marginBottom: "0.5rem", color: "var(--fg)" }}>
-        Audit Log
-      </h1>
-      <p style={{ color: "var(--muted)", marginBottom: "1.25rem", fontSize: "0.9rem" }}>
-        Showing up to 100 organization events and 200 platform events, newest first.
-      </p>
+    <div className="admin-page">
+      <header>
+        <h1>Audit Log</h1>
+        <p className="admin-lede">
+          Showing up to 100 organization events and 200 platform events, newest first.
+        </p>
+      </header>
 
       {/* Search form */}
-      <form
-        method="get"
-        style={{
-          display: "flex",
-          gap: "0.5rem",
-          marginBottom: "1.5rem",
-          alignItems: "center",
-        }}
-      >
+      <form method="get" className="admin-filter">
         <input
           name="q"
           defaultValue={q ?? ""}
           placeholder="Filter by action code, for example scenario.delete"
-          style={{
-            padding: "8px 12px",
-            borderRadius: 8,
-            border: "1px solid var(--line)",
-            background: "var(--surface)",
-            color: "var(--fg)",
-            fontSize: "0.875rem",
-            width: "min(320px, 100%)",
-            outline: "none",
-          }}
+          aria-label="Filter by action code"
         />
-        <button
-          type="submit"
-          className="primary-button"
-          style={{ padding: "8px 16px", borderRadius: 8, fontSize: "0.875rem" }}
-        >
+        <button type="submit" className="primary-button">
           Filter
         </button>
         {q && (
-          <a
-            href="/workspace/admin/audit"
-            style={{ fontSize: "0.8rem", color: "var(--muted)", textDecoration: "underline" }}
-          >
+          <a href="/workspace/admin/audit" className="admin-quiet-link">
             Clear
           </a>
         )}
       </form>
 
       {fetchError && (
-        <div
-          style={{
-            background: "var(--surface)",
-            border: "1px solid var(--warning)",
-            borderRadius: "var(--radius-lg, 12px)",
-            padding: "1rem",
-            marginBottom: "1.5rem",
-            color: "var(--warning)",
-          }}
-        >
+        <div className="admin-status-box" role="alert">
           {fetchError}
         </div>
       )}
 
       {!fetchError && events.length === 0 && (
-        <p style={{ color: "var(--muted)" }}>
+        <p className="admin-empty">
           {q ? `No events matching "${q}".` : "No audit events found."}
         </p>
       )}
 
       {events.length > 0 && (
-        <div className="admin-table-scroll"
-          style={{
-            border: "1px solid var(--line)",
-            borderRadius: "var(--radius-lg, 12px)",
-            overflowX: "auto",
-            background: "var(--surface)",
-          }}
-        >
-          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.8125rem" }}>
+        <div className="admin-table-scroll admin-table-card is-scroll">
+          <table className="admin-table is-compact">
             <thead>
-              <tr style={{ borderBottom: "1px solid var(--line)", background: "var(--surface-muted)" }}>
+              <tr>
                 {["Time", "Organization", "Action", "Subject", "User"].map((col) => (
-                  <th
-                    key={col}
-                    style={{
-                      padding: "0.75rem 1rem",
-                      textAlign: "left",
-                      fontWeight: 600,
-                      color: "var(--muted)",
-                      whiteSpace: "nowrap",
-                    }}
-                  >
-                    {col}
-                  </th>
+                  <th key={col}>{col}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
-              {events.map((event, idx) => (
-                <tr
-                  key={event.id}
-                  style={{
-                    borderBottom: idx < events.length - 1 ? "1px solid var(--line)" : "none",
-                  }}
-                >
+              {events.map((event) => (
+                <tr key={event.id}>
                   {/* Time */}
-                  <td
-                    style={{
-                      padding: "0.65rem 1rem",
-                      color: "var(--muted)",
-                      whiteSpace: "nowrap",
-                      fontSize: "0.8rem",
-                    }}
-                  >
+                  <td className="is-muted is-nowrap">
                     <LocalTime date={event.createdAt} />
                   </td>
 
                   {/* Organization */}
-                  <td style={{ padding: "0.65rem 1rem", color: "var(--fg)" }}>
+                  <td>
                     {event.orgName ?? (
-                      <span style={{ color: "var(--muted)", fontStyle: "italic" }}>{event.platformEvent && !event.organizationReferenced ? "Platform" : "Organization unavailable"}</span>
+                      <span className="is-italic">{event.platformEvent && !event.organizationReferenced ? "Platform" : "Organization unavailable"}</span>
                     )}
                   </td>
 
-                  {/* Action - pill badge */}
-                  <td style={{ padding: "0.65rem 1rem" }}>
-                    <span title={event.action} style={{ fontWeight: 600 }}>{plainCode(event.action)}</span>
+                  {/* Action */}
+                  <td>
+                    <span title={event.action} className="is-strong">{plainCode(event.action)}</span>
                   </td>
 
                   {/* Subject */}
-                  <td style={{ padding: "0.65rem 1rem", color: "var(--fg)" }}>
+                  <td>
                     <span title={event.subjectType}>{plainCode(event.subjectType)}</span>
                     {event.subjectId && (
-                      <span style={{ color: "var(--muted)", fontSize: "0.75rem", marginLeft: 4 }}>
+                      <span className="is-sub">
                         · {event.subjectId.slice(0, 8)}…
                       </span>
                     )}
                   </td>
 
                   {/* User ID - truncated */}
-                  <td
-                    style={{
-                      padding: "0.65rem 1rem",
-                      color: "var(--muted)",
-                      fontFamily: "monospace",
-                      fontSize: "0.75rem",
-                    }}
-                  >
+                  <td className="is-muted is-mono">
                     {event.authUserId.slice(0, 12)}…
                   </td>
                 </tr>
@@ -242,7 +172,7 @@ export default async function AuditPage({
         </div>
       )}
 
-      <p style={{ marginTop: "0.75rem", color: "var(--muted)", fontSize: "0.8rem" }}>
+      <p className="admin-footnote">
         Showing {events.length} of {allEvents.length} fetched event{allEvents.length !== 1 ? "s" : ""}
         {q ? ` · filtered by "${q}"` : ""}
       </p>

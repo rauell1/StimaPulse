@@ -30,7 +30,7 @@ export function MissingFields({ intro = "Still needed before you calculate:" }: 
     if (!form) return;
     const check = () => {
       const invalid = Array.from(form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("input, select, textarea"))
-        .filter((control) => control.type !== "hidden" && !control.disabled && !control.closest("[hidden]") && !control.checkValidity());
+        .filter((control) => control.type !== "hidden" && !control.disabled && !control.closest("[hidden]") && control.willValidate && !control.validity.valid);
       const seen = new Set<string>();
       const items: MissingItem[] = [];
       for (const control of invalid) {
