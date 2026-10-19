@@ -67,6 +67,19 @@ export function isRetargetingPath(pathname: string | null | undefined): boolean 
   return RETARGETING_PATHS.some(path => path === "/" ? pathname === "/" : pathname === path || pathname.startsWith(`${path}/`));
 }
 
+/** Campaign tags that are safe to pass on; any other query parameter may carry a token or redirect target. */
+const CAMPAIGN_PARAM = /^(utm_[a-z_]+|fbclid|gclid)$/i;
+
+/**
+ * Whether the current page may send events to Meta: a public path, and no
+ * query parameters beyond campaign tags. Meta records the full URL, and the
+ * sign-in page's ?next= can hold an invitation or supplier link.
+ */
+export function isRetargetingLocation(pathname: string | null | undefined, search: string): boolean {
+  if (!isRetargetingPath(pathname)) return false;
+  return [...new URLSearchParams(search).keys()].every(key => CAMPAIGN_PARAM.test(key));
+}
+
 /** The queueing stub from Meta's base code, so commands sent before fbevents.js loads are kept. */
 export function ensureFbq(): Fbq {
   if (window.fbq) return window.fbq;

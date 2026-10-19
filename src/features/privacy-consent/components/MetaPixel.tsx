@@ -3,7 +3,7 @@
 import Script from "next/script";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ensureFbq, isRetargetingPath, META_PIXEL_SCRIPT } from "../engine/meta-pixel";
+import { ensureFbq, isRetargetingLocation, isRetargetingPath, META_PIXEL_SCRIPT } from "../engine/meta-pixel";
 
 // fbevents.js warns on a second init of the same ID, which happens when consent is withdrawn and given again.
 const initialized = new Set<string>();
@@ -35,7 +35,8 @@ export function MetaPixel({ pixelId }: { pixelId: string }) {
   }, [pixelId]);
 
   useEffect(() => {
-    if (allowed) ensureFbq()("track", "PageView");
+    // Checked again with the query string: a public page with a token in its URL sends nothing.
+    if (allowed && isRetargetingLocation(pathname, window.location.search)) ensureFbq()("track", "PageView");
   }, [allowed, pathname]);
 
   return load ? <Script src={META_PIXEL_SCRIPT} strategy="afterInteractive" /> : null;

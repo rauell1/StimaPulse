@@ -1,5 +1,5 @@
 import { analyticsAllowed, CONSENT_STORAGE_KEY, marketingAllowed } from "../receipt";
-import { isRetargetingPath, META_PIXEL_ID } from "./meta-pixel";
+import { isRetargetingLocation, META_PIXEL_ID } from "./meta-pixel";
 
 /** The visitor actions worth measuring and building advertising audiences from. */
 export type Conversion = "contact_request" | "waitlist_signup" | "newsletter_signup" | "calculator_used";
@@ -31,7 +31,7 @@ export function trackConversion(conversion: Conversion): void {
     const [event, params] = GOOGLE[conversion];
     window.gtag("event", event, params);
   }
-  if (META_PIXEL_ID && marketingAllowed(raw) && window.fbq && isRetargetingPath(window.location.pathname)) {
+  if (META_PIXEL_ID && marketingAllowed(raw) && window.fbq && isRetargetingLocation(window.location.pathname, window.location.search)) {
     const [method, event, params] = META[conversion];
     window.fbq(method, event, params);
   }
