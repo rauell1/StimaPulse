@@ -390,7 +390,10 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
         <article><span>Grid reliance</span><strong>{point.gridImportKw.toFixed(1)} kW</strong><small>{result.dispatch.renewableFrac === null ? "Not available" : `${(result.dispatch.renewableFrac * 100).toFixed(0)}% renewable share`}</small></article>
       </section>
 
-      <EquipmentSelection draft={draft} catalog={catalog} onChange={patch => { setDraft({ ...draft, ...patch }); setRunning(false); }} />
+      <details className="engineering-details is-spaced">
+        <summary>Change equipment selection (optional)</summary>
+        <EquipmentSelection draft={draft} catalog={catalog} onChange={patch => { setDraft({ ...draft, ...patch }); setRunning(false); }} />
+      </details>
       <section className="sim-main-grid">
         <article className="sim-surface sim-flow-card">
           <div className="sim-section-head"><div><p>Calculated power flow</p><h2>{formatClock(clock)}</h2></div><span>{point.priceMinorPerKwh > 0 ? `${formatMoneyMinor(point.priceMinorPerKwh, market.currency, market.minorUnitExponent, market.countryCode)}/kWh` : "Tariff not entered"}</span></div>
@@ -435,6 +438,16 @@ export function SimulationCockpit({ initialDraft, scenarioId, scenarioName, site
         <article><span>Curtailed solar</span><strong>{result.dispatch.curtailedKwhDay.toFixed(1)} kWh/day</strong></article>
         <article><span>Operating cost</span><strong>{systemCost}</strong></article>
       </section>
+
+      {result.dispatch.unservedKwhDay > 0.01 ? (
+        <div className="sim-takeaway-banner is-alert" role="status">
+          <strong>Simulation takeaway:</strong> {result.dispatch.unservedKwhDay.toFixed(1)} kWh/day of demand cannot be met by this configuration. Consider increasing solar array capacity or battery storage.
+        </div>
+      ) : (
+        <div className="sim-takeaway-banner" role="status">
+          <strong>Simulation takeaway:</strong> Solar and battery cover {((insights.renewableFrac ?? 0) * 100).toFixed(0)}% of site demand, reducing grid imports to {result.dispatch.gridImportKwhDay.toFixed(1)} kWh/day with zero unserved load.
+        </div>
+      )}
 
       <section className="sim-surface energy-insights" aria-labelledby="energy-story-title">
         <div className="sim-section-head"><div><p>Energy story</p><h2 id="energy-story-title">Where energy came from and where solar went</h2></div></div>

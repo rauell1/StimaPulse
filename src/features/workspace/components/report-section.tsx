@@ -7,9 +7,19 @@ import { useEffect } from "react";
  * and no-JS readers see everything); on phones they start folded so the
  * summary at the top is what people see first.
  */
-export function ReportSection({ title, className, children }: { title: string; className?: string; children: React.ReactNode }) {
+export function ReportSection({
+  title,
+  className,
+  defaultOpen = true,
+  children,
+}: {
+  title: string;
+  className?: string;
+  defaultOpen?: boolean;
+  children: React.ReactNode;
+}) {
   return (
-    <details className={`report-section${className ? ` ${className}` : ""}`} open>
+    <details className={`report-section${className ? ` ${className}` : ""}`} open={defaultOpen}>
       <summary><h2>{title}</h2></summary>
       <div className="report-section-body">{children}</div>
     </details>
