@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_SIZING_CATALOG as catalog, sizeSystem } from "@/domain/sizing";
 import { draftToSizingRequest } from "./plan-draft";
-import { classOptions, defaultQuickInputs, estimateInputs, inverterOptions, questionsFromQuery, quickDraft, quickSavings, reconcileEquipment, runQuickSizing, storageCost } from "./quick-sizing";
+import { classOptions, defaultQuickInputs, estimateInputs, groupQuotation, inverterOptions, questionsFromQuery, quickDraft, quickSavings, reconcileEquipment, runQuickSizing, storageCost } from "./quick-sizing";
 
 describe("quick sizing", () => {
   it("reproduces the sizing workbook's financial case", () => {
@@ -71,5 +71,15 @@ describe("quick sizing", () => {
     expect(questionsFromQuery({ kw: "12", backup: "4", tariff: "22.5" })).toEqual({ kw: 12, backupHours: 4, tariffMajor: 22.5 });
     expect(questionsFromQuery({ kw: "12" })).toEqual({ kw: 12, backupHours: 0, tariffMajor: 0 });
     for (const query of [{}, { kw: "0" }, { kw: "abc" }, { kw: "5000" }, { kw: "5", backup: "-1" }, { kw: "5", tariff: "x" }]) expect(questionsFromQuery(query)).toBeNull();
+  });
+
+  it("groups the quotation into summary lines that exactly match the total cost", () => {
+    const inputs = estimateInputs(catalog, { kw: 10, backupHours: 4, tariffMajor: 22 });
+    const result = runQuickSizing(inputs, catalog);
+    if (!("sizing" in result)) throw new Error(result.error);
+    const groups = groupQuotation(result.sizing);
+    expect(groups).toHaveLength(7);
+    const sum = groups.reduce((acc, g) => acc + g.amount, 0);
+    expect(sum).toBeCloseTo(result.sizing.cost.total, 0);
   });
 });

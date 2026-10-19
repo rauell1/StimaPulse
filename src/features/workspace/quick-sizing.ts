@@ -241,3 +241,56 @@ export function storageCost(sizing: BuildableSystem): number {
     .filter(item => (sizing.battery.product && item.itemId.startsWith(sizing.battery.product.id)) || storageIds.has(item.itemId) || item.itemId.startsWith("battery-cable-"))
     .reduce((sum, item) => sum + item.total, 0);
 }
+
+export interface QuotationGroupItem {
+  id: string;
+  name: string;
+  detail: string;
+  amount: number;
+}
+
+/** Summarizes the itemized BOM and cost components into about 6 grouped quotation lines. */
+export function groupQuotation(sizing: BuildableSystem): QuotationGroupItem[] {
+  const { bom, pv, inverter, battery, cost } = sizing;
+
+  const panelItem = bom.lineItems.find(i => i.itemId === pv.panel.id);
+  const panelCost = panelItem?.total ?? pv.panelCount * pv.panel.price;
+  const panelDetail = `${pv.panelCount} × ${pv.panel.brand} ${pv.panel.watts} W`;
+
+  const inverterItem = bom.lineItems.find(i => i.itemId === inverter.product.id);
+  const inverterCost = inverterItem?.total ?? inverter.units * inverter.product.price;
+  const inverterDetail = `${inverter.units} × ${inverter.product.brand} ${inverter.product.model}`;
+
+  const batteryItems = bom.lineItems.filter(
+    i => (battery.product && i.itemId.startsWith(battery.product.id)) || i.itemId === "battery-rack"
+  );
+  const batteryCost = batteryItems.reduce((sum, i) => sum + i.total, 0);
+  const batteryDetail = battery.product
+    ? `${battery.modules} module${battery.modules === 1 ? "" : "s"}, ${battery.product.brand}`
+    : "None (grid-tied)";
+
+  const mountingCablingItems = bom.lineItems.filter(
+    i => i.category === "cable" || i.itemId === "mounting" || i.itemId === "mc4" || i.itemId === "containment"
+  );
+  const mountingCablingCost = mountingCablingItems.reduce((sum, i) => sum + i.total, 0);
+
+  const accountedIds = new Set([
+    pv.panel.id,
+    inverter.product.id,
+    ...batteryItems.map(i => i.itemId),
+    ...mountingCablingItems.map(i => i.itemId),
+    "installation",
+  ]);
+  const protectionItems = bom.lineItems.filter(i => !accountedIds.has(i.itemId));
+  const protectionCost = protectionItems.reduce((sum, i) => sum + i.total, 0);
+
+  return [
+    { id: "panels", name: "Solar panels", detail: panelDetail, amount: panelCost },
+    { id: "inverter", name: "Inverter", detail: inverterDetail, amount: inverterCost },
+    { id: "battery", name: "Battery storage", detail: batteryDetail, amount: batteryCost },
+    { id: "mounting", name: "Mounting and cabling", detail: "Racking structure, DC/AC cabling and connectors", amount: mountingCablingCost },
+    { id: "protection", name: "Protection and switchgear", detail: "Surge arresters, isolators, fuses and switchgear", amount: protectionCost },
+    { id: "installation", name: "Installation and labour", detail: "Mechanical, electrical and testing", amount: cost.installation },
+    { id: "vat", name: "VAT (16%)", detail: "Statutory tax", amount: cost.vat },
+  ];
+}
