@@ -60,7 +60,7 @@ export function QuickSizing({ catalog, baseDraft, defaultTariffMajor, initialInp
       if (!current.ok || !Number.isInteger(revision)) throw new Error();
       const saved = await fetch("/api/assessment-drafts", {
         method: "PUT", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ key, revision, value: { draft: result.draft, siteId: projectId, name: `${project?.name ?? "Project"} quick sizing, ${month}`, step: 2 } }),
+        body: JSON.stringify({ key, revision, value: { draft: result.draft, siteId: projectId, name: `${project?.name ?? "Project"} quick quote, ${month}`, step: 2 } }),
       });
       if (!saved.ok) throw new Error();
       router.push(`/workspace/plan?site=${encodeURIComponent(projectId)}`);
@@ -199,7 +199,7 @@ export function QuickSizing({ catalog, baseDraft, defaultTariffMajor, initialInp
                     {projects.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
                   </select>
                 </label>
-                <button type="button" className={`primary-button ${styles.wide}`} disabled={handoff.busy} aria-busy={handoff.busy} onClick={continueToSave}>{handoff.busy ? "Opening…" : "Continue to save and calculate"}</button>
+                <button type="button" className={`primary-button ${styles.wide}`} disabled={handoff.busy} aria-busy={handoff.busy} onClick={continueToSave}>{handoff.busy ? "Opening…" : "Continue to full assessment"}</button>
                 {handoff.error && <p className={`${styles.wide} auth-error`} role="alert">{handoff.error}</p>}
               </div>}
             <p className={styles.note}>Opens this sizing in the assessment&apos;s final step. Add the tariff evidence there and run the full calculation to produce the proposal.</p>

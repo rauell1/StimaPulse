@@ -32,4 +32,13 @@ describe("isDestinationActive", () => {
     expect(isDestinationActive(home, "/workspace")).toBe(true);
     expect(isDestinationActive(home, "/workspace/projects")).toBe(false);
   });
+
+  it("activates Quick quote and Full assessment on their respective routes", () => {
+    const quickQuote = { href: "/workspace/quick-sizing", label: "Quick quote", description: "" };
+    const fullAssessment = { href: "/workspace/plan", label: "Full assessment", description: "" };
+    expect(isDestinationActive(quickQuote, "/workspace/quick-sizing")).toBe(true);
+    expect(isDestinationActive(quickQuote, "/workspace/plan")).toBe(false);
+    expect(isDestinationActive(fullAssessment, "/workspace/plan")).toBe(true);
+    expect(isDestinationActive(fullAssessment, "/workspace/quick-sizing")).toBe(false);
+  });
 });

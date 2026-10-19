@@ -50,7 +50,7 @@ export function ResultsDashboard({ inputs, outputs }: { inputs: PreviewInputs; o
         {[0, .5, 1].map(t => <g key={t}><line x1="55" x2="775" y1={200 - 180 * t} y2={200 - 180 * t} stroke="#d5dfda" /><text x="50" y={204 - 180 * t} textAnchor="end" fontSize="10" fill="currentColor">{Math.round(max * t)}</text></g>)}
         {chartMonths.map(m => <g key={m.month}>{[m.solarKwh, m.loadKwh + m.evKwh, m.gridImportKwh, m.gridExportKwh].map((value, i) => <rect key={i} x={62 + (m.month - 1) * 59 + i * 11} y={200 - bar(value)} width="9" height={bar(value)} fill={[SERIES_COLOR.solar, DEMAND_COLOR, SERIES_COLOR.grid, SERIES_COLOR.export][i]}><title>{`${months[m.month - 1]}: ${energy(value)}`}</title></rect>)}<text x={82 + (m.month - 1) * 59} y="220" textAnchor="middle" fontSize="11" fill="currentColor">{months[m.month - 1]}</text></g>)}
       </svg></div><p className={styles.note}>Solar is inverter AC output before battery losses. The monthly energy table below contains the exact values. Weather basis: {outputs.annual?.metadata.provenance.weatherSource ?? inputs.solarResource.source}.</p>
-    </> : <p>Monthly results are unavailable for this older run. Run a new assessment to produce an annual chart.</p>}
+    </> : <p>Monthly results are unavailable for this older run. Run a full assessment to produce an annual chart.</p>}
     {inputs.battery.usableKwh > 0 && <BatteryHealthView inputs={inputs} outputs={outputs} />}
     <h3>How the savings are calculated</h3>
     <table className={styles.money}><caption>Representative-day operating cash flow</caption><tbody>

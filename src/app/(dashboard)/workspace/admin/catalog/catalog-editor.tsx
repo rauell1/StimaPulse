@@ -165,7 +165,7 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
       return;
     }
     const scope = query.trim() ? `the ${shown.length} filtered` : `all ${shown.length}`;
-    if (!confirm(`Change ${scope} ${entity} price${shown.length === 1 ? "" : "s"} by ${pct > 0 ? "+" : ""}${pct}%?\n\nThis affects all new assessments immediately.`)) {
+    if (!confirm(`Change ${scope} ${entity} price${shown.length === 1 ? "" : "s"} by ${pct > 0 ? "+" : ""}${pct}%?\n\nThis affects all full assessments immediately.`)) {
       return;
     }
     startBulk(async () => {
@@ -277,7 +277,7 @@ export function CatalogEditor({ inverters: initInverters, panels: initPanels, ba
               if (!file) return;
               const ok = confirm(
                 `Replace every product, cable, and cost rate in the live catalog with the contents of "${file.name}"?\n\n` +
-                  "This affects all new assessments immediately. Export a snapshot first if you have not already.",
+                  "This affects all full assessments immediately. Export a snapshot first if you have not already.",
               );
               if (ok) void importCatalog(file);
               else e.target.value = "";

@@ -18,9 +18,11 @@ import { uploadedAssets } from "@/db/schema/operations";
 import { eq, desc } from "drizzle-orm";
 import { loadKplcCatalog } from "@/lib/tariffs/kplc-store";
 
+import { LevelEyebrow, LevelStepBack } from "@/features/workspace/components/level-badge";
+
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
-export const metadata = { title: "New assessment" };
+export const metadata = { title: "Full assessment" };
 
 export default async function PlanPage({
   searchParams,
@@ -58,7 +60,7 @@ export default async function PlanPage({
     return (
       <main>
         <header className="ws-header">
-          <p className="eyebrow"><span /> New assessment</p>
+          <LevelEyebrow level={3} />
           <h1>Add a project first.</h1>
         </header>
         <section className="ws-card system-gate-card">
@@ -78,11 +80,12 @@ export default async function PlanPage({
   return (
     <main>
       <header className="ws-header">
-        <p className="eyebrow"><span /> New assessment</p>
+        <LevelEyebrow level={3} />
         <h1>Tell us about the project.</h1>
         <p className="ws-muted">
-          Start with your electricity use, review a suggested system, then calculate it.
+          Calculated hour by hour for your site. Saved and versioned. This is what proposals and reports use.
         </p>
+        <LevelStepBack href="/workspace#quick-estimate" />
       </header>
       <PlanStepper
         key={`${context.authUserId}:${organization.id}:${initialSiteId}`}

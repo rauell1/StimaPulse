@@ -9,8 +9,10 @@ import { loadSizingCatalog } from "@/features/workspace/sizing-catalog-source";
 import { defaultDraft } from "@/features/workspace/plan-draft";
 import { estimateInputs, questionsFromQuery } from "@/features/workspace/quick-sizing";
 
+import { LevelEyebrow, LevelNote } from "@/features/workspace/components/level-badge";
+
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Quick sizing" };
+export const metadata = { title: "Quick quote" };
 
 export default async function QuickSizingPage({ searchParams }: { searchParams: Promise<{ kw?: string; backup?: string; tariff?: string }> }) {
   const context = await getWorkspaceContext();
@@ -35,11 +37,12 @@ export default async function QuickSizingPage({ searchParams }: { searchParams: 
   return (
     <main>
       <header className="ws-header">
-        <p className="eyebrow"><span /> Quick sizing</p>
+        <LevelEyebrow level={2} />
         <h1>Solar hybrid sizing and quotation</h1>
         <p className="ws-muted">
-          Enter a size or a load and choose the equipment. The system, engineering checks, bill of materials and payback update as you type, using your catalog prices.
+          Pick equipment and size from your catalog. System checks, quotation and payback update live.
         </p>
+        <LevelNote level={2} />
       </header>
       <QuickSizing catalog={catalog} baseDraft={defaultDraft()} defaultTariffMajor={tariff} initialInputs={initialInputs} projects={projects} />
     </main>
