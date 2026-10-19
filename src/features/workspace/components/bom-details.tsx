@@ -92,56 +92,117 @@ export function BomDetails({ sizing }: { sizing: BuildableSystem }) {
 
       <section className="bom-section" aria-labelledby="cable-schedule-title">
         <h4 id="cable-schedule-title">3. Cable sizes</h4>
-        <p className="bom-provenance">Sized to IEC 60364-5-52 for current and voltage drop.</p>
-        <div className="data-table-wrap" tabIndex={0} aria-label="Scrollable cable engineering schedule">
-          <table className="data-table">
-            <caption className="visually-hidden">Cable sizing calculations and compliance status</caption>
-            <thead>
-              <tr>
-                <th scope="col">Circuit segment</th>
-                <th scope="col" className="num">Design current</th>
-                <th scope="col" className="num">Conductor</th>
-                <th scope="col" className="num">Runs</th>
-                <th scope="col" className="num">Per-run / derated ampacity</th>
-                <th scope="col" className="num">Voltage drop</th>
-                <th scope="col">Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {cableCircuits.map((item) => {
-                const failed = !item.result.compliant;
-                return (
-                  <tr key={item.name}>
-                    <th scope="row">{item.name}</th>
-                    <td className="num">{item.result.designCurrentA} A</td>
-                    <td className="num">{item.result.sizeMm2} mm² Cu</td>
-                    <td className="num">{item.result.parallelRuns}</td>
-                    <td className="num">{item.result.currentPerRunA} A / {item.result.deratedAmpacityA} A</td>
-                    <td className="num">{item.result.actualDropPct.toFixed(2)}% (limit {item.result.maxDropPct}%)</td>
-                    <td>
-                      <span className={`status-pill ${failed ? "warning" : "success"}`}>
-                        {failed ? "Review needed" : "Passed"}
-                      </span>
-                    </td>
+        {cableCircuits.some((item) => !item.result.compliant) ? (
+          <>
+            <div className="cable-alert-banner" role="alert">
+              <strong>Review needed:</strong> {cableCircuits.filter((item) => !item.result.compliant).length} circuit{cableCircuits.filter((item) => !item.result.compliant).length === 1 ? " exceeds" : "s exceed"} allowable ampacity or voltage drop limits. Adjust conductor size or run count before installation.
+            </div>
+            <p className="bom-provenance">Sized to IEC 60364-5-52 for current and voltage drop.</p>
+            <div className="data-table-wrap" tabIndex={0} aria-label="Scrollable cable engineering schedule">
+              <table className="data-table">
+                <caption className="visually-hidden">Cable sizing calculations and compliance status</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Circuit segment</th>
+                    <th scope="col" className="num">Design current</th>
+                    <th scope="col" className="num">Conductor</th>
+                    <th scope="col" className="num">Runs</th>
+                    <th scope="col" className="num">Per-run / derated ampacity</th>
+                    <th scope="col" className="num">Voltage drop</th>
+                    <th scope="col">Status</th>
                   </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                </thead>
+                <tbody>
+                  {cableCircuits.map((item) => {
+                    const failed = !item.result.compliant;
+                    return (
+                      <tr key={item.name}>
+                        <th scope="row">{item.name}</th>
+                        <td className="num">{item.result.designCurrentA} A</td>
+                        <td className="num">{item.result.sizeMm2} mm² Cu</td>
+                        <td className="num">{item.result.parallelRuns}</td>
+                        <td className="num">{item.result.currentPerRunA} A / {item.result.deratedAmpacityA} A</td>
+                        <td className="num">{item.result.actualDropPct.toFixed(2)}% (limit {item.result.maxDropPct}%)</td>
+                        <td>
+                          <span className={`status-pill ${failed ? "warning" : "success"}`}>
+                            {failed ? "Review needed" : "Passed"}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
+        ) : (
+          <>
+            <p className="cable-pass-summary">
+              All {cableCircuits.length} circuits meet IEC 60364-5-52 ampacity and voltage drop limits.
+            </p>
+            <details className="simple-disclosure compact-disclosure">
+              <summary>{`Show cable engineering schedule (${cableCircuits.length} compliant runs)`}</summary>
+              <p className="bom-provenance">Sized to IEC 60364-5-52 for current and voltage drop.</p>
+              <div className="data-table-wrap" tabIndex={0} aria-label="Scrollable cable engineering schedule">
+                <table className="data-table">
+                  <caption className="visually-hidden">Cable sizing calculations and compliance status</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Circuit segment</th>
+                      <th scope="col" className="num">Design current</th>
+                      <th scope="col" className="num">Conductor</th>
+                      <th scope="col" className="num">Runs</th>
+                      <th scope="col" className="num">Per-run / derated ampacity</th>
+                      <th scope="col" className="num">Voltage drop</th>
+                      <th scope="col">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {cableCircuits.map((item) => {
+                      const failed = !item.result.compliant;
+                      return (
+                        <tr key={item.name}>
+                          <th scope="row">{item.name}</th>
+                          <td className="num">{item.result.designCurrentA} A</td>
+                          <td className="num">{item.result.sizeMm2} mm² Cu</td>
+                          <td className="num">{item.result.parallelRuns}</td>
+                          <td className="num">{item.result.currentPerRunA} A / {item.result.deratedAmpacityA} A</td>
+                          <td className="num">{item.result.actualDropPct.toFixed(2)}% (limit {item.result.maxDropPct}%)</td>
+                          <td>
+                            <span className={`status-pill ${failed ? "warning" : "success"}`}>
+                              {failed ? "Review needed" : "Passed"}
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </>
+        )}
       </section>
 
       <section className="bom-section engineering-rules" aria-labelledby="engineering-rules-title">
-        <h4 id="engineering-rules-title">How the system was sized</h4>
-        <ul>
-          {constraints.map((constraint) => <li key={constraint}>{constraint}</li>)}
-        </ul>
-        {warnings.length > 0 && <>
-          <h5>Also check with your installer</h5>
-          <ul className="engineering-rules-checks">
-            {warnings.map((warning) => <li key={warning}>{warning}</li>)}
+        <h4 id="engineering-rules-title">4. Sizing notes and installer checks</h4>
+        {warnings.length > 0 && (
+          <div className="bom-warnings-block" role="alert">
+            <h5 className="bom-warnings-title">{`Items needing installer confirmation (${warnings.length})`}</h5>
+            <ul className="engineering-rules-checks">
+              {warnings.map((warning) => <li key={warning}>{warning}</li>)}
+            </ul>
+          </div>
+        )}
+        {warnings.length === 0 && (
+          <p className="bom-clean-pass">All standard catalog compatibility rules and sizing thresholds satisfied.</p>
+        )}
+        <details className="simple-disclosure compact-disclosure">
+          <summary>{`Sizing constraints and assumptions (${constraints.length})`}</summary>
+          <ul className="engineering-constraints-list">
+            {constraints.map((constraint) => <li key={constraint}>{constraint}</li>)}
           </ul>
-        </>}
+        </details>
       </section>
     </div>
   );

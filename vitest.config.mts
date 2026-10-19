@@ -19,7 +19,7 @@ export default defineConfig({
   test: {
     maxWorkers: 2,
     environment: "node",
-    include: ["src/**/*.test.ts", "scripts/**/*.test.ts"],
+    include: ["src/**/*.test.ts", "src/**/*.test.tsx", "scripts/**/*.test.ts"],
     setupFiles: ["./vitest.setup.ts"],
     server: {
       deps: {
