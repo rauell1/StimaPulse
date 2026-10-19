@@ -72,6 +72,8 @@
 .plan li{position:relative;padding-left:28px;font-size:var(--text-base);line-height:1.55}
 .plan li:before{content:"✓";position:absolute;left:4px;color:var(--moss);font-weight:900}
 .plan>p:not(.price){margin:0;color:var(--muted);font-size:var(--text-base);line-height:1.6}
+.plan>p.planNote{margin:calc(-1 * var(--space-2)) 0 0;font-size:var(--text-sm)}
+.planNote a{color:inherit;font-weight:700}
 .plan .primary{margin-top:10px;justify-self:start}
 
 .final{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:center;margin-block:clamp(24px,4vw,48px) clamp(72px,9vw,110px);padding:clamp(34px,5vw,56px);border-radius:var(--radius-xl);background:var(--acid);color:var(--on-acid)}

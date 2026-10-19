@@ -15,6 +15,7 @@ import { PlanInputError, paymentInput } from "@/lib/billing/input";
 import { schedulePlanNotifications } from "@/lib/billing/notifications";
 import { logger } from "@/lib/observability/logger";
 import { quotaFailure } from "@/lib/security/reservations";
+import { PRO_CHECKOUT_URL, PRO_PRICE_KES } from "@/features/marketing/offer";
 
 export type PlanActionState = { error?: string; success?: string };
 function failure(error: unknown): PlanActionState {
@@ -46,7 +47,7 @@ export async function requestPlanAction(_previous: PlanActionState, form: FormDa
     await requireCurrentLegalAcceptance(principal.id);
     await requestUpgrade(principal, organization.id, form.get("requestedPlan"));
     refresh(); schedulePlanNotifications();
-    return { success: "Request saved. Our administrators will arrange payment with you. Your plan changes after payment is confirmed." };
+    return { success: `Request saved. Pay KES ${PRO_PRICE_KES} by M-Pesa at ${PRO_CHECKOUT_URL} with your sign-in email. Your plan changes after payment is confirmed.` };
   } catch (error) { return failure(error); }
 }
 export async function cancelPlanRequestAction(_previous: PlanActionState, form: FormData): Promise<PlanActionState> {
