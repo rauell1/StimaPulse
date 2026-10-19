@@ -1831,6 +1831,12 @@ body:has(.workspace-page) > .skip-link[href="#main-content"]{display:none}
 .cable-pass-summary, .bom-clean-pass { margin: 0 0 8px; font-size: var(--text-sm); color: var(--ink); line-height: 1.5 }
 .cable-alert-banner { margin: 0 0 12px; font-size: var(--text-sm); line-height: 1.5 }
 .engineering-constraints-list { list-style: disc; padding-left: 20px; margin: 8px 0 0; font-size: var(--text-sm); line-height: 1.6 }
+.core-power-needs-section { margin-bottom: 16px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); padding: 18px 20px }
+.core-power-needs-lead { margin: 0 0 16px; font-size: var(--text-sm); color: var(--muted); line-height: 1.5 }
+.calculation-allowance-notice { margin: 16px 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-muted) }
+.calculation-allowance-notice .allowance-badge { display: flex; align-items: center; gap: 8px; font-size: var(--text-sm); font-weight: 600; color: var(--ink) }
+.calculation-allowance-notice .allowance-detail { margin: 6px 0 0; font-size: var(--text-xs); color: var(--muted); line-height: 1.5 }
+.calculate-row .primary-button.is-large { min-height: 48px; padding: 12px 24px; font-size: var(--text-base) }
 .compatibility-status { flex: none; min-width: 96px; padding: 2px 9px; border-radius: var(--radius-pill); font-size: var(--text-2xs); font-weight: 800; text-align: center; background: var(--soft); color: var(--muted) }
 .compatibility-status.is-pass { background: var(--success-surface); color: var(--success) }
 .compatibility-status.is-fail { background: var(--danger-surface); color: var(--danger) }

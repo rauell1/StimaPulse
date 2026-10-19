@@ -84,8 +84,17 @@ export function SaveScenarioForm({
 
       {estimate}
 
+      <div className="calculation-allowance-notice" role="note">
+        <div className="allowance-badge">
+          <strong>1 calculation</strong> from your monthly allowance
+        </div>
+        <p className="allowance-detail">
+          Runs a full 8,760-hour annual simulation with solar generation, battery storage, and grid interaction. Results are saved and versioned under your project.
+        </p>
+      </div>
+
       <div className="calculate-row">
-        <button className="primary-button" disabled={pending || disabled} aria-busy={pending}>
+        <button className="primary-button is-large" disabled={pending || disabled} aria-busy={pending}>
           {pending ? "Starting calculation..." : "Calculate my system"}
         </button>
         <MissingFields />
