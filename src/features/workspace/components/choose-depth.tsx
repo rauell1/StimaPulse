@@ -52,7 +52,8 @@ export function ChooseDepth({
     ...(tariffMajor > 0 ? { tariff: String(tariffMajor) } : {}),
   });
 
-  let answer = "Enter a system size of at least 1 kW.";
+  let answerHero: { amount: string; label: string } | null = null;
+  let answerDetails = "Enter a system size of at least 1 kW.";
   if ("sizing" in result) {
     const { sizing, savings } = result;
     const { units, product } = sizing.inverter;
@@ -65,13 +66,18 @@ export function ChooseDepth({
         ? ` and ${num(sizing.battery.nameplateKwh)} kWh of battery`
         : "";
     const payback = !savings
-      ? " Add your electricity price to see the payback."
+      ? "Add your electricity price to see the payback."
       : savings.paybackYears === null
-        ? " At this price it does not pay for itself within 25 years."
-        : ` It pays for itself in about ${num(savings.paybackYears)} years.`;
-    answer = `${num(sizing.pv.actualKwp)} kWp of solar panels with ${inverter}${battery} costs about ${formatCurrencyAmount(sizing.cost.total, "KES")} installed, including VAT.${payback}`;
+        ? "At this price it does not pay for itself within 25 years."
+        : `It pays for itself in about ${num(savings.paybackYears)} years.`;
+
+    answerHero = {
+      amount: formatCurrencyAmount(sizing.cost.total, "KES"),
+      label: "estimated budget (incl. VAT)",
+    };
+    answerDetails = `${num(sizing.pv.actualKwp)} kWp solar with ${inverter}${battery}. ${payback}`;
   } else if (kw >= 1) {
-    answer = result.error;
+    answerDetails = result.error;
   }
 
   const allowanceFormatted = formatNumber(plan.calculationsPerMonth, "KE");
@@ -104,7 +110,7 @@ export function ChooseDepth({
                 value={kw}
                 min={1}
                 step={1}
-                hint="Roughly your peak power use."
+                hint="Estimated peak power."
                 onChange={setKw}
               />
               <NumberField
@@ -123,14 +129,23 @@ export function ChooseDepth({
                 step={0.5}
                 blankWhenZero
                 placeholder="From your bill"
-                hint="All-in rate on KPLC bill."
+                hint="From your KPLC bill."
                 onChange={setTariffMajor}
               />
             </div>
 
             <div className={styles.answerCard} aria-live="polite">
-              <span className={styles.answerEyebrow}>Estimated system & budget</span>
-              <p className={styles.answerText}>{answer}</p>
+              {answerHero ? (
+                <>
+                  <div className={styles.answerHero}>
+                    <span className={styles.answerAmount}>{answerHero.amount}</span>
+                    <span className={styles.answerLabel}>{answerHero.label}</span>
+                  </div>
+                  <p className={styles.answerText}>{answerDetails}</p>
+                </>
+              ) : (
+                <p className={styles.answerText}>{answerDetails}</p>
+              )}
             </div>
           </div>
 
@@ -140,7 +155,7 @@ export function ChooseDepth({
                 className="primary-button"
                 href={`/workspace/quick-sizing?${query}`}
               >
-                See the full quote →
+                See the full quote <span aria-hidden="true">→</span>
               </Link>
             </div>
             <p className={styles.noteA}>Estimate only, not saved.</p>
@@ -153,35 +168,51 @@ export function ChooseDepth({
             <LevelBadge level={3} variant="dark" />
             <h3 id="card-b-title">Full assessment and simulation</h3>
             <p className={styles.descB}>
-              Work with your real data: bills or meter readings, hourly solar for your site, tariffs, outages, EV charging and financing. Saved, versioned and used for proposals and reports.
+              Work with your real data: bills or meter readings, hourly solar for your site, tariffs, outages and EV charging. Saved and versioned for proposals.
             </p>
           </div>
 
           <div className={styles.cardBody}>
             <ul className={styles.featureList} aria-label="Included in full assessment">
               <li>
-                <span className={styles.checkIcon} aria-hidden="true">✓</span>
+                <span className={styles.checkIcon} aria-hidden="true">
+                  <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
+                    <path d="M3 8.5L6.5 12L13 4" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </span>
                 <div>
                   <strong>Calculated savings and payback</strong>
-                  <span>8,760-hour hourly dispatch with seasonal solar and tariffs</span>
+                  <span>8,760-hour annual simulation with seasonal solar and tariffs</span>
                 </div>
               </li>
               <li>
-                <span className={styles.checkIcon} aria-hidden="true">✓</span>
+                <span className={styles.checkIcon} aria-hidden="true">
+                  <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
+                    <path d="M3 8.5L6.5 12L13 4" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </span>
                 <div>
                   <strong>Proposal in your branding</strong>
                   <span>Bankable boardroom deliverables ready to share with clients</span>
                 </div>
               </li>
               <li>
-                <span className={styles.checkIcon} aria-hidden="true">✓</span>
+                <span className={styles.checkIcon} aria-hidden="true">
+                  <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
+                    <path d="M3 8.5L6.5 12L13 4" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </span>
                 <div>
-                  <strong>Supplier quotes</strong>
+                  <strong>Supplier quotes and bill of materials</strong>
                   <span>Standardized equipment requirements for installer bidding</span>
                 </div>
               </li>
               <li>
-                <span className={styles.checkIcon} aria-hidden="true">✓</span>
+                <span className={styles.checkIcon} aria-hidden="true">
+                  <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
+                    <path d="M3 8.5L6.5 12L13 4" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </span>
                 <div>
                   <strong>Simulation of changes</strong>
                   <span>Test equipment, storage capacity and generator backup live</span>
@@ -193,10 +224,10 @@ export function ChooseDepth({
           <div className={styles.cardFooter}>
             <div className={styles.actionsB}>
               <Link className={styles.primaryOnDark} href="/workspace/plan">
-                Start a full assessment →
+                Start a full assessment <span aria-hidden="true">→</span>
               </Link>
               <Link className={styles.secondaryOnDark} href="/workspace/simulate">
-                Try a change in simulator
+                Try simulator
               </Link>
             </div>
             <p className={styles.noteB}>
