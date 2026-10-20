@@ -1167,6 +1167,7 @@ details.engineering-details {
   .sim-section-head{align-items:stretch;flex-direction:column}
   .sim-playback{flex-wrap:wrap}
   .engineering-details .ws-form{grid-template-columns:1fr}
+  .plan-manual-sizing, .ws-fieldset-fluid{grid-template-columns:1fr}
 }
 @media (max-width:700px) {
   .projects-header,.projects-section-heading{align-items:flex-start;flex-direction:column}
@@ -2084,9 +2085,24 @@ body:has(.cookie-banner-panel) { padding-bottom:var(--cookie-banner-space, 240px
 .calc-col-results .ws-form { max-width: none }
 .calc-col-results .assessment-confirm { max-width: 760px }
 /* Step 2 equipment models: a light bordered block, not a card in a card */
-.equipment-selection-block { display: grid; gap: 10px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface) }
-.equipment-selection-block h3 { margin: 0; font-size: var(--text-base)}
-.equipment-selection-block > p { margin: 0; font-size: var(--text-sm)}
+.equipment-selection-block {
+  grid-column: 1 / -1;
+  width: 100%;
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.equipment-selection-block h3 { margin: 0; font-size: var(--text-base) }
+.equipment-selection-block > p { margin: 0; font-size: var(--text-sm) }
+.equipment-selection-block .ws-form.is-wide {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+  max-width: none;
+}
 .full-width-engineering-report { margin-top: 20px }
 /* One marker style for every collapsible: text on the left, + / minus on the right */
 .simple-disclosure > summary,
@@ -2254,12 +2270,38 @@ body:has(.cookie-banner-panel) { padding-bottom:var(--cookie-banner-space, 240px
 .approved-tariff-note.is-spaced { margin-bottom: var(--space-3) }
 .calc-export-fields.is-boxed { margin-top: var(--space-1); padding: 10px var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-muted) }
 .calc-export-fields .calc-export-netting { margin-top: 6px }
-.ws-form.plan-manual-sizing { margin-top: var(--space-2) }
 .plan-size-choice { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-2); margin-bottom: var(--space-2) }
 .plan-size-choice > div:not(.plan-size-or) { flex: 1; min-width: 150px }
 .plan-size-or { padding-bottom: var(--space-3); color: var(--muted); font-weight: 500 }
+.plan-manual-sizing {
+  grid-column: 1 / -1;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: var(--space-2);
+}
+.plan-manual-sizing > .plan-size-choice {
+  grid-column: 1 / -1;
+}
 .engineering-details.is-spaced { margin-top: var(--space-2) }
 .engineering-details > .ws-form.is-full { max-width: none; padding: var(--space-4) }
+.engineering-details .ws-form > details.engineering-details,
+.engineering-details .ws-form > .engineering-details-spaced,
+.engineering-details .ws-form > .equipment-selection-block,
+.engineering-details .ws-form > .plan-manual-sizing,
+.engineering-details .ws-form > .toggle-field,
+.engineering-details .ws-form > h4,
+.engineering-details .ws-form > .ws-full-note,
+.engineering-details .ws-form > .ws-fieldset-fluid {
+  grid-column: 1 / -1;
+  width: 100%;
+}
+.engineering-details .ws-form .secondary-button {
+  min-height: 44px;
+  align-self: center;
+  justify-self: start;
+}
 
 /* Document upload zone (formerly inline styles in secure-upload-zone.tsx) */
 .upload-zone { position: relative; box-sizing: border-box; width: 100%; padding: var(--space-6) var(--space-4); border: 2px dashed var(--line); border-radius: var(--radius-md); background: var(--surface); text-align: center }
@@ -2355,7 +2397,28 @@ body:has(.cookie-banner-panel) { padding-bottom:var(--cookie-banner-space, 240px
 .job-retry label { display: flex; align-items: start; gap: var(--space-2) }
 .ws-form.is-wide { max-width: none }
 .ws-form.is-wide.is-padded { padding: var(--space-4) }
-.ws-fieldset-fluid { min-width: 0 }
+.ws-fieldset-fluid {
+  grid-column: 1 / -1;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  min-width: 0;
+}
+.ws-fieldset-fluid legend {
+  padding: 0 6px;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--ink);
+}
+.ws-fieldset-fluid > .secondary-button {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
 .water-grid-form.is-near { margin-top: var(--space-3) }
 .sim-axis-label.is-day { fill: var(--ink); font-size: var(--text-lg); font-weight: 700; opacity: .3 }
 /* Aligns a chart note with the plot area of proposal charts (PL and PR in proposal-charts.tsx) */

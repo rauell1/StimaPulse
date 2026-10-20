@@ -82,5 +82,14 @@ describe("Full assessment wizard structure", () => {
     const adjustIndex = source.indexOf("Customize equipment and sizing");
     expect(recIndex).toBeGreaterThan(-1);
     expect(adjustIndex).toBeGreaterThan(recIndex);
+
+    // Verify workspace CSS rules ensure full-width layout for equipment and workbook sizing
+    const css = fs.readFileSync(
+      path.join(process.cwd(), "src/app/(dashboard)/workspace/workspace.css"),
+      "utf-8",
+    );
+    expect(css).toContain(".engineering-details .ws-form > details.engineering-details");
+    expect(css).toContain(".equipment-selection-block");
+    expect(css).toContain("grid-column: 1 / -1");
   });
 });

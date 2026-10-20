@@ -19,11 +19,11 @@ export function WorkbookSizingOptions({ draft, onChange }: { draft: PlanDraft; o
       <button type="button" className="secondary-button" onClick={() => { const cycles = draft.batteryCyclesPerDay ?? 1; const life = Math.min(draft.batteryCalendarYears ?? 10, cycles === 0 ? (draft.batteryCalendarYears ?? 10) : (draft.batteryRatedCycles ?? 6000) / (365 * cycles)); onChange({ batteryReplacementYear: Math.max(1, Math.ceil(life)) }); }}>Use life estimate for financial replacement year</button>
       <label><span className="field-name">Site environment</span><select value={draft.siteEnvironment ?? "inland"} onChange={e => onChange({ siteEnvironment: e.target.value as "inland" | "coastal" })}><option value="inland">Inland</option><option value="coastal">Coastal</option></select></label>
       <Toggle label="Include civil works allowance" checked={draft.includeCivilWorks ?? true} onChange={v => onChange({ includeCivilWorks: v })} />
-      <p>Generator integration follows the generator setting. Extra items must not repeat anything already in the equipment list.</p>
+      <p className="ws-full-note">Generator integration follows the generator setting. Extra items must not repeat anything already in the equipment list.</p>
       <label><span className="field-name">Quotation VAT (%)</span><input type="number" min="0" max="100" step="0.1" value={draft.quotationVatPct ?? ""} placeholder="Use catalog tax rate" onChange={e => onChange({ quotationVatPct: e.target.value === "" ? undefined : Number(e.target.value) })} /></label>
       <p><Link href="/workspace/microinverters">Plan a separate microinverter system and financing illustration</Link></p>
       <h4>Additional quotation items</h4>
-      <p>Use complete installed prices in the catalog currency; the installation percentage is not added again to these items. Keep placeholders estimated until the supplier confirms them.</p>
+      <p className="ws-full-note">Use complete installed prices in the catalog currency; the installation percentage is not added again to these items. Keep placeholders estimated until the supplier confirms them.</p>
       {extras.map((item, index) => {
         const edit = (patch: Partial<typeof item>) => onChange({ quotationExtras: extras.map((current, i) => i === index ? { ...current, ...patch } : current) });
         return <fieldset key={item.id} className="ws-fieldset-fluid"><legend>Item {index + 1}</legend>
