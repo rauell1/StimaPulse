@@ -18,6 +18,20 @@ export function AuthForm({ registrationsEnabled = false }: { registrationsEnable
   const inFlight = useRef(false);
   const searchParams = useSearchParams();
   const destination = resolveSafeInternalPath(searchParams.get("next") ?? searchParams.get("callbackUrl"));
+  const isQuickQuoteTarget = destination.startsWith("/workspace/quick-sizing");
+  const isPlanTarget = destination.startsWith("/workspace/plan");
+
+  const heading = isQuickQuoteTarget
+    ? "Sign in to see your quote."
+    : isPlanTarget
+      ? "Sign in to start your assessment."
+      : "Welcome back.";
+
+  const introText = isQuickQuoteTarget
+    ? "Sign in to view your equipment bill of materials and turnkey budget."
+    : isPlanTarget
+      ? "Sign in to run an engineering assessment and client proposal."
+      : "Plan solar, backup and EV charging, then compare supplier quotes.";
 
   // Already signed in: go straight on. The auth client loads after first paint to keep this page light.
   useEffect(() => {
@@ -85,9 +99,9 @@ export function AuthForm({ registrationsEnabled = false }: { registrationsEnable
         </div>
 
         <p className="eyebrow"><span /> Secure project access</p>
-        <h1>Welcome back.</h1>
+        <h1>{heading}</h1>
         <p className="auth-intro">
-          Plan solar, backup and EV charging, then compare supplier quotes.
+          {introText}
         </p>
 
         {view === "waitlist" ? (

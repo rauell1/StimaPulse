@@ -4,6 +4,7 @@ import { SignupTerms, type SignupAcceptance } from "@/features/legal/signup-term
 import Link from "next/link";
 import { LogoMark } from "@/features/brand/logo";
 import { PASSWORD_MIN_LENGTH, PASSWORD_MAX_LENGTH } from "@/features/authentication/schemas/credentials";
+import { resolveSafeInternalPath } from "@/lib/security/redirect";
 
 export function InviteForm({ publicRegistration = false }: { publicRegistration?: boolean }) {
   const [documentRevision, setDocumentRevision] = useState(0);
@@ -35,10 +36,14 @@ export function InviteForm({ publicRegistration = false }: { publicRegistration?
     } catch { setError("We could not finish account setup. Check your email or ask for a new invitation."); }
     finally { setPending(false); }
   }
+  const nextParam = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("next") : null;
+  const safeNext = resolveSafeInternalPath(nextParam);
+  const signInHref = `/auth/sign-in?next=${encodeURIComponent(safeNext)}`;
+
   return <main id="main-content" tabIndex={-1} className="auth-page"><section className="auth-panel">
     <Link className="brand" href="/"><LogoMark size={28} /><span>StimaPulse</span></Link>
     <h1>{complete ? "Your account is ready." : "Welcome to StimaPulse."}</h1>
-    {complete ? <><p>Check your inbox for any email verification instructions, then sign in to name your organization and start your first system assessment.</p><Link className="primary-button" href="/auth/sign-in?next=%2Fworkspace">Continue to my workspace</Link></> : <>
+    {complete ? <><p>Check your inbox for any email verification instructions, then sign in to name your organization and start your first system assessment.</p><Link className="primary-button" href={signInHref}>Continue to my workspace</Link></> : <>
       <p className="auth-intro">{publicRegistration ? "Create your account, then set up your organization and plan your system." : "Create your account using the email address that received this invitation. Next, you can set up your organization and plan your system."}</p>
       <form onSubmit={submit}>
         <label>Your name<input name="name" autoComplete="name" required maxLength={120} /></label>
@@ -48,7 +53,7 @@ export function InviteForm({ publicRegistration = false }: { publicRegistration?
         <p className="auth-error" role="alert">{error}</p>
         <button className="primary-button auth-submit" disabled={pending || !legal?.termsAccepted || !legal.privacyAcknowledged}>{pending ? "Setting up…" : "Create my account"}</button>
       </form>
-      <p>Already have an account? <Link href="/auth/sign-in?next=%2Fworkspace">Sign in</Link>.</p>
+      <p>Already have an account? <Link href={signInHref}>Sign in</Link>.</p>
     </>}
   </section><aside className="auth-aside"><blockquote>Your organization. Your projects. One clear plan.</blockquote></aside></main>;
 }
