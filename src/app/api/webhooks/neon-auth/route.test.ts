@@ -1,11 +1,11 @@
-import { generateKeyPairSync, sign } from "node:crypto";
+import { generateKeyPairSync, sign, type KeyObject } from "node:crypto";
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ send: vi.fn(), error: vi.fn() }));
 vi.mock("@/lib/config/env", () => ({ serverEnv: () => ({ NEON_AUTH_BASE_URL: "https://auth.example/neondb/auth" }) }));
 vi.mock("@/lib/email/client", () => ({ sendEmail: mocks.send }));
 vi.mock("@/lib/observability/logger", () => ({ logger: { error: mocks.error } }));
 import { POST } from "./route";
-let keys: ReturnType<typeof generateKeyPairSync>;
+let keys: { publicKey: KeyObject; privateKey: KeyObject };
 let kid: string;
 let clockTick = 0;
 let fetchMock: ReturnType<typeof vi.fn>;
