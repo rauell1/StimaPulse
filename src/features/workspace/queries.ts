@@ -11,11 +11,13 @@ import {
   sites,
   scenarios,
   calculationRuns,
+  customers,
   type OrganizationRole,
 } from "@/db/schema";
 import { logger } from "@/lib/observability/logger";
 import type { PreviewResult } from "@/domain/schema";
 import { selectWorkspaceOrganization } from "./workspace-context";
+import { customersReady } from "@/features/customers/availability";
 
 /**
  * Read-side helpers for the workspace. Every query is scoped to the
@@ -131,6 +133,8 @@ export async function findOrganizationByDomain(domain: string) {
 export interface SiteListItem {
   id: string;
   name: string;
+  customerId: string | null;
+  customerName: string | null;
   countryCode: string;
   timezone: string;
   gridEnabled: boolean;
@@ -143,30 +147,55 @@ export interface SiteListItem {
 
 const SITE_LIST_LIMIT = 50;
 
-export async function listSites(organizationId: string): Promise<SiteListItem[]> {
-  const rows = await db()
-    .select({
-      id: sites.id,
-      name: sites.name,
-      countryCode: sites.countryCode,
-      timezone: sites.timezone,
-      gridEnabled: sites.gridEnabled,
-      solarEnabled: sites.solarEnabled,
-      evChargingEnabled: sites.evChargingEnabled,
-      waterPumpingEnabled: sites.waterPumpingEnabled,
-      createdAt: sites.createdAt,
-      scenarioCount: count(scenarios.id),
-    })
+/** Projects (sites) of an organization, newest first; optionally only one customer's. */
+export async function listSites(
+  organizationId: string,
+  filter: { customerId?: string } = {},
+): Promise<SiteListItem[]> {
+  const columns = {
+    id: sites.id,
+    name: sites.name,
+    countryCode: sites.countryCode,
+    timezone: sites.timezone,
+    gridEnabled: sites.gridEnabled,
+    solarEnabled: sites.solarEnabled,
+    evChargingEnabled: sites.evChargingEnabled,
+    waterPumpingEnabled: sites.waterPumpingEnabled,
+    createdAt: sites.createdAt,
+    scenarioCount: count(scenarios.id),
+  };
+  const active = and(eq(sites.organizationId, organizationId), isNull(sites.deletedAt));
+
+  if (!(await customersReady())) {
+    // Before the customers migration: same list, nobody's customer.
+    if (filter.customerId) return [];
+    const rows = await db()
+      .select(columns)
+      .from(sites)
+      .leftJoin(scenarios, and(eq(scenarios.siteId, sites.id), isNull(scenarios.deletedAt)))
+      .where(active)
+      .groupBy(sites.id)
+      .orderBy(desc(sites.createdAt))
+      .limit(SITE_LIST_LIMIT);
+    return rows.map((row) => ({ ...row, customerId: null, customerName: null }));
+  }
+
+  return db()
+    .select({ ...columns, customerId: customers.id, customerName: customers.name })
     .from(sites)
+    .leftJoin(scenarios, and(eq(scenarios.siteId, sites.id), isNull(scenarios.deletedAt)))
     .leftJoin(
-      scenarios,
-      and(eq(scenarios.siteId, sites.id), isNull(scenarios.deletedAt)),
+      customers,
+      and(
+        eq(customers.id, sites.customerId),
+        eq(customers.organizationId, organizationId),
+        isNull(customers.deletedAt),
+      ),
     )
-    .where(and(eq(sites.organizationId, organizationId), isNull(sites.deletedAt)))
-    .groupBy(sites.id)
+    .where(and(active, filter.customerId ? eq(sites.customerId, filter.customerId) : undefined))
+    .groupBy(sites.id, customers.id)
     .orderBy(desc(sites.createdAt))
     .limit(SITE_LIST_LIMIT);
-  return rows;
 }
 
 export interface OverviewStats {

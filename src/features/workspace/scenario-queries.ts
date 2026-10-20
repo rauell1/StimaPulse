@@ -6,6 +6,7 @@ import {
   scenarios,
   assumptionSets,
   calculationRuns,
+  customers,
 } from "@/db/schema";
 import type { PreviewResult } from "@/domain/schema";
 import { normalizePlanDraft, type PlanDraft } from "./plan-draft";
@@ -15,6 +16,7 @@ import {
   DEFAULT_PAGE_SIZE,
 } from "./pagination";
 import { compareActionability, nextStepFor } from "./next-step";
+import { customersReady } from "@/features/customers/availability";
 
 /**
  * Scenario reads. EVERY function takes the verified organizationId from the
@@ -327,6 +329,8 @@ export interface ScenarioDetail {
   status: string;
   siteId: string;
   siteName: string;
+  /** The customer the project belongs to, when it has one. */
+  customer: { id: string; name: string } | null;
   organizationId: string;
   assumptionSetId: string | null;
   assumptionVersion: number | null;
@@ -347,26 +351,39 @@ export async function getScenario(
   organizationId: string,
   scenarioId: string,
 ): Promise<ScenarioDetail | null> {
-  const rows = await db()
-    .select({
-      id: scenarios.id,
-      name: scenarios.name,
-      status: scenarios.status,
-      siteId: sites.id,
-      siteName: sites.name,
-      organizationId: sites.organizationId,
-      activeAssumptionSetId: scenarios.activeAssumptionSetId,
-    })
-    .from(scenarios)
-    .innerJoin(sites, eq(scenarios.siteId, sites.id))
-    .where(
-      and(
-        eq(scenarios.id, scenarioId),
-        eq(sites.organizationId, organizationId),
-        isNull(scenarios.deletedAt),
-      ),
-    )
-    .limit(1);
+  const columns = {
+    id: scenarios.id,
+    name: scenarios.name,
+    status: scenarios.status,
+    siteId: sites.id,
+    siteName: sites.name,
+    organizationId: sites.organizationId,
+    activeAssumptionSetId: scenarios.activeAssumptionSetId,
+  };
+  const match = and(
+    eq(scenarios.id, scenarioId),
+    eq(sites.organizationId, organizationId),
+    isNull(scenarios.deletedAt),
+  );
+  // Before the customers migration the project simply has no customer.
+  const rows = (await customersReady())
+    ? await db()
+        .select({ ...columns, customerId: customers.id, customerName: customers.name })
+        .from(scenarios)
+        .innerJoin(sites, eq(scenarios.siteId, sites.id))
+        .leftJoin(customers, and(
+          eq(customers.id, sites.customerId),
+          eq(customers.organizationId, organizationId),
+          isNull(customers.deletedAt),
+        ))
+        .where(match)
+        .limit(1)
+    : (await db()
+        .select(columns)
+        .from(scenarios)
+        .innerJoin(sites, eq(scenarios.siteId, sites.id))
+        .where(match)
+        .limit(1)).map((row) => ({ ...row, customerId: null, customerName: null }));
   const scenario = rows[0];
   if (!scenario) return null;
 
@@ -418,6 +435,9 @@ export async function getScenario(
     status: scenario.status,
     siteId: scenario.siteId,
     siteName: scenario.siteName,
+    customer: scenario.customerId && scenario.customerName
+      ? { id: scenario.customerId, name: scenario.customerName }
+      : null,
     organizationId: scenario.organizationId,
     assumptionSetId: scenario.activeAssumptionSetId,
     assumptionVersion,

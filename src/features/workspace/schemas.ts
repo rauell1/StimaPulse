@@ -127,6 +127,8 @@ export type SiteInput = z.infer<typeof siteInputSchema>;
 /** Shared result shape for form-backed server actions (useActionState). */
 export interface ActionState {
   error?: string;
+  /** Set when an in-place edit saved, so the form can confirm it. */
+  saved?: boolean;
   fieldErrors?: Record<string, string>;
 }
 

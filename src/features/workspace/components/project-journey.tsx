@@ -15,6 +15,7 @@ export function ProjectJourney({
   scenarioId,
   projectName,
   siteName,
+  customer,
   stage: initialStage,
   proposalRunId,
 }: {
@@ -23,6 +24,8 @@ export function ProjectJourney({
   projectName: string;
   /** The project (site) the option belongs to, shown in the breadcrumb. */
   siteName?: string;
+  /** The customer the project belongs to; the breadcrumb then starts from them. */
+  customer?: { id: string; name: string } | null;
   stage: ProjectStage;
   proposalRunId?: string | null;
 }) {
@@ -90,7 +93,14 @@ export function ProjectJourney({
     <div className="project-navigation">
       <nav className="workspace-breadcrumbs" aria-label="Breadcrumb">
         <ol>
-          <li><Link href="/workspace/projects">Projects</Link></li>
+          {customer ? (
+            <>
+              <li><Link href="/workspace/customers">Customers</Link></li>
+              <li><Link href={`/workspace/customers/${customer.id}`}>{customer.name}</Link></li>
+            </>
+          ) : (
+            <li><Link href="/workspace/projects">Projects</Link></li>
+          )}
           {siteName && siteName.trim().toLowerCase() !== projectName.trim().toLowerCase() && <li>{siteName}</li>}
           <li><Link href={`/workspace/projects/${scenarioId}`}>{projectName}</Link></li>
           <li aria-current="page">{currentStage}</li>

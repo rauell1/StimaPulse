@@ -193,6 +193,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
         scenarioId={scenario.id}
         projectName={scenario.name}
         siteName={scenario.siteName}
+        customer={scenario.customer}
         stage="overview"
         proposalRunId={outputs && run?.authority === "authoritative" ? run.id : null}
       />

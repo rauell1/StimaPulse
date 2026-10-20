@@ -16,6 +16,42 @@ import {
 import { timestamps } from "./_shared";
 import { organizations } from "./tenancy";
 
+/**
+ * The people or businesses an organization plans for. A customer owns any
+ * number of projects (sites); a project without a customer is the
+ * organization's own.
+ */
+export const customers = pgTable(
+  "customers",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    contactName: text("contact_name"),
+    phone: text("phone"),
+    email: text("email"),
+    notes: text("notes"),
+    ...timestamps,
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+  },
+  (t) => [
+    uniqueIndex("customers_org_name_unique")
+      .on(t.organizationId, sql`lower(${t.name})`)
+      .where(sql`${t.deletedAt} IS NULL`),
+    index("customers_org_active_idx")
+      .on(t.organizationId)
+      .where(sql`${t.deletedAt} IS NULL`),
+    check("customers_name_length", sql`length(${t.name}) BETWEEN 1 AND 200`),
+    check("customers_contact_length", sql`${t.contactName} IS NULL OR length(${t.contactName}) <= 200`),
+    check("customers_phone_length", sql`${t.phone} IS NULL OR length(${t.phone}) <= 40`),
+    check("customers_email_length", sql`${t.email} IS NULL OR length(${t.email}) <= 254`),
+    check("customers_notes_length", sql`${t.notes} IS NULL OR length(${t.notes}) <= 2000`),
+    ...tenantPolicies("customers_isolation", t.organizationId),
+  ],
+);
+
 export const sites = pgTable(
   "sites",
   {
@@ -23,6 +59,7 @@ export const sites = pgTable(
     organizationId: uuid("organization_id")
       .notNull()
       .references(() => organizations.id, { onDelete: "cascade" }),
+    customerId: uuid("customer_id").references(() => customers.id, { onDelete: "set null" }),
     name: text("name").notNull(),
     countryCode: text("country_code").notNull(), // ISO 3166-1 alpha-2
     timezone: text("timezone").notNull(), // IANA zone, e.g. Africa/Nairobi
@@ -38,6 +75,7 @@ export const sites = pgTable(
   },
   (t) => [
     uniqueIndex("sites_org_name_unique").on(t.organizationId, t.name),
+    index("sites_customer_idx").on(t.customerId),
     index("sites_org_active_idx")
       .on(t.organizationId)
       .where(sql`${t.deletedAt} IS NULL`),

@@ -300,7 +300,7 @@ jobs:
           SQL
       - run: npm run db:migrate
       - name: Upload, report, calculation and platform database isolation
-        run: npx vitest run src/db/launch-isolation.integration.test.ts
+        run: npx vitest run src/db/launch-isolation.integration.test.ts src/db/customers.integration.test.ts
       - name: Supplier atomicity, deadline and tenant role regressions
         run: npx vitest run src/features/suppliers/persistence.integration.test.ts src/lib/jobs/reliability.integration.test.ts src/features/workspace/draft-persistence.integration.test.ts
       - name: Manual payment, plan allowance and notification concurrency regressions

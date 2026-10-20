@@ -22,6 +22,11 @@ export const ACTIONS = [
   "organization.members.manage",
   "equipment.read",
   "equipment.manage",
+  // customers
+  "customer.create",
+  "customer.read",
+  "customer.update",
+  "customer.delete",
   // sites
   "site.create",
   "site.read",
@@ -74,6 +79,7 @@ const VIEWER_ACTIONS: ReadonlySet<Action> = new Set<Action>([
   "equipment.read",
   "organization.read",
   "organization.members.read",
+  "customer.read",
   "site.read",
   "scenario.read",
   "run.read",
@@ -84,6 +90,8 @@ const VIEWER_ACTIONS: ReadonlySet<Action> = new Set<Action>([
 
 const MEMBER_ACTIONS: ReadonlySet<Action> = new Set<Action>([
   ...VIEWER_ACTIONS,
+  "customer.create",
+  "customer.update",
   "site.create",
   "site.update",
   "scenario.create",
@@ -108,6 +116,7 @@ const ADMIN_ACTIONS: ReadonlySet<Action> = new Set<Action>([
   ...MEMBER_ACTIONS,
   "organization.update",
   "organization.members.manage",
+  "customer.delete",
   "site.delete",
   "scenario.delete",
   "export.data",
@@ -162,6 +171,7 @@ export const AUDITED_ACTIONS: ReadonlySet<Action> = new Set<Action>([
   "organization.update",
   "organization.delete",
   "organization.members.manage",
+  "customer.delete",
   "site.delete",
   "scenario.delete",
   "run.delete",
