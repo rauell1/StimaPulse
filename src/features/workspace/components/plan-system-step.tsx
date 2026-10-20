@@ -30,12 +30,24 @@ export function PlanSystemStep({ s }: { s: PlanStepperState }) {
               ? "Customize equipment and sizing (optional)"
               : "Manual sizing and equipment selection"}
           </summary>
-          <div className="ws-form is-full">
-            <Toggle
-              label="Suggest a system for me"
-              checked={draft.autoSize}
-              onChange={(v) => update("autoSize", v)}
-            />
+          <div className="customize-equipment-body ws-form is-full">
+            <div className="system-suggest-card">
+              <label className="toggle-field system-suggest-toggle">
+                <input
+                  type="checkbox"
+                  checked={draft.autoSize}
+                  onChange={(e) => update("autoSize", e.target.checked)}
+                />
+                <div className="system-suggest-text">
+                  <strong>Suggest a system for me</strong>
+                  <small>
+                    {draft.autoSize
+                      ? "Automatic catalog sizing is enabled. Uncheck to configure manual capacities."
+                      : "Manual sizing active: enter your custom capacities below."}
+                  </small>
+                </div>
+              </label>
+            </div>
             {!draft.autoSize && (
               <div className="plan-manual-sizing">
                 <div className="plan-size-choice">
