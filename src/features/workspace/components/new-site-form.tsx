@@ -3,7 +3,7 @@
 import { useActionState, useState, type ReactNode } from "react";
 import { createSiteAction } from "@/features/workspace/actions";
 import { SUPPORTED_MARKETS, type ActionState } from "@/features/workspace/schemas";
-import { SYSTEMS, type SystemId } from "@/features/workspace/systems";
+import { AVAILABLE_SYSTEMS, SYSTEMS, type SystemId } from "@/features/workspace/systems";
 
 export interface CustomerOption {
   id: string;
@@ -191,7 +191,7 @@ function StepSystems({
       </div>
 
       <div className="system-card-grid">
-        {SYSTEMS.map((system) => (
+        {AVAILABLE_SYSTEMS.map((system) => (
           <SystemCard
             key={system.id}
             system={system}
@@ -262,7 +262,7 @@ export function NewSiteForm({
       <input type="hidden" name="timezone" value={market?.timezone ?? ""} />
       <input type="hidden" name="customerId" value={customerChoice} />
       <input type="hidden" name="newCustomerName" value={customerChoice === "new" ? newCustomerName : ""} />
-      {SYSTEMS.map((system) => (
+      {AVAILABLE_SYSTEMS.map((system) => (
         <input
           key={system.id}
           type="hidden"

@@ -75,7 +75,8 @@ export async function createCustomerAction(
   }
 
   revalidateCustomerViews();
-  redirect(`/workspace/customers/${customerId}`);
+  // Straight on to their first project: the customer page opens New project.
+  redirect(`/workspace/customers/${customerId}?new=1`);
 }
 
 export async function updateCustomerAction(

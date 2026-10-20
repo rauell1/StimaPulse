@@ -43,7 +43,7 @@ export function SaveScenarioForm({
   if (sites.length === 0) {
     return (
       <p className="ws-muted">
-        Add a solar, grid, or EV project first. Water-only projects use the Water workspace.
+        Add a solar, grid, or EV project first.
       </p>
     );
   }
