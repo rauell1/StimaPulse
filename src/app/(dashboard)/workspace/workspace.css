@@ -2495,14 +2495,43 @@ body:has(.cookie-banner-panel) { padding-bottom:var(--cookie-banner-space, 240px
 .admin-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap }
 .admin-nowrap { white-space: nowrap }
 .subscription-table-wrap table { min-width: 640px }
-/* Equipment and calculation details: every block is the same card, aligned to one edge */
-.bom-details-container { display: grid; gap: 16px }
+/* Equipment and calculation details: properly contained and outlined cards */
+.engineering-details > .bom-details-container,
+.full-width-engineering-report > .bom-details-container {
+  margin-top: 0;
+  padding: 20px;
+  background: var(--surface-muted);
+  border-bottom-left-radius: calc(var(--radius-md) - 1px);
+  border-bottom-right-radius: calc(var(--radius-md) - 1px);
+  box-sizing: border-box;
+}
+.bom-details-container { display: grid; gap: 16px; max-width: 100% }
 .bom-details-container > .bom-section,
 .bom-details-container > .compatibility-panel,
-.bom-details-container > .battery-performance { margin: 0; padding: 18px 20px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); min-width: 0 }
+.bom-details-container > .battery-performance {
+  margin: 0;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  min-width: 0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
 .bom-details-container .bom-section h4 { margin: 0 0 4px }
 .bom-details-container .bom-provenance { margin: 0 0 12px }
 .bom-details-container .status-pill { font-size: var(--text-2xs); letter-spacing: 0; text-transform: none }
+@media (max-width: 600px) {
+  .engineering-details > .bom-details-container,
+  .full-width-engineering-report > .bom-details-container {
+    padding: 12px;
+    gap: 12px;
+  }
+  .bom-details-container > .bom-section,
+  .bom-details-container > .compatibility-panel,
+  .bom-details-container > .battery-performance {
+    padding: 14px 16px;
+  }
+}
 .cost-breakdown dt { font-size: var(--text-3xs)}
 .engineering-rules { font-size: var(--text-sm)}
 .engineering-rules ul { list-style: disc }
