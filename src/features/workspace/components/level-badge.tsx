@@ -5,13 +5,17 @@ import styles from "./level-badge.module.css";
 export function LevelBadge({
   level,
   className,
+  variant = "default",
 }: {
   level: DepthLevel;
   className?: string;
+  variant?: "default" | "dark";
 }) {
   const info = getLevelInfo(level);
   return (
-    <span className={`${styles.badge} ${className ?? ""}`.trim()}>
+    <span
+      className={`${styles.badge} ${variant === "dark" ? styles.badgeDark : ""} ${className ?? ""}`.trim()}
+    >
       <span className={styles.dot} aria-hidden="true" />
       {info.name}
     </span>

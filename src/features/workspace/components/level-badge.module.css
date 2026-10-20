@@ -2,12 +2,25 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-1) var(--space-3);
+  padding: 4px 12px;
   font: 700 var(--text-2xs) var(--font-body);
   color: var(--moss);
   background: var(--soft);
   border: 1px solid var(--line);
   border-radius: var(--radius-pill);
+  width: fit-content;
+  max-width: max-content;
+  letter-spacing: 0.02em;
+}
+
+.badgeDark {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--on-ink-line);
+  color: var(--acid);
+}
+
+.badgeDark .dot {
+  background: var(--acid);
 }
 
 .dot {

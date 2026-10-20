@@ -96,82 +96,113 @@ export function ChooseDepth({
             </p>
           </div>
 
-          <div className={`ws-form ${styles.questions}`}>
-            <NumberField
-              label="System size"
-              suffix="kW"
-              value={kw}
-              min={1}
-              step={1}
-              hint="Roughly your peak power use."
-              onChange={setKw}
-            />
-            <NumberField
-              label="Backup in a power cut"
-              suffix="hours"
-              value={backupHours}
-              max={48}
-              step={1}
-              hint="0 for no battery."
-              onChange={setBackupHours}
-            />
-            <NumberField
-              label="Electricity price"
-              suffix="KES/kWh"
-              value={tariffMajor}
-              step={0.5}
-              blankWhenZero
-              placeholder="From your bill"
-              hint="All-in price per kWh on the bill."
-              onChange={setTariffMajor}
-            />
+          <div className={styles.cardBody}>
+            <div className={`ws-form ${styles.questions}`}>
+              <NumberField
+                label="System size"
+                suffix="kW"
+                value={kw}
+                min={1}
+                step={1}
+                hint="Roughly your peak power use."
+                onChange={setKw}
+              />
+              <NumberField
+                label="Backup target"
+                suffix="hours"
+                value={backupHours}
+                max={48}
+                step={1}
+                hint="0 for no battery backup."
+                onChange={setBackupHours}
+              />
+              <NumberField
+                label="Electricity price"
+                suffix="KES/kWh"
+                value={tariffMajor}
+                step={0.5}
+                blankWhenZero
+                placeholder="From your bill"
+                hint="All-in rate on KPLC bill."
+                onChange={setTariffMajor}
+              />
+            </div>
+
+            <div className={styles.answerCard} aria-live="polite">
+              <span className={styles.answerEyebrow}>Estimated system & budget</span>
+              <p className={styles.answerText}>{answer}</p>
+            </div>
           </div>
 
-          <p className={styles.answer} aria-live="polite">
-            {answer}
-          </p>
-
-          <div className={styles.actionsA}>
-            <Link
-              className="primary-button"
-              href={`/workspace/quick-sizing?${query}`}
-            >
-              See the full quote
-            </Link>
+          <div className={styles.cardFooter}>
+            <div className={styles.actionsA}>
+              <Link
+                className="primary-button"
+                href={`/workspace/quick-sizing?${query}`}
+              >
+                See the full quote →
+              </Link>
+            </div>
+            <p className={styles.noteA}>Estimate only, not saved.</p>
           </div>
-
-          <p className={styles.noteA}>Estimate only, not saved.</p>
         </article>
 
         {/* Card B: Full assessment and simulation */}
         <article className={styles.cardB} aria-labelledby="card-b-title">
           <div className={styles.cardHead}>
-            <LevelBadge level={3} />
+            <LevelBadge level={3} variant="dark" />
             <h3 id="card-b-title">Full assessment and simulation</h3>
             <p className={styles.descB}>
               Work with your real data: bills or meter readings, hourly solar for your site, tariffs, outages, EV charging and financing. Saved, versioned and used for proposals and reports.
             </p>
           </div>
 
-          <ul className={styles.featureList} aria-label="Included in full assessment">
-            <li>Calculated savings and payback</li>
-            <li>Proposal in your branding</li>
-            <li>Supplier quotes</li>
-            <li>Simulation of changes</li>
-          </ul>
-
-          <div className={styles.actionsB}>
-            <Link className={styles.primaryOnDark} href="/workspace/plan">
-              Start a full assessment
-            </Link>
-            <Link className={styles.secondaryLinkB} href="/workspace/simulate">
-              Try a change in the simulator
-            </Link>
+          <div className={styles.cardBody}>
+            <ul className={styles.featureList} aria-label="Included in full assessment">
+              <li>
+                <span className={styles.checkIcon} aria-hidden="true">✓</span>
+                <div>
+                  <strong>Calculated savings and payback</strong>
+                  <span>8,760-hour hourly dispatch with seasonal solar and tariffs</span>
+                </div>
+              </li>
+              <li>
+                <span className={styles.checkIcon} aria-hidden="true">✓</span>
+                <div>
+                  <strong>Proposal in your branding</strong>
+                  <span>Bankable boardroom deliverables ready to share with clients</span>
+                </div>
+              </li>
+              <li>
+                <span className={styles.checkIcon} aria-hidden="true">✓</span>
+                <div>
+                  <strong>Supplier quotes</strong>
+                  <span>Standardized equipment requirements for installer bidding</span>
+                </div>
+              </li>
+              <li>
+                <span className={styles.checkIcon} aria-hidden="true">✓</span>
+                <div>
+                  <strong>Simulation of changes</strong>
+                  <span>Test equipment, storage capacity and generator backup live</span>
+                </div>
+              </li>
+            </ul>
           </div>
 
-          <p className={styles.noteB}>
-            Uses one calculation from your monthly allowance ({allowanceFormatted} a month on {plan.name}) when you calculate.
-          </p>
+          <div className={styles.cardFooter}>
+            <div className={styles.actionsB}>
+              <Link className={styles.primaryOnDark} href="/workspace/plan">
+                Start a full assessment →
+              </Link>
+              <Link className={styles.secondaryOnDark} href="/workspace/simulate">
+                Try a change in simulator
+              </Link>
+            </div>
+            <p className={styles.noteB}>
+              Uses one calculation from your monthly allowance ({allowanceFormatted} a month on {plan.name}) when you calculate.
+            </p>
+          </div>
         </article>
       </div>
     </section>
