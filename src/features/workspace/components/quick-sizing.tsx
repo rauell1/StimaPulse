@@ -12,7 +12,7 @@ import {
   reconcileEquipment, runQuickSizing, suggestedUnits, type InverterClass, type QuickInputs,
 } from "../quick-sizing";
 import { NumberField, Toggle } from "./assessment-controls";
-import { getGlossaryHint } from "../glossary";
+import { getGlossaryHint, getLevelInfo } from "../glossary";
 import styles from "./quick-sizing.module.css";
 
 const BomDetails = dynamic(() => import("./bom-details").then((m) => m.BomDetails), {
@@ -506,7 +506,7 @@ export function QuickSizing({
                       aria-busy={handoff.busy}
                       onClick={continueToSave}
                     >
-                      {handoff.busy ? "Opening..." : "Continue to full assessment"}
+                      {handoff.busy ? "Opening..." : getLevelInfo(2).nextStepLabel}
                     </button>
                     {handoff.error && <p className={`${styles.wide} auth-error`} role="alert">{handoff.error}</p>}
                   </div>

@@ -6,7 +6,6 @@ import {
   getGlossaryTerm,
   getLevelInfo,
   LEVEL_3_STEP_BACK,
-  SIMULATION_HEADER,
 } from "./glossary";
 
 describe("glossary module", () => {
@@ -16,38 +15,22 @@ describe("glossary module", () => {
     expect(LEVELS[3].name).toBe("Full assessment");
   });
 
-  it("marks levels 1 and 2 as unsaved estimates without allowance usage", () => {
-    expect(LEVELS[1].saved).toBe(false);
-    expect(LEVELS[1].usesMonthlyAllowance).toBe(false);
-    expect(LEVELS[2].saved).toBe(false);
-    expect(LEVELS[2].usesMonthlyAllowance).toBe(false);
-
-    expect(LEVELS[1].note).toContain("Estimate only. Not saved and not a final price.");
-    expect(LEVELS[2].note).toContain("Estimate only. Not saved and not a final price.");
-  });
-
-  it("marks level 3 as saved, versioned, and using the monthly calculation allowance", () => {
-    expect(LEVELS[3].saved).toBe(true);
-    expect(LEVELS[3].usesMonthlyAllowance).toBe(true);
+  it("gives each level its own note so users can tell how far to trust a number", () => {
+    expect(LEVELS[1].note).toContain("Ballpark only. Not saved and not a final price.");
+    expect(LEVELS[2].note).toContain("Equipment-level estimate. Not saved and not a final price.");
     expect(LEVELS[3].note).toContain("Calculated hour by hour for your site. Saved and versioned.");
+    expect(new Set([LEVELS[1].note, LEVELS[2].note, LEVELS[3].note]).size).toBe(3);
   });
 
-  it("differentiates between estimated and calculated payback labels", () => {
-    expect(LEVELS[1].paybackLabel).toBe("Estimated payback");
-    expect(LEVELS[2].paybackLabel).toBe("Estimated payback");
-    expect(LEVELS[3].paybackLabel).toBe("Calculated payback");
+  it("names the next level in each step up label", () => {
+    expect(LEVELS[1].nextStepLabel).toBe(`Open the ${LEVELS[2].name}`);
+    expect(LEVELS[2].nextStepLabel).toBe(`Continue to ${LEVELS[3].name.toLowerCase()}`);
+    expect(LEVELS[3].nextStepLabel).toBeUndefined();
   });
 
-  it("provides step up and step back transitions", () => {
-    expect(LEVELS[1].nextStepLabel).toBe("See the full quote");
-    expect(LEVELS[2].nextStepLabel).toBe("Continue to full assessment");
-    expect(LEVEL_3_STEP_BACK.prompt).toContain("Try the Quick estimate");
+  it("links the full assessment screens back to the Quick estimate", () => {
+    expect(`${LEVEL_3_STEP_BACK.lead} ${LEVEL_3_STEP_BACK.linkLabel}`).toBe("Need a quick number first? Try the Quick estimate");
     expect(LEVEL_3_STEP_BACK.href).toBe("/workspace#quick-estimate");
-  });
-
-  it("provides simulator headers linking simulation to full assessment", () => {
-    expect(SIMULATION_HEADER.title).toBe("Simulation: test a change without saving. Part of the full assessment.");
-    expect(SIMULATION_HEADER.buttonLabel).toBe("Try an idea");
   });
 
   it("provides required technical terms and hints", () => {

@@ -51,7 +51,7 @@ export default async function SimulatePage({ searchParams }: { searchParams: Pro
         catalog={catalog}
       />
       <EngineeringEvidence />
-      <LevelStepBack href="/workspace#quick-estimate" />
+      <LevelStepBack />
     </main>
   );
 }
