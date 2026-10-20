@@ -40,6 +40,7 @@ describe("marketing depth levels", () => {
   it("offers both next steps from the calculator results", () => {
     expect(calculator).toContain("Want more than an estimate?");
     expect(calculator).toContain("/workspace/quick-sizing");
+    expect(calculator).toContain("quickQuoteHref");
     expect(calculator).toContain("Get a quick quote");
     expect(calculator).toContain("/workspace/plan");
     expect(calculator).toContain("Full assessment");

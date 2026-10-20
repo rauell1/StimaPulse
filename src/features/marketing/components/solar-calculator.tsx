@@ -77,6 +77,16 @@ export function SolarCalculator({ tariffs, defaultTariff, monthlyPeakSunHours, r
   const benchmarkPayback = benchmarkTurnkeyKes > 0 && estimate.annualSavingsKes > 0 ? benchmarkTurnkeyKes / estimate.annualSavingsKes : null;
   const summaryPayback = estimate.paybackYears !== null ? `${num(estimate.paybackYears, 1)} yr payback` : benchmarkPayback !== null ? `~${num(benchmarkPayback, 1)} yr payback` : null;
 
+  const quickQuoteQuery = new URLSearchParams();
+  const targetKw = Math.max(1, Math.min(1000, Math.round(estimate.inverterKw || estimate.pvKwp || 5)));
+  quickQuoteQuery.set("kw", String(targetKw));
+  const backupNum = Math.max(0, Math.min(48, Math.round(parse(backupHours) || 0)));
+  if (backupNum > 0) quickQuoteQuery.set("backup", String(backupNum));
+  if (rates?.averageMinor && rates.averageMinor > 0) {
+    quickQuoteQuery.set("tariff", String(Number((rates.averageMinor / 100).toFixed(1))));
+  }
+  const quickQuoteHref = `/workspace/quick-sizing?${quickQuoteQuery.toString()}`;
+
   return <section className={`${styles.calculator} shell`} aria-labelledby="calculator-heading">
     <h2 id="calculator-heading">{heading}</h2>
     <div className={styles.calcLayout}>
@@ -191,7 +201,7 @@ export function SolarCalculator({ tariffs, defaultTariff, monthlyPeakSunHours, r
               <p>See the exact equipment and a budget price on one screen, or run a full assessment for a report you can share. Both need a free account.</p>
             </div>
             <div className={styles.calcNextActions}>
-              <Link className="primary-button" href="/workspace/quick-sizing">Get a quick quote <span aria-hidden="true">→</span></Link>
+              <Link className="primary-button" href={quickQuoteHref}>Get a quick quote <span aria-hidden="true">→</span></Link>
               <Link className={styles.calcNextSecondary} href="/workspace/plan">Full assessment <span aria-hidden="true">→</span></Link>
             </div>
           </div>

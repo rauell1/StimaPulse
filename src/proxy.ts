@@ -30,11 +30,13 @@ export default async function proxy(request: NextRequest) {
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", policy);
-  const securedRequest = new NextRequest(request, { headers: requestHeaders });
-  
+
   const hostname = request.headers.get("host") || "";
   const isAppDomain = hostname.startsWith("app.");
   const pathname = request.nextUrl.pathname;
+  const fullPath = pathname + request.nextUrl.search;
+  requestHeaders.set("x-current-path", fullPath);
+  const securedRequest = new NextRequest(request, { headers: requestHeaders });
 
   // app.stimapulse.com/ opens the real workspace overview. It used to
   // rewrite to a placeholder /dashboard page with no content.
@@ -55,7 +57,7 @@ export default async function proxy(request: NextRequest) {
     response.headers.set("Content-Security-Policy", policy);
     return response;
   }
-  
+
   const isRscOrAction = isRscOrActionRequest(request.headers);
   if (isRscOrAction) {
     logger.info("proxy-pass-rsc", {
@@ -69,6 +71,24 @@ export default async function proxy(request: NextRequest) {
   const response = await authMiddleware(securedRequest);
   response.headers.set("Content-Security-Policy", policy);
   const location = response.headers.get("location");
+
+  // Preserve return path if Neon Auth redirects unauthenticated visitors to /auth/sign-in
+  if (location && response.status >= 300 && response.status < 400) {
+    try {
+      const redirectUrl = new URL(location, request.nextUrl.origin);
+      if (redirectUrl.pathname === "/auth/sign-in" && !redirectUrl.searchParams.has("next") && !redirectUrl.searchParams.has("callbackUrl")) {
+        redirectUrl.searchParams.set("next", fullPath);
+        const rewritten = NextResponse.redirect(redirectUrl, {
+          status: response.status,
+          headers: response.headers,
+        });
+        rewritten.headers.set("Content-Security-Policy", policy);
+        return rewritten;
+      }
+    } catch {
+      // Keep original response on error
+    }
+  }
   logger.info("proxy-auth-check", {
     path: request.nextUrl.pathname,
     status: response.status,

@@ -1,7 +1,7 @@
 import { LegalAcceptanceCard } from "@/features/legal/acceptance-card";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { systemAlerts } from "@/db/schema";
 import { db } from "@/db";
 import { eq } from "drizzle-orm";
@@ -52,13 +52,21 @@ export default async function WorkspaceLayout({
     if (raw) impersonation = JSON.parse(raw);
   } catch { /* ignore */ }
 
+  const headerList = await headers();
+  const currentPath = headerList.get("x-current-path");
+  const nextParam =
+    currentPath && currentPath.startsWith("/") && currentPath !== "/auth/sign-in"
+      ? `?next=${encodeURIComponent(currentPath)}`
+      : "";
+  const redirectDestination = context ? undefined : `/auth/sign-in${nextParam}`;
+
   logger.info("workspace-layout-auth-check", {
     sessionPresent: Boolean(context),
     hasOrg: Boolean(context?.organization),
     isDegraded: Boolean(context?.degraded),
-    redirectDestination: context ? undefined : "/auth/sign-in",
+    redirectDestination,
   });
-  if (!context) redirect("/auth/sign-in");
+  if (!context) redirect(`/auth/sign-in${nextParam}`);
 
 
   // First-run only: offer V1 data claiming before fresh-org creation.

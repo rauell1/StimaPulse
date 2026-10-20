@@ -17,7 +17,7 @@ export function AuthForm({ registrationsEnabled = false }: { registrationsEnable
   const [pending, setPending] = useState(false);
   const inFlight = useRef(false);
   const searchParams = useSearchParams();
-  const destination = resolveSafeInternalPath(searchParams.get("next"));
+  const destination = resolveSafeInternalPath(searchParams.get("next") ?? searchParams.get("callbackUrl"));
 
   // Already signed in: go straight on. The auth client loads after first paint to keep this page light.
   useEffect(() => {
@@ -131,7 +131,11 @@ export function AuthForm({ registrationsEnabled = false }: { registrationsEnable
           </Link>
           <p className="auth-signup-line">
             No account?{" "}
-            {registrationsEnabled ? <Link href="/auth/register">Create an account</Link> : <button type="button" className="link-button" onClick={() => setView("waitlist")}>
+            {registrationsEnabled ? (
+              <Link href={destination !== "/workspace" ? `/auth/register?next=${encodeURIComponent(destination)}` : "/auth/register"}>
+                Create an account
+              </Link>
+            ) : <button type="button" className="link-button" onClick={() => setView("waitlist")}>
               Join the waitlist
             </button>}
           </p>
