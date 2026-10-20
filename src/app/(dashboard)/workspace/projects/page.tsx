@@ -19,6 +19,7 @@ import { NewSiteForm } from "@/features/workspace/components/new-site-form";
 import { ProjectCard } from "@/features/workspace/components/project-card";
 import { SUPPORTED_MARKETS } from "@/features/workspace/schemas";
 import { listCustomerOptions } from "@/features/customers/queries";
+import { customersReady } from "@/features/customers/availability";
 
 export const dynamic = "force-dynamic";
 
@@ -162,7 +163,8 @@ export default async function ProjectsPage({
   const params = await searchParams;
   const canCreate = organization.role !== "viewer";
   const canDelete = organization.role === "owner" || organization.role === "admin";
-  const customerOptions = canCreate
+  const customersEnabled = await customersReady();
+  const customerOptions = canCreate && customersEnabled
     ? await safeQuery("customer options", () => listCustomerOptions(organization.id))
     : null;
   // Open the create form straight away when asked to, or when there is
@@ -186,7 +188,7 @@ export default async function ProjectsPage({
         </div>
         {canCreate && (
           <ProjectCreateDialog defaultOpen={openCreate}>
-            <NewSiteForm customers={customerOptions?.ok ? customerOptions.data : []} />
+            <NewSiteForm customers={customerOptions?.ok ? customerOptions.data : []} customersEnabled={customersEnabled} />
           </ProjectCreateDialog>
         )}
       </header>

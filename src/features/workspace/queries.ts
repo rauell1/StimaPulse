@@ -17,6 +17,7 @@ import {
 import { logger } from "@/lib/observability/logger";
 import type { PreviewResult } from "@/domain/schema";
 import { selectWorkspaceOrganization } from "./workspace-context";
+import { customersReady } from "@/features/customers/availability";
 
 /**
  * Read-side helpers for the workspace. Every query is scoped to the
@@ -151,26 +152,38 @@ export async function listSites(
   organizationId: string,
   filter: { customerId?: string } = {},
 ): Promise<SiteListItem[]> {
-  const rows = await db()
-    .select({
-      id: sites.id,
-      name: sites.name,
-      customerId: customers.id,
-      customerName: customers.name,
-      countryCode: sites.countryCode,
-      timezone: sites.timezone,
-      gridEnabled: sites.gridEnabled,
-      solarEnabled: sites.solarEnabled,
-      evChargingEnabled: sites.evChargingEnabled,
-      waterPumpingEnabled: sites.waterPumpingEnabled,
-      createdAt: sites.createdAt,
-      scenarioCount: count(scenarios.id),
-    })
+  const columns = {
+    id: sites.id,
+    name: sites.name,
+    countryCode: sites.countryCode,
+    timezone: sites.timezone,
+    gridEnabled: sites.gridEnabled,
+    solarEnabled: sites.solarEnabled,
+    evChargingEnabled: sites.evChargingEnabled,
+    waterPumpingEnabled: sites.waterPumpingEnabled,
+    createdAt: sites.createdAt,
+    scenarioCount: count(scenarios.id),
+  };
+  const active = and(eq(sites.organizationId, organizationId), isNull(sites.deletedAt));
+
+  if (!(await customersReady())) {
+    // Before the customers migration: same list, nobody's customer.
+    if (filter.customerId) return [];
+    const rows = await db()
+      .select(columns)
+      .from(sites)
+      .leftJoin(scenarios, and(eq(scenarios.siteId, sites.id), isNull(scenarios.deletedAt)))
+      .where(active)
+      .groupBy(sites.id)
+      .orderBy(desc(sites.createdAt))
+      .limit(SITE_LIST_LIMIT);
+    return rows.map((row) => ({ ...row, customerId: null, customerName: null }));
+  }
+
+  return db()
+    .select({ ...columns, customerId: customers.id, customerName: customers.name })
     .from(sites)
-    .leftJoin(
-      scenarios,
-      and(eq(scenarios.siteId, sites.id), isNull(scenarios.deletedAt)),
-    )
+    .leftJoin(scenarios, and(eq(scenarios.siteId, sites.id), isNull(scenarios.deletedAt)))
     .leftJoin(
       customers,
       and(
@@ -179,15 +192,10 @@ export async function listSites(
         isNull(customers.deletedAt),
       ),
     )
-    .where(and(
-      eq(sites.organizationId, organizationId),
-      isNull(sites.deletedAt),
-      filter.customerId ? eq(sites.customerId, filter.customerId) : undefined,
-    ))
+    .where(and(active, filter.customerId ? eq(sites.customerId, filter.customerId) : undefined))
     .groupBy(sites.id, customers.id)
     .orderBy(desc(sites.createdAt))
     .limit(SITE_LIST_LIMIT);
-  return rows;
 }
 
 export interface OverviewStats {

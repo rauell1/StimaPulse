@@ -16,6 +16,7 @@ import { NewSiteForm } from "@/features/workspace/components/new-site-form";
 import { CustomerForm } from "@/features/customers/components/customer-form";
 import { listCustomers, recentCustomers } from "@/features/customers/queries";
 import { projectCountLabel } from "@/features/customers/format";
+import { customersReady } from "@/features/customers/availability";
 import { listApprovedTariffs } from "@/features/decision-platform/queries";
 import { loadSizingCatalog } from "@/features/workspace/sizing-catalog-source";
 import { effectivePlan, PLANS } from "@/lib/billing/plans";
@@ -50,10 +51,11 @@ async function HomeContent({
       loadSizingCatalog(organization.id, "KE"),
       listApprovedTariffs(organization.id),
       listCustomers(organization.id),
+      customersReady(),
     ]),
   );
   if (!result.ok) return <DegradedNotice />;
-  const [stats, heroScenario, recentOptions, catalog, approvedTariffs, customerList] = result.data;
+  const [stats, heroScenario, recentOptions, catalog, approvedTariffs, customerList, customersEnabled] = result.data;
   const canCreate = organization.role !== "viewer";
   const customerOptions = customerList.map(({ id, name }) => ({ id, name }));
   // One row (and one next-step link) per project, newest option first, and
@@ -73,9 +75,9 @@ async function HomeContent({
       {canCreate && (
         <div className="home-actions" aria-label="Start something new">
           <ProjectCreateDialog defaultOpen={false}>
-            <NewSiteForm customers={customerOptions} />
+            <NewSiteForm customers={customerOptions} customersEnabled={customersEnabled} />
           </ProjectCreateDialog>
-          <ProjectCreateDialog
+          {customersEnabled && <ProjectCreateDialog
             defaultOpen={false}
             buttonLabel="New customer"
             buttonClassName="secondary-button"
@@ -83,15 +85,15 @@ async function HomeContent({
             description="Only the name is needed. Add contact details now or later."
           >
             <CustomerForm />
-          </ProjectCreateDialog>
+          </ProjectCreateDialog>}
           <Link className="text-link" href="/workspace/quick-sizing">Quick quote</Link>
         </div>
       )}
 
       <ContinueHero scenario={heroScenario} />
 
-      <div className="home-columns">
-        <section className="home-panel" aria-labelledby="home-customers-title">
+      <div className={customersEnabled ? "home-columns" : "home-columns home-columns-single"}>
+        {customersEnabled && <section className="home-panel" aria-labelledby="home-customers-title">
           <div className="home-panel-heading">
             <h2 id="home-customers-title">Customers</h2>
             {customerList.length > 0 && <Link className="text-link" href="/workspace/customers">See all</Link>}
@@ -113,7 +115,7 @@ async function HomeContent({
               {canCreate && <> <Link className="text-link" href="/workspace/customers?new=1">Add your first customer</Link></>}
             </p>
           )}
-        </section>
+        </section>}
 
         <section className="home-panel" aria-labelledby="home-projects-title">
           <div className="home-panel-heading">

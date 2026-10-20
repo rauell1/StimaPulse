@@ -226,9 +226,12 @@ function StepSystems({
 
 export function NewSiteForm({
   customers = [],
+  customersEnabled = true,
   fixedCustomer,
 }: {
   customers?: readonly CustomerOption[];
+  /** False until the customers feature is available on this database. */
+  customersEnabled?: boolean;
   /** Set when the project is created from a customer's page. */
   fixedCustomer?: CustomerOption;
 } = {}) {
@@ -275,7 +278,7 @@ export function NewSiteForm({
           countryCode={countryCode}
           setCountryCode={setCountryCode}
           customerReady={customerChoice !== "new" || Boolean(newCustomerName.trim())}
-          customerField={
+          customerField={customersEnabled && (
             <CustomerField
               customers={customers}
               fixedCustomer={fixedCustomer}
@@ -284,7 +287,7 @@ export function NewSiteForm({
               newCustomerName={newCustomerName}
               setNewCustomerName={setNewCustomerName}
             />
-          }
+          )}
           onNext={() => setStep(2)}
         />
       ) : (

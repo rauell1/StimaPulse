@@ -13,6 +13,7 @@ import { logger } from "@/lib/observability/logger";
 import { getWorkspaceContext } from "@/features/workspace/queries";
 import { firstIssueMessage, type ActionState } from "@/features/workspace/schemas";
 import { customerFormValues, customerInputSchema } from "./schemas";
+import { CUSTOMERS_NOT_READY, customersReady } from "./availability";
 
 /**
  * Customer mutations. Same shape as the workspace actions: verify session →
@@ -28,6 +29,7 @@ async function authorize(action: Action): Promise<
 > {
   const { data: session } = await auth.getSession();
   if (!session?.user) redirect("/auth/sign-in");
+  if (!(await customersReady())) return { ok: false, error: CUSTOMERS_NOT_READY };
   const context = await getWorkspaceContext();
   const organizationId = context?.organization?.id;
   if (!organizationId) return { ok: false, error: "Create an organization first." };

@@ -16,6 +16,7 @@ import { sendEmail } from "@/lib/email/client";
 import { renderAdminUserAlert } from "@/lib/email/templates";
 import { publicAppOrigin } from "@/lib/config/public-origin";
 import { isUniqueViolation } from "@/lib/db-errors";
+import { CUSTOMERS_NOT_READY, customersReady } from "@/features/customers/availability";
 import {
   organizationInputSchema,
   siteInputSchema,
@@ -140,6 +141,7 @@ async function resolveProjectCustomer(
 ): Promise<{ customerId: string | null; create?: string } | { error: string }> {
   const choice = formData.get("customerId");
   if (typeof choice !== "string" || choice === "") return { customerId: null };
+  if (!(await customersReady())) return { error: CUSTOMERS_NOT_READY };
   if (choice === "new") {
     const raw = formData.get("newCustomerName");
     const name = typeof raw === "string" ? raw.trim() : "";
@@ -196,7 +198,8 @@ export async function createSiteAction(
   const insertSite = db().insert(sites).values({
     id: siteId,
     organizationId,
-    customerId: customer.customerId,
+    // Omitted when null so the insert also works before the customers migration.
+    ...(customer.customerId ? { customerId: customer.customerId } : {}),
     name: parsed.data.name,
     countryCode: parsed.data.countryCode,
     timezone: parsed.data.timezone,

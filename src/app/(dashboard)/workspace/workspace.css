@@ -2935,3 +2935,4 @@ main [stop-color="#a3a39a" i]{stop-color:light-dark(#a3a39a,#6b6c64)}
   .customer-row{grid-template-columns:minmax(0,1fr) auto}
   .customer-row-count{grid-column:1;grid-row:2}
 }
+.home-columns-single{grid-template-columns:1fr}

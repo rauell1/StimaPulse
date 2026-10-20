@@ -2,6 +2,7 @@ import "server-only";
 import { and, asc, count, eq, ilike, isNull, max } from "drizzle-orm";
 import { db } from "@/db";
 import { customers, sites } from "@/db/schema";
+import { customersReady } from "./availability";
 
 /**
  * Read-side helpers for customers. Every query is scoped to the caller's
@@ -40,6 +41,7 @@ export async function listCustomers(
   organizationId: string,
   search?: string,
 ): Promise<CustomerListItem[]> {
+  if (!(await customersReady())) return [];
   const term = search?.trim();
   const rows = await db()
     .select({
@@ -86,6 +88,7 @@ export async function getCustomer(
   organizationId: string,
   customerId: string,
 ): Promise<CustomerDetail | null> {
+  if (!(await customersReady())) return null;
   const rows = await db()
     .select({
       id: customers.id,
@@ -110,6 +113,7 @@ export async function getCustomer(
 export async function listCustomerOptions(
   organizationId: string,
 ): Promise<{ id: string; name: string }[]> {
+  if (!(await customersReady())) return [];
   return db()
     .select({ id: customers.id, name: customers.name })
     .from(customers)

@@ -9,6 +9,7 @@ import { SkeletonCards } from "@/features/workspace/components/page-skeleton";
 import { ProjectCreateDialog } from "@/features/workspace/components/project-create-dialog";
 import { CustomerForm } from "@/features/customers/components/customer-form";
 import { contactLine, projectCountLabel } from "@/features/customers/format";
+import { CUSTOMERS_NOT_READY, customersReady } from "@/features/customers/availability";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Customers" };
@@ -77,6 +78,7 @@ export default async function CustomersPage({
   const params = await searchParams;
   const canCreate = organization.role !== "viewer";
   const search = params.q?.trim().slice(0, 100) || undefined;
+  const enabled = await customersReady();
 
   return (
     <main>
@@ -86,7 +88,7 @@ export default async function CustomersPage({
           <h1>Your customers.</h1>
           <p className="ws-muted">Each customer keeps their projects in one place. Open a customer to see every project and start a new one.</p>
         </div>
-        {canCreate && (
+        {canCreate && enabled && (
           <ProjectCreateDialog
             defaultOpen={params.new === "1"}
             buttonLabel="New customer"
@@ -97,9 +99,13 @@ export default async function CustomersPage({
           </ProjectCreateDialog>
         )}
       </header>
-      <Suspense fallback={<SkeletonCards label="Loading your customers" />}>
-        <CustomerListContent organizationId={organization.id} search={search} />
-      </Suspense>
+      {enabled ? (
+        <Suspense fallback={<SkeletonCards label="Loading your customers" />}>
+          <CustomerListContent organizationId={organization.id} search={search} />
+        </Suspense>
+      ) : (
+        <p className="ws-card ws-muted" role="status">{CUSTOMERS_NOT_READY}</p>
+      )}
     </main>
   );
 }
