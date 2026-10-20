@@ -6,6 +6,7 @@ import type { SizingCatalog } from "@/domain/sizing";
 import { formatCurrencyAmount, formatNumber } from "@/lib/format";
 import { estimateInputs, runQuickSizing } from "../quick-sizing";
 import { NumberField } from "./assessment-controls";
+import { getLevelInfo } from "../glossary";
 import { LevelBadge } from "./level-badge";
 import styles from "./choose-depth.module.css";
 
@@ -87,7 +88,7 @@ export function ChooseDepth({
       <div className={styles.sectionHeader}>
         <p className="eyebrow"><span /> Choose how deep to go</p>
         <p id="choose-depth-title" className={styles.lede}>
-          Start quick, go deeper when you need to. Everything from the quick quote carries into the full assessment.
+          Start quick, go deeper when you need to. Everything from the Quick quote carries into the full assessment.
         </p>
       </div>
 
@@ -155,7 +156,7 @@ export function ChooseDepth({
                 className="primary-button"
                 href={`/workspace/quick-sizing?${query}`}
               >
-                See the full quote <span aria-hidden="true">→</span>
+                {getLevelInfo(1).nextStepLabel} <span aria-hidden="true">→</span>
               </Link>
             </div>
             <p className={styles.noteA}>Estimate only, not saved.</p>

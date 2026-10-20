@@ -64,9 +64,9 @@ export function LevelStepBack({
 }) {
   return (
     <p className={`${styles.stepBack} ${className ?? ""}`.trim()}>
-      Need a quick number first?{" "}
+      {LEVEL_3_STEP_BACK.lead}{" "}
       <Link href={href} className="text-link">
-        Try the Quick estimate
+        {LEVEL_3_STEP_BACK.linkLabel}
       </Link>
     </p>
   );

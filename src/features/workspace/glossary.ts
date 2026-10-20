@@ -19,12 +19,6 @@ export interface LevelDefinition {
   readonly note: string;
   /** Primary call to action to advance to the next depth level. */
   readonly nextStepLabel?: string;
-  /** Label for payback to distinguish estimates from full calculations. */
-  readonly paybackLabel: string;
-  /** Whether results at this level are persisted to database. */
-  readonly saved: boolean;
-  /** Whether running this level counts against the monthly calculation allowance. */
-  readonly usesMonthlyAllowance: boolean;
 }
 
 export const LEVELS: Readonly<Record<DepthLevel, LevelDefinition>> = {
@@ -32,30 +26,21 @@ export const LEVELS: Readonly<Record<DepthLevel, LevelDefinition>> = {
     id: 1,
     name: "Quick estimate",
     description: "Three questions (system size, backup hours, electricity price). One-sentence answer: system, price, payback.",
-    note: "Estimate only. Not saved and not a final price. Run a full assessment for a proposal.",
-    nextStepLabel: "See the full quote",
-    paybackLabel: "Estimated payback",
-    saved: false,
-    usesMonthlyAllowance: false,
+    note: "Ballpark only. Not saved and not a final price. Open the Quick quote for exact equipment.",
+    nextStepLabel: "Open the Quick quote",
   },
   2: {
     id: 2,
     name: "Quick quote",
     description: "One screen for installers: exact equipment, engineering checks, bill of materials, cables, quick payback.",
-    note: "Estimate only. Not saved and not a final price. Run a full assessment for a proposal.",
+    note: "Equipment-level estimate. Not saved and not a final price. Run a full assessment for a proposal.",
     nextStepLabel: "Continue to full assessment",
-    paybackLabel: "Estimated payback",
-    saved: false,
-    usesMonthlyAllowance: false,
   },
   3: {
     id: 3,
     name: "Full assessment",
     description: "Saved, versioned, hourly calculation of the site, giving the proposal and report. Includes Simulation for testing changes.",
     note: "Calculated hour by hour for your site. Saved and versioned. This is what proposals and reports use.",
-    paybackLabel: "Calculated payback",
-    saved: true,
-    usesMonthlyAllowance: true,
   },
 } as const;
 
@@ -63,14 +48,11 @@ export function getLevelInfo(level: DepthLevel): LevelDefinition {
   return LEVELS[level];
 }
 
+/** Link from the full assessment screens back to the Quick estimate on Home. */
 export const LEVEL_3_STEP_BACK = {
-  prompt: "Need a quick number first? Try the Quick estimate",
+  lead: "Need a quick number first?",
+  linkLabel: `Try the ${LEVELS[1].name}`,
   href: "/workspace#quick-estimate",
-} as const;
-
-export const SIMULATION_HEADER = {
-  title: "Simulation: test a change without saving. Part of the full assessment.",
-  buttonLabel: "Try an idea",
 } as const;
 
 export interface GlossaryTerm {

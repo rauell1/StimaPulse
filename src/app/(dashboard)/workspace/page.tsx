@@ -99,7 +99,7 @@ async function HomeContent({
             <div className="ws-card ws-empty">
               <h2>No saved projects yet</h2>
               <p className="ws-muted">
-                Start a full assessment to save your first project, or try the quick quote above.
+                Start a full assessment to save your first project, or try the Quick estimate above.
               </p>
               <Link className="primary-button" href="/workspace/plan">
                 Start a full assessment

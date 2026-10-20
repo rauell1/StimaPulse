@@ -1,24 +1,28 @@
 import { describe, expect, it } from "vitest";
+import fs from "node:fs";
+import path from "node:path";
 import { PLANS } from "@/lib/billing/plans";
 import { formatNumber } from "@/lib/format";
 
-describe("choose depth section data", () => {
-  it("formats plan allowances accurately without hardcoding numbers", () => {
-    const freePlan = PLANS.free;
-    const proPlan = PLANS.pro;
+const source = fs.readFileSync(
+  path.join(process.cwd(), "src/features/workspace/components/choose-depth.tsx"),
+  "utf-8",
+);
 
-    const freeText = `Uses one calculation from your monthly allowance (${formatNumber(freePlan.calculationsPerMonth, "KE")} a month on ${freePlan.name}) when you calculate.`;
-    expect(freeText).toContain("3 a month on Free");
-
-    const proText = `Uses one calculation from your monthly allowance (${formatNumber(proPlan.calculationsPerMonth, "KE")} a month on ${proPlan.name}) when you calculate.`;
-    expect(proText).toContain("1,000 a month on Pro");
+describe("choose depth section", () => {
+  it("formats plan allowances without hardcoding numbers", () => {
+    expect(formatNumber(PLANS.free.calculationsPerMonth, "KE")).toBe("3");
+    expect(formatNumber(PLANS.pro.calculationsPerMonth, "KE")).toBe("1,000");
+    expect(source).toContain("plan.calculationsPerMonth");
   });
 
-  it("distinguishes between Card A estimate note and Card B calculation allowance", () => {
-    const noteA = "Estimate only, not saved.";
-    const lead = "Start quick, go deeper when you need to. Everything from the quick quote carries into the full assessment.";
+  it("uses the shared level vocabulary for the step up to the Quick quote", () => {
+    expect(source).toContain("getLevelInfo(1).nextStepLabel");
+    expect(source).not.toContain("See the full quote");
+    expect(source).toContain("Everything from the Quick quote carries into the full assessment.");
+  });
 
-    expect(noteA).toBe("Estimate only, not saved.");
-    expect(lead).toContain("quick quote carries into the full assessment");
+  it("keeps the estimate card honest about what is saved", () => {
+    expect(source).toContain("Estimate only, not saved.");
   });
 });

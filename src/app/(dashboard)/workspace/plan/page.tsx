@@ -85,7 +85,7 @@ export default async function PlanPage({
         <p className="ws-muted">
           Calculated hour by hour for your site. Saved and versioned. This is what proposals and reports use.
         </p>
-        <LevelStepBack href="/workspace#quick-estimate" />
+        <LevelStepBack />
       </header>
       <PlanStepper
         key={`${context.authUserId}:${organization.id}:${initialSiteId}`}
