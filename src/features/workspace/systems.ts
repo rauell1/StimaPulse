@@ -51,6 +51,18 @@ export const SYSTEMS = [
 
 export type SystemId = (typeof SYSTEMS)[number]["id"];
 
+/**
+ * Water pumping is hidden while the solar journey is finished. Flip this to
+ * bring back the system choice, the Water page and its links. Existing
+ * projects keep their water data either way.
+ */
+export const WATER_PUMPING_AVAILABLE = false;
+
+/** The systems people can choose today, in catalog order. */
+export const AVAILABLE_SYSTEMS = SYSTEMS.filter(
+  (system) => WATER_PUMPING_AVAILABLE || system.id !== "waterPumpingEnabled",
+);
+
 /** The site column / form field name carrying each system's enabled flag. */
 export const SYSTEM_IDS = SYSTEMS.map((system) => system.id) as readonly SystemId[];
 
@@ -72,11 +84,11 @@ export function systemById(id: SystemId) {
   return SYSTEMS.find((system) => system.id === id)!;
 }
 
-/** Ids of the enabled systems for a site, in catalog order. */
+/** Ids of the enabled systems for a site that people can see, in catalog order. */
 export function enabledSystemIds(
   flags: Partial<Record<SystemId, boolean>>,
 ): SystemId[] {
-  return SYSTEMS.filter((system) => flags[system.id]).map(
+  return AVAILABLE_SYSTEMS.filter((system) => flags[system.id]).map(
     (system) => system.id,
   );
 }

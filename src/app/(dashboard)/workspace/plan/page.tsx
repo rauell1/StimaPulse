@@ -77,8 +77,26 @@ export default async function PlanPage({
     );
   }
 
+  const initialSite = energySites.find((site) => site.id === initialSiteId);
+
   return (
     <main>
+      {initialSite && params.site && (
+        <nav className="workspace-breadcrumbs" aria-label="Breadcrumb">
+          <ol>
+            {initialSite.customerId && initialSite.customerName ? (
+              <>
+                <li><Link href="/workspace/customers">Customers</Link></li>
+                <li><Link href={`/workspace/customers/${initialSite.customerId}`}>{initialSite.customerName}</Link></li>
+              </>
+            ) : (
+              <li><Link href="/workspace/projects">Projects</Link></li>
+            )}
+            <li>{initialSite.name}</li>
+            <li aria-current="page">Assessment</li>
+          </ol>
+        </nav>
+      )}
       <header className="ws-header">
         <LevelEyebrow level={3} />
         <h1>Tell us about the project.</h1>

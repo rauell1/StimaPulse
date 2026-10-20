@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useRef } from "react";
 import type { OrganizationRole } from "@/db/schema";
 import { isDestinationActive, type NavDestination as Destination } from "./nav-active";
+import { WATER_PUMPING_AVAILABLE } from "@/features/workspace/systems";
 
 // Quotes and costs is reached from inside each option (project journey,
 // proposal toolbar), so it has no sidebar entry of its own.
@@ -25,7 +26,7 @@ const TOOL_DESTINATIONS: readonly Destination[] = [
     also: ["/workspace/admin/catalog", "/workspace/microinverters"],
   },
   { href: "/workspace/simulate", label: "Try an idea", description: "Test a change without saving" },
-  { href: "/workspace/water", label: "Water and pumping", description: "Plan borehole energy demand" },
+  ...(WATER_PUMPING_AVAILABLE ? [{ href: "/workspace/water", label: "Water and pumping", description: "Plan borehole energy demand" }] : []),
   // Opens the StimaPulse AI drawer over Home; never shown as the current page.
   { href: "/workspace?ai=true", label: "Ask StimaPulse AI", description: "Questions about your projects" },
 ];

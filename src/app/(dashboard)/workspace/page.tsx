@@ -17,6 +17,8 @@ import { CustomerForm } from "@/features/customers/components/customer-form";
 import { listCustomers, recentCustomers } from "@/features/customers/queries";
 import { projectCountLabel } from "@/features/customers/format";
 import { customersReady } from "@/features/customers/availability";
+import { StartToFinish } from "@/features/workspace/components/start-to-finish";
+import { journeySteps, nextJourneyStep } from "@/features/workspace/start-to-finish";
 import { listApprovedTariffs } from "@/features/decision-platform/queries";
 import { loadSizingCatalog } from "@/features/workspace/sizing-catalog-source";
 import { effectivePlan, PLANS } from "@/lib/billing/plans";
@@ -58,6 +60,15 @@ async function HomeContent({
   const [stats, heroScenario, recentOptions, catalog, approvedTariffs, customerList, customersEnabled] = result.data;
   const canCreate = organization.role !== "viewer";
   const customerOptions = customerList.map(({ id, name }) => ({ id, name }));
+  const steps = journeySteps({
+    customersEnabled,
+    customerCount: customerList.length,
+    projectCount: stats.siteCount,
+    optionCount: stats.scenarioCount,
+    calculatedCount: stats.runCount,
+    continueHref: heroScenario ? presentNextStep(nextStepFor(heroScenario)).primary?.href : undefined,
+  });
+  const guiding = canCreate && nextJourneyStep(steps) !== null;
   // One row (and one next-step link) per project, newest option first, and
   // never the option the "Next step" card already shows.
   const seenProjects = new Set<string>(heroScenario ? [heroScenario.siteId] : []);
@@ -72,7 +83,9 @@ async function HomeContent({
 
   return (
     <>
-      {canCreate && (
+      {guiding && <StartToFinish steps={steps} />}
+
+      {canCreate && !guiding && (
         <div className="home-actions" aria-label="Start something new">
           <ProjectCreateDialog defaultOpen={false}>
             <NewSiteForm customers={customerOptions} customersEnabled={customersEnabled} />
@@ -90,7 +103,7 @@ async function HomeContent({
         </div>
       )}
 
-      <ContinueHero scenario={heroScenario} />
+      {!guiding && <ContinueHero scenario={heroScenario} />}
 
       <div className={customersEnabled ? "home-columns" : "home-columns home-columns-single"}>
         {customersEnabled && <section className="home-panel" aria-labelledby="home-customers-title">

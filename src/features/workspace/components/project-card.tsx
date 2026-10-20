@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { SiteListItem } from "@/features/workspace/queries";
 import { nextStepFor, presentNextStep } from "@/features/workspace/next-step";
-import { enabledSystemIds, hasEnergySystems, systemById } from "@/features/workspace/systems";
+import { enabledSystemIds, hasEnergySystems, systemById, WATER_PUMPING_AVAILABLE } from "@/features/workspace/systems";
 import { SiteSystemsForm } from "./site-systems-form";
 import { SiteDeleteButton } from "./site-delete-button";
 import { ProjectCustomerForm } from "@/features/customers/components/project-customer-form";
@@ -73,8 +73,10 @@ export function ProjectCard({
           </>
         ) : hasEnergySystems(site) ? (
           <Link className="primary-button" href={`/workspace/plan?site=${site.id}`}>Start assessment</Link>
+        ) : site.waterPumpingEnabled && !WATER_PUMPING_AVAILABLE ? (
+          <span className="ws-muted">Water planning is paused for now. Add solar in Project settings to assess this site.</span>
         ) : null}
-        {site.waterPumpingEnabled && <Link className="text-link" href={`/workspace/water?site=${site.id}`}>Open water plan</Link>}
+        {site.waterPumpingEnabled && WATER_PUMPING_AVAILABLE && <Link className="text-link" href={`/workspace/water?site=${site.id}`}>Open water plan</Link>}
         {canEdit && (
           <details className="project-settings">
             <summary>Project settings</summary>
