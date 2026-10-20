@@ -46,7 +46,12 @@ export default async function WaterPage({
       {sites.length === 0 ? (
         <section className="ws-empty">
           <h2>Add a site first.</h2>
-          <p className="ws-muted">Water & Pumping is an optional project module. <Link href="/workspace/projects?new=1">Create a project</Link> first, then turn it on here.</p>
+          <p className="ws-muted">Water & Pumping is an optional project module. Create a project first, then turn it on here.</p>
+          <div className="empty-actions">
+            <Link href="/workspace/projects?new=1" className="primary-button">
+              Create a project <span aria-hidden="true">→</span>
+            </Link>
+          </div>
         </section>
       ) : enabledSites.length === 0 ? (
         <section className="ws-card">

@@ -481,7 +481,16 @@ export function QuickSizing({
               <section className="ws-card" aria-labelledby="qs-save">
                 <h2 id="qs-save" className={styles.cardTitle}>Save and make the proposal</h2>
                 {projects.length === 0 ? (
-                  <p>Add a project with solar, grid or EV charging first. <Link href="/workspace/projects?new=1">Create a project</Link></p>
+                  <div className={styles.createProjectCard}>
+                    <p className={styles.createProjectText}>
+                      Add a project with solar, grid or EV charging first to save this sizing and generate client proposals.
+                    </p>
+                    <div className={styles.createProjectActions}>
+                      <Link className="primary-button" href="/workspace/projects?new=1">
+                        Create a project <span aria-hidden="true">→</span>
+                      </Link>
+                    </div>
+                  </div>
                 ) : (
                   <div className={`ws-form ${styles.fields}`}>
                     <label className={styles.wide}>
