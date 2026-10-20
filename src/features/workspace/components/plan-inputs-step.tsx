@@ -59,36 +59,38 @@ export function PlanInputsStep({ s }: { s: PlanStepperState }) {
         <span className="calc-col-hint">Start with your electricity bill</span>
       </div>
 
-      <div className="calc-section assessment-project-section">
-        {sites.length > 0 ? (
-          <label className="assessment-project-field">
-            <span className="field-name">Project</span>
-            <select
-              value={selectedSiteId}
-              onChange={(e) => changeProject(e.target.value)}
-              disabled={!!scenarioId}
-              aria-describedby="assessment-project-hint"
-            >
-              {sites.map((site) => (
-                <option key={site.id} value={site.id}>
-                  {site.name} ({site.systems.join(" + ")})
-                </option>
-              ))}
-            </select>
-            <small className="field-hint" id="assessment-project-hint">
-              {scenarioId ? "This option belongs to this project." : "Choose which project this assessment is for."} Prices and sunlight use {market.label} ({market.currency}).
-            </small>
-          </label>
-        ) : null}
-        {projectCountry && projectCountry !== draft.countryCode ? (
-          <p className="report-note" role="status">
-            This assessment uses {market.label} while the project is in {marketFor(projectCountry).label}.{" "}
-            <button type="button" className="link-button" onClick={() => changeMarket(projectCountry)}>
-              Use {marketFor(projectCountry).label}
-            </button>
-          </p>
-        ) : null}
-      </div>
+      {sites.length > 0 || (projectCountry && projectCountry !== draft.countryCode) ? (
+        <div className="calc-section assessment-project-section">
+          {sites.length > 0 ? (
+            <label className="assessment-project-field">
+              <span className="field-name">Project</span>
+              <select
+                value={selectedSiteId}
+                onChange={(e) => changeProject(e.target.value)}
+                disabled={!!scenarioId}
+                aria-describedby="assessment-project-hint"
+              >
+                {sites.map((site) => (
+                  <option key={site.id} value={site.id}>
+                    {site.name} ({site.systems.join(" + ")})
+                  </option>
+                ))}
+              </select>
+              <small className="field-hint" id="assessment-project-hint">
+                {scenarioId ? "This option belongs to this project." : "Choose which project this assessment is for."} Prices and sunlight use {market.label} ({market.currency}).
+              </small>
+            </label>
+          ) : null}
+          {projectCountry && projectCountry !== draft.countryCode ? (
+            <p className="report-note" role="status">
+              This assessment uses {market.label} while the project is in {marketFor(projectCountry).label}.{" "}
+              <button type="button" className="link-button" onClick={() => changeMarket(projectCountry)}>
+                Use {marketFor(projectCountry).label}
+              </button>
+            </p>
+          ) : null}
+        </div>
+      ) : null}
 
       {/* Core inputs card: 4-5 key questions visible immediately */}
       <section className="core-power-needs-section" aria-labelledby="core-needs-heading">

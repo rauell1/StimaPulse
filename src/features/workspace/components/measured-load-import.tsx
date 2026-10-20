@@ -20,20 +20,39 @@ export function MeasuredLoadImport({ onImport }: { onImport: (profile: { hourlyK
           <label htmlFor="utc-offset-input" className="form-label">
             UTC offset for Unix timestamps (hours)
           </label>
-          <input
-            id="utc-offset-input"
-            type="number"
-            min="-12"
-            max="14"
-            step="0.25"
-            value={offset}
-            placeholder="For example, 3 for Kenya"
-            onChange={(e) => {
-              request.current++;
-              setOffset(e.target.value);
-              setPreview(null);
-            }}
-          />
+          <div className="measured-offset-row">
+            <input
+              id="utc-offset-input"
+              type="number"
+              min="-12"
+              max="14"
+              step="0.25"
+              value={offset}
+              placeholder="0"
+              className="measured-offset-input"
+              onChange={(e) => {
+                request.current++;
+                setOffset(e.target.value);
+                setPreview(null);
+              }}
+            />
+            <button
+              type="button"
+              className={`secondary-button measured-example-btn${offset === "3" ? " is-active" : ""}`}
+              aria-pressed={offset === "3"}
+              onClick={() => {
+                request.current++;
+                setOffset("3");
+                setPreview(null);
+              }}
+              title="Set UTC offset to 3 for Kenya (EAT)"
+            >
+              For example: 3 for Kenya
+            </button>
+          </div>
+          <small className="field-hint">
+            Use 3 for East Africa Time (EAT), 0 for UTC, or enter your local offset.
+          </small>
         </div>
 
         <label className="toggle-field measured-checkbox-label">
