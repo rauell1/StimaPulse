@@ -96,55 +96,57 @@ export function PlanInputsStep({ s }: { s: PlanStepperState }) {
         <p className="core-power-needs-lead">
           Enter your daily electricity use and target backup. Starting numbers are indicative estimates; update them with figures from your bill or site survey.
         </p>
-        <div className="calc-grid-2col">
-          <NumberField
-            label="Daily electricity use"
-            hint="Find the kWh used on your electricity bill and divide by the days in the billing period."
-            suffix="kWh/day"
-            value={draft.dailyLoadKwh}
-            step={1}
-            onChange={(v) => update("dailyLoadKwh", v)}
-          />
-          <NumberField
-            label="Electricity price"
-            suffix={`${market.currency}/kWh`}
-            value={draft.offPeakPriceMajor}
-            step={0.5}
-            onChange={(v) => update("offPeakPriceMajor", v)}
-            blankWhenZero
-            placeholder="From your bill"
-            hint="The standard price per kWh on your electricity bill."
-          />
-        </div>
-        <div className="calc-grid-2col">
-          <NumberField
-            label="Highest power needed"
-            suffix="kW"
-            value={draft.peakLoadKw}
-            step={0.5}
-            onChange={(v) => update("peakLoadKw", v)}
-            hint="Maximum demand when major equipment runs at the same time."
-          />
-          <NumberField
-            label="Power needed during an outage"
-            suffix="kW"
-            value={draft.essentialLoadKw}
-            step={0.5}
-            max={draft.peakLoadKw}
-            onChange={(v) => update("essentialLoadKw", v)}
-            hint="Only the essential circuits that must stay on in a power cut."
-          />
-        </div>
-        <div className="calc-grid-2col">
-          <NumberField
-            label="How long should backup last?"
-            suffix="hours"
-            value={draft.backupHours}
-            step={0.5}
-            max={168}
-            onChange={(v) => update("backupHours", v)}
-            hint="Hours of essential load support from battery storage."
-          />
+        <div className="core-power-needs-grid ws-form is-wide">
+          <div className="calc-grid-2col">
+            <NumberField
+              label="Daily electricity use"
+              hint="Find the kWh used on your electricity bill and divide by the days in the billing period."
+              suffix="kWh/day"
+              value={draft.dailyLoadKwh}
+              step={1}
+              onChange={(v) => update("dailyLoadKwh", v)}
+            />
+            <NumberField
+              label="Electricity price"
+              suffix={`${market.currency}/kWh`}
+              value={draft.offPeakPriceMajor}
+              step={0.5}
+              onChange={(v) => update("offPeakPriceMajor", v)}
+              blankWhenZero
+              placeholder="From your bill"
+              hint="The standard price per kWh on your electricity bill."
+            />
+          </div>
+          <div className="calc-grid-2col">
+            <NumberField
+              label="Highest power needed"
+              suffix="kW"
+              value={draft.peakLoadKw}
+              step={0.5}
+              onChange={(v) => update("peakLoadKw", v)}
+              hint="Maximum demand when major equipment runs at the same time."
+            />
+            <NumberField
+              label="Power needed during an outage"
+              suffix="kW"
+              value={draft.essentialLoadKw}
+              step={0.5}
+              max={draft.peakLoadKw}
+              onChange={(v) => update("essentialLoadKw", v)}
+              hint="Only the essential circuits that must stay on in a power cut."
+            />
+          </div>
+          <div className="calc-grid-2col">
+            <NumberField
+              label="How long should backup last?"
+              suffix="hours"
+              value={draft.backupHours}
+              step={0.5}
+              max={168}
+              onChange={(v) => update("backupHours", v)}
+              hint="Hours of essential load support from battery storage."
+            />
+          </div>
         </div>
       </section>
 
@@ -382,7 +384,9 @@ export function PlanInputsStep({ s }: { s: PlanStepperState }) {
               </div>
             </div>
           </details>
+        </div>
 
+        <div className="assessment-section-column">
           {/* Section: Location and sunshine */}
           <details className="calc-section assessment-location-section">
             <summary>Location and sunshine</summary>
@@ -469,33 +473,33 @@ export function PlanInputsStep({ s }: { s: PlanStepperState }) {
               </details>
             </div>
           </details>
-        </div>
 
-        {/* Upload card */}
-        <details className="calc-section assessment-upload-section">
-          <summary>Upload bill or documents (optional)</summary>
-          <div className="calc-section-body">
-            <p className="assessment-upload-text">
-              A photo or PDF of your electricity bill helps fill in your answers. Check the details before using them.
-            </p>
-            <SecureUploadZone 
-              onUploadSuccess={() => { setUploadError(null); handleUploadSuccess(); }}
-              onUploadError={(e) => setUploadError(e)} 
-            />
-            <ProjectDocuments assets={orgAssets} onExtracted={applyDocumentAnalysis} />
-            {uploadError && (
-              <p className="plan-upload-error" role="alert">
-                Error: {uploadError}
+          {/* Upload card */}
+          <details className="calc-section assessment-upload-section">
+            <summary>Upload bill or documents (optional)</summary>
+            <div className="calc-section-body">
+              <p className="assessment-upload-text">
+                A photo or PDF of your electricity bill helps fill in your answers. Check the details before using them.
               </p>
-            )}
-            {documentSummary && (
-              <div role="status" className="plan-brief">
-                <strong>AI project brief</strong>
-                <p>{documentSummary}</p>
-              </div>
-            )}
-          </div>
-        </details>
+              <SecureUploadZone 
+                onUploadSuccess={() => { setUploadError(null); handleUploadSuccess(); }}
+                onUploadError={(e) => setUploadError(e)} 
+              />
+              <ProjectDocuments assets={orgAssets} onExtracted={applyDocumentAnalysis} />
+              {uploadError && (
+                <p className="plan-upload-error" role="alert">
+                  Error: {uploadError}
+                </p>
+              )}
+              {documentSummary && (
+                <div role="status" className="plan-brief">
+                  <strong>AI project brief</strong>
+                  <p>{documentSummary}</p>
+                </div>
+              )}
+            </div>
+          </details>
+        </div>
       </div>
     </div>
   );

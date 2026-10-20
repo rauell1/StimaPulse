@@ -1648,7 +1648,6 @@ body:has(.workspace-page) > .skip-link[href="#main-content"]{display:none}
 .assessment-section-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 16px; padding: 16px }
 .assessment-section-column { display: flex; flex-direction: column; gap: 16px; min-width: 0 }
 .assessment-section-grid > .calc-section, .assessment-section-column > .calc-section { min-width: 0; margin: 0; border: 1px solid var(--line); border-radius: var(--radius-md); overflow: hidden; background: var(--surface) }
-.assessment-section-grid > .assessment-upload-section { grid-column: 1 / -1; padding: 20px }
 .assessment-project-section { margin: 16px 16px 0; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface) }
 .assessment-step-actions { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; max-width: 1180px; margin: 20px auto }
 .simple-task-grid { grid-template-columns: minmax(0, 1fr); max-width: 900px }
@@ -1670,10 +1669,8 @@ body:has(.workspace-page) > .skip-link[href="#main-content"]{display:none}
 }
 @media (max-width: 900px) {
   .assessment-section-grid { grid-template-columns: 1fr; padding: 12px }
-  .assessment-section-grid > .assessment-upload-section { grid-column: auto }
-  .assessment-section-column { display: contents }
-  .assessment-location-section { order: 1 }
   .assessment-project-section { margin: 12px 12px 0 }
+  .core-power-needs-section { margin: 12px 12px 0; padding: 16px }
 }
 @media print {
   .simple-disclosure::details-content { content-visibility: visible; display: block }
@@ -1831,8 +1828,78 @@ body:has(.workspace-page) > .skip-link[href="#main-content"]{display:none}
 .cable-pass-summary, .bom-clean-pass { margin: 0 0 8px; font-size: var(--text-sm); color: var(--ink); line-height: 1.5 }
 .cable-alert-banner { margin: 0 0 12px; font-size: var(--text-sm); line-height: 1.5 }
 .engineering-constraints-list { list-style: disc; padding-left: 20px; margin: 8px 0 0; font-size: var(--text-sm); line-height: 1.6 }
-.core-power-needs-section { margin-bottom: 16px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); padding: 18px 20px }
-.core-power-needs-lead { margin: 0 0 16px; font-size: var(--text-sm); color: var(--muted); line-height: 1.5 }
+.core-power-needs-section {
+  margin: 16px 16px 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  padding: 20px;
+}
+.core-power-needs-section h3 {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--ink);
+}
+.core-power-needs-lead {
+  margin: 0 0 16px;
+  font-size: var(--text-sm);
+  color: var(--muted);
+  line-height: 1.5;
+}
+.core-power-needs-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.core-power-needs-section label {
+  display: grid;
+  gap: 7px;
+}
+.core-power-needs-section label > .field-name {
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  line-height: 1.3;
+}
+.core-power-needs-section label > .field-name small {
+  font-size: var(--text-3xs);
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.core-power-needs-section label input[type="number"],
+.core-power-needs-section label input[type="text"],
+.core-power-needs-section label input:not([type]),
+.core-power-needs-section label select {
+  width: 100%;
+  min-height: 44px;
+  box-sizing: border-box;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-muted);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font: var(--text-sm) var(--font-body);
+  color: var(--ink);
+  outline: none;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.core-power-needs-section label input:focus,
+.core-power-needs-section label select:focus {
+  border-color: var(--moss);
+  box-shadow: 0 0 0 3px var(--moss-tint);
+}
+.core-power-needs-section .field-hint {
+  font-weight: 500;
+  color: var(--muted);
+  font-size: var(--text-2xs);
+  line-height: 1.4;
+}
 .calculation-allowance-notice { margin: 16px 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-muted) }
 .calculation-allowance-notice .allowance-badge { display: flex; align-items: center; gap: 8px; font-size: var(--text-sm); font-weight: 600; color: var(--ink) }
 .calculation-allowance-notice .allowance-detail { margin: 6px 0 0; font-size: var(--text-xs); color: var(--muted); line-height: 1.5 }

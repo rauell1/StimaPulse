@@ -27,18 +27,37 @@ describe("Full assessment wizard structure", () => {
       "utf-8",
     );
 
-    // Core inputs card exists
+    // Core inputs card exists and uses form styling
     expect(source).toContain("core-power-needs-section");
+    expect(source).toContain("core-power-needs-grid ws-form");
     expect(source).toContain("Daily electricity use");
     expect(source).toContain("Electricity price");
     expect(source).toContain("Highest power needed");
     expect(source).toContain("Power needed during an outage");
     expect(source).toContain("How long should backup last?");
 
-    // Secondary inputs are enclosed in collapsible details
-    expect(source).toContain("More about your electricity use and tariffs");
-    expect(source).toContain("Location and sunshine");
-    expect(source).toContain("Upload bill or documents (optional)");
+    // Secondary inputs are organized into two columns: left for tariffs, right for location and upload
+    expect(source).toContain("assessment-section-grid");
+    const gridIndex = source.indexOf("assessment-section-grid");
+    const tariffsIndex = source.indexOf("More about your electricity use and tariffs");
+    const locationIndex = source.indexOf("Location and sunshine");
+    const uploadIndex = source.indexOf("Upload bill or documents (optional)");
+
+    expect(gridIndex).toBeGreaterThan(-1);
+    expect(tariffsIndex).toBeGreaterThan(gridIndex);
+    expect(locationIndex).toBeGreaterThan(tariffsIndex);
+    expect(uploadIndex).toBeGreaterThan(locationIndex);
+
+    // Verify both location and upload share the second column
+    const secondColMarker = "<div className=\"assessment-section-column\">";
+    const firstColPos = source.indexOf(secondColMarker, gridIndex);
+    const secondColPos = source.indexOf(secondColMarker, firstColPos + secondColMarker.length);
+    expect(firstColPos).toBeGreaterThan(-1);
+    expect(secondColPos).toBeGreaterThan(-1);
+    expect(tariffsIndex).toBeGreaterThan(firstColPos);
+    expect(tariffsIndex).toBeLessThan(secondColPos);
+    expect(locationIndex).toBeGreaterThan(secondColPos);
+    expect(uploadIndex).toBeGreaterThan(secondColPos);
 
     // Ensure core inputs appear before the first collapsible details section
     const coreIndex = source.indexOf("core-power-needs-section");
