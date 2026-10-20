@@ -62,11 +62,16 @@ export function SaveScenarioForm({
       {/* The project is chosen at the top of step 1; it is submitted from here. */}
       <input type="hidden" name="siteId" value={siteId} />
       <section className="assessment-confirm" aria-labelledby="assessment-confirm-title">
-        <h3 id="assessment-confirm-title">Before you calculate</h3>
-        <p className="ws-muted">Project: <strong>{sites.find(site => site.id === siteId)?.name ?? "Choose a project in step 1"}</strong></p>
+        <div className="assessment-confirm-header">
+          <h3 id="assessment-confirm-title">Before you calculate</h3>
+          <p className="assessment-confirm-project">
+            <span className="assessment-confirm-project-label">Project</span>
+            <strong>{sites.find(site => site.id === siteId)?.name ?? "Choose a project in step 1"}</strong>
+          </p>
+        </div>
         <FieldError name="siteId" />
-        <label>
-          Assessment name
+        <label className="assessment-name-field">
+          <span className="field-name">Assessment name</span>
           <input
             name="name"
             required

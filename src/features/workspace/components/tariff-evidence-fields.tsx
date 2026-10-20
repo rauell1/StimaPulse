@@ -47,21 +47,28 @@ export function TariffEvidenceFields({
       <legend className={styles.legend}>Confirm your electricity price</legend>
       {preset && !useCustomSource ? (
         <div className={styles.confirmationCard}>
-          <div>
-            <p className={styles.selectedLabel}>We are using {preset.label}</p>
+          <div className={styles.tariffDetails}>
+            <div className={styles.badgeRow}>
+              <span className={styles.tariffBadge}>Official schedule</span>
+              {preset.utility ? <span className={styles.utilityTag}>{preset.utility}</span> : null}
+            </div>
+            <p className={styles.selectedLabel}>{preset.label}</p>
             <p className={styles.price}>{preset.priceSummary}</p>
             <p className={styles.description}>Check that this matches your latest {preset.utility ? `${preset.utility} ` : ""}electricity bill before calculating.</p>
           </div>
+          <div className={styles.divider} />
           <div className={styles.actions}>
-            <label className={styles.confirmation}>
+            <label className={`${styles.confirmation}${reviewed ? ` ${styles.isConfirmed}` : ""}`}>
               <input name="tariffReviewed" type="checkbox" required data-missing-label="Tick that the price matches your bill" checked={reviewed} onChange={event => confirm(event.target.checked)} />
               <span>Matches my bill</span>
             </label>
-            {changeTariffHref ? <Link className={styles.secondaryAction} href={changeTariffHref}>Change tariff</Link> : null}
+            <div className={styles.auxActions}>
+              {changeTariffHref ? <Link className={styles.secondaryAction} href={changeTariffHref}>Change tariff</Link> : null}
+              <button className={styles.textAction} type="button" onClick={() => { setUseCustomSource(true); setReviewed(false); }}>
+                Use my own bill or price schedule
+              </button>
+            </div>
           </div>
-          <button className={styles.textAction} type="button" onClick={() => { setUseCustomSource(true); setReviewed(false); }}>
-            Use my own bill or price schedule
-          </button>
           <input name="tariffSourceUrl" type="hidden" value={preset.sourceUrl} />
           <input name="tariffReviewedAt" type="hidden" value={preset.reviewedAt} />
           <input name="tariffEffectiveFrom" type="hidden" value={preset.effectiveFrom} />
