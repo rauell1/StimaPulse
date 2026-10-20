@@ -1,23 +1,81 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useState, type ReactNode } from "react";
 import { createSiteAction } from "@/features/workspace/actions";
 import { SUPPORTED_MARKETS, type ActionState } from "@/features/workspace/schemas";
 import { SYSTEMS, type SystemId } from "@/features/workspace/systems";
 
+export interface CustomerOption {
+  id: string;
+  name: string;
+}
+
+/** "" is no customer, "new" is a customer typed in below, anything else is an id. */
+export type CustomerChoice = string;
+
 // ── Step 1: Site identity ─────────────────────────────────────────────────────
+
+function CustomerField({
+  customers,
+  fixedCustomer,
+  choice,
+  setChoice,
+  newCustomerName,
+  setNewCustomerName,
+}: {
+  customers: readonly CustomerOption[];
+  fixedCustomer?: CustomerOption;
+  choice: CustomerChoice;
+  setChoice: (v: CustomerChoice) => void;
+  newCustomerName: string;
+  setNewCustomerName: (v: string) => void;
+}) {
+  if (fixedCustomer) {
+    return <p className="new-project-for">For <strong>{fixedCustomer.name}</strong></p>;
+  }
+  return (
+    <>
+      <label>
+        Customer
+        <select value={choice} onChange={(e) => setChoice(e.target.value)}>
+          <option value="">No customer (your own project)</option>
+          {customers.map((customer) => (
+            <option key={customer.id} value={customer.id}>{customer.name}</option>
+          ))}
+          <option value="new">+ Add a new customer</option>
+        </select>
+      </label>
+      {choice === "new" && (
+        <label>
+          New customer name
+          <input
+            value={newCustomerName}
+            onChange={(e) => setNewCustomerName(e.target.value)}
+            required
+            maxLength={200}
+            placeholder="e.g. Acme Dairies Ltd"
+          />
+        </label>
+      )}
+    </>
+  );
+}
 
 function StepIdentity({
   name,
   setName,
   countryCode,
   setCountryCode,
+  customerReady,
+  customerField,
   onNext,
 }: {
   name: string;
   setName: (v: string) => void;
   countryCode: string;
   setCountryCode: (v: string) => void;
+  customerReady: boolean;
+  customerField: ReactNode;
   onNext: () => void;
 }) {
   const market = SUPPORTED_MARKETS.find((m) => m.countryCode === countryCode);
@@ -26,9 +84,10 @@ function StepIdentity({
       <div className="wizard-step-header">
         <span className="wizard-step-num">1 of 2</span>
         <h2>Name your project</h2>
-        <p className="ws-muted">Use the client, facility or location name that your team will recognize.</p>
+        <p className="ws-muted">Use the facility or location name your team will recognize.</p>
       </div>
       <div className="wizard-fields">
+        {customerField}
         <label>
           Project name
           <input
@@ -71,7 +130,7 @@ function StepIdentity({
         type="button"
         className="primary-button"
         onClick={onNext}
-        disabled={!name.trim()}
+        disabled={!name.trim() || !customerReady}
       >
         Continue →
       </button>
@@ -165,8 +224,17 @@ function StepSystems({
 
 // ── Root wizard component ──────────────────────────────────────────────────────
 
-export function NewSiteForm() {
+export function NewSiteForm({
+  customers = [],
+  fixedCustomer,
+}: {
+  customers?: readonly CustomerOption[];
+  /** Set when the project is created from a customer's page. */
+  fixedCustomer?: CustomerOption;
+} = {}) {
   const [state, formAction, pending] = useActionState<ActionState, FormData>(createSiteAction, {});
+  const [customerChoice, setCustomerChoice] = useState<CustomerChoice>(fixedCustomer?.id ?? "");
+  const [newCustomerName, setNewCustomerName] = useState("");
 
   const [step, setStep] = useState<1 | 2>(1);
   const [name, setName] = useState("");
@@ -189,6 +257,8 @@ export function NewSiteForm() {
       <input type="hidden" name="name" value={name} />
       <input type="hidden" name="countryCode" value={countryCode} />
       <input type="hidden" name="timezone" value={market?.timezone ?? ""} />
+      <input type="hidden" name="customerId" value={customerChoice} />
+      <input type="hidden" name="newCustomerName" value={customerChoice === "new" ? newCustomerName : ""} />
       {SYSTEMS.map((system) => (
         <input
           key={system.id}
@@ -204,6 +274,17 @@ export function NewSiteForm() {
           setName={setName}
           countryCode={countryCode}
           setCountryCode={setCountryCode}
+          customerReady={customerChoice !== "new" || Boolean(newCustomerName.trim())}
+          customerField={
+            <CustomerField
+              customers={customers}
+              fixedCustomer={fixedCustomer}
+              choice={customerChoice}
+              setChoice={setCustomerChoice}
+              newCustomerName={newCustomerName}
+              setNewCustomerName={setNewCustomerName}
+            />
+          }
           onNext={() => setStep(2)}
         />
       ) : (

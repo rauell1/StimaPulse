@@ -91,7 +91,7 @@ export default async function PlanPage({
         key={`${context.authUserId}:${organization.id}:${initialSiteId}`}
         sites={energySites.map((site) => ({
           id: site.id,
-          name: site.name,
+          name: site.customerName ? `${site.name}, for ${site.customerName}` : site.name,
           countryCode: site.countryCode,
           systems: enabledSystemIds(site)
             .filter(isEnergySystem)

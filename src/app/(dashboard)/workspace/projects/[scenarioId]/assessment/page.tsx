@@ -62,7 +62,7 @@ export default async function ProjectAssessmentPage({
           assumptions remain available inside the relevant steps.
         </p>
       </header>
-      <ProjectJourney scenarioId={scenario.id} projectName={scenario.name} siteName={scenario.siteName} stage="assessment" proposalRunId={scenario.latestRun?.id} />
+      <ProjectJourney scenarioId={scenario.id} projectName={scenario.name} siteName={scenario.siteName} customer={scenario.customer} stage="assessment" proposalRunId={scenario.latestRun?.id} />
       <PlanStepper
         key={`${context.authUserId}:${context.organization.id}:${scenario.id}`}
         initialSiteId={scenario.siteId}

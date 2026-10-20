@@ -6,6 +6,7 @@ import {
   scenarios,
   assumptionSets,
   calculationRuns,
+  customers,
 } from "@/db/schema";
 import type { PreviewResult } from "@/domain/schema";
 import { normalizePlanDraft, type PlanDraft } from "./plan-draft";
@@ -327,6 +328,8 @@ export interface ScenarioDetail {
   status: string;
   siteId: string;
   siteName: string;
+  /** The customer the project belongs to, when it has one. */
+  customer: { id: string; name: string } | null;
   organizationId: string;
   assumptionSetId: string | null;
   assumptionVersion: number | null;
@@ -354,11 +357,18 @@ export async function getScenario(
       status: scenarios.status,
       siteId: sites.id,
       siteName: sites.name,
+      customerId: customers.id,
+      customerName: customers.name,
       organizationId: sites.organizationId,
       activeAssumptionSetId: scenarios.activeAssumptionSetId,
     })
     .from(scenarios)
     .innerJoin(sites, eq(scenarios.siteId, sites.id))
+    .leftJoin(customers, and(
+      eq(customers.id, sites.customerId),
+      eq(customers.organizationId, organizationId),
+      isNull(customers.deletedAt),
+    ))
     .where(
       and(
         eq(scenarios.id, scenarioId),
@@ -418,6 +428,9 @@ export async function getScenario(
     status: scenario.status,
     siteId: scenario.siteId,
     siteName: scenario.siteName,
+    customer: scenario.customerId && scenario.customerName
+      ? { id: scenario.customerId, name: scenario.customerName }
+      : null,
     organizationId: scenario.organizationId,
     assumptionSetId: scenario.activeAssumptionSetId,
     assumptionVersion,

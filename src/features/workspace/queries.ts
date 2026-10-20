@@ -11,6 +11,7 @@ import {
   sites,
   scenarios,
   calculationRuns,
+  customers,
   type OrganizationRole,
 } from "@/db/schema";
 import { logger } from "@/lib/observability/logger";
@@ -131,6 +132,8 @@ export async function findOrganizationByDomain(domain: string) {
 export interface SiteListItem {
   id: string;
   name: string;
+  customerId: string | null;
+  customerName: string | null;
   countryCode: string;
   timezone: string;
   gridEnabled: boolean;
@@ -143,11 +146,17 @@ export interface SiteListItem {
 
 const SITE_LIST_LIMIT = 50;
 
-export async function listSites(organizationId: string): Promise<SiteListItem[]> {
+/** Projects (sites) of an organization, newest first; optionally only one customer's. */
+export async function listSites(
+  organizationId: string,
+  filter: { customerId?: string } = {},
+): Promise<SiteListItem[]> {
   const rows = await db()
     .select({
       id: sites.id,
       name: sites.name,
+      customerId: customers.id,
+      customerName: customers.name,
       countryCode: sites.countryCode,
       timezone: sites.timezone,
       gridEnabled: sites.gridEnabled,
@@ -162,8 +171,20 @@ export async function listSites(organizationId: string): Promise<SiteListItem[]>
       scenarios,
       and(eq(scenarios.siteId, sites.id), isNull(scenarios.deletedAt)),
     )
-    .where(and(eq(sites.organizationId, organizationId), isNull(sites.deletedAt)))
-    .groupBy(sites.id)
+    .leftJoin(
+      customers,
+      and(
+        eq(customers.id, sites.customerId),
+        eq(customers.organizationId, organizationId),
+        isNull(customers.deletedAt),
+      ),
+    )
+    .where(and(
+      eq(sites.organizationId, organizationId),
+      isNull(sites.deletedAt),
+      filter.customerId ? eq(sites.customerId, filter.customerId) : undefined,
+    ))
+    .groupBy(sites.id, customers.id)
     .orderBy(desc(sites.createdAt))
     .limit(SITE_LIST_LIMIT);
   return rows;

@@ -125,38 +125,41 @@ export function SolarCalculator({ tariffs, defaultTariff, monthlyPeakSunHours, r
             <Field label="Backup hours">{id => <input id={id} inputMode="decimal" value={backupHours} onChange={e => setBackupHours(e.target.value)} />}</Field>
           </div>
         </fieldset>
-        <fieldset>
-          <legend>EV charging</legend>
-          <Field label="Vehicle type">{id => <select id={id} value={evType} onChange={e => setEvType(e.target.value as EvTypeId)}>{EV_TYPES.map(t => <option key={t.id} value={t.id}>{t.label}</option>)}</select>}</Field>
-          <div className={styles.calcPair}>
-            <Field label="Number of vehicles">{id => <input id={id} inputMode="numeric" value={evCount} onChange={e => setEvCount(e.target.value)} />}</Field>
-            <Field label="Km per vehicle per day">{id => <input id={id} inputMode="decimal" value={evKm} onChange={e => setEvKm(e.target.value)} />}</Field>
-          </div>
-          <div className={styles.calcToggle} role="radiogroup" aria-label="Charging time">
-            <button type="button" role="radio" aria-checked={evDaytime} onClick={() => setEvDaytime(true)}>Charges by day</button>
-            <button type="button" role="radio" aria-checked={!evDaytime} onClick={() => setEvDaytime(false)}>Charges at night</button>
-          </div>
-        </fieldset>
-        <fieldset>
-          <legend>Targets</legend>
-          <Field label={`Cover ${coverage}% of the use solar can serve`}>{id => <input id={id} type="range" min={20} max={100} step={5} value={coverage} onChange={e => setCoverage(Number(e.target.value))} />}</Field>
-          <Field label="Supplier quote, optional (KES)" hint="Enter a total installed price to see simple payback.">
-            {id => (
-              <>
-                <input id={id} inputMode="decimal" placeholder="e.g. 850000" value={quote} onChange={e => setQuote(e.target.value)} />
-                {benchmarkTurnkeyKes > 0 && !quote.trim() && (
-                  <button
-                    type="button"
-                    className={styles.quoteBenchmarkButton}
-                    onClick={() => setQuote(String(benchmarkTurnkeyKes))}
-                  >
-                    Use market benchmark (~{kes(benchmarkTurnkeyKes)})
-                  </button>
-                )}
-              </>
-            )}
-          </Field>
-        </fieldset>
+        <details className={styles.calcMore}>
+          <summary>More options <span>EV charging, solar coverage and a supplier quote</span></summary>
+          <fieldset>
+            <legend>EV charging</legend>
+            <Field label="Vehicle type">{id => <select id={id} value={evType} onChange={e => setEvType(e.target.value as EvTypeId)}>{EV_TYPES.map(t => <option key={t.id} value={t.id}>{t.label}</option>)}</select>}</Field>
+            <div className={styles.calcPair}>
+              <Field label="Number of vehicles">{id => <input id={id} inputMode="numeric" value={evCount} onChange={e => setEvCount(e.target.value)} />}</Field>
+              <Field label="Km per vehicle per day">{id => <input id={id} inputMode="decimal" value={evKm} onChange={e => setEvKm(e.target.value)} />}</Field>
+            </div>
+            <div className={styles.calcToggle} role="radiogroup" aria-label="Charging time">
+              <button type="button" role="radio" aria-checked={evDaytime} onClick={() => setEvDaytime(true)}>Charges by day</button>
+              <button type="button" role="radio" aria-checked={!evDaytime} onClick={() => setEvDaytime(false)}>Charges at night</button>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Targets</legend>
+            <Field label={`Cover ${coverage}% of the use solar can serve`}>{id => <input id={id} type="range" min={20} max={100} step={5} value={coverage} onChange={e => setCoverage(Number(e.target.value))} />}</Field>
+            <Field label="Supplier quote, optional (KES)" hint="Enter a total installed price to see simple payback.">
+              {id => (
+                <>
+                  <input id={id} inputMode="decimal" placeholder="e.g. 850000" value={quote} onChange={e => setQuote(e.target.value)} />
+                  {benchmarkTurnkeyKes > 0 && !quote.trim() && (
+                    <button
+                      type="button"
+                      className={styles.quoteBenchmarkButton}
+                      onClick={() => setQuote(String(benchmarkTurnkeyKes))}
+                    >
+                      Use market benchmark (~{kes(benchmarkTurnkeyKes)})
+                    </button>
+                  )}
+                </>
+              )}
+            </Field>
+          </fieldset>
+        </details>
       </form>
 
       <div ref={results} id={resultsId} className={styles.calcResults} aria-live="polite">

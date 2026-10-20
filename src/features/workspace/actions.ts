@@ -7,7 +7,7 @@ import { after } from "next/server";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { auth } from "@/lib/auth";
 import { db } from "@/db";
-import { organizations, organizationMembers, sites, auditEvents } from "@/db/schema";
+import { organizations, organizationMembers, sites, auditEvents, customers } from "@/db/schema";
 import { resolveActor } from "@/lib/authz/membership";
 import { can } from "@/lib/authz/policy";
 import { logger } from "@/lib/observability/logger";
@@ -15,6 +15,7 @@ import { configuredAdminEmails } from "@/lib/config/runtime";
 import { sendEmail } from "@/lib/email/client";
 import { renderAdminUserAlert } from "@/lib/email/templates";
 import { publicAppOrigin } from "@/lib/config/public-origin";
+import { isUniqueViolation } from "@/lib/db-errors";
 import {
   organizationInputSchema,
   siteInputSchema,
@@ -30,16 +31,6 @@ import { getWorkspaceContext } from "./queries";
  * Ids are generated app-side so the multi-insert batch is atomic on the
  * Neon HTTP driver (which has batch-transactions but no interactive ones).
  */
-
-/**
- * Drizzle wraps driver errors; the Postgres error code/constraint live on
- * `error.cause` (verified against @neondatabase/serverless on 2026-07-17).
- */
-function isUniqueViolation(error: unknown, constraint: string): boolean {
-  if (!(error instanceof Error) || !error.cause) return false;
-  const cause = error.cause as { code?: string; constraint?: string };
-  return cause.code === "23505" && cause.constraint === constraint;
-}
 
 async function requireAuthUserId(): Promise<string> {
   const { data: session } = await auth.getSession();
@@ -138,6 +129,37 @@ export async function joinOrganizationAction(
   return { error: "Joining an existing workspace is not available. Each account uses its own workspace." };
 }
 
+/**
+ * Works out which customer a new project belongs to from the form: none,
+ * an existing customer of this organization, or a new one typed by name
+ * (reusing a customer that already has that name).
+ */
+async function resolveProjectCustomer(
+  organizationId: string,
+  formData: FormData,
+): Promise<{ customerId: string | null; create?: string } | { error: string }> {
+  const choice = formData.get("customerId");
+  if (typeof choice !== "string" || choice === "") return { customerId: null };
+  if (choice === "new") {
+    const raw = formData.get("newCustomerName");
+    const name = typeof raw === "string" ? raw.trim() : "";
+    if (!name) return { error: "Enter the new customer's name." };
+    if (name.length > 200) return { error: "Customer name is too long." };
+    const existing = await db().select({ id: customers.id }).from(customers).where(and(
+      eq(customers.organizationId, organizationId),
+      isNull(customers.deletedAt),
+      sql`lower(${customers.name}) = lower(${name})`,
+    )).limit(1);
+    return existing[0] ? { customerId: existing[0].id } : { customerId: crypto.randomUUID(), create: name };
+  }
+  const existing = await db().select({ id: customers.id }).from(customers).where(and(
+    eq(customers.id, choice),
+    eq(customers.organizationId, organizationId),
+    isNull(customers.deletedAt),
+  )).limit(1);
+  return existing[0] ? { customerId: existing[0].id } : { error: "That customer was not found." };
+}
+
 export async function createSiteAction(
   _previous: ActionState,
   formData: FormData,
@@ -164,32 +186,57 @@ export async function createSiteAction(
     return { error: "You don't have permission to create sites." };
   }
 
+  const customer = await resolveProjectCustomer(organizationId, formData);
+  if ("error" in customer) return { error: customer.error };
+  if (customer.create && !can(actor, "customer.create", { organizationId })) {
+    return { error: "You don't have permission to add customers." };
+  }
+
   const siteId = crypto.randomUUID();
+  const insertSite = db().insert(sites).values({
+    id: siteId,
+    organizationId,
+    customerId: customer.customerId,
+    name: parsed.data.name,
+    countryCode: parsed.data.countryCode,
+    timezone: parsed.data.timezone,
+    gridEnabled: parsed.data.gridEnabled,
+    solarEnabled: parsed.data.solarEnabled,
+    evChargingEnabled: parsed.data.evChargingEnabled,
+    waterPumpingEnabled: parsed.data.waterPumpingEnabled,
+    waterSourceType: parsed.data.waterPumpingEnabled ? "borehole" : null,
+  });
+  const auditSite = db().insert(auditEvents).values({
+    organizationId,
+    authUserId,
+    action: "site.create",
+    subjectType: "site",
+    subjectId: siteId,
+  });
   try {
-    await db().batch([
-      db().insert(sites).values({
-        id: siteId,
-        organizationId,
-        name: parsed.data.name,
-        countryCode: parsed.data.countryCode,
-        timezone: parsed.data.timezone,
-        gridEnabled: parsed.data.gridEnabled,
-        solarEnabled: parsed.data.solarEnabled,
-        evChargingEnabled: parsed.data.evChargingEnabled,
-        waterPumpingEnabled: parsed.data.waterPumpingEnabled,
-        waterSourceType: parsed.data.waterPumpingEnabled ? "borehole" : null,
-      }),
-      db().insert(auditEvents).values({
-        organizationId,
-        authUserId,
-        action: "site.create",
-        subjectType: "site",
-        subjectId: siteId,
-      }),
-    ]);
+    if (customer.create && customer.customerId) {
+      // The customer row goes first so the project's reference to it holds.
+      await db().batch([
+        db().insert(customers).values({ id: customer.customerId, organizationId, name: customer.create }),
+        db().insert(auditEvents).values({
+          organizationId,
+          authUserId,
+          action: "customer.create",
+          subjectType: "customer",
+          subjectId: customer.customerId,
+        }),
+        insertSite,
+        auditSite,
+      ]);
+    } else {
+      await db().batch([insertSite, auditSite]);
+    }
   } catch (error) {
     if (isUniqueViolation(error, "sites_org_name_unique")) {
-      return { error: "A site with that name already exists." };
+      return { error: "A project with that name already exists." };
+    }
+    if (isUniqueViolation(error, "customers_org_name_unique")) {
+      return { error: "That customer was just added by someone else. Choose them from the list." };
     }
     logger.error("workspace: site create failed", {
       reason: error instanceof Error ? error.message : "unknown",
@@ -199,6 +246,7 @@ export async function createSiteAction(
 
   revalidatePath("/workspace");
   revalidatePath("/workspace/projects");
+  revalidatePath("/workspace/customers", "layout");
   // Take the user straight to the next useful step for the new project
   // instead of back to the list they just came from.
   const { gridEnabled, solarEnabled, evChargingEnabled, waterPumpingEnabled } = parsed.data;

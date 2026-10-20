@@ -16,15 +16,9 @@ import { safeQuery } from "@/features/workspace/safe-query";
 import { DegradedNotice } from "@/features/workspace/components/degraded-notice";
 import { SkeletonCards } from "@/features/workspace/components/page-skeleton";
 import { NewSiteForm } from "@/features/workspace/components/new-site-form";
-import { SiteSystemsForm } from "@/features/workspace/components/site-systems-form";
-import { SiteDeleteButton } from "@/features/workspace/components/site-delete-button";
+import { ProjectCard } from "@/features/workspace/components/project-card";
 import { SUPPORTED_MARKETS } from "@/features/workspace/schemas";
-import { nextStepFor, presentNextStep } from "@/features/workspace/next-step";
-import {
-  enabledSystemIds,
-  hasEnergySystems,
-  systemById,
-} from "@/features/workspace/systems";
+import { listCustomerOptions } from "@/features/customers/queries";
 
 export const dynamic = "force-dynamic";
 
@@ -41,11 +35,13 @@ async function ProjectsListContent({
   cursor,
   compareWith,
   canCreate,
+  canDelete,
 }: {
   organizationId: string;
   cursor?: string;
   compareWith?: string;
   canCreate: boolean;
+  canDelete: boolean;
 }) {
   const listsResult = await safeQuery("projects lists", () =>
     Promise.all([
@@ -53,10 +49,11 @@ async function ProjectsListContent({
       listScenarios(organizationId, cursor),
       latestScenarioPerSite(organizationId),
       listPortfolioRuns(organizationId),
+      listCustomerOptions(organizationId),
     ]),
   );
   if (!listsResult.ok) return <DegradedNotice />;
-  const [siteList, scenarioPage, latestScenarioBySite, portfolioRuns] = listsResult.data;
+  const [siteList, scenarioPage, latestScenarioBySite, portfolioRuns, customerOptions] = listsResult.data;
   const marketLabel = (code: string) =>
     SUPPORTED_MARKETS.find((m) => m.countryCode === code)?.label ?? code;
 
@@ -96,56 +93,17 @@ async function ProjectsListContent({
           </div>
         ) : (
           <ul className="project-card-grid">
-            {siteList.map((site) => {
-              const latest = latestScenarioBySite.get(site.id);
-              const next = latest ? presentNextStep(nextStepFor(latest)) : null;
-              return (
-                <li className="project-card" key={site.id}>
-                  <div className="project-card-main">
-                    <div className="project-card-heading">
-                      <div>
-                        <h3>{site.name}</h3>
-                        <p className="ws-muted">{marketLabel(site.countryCode)}</p>
-                      </div>
-                      <span className="project-count">
-                        {site.scenarioCount === 0
-                          ? "Not assessed"
-                          : `${site.scenarioCount} saved ${site.scenarioCount === 1 ? "option" : "options"}`}
-                      </span>
-                    </div>
-                    <div className="site-system-badges">
-                      {enabledSystemIds(site).map((id) => (
-                        <span className="ws-badge" key={id}>{systemById(id).shortLabel}</span>
-                      ))}
-                    </div>
-                  </div>
-                  <div className="project-card-actions">
-                    {next ? (
-                      <>
-                        {next.primary ? (
-                          <Link className="primary-button" href={next.primary.href}>{next.primary.label}</Link>
-                        ) : (
-                          <span className="ws-badge" role="status">{next.status}</span>
-                        )}
-                        {next.secondary && (
-                          <Link className="text-link" href={next.secondary.href}>{next.secondary.label}</Link>
-                        )}
-                      </>
-                    ) : hasEnergySystems(site) ? (
-                      <Link className="primary-button" href={`/workspace/plan?site=${site.id}`}>Start assessment</Link>
-                    ) : null}
-                    {site.waterPumpingEnabled && <Link className="text-link" href={`/workspace/water?site=${site.id}`}>Open water plan</Link>}
-                    {canCreate && (
-                      <details className="project-settings">
-                        <summary>Change included systems</summary>
-                        <SiteSystemsForm site={site} />
-                      </details>
-                    )}
-                    {canCreate && <SiteDeleteButton siteId={site.id} />}
-                  </div>
-                </li>
-              );
-            })}
+            {siteList.map((site) => (
+              <ProjectCard
+                key={site.id}
+                site={site}
+                latest={latestScenarioBySite.get(site.id)}
+                marketLabel={marketLabel(site.countryCode)}
+                canEdit={canCreate}
+                canDelete={canDelete}
+                customers={customerOptions}
+              />
+            ))}
           </ul>
         )}
       </section>
@@ -203,6 +161,10 @@ export default async function ProjectsPage({
 
   const params = await searchParams;
   const canCreate = organization.role !== "viewer";
+  const canDelete = organization.role === "owner" || organization.role === "admin";
+  const customerOptions = canCreate
+    ? await safeQuery("customer options", () => listCustomerOptions(organization.id))
+    : null;
   // Open the create form straight away when asked to, or when there is
   // nothing else on the page to do yet.
   let openCreate = params.new === "1";
@@ -224,7 +186,7 @@ export default async function ProjectsPage({
         </div>
         {canCreate && (
           <ProjectCreateDialog defaultOpen={openCreate}>
-            <NewSiteForm />
+            <NewSiteForm customers={customerOptions?.ok ? customerOptions.data : []} />
           </ProjectCreateDialog>
         )}
       </header>
@@ -235,6 +197,7 @@ export default async function ProjectsPage({
           cursor={params.cursor}
           compareWith={params.compare}
           canCreate={canCreate}
+          canDelete={canDelete}
         />
       </Suspense>
     </main>

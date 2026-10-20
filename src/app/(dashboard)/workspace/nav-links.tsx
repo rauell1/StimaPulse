@@ -9,7 +9,8 @@ import { isDestinationActive, type NavDestination as Destination } from "./nav-a
 // Quotes and costs is reached from inside each option (project journey,
 // proposal toolbar), so it has no sidebar entry of its own.
 const WORK_DESTINATIONS: readonly Destination[] = [
-  { href: "/workspace", label: "Home", description: "Your projects and next step", exact: true },
+  { href: "/workspace", label: "Home", description: "Your next step and recent work", exact: true },
+  { href: "/workspace/customers", label: "Customers", description: "Everyone you plan for, with their projects" },
   { href: "/workspace/projects", label: "Projects", description: "Sites, options, and reports", also: ["/workspace/decisions"] },
   { href: "/workspace/quick-sizing", label: "Quick quote", description: "Equipment, price and payback on one screen" },
   { href: "/workspace/plan", label: "Full assessment", description: "Calculated, saved and ready for a proposal", emphasized: true },
@@ -77,10 +78,10 @@ export function WorkspaceNavLinks({ role, isSuperAdmin = false }: { role: Organi
               href={destination.href}
               className={`${isActive(destination) ? "active" : ""}${destination.emphasized ? " emphasized" : ""}`.trim() || undefined}
               aria-current={isActive(destination) ? "page" : undefined}
+              title={destination.description}
               onClick={mobile ? () => mobileMenuRef.current?.removeAttribute("open") : undefined}
             >
               <span>{destination.label}</span>
-              <small>{destination.description}</small>
             </Link>
           </li>
         ))}

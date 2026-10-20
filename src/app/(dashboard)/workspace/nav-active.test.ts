@@ -41,4 +41,11 @@ describe("isDestinationActive", () => {
     expect(isDestinationActive(fullAssessment, "/workspace/plan")).toBe(true);
     expect(isDestinationActive(fullAssessment, "/workspace/quick-sizing")).toBe(false);
   });
+
+  it("keeps Customers active on a customer's own page", () => {
+    const customers = { href: "/workspace/customers", label: "Customers", description: "" };
+    expect(isDestinationActive(customers, "/workspace/customers")).toBe(true);
+    expect(isDestinationActive(customers, "/workspace/customers/3f6c2b1e-0000-4000-8000-000000000000")).toBe(true);
+    expect(isDestinationActive(customers, "/workspace/projects")).toBe(false);
+  });
 });
