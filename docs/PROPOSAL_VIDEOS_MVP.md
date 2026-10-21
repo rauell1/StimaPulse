@@ -1,6 +1,9 @@
 # Proposal videos MVP
 
-Status: proposed, decisions confirmed on 21 October 2026. Not yet built.
+Status: decisions confirmed on 21 October 2026. The video template is built
+(`services/video-templates/proposal-v1/`) with sample renders in
+[visuals/proposal-video](visuals/proposal-video/); the render pipeline and
+workspace button are not built yet.
 
 Turn every saved StimaPulse assessment into a short, StimaPulse-branded video
 that shows the customer's system, cost, savings and payback, ready to send on
@@ -19,9 +22,8 @@ used for the [promo video](VISUAL_GUIDE.md#promo-video).
 
 > **Branding rule note.** `AGENTS.md` says customer proposals and reports keep
 > the customer organization's branding. Proposal videos are a deliberate
-> exception decided by the product owner. Record that exception in `AGENTS.md`
-> before implementation so later changes do not "fix" the video back to
-> organization branding. Word and PDF proposals are unchanged.
+> exception decided by the product owner, now recorded in `AGENTS.md`. Word and
+> PDF proposals are unchanged.
 
 ## Why
 
@@ -197,7 +199,7 @@ for visual regression.
 
 | Week | Work |
 |---|---|
-| 1 | Template: seven scenes in both formats, variable contract, fixtures, `lint` and `check` in CI. Add the branding exception to `AGENTS.md`. |
+| 1 | Template: seven scenes in both formats, variable contract, fixtures, `lint` and `check` in CI. Branding exception in `AGENTS.md`. Done except CI wiring. |
 | 2 | Pipeline: `video_renders` migration, QStash job, HyperFrames Cloud render, webhook, private Blob storage, retry and idempotency. |
 | 3 | Product: Create video, format choice, status, download and share link, Pro gating, allowance, audit events, error states. |
 | 4 | Pilot with the confirmed installer organization; measure, collect feedback, choose what follows (voiceover, Kiswahili, captions). |

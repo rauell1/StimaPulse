@@ -1,0 +1,21 @@
+[
+  {"id":"customerName","type":"string","label":"Customer name","description":"Name of the customer the proposal is for.","default":"Your business"},
+  {"id":"siteName","type":"string","label":"Site","description":"Site name or location of the installation.","default":"Nairobi"},
+  {"id":"currency","type":"string","label":"Currency code","description":"Project currency shown before every amount, for example KES.","default":"KES"},
+  {"id":"monthlyKwh","type":"number","label":"Monthly electricity use (kWh)","default":1000},
+  {"id":"monthlyBill","type":"number","label":"Monthly electricity bill","description":"Whole currency units.","default":30000},
+  {"id":"pvKwp","type":"number","label":"Solar size (kWp)","default":6},
+  {"id":"panelCount","type":"number","label":"Number of panels","default":11},
+  {"id":"batteryKwh","type":"number","label":"Battery size (kWh)","description":"0 hides the battery card.","default":0},
+  {"id":"inverterKw","type":"number","label":"Inverter size (kW)","default":5},
+  {"id":"upfrontCost","type":"number","label":"Upfront cost","description":"Whole currency units.","default":700000},
+  {"id":"year1Savings","type":"number","label":"First-year savings","description":"Whole currency units, before maintenance and replacement costs.","default":200000},
+  {"id":"paybackYears","type":"number","label":"Payback (years)","default":3.5},
+  {"id":"tariffSource","type":"string","label":"Electricity price source","default":"KPLC schedule of tariffs"},
+  {"id":"tariffDate","type":"string","label":"Electricity price date","default":"1 Oct 2026"},
+  {"id":"runDate","type":"string","label":"Calculation date","default":"21 Oct 2026"},
+  {"id":"contactName","type":"string","label":"Sender name","description":"Person the customer should contact next.","default":"Your StimaPulse contact"},
+  {"id":"contactPhone","type":"string","label":"Sender phone","default":"+254 700 000 000"},
+  {"id":"proposalRef","type":"string","label":"Proposal reference","default":"SP-0000"},
+  {"id":"sampleLabel","type":"string","label":"Sample label","description":"Shown in the corner when not empty; use for demo renders with illustrative figures.","default":""}
+]

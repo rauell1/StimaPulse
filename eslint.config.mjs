@@ -34,6 +34,7 @@ const eslintConfig = defineConfig([
     "services/**/.venv/**",
     // Rendered visuals and the bundled HyperFrames runtime; not project source.
     "docs/visuals/**",
+    "services/video-templates/*/assets/vendor/**",
   ]),
 ]);
 

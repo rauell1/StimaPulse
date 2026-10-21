@@ -1,0 +1,7 @@
+:root { --w: 1920px; --h: 1080px; --pad: 120px 160px; --pad-y: 90px; --gap: 64px;
+  --eyebrow: 26px; --h1: 120px; --h2: 96px; --sub: 40px; --logo: 150px;
+  --k: 24px; --v: 84px; --d: 28px; --big: 150px; --note: 44px; --phone: 56px; }
+.cards.two { grid-template-columns: repeat(2, 1fr); }
+.cards.three { grid-auto-flow: column; grid-auto-columns: 1fr; }
+.pair { grid-template-columns: 1fr 1fr; }
+.pair .big { font-size: 112px; }

@@ -18,3 +18,8 @@ platform name. Neon Auth delivery requires the documented branded webhook setup.
 Keep the embedded email logo synchronized with the canonical website asset and
 verify the logo regression test after brand changes. Customer proposals and
 reports retain the customer's organization branding as separately required.
+
+Exception: proposal videos (see `docs/PROPOSAL_VIDEOS_MVP.md`) use StimaPulse
+branding, by product owner decision. Use the canonical S pulse logo and the
+StimaPulse colour tokens; show the customer's name and the sender's contact
+details as content, never as branding. Word and PDF proposals are unaffected.
