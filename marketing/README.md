@@ -9,7 +9,8 @@ live product. Open `marketing/index.html` to browse and download everything.
 | Path | What it is |
 |---|---|
 | `film/` | The 37 second brand film. A canvas page that draws any moment with `window.renderAt(t)` and lays every scene out from the screen's aspect ratio, so one film plays at any size. Open `film/index.html` to watch it live. |
-| `audio.mjs` | The original soundtrack, synthesised on the film's cue sheet and normalised to -14 LUFS. No samples or licences. |
+| `audio.mjs` | The original music, synthesised on the film's cue sheet. When a voiceover is present it is mixed on top with the music ducking under it, normalised to -14 LUFS. No samples or licences. |
+| `voiceover.json`, `voiceover.py` | The voiceover script with a cue for each line, and the generator that speaks it with Kokoro, an open-weight (Apache 2.0) voice model that runs locally. |
 | `render.mjs` | Renders the film to MP4 in 16:9, 9:16, 1:1 and 4:5, with poster frames. |
 | `social/cards.html` | One responsive template for the social cards and the A4 flyer. `?card=hero&w=1200&h=630` renders any design at any size. |
 | `stills.mjs` | Renders every card at each platform size, plus the flyer as PNG and print PDF. |
@@ -28,6 +29,18 @@ node marketing/render.mjs --formats=portrait --scale=0.5   # quick preview of on
 node marketing/render.mjs --stills=2.5,16,35 --formats=landscape   # check frames as PNG
 node marketing/stills.mjs                              # social cards and flyer
 ```
+
+To change the voiceover, edit `voiceover.json` (each line has a start time and a
+deadline) and regenerate it before rendering. Setup steps are at the top of
+`voiceover.py`; the model files come from GitHub, so no account is needed.
+
+```bash
+.venv/bin/python marketing/voiceover.py --model-dir <model folder>   # writes out/voiceover.wav
+.venv/bin/python marketing/voiceover.py --voice bf_emma ...          # try another voice
+node marketing/render.mjs                                            # films pick it up
+```
+
+Without `out/voiceover.wav` the films render with music only.
 
 ## Film storyboard
 

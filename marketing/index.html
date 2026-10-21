@@ -82,7 +82,7 @@
   <div class="hero">
     <div>
       <h1>One bill in. <em>Every screen</em> covered.</h1>
-      <p class="lead">A 37-second brand film with an original soundtrack, cut for every screen, plus social cards, an A4 flyer and copy ready to post. The player picks the format that fits your device. Turn your phone to switch.</p>
+      <p class="lead">A 37-second brand film with a voiceover and original music, cut for every screen, plus social cards, an A4 flyer and copy ready to post. The player picks the format that fits your device. Turn your phone to switch.</p>
     </div>
     <div class="controls" role="group" aria-label="Film format">
       <div class="seg" id="fmt">
@@ -195,8 +195,8 @@
     <div class="tile"><img src="out/stimapulse-film-${k}-poster.jpg" alt="${v.label} poster frame" loading="lazy">
       <h3>${v.label}</h3><small>${v.use} · ${v.size}</small>
       <div class="row"><a class="btn" href="out/stimapulse-film-${k}.mp4" download>Download MP4</a><a class="btn ghost" href="out/stimapulse-film-${k}-poster.jpg" download>Poster</a></div></div>`).join("") +
-    `<div class="tile"><h3>Soundtrack</h3><small>Original, synthesised for the film. Royalty free.</small><audio controls preload="none" src="out/soundtrack.mp3" style="width:100%"></audio>
-      <div class="row"><a class="btn ghost" href="out/soundtrack.mp3" download>Download MP3</a></div></div>`;
+    `<div class="tile"><h3>Soundtrack</h3><small>Voiceover over original music, as in the film. Royalty free.</small><audio controls preload="none" src="out/soundtrack.mp3" style="width:100%"></audio>
+      <div class="row"><a class="btn ghost" href="out/soundtrack.mp3" download>Full mix</a><a class="btn ghost" href="out/music.mp3" download>Music only</a><a class="btn ghost" href="out/voiceover.mp3" download>Voice only</a></div></div>`;
 
   const SIZES = { og: "Link preview (Open Graph)", "x-post": "X post", square: "Square post", feed: "4:5 feed post", story: "Story and Status", "linkedin-banner": "LinkedIn banner", "x-header": "X header", "facebook-cover": "Facebook cover" };
   const CARDS = { hero: "Brand", answers: "Four answers", bill: "Rising bill", quotes: "Supplier quotes", workspace: "Workspace" };
@@ -223,7 +223,7 @@
     ["Instagram and TikTok caption", "The power bill keeps climbing. Then the grid goes down and the generator burns cash. ⚡\n\nOne bill in, four answers out: solar size, backup, savings and payback in KES. Free calculator at stimapulse.com (link in bio).\n\n#Solar #Kenya #SolarKenya #SmallBusiness #EnergySavings #BatteryBackup"],
     ["WhatsApp message", "Hi! Before you get a solar quote, try this free calculator. Enter your monthly KPLC bill and it shows the system size, battery backup, savings and payback in about a minute: https://stimapulse.com"],
     ["Email", "Subject: What would solar save your business?\nPreview: One electricity bill in, four answers out.\n\nEnter this month's KPLC bill and StimaPulse shows the solar size, battery backup, monthly savings and payback in about a minute. Free, no sign-up.\n\nTry the free calculator: https://stimapulse.com"],
-    ["Video voiceover (optional, 37 s)", "Every month, the power bill keeps climbing. And when the grid goes down, the generator burns cash.\nStimaPulse. Energy decisions, made simple.\nOne bill in. Four answers out: solar size, backup, savings and payback.\nWorked out hour by hour, with plans your team can act on.\nCompare supplier quotes on one basis.\nStart with this month's bill, at stimapulse.com."],
+    ["Film voiceover (37 s)", "Every month, the power bill keeps climbing.\nAnd when the grid goes down, the generator burns cash.\nStimaPulse. Energy decisions, made simple.\nOne bill in. Your solar size, backup, savings and payback, in about a minute.\nGo deeper, and it's worked out hour by hour, for a full year.\nWith proposals and parts lists your team can act on.\nThen compare supplier quotes on one basis.\nStart with this month's bill. Try it free at stimapulse.com."],
     ["Disclaimer line", "Figures are illustrative: the free calculator's estimate for a typical Small Commercial business on a KES 60,000 monthly bill. Confirm with a site survey."],
   ];
   document.getElementById("copyBank").innerHTML = COPY.map(([h, t], i) => `<article><header><h3>${h}</h3><button type="button" data-i="${i}">Copy</button></header><pre>${t.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</pre></article>`).join("");

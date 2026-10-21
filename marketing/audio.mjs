@@ -2,7 +2,7 @@
 // every sound is generated here on the same cue sheet as film/film.js, then
 // normalised to -14 LUFS (streaming loudness) by ffmpeg.
 //
-//   node marketing/audio.mjs      writes marketing/out/soundtrack.wav and .mp3
+//   node marketing/audio.mjs      writes marketing/out/music.* and soundtrack.* (with voiceover.wav when present)
 
 import fs from "node:fs";
 import path from "node:path";
@@ -106,18 +106,37 @@ function writeWav(file) {
   fs.writeFileSync(file, buf);
 }
 
+// Music is written as music.wav/.mp3. When out/voiceover.wav exists (see
+// voiceover.py) it is cleaned up, the music ducks under it, and the mix becomes
+// the film's soundtrack; otherwise the soundtrack is the music alone.
 export async function buildSoundtrack(outDir) {
   fs.mkdirSync(outDir, { recursive: true });
-  const raw = path.join(outDir, "soundtrack-raw.wav"), wav = path.join(outDir, "soundtrack.wav"), mp3 = path.join(outDir, "soundtrack.mp3");
+  const raw = path.join(outDir, "soundtrack-raw.wav"), vo = path.join(outDir, "voiceover.wav");
   writeWav(raw);
-  const norm = ["-af", "loudnorm=I=-14:TP=-1.5:LRA=11"];
-  for (const [out, codec] of [[wav, ["-c:a", "pcm_s16le"]], [mp3, ["-c:a", "libmp3lame", "-b:a", "192k"]]]) {
-    const r = spawnSync("ffmpeg", ["-y", "-loglevel", "error", "-i", raw, ...norm, "-ar", "48000", ...codec, out]);
+  const norm = "loudnorm=I=-14:TP=-1.5:LRA=11";
+  const ffmpeg = (inputs, filter, out, codec) => {
+    const r = spawnSync("ffmpeg", ["-y", "-loglevel", "error", ...inputs.flatMap((i) => ["-i", i]), ...filter, "-ar", "48000", ...codec, out]);
     if (r.status) throw new Error(String(r.stderr));
+  };
+  const encode = (inputs, filter, name) => {
+    ffmpeg(inputs, filter, path.join(outDir, `${name}.wav`), ["-c:a", "pcm_s16le"]);
+    ffmpeg(inputs, filter, path.join(outDir, `${name}.mp3`), ["-c:a", "libmp3lame", "-b:a", "192k"]);
+  };
+  encode([raw], ["-af", norm], "music");
+  if (fs.existsSync(vo)) {
+    const mix = [
+      "[1:a]aresample=48000,aformat=channel_layouts=stereo,highpass=f=80,equalizer=f=3200:t=q:w=1:g=2,",
+      "acompressor=threshold=-22dB:ratio=3:attack=5:release=150:makeup=2,volume=2.2,asplit=2[vo][key];",
+      "[0:a][key]sidechaincompress=threshold=0.008:ratio=14:attack=25:release=450[bed];",
+      `[bed][vo]amix=inputs=2:normalize=0,${norm}`,
+    ].join("");
+    encode([path.join(outDir, "music.wav"), vo], ["-filter_complex", mix], "soundtrack");
+  } else {
+    encode([raw], ["-af", norm], "soundtrack");
   }
   fs.rmSync(raw);
-  console.log(`wrote ${path.relative(process.cwd(), wav)} and .mp3`);
-  return wav;
+  console.log(`wrote ${path.relative(process.cwd(), outDir)}/soundtrack and music (.wav, .mp3)${fs.existsSync(vo) ? " with voiceover" : ""}`);
+  return path.join(outDir, "soundtrack.wav");
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
