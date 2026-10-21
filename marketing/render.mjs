@@ -34,7 +34,7 @@ const formats = (args.formats ? String(args.formats).split(",") : Object.keys(FO
 const scale = Number(args.scale || 1);
 const fps = Number(args.fps || 30);
 
-const MIME = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".woff2": "font/woff2", ".jpg": "image/jpeg", ".png": "image/png", ".svg": "image/svg+xml", ".m4a": "audio/mp4" };
+const MIME = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".woff2": "font/woff2", ".jpg": "image/jpeg", ".png": "image/png", ".svg": "image/svg+xml", ".mp3": "audio/mpeg" };
 function serve() {
   return new Promise((resolve) => {
     const srv = http.createServer((req, res) => {

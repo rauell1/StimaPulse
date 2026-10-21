@@ -2,7 +2,7 @@
 // every sound is generated here on the same cue sheet as film/film.js, then
 // normalised to -14 LUFS (streaming loudness) by ffmpeg.
 //
-//   node marketing/audio.mjs      writes marketing/out/soundtrack.wav and .m4a
+//   node marketing/audio.mjs      writes marketing/out/soundtrack.wav and .mp3
 
 import fs from "node:fs";
 import path from "node:path";
@@ -108,15 +108,15 @@ function writeWav(file) {
 
 export async function buildSoundtrack(outDir) {
   fs.mkdirSync(outDir, { recursive: true });
-  const raw = path.join(outDir, "soundtrack-raw.wav"), wav = path.join(outDir, "soundtrack.wav"), m4a = path.join(outDir, "soundtrack.m4a");
+  const raw = path.join(outDir, "soundtrack-raw.wav"), wav = path.join(outDir, "soundtrack.wav"), mp3 = path.join(outDir, "soundtrack.mp3");
   writeWav(raw);
   const norm = ["-af", "loudnorm=I=-14:TP=-1.5:LRA=11"];
-  for (const [out, codec] of [[wav, ["-c:a", "pcm_s16le"]], [m4a, ["-c:a", "aac", "-b:a", "192k"]]]) {
+  for (const [out, codec] of [[wav, ["-c:a", "pcm_s16le"]], [mp3, ["-c:a", "libmp3lame", "-b:a", "192k"]]]) {
     const r = spawnSync("ffmpeg", ["-y", "-loglevel", "error", "-i", raw, ...norm, "-ar", "48000", ...codec, out]);
     if (r.status) throw new Error(String(r.stderr));
   }
   fs.rmSync(raw);
-  console.log(`wrote ${path.relative(process.cwd(), wav)} and .m4a`);
+  console.log(`wrote ${path.relative(process.cwd(), wav)} and .mp3`);
   return wav;
 }
 

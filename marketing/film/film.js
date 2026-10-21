@@ -696,7 +696,7 @@
     live();
   }
   function live() {
-    const audio = new Audio(base + "../out/soundtrack.m4a"); audio.preload = "auto";
+    const audio = new Audio(base + "../out/soundtrack.mp3"); audio.preload = "auto";
     let start = performance.now(), paused = false, pausedAt = 0, soundOn = false;
     const btnPlay = document.getElementById("play"), btnSound = document.getElementById("sound");
     audio.addEventListener("error", () => { btnSound.hidden = true; });
