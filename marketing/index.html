@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>StimaPulse Marketing Kit</title>
+<meta name="description" content="The StimaPulse brand film in four formats, social cards for every platform, an A4 flyer and ready-to-post copy.">
+<style>
+  @font-face { font-family: "Inter"; src: url("fonts/Inter.woff2") format("woff2"); font-weight: 400 800; font-display: swap; }
+  @font-face { font-family: "Gelasio"; src: url("fonts/Gelasio.woff2") format("woff2"); font-weight: 600 700; font-display: swap; }
+  @font-face { font-family: "Gelasio"; src: url("fonts/Gelasio-Italic.woff2") format("woff2"); font-weight: 600 700; font-style: italic; font-display: swap; }
+  :root {
+    --ink: #13241f; --fg: #13241f; --muted: #5c6b64; --line: #dce3de; --paper: #f5f4ed; --surface: #fff; --soft: #eef2ed;
+    --acid: #d9f95f; --moss: #275d4a; --on-acid: #13241f; --panel: #13241f; --on-panel: #f5f4ed;
+    --serif: Gelasio, Georgia, serif; --sans: Inter, "Segoe UI", Arial, sans-serif;
+    --r: 16px; --gutter: clamp(16px, 4vw, 48px);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --fg: #e6ede8; --muted: #a3b2ab; --line: #2b3933; --paper: #0f1c18; --surface: #16261f; --soft: #1b2e27; --moss: #7fc4a6; color-scheme: dark; } }
+  :root[data-theme="dark"] { --fg: #e6ede8; --muted: #a3b2ab; --line: #2b3933; --paper: #0f1c18; --surface: #16261f; --soft: #1b2e27; --moss: #7fc4a6; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--fg); font: 400 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: var(--moss); }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 var(--gutter); }
+  header.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 0; }
+  .brand { display: flex; gap: 10px; align-items: center; font: 700 20px/1 var(--sans); letter-spacing: -.03em; color: var(--fg); text-decoration: none; }
+  .brand svg { width: 28px; height: 28px; }
+  .kicker { display: inline-flex; align-items: center; gap: 8px; font: 700 12px/1.3 var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--moss); }
+  .kicker::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--acid); box-shadow: 0 0 0 4px #d9f95f40; }
+  h1, h2, h3 { font-family: var(--serif); font-weight: 700; letter-spacing: -.02em; line-height: 1.08; margin: 0; text-wrap: balance; }
+  h1 { font-size: clamp(36px, 6vw, 68px); } h2 { font-size: clamp(28px, 4vw, 42px); } h3 { font-size: 20px; }
+  h1 em, h2 em { color: var(--moss); }
+  p.lead { font-size: clamp(16px, 1.6vw, 19px); color: var(--muted); max-width: 62ch; }
+  section { padding: clamp(40px, 7vw, 88px) 0; border-top: 1px solid var(--line); }
+  .hero { padding-top: 12px; display: grid; gap: 28px; }
+  .stage { position: relative; border-radius: calc(var(--r) * 1.25); overflow: hidden; background: #0d1a16; box-shadow: 0 30px 80px #13241f33; }
+  .stage video, .stage iframe { display: block; width: 100%; border: 0; background: #0d1a16; }
+  .stage[data-shape="landscape"] video, .stage[data-shape="landscape"] iframe { aspect-ratio: 16 / 9; }
+  .stage[data-shape="portrait"] { max-width: 440px; margin-inline: auto; } .stage[data-shape="portrait"] video, .stage[data-shape="portrait"] iframe { aspect-ratio: 9 / 16; }
+  .stage[data-shape="feed"] { max-width: 560px; margin-inline: auto; } .stage[data-shape="feed"] video, .stage[data-shape="feed"] iframe { aspect-ratio: 4 / 5; }
+  .stage[data-shape="square"] { max-width: 640px; margin-inline: auto; } .stage[data-shape="square"] video, .stage[data-shape="square"] iframe { aspect-ratio: 1; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; }
+  .seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 999px; background: var(--soft); border: 1px solid var(--line); }
+  .seg button, .btn { font: 600 14px/1 var(--sans); border: 0; border-radius: 999px; padding: 11px 16px; min-height: 40px; background: transparent; color: var(--fg); cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: #f5f4ed; }
+  .btn { background: var(--acid); color: var(--on-acid); text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+  .btn.ghost { background: var(--surface); border: 1px solid var(--line); color: var(--fg); }
+  button:focus-visible, a:focus-visible { outline: 2px solid var(--moss); outline-offset: 2px; }
+  .note { font-size: 13px; color: var(--muted); text-align: center; }
+  .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+  .tile { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; display: grid; gap: 10px; align-content: start; }
+  .tile small { color: var(--muted); }
+  .tile img { width: 100%; height: auto; border-radius: 10px; background: var(--soft); }
+  .tile .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .gallery { columns: 3 280px; column-gap: 16px; }
+  .gallery figure { break-inside: avoid; margin: 0 0 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 10px; }
+  .gallery img { width: 100%; height: auto; display: block; border-radius: 8px; }
+  .gallery figcaption { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--muted); padding: 8px 4px 2px; }
+  .filters { margin: 20px 0; }
+  .copy { display: grid; gap: 12px; }
+  .copy article { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 18px 18px 14px; }
+  .copy header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .copy pre { white-space: pre-wrap; font: 400 15px/1.6 var(--sans); margin: 0; color: var(--fg); }
+  .copy button { font: 600 13px/1 var(--sans); border: 1px solid var(--line); background: var(--soft); color: var(--fg); border-radius: 999px; padding: 9px 14px; min-height: 36px; cursor: pointer; }
+  .swatches { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .sw { border-radius: var(--r); border: 1px solid var(--line); overflow: hidden; background: var(--surface); font-size: 13px; }
+  .sw i { display: block; height: 72px; background: var(--c); }
+  .sw div { padding: 10px 12px; } .sw b { display: block; }
+  ul.rules { padding-left: 1.2em; color: var(--muted); } ul.rules li { margin: 6px 0; }
+  footer.end { padding: 40px 0 60px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); }
+  @media (max-width: 560px) { .controls { justify-content: stretch; } .seg { width: 100%; justify-content: center; } }
+  @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="https://stimapulse.com"><svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><path d="M74 18H43C15 18 14 53 35 53L44 42L69 61C89 77 73 82 60 82H24" stroke="#275D4A" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></svg>StimaPulse</a>
+    <span class="kicker">Marketing kit</span>
+  </header>
+
+  <div class="hero">
+    <div>
+      <h1>One bill in. <em>Every screen</em> covered.</h1>
+      <p class="lead">A 37-second brand film with a voiceover and original music, cut for every screen, plus social cards, an A4 flyer and copy ready to post. The player picks the format that fits your device. Turn your phone to switch.</p>
+    </div>
+    <div class="controls" role="group" aria-label="Film format">
+      <div class="seg" id="fmt">
+        <button type="button" data-f="auto" aria-pressed="true">Auto</button>
+        <button type="button" data-f="landscape" aria-pressed="false">16:9</button>
+        <button type="button" data-f="portrait" aria-pressed="false">9:16</button>
+        <button type="button" data-f="feed" aria-pressed="false">4:5</button>
+        <button type="button" data-f="square" aria-pressed="false">1:1</button>
+        <button type="button" data-f="live" aria-pressed="false">Live</button>
+      </div>
+    </div>
+    <div class="stage" id="stage" data-shape="landscape"></div>
+    <p class="note" id="stageNote">Live redraws the film in real time at any window size, from a watch face to a cinema screen.</p>
+  </div>
+
+  <section id="videos">
+    <span class="kicker">Brand film</span>
+    <h2>Four cuts, <em>one story.</em></h2>
+    <p class="lead">Same film, re-laid out for each shape rather than cropped. H.264 with AAC audio at -14 LUFS, ready to upload anywhere.</p>
+    <div class="grid" id="videoGrid"></div>
+  </section>
+
+  <section id="social">
+    <span class="kicker">Social and web</span>
+    <h2>Cards for <em>every platform.</em></h2>
+    <p class="lead">Five designs rendered at each platform's size. Every figure is labelled illustrative, as on the website.</p>
+    <div class="seg filters" id="filters" role="group" aria-label="Filter cards"></div>
+    <div class="gallery" id="gallery"></div>
+  </section>
+
+  <section id="print">
+    <span class="kicker">Print</span>
+    <h2>A4 flyer, <em>print ready.</em></h2>
+    <div class="grid">
+      <div class="tile"><img src="out/social/stimapulse-flyer-a4.png" alt="StimaPulse A4 flyer: Energy decisions, made simple, with the three ways to start" loading="lazy" width="1240" height="1754">
+        <div class="row"><a class="btn" href="out/social/stimapulse-flyer-a4.pdf" download>Download PDF</a><a class="btn ghost" href="out/social/stimapulse-flyer-a4.png" download>PNG</a></div></div>
+    </div>
+  </section>
+
+  <section id="copy">
+    <span class="kicker">Copy bank</span>
+    <h2>Words that <em>match the brand.</em></h2>
+    <p class="lead">Plain language, shillings first, estimates labelled. Copy and paste.</p>
+    <div class="copy" id="copyBank"></div>
+  </section>
+
+  <section id="brand">
+    <span class="kicker">Brand system</span>
+    <h2>Built on the <em>product tokens.</em></h2>
+    <p class="lead">Taken from the product's design tokens, so marketing and the workspace look like one thing.</p>
+    <div class="swatches" id="swatches"></div>
+    <h3 style="margin-top:32px">Rules for every piece</h3>
+    <ul class="rules">
+      <li>Headlines in Gelasio, with the payoff in italic moss (light) or acid (dark). Body in Inter.</li>
+      <li>Lead with cost, savings and payback in KES. Engineering detail is there when people want it.</li>
+      <li>Label every figure as illustrative or an estimate, and say what still needs a site survey.</li>
+      <li>Use the current S pulse logo only, in moss on light or acid on dark. Never stretch or recolour it.</li>
+      <li>No em or en dashes in copy. Use plain punctuation.</li>
+    </ul>
+  </section>
+
+  <footer class="end">Rebuild everything with <code>node marketing/render.mjs</code> and <code>node marketing/stills.mjs</code>. See <code>marketing/README.md</code>.</footer>
+</div>
+
+<script>
+  const FORMATS = {
+    landscape: { label: "16:9 Landscape", use: "YouTube, website hero, presentations, TV", size: "1920 × 1080" },
+    portrait: { label: "9:16 Vertical", use: "Reels, TikTok, Shorts, WhatsApp Status", size: "1080 × 1920" },
+    feed: { label: "4:5 Feed", use: "Instagram and Facebook feed", size: "1080 × 1350" },
+    square: { label: "1:1 Square", use: "LinkedIn, X, feed posts", size: "1080 × 1080" },
+  };
+  const stage = document.getElementById("stage");
+  let choice = "auto";
+
+  // Pick the cut that wastes the least of this screen.
+  function bestFormat() {
+    const ar = innerWidth / innerHeight;
+    if (ar >= 1.25) return "landscape";
+    if (ar <= 0.7) return "portrait";
+    if (ar <= 0.9) return "feed";
+    return "square";
+  }
+  function mount() {
+    const f = choice === "auto" ? bestFormat() : choice;
+    const current = stage.dataset.mounted;
+    if (current === f) return;
+    stage.dataset.mounted = f;
+    if (f === "live") {
+      const shape = bestFormat();
+      stage.dataset.shape = shape;
+      stage.innerHTML = `<iframe src="film/index.html" title="StimaPulse film, drawn live at this size" allow="autoplay" loading="lazy"></iframe>`;
+      return;
+    }
+    stage.dataset.shape = f;
+    const t = stage.querySelector("video")?.currentTime || 0;
+    stage.innerHTML = `<video controls playsinline preload="metadata" poster="out/stimapulse-film-${f}-poster.jpg" aria-label="StimaPulse brand film, ${FORMATS[f].label}">
+      <source src="out/stimapulse-film-${f}.mp4" type="video/mp4"></video>`;
+    if (t) stage.querySelector("video").currentTime = t;
+  }
+  document.getElementById("fmt").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    choice = b.dataset.f;
+    for (const x of e.currentTarget.querySelectorAll("button")) x.setAttribute("aria-pressed", String(x === b));
+    mount();
+  });
+  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (choice === "auto") mount(); }, 150); });
+  mount();
+
+  document.getElementById("videoGrid").innerHTML = Object.entries(FORMATS).map(([k, v]) => `
+    <div class="tile"><img src="out/stimapulse-film-${k}-poster.jpg" alt="${v.label} poster frame" loading="lazy">
+      <h3>${v.label}</h3><small>${v.use} · ${v.size}</small>
+      <div class="row"><a class="btn" href="out/stimapulse-film-${k}.mp4" download>Download MP4</a><a class="btn ghost" href="out/stimapulse-film-${k}-poster.jpg" download>Poster</a></div></div>`).join("") +
+    `<div class="tile"><h3>Soundtrack</h3><small>Voiceover over original music, as in the film. Royalty free.</small><audio controls preload="none" src="out/soundtrack.mp3" style="width:100%"></audio>
+      <div class="row"><a class="btn ghost" href="out/soundtrack.mp3" download>Full mix</a><a class="btn ghost" href="out/music.mp3" download>Music only</a><a class="btn ghost" href="out/voiceover.mp3" download>Voice only</a></div></div>`;
+
+  const SIZES = { og: "Link preview (Open Graph)", "x-post": "X post", square: "Square post", feed: "4:5 feed post", story: "Story and Status", "linkedin-banner": "LinkedIn banner", "x-header": "X header", "facebook-cover": "Facebook cover" };
+  const CARDS = { hero: "Brand", answers: "Four answers", bill: "Rising bill", quotes: "Supplier quotes", workspace: "Workspace" };
+  const DIMS = { og: "1200x630", "x-post": "1600x900", square: "1080x1080", feed: "1080x1350", story: "1080x1920", "linkedin-banner": "1584x396", "x-header": "1500x500", "facebook-cover": "1640x624" };
+  const items = [
+    ...["og", "x-post", "square", "feed", "story", "facebook-cover", "linkedin-banner", "x-header"].map((s) => ["hero", s]),
+    ...["og", "square", "feed", "story"].flatMap((s) => ["answers", "bill", "quotes", "workspace"].map((c) => [c, s])),
+  ];
+  const gallery = document.getElementById("gallery"), filters = document.getElementById("filters");
+  function showCards(filter) {
+    gallery.innerHTML = items.filter(([c]) => filter === "all" || c === filter).map(([c, s]) => {
+      const f = `out/social/stimapulse-${c}-${s}-${DIMS[s]}.png`;
+      return `<figure><img src="${f}" alt="${CARDS[c]} card, ${SIZES[s]}" loading="lazy"><figcaption><span>${CARDS[c]} · ${SIZES[s]} · ${DIMS[s].replace("x", " × ")}</span><a href="${f}" download>PNG</a></figcaption></figure>`;
+    }).join("");
+  }
+  filters.innerHTML = [["all", "All"], ...Object.entries(CARDS)].map(([k, v], i) => `<button type="button" data-c="${k}" aria-pressed="${i === 0}">${v}</button>`).join("");
+  filters.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; for (const x of filters.children) x.setAttribute("aria-pressed", String(x === b)); showCards(b.dataset.c); });
+  showCards("all");
+
+  const COPY = [
+    ["Taglines", "Energy decisions, made simple.\nOne bill in. Four answers out.\nStart with this month's bill.\nBuy the right system once."],
+    ["LinkedIn post", "Most businesses buy solar on a hunch and a sales visit.\n\nStimaPulse starts with your electricity bill instead. In about a minute you see the solar size, the battery for backup, what you would save each month and how long it takes to pay back, using reviewed KPLC tariffs.\n\nWhen you are ready, run a full assessment hour by hour for a year, share the proposal with your board or lender, and compare supplier quotes on one basis.\n\nTry the free calculator: stimapulse.com"],
+    ["X post", "Your KPLC bill already knows what solar would save you.\n\nEnter it once. See solar size, battery backup, monthly savings and payback in about a minute. Free, no sign-up.\n\nstimapulse.com"],
+    ["Instagram and TikTok caption", "The power bill keeps climbing. Then the grid goes down and the generator burns cash. ⚡\n\nOne bill in, four answers out: solar size, backup, savings and payback in KES. Free calculator at stimapulse.com (link in bio).\n\n#Solar #Kenya #SolarKenya #SmallBusiness #EnergySavings #BatteryBackup"],
+    ["WhatsApp message", "Hi! Before you get a solar quote, try this free calculator. Enter your monthly KPLC bill and it shows the system size, battery backup, savings and payback in about a minute: https://stimapulse.com"],
+    ["Email", "Subject: What would solar save your business?\nPreview: One electricity bill in, four answers out.\n\nEnter this month's KPLC bill and StimaPulse shows the solar size, battery backup, monthly savings and payback in about a minute. Free, no sign-up.\n\nTry the free calculator: https://stimapulse.com"],
+    ["Film voiceover (37 s)", "Every month, the power bill keeps climbing.\nAnd when the grid goes down, the generator burns cash.\nStimaPulse. Energy decisions, made simple.\nOne bill in. Your solar size, backup, savings and payback, in about a minute.\nGo deeper, and it's worked out hour by hour, for a full year.\nWith proposals and parts lists your team can act on.\nThen compare supplier quotes on one basis.\nStart with this month's bill. Try it free at stimapulse.com."],
+    ["Disclaimer line", "Figures are illustrative: the free calculator's estimate for a typical Small Commercial business on a KES 60,000 monthly bill. Confirm with a site survey."],
+  ];
+  document.getElementById("copyBank").innerHTML = COPY.map(([h, t], i) => `<article><header><h3>${h}</h3><button type="button" data-i="${i}">Copy</button></header><pre>${t.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</pre></article>`).join("");
+  document.getElementById("copyBank").addEventListener("click", async (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    try { await navigator.clipboard.writeText(COPY[b.dataset.i][1]); b.textContent = "Copied"; } catch { b.textContent = "Select and copy"; }
+    setTimeout(() => { b.textContent = "Copy"; }, 1600);
+  });
+
+  const SW = [["Ink", "#13241f", "Text, dark scenes"], ["Paper", "#f5f4ed", "Light background"], ["Acid", "#d9f95f", "Action, highlights"], ["Moss", "#275d4a", "Logo, accents"], ["Solar", "#eda100", "Solar series"], ["Battery", "#1baf7a", "Battery series"], ["Grid", "#2a78d6", "Grid series"], ["Muted", "#5c6b64", "Secondary text"]];
+  document.getElementById("swatches").innerHTML = SW.map(([n, c, u]) => `<div class="sw"><i style="--c:${c}"></i><div><b>${n}</b>${c}<br><small>${u}</small></div></div>`).join("");
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>StimaPulse Film</title>
+<style>
+  @font-face { font-family: "Inter"; src: url("../fonts/Inter.woff2") format("woff2"); font-weight: 400 800; font-display: block; }
+  @font-face { font-family: "Gelasio"; src: url("../fonts/Gelasio.woff2") format("woff2"); font-weight: 600 700; font-display: block; }
+  @font-face { font-family: "Gelasio"; src: url("../fonts/Gelasio-Italic.woff2") format("woff2"); font-weight: 600 700; font-style: italic; font-display: block; }
+  :root { --ink: #13241f; --paper: #f5f4ed; --acid: #d9f95f; }
+  html, body { margin: 0; height: 100%; background: var(--ink); overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; height: 100dvh; touch-action: manipulation; }
+  body.render canvas { width: auto; height: auto; }
+  .hud { position: fixed; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+    display: flex; gap: 8px; font: 600 13px/1 Inter, system-ui, sans-serif; opacity: 0; transition: opacity .3s; }
+  body:hover .hud, body.paused .hud, .hud:focus-within { opacity: 1; }
+  .hud button { border: 0; border-radius: 999px; padding: 10px 16px; background: #ffffffe6; color: var(--ink); cursor: pointer; font: inherit; }
+  .hud button:focus-visible { outline: 2px solid var(--acid); outline-offset: 2px; }
+  body.render .hud, body.embed .hud { display: none; }
+</style>
+</head>
+<body>
+<canvas id="film" aria-label="StimaPulse brand film: from one electricity bill to the right solar and battery system" role="img"></canvas>
+<div class="hud">
+  <button id="play" type="button">Pause</button>
+  <button id="sound" type="button">Sound on</button>
+  <button id="restart" type="button">Restart</button>
+</div>
+<script src="film.js"></script>
+</body>
+</html>
