@@ -36,6 +36,7 @@ h2.display { font-size: var(--h2); margin-top: 24px; }
 
 .pair { display: grid; gap: var(--gap); margin-top: var(--gap); }
 .stat .big { color: #275d4a; }
+.stat .payback-text { font-size: calc(var(--big) * 0.6); white-space: normal; }
 .scale { position: relative; height: 22px; border-radius: 11px; background: #dce3de; margin-top: 28px; overflow: hidden; }
 .fill { position: absolute; inset: 0; background: #275d4a; transform-origin: 0 50%; transform: scaleX(0); }
 
@@ -45,7 +46,8 @@ h2.display { font-size: var(--h2); margin-top: 24px; }
 
 .contact { font-size: var(--sub); margin-top: 24px; color: rgba(245,244,237,0.86); }
 .contact strong { color: #f5f4ed; }
-.phone { font-weight: 700; font-size: var(--phone); color: #d9f95f; margin-top: 16px; }
+.phone { font-weight: 700; font-size: var(--phone); color: #d9f95f; margin-top: 16px; overflow-wrap: anywhere; }
+.phone.long { font-size: calc(var(--phone) * 0.68); }
 .ref { font-size: var(--d); color: rgba(245,244,237,0.6); }
 .credit { position: absolute; left: 0; right: 0; bottom: var(--pad-y); font-size: var(--d); letter-spacing: 0.04em; color: rgba(245,244,237,0.6); }
 

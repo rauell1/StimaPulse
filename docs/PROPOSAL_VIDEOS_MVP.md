@@ -1,9 +1,11 @@
 # Proposal videos MVP
 
-Status: decisions confirmed on 21 October 2026. The video template is built
-(`services/video-templates/proposal-v1/`) with sample renders in
-[visuals/proposal-video](visuals/proposal-video/); the render pipeline and
-workspace button are not built yet.
+Status: decisions confirmed on 21 October 2026. Built: the video template
+(`services/video-templates/proposal-v1/`, sample renders in
+[visuals/proposal-video](visuals/proposal-video/)), the render pipeline and the
+**Create video** panel on the proposal page. Not built yet: share links. The
+feature stays off until `PROPOSAL_VIDEOS_MODE` is set (see
+[Turning it on](#turning-it-on)).
 
 Turn every saved StimaPulse assessment into a short, StimaPulse-branded video
 that shows the customer's system, cost, savings and payback, ready to send on
@@ -61,11 +63,12 @@ system, savings and payback, ready to send.*
 3. **StimaPulse branding** from the canonical logo asset (`public/logo.svg`)
    and the StimaPulse colour tokens in `src/app/globals.css`: paper `#f5f4ed`,
    ink `#13241f`, moss `#275d4a`.
-4. **Create video** on the results and proposal pages. The user picks
-   vertical, landscape or both. Status shows *Rendering*, *Ready* or *Failed*
-   with **Retry**.
-5. **Download** and **Copy share link** once ready. The MP4 is stored
-   privately in Vercel Blob and shared through an expiring, revocable link.
+4. **Create video** on the proposal page. The user picks vertical, landscape
+   or both. Status shows *Rendering*, *Ready* (with a player) or *Failed* with
+   **Try again**.
+5. **Download** once ready. The MP4 is stored privately in Vercel Blob and
+   served only to members of the organization. *Copy share link* (an expiring,
+   revocable public link) is not built yet.
 6. **Pro plan gating**, a per-organization monthly video allowance alongside
    the limits in `src/lib/billing/plans.ts`, and audit events.
 
@@ -102,18 +105,32 @@ saved results.
 ## How it works
 
 ```
-Results page -- Create video --> POST /api/runs/:runId/videos
-   can(user, "video:create") + plan and quota check + idempotency key
+Proposal page -- Create video --> POST /api/runs/:runId/videos
+   same-origin check, can(report.generate), Pro plan, final priced run,
+   rate limit
    v
-video_renders rows (queued, one per format) --> QStash job
+proposal_videos row claimed per format (new, or a failed one reused)
+   -> one unit of the monthly allowance reserved
    v
-Worker builds variables JSON from the persisted run
+POST /v3/hyperframes/renders: template zip + variables + callback URL
+   (idempotency key = row id + attempt; allowance returned if it fails)
    v
-HyperFrames Cloud render (--variables-file, completion webhook)
+HyperFrames Cloud renders --> POST /api/webhooks/proposal-videos/:token
    v
-Webhook: verify signature -> copy MP4 to private Vercel Blob
-   -> status ready -> audit event -> page revalidates
+GET /v3/hyperframes/renders/:id (the provider API decides, not the webhook)
+   -> one caller copies the MP4 to private Blob -> status ready
+   v
+Proposal page polls GET /api/runs/:runId/videos every 6 s while rendering;
+that request also re-checks renders whose webhook is late
 ```
+
+The pipeline needs no QStash job: the render runs on HyperFrames Cloud, the
+request that starts it is short, and lost webhooks are covered by the status
+check. Code: `src/features/proposal-videos/` (variables and service),
+`src/lib/video/hyperframes-cloud.ts` (API client), the routes under
+`src/app/api/runs/[runId]/videos/` and
+`src/app/api/webhooks/proposal-videos/`, and
+`src/features/workspace/components/proposal-video-panel.tsx`.
 
 ### Template
 
@@ -150,38 +167,52 @@ service, so:
 
 ### Data
 
-New table `video_renders`, added through a committed Drizzle migration (see
-[MIGRATIONS.md](MIGRATIONS.md)):
+New table `proposal_videos`, migration `drizzle/0040_proposal_videos.sql` (see
+[MIGRATIONS.md](MIGRATIONS.md)). One row per run and format.
 
 | Column | Notes |
 |---|---|
-| `id` | primary key |
-| `organization_id` | tenant scope |
-| `run_id` | the persisted calculation run |
+| `id` | primary key; also the provider's `callback_id` |
+| `organization_id` | tenant scope; RLS read policy for members |
+| `calculation_run_id` | the persisted run; rows cascade when the run is deleted |
 | `format` | `vertical` or `landscape` |
-| `status` | `queued`, `rendering`, `ready`, `failed` |
-| `template_version` | for example `proposal-v1@1` |
-| `provider_job_id` | HyperFrames Cloud job |
-| `blob_key` | private MP4 |
-| `error` | user-safe failure reason |
-| `created_by`, `created_at`, `completed_at` | |
+| `status` | `queued`, `rendering`, `storing` (copying the file), `ready`, `failed` |
+| `template_version` | `proposal-v1@2` |
+| `provider_render_id` | HyperFrames Cloud render |
+| `callback_token` | 256-bit secret in the webhook URL, new on every attempt |
+| `object_key` | private MP4 in Blob |
+| `error_message` | user-safe failure reason |
+| `requested_by`, `attempts`, `created_at`, `updated_at`, `completed_at` | |
 
-Each video can be traced to its run and template version.
+Usage is counted in `usage_counters` under `proposal-video`, per calendar
+month: 60 renders for Pro (30 runs in both formats), none for Free. Deleting a
+run deletes its video files first; erasing an organization deletes them with
+its other stored files.
 
 ### Quality gate
 
-CI runs `hyperframes lint` and `hyperframes check` on both formats against
-fixture variable sets: long customer names, very large KES amounts, no
-battery, UGX amounts and a short payback. One frame per scene is snapshotted
-for visual regression.
+- `services/video-templates/proposal-v1/build.mjs --check` runs in the unit
+  tests and fails when the generated projects or upload zips are stale.
+- A contract test fails when the app's variables and the template's declared
+  variables differ.
+- `service.integration.test.ts` runs on real PostgreSQL in CI: concurrent
+  clicks start one render, the allowance stops at its limit and is returned
+  when a render cannot start, racing webhooks store the file once, late
+  renders are re-checked, and other organizations see nothing.
+- Still manual: `hyperframes lint` and `hyperframes check` on both formats
+  (they need Chrome), and visual checks with long names, no battery and
+  payback beyond the analysis period. These were run for this release.
 
 ## Security
 
 - Server-side `can()` check; a user can render only runs from their own
   organization.
-- Webhook requests are signature-verified and idempotent.
-- Blob objects stay private. Share links expire and can be revoked.
-- Audit events for video created, downloaded, link shared and link revoked.
+- HyperFrames Cloud webhooks are not signed. The webhook ignores its body:
+  an unguessable per-attempt token selects the row and the render's state is
+  read back from the provider API with our key before anything is stored.
+- Blob objects stay private and are streamed only after a membership check.
+- Audit events: `report.generate` (metadata `kind: proposal-video`) when a
+  render starts, and `proposal-video.download` on each download.
 
 ## Pilot success measures
 
@@ -199,10 +230,29 @@ for visual regression.
 
 | Week | Work |
 |---|---|
-| 1 | Template: seven scenes in both formats, variable contract, fixtures, `lint` and `check` in CI. Branding exception in `AGENTS.md`. Done except CI wiring. |
-| 2 | Pipeline: `video_renders` migration, QStash job, HyperFrames Cloud render, webhook, private Blob storage, retry and idempotency. |
-| 3 | Product: Create video, format choice, status, download and share link, Pro gating, allowance, audit events, error states. |
+| 1 | Template: seven scenes in both formats, variable contract, fixtures. Branding exception in `AGENTS.md`. **Done.** |
+| 2 | Pipeline: `proposal_videos` migration, HyperFrames Cloud render, webhook, private Blob storage, retry and idempotency. **Done.** |
+| 3 | Product: Create video, format choice, status, download, Pro gating, allowance, audit events, error states. **Done.** Share links remain. |
 | 4 | Pilot with the confirmed installer organization; measure, collect feedback, choose what follows (voiceover, Kiswahili, captions). |
+
+## Turning it on
+
+1. Create a HeyGen API key for the account that pays for renders.
+2. Set `PROPOSAL_VIDEOS_MODE=hyperframes-cloud` and `HEYGEN_API_KEY` in the
+   deployment. `APP_BASE_URL` and `BLOB_READ_WRITE_TOKEN` are also required;
+   the app refuses to start without them in this mode.
+3. Apply migration `0040_proposal_videos` through the usual database release.
+4. Name HeyGen as a rendering subprocessor in the privacy notice. Only the
+   variables in the storyboard leave StimaPulse, plus the sender's name and
+   the organization's contact email (or the sender's email when the
+   organization has none).
+5. Open a final, priced proposal on a Pro organization and create both
+   formats. The first render confirms the account, key and webhook URL.
+
+After a template change: edit `src/`, run `node build.mjs`, run `hyperframes
+lint` and `check` on both projects, bump `TEMPLATE_VERSION` in
+`src/features/proposal-videos/service.ts`, and commit the regenerated projects
+and zips.
 
 ## Risks
 

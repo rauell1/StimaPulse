@@ -118,4 +118,14 @@ describe("parseServerEnv", () => {
       expect(String(error)).not.toContain("supersecretvalue");
     }
   });
+  it("keeps proposal videos off unless enabled with their credentials", () => {
+    expect(parseServerEnv(VALID).PROPOSAL_VIDEOS_MODE).toBe("off");
+    expect(() => parseServerEnv({ ...VALID, PROPOSAL_VIDEOS_MODE: "hyperframes-cloud" })).toThrow(/HEYGEN_API_KEY.*PROPOSAL_VIDEOS_MODE/);
+    const env = parseServerEnv({
+      ...VALID, PROPOSAL_VIDEOS_MODE: "hyperframes-cloud", HEYGEN_API_KEY: "hg_test",
+      APP_BASE_URL: "https://app.example.test", BLOB_READ_WRITE_TOKEN: "blob_test",
+    });
+    expect(env.PROPOSAL_VIDEOS_MODE).toBe("hyperframes-cloud");
+    expect(env.HEYGEN_API_URL).toBe("https://api.heygen.com");
+  });
 });

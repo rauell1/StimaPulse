@@ -30,16 +30,26 @@
   set("tariff", `${v.tariffSource}, ${v.tariffDate}`);
   set("run-date", `Calculated ${v.runDate}.`);
   set("contact", v.contactName);
-  set("phone", v.contactPhone);
+  set("contact-detail", v.contactDetail);
+  // Email addresses run long; a smaller size keeps them on one line in the vertical frame.
+  if (String(v.contactDetail).length > 26) document.getElementById("contact-detail").classList.add("long");
   set("ref", `Proposal ${v.proposalRef}`);
   set("sample", v.sampleLabel);
 
   const hasBattery = Number(v.batteryKwh) > 0;
   if (!hasBattery) document.getElementById("card-battery").remove();
   if (!v.sampleLabel) document.getElementById("sample").remove();
+  if (!(Number(v.panelCount) > 0)) document.getElementById("panels").remove();
+  const paybackText = String(v.paybackText || "");
+  if (paybackText) {
+    document.getElementById("payback-figure").remove();
+    set("payback-text", paybackText);
+  } else {
+    document.getElementById("payback-text").remove();
+  }
 
   // Payback bar: share of a 10-year scale, capped so long paybacks still fit.
-  const paybackShare = Math.min(Number(v.paybackYears) || 0, 10) / 10;
+  const paybackShare = paybackText ? 1 : Math.min(Number(v.paybackYears) || 0, 10) / 10;
 
   const tl = gsap.timeline({ paused: true });
   const ease = "power3.out";
@@ -82,7 +92,7 @@
   rise("#s5-savings", 24.5);
   countTo("savings", v.year1Savings, money, 24.6, 2.2);
   rise("#s5-payback", 26.6);
-  countTo("payback", v.paybackYears, oneDecimal, 26.7, 1.8);
+  if (!paybackText) countTo("payback", v.paybackYears, oneDecimal, 26.7, 1.8);
   tl.fromTo("#s5-fill", { scaleX: 0 }, { scaleX: paybackShare, duration: 1.8, ease: "power2.out" }, 26.7);
   leave("#s5 .inner", 32.55);
 

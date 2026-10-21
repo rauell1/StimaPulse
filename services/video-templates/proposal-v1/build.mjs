@@ -1,8 +1,10 @@
 // Builds the landscape/ and vertical/ HyperFrames projects from the shared sources in src/.
+// It also writes dist/<format>.zip, the self-contained archive the app uploads to HyperFrames Cloud.
 // Run `node build.mjs` after editing src/; `node build.mjs --check` fails if the outputs are stale.
-import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { zipSync } from "fflate";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (p) => readFileSync(join(here, p), "utf8");
@@ -38,17 +40,36 @@ ${script}    </script>
 </html>
 `;
 
+// Fixed timestamps keep the archives byte-identical between builds.
+const assetFiles = (dir = "assets") => readdirSync(join(here, dir), { withFileTypes: true })
+  .flatMap((entry) => entry.isDirectory() ? assetFiles(`${dir}/${entry.name}`) : [`${dir}/${entry.name}`])
+  .sort();
+const archive = (html) => {
+  // Zip stores local time fields, so build the date from local fields to match in every time zone.
+  const mtime = new Date(2026, 0, 1);
+  const files = { "index.html": [new TextEncoder().encode(html), { mtime }], "hyperframes.json": [new TextEncoder().encode(projectConfig), { mtime }] };
+  for (const file of assetFiles()) files[file] = [readFileSync(join(here, file)), { mtime }];
+  return zipSync(files, { level: 9 });
+};
+const same = (path, bytes) => existsSync(join(here, path)) && Buffer.compare(readFileSync(join(here, path)), Buffer.from(bytes)) === 0;
+
 const check = process.argv.includes("--check");
 let stale = false;
 for (const f of formats) {
   const html = page(f);
   const file = `${f.dir}/index.html`;
+  const zip = archive(html);
+  const zipFile = `dist/${f.dir}.zip`;
   if (check) {
-    if (!existsSync(join(here, file)) || read(file) !== html) {
-      console.error(`${file} is out of date; run node build.mjs`);
-      stale = true;
+    for (const [path, bytes] of [[file, new TextEncoder().encode(html)], [zipFile, zip]]) {
+      if (!same(path, bytes)) {
+        console.error(`${path} is out of date; run node build.mjs`);
+        stale = true;
+      }
     }
   } else {
+    mkdirSync(join(here, "dist"), { recursive: true });
+    writeFileSync(join(here, zipFile), zip);
     mkdirSync(join(here, f.dir), { recursive: true });
     writeFileSync(join(here, file), html);
     writeFileSync(join(here, f.dir, "hyperframes.json"), projectConfig);

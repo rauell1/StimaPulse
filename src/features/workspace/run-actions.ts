@@ -38,6 +38,7 @@ import {
 import { getWorkspaceContext } from "./queries";
 import { scheduleAuthoritativeRunRecovery } from "./run-kickoff";
 import { expireStalledRuns, terminateRun } from "@/lib/jobs/run-recovery";
+import { deleteRunVideoFiles } from "@/features/proposal-videos/service";
 
 import { emitTelemetry } from "@/lib/observability/telemetry";
 import type { ActionState } from "./schemas";
@@ -243,6 +244,8 @@ export async function deleteRunAction(
   const run = rows[0];
   if (!run) return { error: "That calculation run was not found." };
 
+  // Video rows cascade with the run; their stored files must go first.
+  await deleteRunVideoFiles(ctx.organizationId, runId);
   const database = db();
   await database.batch([
     database

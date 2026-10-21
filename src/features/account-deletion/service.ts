@@ -8,6 +8,7 @@ import {
   assessmentDrafts,
   uploadedAssets,
   generatedReports,
+  proposalVideos,
   waterAssetDocuments,
   platformAuditEvents,
   auditEvents,
@@ -75,7 +76,8 @@ async function eraseAppData(
       const assets = await database.select({ objectKey: uploadedAssets.objectKey }).from(uploadedAssets).where(eq(uploadedAssets.organizationId, membership.organizationId));
       const reports = await database.select({ objectKey: generatedReports.objectKey }).from(generatedReports).where(eq(generatedReports.organizationId, membership.organizationId));
       const waterDocuments = await database.select({ objectKey: waterAssetDocuments.objectKey }).from(waterAssetDocuments).where(eq(waterAssetDocuments.organizationId, membership.organizationId));
-      for (const object of [...assets.map(o=>({...o,table:uploadedAssets})), ...reports.map(o=>({...o,table:generatedReports})), ...waterDocuments.map(o=>({...o,table:waterAssetDocuments}))]) {
+      const videos = await database.select({ objectKey: proposalVideos.objectKey }).from(proposalVideos).where(eq(proposalVideos.organizationId, membership.organizationId));
+      for (const object of [...assets.map(o=>({...o,table:uploadedAssets})), ...reports.map(o=>({...o,table:generatedReports})), ...waterDocuments.map(o=>({...o,table:waterAssetDocuments})), ...videos.map(o=>({...o,table:proposalVideos}))]) {
         if(Date.now()>deadline) throw new Error("Erasure checkpoint saved; remaining storage will be retried");
         if (object.objectKey) {
           await del(object.objectKey);
