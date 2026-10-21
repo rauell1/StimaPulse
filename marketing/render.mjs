@@ -59,7 +59,10 @@ const grab = (page, t, type = "image/jpeg") => page.evaluate(([t, type]) => { wi
 function run(cmd, argv) {
   const proc = spawn(cmd, argv, { stdio: ["pipe", "ignore", "pipe"] });
   let err = ""; proc.stderr.on("data", (d) => { err += d; });
-  const done = new Promise((resolve, reject) => proc.on("close", (code) => (code ? reject(new Error(`${cmd} exited ${code}\n${err.slice(-2000)}`)) : resolve())));
+  const done = new Promise((resolve, reject) => {
+    proc.on("error", reject);
+    proc.on("close", (code, signal) => (code === 0 ? resolve() : reject(new Error(`${cmd} ${signal ? `killed by ${signal}` : `exited ${code}`}\n${err.slice(-2000)}`))));
+  });
   return { proc, done };
 }
 

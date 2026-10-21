@@ -60,7 +60,7 @@
   const ctx = canvas.getContext("2d");
   const buf = [document.createElement("canvas"), document.createElement("canvas")];
   const bctx = buf.map((c) => c.getContext("2d"));
-  let W = 1920, H = 1080, L = null;
+  let W = 1920, H = 1080, L = null, lastT = 0;
 
   function layout(w, h) {
     const ar = w / h;
@@ -660,7 +660,7 @@
     ctx.restore();
   }
   function renderAt(t) {
-    t = clamp(t, 0, DUR - 1e-4);
+    t = clamp(t, 0, DUR - 1e-4); lastT = t;
     let i = SCENES.findIndex((s) => t >= s.s && t < s.e); if (i < 0) i = SCENES.length - 1;
     const sc = SCENES[i];
     if (i > 0 && sc.tin && t < sc.s + sc.tin.d) {
@@ -680,7 +680,7 @@
     if (RENDER) { document.body.classList.add("render"); resize(+q.get("w") || 1920, +q.get("h") || 1080); }
     else {
       if (q.has("embed")) document.body.classList.add("embed");
-      const fitWindow = () => { const d = Math.min(2, window.devicePixelRatio || 1); resize(innerWidth * d, innerHeight * d); };
+      const fitWindow = () => { const d = Math.min(2, window.devicePixelRatio || 1); resize(innerWidth * d, innerHeight * d); if (LOGO_PATH) renderAt(lastT); };
       fitWindow(); addEventListener("resize", fitWindow);
     }
     await Promise.all([document.fonts.load(`700 40px Gelasio`), document.fonts.load(`italic 700 40px Gelasio`), document.fonts.load(`700 40px Inter`), document.fonts.load(`500 40px Inter`),

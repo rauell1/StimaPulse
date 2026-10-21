@@ -116,7 +116,8 @@ export async function buildSoundtrack(outDir) {
   const norm = "loudnorm=I=-14:TP=-1.5:LRA=11";
   const ffmpeg = (inputs, filter, out, codec) => {
     const r = spawnSync("ffmpeg", ["-y", "-loglevel", "error", ...inputs.flatMap((i) => ["-i", i]), ...filter, "-ar", "48000", ...codec, out]);
-    if (r.status) throw new Error(String(r.stderr));
+    if (r.error) throw r.error;
+    if (r.status !== 0) throw new Error(`ffmpeg ${r.signal ? `killed by ${r.signal}` : `exited ${r.status}`}\n${r.stderr}`);
   };
   const encode = (inputs, filter, name) => {
     ffmpeg(inputs, filter, path.join(outDir, `${name}.wav`), ["-c:a", "pcm_s16le"]);
