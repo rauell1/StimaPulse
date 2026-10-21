@@ -17,7 +17,7 @@ export type VideoFormat = (typeof VIDEO_FORMATS)[number];
 export type VideoStatus = "queued" | "rendering" | "storing" | "ready" | "failed";
 
 /** Bump when the template's scenes or variables change. */
-export const TEMPLATE_VERSION = "proposal-v1@2";
+export const TEMPLATE_VERSION = "proposal-v1@3";
 const TEMPLATE_DIR = join("services", "video-templates", "proposal-v1", "dist");
 const ASPECT: Record<VideoFormat, "16:9" | "9:16"> = { landscape: "16:9", vertical: "9:16" };
 const USAGE_RESOURCE = "proposal-video";

@@ -6,14 +6,6 @@
     <meta name="viewport" content="width=1920, height=1080" />
     <script src="assets/vendor/gsap.min.js"></script>
     <style>
-:root { --w: 1920px; --h: 1080px; --pad: 120px 160px; --pad-y: 90px; --gap: 64px;
-  --eyebrow: 26px; --h1: 120px; --h2: 96px; --sub: 40px; --logo: 150px;
-  --k: 24px; --v: 84px; --d: 28px; --big: 150px; --note: 44px; --phone: 56px; }
-.cards.two { grid-template-columns: repeat(2, 1fr); }
-.cards.three { grid-auto-flow: column; grid-auto-columns: 1fr; }
-.pair { grid-template-columns: 1fr 1fr; }
-.pair .big { font-size: 112px; }
-
 @font-face { font-family: "SP Sans"; src: url("assets/fonts/inter-latin-400-normal.woff2") format("woff2"); font-weight: 400; }
 @font-face { font-family: "SP Sans"; src: url("assets/fonts/inter-latin-600-normal.woff2") format("woff2"); font-weight: 600; }
 @font-face { font-family: "SP Sans"; src: url("assets/fonts/inter-latin-700-normal.woff2") format("woff2"); font-weight: 700; }
@@ -68,6 +60,14 @@ h2.display { font-size: var(--h2); margin-top: 24px; }
 .credit { position: absolute; left: 0; right: 0; bottom: var(--pad-y); font-size: var(--d); letter-spacing: 0.04em; color: rgba(245,244,237,0.6); }
 
 .sample { position: absolute; top: 36px; right: 36px; padding: 10px 22px; border-radius: 999px; background: #d9f95f; color: #13241f; font-weight: 700; font-size: 22px; letter-spacing: 0.06em; text-transform: uppercase; }
+
+:root { --w: 1920px; --h: 1080px; --pad: 120px 160px; --pad-y: 90px; --gap: 64px;
+  --eyebrow: 26px; --h1: 120px; --h2: 96px; --sub: 40px; --logo: 150px;
+  --k: 24px; --v: 84px; --d: 28px; --big: 150px; --note: 44px; --phone: 56px; }
+.cards.two { grid-template-columns: repeat(2, 1fr); }
+.cards.three { grid-auto-flow: column; grid-auto-columns: 1fr; }
+.pair { grid-template-columns: 1fr 1fr; }
+.pair .big { font-size: 112px; }
     </style>
   </head>
   <body>

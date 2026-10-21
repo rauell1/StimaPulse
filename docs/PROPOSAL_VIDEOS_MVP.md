@@ -177,7 +177,7 @@ New table `proposal_videos`, migration `drizzle/0040_proposal_videos.sql` (see
 | `calculation_run_id` | the persisted run; rows cascade when the run is deleted |
 | `format` | `vertical` or `landscape` |
 | `status` | `queued`, `rendering`, `storing` (copying the file), `ready`, `failed` |
-| `template_version` | `proposal-v1@2` |
+| `template_version` | for example `proposal-v1@3` |
 | `provider_render_id` | HyperFrames Cloud render |
 | `callback_token` | 256-bit secret in the webhook URL, new on every attempt |
 | `object_key` | private MP4 in Blob |

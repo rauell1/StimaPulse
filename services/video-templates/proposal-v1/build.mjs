@@ -28,8 +28,8 @@ const page = (f) => `<!doctype html>
     <meta name="viewport" content="width=${f.width}, height=${f.height}" />
     <script src="assets/vendor/gsap.min.js"></script>
     <style>
-${read(f.css)}
-${base}    </style>
+${base}
+${read(f.css)}    </style>
   </head>
   <body>
     <div id="root" data-composition-id="main" data-start="0" data-duration="45" data-width="${f.width}" data-height="${f.height}">
