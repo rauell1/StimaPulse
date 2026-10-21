@@ -57,8 +57,8 @@ system, savings and payback, ready to send.*
 2. **Data only from a persisted calculation run.** Never from a draft or the
    browser preview, matching [ADR-0002](ADR-0002-authoritative-runs.md).
 3. **StimaPulse branding** from the canonical logo asset (`public/logo.svg`)
-   and [design tokens](DESIGN_TOKENS.md): paper `#f5f4ed`, ink `#13241f`,
-   moss `#275d4a`.
+   and the StimaPulse colour tokens in `src/app/globals.css`: paper `#f5f4ed`,
+   ink `#13241f`, moss `#275d4a`.
 4. **Create video** on the results and proposal pages. The user picks
    vertical, landscape or both. Status shows *Rendering*, *Ready* or *Failed*
    with **Retry**.
