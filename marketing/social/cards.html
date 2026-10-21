@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StimaPulse Social Cards</title>
+<!--
+  One template, every size. ?card=<id>&w=<px>&h=<px> renders a design at that size;
+  the layout switches on aspect ratio (banner, landscape, square, portrait) and all
+  type scales from the shorter side, so the same design fills an OG image, a story,
+  a LinkedIn banner or an A4 flyer. Rendered by marketing/stills.mjs.
+-->
+<style>
+  @font-face { font-family: "Inter"; src: url("../fonts/Inter.woff2") format("woff2"); font-weight: 400 800; }
+  @font-face { font-family: "Gelasio"; src: url("../fonts/Gelasio.woff2") format("woff2"); font-weight: 600 700; }
+  @font-face { font-family: "Gelasio"; src: url("../fonts/Gelasio-Italic.woff2") format("woff2"); font-weight: 600 700; font-style: italic; }
+  :root {
+    --ink: #13241f; --ink-2: #0d1a16; --panel: #1b302a; --paper: #f5f4ed; --surface: #fff; --soft: #eef2ed;
+    --line: #dce3de; --muted: #5c6b64; --on-ink-soft: #b0beb8; --acid: #d9f95f; --moss: #275d4a;
+    --solar: #eda100; --battery: #1baf7a; --grid: #2a78d6; --danger: #e34948;
+    --serif: Gelasio, Georgia, serif; --sans: Inter, "Segoe UI", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { background: #222; }
+  body { font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  .card { position: relative; overflow: hidden; width: var(--w); height: var(--h); font-size: var(--u); display: grid; }
+  .dark { background: var(--ink); color: var(--paper); }
+  .light { background: var(--paper); color: var(--ink); }
+  .grain::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .07; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+  .brand { display: flex; align-items: center; gap: .9em; font: 700 3.4em/1 var(--sans); letter-spacing: -.03em; }
+  .brand svg { width: 1.25em; height: 1.25em; }
+  .kicker { display: inline-flex; align-items: center; gap: .7em; font: 700 2.3em/1.2 var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--moss); }
+  .dark .kicker { color: var(--acid); }
+  .kicker::before { content: ""; width: .7em; height: .7em; border-radius: 50%; background: var(--acid); box-shadow: 0 0 0 .35em #d9f95f40; }
+  h1 { font: 700 9em/1.02 var(--serif); letter-spacing: -.025em; text-wrap: balance; }
+  h1 em { font-style: italic; color: var(--moss); }
+  .dark h1 em { color: var(--acid); }
+  .sub { font: 400 3.1em/1.45 var(--sans); color: var(--muted); max-width: 30em; text-wrap: pretty; }
+  .dark .sub { color: var(--on-ink-soft); }
+  .cta { display: inline-flex; align-items: center; gap: .6em; padding: .85em 1.3em; border-radius: .45em; background: var(--acid); color: var(--ink);
+    font: 700 3em/1 var(--sans); box-shadow: 0 .5em 1.4em #a8bf2a55; width: max-content; }
+  .url { font: 700 3em/1 var(--sans); color: var(--moss); }
+  .dark .url { color: var(--acid); }
+  .trust { display: flex; flex-wrap: wrap; gap: .4em 1.6em; font: 500 2.3em/1.3 var(--sans); color: var(--muted); }
+  .dark .trust { color: var(--on-ink-soft); }
+  .trust span::before { content: ""; display: inline-block; width: .55em; height: .55em; margin-right: .5em; border-radius: 50%; background: var(--moss); vertical-align: .1em; }
+  .dark .trust span::before { background: var(--acid); }
+  .note { position: absolute; right: 4.5em; bottom: 3em; font: 500 1.7em/1.3 var(--sans); color: var(--muted); opacity: .9; max-width: 60%; text-align: right; }
+  .dark .note { color: #9fb0aa; }
+  .stack { display: flex; flex-direction: column; gap: 3.2em; }
+
+  /* layout: text column + visual, re-flowed by aspect */
+  .layout { padding: 7em; display: grid; gap: 5em; align-items: center; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .layout > .brand { grid-column: 1 / -1; }
+  .port .layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); padding: 9em 7em 11em; text-align: center; }
+  .port .stack, .square .stack { align-items: center; }
+  .square .layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); text-align: center; padding: 6em; gap: 3.5em; }
+  .port .trust, .square .trust { justify-content: center; }
+  .port .brand, .square .brand { justify-self: center; }
+  .banner .layout { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: 1fr; padding: 0 6em; gap: 6em; }
+  .banner h1 { font-size: 9em; } .banner .stack { gap: 1.6em; } .banner .trust { display: none; } .banner .cta { font-size: 2.2em; } .banner .brand { font-size: 3em; }
+  .banner .layout > .brand { grid-column: auto; }
+  .banner .sub, .banner .kicker { display: none; }
+
+  /* visuals */
+  .tiles { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2em; width: 100%; }
+  .tile { background: var(--surface); border-radius: 2.2em; padding: 3em 3em 2.6em; border-top: .8em solid var(--c); box-shadow: 0 1.5em 3em #13241f14; text-align: left; }
+  .tile b { display: block; font: 700 2em/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .tile strong { display: block; font: 700 6.6em/1.1 var(--serif); overflow-wrap: anywhere; margin: .35em 0 .2em; white-space: nowrap; }
+  .tile span { font: 500 2.2em/1.3 var(--sans); color: var(--muted); }
+  .tile.hi { background: var(--ink); color: var(--paper); }
+  .tile.hi b { color: var(--acid); } .tile.hi span { color: var(--on-ink-soft); }
+  .pill { justify-self: center; margin-top: 2.4em; padding: .7em 1.4em; border-radius: 99em; background: var(--acid); color: var(--ink); font: 700 2.6em/1 var(--sans); }
+
+  .logo-hero { position: relative; display: grid; place-items: center; min-height: 0; height: 100%; max-width: 100%; aspect-ratio: 1; justify-self: center; }
+  .logo-hero::before { content: ""; position: absolute; width: 78%; aspect-ratio: 1; border-radius: 50%; background: var(--acid); opacity: .9; }
+  .logo-hero svg { position: relative; width: 70%; height: 70%; }
+  .dark .logo-hero::before { background: radial-gradient(circle, #d9f95f 0 58%, #d9f95f00 72%); }
+
+  .bars { display: flex; align-items: end; gap: 1.6em; height: 100%; min-height: 30em; padding: 3em; background: var(--panel); border-radius: 2.5em; width: 100%; }
+  .bars i { flex: 1; border-radius: .8em .8em .3em .3em; background: #ffffff22; height: var(--v); }
+  .bars i:last-child { background: var(--danger); box-shadow: 0 0 2.5em #e3494888; }
+  .quotes { display: grid; gap: 1.8em; width: 100%; }
+  .quote { display: grid; grid-template-columns: 1fr 1.1fr auto; align-items: center; gap: 2em; padding: 2.6em 3em; border-radius: 2em; background: var(--panel); text-align: left; }
+  .quote b { font: 700 3em/1.1 var(--sans); } .quote small { display: block; font: 500 2.2em/1.4 var(--sans); color: #9fb0aa; }
+  .quote .bar { height: 1.4em; border-radius: 1em; background: #ffffff2e; width: var(--v); }
+  .quote strong { font: 700 4.4em/1 var(--serif); text-align: right; } .quote strong small { font-size: .45em; }
+  .quote.best { background: var(--acid); color: var(--ink); transform: scale(1.03); box-shadow: 0 1.5em 3em #0006; }
+  .quote.best small { color: var(--moss); } .quote.best .bar { background: var(--ink); }
+  .port .tile strong { font-size: 5.6em; }
+  .shot { max-height: 100%; object-fit: cover; object-position: top; width: 100%; border-radius: 1.6em; box-shadow: 0 2em 5em #13241f33; border: .5em solid #1c1f1e; }
+
+  /* flyer (A4) */
+  .flyer { padding: 7em 7em 6em; display: grid; gap: 4em; grid-template-rows: auto auto auto 1fr auto; }
+  .flyer h1 { font-size: 10.5em; }
+  .flyer .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.4em; }
+  .flyer .step { background: var(--surface); border-radius: 2em; padding: 3em; }
+  .flyer .step b { display: grid; place-items: center; width: 2em; height: 2em; border-radius: 50%; background: var(--ink); color: var(--acid); font: 700 2.4em/1 var(--sans); }
+  .flyer .step h3 { font: 700 3.6em/1.15 var(--serif); margin: .6em 0 .4em; }
+  .flyer .step p { font: 400 2.3em/1.45 var(--sans); color: var(--muted); }
+  .flyer footer { display: flex; justify-content: space-between; align-items: center; gap: 3em; padding-top: 3em; border-top: .2em solid var(--line); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<template id="logo"><svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><path d="M74 18H43C15 18 14 53 35 53L44 42L69 61C89 77 73 82 60 82H24" stroke="currentColor" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></svg></template>
+<script>
+  const q = new URLSearchParams(location.search);
+  const W = +q.get("w") || 1080, H = +q.get("h") || 1080, id = q.get("card") || "hero";
+  const ar = W / H, shape = ar > 2.4 ? "banner" : ar > 1.25 ? "land" : ar < 0.86 ? "port" : "square";
+  const logo = (color) => document.getElementById("logo").innerHTML.replace("currentColor", color);
+  const brand = (dark) => `<div class="brand">${logo(dark ? "#d9f95f" : "#275d4a")}StimaPulse</div>`;
+  const trust = `<div class="trust"><span>Free, no sign-up</span><span>Reviewed KPLC tariffs</span><span>Results in a minute</span></div>`;
+  const tiles = `<div class="tiles">
+      <div class="tile" style="--c:var(--solar)"><b>Solar array</b><strong>16.74 kWp</strong><span>27 × 620 W panels</span></div>
+      <div class="tile" style="--c:var(--grid)"><b>Inverter</b><strong>15 kW</strong><span>Hybrid, with battery</span></div>
+      <div class="tile" style="--c:var(--battery)"><b>Battery</b><strong>6.0 kWh</strong><span>Usable backup</span></div>
+      <div class="tile hi" style="--c:var(--acid)"><b>Savings</b><strong>KES 49,932</strong><span>Estimated, per month</span></div>
+    </div>`;
+  const CARDS = {
+    hero: { dark: true, html: () => `<div class="layout">${brand(true)}
+      <div class="stack"><span class="kicker">Solar, backup power and EV charging</span>
+        <h1>Energy decisions, <em>made simple.</em></h1>
+        <p class="sub">Turn your electricity bill into a clear answer: the system you need, what it costs, what you save and when it pays back.</p>
+        <span class="cta">Try the free calculator →</span>${trust}</div>
+      ${shape === "banner" ? `<span class="cta">stimapulse.com →</span>` : `<div class="logo-hero">${logo("#275d4a")}</div>`}</div>` },
+    answers: { dark: false, note: "Illustrative: the free calculator's estimate for a typical Small Commercial business on a KES 60,000 monthly bill.", html: () => `<div class="layout">${brand(false)}
+      <div class="stack"><span class="kicker">Free calculator</span><h1>One bill in. <em>Four answers</em> out.</h1>
+        <p class="sub">Solar size, battery backup, monthly savings and payback, in about a minute.</p>${shape === "land" ? `<span class="url">stimapulse.com</span>` : ""}</div>
+      <div style="display:grid">${tiles}<span class="pill">Pays back in about 3.7 years</span></div></div>` },
+    bill: { dark: true, note: "Illustrative monthly bills for a small commercial business.", html: () => `<div class="layout">${brand(true)}
+      <div class="stack"><span class="kicker">Every month</span><h1>The power bill keeps <em>climbing.</em></h1>
+        <p class="sub">Find out what solar and a battery would save your business, using reviewed KPLC tariffs.</p><span class="cta">See your savings →</span></div>
+      <div class="bars">${[38, 41, 40, 47, 52, 54, 60].map((v) => `<i style="--v:${v / 60 * 100}%"></i>`).join("")}</div></div>` },
+    quotes: { dark: true, note: "Illustrative quotes. Supplier quotes are part of Pro.", html: () => `<div class="layout">${brand(true)}
+      <div class="stack"><span class="kicker">Supplier quotes</span><h1>Compare quotes <em>on one basis.</em></h1>
+        <p class="sub">Every supplier prices the same requirements, so you compare value and buy the right system once.</p></div>
+      <div class="quotes">
+        <div class="quote"><div><b>Supplier A</b><small>KES 2.48M total</small></div><div class="bar" style="--v:85%"></div><strong>18.6<small><br>KES/kWh</small></strong></div>
+        <div class="quote best"><div><b>Supplier B ✓</b><small>KES 2.24M total</small></div><div class="bar" style="--v:68%"></div><strong>14.9<small><br>KES/kWh</small></strong></div>
+        <div class="quote"><div><b>Supplier C</b><small>KES 2.61M total</small></div><div class="bar" style="--v:97%"></div><strong>21.3<small><br>KES/kWh</small></strong></div>
+      </div></div>` },
+    workspace: { dark: false, html: () => `<div class="layout">${brand(false)}
+      <div class="stack"><span class="kicker">Full assessment</span><h1>Worked out <em>hour by hour.</em></h1>
+        <p class="sub">Your bills, tariff and outages modelled for a full year, with a proposal in Word and PDF for your team, board or lender.</p><span class="url">stimapulse.com</span></div>
+      <img class="shot" src="../film/shots/results.jpg" alt=""></div>` },
+    flyer: { dark: false, html: () => `<div class="flyer">${brand(false)}
+      <div class="stack"><span class="kicker">Solar, backup power and EV charging for Kenyan businesses</span>
+        <h1>Energy decisions, <em>made simple.</em></h1>
+        <p class="sub" style="max-width:none">StimaPulse turns your electricity bill into a clear answer: the system your business needs, what it costs, what you save and how long it takes to pay back. Then it helps you compare supplier quotes, so you buy the right system once.</p></div>
+      <div class="steps">
+        <div class="step"><b>1</b><h3>Quick estimate</h3><p>Enter your monthly KPLC bill. See solar size, battery backup, savings and payback in about a minute. Free, no sign-up.</p></div>
+        <div class="step"><b>2</b><h3>Quick quote</h3><p>Tell us the power you need and the hours of backup. See the exact equipment, a parts list and a budget price in KES.</p></div>
+        <div class="step"><b>3</b><h3>Full assessment</h3><p>Add real bills, tariff and outages. Worked out hour by hour for a year, saved as a report you can share. Compare supplier quotes on Pro.</p></div>
+      </div>
+      <div style="display:grid;align-content:center">${tiles}<p class="sub" style="font-size:1.9em;margin-top:1.4em;max-width:none">Illustrative: the free calculator's estimate for a typical Small Commercial business on a KES 60,000 monthly bill. Estimates exclude fixed and demand charges, shading and export credit; confirm with a site survey.</p></div>
+      <footer><div class="stack" style="gap:1.6em"><span class="cta">Try the free calculator at stimapulse.com</span>${trust}</div><div class="logo-hero" style="width:22em">${logo("#275d4a")}</div></footer></div>` },
+  };
+  const card = CARDS[id];
+  const u = id === "flyer" ? W / 100 * 0.62 : shape === "banner" ? H / 100 * 1.6 : Math.min(W, H) / 100 * (shape === "land" ? 0.98 : shape === "port" ? 1.12 : 0.92);
+  const el = document.createElement("div");
+  el.className = `card grain ${card.dark ? "dark" : "light"} ${id === "flyer" ? "" : shape}`;
+  el.style.cssText = `--w:${W}px;--h:${H}px;--u:${u.toFixed(3)}px`;
+  el.innerHTML = card.html() + (card.note && shape !== "banner" ? `<p class="note">${card.note}</p>` : "");
+  document.getElementById("root").appendChild(el);
+  Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode().catch(() => {}))]).then(() => { window.__ready = true; });
+</script>
+</body>
+</html>
