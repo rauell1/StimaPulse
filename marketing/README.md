@@ -8,6 +8,8 @@ live product. Open `marketing/index.html` to browse and download everything.
 
 | Path | What it is |
 |---|---|
+| `launch-tour/` | The comprehensive 102-second Launch Tour & Feature Deep-Dive. An interactive, chapter-driven motion graphics engine featuring live Manim-style power vector flows, borehole hydraulic diagrams, customer portfolio tables, 1-click bankable proposals, supplier quote RFP normalization, AI bill auditing, and executive ROI waterfall calculations. Includes Web Audio synthesizer and WhisperX karaoke subtitles. Open `launch-tour/index.html` to watch it live. |
+| `render-tour.mjs` | Renders high-resolution keyframe stills and multi-aspect posters from the launch tour into `out/launch-tour/`. |
 | `film/` | The 37 second brand film. A canvas page that draws any moment with `window.renderAt(t)` and lays every scene out from the screen's aspect ratio, so one film plays at any size. Open `film/index.html` to watch it live. |
 | `audio.mjs` | The original music, synthesised on the film's cue sheet. When a voiceover is present it is mixed on top with the music ducking under it, normalised to -14 LUFS. No samples or licences. |
 | `voiceover.json`, `voiceover.py` | The voiceover script with a cue for each line, and the generator that speaks it with Kokoro, an open-weight (Apache 2.0) voice model that runs locally. |
@@ -24,10 +26,11 @@ Needs ffmpeg and the repo's Playwright (`npm ci`). Chromium is found at
 `/opt/pw-browsers/chromium` or `CHROME_PATH`.
 
 ```bash
-node marketing/render.mjs                              # all four films, soundtrack, posters
+node marketing/render-tour.mjs                         # 11 launch tour keyframes + multi-aspect posters
+node marketing/render.mjs                              # all four brand films, soundtrack, posters
 node marketing/render.mjs --formats=portrait --scale=0.5   # quick preview of one cut
 node marketing/render.mjs --stills=2.5,16,35 --formats=landscape   # check frames as PNG
-node marketing/stills.mjs                              # social cards and flyer
+node marketing/stills.mjs                              # all 11 social cards across 8 platform sizes + flyer
 ```
 
 To change the voiceover, edit `voiceover.json` (each line has a start time and a

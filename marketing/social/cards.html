@@ -146,6 +146,55 @@
       <div class="stack"><span class="kicker">Full assessment</span><h1>Worked out <em>hour by hour.</em></h1>
         <p class="sub">Your bills, tariff and outages modelled for a full year, with a proposal in Word and PDF for your team, board or lender.</p><span class="url">stimapulse.com</span></div>
       <img class="shot" src="../film/shots/results.jpg" alt=""></div>` },
+    simulation: { dark: true, note: "Full 8,760-hour annual energy dispatch simulation.", html: () => `<div class="layout">${brand(true)}
+      <div class="stack"><span class="kicker">8,760-Hour Engine</span><h1>Simulated <em>hour by hour.</em></h1>
+        <p class="sub">Local irradiance, battery degradation and KPLC time-of-use tariffs modelled for all 8,760 hours in a year.</p><span class="cta">Explore the simulation →</span></div>
+      <div class="tiles">
+        <div class="tile hi" style="--c:var(--solar)"><b>Solar Coverage</b><strong>78.4%</strong><span>Annual self-consumption</span></div>
+        <div class="tile" style="--c:var(--battery)"><b>Battery Dispatch</b><strong>6,000 Cycles</strong><span>Peak shaving & backup</span></div>
+        <div class="tile" style="--c:var(--grid)"><b>LCOE Levelized</b><strong>11.2 KES</strong><span>vs 34.5 KES grid tariff</span></div>
+        <div class="tile hi" style="--c:var(--acid)"><b>Annual Net Gain</b><strong>+KES 599K</strong><span>Year 1 operational savings</span></div>
+      </div></div>` },
+    water: { dark: true, note: "Hydraulic borehole & solar water pumping workflow engine.", html: () => `<div class="layout">${brand(true)}
+      <div class="stack"><span class="kicker">Solar Water & Agrivoltaics</span><h1>Direct pumping <em>without diesel.</em></h1>
+        <p class="sub">Borehole depth, dynamic drawdown, total dynamic head (TDH) and daily yield calculated to replace generator pumps.</p><span class="cta">Size water pumping →</span></div>
+      <div class="tiles">
+        <div class="tile hi" style="--c:#1bb3d8"><b>Dynamic Head</b><strong>82.4 m</strong><span>TDH static + friction</span></div>
+        <div class="tile" style="--c:var(--solar)"><b>Daily Yield</b><strong>28.0 m³</strong><span>Direct solar PV pumping</span></div>
+        <div class="tile" style="--c:var(--acid)"><b>Borehole Depth</b><strong>140 m</strong><span>Survey verified</span></div>
+        <div class="tile hi" style="--c:var(--danger)"><b>Diesel Saved</b><strong>100%</strong><span>Zero generator fuel burn</span></div>
+      </div></div>` },
+    customers: { dark: false, note: "Multi-customer and site portfolio management workspace.", html: () => `<div class="layout">${brand(false)}
+      <div class="stack"><span class="kicker">Customer & Portfolio</span><h1>Manage client <em>portfolios.</em></h1>
+        <p class="sub">Track multi-site accounts, site surveys, assessment drafts and proposal pipelines in one unified workspace.</p><span class="url">stimapulse.com</span></div>
+      <div class="tiles">
+        <div class="tile" style="--c:var(--moss)"><b>Active Clients</b><strong>24 Sites</strong><span>Commercial & Agrivoltaics</span></div>
+        <div class="tile hi" style="--c:var(--acid)"><b>Pipeline Value</b><strong>KES 48.6M</strong><span>Contracted & in review</span></div>
+        <div class="tile" style="--c:var(--grid)"><b>Proposals Ready</b><strong>18 Drafts</strong><span>Bankable Word & PDF</span></div>
+        <div class="tile" style="--c:var(--battery)"><b>Storage Capacity</b><strong>1.4 MWh</strong><span>Planned battery backup</span></div>
+      </div></div>` },
+    proposal: { dark: false, note: "Board-ready bankable feasibility reports in Word (.docx) and PDF.", html: () => `<div class="layout">${brand(false)}
+      <div class="stack"><span class="kicker">Bankable Proposals</span><h1>Board-ready <em>in 1 click.</em></h1>
+        <p class="sub">Full bill of materials (BOM), Tier-1 hardware specifications, cash flow schedules and EPRA regulatory standards.</p><span class="cta">Generate proposal →</span></div>
+      <img class="shot" src="../film/shots/proposal.jpg" alt="Proposal preview"></div>` },
+    copilot: { dark: true, note: "AI energy assistant and automated KPLC tariff auditor.", html: () => `<div class="layout">${brand(true)}
+      <div class="stack"><span class="kicker">AI Energy Copilot</span><h1>Audit bills and <em>slash fines.</em></h1>
+        <p class="sub">Optical bill scanner detects power factor penalties, peak demand surcharges and tariff classification errors instantly.</p><span class="cta">Audit your bill →</span></div>
+      <div class="tiles">
+        <div class="tile hi" style="--c:var(--danger)"><b>Power Factor Fine</b><strong>KES 18,450</strong><span>Monthly penalty flagged</span></div>
+        <div class="tile" style="--c:var(--acid)"><b>Demand Peak</b><strong>42 kVA</strong><span>Shaved via 15kW battery</span></div>
+        <div class="tile" style="--c:var(--solar)"><b>Tariff Audit</b><strong>CI1 Verified</strong><span>EPRA schedule match</span></div>
+        <div class="tile hi" style="--c:var(--battery)"><b>Instant Payback</b><strong>2.1 Months</strong><span>Capacitor bank ROI</span></div>
+      </div></div>` },
+    value: { dark: true, note: "Executive financial waterfall and 25-year cumulative return.", html: () => `<div class="layout">${brand(true)}
+      <div class="stack"><span class="kicker">The Value Proposition</span><h1>Save KES 600,000+ <em>every year.</em></h1>
+        <p class="sub">Cut energy OPEX by 83%, eliminate diesel generator spikes, and unlock over KES 14.8M net lifetime savings.</p><span class="cta">Calculate your ROI →</span></div>
+      <div class="tiles">
+        <div class="tile hi" style="--c:var(--acid)"><b>Lifetime Net Gain</b><strong>+KES 14.8M</strong><span>25-year cash flow</span></div>
+        <div class="tile" style="--c:var(--battery)"><b>IRR Return</b><strong>31.4%</strong><span>Internal rate of return</span></div>
+        <div class="tile" style="--c:var(--solar)"><b>Payback Horizon</b><strong>3.7 Years</strong><span>Breakeven investment</span></div>
+        <div class="tile hi" style="--c:var(--danger)"><b>Diesel Burn</b><strong>Zero KES</strong><span>100% clean solar backup</span></div>
+      </div></div>` },
     flyer: { dark: false, html: () => `<div class="flyer">${brand(false)}
       <div class="stack"><span class="kicker">Solar, backup power and EV charging for Kenyan businesses</span>
         <h1>Energy decisions, <em>made simple.</em></h1>

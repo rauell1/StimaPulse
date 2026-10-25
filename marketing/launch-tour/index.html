@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>StimaPulse Launch Tour | Feature Deep-Dive & Value Proposition</title>
+<meta name="description" content="Detailed programmatic video and motion graphics showcase of StimaPulse: Kenya's institutional energy decision platform. Explains every feature, engineering simulation, and ROI value proposition.">
+<style>
+  @font-face { font-family: "Inter"; src: url("../fonts/Inter.woff2") format("woff2"); font-weight: 400 800; font-display: block; }
+  @font-face { font-family: "Gelasio"; src: url("../fonts/Gelasio.woff2") format("woff2"); font-weight: 600 700; font-display: block; }
+  @font-face { font-family: "Gelasio"; src: url("../fonts/Gelasio-Italic.woff2") format("woff2"); font-weight: 600 700; font-style: italic; font-display: block; }
+
+  :root {
+    --ink: #13241f;
+    --ink2: #0d1a16;
+    --panel: #1b302a;
+    --paper: #f5f4ed;
+    --surface: #ffffff;
+    --line: #dce3de;
+    --muted: #5c6b64;
+    --on-ink-soft: #b0beb8;
+    --on-ink-muted: #9fb0aa;
+    --acid: #d9f95f;
+    --moss: #275d4a;
+    --solar: #eda100;
+    --battery: #1baf7a;
+    --grid: #2a78d6;
+    --generator: #eb6834;
+    --danger: #e34948;
+    --font-serif: Gelasio, Georgia, serif;
+    --font-sans: Inter, system-ui, -apple-system, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #09120f;
+    color: var(--paper);
+    font-family: var(--font-sans);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  #tour-viewport {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #09120f;
+  }
+
+  canvas#tour-canvas {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    aspect-ratio: 16 / 9;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+  }
+
+  /* Subtitles karaoke bar */
+  #subtitles-container {
+    position: absolute;
+    bottom: 84px;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: min(92%, 940px);
+    width: max-content;
+    padding: 10px 22px;
+    background: rgba(13, 26, 22, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(217, 249, 95, 0.2);
+    border-radius: 999px;
+    text-align: center;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    z-index: 20;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  #subtitles-container.hidden {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+  #subtitles-text {
+    font-size: clamp(14px, 1.4vw, 17px);
+    font-weight: 600;
+    line-height: 1.4;
+    color: #e6ede8;
+    letter-spacing: -0.01em;
+  }
+  #subtitles-text span.active-word {
+    color: var(--acid);
+    text-shadow: 0 0 12px rgba(217, 249, 95, 0.6);
+  }
+  #subtitles-text span.past-word {
+    color: #ffffff;
+  }
+  #subtitles-text span.future-word {
+    color: #8da198;
+  }
+
+  /* Top Chapter bar & Brand */
+  .top-bar {
+    position: absolute;
+    top: 16px;
+    left: 20px;
+    right: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 25;
+    pointer-events: none;
+  }
+  .brand-badge {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px;
+    background: rgba(19, 36, 31, 0.85);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 999px;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+  }
+  .brand-badge svg {
+    width: 22px;
+    height: 22px;
+  }
+  .chapter-pill {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: rgba(19, 36, 31, 0.85);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(217, 249, 95, 0.25);
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--acid);
+  }
+  .chapter-pill span.dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--acid);
+    box-shadow: 0 0 8px var(--acid);
+    animation: pulse 1.8s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.4); opacity: 0.6; }
+  }
+
+  /* Bottom Controls HUD */
+  .hud-dock {
+    position: absolute;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(96%, 1040px);
+    background: rgba(13, 26, 22, 0.94);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 18px;
+    padding: 10px 18px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 30;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.5);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+  body.autohide-hud .hud-dock {
+    opacity: 0.15;
+    transform: translate(-50%, 6px);
+  }
+  body.autohide-hud:hover .hud-dock, .hud-dock:hover, .hud-dock:focus-within {
+    opacity: 1 !important;
+    transform: translate(-50%, 0) !important;
+  }
+
+  /* Scrubber timeline */
+  .timeline-bar {
+    position: relative;
+    width: 100%;
+    height: 7px;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 999px;
+    cursor: pointer;
+    overflow: visible;
+  }
+  .timeline-bar:hover {
+    height: 9px;
+  }
+  .timeline-progress {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 0%;
+    background: linear-gradient(90deg, var(--moss) 0%, var(--acid) 100%);
+    border-radius: 999px;
+    box-shadow: 0 0 10px rgba(217, 249, 95, 0.5);
+  }
+  .timeline-handle {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 13px;
+    height: 13px;
+    background: #ffffff;
+    border: 2px solid var(--acid);
+    border-radius: 50%;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .timeline-bar:hover .timeline-handle {
+    opacity: 1;
+  }
+  .timeline-markers {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .timeline-marker {
+    position: absolute;
+    top: -2px;
+    bottom: -2px;
+    width: 2px;
+    background: rgba(255, 255, 255, 0.35);
+    border-radius: 1px;
+  }
+
+  /* HUD Controls Row */
+  .hud-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .hud-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .hud-btn {
+    appearance: none;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--paper);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 13px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.1s;
+  }
+  .hud-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.25);
+  }
+  .hud-btn:active {
+    transform: scale(0.97);
+  }
+  .hud-btn.primary {
+    background: var(--acid);
+    color: var(--ink);
+    border-color: var(--acid);
+    box-shadow: 0 2px 10px rgba(217, 249, 95, 0.3);
+  }
+  .hud-btn.primary:hover {
+    background: #e4fd7c;
+  }
+  .hud-btn[aria-pressed="true"] {
+    background: var(--moss);
+    color: #ffffff;
+    border-color: var(--acid);
+  }
+
+  .time-display {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--on-ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chapter-select {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    outline: none;
+  }
+  .chapter-select option {
+    background: var(--ink2);
+    color: #ffffff;
+  }
+
+  /* Format Pills */
+  .seg-control {
+    display: inline-flex;
+    padding: 3px;
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 999px;
+  }
+  .seg-btn {
+    border: 0;
+    background: transparent;
+    color: var(--on-ink-muted);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .seg-btn[aria-pressed="true"] {
+    background: var(--acid);
+    color: var(--ink);
+  }
+
+  /* Aspect ratios */
+  #tour-viewport[data-format="landscape"] canvas#tour-canvas { aspect-ratio: 16 / 9; }
+  #tour-viewport[data-format="portrait"] canvas#tour-canvas { aspect-ratio: 9 / 16; height: 94vh; width: auto; }
+  #tour-viewport[data-format="square"] canvas#tour-canvas { aspect-ratio: 1 / 1; height: 86vh; width: auto; }
+  #tour-viewport[data-format="feed"] canvas#tour-canvas { aspect-ratio: 4 / 5; height: 90vh; width: auto; }
+
+  @media (max-width: 768px) {
+    .hide-sm { display: none !important; }
+    #subtitles-container { bottom: 94px; padding: 6px 14px; }
+  }
+</style>
+</head>
+<body>
+<div id="tour-viewport" data-format="landscape">
+  <div class="top-bar">
+    <a class="brand-badge" href="../index.html">
+      <svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><path d="M74 18H43C15 18 14 53 35 53L44 42L69 61C89 77 73 82 60 82H24" stroke="#d9f95f" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      StimaPulse
+    </a>
+    <div class="chapter-pill" id="live-chapter-pill">
+      <span class="dot"></span>
+      <span id="live-chapter-label">Loading launch tour...</span>
+    </div>
+  </div>
+
+  <canvas id="tour-canvas" width="1920" height="1080"></canvas>
+
+  <div id="subtitles-container">
+    <p id="subtitles-text">StimaPulse | Commercial Solar & Energy Intelligence</p>
+  </div>
+
+  <div class="hud-dock" id="hud">
+    <div class="timeline-bar" id="timeline">
+      <div class="timeline-progress" id="timeline-progress"></div>
+      <div class="timeline-handle" id="timeline-handle"></div>
+      <div class="timeline-markers" id="timeline-markers"></div>
+    </div>
+    <div class="hud-row">
+      <div class="hud-group">
+        <button type="button" class="hud-btn primary" id="btn-play">Pause</button>
+        <button type="button" class="hud-btn" id="btn-restart">↺ Replay</button>
+        <span class="time-display" id="time-display">00:00 / 01:25</span>
+      </div>
+
+      <div class="hud-group">
+        <select class="chapter-select" id="chapter-select" aria-label="Select Chapter"></select>
+      </div>
+
+      <div class="hud-group">
+        <div class="seg-control hide-sm" id="aspect-control" role="group" aria-label="Aspect Ratio">
+          <button type="button" class="seg-btn" data-aspect="landscape" aria-pressed="true">16:9</button>
+          <button type="button" class="seg-btn" data-aspect="portrait" aria-pressed="false">9:16</button>
+          <button type="button" class="seg-btn" data-aspect="square" aria-pressed="false">1:1</button>
+          <button type="button" class="seg-btn" data-aspect="feed" aria-pressed="false">4:5</button>
+        </div>
+
+        <button type="button" class="hud-btn hide-sm" id="btn-speed" title="Cycle playback speed">1.0×</button>
+        <button type="button" class="hud-btn" id="btn-cc" aria-pressed="true" title="Toggle karaoke subtitles">CC</button>
+        <button type="button" class="hud-btn" id="btn-sound" aria-pressed="false" title="Synthesized soundtrack">Sound Off</button>
+        <button type="button" class="hud-btn hide-sm" id="btn-snapshot" title="Export high-resolution PNG snapshot of current frame">📸 Frame</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="tour.js"></script>
+</body>
+</html>

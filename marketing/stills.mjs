@@ -16,10 +16,11 @@ const SIZES = {
   og: [1200, 630], "x-post": [1600, 900], square: [1080, 1080], feed: [1080, 1350], story: [1080, 1920],
   "linkedin-banner": [1584, 396], "x-header": [1500, 500], "facebook-cover": [1640, 624],
 };
+const ALL_CARDS = ["answers", "bill", "quotes", "workspace", "simulation", "water", "customers", "proposal", "copilot", "value"];
 const JOBS = [
   ...["og", "x-post", "square", "feed", "story", "facebook-cover"].map((s) => ["hero", s]),
   ["hero", "linkedin-banner"], ["hero", "x-header"],
-  ...["og", "square", "feed", "story"].flatMap((s) => [["answers", s], ["bill", s], ["quotes", s], ["workspace", s]]),
+  ...["og", "square", "feed", "story"].flatMap((s) => ALL_CARDS.map((c) => [c, s])),
 ];
 
 const MIME = { ".html": "text/html", ".woff2": "font/woff2", ".jpg": "image/jpeg", ".png": "image/png" };
