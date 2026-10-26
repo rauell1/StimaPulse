@@ -39,7 +39,7 @@
     "verify:customer-journey": "node scripts/launch/customer-journey.mjs"
   },
   "dependencies": {
-    "@ai-sdk/openai-compatible": "^3.0.62",
+    "@ai-sdk/openai-compatible": "^3.0.77",
     "@ai-sdk/react": "^4.0.130",
     "@napi-rs/canvas": "^1.0.11",
     "@neondatabase/auth": "^0.4.2-beta",
