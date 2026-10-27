@@ -1,4 +1,5 @@
 import type { DesignAssessment } from "@/domain/design-assessment";
+import { assessmentSummary, sensitivitySummary } from "@/domain/plain-language";
 import { tornadoBars, type SensitivityResult, type TornadoBar } from "@/domain/sensitivity";
 import type { SldLayout, SldPrimitive } from "@/features/studio/sld";
 import type { DocumentSection } from "./run-document";
@@ -12,6 +13,7 @@ import type { DocumentSection } from "./run-document";
 export function designAssessmentSection(assessment: DesignAssessment): DocumentSection {
   return {
     title: "System design assessment",
+    paragraphs: [assessmentSummary(assessment)],
     rows: [["Overall design grade", `${assessment.grade} (${assessment.score}/100)`], ...assessment.dimensions.map(item => [item.label, item.score === null ? "Not applicable" : `${item.score}/100, ${item.rating}`] as [string, string])],
     tables: [{
       title: "Sub-score breakdown",
@@ -30,6 +32,7 @@ export function sensitivitySection(result: SensitivityResult, money: (minor: num
   const pct = (value: number | null) => value === null ? "n/a" : `${(value * 100).toFixed(1)}%`;
   return {
     title: "Sensitivity analysis",
+    paragraphs: [sensitivitySummary(result, money)],
     rows: [
       ["Base case NPV", money(result.base.npvMinor)],
       ["Base case LCOE", lcoe(result.base.lcoeMinorPerKwh)],

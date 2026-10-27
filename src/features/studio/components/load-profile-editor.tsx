@@ -95,12 +95,12 @@ export function LoadProfileEditor({ load, onLoadChange, ev, onEvChange }: Props)
           <text x={8} y={CHART.top + 4} className="studio-axis">kW</text>
         </svg>
         <figcaption>
-          Bars: today&apos;s demand. {load.designYears > 0 && load.growthPctPerYear !== 0 ? `Shaded: design-year demand after ${load.designYears} years at ${load.growthPctPerYear}%/yr (${designDaily.toFixed(1)} kWh/day).` : "Drag across the bars to reshape the day."}
+          Bars: power used in each hour today. {load.designYears > 0 && load.growthPctPerYear !== 0 ? `Shaded: power use after ${load.designYears} years of ${load.growthPctPerYear}% growth a year (${designDaily.toFixed(1)} kWh a day). The system is sized for this.` : "Drag across the bars to change the day."}
         </figcaption>
       </figure>
 
       <details className="studio-details">
-        <summary>Edit hourly values</summary>
+        <summary>Type the hourly values</summary>
         <div className="studio-hour-grid">
           {load.kwByHour.map((kw, hour) => (
             <label key={hour}>
@@ -113,29 +113,29 @@ export function LoadProfileEditor({ load, onLoadChange, ev, onEvChange }: Props)
 
       <div className="studio-field-grid">
         <label>
-          <span>Daily energy today (kWh)</span>
+          <span>Power used per day (kWh)</span>
           <input type="number" min={1} step={1} value={Math.round(daily * 10) / 10} onChange={event => scaleTo(Number(event.target.value))} />
         </label>
         <label>
-          <span>Demand growth (%/yr)</span>
+          <span>Growth per year (%)</span>
           <input type="number" min={-10} max={30} step={0.5} value={load.growthPctPerYear} onChange={event => onLoadChange({ ...load, growthPctPerYear: clamp(Number(event.target.value), -10, 30) })} />
         </label>
         <label>
-          <span>Size for demand in year</span>
+          <span>Plan for growth over (years)</span>
           <input type="number" min={0} max={25} step={1} value={load.designYears} onChange={event => onLoadChange({ ...load, designYears: clamp(Math.round(Number(event.target.value)), 0, 25) })} />
         </label>
       </div>
 
-      <fieldset className="studio-fieldset">
-        <legend>EV fleet charging</legend>
-        <p className="studio-note">Boda-boda swap cabinets, depot buses or staff cars. The dispatch engine schedules flexible daytime charging onto solar surplus.</p>
+      <details className="studio-details" open={ev.chargerCount > 0 || undefined}>
+        <summary>Electric vehicle charging{ev.chargerCount > 0 ? ` (${ev.chargerCount} chargers)` : ""}</summary>
+        <p className="studio-note">For e-boda battery swaps, buses or staff cars. Charging during the day is timed to use spare solar.</p>
         <div className="studio-field-grid">
-          <label><span>Chargers</span><input type="number" min={0} max={200} step={1} value={ev.chargerCount} onChange={event => onEvChange({ ...ev, chargerCount: clamp(Math.round(Number(event.target.value)), 0, 200) })} /></label>
+          <label><span>Number of chargers</span><input type="number" min={0} max={200} step={1} value={ev.chargerCount} onChange={event => onEvChange({ ...ev, chargerCount: clamp(Math.round(Number(event.target.value)), 0, 200) })} /></label>
           <label><span>Charger power (kW)</span><input type="number" min={1} max={350} step={0.5} value={ev.chargerPowerKw} onChange={event => onEvChange({ ...ev, chargerPowerKw: clamp(Number(event.target.value), 1, 350) })} /></label>
-          <label><span>Flexible daytime energy (kWh)</span><input type="number" min={0} step={1} value={ev.daytimeFlexibleKwh} onChange={event => onEvChange({ ...ev, daytimeFlexibleKwh: Math.max(0, Number(event.target.value) || 0) })} /></label>
-          <label><span>Evening energy (kWh)</span><input type="number" min={0} step={1} value={ev.eveningKwh} onChange={event => onEvChange({ ...ev, eveningKwh: Math.max(0, Number(event.target.value) || 0) })} /></label>
+          <label><span>Daytime charging (kWh a day)</span><input type="number" min={0} step={1} value={ev.daytimeFlexibleKwh} onChange={event => onEvChange({ ...ev, daytimeFlexibleKwh: Math.max(0, Number(event.target.value) || 0) })} /></label>
+          <label><span>Evening charging (kWh a day)</span><input type="number" min={0} step={1} value={ev.eveningKwh} onChange={event => onEvChange({ ...ev, eveningKwh: Math.max(0, Number(event.target.value) || 0) })} /></label>
         </div>
-      </fieldset>
+      </details>
     </div>
   );
 }

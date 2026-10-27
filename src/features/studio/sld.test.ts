@@ -30,6 +30,19 @@ describe("single-line diagram", () => {
     expect(labels).toContain("DATA LOGGER");
   });
 
+  it("groups checks the catalog cannot settle into one datasheet item", () => {
+    const checks = sldChecks({ ...sizing, equipmentCompatibility: [
+      { status: "not-assessed", message: "Exact PV voltage compatibility needs inverter limits." },
+      { status: "not-assessed", message: "Battery communications compatibility needs the exact BMS protocol." },
+      { status: "fail", message: "Battery voltage is outside the inverter window." },
+    ] });
+    const grouped = checks.filter(check => check.id === "datasheet-confirmation");
+    expect(grouped).toHaveLength(1);
+    expect(grouped[0].items!.length).toBeGreaterThanOrEqual(2);
+    expect(grouped[0].items!.join(" ")).toContain("BMS protocol");
+    expect(checks.filter(check => check.label === "Equipment compatibility").map(check => check.status)).toEqual(["fail"]);
+  });
+
   it("lists an unassessed compatibility item once", () => {
     const details = sldChecks(sizing).map(check => check.detail.toLowerCase());
     expect(new Set(details).size).toBe(details.length);

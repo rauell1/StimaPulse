@@ -56,6 +56,8 @@ export interface SldCheck {
   label: string;
   status: "pass" | "warn" | "fail";
   detail: string;
+  /** The individual points behind a grouped check, when there are several. */
+  items?: string[];
 }
 
 export interface SldLayout {
@@ -119,15 +121,23 @@ export function sldChecks(sizing: BuildableSystem): SldCheck[] {
     checks.push({ id: "battery-power", label: "Battery discharge power", status: p.powerSufficient ? "pass" : "fail", detail: p.powerSufficient ? `${fmt(sizing.battery.maxPowerKw, 1)} kW covers the essential load.` : "Discharge power is below the essential load." });
     checks.push({ id: "battery-autonomy", label: "Backup autonomy at end of life", status: p.autonomySufficient ? "pass" : "warn", detail: sizing.battery.backupHoursAtEndOfLife === null ? "Not assessed." : `${fmt(sizing.battery.backupHoursAtEndOfLife, 1)} h at end of life.` });
   }
+  // Checks the catalog data cannot settle (exact datasheet limits, assumed
+  // coefficients) are one item to confirm, not a list of look-alike warnings.
+  const confirmations: string[] = [];
   for (const [index, check] of (sizing.equipmentCompatibility ?? []).entries()) {
-    checks.push({ id: `compatibility-${index}`, label: "Equipment compatibility", status: check.status === "pass" ? "pass" : check.status === "fail" ? "fail" : "warn", detail: check.message });
+    if (check.status === "not-assessed") confirmations.push(check.message);
+    else checks.push({ id: `compatibility-${index}`, label: "Equipment compatibility", status: check.status === "pass" ? "pass" : "fail", detail: check.message });
   }
-  const seen = checks.map(check => check.detail.toLowerCase());
+  const seen = [...checks.map(check => check.detail), ...confirmations].map(detail => detail.toLowerCase());
   for (const [index, warning] of sizing.warnings.entries()) {
     // Sizing repeats unassessed compatibility checks as warnings; list each once.
     const core = warning.replace(/^not assessed:\s*/i, "").toLowerCase();
     if (seen.some(detail => detail.includes(core) || core.includes(detail))) continue;
-    checks.push({ id: `sizing-warning-${index}`, label: "Sizing review", status: "warn", detail: warning });
+    if (/datasheet|assumed|estimate|confirm/i.test(warning)) confirmations.push(warning);
+    else checks.push({ id: `sizing-warning-${index}`, label: "Sizing review", status: "warn", detail: warning });
+  }
+  if (confirmations.length) {
+    checks.push({ id: "datasheet-confirmation", label: "Confirm with the equipment datasheets", status: "warn", detail: `${confirmations.length} rating${confirmations.length === 1 ? "" : "s"} could not be checked from catalog data alone. Confirm ${confirmations.length === 1 ? "it" : "them"} with the installer before buying.`, items: confirmations });
   }
   const rank = { fail: 0, warn: 1, pass: 2 } as const;
   return checks.sort((a, b) => rank[a.status] - rank[b.status]);

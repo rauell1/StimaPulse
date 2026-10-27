@@ -1,13 +1,23 @@
 "use client";
 
 import { useState } from "react";
-import { metricValue, tornadoBars, type SensitivityMetric, type SensitivityResult } from "@/domain/sensitivity";
+import { metricValue, tornadoBars, type SensitivityMetric, type SensitivityParameterId, type SensitivityResult } from "@/domain/sensitivity";
 
 const METRICS: Array<{ id: SensitivityMetric; label: string }> = [
-  { id: "npv", label: "NPV" },
-  { id: "lcoe", label: "LCOE" },
+  { id: "npv", label: "Lifetime value" },
   { id: "payback", label: "Payback" },
+  { id: "lcoe", label: "Cost per solar kWh" },
 ];
+
+/** Short plain names for the chart; the detailed tables keep the technical names. */
+const PLAIN_LABEL: Record<SensitivityParameterId, string> = {
+  "discount-rate": "Cost of money",
+  "battery-cost": "Battery prices",
+  "pv-cost": "Panel prices",
+  "solar-resource": "Sunshine",
+  "electricity-tariff": "Electricity price",
+  "diesel-price": "Diesel price",
+};
 
 const CHART = { width: 720, left: 150, right: 24, row: 34, top: 30, bottom: 30 } as const;
 
@@ -28,26 +38,23 @@ export function SensitivityTornado({ result, money }: { result: SensitivityResul
   const baseX = base === null ? null : x(base);
 
   return (
-    <section className="studio-stack" aria-labelledby="studio-sensitivity-title">
+    <div className="studio-stack">
       <div className="studio-sld-toolbar">
-        <div>
-          <h3 id="studio-sensitivity-title">Sensitivity analysis</h3>
-          <p className="studio-note">Base case: NPV {money(result.base.npvMinor)} · LCOE {result.base.lcoeMinorPerKwh === null ? "n/a" : `${money(result.base.lcoeMinorPerKwh)}/kWh`} · IRR {result.base.irrFrac === null ? "n/a" : `${(result.base.irrFrac * 100).toFixed(1)}%`}</p>
-        </div>
-        <div className="studio-segmented" role="group" aria-label="Sensitivity metric">
+        <p className="studio-note">Each bar shows how far the result moves if one thing changes, such as the electricity price going up or down by 20%.</p>
+        <div className="studio-segmented" role="group" aria-label="Show the effect on">
           {METRICS.map(item => <button key={item.id} type="button" aria-pressed={metric === item.id} onClick={() => setMetric(item.id)}>{item.label}</button>)}
         </div>
       </div>
       {bars.length === 0 ? <p className="studio-note">This metric is not defined for these inputs (for example, no payback within the analysis period).</p> : (
         <figure className="studio-chart">
-          <svg viewBox={`0 0 ${CHART.width} ${height}`} role="img" aria-label={`${METRICS.find(item => item.id === metric)!.label} sensitivity tornado. ${bars.map(bar => `${bar.label} from ${format(bar.low)} to ${format(bar.high)}`).join("; ")}.`}>
+          <svg viewBox={`0 0 ${CHART.width} ${height}`} role="img" aria-label={`${METRICS.find(item => item.id === metric)!.label} sensitivity tornado. ${bars.map(bar => `${PLAIN_LABEL[bar.id]} from ${format(bar.low)} to ${format(bar.high)}`).join("; ")}.`}>
             {bars.map((bar, index) => {
               const y = CHART.top + index * CHART.row;
               const left = x(bar.low), right = x(bar.high);
               const split = baseX === null ? left : Math.min(Math.max(baseX, left), right);
               return (
                 <g key={bar.id}>
-                  <text x={CHART.left - 10} y={y + 17} textAnchor="end" className="studio-tornado-label">{bar.label}</text>
+                  <text x={CHART.left - 10} y={y + 17} textAnchor="end" className="studio-tornado-label">{PLAIN_LABEL[bar.id]}</text>
                   {split > left && <rect x={left} y={y + 4} width={split - left} height={20} className="studio-tornado-low" />}
                   {right > split && <rect x={split} y={y + 4} width={right - split} height={20} className="studio-tornado-high" />}
                   {right - left < 1 && <rect x={left - 1} y={y + 4} width={2} height={20} className="studio-tornado-flat" />}
@@ -59,41 +66,46 @@ export function SensitivityTornado({ result, money }: { result: SensitivityResul
             <text x={CHART.left} y={height - 8} className="studio-axis">{format(min)}</text>
             <text x={CHART.width - CHART.right} y={height - 8} textAnchor="end" className="studio-axis">{format(max)}</text>
           </svg>
-          <figcaption><span className="studio-swatch studio-swatch-low" /> Below base <span className="studio-swatch studio-swatch-high" /> Above base. Each bar varies one input across the steps in the table while every other input stays at the base case.</figcaption>
+          <figcaption><span className="studio-swatch studio-swatch-low" /> Lower than now <span className="studio-swatch studio-swatch-high" /> Higher than now. The dashed line is the result with today&apos;s assumptions.</figcaption>
         </figure>
       )}
-      <table className="studio-table">
-        <thead><tr><th scope="col">Parameter</th><th scope="col">Low</th><th scope="col">High</th><th scope="col">Range</th><th scope="col">Impact</th></tr></thead>
-        <tbody>
-          {bars.map(bar => (
-            <tr key={bar.id}>
-              <th scope="row">{bar.label}</th>
-              <td>{format(bar.low)}<small>{bar.lowLabel}</small></td>
-              <td>{format(bar.high)}<small>{bar.highLabel}</small></td>
-              <td>{metric === "payback" ? `${bar.range.toFixed(1)} yr` : metric === "lcoe" ? `${money(bar.range)}/kWh` : money(bar.range)}</td>
-              <td>{bar.impactFrac === null ? "n/a" : `${(bar.impactFrac * 100).toFixed(1)}%`}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
       <details className="studio-details">
-        <summary>Detailed sensitivity results</summary>
-        <table className="studio-table">
-          <thead><tr><th scope="col">Parameter</th><th scope="col">Variation</th><th scope="col">LCOE</th><th scope="col">NPV</th><th scope="col">IRR</th><th scope="col">Payback</th></tr></thead>
-          <tbody>
-            {result.rows.flatMap(row => row.cases.map(item => (
-              <tr key={`${row.id}-${item.step}`}>
-                <th scope="row">{row.label}</th>
-                <td>{item.label}</td>
-                <td>{item.lcoeMinorPerKwh === null ? "n/a" : money(item.lcoeMinorPerKwh)}</td>
-                <td>{money(item.npvMinor)}</td>
-                <td>{item.irrFrac === null ? "n/a" : `${(item.irrFrac * 100).toFixed(1)}%`}</td>
-                <td>{item.simplePaybackYears === null ? "n/a" : `${item.simplePaybackYears.toFixed(1)} yr`}</td>
-              </tr>
-            )))}
-          </tbody>
-        </table>
+        <summary>See the numbers</summary>
+        <div className="studio-details-body">
+          <table className="studio-table">
+            <thead><tr><th scope="col">Parameter</th><th scope="col">Low</th><th scope="col">High</th><th scope="col">Range</th><th scope="col">Impact</th></tr></thead>
+            <tbody>
+              {bars.map(bar => (
+                <tr key={bar.id}>
+                  <th scope="row">{bar.label}</th>
+                  <td>{format(bar.low)}<small>{bar.lowLabel}</small></td>
+                  <td>{format(bar.high)}<small>{bar.highLabel}</small></td>
+                  <td>{metric === "payback" ? `${bar.range.toFixed(1)} yr` : metric === "lcoe" ? `${money(bar.range)}/kWh` : money(bar.range)}</td>
+                  <td>{bar.impactFrac === null ? "n/a" : `${(bar.impactFrac * 100).toFixed(1)}%`}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <details className="studio-details">
+            <summary>Every case tested</summary>
+            <table className="studio-table">
+              <thead><tr><th scope="col">Parameter</th><th scope="col">Variation</th><th scope="col">LCOE</th><th scope="col">NPV</th><th scope="col">IRR</th><th scope="col">Payback</th></tr></thead>
+              <tbody>
+                {result.rows.flatMap(row => row.cases.map(item => (
+                  <tr key={`${row.id}-${item.step}`}>
+                    <th scope="row">{row.label}</th>
+                    <td>{item.label}</td>
+                    <td>{item.lcoeMinorPerKwh === null ? "n/a" : money(item.lcoeMinorPerKwh)}</td>
+                    <td>{money(item.npvMinor)}</td>
+                    <td>{item.irrFrac === null ? "n/a" : `${(item.irrFrac * 100).toFixed(1)}%`}</td>
+                    <td>{item.simplePaybackYears === null ? "n/a" : `${item.simplePaybackYears.toFixed(1)} yr`}</td>
+                  </tr>
+                )))}
+              </tbody>
+            </table>
+          </details>
+        </div>
       </details>
-    </section>
+    </div>
   );
 }

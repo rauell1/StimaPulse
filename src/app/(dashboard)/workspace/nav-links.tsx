@@ -26,7 +26,7 @@ const TOOL_DESTINATIONS: readonly Destination[] = [
     also: ["/workspace/admin/catalog", "/workspace/microinverters"],
   },
   { href: "/workspace/simulate", label: "Try an idea", description: "Test a change without saving" },
-  { href: "/workspace/studio", label: "Simulation Studio", description: "Map, 8,760 h dispatch, SLD and supplier tender" },
+  { href: "/workspace/studio", label: "Design studio", description: "Draw a roof, see savings, get supplier quotes" },
   ...(WATER_PUMPING_AVAILABLE ? [{ href: "/workspace/water", label: "Water and pumping", description: "Plan borehole energy demand" }] : []),
   // Opens the StimaPulse AI drawer over Home; never shown as the current page.
   { href: "/workspace?ai=true", label: "Ask StimaPulse AI", description: "Questions about your projects" },

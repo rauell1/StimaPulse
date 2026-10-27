@@ -55,12 +55,10 @@ export function SolarResourceCard({ draft, site, onDraftChange }: Props) {
 
   return (
     <div className="studio-stack">
-      <div className="studio-kpis">
-        <Kpi label="Annual insolation" value={`${Math.round(annual).toLocaleString("en-KE")} kWh/m²`} />
-        <Kpi label="Best month" value={`${MONTH_NAMES[monthly.indexOf(Math.max(...monthly))]} ${Math.max(...monthly).toFixed(2)} h`} />
-        <Kpi label="Design month (worst)" value={`${MONTH_NAMES[monthly.indexOf(Math.min(...monthly))]} ${Math.min(...monthly).toFixed(2)} h`} />
-        <Kpi label="Basis" value={draft.solarIrradianceBasis === "horizontal" ? "Horizontal, transposed" : "Panel plane"} />
-      </div>
+      <p className="studio-answer">
+        The site gets about <strong>{(annual / 365).toFixed(1)} hours of full sunshine a day</strong> on average:
+        {" "}most in {MONTH_NAMES[monthly.indexOf(Math.max(...monthly))]}, least in {MONTH_NAMES[monthly.indexOf(Math.min(...monthly))]}.
+      </p>
       <figure className="studio-chart">
         <svg viewBox="0 0 720 220" role="img" aria-label={`Monthly peak sun hours from ${source}`}>
           {monthly.map((psh, month) => {
@@ -75,20 +73,21 @@ export function SolarResourceCard({ draft, site, onDraftChange }: Props) {
             );
           })}
         </svg>
-        <figcaption>Peak sun hours per day (kWh/m²/day) and daytime temperature. Source: {source}.</figcaption>
+        <figcaption>Hours of full sunshine per day (peak sun hours) and daytime temperature, by month. Source: {source}.</figcaption>
       </figure>
       <div className="studio-actions">
         <button type="button" className="studio-button" onClick={lookup} disabled={!site || pending}>
-          {pending ? "Fetching NASA POWER..." : "Fetch NASA POWER for the outlined site"}
+          {pending ? "Fetching satellite data..." : "Use NASA satellite data for this site"}
         </button>
         <button type="button" className="studio-button-quiet" onClick={() => onDraftChange({ monthlyPeakSunHours: null, monthlyAmbientTempC: null, solarSource: null, solarDatasetVersion: null, solarIrradianceBasis: "panel-plane", solarStudy: null })}>
-          Reset to market climatology
+          Use typical Kenya sunshine
         </button>
-        {!site && <span className="studio-note">Outline the site in Project setup to look up its satellite record.</span>}
+        {!site && <span className="studio-note">Draw the site in step 1 to use satellite data for it.</span>}
         {message && <span className="studio-note" role="status">{message}</span>}
       </div>
       <details className="studio-details">
-        <summary>Override monthly values</summary>
+        <summary>Enter monthly values yourself</summary>
+        <p className="studio-note">{draft.solarIrradianceBasis === "horizontal" ? "Satellite values are for flat ground; we tilt them to the panels." : "Values are for the panel surface."} Annual total {Math.round(annual).toLocaleString("en-KE")} kWh/m².</p>
         <div className="studio-hour-grid">
           {monthly.map((psh, month) => (
             <label key={month}>

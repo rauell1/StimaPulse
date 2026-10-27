@@ -9,6 +9,7 @@ import { slicePersistedOutlook } from "@/features/workspace/multi-day";
 import type { RunDocument, DocumentSection, DocumentFigure } from "./run-document";
 import { layoutSld } from "@/features/studio/sld";
 import { designAssessmentSection, sensitivitySection } from "./engineering-review-sections";
+import { investmentVerdict } from "@/domain/plain-language";
 
 /** All charts/tables use stored results or the same presentation derivations as the UI. */
 export function completeRunDocument(model: RunDocument, run: RunRecord, exponent: number): RunDocument {
@@ -24,6 +25,7 @@ export function completeRunDocument(model: RunDocument, run: RunRecord, exponent
   const diagram = chart("system-diagram", "How the proposed system connects", "", ["Solar array", "Inverter", "Site demand", "Battery storage", ...(i.grid.available ? ["Utility grid"] : []), ...(i.generator ? ["Generator"] : []), ...(i.ev.chargers.count ? ["EV charging"] : [])], [], "Conceptual energy-flow illustration. Final wiring, protection and interconnection require a site survey and engineer-approved drawings.", "diagram");
   const sections: DocumentSection[] = [
     { title: "Executive recommendation", rows: [], paragraphs: [
+      (verdict => `${verdict.headline}. ${verdict.detail}`)(investmentVerdict(f, money)),
       `Assess a ${i.pv.dcKwp.toFixed(1)} kWp solar array, ${i.inverter.acKw.toFixed(1)} kW inverter and ${i.battery.usableKwh.toFixed(1)} kWh of usable battery storage for ${run.siteName}. The saved assessment models ${energy.demandKwh.toFixed(1)} kWh of daily demand and ${d.solarKwhDay.toFixed(1)} kWh of solar generation.`,
       `Modelled first-year saving is ${find("Financial estimates").rows.find(r => r[0] === "Modelled first-year saving")![1]}. ${f.simplePaybackYears === null ? "A simple payback period is not available from this run." : `Simple payback is ${f.simplePaybackYears.toFixed(1)} years.`} These are planning estimates and should be confirmed against measured demand, current electricity prices and supplier quotations.`,
       `Unserved site energy is ${d.unservedKwhDay.toFixed(1)} kWh/day; unmet EV scheduling demand is ${d.evUnservedKwhDay.toFixed(1)} kWh/day. ${d.unservedKwhDay > .001 || d.evUnservedKwhDay > .001 ? "Resolve these shortfalls before committing to the design." : "The saved representative-day assessment reports no material site or EV energy shortfall."}`,

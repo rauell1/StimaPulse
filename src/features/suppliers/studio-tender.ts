@@ -10,12 +10,12 @@ import { RFQ_LINE_LIMIT } from "@/features/studio/bom-rfq";
 import { quotaFailure } from "@/lib/security/reservations";
 
 const studioTenderSchema = z.object({
-  scenarioId: z.string().uuid("Choose the project option this tender belongs to."),
-  title: z.string().trim().min(3, "Give the tender a title.").max(160),
+  scenarioId: z.string().uuid("Choose the project to save this request to."),
+  title: z.string().trim().min(3, "Give the request a name.").max(160),
   currency: z.string().regex(/^[A-Z]{3}$/),
-  lines: z.array(rfqLineSchema).min(1, "Select at least one bill of materials line.").max(RFQ_LINE_LIMIT),
+  lines: z.array(rfqLineSchema).min(1, "Select at least one item to quote.").max(RFQ_LINE_LIMIT),
 }).superRefine((value, context) => {
-  if (new Set(value.lines.map(line => line.id)).size !== value.lines.length) context.addIssue({ code: "custom", path: ["lines"], message: "Tender lines must have unique identifiers." });
+  if (new Set(value.lines.map(line => line.id)).size !== value.lines.length) context.addIssue({ code: "custom", path: ["lines"], message: "Each item can only be listed once." });
 });
 
 export type StudioTenderState = { error?: string; rfqId?: string };

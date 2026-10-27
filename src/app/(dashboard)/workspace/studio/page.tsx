@@ -11,7 +11,7 @@ import { can } from "@/lib/authz/policy";
 import "@/features/studio/studio.css";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Simulation Studio" };
+export const metadata = { title: "Design studio" };
 
 export default async function StudioPage() {
   const context = await getWorkspaceContext();
@@ -33,9 +33,9 @@ export default async function StudioPage() {
   return (
     <main className="studio-page">
       <header className="ws-header">
-        <p className="eyebrow">Simulation Studio</p>
-        <h1>Design, simulate and tender a solar system</h1>
-        <p>Outline the site on the map, shape the demand, run the 8,760-hour dispatch, then export the single-line diagram and send the bill of materials to suppliers.</p>
+        <p className="eyebrow">Design studio</p>
+        <h1>Design a solar system</h1>
+        <p>Draw the site, see what it saves, and send the equipment list to suppliers for prices.</p>
       </header>
       <StudioWorkbench
         initialDraft={initialDraft}

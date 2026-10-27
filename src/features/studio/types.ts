@@ -1,13 +1,17 @@
 import type { LngLat, SiteSurface } from "./geo";
 
+/**
+ * Stages in plain words. `intro` is the one sentence each stage opens with;
+ * engineering detail stays behind "details" toggles inside the stage.
+ */
 export const STUDIO_STEPS = [
-  { id: "project-setup", label: "Project setup", hint: "Outline the roof or ground area" },
-  { id: "load-profile", label: "Load profile", hint: "Hourly demand and EV charging" },
-  { id: "solar-resource", label: "Solar resource", hint: "Monthly sunshine at the site" },
-  { id: "system-design", label: "System design", hint: "Architecture and equipment rules" },
-  { id: "financial-model", label: "Financial model", hint: "Tariff, capex and finance" },
-  { id: "simulation", label: "Simulation", hint: "8,760-hour dispatch" },
-  { id: "results", label: "Results and SLD", hint: "Diagram, BOM and supplier tender" },
+  { id: "project-setup", label: "Your site", hint: "Draw the roof or land", intro: "Name the project, then click the corners of the roof or land on the map. We work out how many panels fit." },
+  { id: "load-profile", label: "Power use", hint: "How much, and when", intro: "Pick the closest match to the site, then drag the bars to match how power is used through the day." },
+  { id: "solar-resource", label: "Sunshine", hint: "How sunny the site is", intro: "We start from typical sunshine for Kenya. Fetch satellite data for the exact site if you have drawn it." },
+  { id: "system-design", label: "Your system", hint: "Panels, battery, inverter", intro: "This is the system we suggest for the site. Change the basics here; engineering settings are under the details." },
+  { id: "financial-model", label: "Prices", hint: "What power costs today", intro: "Enter what the site pays for electricity now, so we can work out the savings." },
+  { id: "simulation", label: "Results", hint: "Savings and payback", intro: "We simulate every hour of a year to see what the system saves and how well it is designed." },
+  { id: "results", label: "Drawing and quotes", hint: "Wiring diagram, supplier quotes", intro: "The wiring diagram for your electrician, the equipment list, and one click to ask suppliers for prices." },
 ] as const;
 
 export type StudioStepId = (typeof STUDIO_STEPS)[number]["id"];

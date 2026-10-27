@@ -1,22 +1,13 @@
 import type { DesignAssessment } from "@/domain/design-assessment";
 
-/** Overall grade with the six sub-scores behind it. */
+/** The six sub-scores behind the design grade, with the evidence and scale for each. */
 export function DesignAssessmentCard({ assessment }: { assessment: DesignAssessment }) {
   const tone = (score: number) => score >= 70 ? "good" : score >= 40 ? "warn" : "bad";
   return (
-    <section className="studio-assessment" aria-labelledby="studio-assessment-title">
-      <header className="studio-assessment-header">
-        <div className="studio-grade" data-tone={tone(assessment.score)} aria-label={`Grade ${assessment.grade}, ${assessment.score} out of 100`}>
-          <strong>{assessment.grade}</strong>
-          <span>{assessment.score}/100</span>
-        </div>
-        <div>
-          <h3 id="studio-assessment-title">System design assessment</h3>
-          <p className="studio-note">Average of the sub-scores that apply to this design, from the 8,760-hour run and the project finance. A 85+, B 70+, C 55+, D 40+, F below.</p>
-        </div>
-      </header>
+    <section className="studio-assessment" aria-label={`Design grade ${assessment.grade}, ${assessment.score} out of 100`}>
+      <p className="studio-note">The grade is the average of the scores below that apply to this design: A is 85 or more, B 70, C 55, D 40, F below 40.</p>
       <table className="studio-table studio-subscores">
-        <thead><tr><th scope="col">Dimension</th><th scope="col">Score</th><th scope="col">Rating</th></tr></thead>
+        <thead><tr><th scope="col">What we checked</th><th scope="col">Score</th><th scope="col">Rating</th></tr></thead>
         <tbody>
           {assessment.dimensions.map(item => (
             <tr key={item.id}>

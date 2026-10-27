@@ -14,22 +14,22 @@ export function TenderPanel({ sizing, projectName, scenarios, canTender }: { siz
   const lines = useMemo(() => bomToRfqLines(sizing, { includeServices }), [sizing, includeServices]);
   const [excluded, setExcluded] = useState<Set<string>>(new Set());
   const [scenarioId, setScenarioId] = useState(scenarios[0]?.id ?? "");
-  const [title, setTitle] = useState(`${projectName || "Studio design"}: ${sizing.pv.actualKwp.toFixed(1)} kWp equipment tender`);
+  const [title, setTitle] = useState(`${projectName || "Solar system"}: ${sizing.pv.actualKwp.toFixed(1)} kW solar, equipment quote request`);
   const [pending, startTransition] = useTransition();
   const [result, setResult] = useState<{ error?: string; rfqId?: string } | null>(null);
   const selected = lines.filter(line => !excluded.has(line.id));
 
   if (!canTender) {
-    return <p className="studio-note">Supplier tenders are part of Pro, for owners, admins and planners. An owner or admin can request Pro from <Link href="/workspace/subscription">Plan and usage</Link>.</p>;
+    return <p className="studio-note">Supplier quotes are part of Pro, for owners, admins and planners. An owner or admin can request Pro from <Link href="/workspace/subscription">Plan and usage</Link>.</p>;
   }
   if (scenarios.length === 0) {
-    return <p className="studio-note">Tenders belong to a project option. <Link href="/workspace/projects">Create a project</Link>, then return here to send this bill of materials to suppliers.</p>;
+    return <p className="studio-note">Quote requests are saved to a project. <Link href="/workspace/projects">Create a project</Link>, then come back to send this equipment list to suppliers.</p>;
   }
   if (result?.rfqId) {
     return (
       <div className="studio-stack" role="status">
-        <p><strong>Draft tender created with {selected.length} lines.</strong></p>
-        <p className="studio-note">Invite verified suppliers from the procurement list. Their quotes are checked line by line against these ratings and ranked automatically.</p>
+        <p><strong>Quote request saved with {selected.length} items.</strong></p>
+        <p className="studio-note">Next, invite suppliers. We check every quote against the equipment list and rank them for you.</p>
         <Link className="studio-button" href="/workspace/decisions?section=procurement">Invite suppliers</Link>
       </div>
     );
@@ -44,21 +44,21 @@ export function TenderPanel({ sizing, projectName, scenarios, canTender }: { siz
       }}
     >
       <label className="studio-field">
-        <span>Project option</span>
+        <span>Save to project</span>
         <select value={scenarioId} onChange={event => setScenarioId(event.target.value)} required>
           {scenarios.map(scenario => <option key={scenario.id} value={scenario.id}>{scenario.name}{scenario.siteName ? ` (${scenario.siteName})` : ""}</option>)}
         </select>
       </label>
       <label className="studio-field">
-        <span>Tender title</span>
+        <span>Name of the request</span>
         <input value={title} onChange={event => setTitle(event.target.value)} minLength={3} maxLength={160} required />
       </label>
       <label className="studio-check">
         <input type="checkbox" checked={includeServices} onChange={event => setIncludeServices(event.target.checked)} />
-        <span>Include installation and commissioning</span>
+        <span>Also ask for installation</span>
       </label>
       <fieldset className="studio-fieldset">
-        <legend>Lines to tender ({selected.length} of {lines.length})</legend>
+        <legend>Items to quote ({selected.length} of {lines.length})</legend>
         <ul className="studio-tender-lines">
           {lines.map(line => (
             <li key={line.id}>
@@ -72,9 +72,9 @@ export function TenderPanel({ sizing, projectName, scenarios, canTender }: { siz
       </fieldset>
       {result?.error && <p className="studio-error" role="alert">{result.error}</p>}
       <button type="submit" className="studio-button" disabled={pending || selected.length === 0 || !scenarioId}>
-        {pending ? "Creating tender..." : `Create supplier tender (${selected.length} lines)`}
+        {pending ? "Saving..." : `Ask suppliers to quote (${selected.length} items)`}
       </button>
-      <p className="studio-note">Suppliers see quantities and required ratings, never your budget prices.</p>
+      <p className="studio-note">Suppliers see the items and quantities, not our estimated prices.</p>
     </form>
   );
 }

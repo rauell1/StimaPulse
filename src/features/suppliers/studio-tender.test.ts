@@ -35,7 +35,7 @@ it("refuses another organization's project option", async () => {
 
 it("validates lines and keeps the permission gate", async () => {
   expect((await createStudioTenderAction({ scenarioId, title: "Tender", currency: "KES", lines: [] })).error).toContain("at least one");
-  expect((await createStudioTenderAction({ scenarioId, title: "Tender", currency: "KES", lines: [lines[0], lines[0]] })).error).toContain("unique");
+  expect((await createStudioTenderAction({ scenarioId, title: "Tender", currency: "KES", lines: [lines[0], lines[0]] })).error).toContain("only be listed once");
   mocks.role = "viewer";
   expect((await createStudioTenderAction({ scenarioId, title: "Tender", currency: "KES", lines })).error).toBeTruthy();
   expect(mocks.batch).not.toHaveBeenCalled();
