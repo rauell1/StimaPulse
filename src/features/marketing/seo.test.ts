@@ -67,8 +67,13 @@ describe("public SEO surface", () => {
   });
 
   it("keeps signed-in areas out of the sitemap and robots", () => {
+    const urls = sitemap().map(entry => entry.url);
+    expect(urls).toContain("https://stimapulse.com/llms.txt");
+    expect(urls).toContain("https://stimapulse.com/llms-full.txt");
     expect(sitemap().some(entry => /\/(workspace|auth|api|account)\b/.test(entry.url))).toBe(false);
     const rules = [robots().rules].flat()[0];
+    expect(rules?.allow).toContain("/llms.txt");
+    expect(rules?.allow).toContain("/llms-full.txt");
     expect(rules?.disallow).toEqual(expect.arrayContaining(["/workspace/", "/auth/", "/api/"]));
     expect(robots().sitemap).toBe("https://stimapulse.com/sitemap.xml");
   });

@@ -84,12 +84,9 @@
   const lerp = (a, b, p) => a + (b - a) * p;
   const seg = (t, a, b) => clamp((t - a) / (b - a));
   const easeOut = (p) => 1 - Math.pow(1 - p, 3);
-  const easeIn = (p) => p * p * p;
   const ease = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
   const backOut = (p, s = 1.6) => 1 + (s + 1) * Math.pow(p - 1, 3) + s * Math.pow(p - 1, 2);
   const expoOut = (p) => (p >= 1 ? 1 : 1 - Math.pow(2, -10 * p));
-  const hash = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
-  const fmt = (n) => Math.round(n).toLocaleString("en-US");
 
   // --- Canvas & Layout Setup ---
   const canvas = document.getElementById("tour-canvas");
@@ -395,7 +392,6 @@
     const gridY = pillY + pillH + u * 2;
     const gridH = vH - (pillH + u * 2);
     const cols = isLand ? 4 : 2;
-    const rows = isLand ? 1 : 2;
     const cW = (vW - gap * (cols - 1)) / cols;
     const cH = isLand ? gridH * 0.75 : (gridH - gap) / 2;
 
@@ -1055,7 +1051,6 @@
 
   // --- Chapter 11: Commercial Launch & Call to Action ---
   function drawLaunch(c, lt) {
-    const isLand = layoutMode === "land";
     const cx = W / 2, cy = H * 0.36;
 
     // Animated Sunburst / Acid Pulse
@@ -1243,7 +1238,7 @@
   }
 
   // Populate Chapter Select & Markers
-  CHAPTERS.forEach((ch, idx) => {
+  CHAPTERS.forEach((ch) => {
     const opt = document.createElement("option");
     opt.value = ch.s;
     opt.textContent = ch.label;

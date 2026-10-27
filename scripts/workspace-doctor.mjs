@@ -52,6 +52,17 @@ export function inspectWorkspace({
     detail: testDatabase ? undefined : "Database integration tests will be skipped",
   });
 
+  if (environment.NODE_ENV === "production") {
+    for (const name of ["UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN"]) {
+      const isSet = Boolean(environment[name]?.trim());
+      checks.push({
+        level: isSet ? "pass" : "fail",
+        label: isSet ? `${name} is set` : `${name} is not set`,
+        detail: isSet ? undefined : "Required for distributed rate limiting in production",
+      });
+    }
+  }
+
   return checks;
 }
 

@@ -5,7 +5,7 @@ import { GUIDES } from "@/features/marketing/guides";
 import type { MetadataRoute } from "next";
 
 /** Date the public content last changed. Update it when public pages change, so crawlers see a truthful lastModified. */
-const CONTENT_UPDATED = new Date("2026-10-15");
+const CONTENT_UPDATED = new Date("2026-10-27");
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = publicAppOrigin();
@@ -13,6 +13,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ({ url: `${base}${route}`, lastModified: CONTENT_UPDATED, changeFrequency, priority });
   return [
     entry("", 1, "weekly"),
+    entry("/llms.txt", 0.9, "weekly"),
+    entry("/llms-full.txt", 0.9, "weekly"),
     entry("/guides", 0.9, "weekly"),
     ...GUIDES.map(guide => entry(guide.path, 0.9, guide.path === "/kenya-electricity-tariffs" ? "weekly" : "monthly")),
     entry("/articles", 0.8, "weekly"),

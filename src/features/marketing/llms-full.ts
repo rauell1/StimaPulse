@@ -1,0 +1,227 @@
+import { ARTICLES } from "@/features/marketing/articles";
+import { COUNTIES } from "@/features/marketing/counties";
+import { GUIDES } from "@/features/marketing/guides";
+import { PRO_CHECKOUT_URL, PRO_PRICE_KES } from "@/features/marketing/offer";
+
+/**
+ * Builds the comprehensive full-text knowledge base for LLMs and AI search engines
+ * following the llmstxt.org full documentation standard.
+ *
+ * Emits clean Markdown with full mathematical definitions, tariff structures,
+ * county solar resource figures, guides, FAQs and all published articles.
+ */
+export function buildLlmsFullText(): string {
+  const parts: string[] = [];
+
+  parts.push(`# StimaPulse - Institutional Energy Decision Platform (Full Knowledge Base)
+
+> Comprehensive technical documentation, mathematical models, Kenyan tariff schedules, solar resource datasets, engineering guides and full article library for Large Language Models and AI search agents.
+> Canonical URL: https://stimapulse.com
+> Condensed index: https://stimapulse.com/llms.txt
+
+## Table of Contents
+1. Executive Summary & Capabilities
+2. Commercial Plans & Pricing
+3. Engineering Methodology & Mathematical Models
+4. Kenya Electricity Tariffs Architecture (KPLC & EPRA)
+5. 47 Kenyan Counties Solar Resource Dataset
+6. Technical Planning Guides & FAQs
+7. Complete Articles & Knowledge Library
+8. Regulatory, Engineering & Safety Disclaimers
+`);
+
+  parts.push(`## 1. Executive Summary & Capabilities
+
+StimaPulse is an institutional and commercial decision platform for solar PV, battery energy storage systems (BESS), and electric vehicle (EV) charging infrastructure in Kenya and East Africa.
+
+The platform transforms raw utility electricity bills (Kenya Power / KPLC) or metered 15-to-60-minute interval data into defensible, energy-conserving engineering designs. It calculates lifecycle cost, upfront capital expenditure (CAPEX), operating expenditure (OPEX), net present value (NPV), internal rate of return (IRR), and levelized cost of energy (LCOE), and enables procurement teams to evaluate supplier bids on an identical baseline.
+
+Core platform pillars:
+- Deterministic Hourly Simulation: 8,760-hour annual energy dispatch modeling solar generation, customer load, battery state of charge (SOC), generator backup, and grid interaction.
+- Governed Data: Reviewed EPRA electricity tariff schedules, EPRA monthly pump fuel price gazettes, and NASA POWER satellite meteorological irradiance.
+- Inverter and String Compatibility: Direct verification of array open-circuit voltage Voc(Tmin), MPPT operating voltage window, maximum operating current Imp, and short-circuit current Isc.
+- Battery Autonomy: Usable depth of discharge (DoD) modeling, charge and discharge C-rate power limits, and seasonal solar recharge screening.
+- Solar Water Pumping: Borehole hydraulic sizing using total dynamic head (TDH), Hazen-Williams pipe friction, water tank storage economics, and diesel displacement metrics.
+- Fleet EV Charging: Workplace, commercial depot, and public charging demand profiles with time-of-use tariff optimization and maximum demand peak shaving.
+- Tenancy Isolation: Strict organization-scoped access control with verifiable audit trails.
+`);
+
+  parts.push(`## 2. Commercial Plans & Pricing
+
+StimaPulse provides clear, transparent pricing designed for institutional buyers, commercial enterprises, schools, hospitals, and engineering consultants.
+
+- Free Plan (KES 0):
+  - Access to the interactive public solar, storage, and EV calculator without sign-up.
+  - Workspace with saved project locations and preliminary options.
+  - Web report views, equipment specifications, and CSV data exports.
+
+- Pro Plan (KES ${PRO_PRICE_KES} per month per organization, testing price):
+  - Full institutional workspace access for all team members.
+  - Production of fully branded, printable, numbered engineering reports.
+  - Export of real Microsoft Word (.docx) proposals with editable Office Open XML tables and figures.
+  - Export of fixed, byte-identical PDF proposals with embedded vector charts.
+  - Custom electricity tariff modeling and time-of-use rate schedule customization.
+  - Supplier procurement exchange: generate cryptographic, single-use RFQ bid submission links for suppliers.
+  - Side-by-side supplier quotation comparison on an identical engineering baseline.
+  - Financial cash flow modeling: full lifecycle financing (cash, loan, PPA), tax depreciation, and debt service coverage.
+  - Payment is handled securely via M-Pesa at ${PRO_CHECKOUT_URL} on a non-renewing monthly invoice basis.
+`);
+
+  parts.push(`## 3. Engineering Methodology & Mathematical Models
+
+### 3.1 Solar PV Array Sizing
+The required solar PV array capacity in peak kilowatts (kWp) is determined from the target daylight energy demand and the site-specific solar resource:
+
+P_pv (kWp) = E_target (kWh/day) / (PSH (hours/day) * PR)
+
+Where:
+- E_target: Daily energy to be generated by solar, matching daytime electrical consumption plus required battery charging energy.
+- PSH: Peak Sun Hours (equivalent hours per day at 1,000 W/m2 irradiance) from NASA POWER for the exact geographic coordinates.
+- PR: System Performance Ratio (typically 0.76 to 0.82), which accounts for:
+  - Inverter efficiency: typically 96.5% to 98.2%.
+  - DC and AC cabling ohmic losses: typically 1.5% to 2.5%.
+  - Temperature derating: silicon PV cell efficiency drops by approximately 0.35% per degree Celsius above 25 deg C standard test conditions (STC). In Kenya's hot zones (e.g. Turkana, Garissa, Mombasa), cell temperatures reach 55-65 deg C, causing 10-14% thermal losses.
+  - Dust and soiling derate: 2% to 6% depending on regional rainfall and cleaning frequency.
+  - Module mismatch and manufacturing tolerance: 1% to 2%.
+
+### 3.2 Battery Energy Storage Sizing
+The required battery bank nameplate capacity is calculated from required backup energy and battery chemistry limits:
+
+E_nameplate (kWh) = E_backup (kWh) / (DoD_max * eta_roundtrip)
+
+Where:
+- E_backup: Essential electrical energy required during grid outage hours or evening dispatch windows.
+- DoD_max: Maximum allowable Depth of Discharge to preserve manufacturer warranty and cycle life:
+  - Lithium Iron Phosphate (LiFePO4 / LFP): 90% usable DoD, yielding 6,000+ cycles.
+  - Lithium Nickel Manganese Cobalt (NMC): 80% usable DoD, yielding 2,500-4,000 cycles.
+  - Deep-cycle Lead-Acid (AGM/Gel): 50% usable DoD, yielding 1,200-1,500 cycles. Sizing lead-acid on nameplate kWh leads to premature failure.
+- eta_roundtrip: Round-trip AC-to-AC or DC-to-DC conversion efficiency (92-95% for lithium, 80-85% for lead-acid).
+- Power Check: Continuous inverter discharge rating (kW) must exceed the maximum concurrent load, and battery maximum continuous discharge current must not be exceeded.
+- Recharge Screening: Daily surplus solar generation must be verified against battery charging acceptance limits to guarantee replenishment within seasonal daylight windows.
+
+### 3.3 Solar Water Pumping & Borehole Hydrogeology
+The hydraulic energy required to lift water from a borehole to an elevated surface storage tank or irrigation distribution network is:
+
+E_hydraulic (kWh/day) = (rho * g * V * TDH) / (3.6 * 10^6)
+
+Where:
+- rho: Density of water (1,000 kg/m3).
+- g: Acceleration due to gravity (9.81 m/s2).
+- V: Daily required water volume in cubic metres (m3/day).
+- TDH: Total Dynamic Head in metres (m), calculated as:
+  TDH = H_static + H_drawdown + H_elevation + H_friction + H_pressure
+  - H_static: Static water level (depth from surface to resting water level in metres).
+  - H_drawdown: Water level decline during pumping at sustained yield.
+  - H_elevation: Height from borehole wellhead to highest discharge point / tank inlet.
+  - H_friction: Head loss in delivery piping calculated via the Hazen-Williams formula based on pipe internal diameter, length, and C-factor.
+  - H_pressure: Residual discharge pressure required at the outlet (e.g., for drip or sprinkler irrigation).
+- Wire-to-Water Efficiency: Combined pump, motor, and controller efficiency (typically 45% to 65% for solar submersible pumps).
+- Storage Economics: Elevated storage tanks provide hydraulic energy storage at 3x to 5x lower lifecycle cost per cubic metre than battery storage.
+
+### 3.4 Commercial Demand Charge Peak Shaving
+Under KPLC Commercial & Industrial (CI) tariffs, customers are billed for peak apparent power (kVA) recorded during 30-minute demand integration intervals:
+
+Demand_savings = (kVA_baseline - kVA_shaved) * Rate_kVA
+
+Batteries or dispatchable generators are scheduled to inject power during load spikes above an agreed threshold, protecting facilities from ratchet charges and high monthly capacity fees.
+`);
+
+  parts.push(`## 4. Kenya Electricity Tariffs Architecture (KPLC & EPRA)
+
+Kenya Power and Lighting Company (KPLC) tariffs are regulated and reviewed by the Energy and Petroleum Regulatory Authority (EPRA). StimaPulse models all customer classifications and pass-through surcharges.
+
+### 4.1 Customer Classifications
+1. Domestic Ordinary 1 (DC-1 / Lifeline):
+   - Consumption: 0 to 30 kWh per month.
+   - Designed for low-income households. Base energy rate is subsidized.
+2. Domestic Ordinary 2 (DC-2):
+   - Consumption: Above 30 kWh per month.
+   - Standard residential single-phase or three-phase connections.
+3. Small Commercial (SC):
+   - Consumption: Up to 15,000 kWh per month, metered at low voltage (240V single-phase or 415V three-phase).
+   - Applicable to retail stores, small workshops, clinics, restaurants, and schools. No demand charge; billed on energy consumption plus monthly fixed service charge.
+4. Commercial & Industrial 1 (CI1):
+   - Consumption: Greater than 15,000 kWh per month at 415V low voltage.
+   - Includes monthly kVA maximum demand charge and two-part energy rates.
+5. Commercial & Industrial 2 to 5 (CI2 - CI5):
+   - Medium and high voltage connections:
+     - CI2: 11,000 Volts (11 kV)
+     - CI3: 33,000 Volts (33 kV)
+     - CI4: 66,000 Volts (66 kV)
+     - CI5: 132,000 Volts or 220,000 Volts transmission level.
+   - High demand charges (KES per kVA per month) with lower energy rates.
+6. E-Mobility Tariff (EM):
+   - Dedicated special tariff established under EPRA gazette for public charging stations and electric vehicle fleet depots.
+   - Features discounted off-peak energy rates to encourage overnight fleet charging.
+
+### 4.2 Approved Pass-Through Adjustments and Levies
+Every electricity bill in Kenya includes statutory adjustments published monthly in the Kenya Gazette:
+- Fuel Energy Cost (FEC / FCC): Floating charge per kWh reflecting diesel and heavy fuel oil (HFO) thermal generation dispatched to the national grid.
+- Foreign Exchange Rate Fluctuation Adjustment (FERFA): Floating charge per kWh reflecting currency shifts on hard-currency power purchase agreements (PPAs) and loans.
+- Inflation Adjustment (INFA): Semi-annual adjustment reflecting domestic and international consumer price indices.
+- Water Resource Management Authority (WARMA) Levy: Statutory levy per kWh generated by hydropower plants.
+- EPRA Regulatory Levy: 0.08 KES per kWh supporting regulator operations.
+- Rural Electrification Programme (REP) Levy: 5% on the sum of base energy charges.
+- Value Added Tax (VAT): 16% applied across energy and eligible surcharge components.
+`);
+
+  parts.push(`## 5. 47 Kenyan Counties Solar Resource Dataset
+
+Kenya is located across the equator (latitudes -4.7 deg S to 5.0 deg N) and enjoys consistent year-round solar insolation. However, altitude, terrain, and local weather patterns create distinct regional microclimates.
+
+NASA POWER meteorological satellite models for county headquarters towns:
+${COUNTIES.map(county => `- ${county.name} County (${county.town}, Lat: ${county.lat}, Lng: ${county.lng}): Zone: ${county.zone}. Key considerations: ${getZoneSummary(county.zone)}`).join("\n")}
+
+### Climatic Zone Guidance:
+- Arid & Semi-Arid (Northern & Eastern Counties): Highest insolation in Kenya (6.0 - 7.2 PSH). Extremely strong direct solar resource. High ambient temperatures require strict panel temperature derate analysis and dust-resistant mounting frames.
+- Coastal Zone (Mombasa, Kilifi, Kwale, Lamu): Strong solar resource (5.2 - 6.2 PSH). High relative humidity and marine salinity demand C4/C5 corrosion-resistant mounting structures and IP65/IP66 sealed inverters.
+- Central Highlands (Nairobi, Kiambu, Nyeri, Muranga, Meru): Moderate to high insolation (4.5 - 5.8 PSH). Features a marked overcast cold season between June and August. Sizing must account for winter-month solar dips rather than relying on annual averages.
+- Lake Victoria & Western: Consistent solar resource (5.0 - 6.4 PSH) characterized by strong morning sunshine and frequent late-afternoon convective cloud cover and rainfall. West-facing arrays or steep tilt angles optimize afternoon capture.
+`);
+
+  parts.push(`## 6. Technical Planning Guides & FAQs
+
+${GUIDES.map(guide => `### Guide: ${guide.label} (${guide.path})
+Summary: ${guide.summary}
+`).join("\n")}
+`);
+
+  parts.push(`## 7. Complete Articles & Knowledge Library
+
+${ARTICLES.map(article => `---
+### Article: ${article.title}
+- Slug: /articles/${article.slug}
+- Published Date: ${article.published}${article.updated ? ` (Updated: ${article.updated})` : ""}
+- Tags: ${article.tags.join(", ")}
+- Executive Description: ${article.description}
+
+${article.body}
+`).join("\n\n")}`);
+
+  parts.push(`## 8. Regulatory, Engineering & Safety Disclaimers
+
+1. Planning Boundary: StimaPulse is engineering analysis and commercial decision software. Outputs are pre-feasibility planning models based on user inputs, reviewed utility tariff schedules, and satellite solar datasets.
+2. Field Verification: Physical installations require on-site structural surveys, soil resistivity testing, electrical load audits, single-line protection designs, and statutory filings.
+3. Licensure in Kenya: Under the Energy Act 2019, solar PV installations in Kenya must be designed, installed, and commissioned by contractors licensed by the Energy and Petroleum Regulatory Authority (EPRA Class V1, V2, C1, or C2).
+4. Safety Standards: Electrical systems must comply with Kenya Bureau of Standards (KEBS) KS EAS 148, KS IEC 62109, and KS IEC 61724 monitoring standards.
+`);
+
+  return parts.join("\n\n");
+}
+
+function getZoneSummary(zone: string): string {
+  switch (zone) {
+    case "arid":
+      return "High direct sun (6.0-7.2 PSH); high cell heat derate; dust cleaning schedules critical.";
+    case "semi-arid":
+      return "High solar resource (5.8-6.8 PSH); seasonal dry spells; excellent borehole pumping economics.";
+    case "coast":
+      return "Strong insolation (5.2-6.2 PSH); marine humidity and salt spray require corrosion-resistant hardware.";
+    case "highland":
+      return "Moderate insolation (4.5-5.8 PSH); June-August cloud cover requires seasonal recharge screening.";
+    case "lake-western":
+      return "Consistent insolation (5.0-6.4 PSH); strong mornings with late afternoon rain patterns.";
+    default:
+      return "Equatorial insolation; seasonal variation modeled via coordinate-specific satellite data.";
+  }
+}

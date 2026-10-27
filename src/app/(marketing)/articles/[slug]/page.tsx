@@ -52,7 +52,7 @@ export default async function ArticlePage({ params }: PageProps<"/articles/[slug
     {reading.length > 0 && <section className={`${styles.related} shell`} aria-labelledby="more-heading"><h2 id="more-heading">Keep reading</h2><ul>{reading.map(item => <li key={item.href}><Link href={item.href}><strong>{item.label}</strong><span>{item.summary}</span></Link></li>)}</ul></section>}
     <NextStep />
     <JsonLd data={[
-      { "@type": "BlogPosting", headline: article.title, description: article.description, url: absoluteUrl(path), mainEntityOfPage: absoluteUrl(path), datePublished: article.published, dateModified: article.updated ?? article.published, wordCount: words, keywords: article.tags.join(", "), inLanguage: "en-KE", image: absoluteUrl(shareImagePath(path) ?? "/og-image.png"), author: { "@type": "Organization", name: "StimaPulse", url: absoluteUrl("/") }, publisher: { "@id": `${absoluteUrl("/").replace(/\/$/, "")}/#organization` } },
+      { "@type": "BlogPosting", headline: article.title, description: article.description, url: absoluteUrl(path), mainEntityOfPage: absoluteUrl(path), datePublished: article.published, dateModified: article.updated ?? article.published, wordCount: words, keywords: article.tags.join(", "), inLanguage: "en-KE", image: absoluteUrl(shareImagePath(path) ?? "/og-image.png"), author: { "@type": "Organization", name: "StimaPulse", url: absoluteUrl("/") }, publisher: { "@id": `${absoluteUrl("/").replace(/\/$/, "")}/#organization` }, speakable: { "@type": "SpeakableSpecification", cssSelector: ["h1", `.${styles.articleLede}`] } },
       breadcrumbLd([{ name: "Articles", path: "/articles" }, { name: article.title, path }]),
     ]} />
   </PublicShell>;

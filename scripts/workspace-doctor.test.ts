@@ -26,4 +26,14 @@ describe("workspace doctor", () => {
 
     expect(summarizeChecks(checks)).toEqual({ failures: 1, warnings: 6 });
   });
+
+  it("fails missing Redis credentials in production mode", () => {
+    const checks = inspectWorkspace({
+      nodeVersion: "24.1.0",
+      environment: { ...completeEnvironment, NODE_ENV: "production" },
+      git: (args: string[]) => args[0] === "remote" ? "git@example.test:app.git" : "origin/main",
+    });
+
+    expect(summarizeChecks(checks)).toEqual({ failures: 2, warnings: 0 });
+  });
 });

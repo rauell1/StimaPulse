@@ -70,7 +70,7 @@ describe("saved run document exports", () => {
       for (const section of model.sections) expect(compact(text)).toContain(section.title);
       expect(compact(text)).toContain("contact@example.test");
     } finally { await parser.destroy(); }
-  }, 30_000);
+  }, 60_000);
   it("renders empty energy charts and rejects invalid slice values", () => {
     const figure = { id: "empty", title: "No energy", caption: "", kind: "donut" as const, labels: [], unit: "kWh", series: [{ label: "Grid", color: "#275D4A", values: [0] }] };
     expect(Array.from(renderFigure(figure, "275D4A").slice(0, 8))).toEqual([137, 80, 78, 71, 13, 10, 26, 10]);

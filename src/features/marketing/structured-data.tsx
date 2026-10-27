@@ -30,6 +30,7 @@ export function organizationLd(): Json {
     url,
     logo: `${url}/logo.png`,
     description: "Planning and decision software for solar PV, battery storage and EV charging infrastructure in Kenya and across Africa.",
+    sameAs: ["https://github.com/rauell1/stimapulse", "https://stimapulse.com"],
     areaServed: [{ "@type": "Country", name: "Kenya" }, { "@type": "Place", name: "Africa" }],
     knowsAbout: ["Solar PV system sizing", "Battery energy storage", "EV charging infrastructure", "Electricity tariffs in Kenya", "Solar water pumping", "Commercial and industrial solar"],
     contactPoint: [
@@ -100,5 +101,6 @@ export function webPageLd({ title, description, path }: { title: string; descrip
     isPartOf: { "@id": `${url}/#website` },
     about: { "@id": `${url}/#software` },
     publisher: { "@id": `${url}/#organization` },
+    speakable: { "@type": "SpeakableSpecification", cssSelector: ["h1", "header p"] },
   };
 }

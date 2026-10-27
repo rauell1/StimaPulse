@@ -1,6 +1,8 @@
 # Current implementation state
 
-Last reviewed: 2026-10-16. This document is the current operational snapshot. Migration plans, continuation briefs, and audits are historical records unless this page links to them for an active constraint.
+Last reviewed: 2026-10-27. This document is the current operational snapshot. Migration plans, continuation briefs, and audits are historical records unless this page links to them for an active constraint.
+
+Recent additions: customer organizational grouping (each customer holds their projects with calmer workspace navigation), marketing launch kit (brand film, soundtrack, 102s tour video, social cards, and flyer), and security hardening (Zod 4.6.7 dependency upgrade resolving GHSA-mrhx-c7xc-m3w5, clean ESLint and release audit).
 
 Draft-protection candidate: the assessment editor now includes personal autosave/recovery, conflict and retry feedback, inline form errors, and automatic refresh while calculations run. Deployment requires migration `0031_assessment_drafts` and staging acceptance; see [ASSESSMENT_DRAFT_ROLLOUT.md](./ASSESSMENT_DRAFT_ROLLOUT.md). This records implementation, not live rollout completion.
 

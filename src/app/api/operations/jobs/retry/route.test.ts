@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
-const mocks=vi.hoisted(()=>({session:vi.fn(),execute:vi.fn(),denial:vi.fn()}));
+const mocks=vi.hoisted(()=>({session:vi.fn(),execute:vi.fn(),insert:vi.fn(()=>({values:vi.fn().mockResolvedValue({})})),denial:vi.fn()}));
 vi.mock('@/lib/auth',()=>({auth:{getSession:mocks.session}}));
-vi.mock('@/db',()=>({db:()=>({execute:mocks.execute})}));
+vi.mock('@/db',()=>({db:()=>({execute:mocks.execute,insert:mocks.insert})}));
 vi.mock('@/lib/privileged-access',async original=>({...await original<typeof import('@/lib/privileged-access')>(),recordPrivilegedDenial:mocks.denial}));
 import { POST } from './route';
 const id='00000000-0000-4000-8000-000000000001';
