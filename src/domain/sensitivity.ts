@@ -1,6 +1,6 @@
-import { runPreview } from "@/domain/engine";
-import type { FinancialSummary, PreviewInputs } from "@/domain/schema";
-import type { BuildableSystem } from "@/domain/sizing";
+import { runPreview } from "./engine";
+import type { FinancialSummary, PreviewInputs } from "./schema";
+import type { BuildableSystem } from "./sizing";
 
 /**
  * One-at-a-time sensitivity of the project economics, re-running the same
@@ -117,7 +117,16 @@ export function stepLabel(step: number, unit: "fraction" | "pp"): string {
   return step > 0 ? `+${value}` : value;
 }
 
-export function runSensitivity(inputs: PreviewInputs, sizing: BuildableSystem, baseFinancial: FinancialSummary): SensitivityResult {
+/**
+ * Prices one perturbed case. `solarScale` is the solar-resource multiplier
+ * (1 for every other parameter), for callers whose solar output is a fixed
+ * hourly profile rather than the monthly sunshine in the inputs.
+ */
+export type SensitivityEvaluator = (inputs: PreviewInputs, solarScale: number) => FinancialSummary;
+
+const previewEvaluator: SensitivityEvaluator = inputs => runPreview(inputs).financial;
+
+export function runSensitivity(inputs: PreviewInputs, sizing: BuildableSystem, baseFinancial: FinancialSummary, evaluate: SensitivityEvaluator = previewEvaluator): SensitivityResult {
   const shares = costShares(sizing);
   const rows: SensitivityRow[] = [];
   for (const parameter of SENSITIVITY_PARAMETERS) {
@@ -125,7 +134,7 @@ export function runSensitivity(inputs: PreviewInputs, sizing: BuildableSystem, b
     const cases = parameter.steps.map(step => {
       const perturbed = structuredClone(inputs);
       parameter.apply(perturbed, step, shares);
-      return summarize(stepLabel(step, parameter.unit), step, runPreview(perturbed).financial);
+      return summarize(stepLabel(step, parameter.unit), step, evaluate(perturbed, parameter.id === "solar-resource" ? 1 + step : 1));
     });
     rows.push({ id: parameter.id, label: parameter.label, cases });
   }

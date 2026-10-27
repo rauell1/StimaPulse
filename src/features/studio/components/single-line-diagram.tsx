@@ -3,11 +3,11 @@
 import { useMemo, useState } from "react";
 import type { BuildableSystem } from "@/domain/sizing";
 import { formatCurrencyAmount } from "@/lib/format";
-import { layoutSld, sldChecks, sldScore, SLD_COLORS, type SldContext, type SldPrimitive } from "../sld";
+import { layoutSld, sldChecks, sldScore, SLD_COLORS, type SldContext, type SldFill, type SldPrimitive } from "../sld";
 import { sldToPdf, sldToSvg } from "../sld-export";
 import { TenderPanel, type TenderScenario } from "./tender-panel";
 
-const fill = (value: "fill" | "protection" | "paper" | "bus" | undefined) => value === undefined ? "none" : SLD_COLORS[value === "bus" ? "bus" : value];
+const fill = (value: SldFill | undefined) => value === undefined ? "none" : SLD_COLORS[value];
 
 function Primitive({ item }: { item: SldPrimitive }) {
   switch (item.kind) {

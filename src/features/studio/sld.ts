@@ -29,10 +29,11 @@ export const SLD_COLORS = {
 
 export type SldStroke = "dc" | "ac" | "earth" | "ink" | "muted";
 export type SldTone = "ink" | "muted" | "dc" | "ac" | "earth" | "warn";
+export type SldFill = "fill" | "protection" | "paper" | "bus" | "ac" | "dc";
 
 export type SldPrimitive =
   | { kind: "line"; x1: number; y1: number; x2: number; y2: number; stroke: SldStroke; width?: number; dashed?: boolean }
-  | { kind: "rect"; x: number; y: number; w: number; h: number; stroke: SldStroke; fill?: "fill" | "protection" | "paper" | "bus"; width?: number }
+  | { kind: "rect"; x: number; y: number; w: number; h: number; stroke: SldStroke; fill?: SldFill; width?: number }
   | { kind: "circle"; cx: number; cy: number; r: number; stroke: SldStroke; fill?: "fill" | "paper" }
   | { kind: "text"; x: number; y: number; text: string; size: number; tone?: SldTone; bold?: boolean; anchor?: "start" | "middle" | "end" };
 

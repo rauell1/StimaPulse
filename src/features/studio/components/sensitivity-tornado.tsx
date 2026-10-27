@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { metricValue, tornadoBars, type SensitivityMetric, type SensitivityResult } from "../sensitivity";
+import { metricValue, tornadoBars, type SensitivityMetric, type SensitivityResult } from "@/domain/sensitivity";
 
 const METRICS: Array<{ id: SensitivityMetric; label: string }> = [
   { id: "npv", label: "NPV" },

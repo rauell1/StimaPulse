@@ -8,6 +8,7 @@ import { MONTH_NAMES } from "@/domain/solar-resource";
 import { slicePersistedOutlook } from "@/features/workspace/multi-day";
 import type { RunDocument, DocumentSection, DocumentFigure } from "./run-document";
 import { layoutSld } from "@/features/studio/sld";
+import { designAssessmentSection, sensitivitySection } from "./engineering-review-sections";
 
 /** All charts/tables use stored results or the same presentation derivations as the UI. */
 export function completeRunDocument(model: RunDocument, run: RunRecord, exponent: number): RunDocument {
@@ -113,6 +114,8 @@ export function completeRunDocument(model: RunDocument, run: RunRecord, exponent
       ], note: "Recharge screening assumes 80% PV output after daytime loads and conversion losses. Product life requires confirmation; it is not a warranty or an automatic change to the saved financial replacement schedule." });
     }
   } else sections.push({ title: "Equipment and quotation", rows: [], note: "This run has no saved equipment, cable or bill-of-materials snapshot. No replacement design or price estimate has been inferred." });
+  if (o.designAssessment) sections.push(designAssessmentSection(o.designAssessment));
+  if (o.sensitivity) sections.push(sensitivitySection(o.sensitivity, money));
   sections.push({ ...find("Important assumptions"), title: "Assumptions, electricity prices and evidence", rows: [...find("Important assumptions").rows,
     ["Country", run.countryCode], ["Site timezone", run.timezone], ["Tariff source", i.tariff.source], ["Tariff version", i.tariff.version], ["Export settlement", i.tariff.netting], ["Export permitted", i.grid.exportAllowed ? "Yes" : "No"],
     ["Export credit", i.tariff.exportPricePerKwhMinor === null ? "No export compensation" : `${money(i.tariff.exportPricePerKwhMinor)} / kWh`],
@@ -131,6 +134,7 @@ export function completeRunDocument(model: RunDocument, run: RunRecord, exponent
   const record = sections.find(s => s.title === "Assessment record and calculation provenance")!;
   record.paragraphs!.push("Alternative solar-resource sensitivity calculations are not stored in this run and are excluded from this proposal. No additional simulation has been run when viewing or downloading it.");
   if (!o.annual) record.paragraphs!.push("No chronological annual result is saved for this run. Annual totals have not been invented.");
+  if (!o.designAssessment || !o.sensitivity) record.paragraphs!.push("This run was calculated before the design assessment and sensitivity analysis were saved with each calculation, so those chapters are omitted. Recalculate to include them.");
   if (!o.outlook) record.paragraphs!.push("No multi-day series is saved for this run. No forecast or replacement series has been generated for this export.");
   const contact = model.sections.find(s => s.title === "Contact");
   if (contact) {

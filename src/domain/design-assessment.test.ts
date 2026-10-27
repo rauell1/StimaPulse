@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_SIZING_CATALOG } from "@/domain/sizing";
 import { defaultDraft } from "@/features/workspace/plan-draft";
-import { assessDesign, gradeFor, ratingFor } from "./design-score";
-import { LOAD_PRESETS, presetCurve } from "./load-presets";
-import { generatorStats, runStudioSimulation, studioDraft } from "./simulation";
-import type { StudioLoad, StudioSite } from "./types";
+import { assessDesign, generatorStats, gradeFor, ratingFor } from "./design-assessment";
+import { LOAD_PRESETS, presetCurve } from "@/features/studio/load-presets";
+import { runStudioSimulation, studioDraft } from "@/features/studio/simulation";
+import type { StudioLoad, StudioSite } from "@/features/studio/types";
 
 const commercial = LOAD_PRESETS.find(preset => preset.id === "commercial")!;
 const load: StudioLoad = { presetId: "commercial", kwByHour: presetCurve(commercial, 120), growthPctPerYear: 0, designYears: 0 };

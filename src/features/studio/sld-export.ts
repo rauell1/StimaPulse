@@ -1,5 +1,5 @@
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
-import { SLD_COLORS, type SldLayout, type SldPrimitive, type SldStroke, type SldTone } from "./sld";
+import { SLD_COLORS, type SldFill, type SldLayout, type SldPrimitive, type SldStroke, type SldTone } from "./sld";
 
 /**
  * Vector exports of a single-line diagram layout: a standalone SVG file and
@@ -9,8 +9,7 @@ import { SLD_COLORS, type SldLayout, type SldPrimitive, type SldStroke, type Sld
  */
 
 const strokeColor = (stroke: SldStroke | SldTone) => SLD_COLORS[stroke];
-const fillColor = (fill: "fill" | "protection" | "paper" | "bus" | undefined) =>
-  fill === undefined ? "none" : fill === "bus" ? SLD_COLORS.bus : SLD_COLORS[fill];
+const fillColor = (fill: SldFill | undefined) => fill === undefined ? "none" : SLD_COLORS[fill];
 
 function escapeXml(value: string): string {
   return value.replace(/[<>&"']/g, character => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "\"": "&quot;", "'": "&apos;" })[character]!);

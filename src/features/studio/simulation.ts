@@ -5,10 +5,10 @@ import { runPreview } from "@/domain/engine";
 import type { PreviewInputs, PreviewResult } from "@/domain/schema";
 import { DEFAULT_SIZING_CATALOG, type BuildableSystem, type SizingCatalog } from "@/domain/sizing";
 import { draftToPreviewInputs, type PlanDraft } from "@/features/workspace/plan-draft";
-import { assessDesign, type DesignAssessment, type GeneratorStats } from "./design-score";
+import { assessDesign, generatorStats, type DesignAssessment, type GeneratorStats } from "@/domain/design-assessment";
 import { capacityFromArea, polygonAreaM2, type AreaCapacity } from "./geo";
 import { designLoadCurve } from "./load-presets";
-import { runSensitivity, type SensitivityResult } from "./sensitivity";
+import { runSensitivity, type SensitivityResult } from "@/domain/sensitivity";
 import type { StudioLoad, StudioSite } from "./types";
 
 export interface StudioRun {
@@ -72,17 +72,6 @@ export function runStudioSimulation(draft: PlanDraft, catalog: SizingCatalog = D
     assessment: assessDesign({ inputs, preview, annual, generator }),
     sensitivity: runSensitivity(inputs, sizing, preview.financial),
   };
-}
-
-/** Run hours and mean loading of the generator across the annual series. */
-export function generatorStats(intervals: ReadonlyArray<{ generatorKw: number }>, ratedKw: number, intervalCount: number): GeneratorStats {
-  const hoursPerInterval = (365 * 24) / Math.max(1, intervalCount);
-  let running = 0, energyKwh = 0;
-  for (const interval of intervals) {
-    if (interval.generatorKw > 1e-9) { running++; energyKwh += interval.generatorKw * hoursPerInterval; }
-  }
-  const runHours = running * hoursPerInterval;
-  return { runHours, meanLoadingFrac: runHours > 0 && ratedKw > 0 ? energyKwh / (runHours * ratedKw) : null };
 }
 
 const round = (value: number, digits: number) => Math.round(value * 10 ** digits) / 10 ** digits;

@@ -1,4 +1,4 @@
-import type { DesignAssessment } from "../design-score";
+import type { DesignAssessment } from "@/domain/design-assessment";
 
 /** Overall grade with the six sub-scores behind it. */
 export function DesignAssessmentCard({ assessment }: { assessment: DesignAssessment }) {

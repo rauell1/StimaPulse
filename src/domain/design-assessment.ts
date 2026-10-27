@@ -1,5 +1,5 @@
-import type { AnnualSimulationResult } from "@/domain/annual-schema";
-import type { PreviewInputs, PreviewResult } from "@/domain/schema";
+import type { AnnualSimulationResult } from "./annual-schema";
+import type { PreviewInputs, PreviewResult } from "./schema";
 
 /**
  * Design assessment: six sub-scores (0-100) over the chronological annual
@@ -103,6 +103,17 @@ export function assessDesign({ inputs, preview, annual: { annual }, generator }:
   const scored = dimensions.flatMap(item => item.score === null ? [] : [item.score]);
   const score = scored.length ? Math.round(scored.reduce((a, b) => a + b, 0) / scored.length) : 0;
   return { score, grade: gradeFor(score), dimensions };
+}
+
+/** Run hours and mean loading of the generator across the annual series. */
+export function generatorStats(intervals: ReadonlyArray<{ generatorKw: number }>, ratedKw: number, intervalCount: number): GeneratorStats {
+  const hoursPerInterval = (365 * 24) / Math.max(1, intervalCount);
+  let running = 0, energyKwh = 0;
+  for (const interval of intervals) {
+    if (interval.generatorKw > 1e-9) { running++; energyKwh += interval.generatorKw * hoursPerInterval; }
+  }
+  const runHours = running * hoursPerInterval;
+  return { runHours, meanLoadingFrac: runHours > 0 && ratedKw > 0 ? energyKwh / (runHours * ratedKw) : null };
 }
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));

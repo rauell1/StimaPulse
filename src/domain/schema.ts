@@ -2,6 +2,8 @@ import { z } from "zod";
 import type { BuildableSystem } from "./sizing";
 import type { AnnualSimulationResult } from "./annual-schema";
 import { solarStudySchema, type SolarScience, type MonitoringAnalysis } from "./solar-science";
+import type { DesignAssessment } from "./design-assessment";
+import type { SensitivityResult } from "./sensitivity";
 
 /**
  * Versioned domain contract (docs/DOMAIN_CONTRACT.md) as executable schemas.
@@ -321,6 +323,10 @@ export interface PreviewResult {
   /** Decision-grade chronological summary. Full interval series is kept out of
    * the database JSON row and belongs in the immutable report artifact. */
   annual?: Omit<AnnualSimulationResult, "intervals">;
+  /** Design sub-scores from the saved annual run (authoritative runs since Studio). */
+  designAssessment?: DesignAssessment;
+  /** One-at-a-time economic sensitivity, computed with the run and saved with it. */
+  sensitivity?: SensitivityResult;
   solarScience?: SolarScience;
   monitoring?: MonitoringAnalysis;
   measuredReadings?: import("./measured-readings").MeasuredReadingsSummary;
