@@ -147,6 +147,18 @@ describe("saved run document exports", () => {
     expect(model.sections.find(s => s.title === "Hourly dispatch and charging schedules")!.tables![0].rows).toHaveLength(24);
     expect(model.sections.find(s => s.title === "Equipment and engineering schedule")!.tables![0].rows.length).toBeGreaterThan(0);
   });
+  it("draws the saved sizing as a vector single-line diagram in the PDF proposal", async () => {
+    const run = documentFixture();
+    run.inputs.engineeringSizing = sizeSystem(DEFAULT_SIZING_REQUEST);
+    const model = buildRunDocument(run, { name: "Rauell Systems" });
+    const [diagram] = model.sections.find(s => s.title === "Equipment and engineering schedule")!.diagrams!;
+    const labels = diagram.layout.primitives.flatMap(item => item.kind === "text" ? [item.text] : []);
+    expect(labels).toContain(`${run.inputs.engineeringSizing.pv.panelCount} x ${run.inputs.engineeringSizing.pv.panel.watts} W`);
+    const parser = new PDFParse({ data: await renderPdfDocument(model) });
+    const text = (await parser.getText()).text;
+    expect(text).toContain("SINGLE-LINE DIAGRAM");
+    expect(text).toContain(run.inputs.engineeringSizing.inverter.product.model);
+  }, 20_000);
   it("keeps long cover continuations ahead of paginated contents and accurate chapter numbers", async () => {
     const run = documentFixture();
     run.siteName = "Long project name ".repeat(11).slice(0, 200);

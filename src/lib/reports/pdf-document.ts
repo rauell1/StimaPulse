@@ -4,6 +4,7 @@ import fontkit from "@pdf-lib/fontkit";
 import { PDFDocument, rgb, type PDFFont } from "pdf-lib";
 import type { RunDocument, DocumentTable } from "./run-document";
 import { renderDocumentFigures } from "./figures";
+import { drawSldOnPage } from "@/features/studio/sld-export";
 
 let fontBytes: Promise<Buffer> | undefined;
 const W = 595.28, H = 841.89, M = 48, CW = W - 2 * M;
@@ -132,6 +133,13 @@ export async function renderPdfDocument(model: RunDocument): Promise<Uint8Array>
       draw(`Figure ${index + 1}.${figureIndex + 1}  ${figure.title}`, 12, true);
       page.drawImage(images.get(figure.id)!, { x: M + (CW - imageWidth) / 2, y: y - imageHeight, width: imageWidth, height: imageHeight }); y -= imageHeight + 17;
       draw(figure.caption, 9);
+    }
+    for (const diagram of section.diagrams ?? []) {
+      const drawingHeight = CW * diagram.layout.height / diagram.layout.width;
+      ensure(drawingHeight + wrap(diagram.caption, font, 9, CW).length * 14 + 68);
+      draw(diagram.title, 12, true);
+      drawSldOnPage(page, diagram.layout, { x: M, y: y - drawingHeight, width: CW, height: drawingHeight }, { regular: font, bold: font }, clean); y -= drawingHeight + 17;
+      draw(diagram.caption, 9);
     }
     for (const t of section.tables ?? []) { ensure(90); draw(t.title, 12, true); table(t); }
     for (let n = firstPage; n <= pdf.getPageCount(); n++) running.set(n, chapter);

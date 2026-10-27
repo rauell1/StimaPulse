@@ -21,7 +21,7 @@ describe("buildContentSecurityPolicy", () => {
   });
 });
 
-it.each([false, true])("allows only the Blob upload API, Google Analytics and Meta Pixel as external connections (dev=%s)", (isDevelopment) => {
+it.each([false, true])("allows only the Blob upload API, Google Analytics and Meta Pixel as external connections, and Studio map tiles as images (dev=%s)", (isDevelopment) => {
   const policy = buildContentSecurityPolicy("upload-test", isDevelopment);
   const connect = policy.split("; ").find((directive) => directive.startsWith("connect-src "));
   expect(connect?.split(" ")).toEqual([
@@ -35,7 +35,8 @@ it.each([false, true])("allows only the Blob upload API, Google Analytics and Me
     "https://www.facebook.com",
   ]);
   const img = policy.split("; ").find((directive) => directive.startsWith("img-src "));
-  expect(img?.split(" ")).toEqual(["img-src", "'self'", "blob:", "data:", "https://*.google-analytics.com", "https://*.googletagmanager.com", "https://www.facebook.com"]);
+  expect(img?.split(" ")).toEqual(["img-src", "'self'", "blob:", "data:", "https://*.google-analytics.com", "https://*.googletagmanager.com", "https://www.facebook.com", "https://server.arcgisonline.com", "https://tile.openstreetmap.org"]);
   expect(policy).toContain("default-src 'self'");
   expect(policy).toContain("object-src 'none'");
 });
+

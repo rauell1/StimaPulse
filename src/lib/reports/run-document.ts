@@ -4,6 +4,7 @@ import { formatCurrencyAmount, formatMoneyMinor } from "@/lib/format";
 import { projectCashflows } from "@/domain/project-cashflows";
 import { completeRunDocument } from "./complete-run-document";
 import { documentLogo, type DocumentLogo } from "./organization-logo";
+import type { SldLayout } from "@/features/studio/sld";
 
 export interface DocumentFigure {
   id: string;
@@ -28,6 +29,8 @@ export interface DocumentSection {
   paragraphs?: string[];
   tables?: DocumentTable[];
   figures?: DocumentFigure[];
+  /** Vector drawings (the single-line diagram) drawn natively into the PDF. */
+  diagrams?: { title: string; caption: string; layout: SldLayout }[];
 }
 
 export interface DocumentBrand {

@@ -126,6 +126,8 @@ export const planDraftSchema = z.object({
   acRunM: z.number().min(1).max(10_000).default(20),
   batteryRunM: z.number().min(1).max(1000).default(3),
   daytimeLoadKw: z.number().finite().min(0).max(100_000).nullable().optional(),
+  /** PV capacity the outlined roof or ground area can hold; null = no area limit. */
+  siteMaxPvKwp: z.number().finite().min(0.01).max(1_000_000).nullable().optional(),
   batteryCyclesPerDay: z.number().finite().min(0).max(10).optional(),
   batteryRatedCycles: z.number().finite().min(1).max(100_000).optional(),
   batteryCalendarYears: z.number().finite().min(1).max(50).optional(),
@@ -227,6 +229,7 @@ export interface PlanDraft {
   acRunM: number;
   batteryRunM: number;
   daytimeLoadKw?: number | null;
+  siteMaxPvKwp?: number | null;
   batteryCyclesPerDay?: number;
   batteryRatedCycles?: number;
   batteryCalendarYears?: number;
@@ -397,6 +400,7 @@ export function draftToSizingRequest(draft: PlanDraft): SizingRequest {
     selectedBatteryId: draft.selectedBatteryId,
     phase: draft.phase,
     targetPvKwp: draft.autoSize ? undefined : draft.pvKwp,
+    siteMaxPvKwp: draft.siteMaxPvKwp ?? undefined,
     dcAcRatio: draft.dcAcRatio,
     panelWatts: draft.panelWatts,
     batteryDodFrac: draft.batteryDodPct / 100,
