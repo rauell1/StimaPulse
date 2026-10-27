@@ -4,6 +4,13 @@ import { baseUrlFromHeaders } from "@/lib/http/base-url";
 import { joinWaitlistSchema } from "@/features/waitlist/schemas";
 import { joinWaitlist } from "@/features/waitlist/service";
 import { logger } from "@/lib/observability/logger";
+import {
+  getClientIp,
+  waitlistRateLimiter,
+  rateLimitKey,
+  rateLimitUnavailableResponse,
+  tooManyRequestsResponse,
+} from "@/lib/security/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +20,15 @@ export const dynamic = "force-dynamic";
  * endpoint never discloses whether an address is already on the list.
  */
 export async function POST(request: NextRequest) {
+  const ip = getClientIp(request.headers);
+  const decision = await waitlistRateLimiter.check(
+    rateLimitKey("waitlist-join", ip),
+  );
+  if (decision.available === false) return rateLimitUnavailableResponse();
+  if (!decision.allowed) {
+    return tooManyRequestsResponse(decision);
+  }
+
   let raw: unknown;
   try {
     const body = await request.text();

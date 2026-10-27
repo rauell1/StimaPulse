@@ -198,6 +198,16 @@ export const newsletterRateLimiter = createInMemoryRateLimiter({
   windowMs: 60 * 1000, // 5 requests per 1 minute per IP
 });
 
+export const waitlistRateLimiter = createInMemoryRateLimiter({
+  limit: 5,
+  windowMs: 60 * 1000, // 5 requests per 1 minute per IP
+});
+
+export const contactRateLimiter = createInMemoryRateLimiter({
+  limit: 5,
+  windowMs: 60 * 1000, // 5 requests per 1 minute per IP
+});
+
 export const apiRateLimiter = createInMemoryRateLimiter({
   limit: 60,
   windowMs: 60 * 1000, // 60 requests per 1 minute per IP

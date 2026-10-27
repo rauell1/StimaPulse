@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from "node:crypto";
 import { expiredRfqWrite } from "@/features/suppliers/persistence";
 import { del } from "@vercel/blob";
 import { NextResponse } from "next/server";
@@ -50,7 +51,11 @@ async function handleMaintenance(req: Request) {
     );
   }
 
-  if (authHeader !== `Bearer ${cronSecret}`) {
+  const digest = (value: string) => createHash("sha256").update(value).digest();
+  const token = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : "";
+  const authorized = Boolean(token) && timingSafeEqual(digest(token), digest(cronSecret));
+
+  if (!authorized) {
     logger.warn("unauthorized daily-maintenance trigger attempt", {
       hasAuthHeader: Boolean(authHeader),
     });
