@@ -5,8 +5,10 @@ import { runPreview } from "@/domain/engine";
 import type { PreviewInputs, PreviewResult } from "@/domain/schema";
 import { DEFAULT_SIZING_CATALOG, type BuildableSystem, type SizingCatalog } from "@/domain/sizing";
 import { draftToPreviewInputs, type PlanDraft } from "@/features/workspace/plan-draft";
+import { assessDesign, type DesignAssessment, type GeneratorStats } from "./design-score";
 import { capacityFromArea, polygonAreaM2, type AreaCapacity } from "./geo";
 import { designLoadCurve } from "./load-presets";
+import { runSensitivity, type SensitivityResult } from "./sensitivity";
 import type { StudioLoad, StudioSite } from "./types";
 
 export interface StudioRun {
@@ -16,6 +18,9 @@ export interface StudioRun {
   /** The chronological 8,760-hour result without its interval array. */
   annual: Omit<AnnualSimulationResult, "intervals">;
   areaCapacity: AreaCapacity | null;
+  generator: GeneratorStats;
+  assessment: DesignAssessment;
+  sensitivity: SensitivityResult;
 }
 
 /** The area capacity of the drawn outline, or null before three vertices exist. */
@@ -61,7 +66,23 @@ export function runStudioSimulation(draft: PlanDraft, catalog: SizingCatalog = D
   const preview = runPreview(inputs);
   const full = runAnnualSimulation(annualizePreviewInputs(inputs));
   const annual = { months: full.months, annual: full.annual, financial: full.financial, metadata: full.metadata };
-  return { inputs, sizing, preview, annual, areaCapacity };
+  const generator = generatorStats(full.intervals, inputs.generator?.ratedKw ?? 0, full.metadata.intervalCount);
+  return {
+    inputs, sizing, preview, annual, areaCapacity, generator,
+    assessment: assessDesign({ inputs, preview, annual, generator }),
+    sensitivity: runSensitivity(inputs, sizing, preview.financial),
+  };
+}
+
+/** Run hours and mean loading of the generator across the annual series. */
+export function generatorStats(intervals: ReadonlyArray<{ generatorKw: number }>, ratedKw: number, intervalCount: number): GeneratorStats {
+  const hoursPerInterval = (365 * 24) / Math.max(1, intervalCount);
+  let running = 0, energyKwh = 0;
+  for (const interval of intervals) {
+    if (interval.generatorKw > 1e-9) { running++; energyKwh += interval.generatorKw * hoursPerInterval; }
+  }
+  const runHours = running * hoursPerInterval;
+  return { runHours, meanLoadingFrac: runHours > 0 && ratedKw > 0 ? energyKwh / (runHours * ratedKw) : null };
 }
 
 const round = (value: number, digits: number) => Math.round(value * 10 ** digits) / 10 ** digits;

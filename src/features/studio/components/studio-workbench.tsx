@@ -11,6 +11,8 @@ import { runStudioSimulation, siteAreaCapacity, studioDraft, type StudioRun } fr
 import type { SldContext } from "../sld";
 import { STUDIO_STEPS, type StudioLoad, type StudioSite, type StudioStepId } from "../types";
 import { LoadProfileEditor, type EvSettings } from "./load-profile-editor";
+import { DesignAssessmentCard } from "./design-assessment";
+import { SensitivityTornado } from "./sensitivity-tornado";
 import { SingleLineDiagram } from "./single-line-diagram";
 import { SiteMap, KENYA_PLACES } from "./site-map";
 import { Kpi, SolarResourceCard } from "./solar-resource-card";
@@ -267,6 +269,7 @@ export function StudioWorkbench({ initialDraft, catalog, scenarios, canTender }:
         <HudItem label="Inverter" value={live.sizing ? `${live.sizing.inverter.acKw.toFixed(1)} kW` : "n/a"} />
         <HudItem label="Battery" value={live.sizing?.battery.product ? `${live.sizing.battery.nameplateKwh.toFixed(1)} kWh` : "none"} />
         <HudItem label="Renewable" value={run && run.annual.annual.renewableFrac !== null ? `${(run.annual.annual.renewableFrac * 100).toFixed(0)}%` : "run sim"} />
+        <HudItem label="Design" value={run ? `${run.assessment.grade} ${run.assessment.score}/100` : "n/a"} />
         <HudItem label="Payback" value={run && run.preview.financial.simplePaybackYears !== null ? `${run.preview.financial.simplePaybackYears.toFixed(1)} yr` : "n/a"} />
         {stale && <HudItem label="Status" value="re-run needed" />}
       </div>
@@ -321,6 +324,8 @@ function SimulationResults({ run, money }: { run: StudioRun; money: (minor: numb
         </svg>
         <figcaption><span className="studio-swatch studio-swatch-solar" /> Solar <span className="studio-swatch studio-swatch-demand" /> Demand <span className="studio-swatch studio-swatch-grid" /> Grid import <span className="studio-swatch studio-swatch-soc" /> Battery charge (0 to 100%). Representative day for the selected month.</figcaption>
       </figure>
+      <DesignAssessmentCard assessment={run.assessment} />
+      <SensitivityTornado result={run.sensitivity} money={money} />
       {run.preview.warnings.length > 0 && (
         <ul className="studio-checks">
           {run.preview.warnings.map(warning => <li key={warning.code} data-status={warning.severity === "error" ? "fail" : warning.severity === "warning" ? "warn" : "pass"}><span className="studio-check-badge">{warning.severity}</span><div><small>{warning.message}</small></div></li>)}
