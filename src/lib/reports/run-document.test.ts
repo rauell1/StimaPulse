@@ -155,6 +155,9 @@ describe("saved run document exports", () => {
     const [diagram] = model.sections.find(s => s.title === "Equipment and engineering schedule")!.diagrams!;
     const labels = diagram.layout.primitives.flatMap(item => item.kind === "text" ? [item.text] : []);
     expect(labels).toContain(`${run.inputs.engineeringSizing.pv.panelCount} x ${run.inputs.engineeringSizing.pv.panel.watts} W`);
+    // Customer proposals carry the issuing organization, never the platform name.
+    expect(labels).toContain("Rauell Systems");
+    expect(labels).not.toContain("StimaPulse Studio");
     const parser = new PDFParse({ data: await renderPdfDocument(model) });
     const text = (await parser.getText()).text;
     expect(text).toContain("SINGLE-LINE DIAGRAM");

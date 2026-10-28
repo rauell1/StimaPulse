@@ -25,9 +25,10 @@ they remain available without custom keyboard behavior.
 The desktop workspace uses a persistent sidebar with these groups:
 
 - **Your work:** Home, Projects, and New assessment.
-- **Project tools:** Equipment, Try an idea, Water and pumping, and Ask
-  StimaPulse AI (opens the assistant over Home; it is never shown as the
-  current page).
+- **Project tools:** Equipment, Try an idea, Design studio
+  (`/workspace/studio`, see [DESIGN_STUDIO.md](DESIGN_STUDIO.md)), Water and
+  pumping, and Ask StimaPulse AI (opens the assistant over Home; it is never
+  shown as the current page).
 - **Organization:** Support, Plan and usage, and (for owners and
   administrators) Your team and Organization settings.
 - **Platform:** the Admin hub for platform operators.

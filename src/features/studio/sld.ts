@@ -47,6 +47,12 @@ export interface SldContext {
   essentialLoadKw: number | null;
   /** ISO date shown in the title block. */
   issuedOn: string;
+  /**
+   * Who issues the drawing, shown in the title block. Proposals pass the
+   * customer-facing organization so the drawing carries its branding; the
+   * Studio falls back to the platform name.
+   */
+  issuer?: string;
   /** One-way route lengths in metres, printed on the cable callouts when known. */
   runsM?: { pvString?: number; dcMain?: number; acOutput?: number; battery?: number };
 }
@@ -329,7 +335,7 @@ export function layoutSld(sizing: BuildableSystem, context: SldContext): SldLayo
   text(tx + 12, ty + 72, `Catalog: ${truncate(sizing.catalogVersion, 38)}`, 9.5, { tone: "muted" });
   text(tx + 12, ty + 90, "Ratings are indicative for design review.", 9.5, { tone: "muted" });
   text(tx + 12, ty + 108, "Not for construction without engineer approval.", 9.5, { tone: "warn" });
-  text(tx + 312, ty + 54, "StimaPulse Studio", 10, { bold: true });
+  text(tx + 312, ty + 54, truncate(context.issuer || "StimaPulse Studio", 24), 10, { bold: true });
   text(tx + 312, ty + 72, `Issued ${context.issuedOn}`, 9.5);
   text(tx + 312, ty + 90, "Drawing SLD-001  Rev A", 9.5);
   text(tx + 312, ty + 108, "Scale: not to scale", 9.5, { tone: "muted" });
