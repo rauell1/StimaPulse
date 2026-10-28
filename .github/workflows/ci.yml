@@ -305,6 +305,8 @@ jobs:
         run: npx vitest run src/features/suppliers/persistence.integration.test.ts src/lib/jobs/reliability.integration.test.ts src/features/workspace/draft-persistence.integration.test.ts
       - name: Manual payment, plan allowance and notification concurrency regressions
         run: npx vitest run src/lib/billing/service.integration.test.ts
+      - name: Proposal video claims, allowance and callback races
+        run: npx vitest run src/features/proposal-videos/service.integration.test.ts
       - name: Team invitation, last-owner concurrency, support and renewal regressions
         run: npx vitest run src/features/customer-success/service.integration.test.ts
       - name: Private signup invitation and notification delivery regressions

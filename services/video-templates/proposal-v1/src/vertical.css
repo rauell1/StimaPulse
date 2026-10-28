@@ -1,0 +1,6 @@
+:root { --w: 1080px; --h: 1920px; --pad: 200px 80px; --pad-y: 140px; --gap: 56px;
+  --eyebrow: 28px; --h1: 112px; --h2: 96px; --sub: 40px; --logo: 160px;
+  --k: 26px; --v: 92px; --d: 30px; --big: 120px; --note: 48px; --phone: 60px; }
+.cards { grid-template-columns: 1fr; }
+.card { padding: 36px 44px 40px; }
+.pair { grid-template-columns: 1fr; }

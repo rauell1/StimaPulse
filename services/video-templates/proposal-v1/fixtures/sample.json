@@ -1,0 +1,22 @@
+{
+  "customerName": "Amani Hardware Ltd",
+  "siteName": "Thika Road, Nairobi",
+  "currency": "KES",
+  "monthlyKwh": 1850,
+  "monthlyBill": 52400,
+  "pvKwp": 12.4,
+  "panelCount": 22,
+  "batteryKwh": 10,
+  "inverterKw": 10,
+  "upfrontCost": 1450000,
+  "year1Savings": 412000,
+  "paybackYears": 3.5,
+  "tariffSource": "KPLC schedule of tariffs",
+  "tariffDate": "1 Oct 2026",
+  "runDate": "21 Oct 2026",
+  "contactName": "Wanjiku Mwangi",
+  "proposalRef": "SP-2026-0142",
+  "sampleLabel": "Sample figures",
+  "contactDetail": "+254 700 000 000",
+  "paybackText": ""
+}

@@ -114,6 +114,45 @@ export const auditEvents = pgTable(
 ).enableRLS();
 
 /**
+ * Proposal videos rendered by HyperFrames Cloud from a succeeded run
+ * (docs/PROPOSAL_VIDEOS_MVP.md). One row per run and format; a failed row is
+ * reused when the video is created again. `callbackToken` is the secret part
+ * of the render's completion webhook URL.
+ */
+export const proposalVideos = pgTable(
+  "proposal_videos",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    calculationRunId: uuid("calculation_run_id")
+      .notNull()
+      .references(() => calculationRuns.id, { onDelete: "cascade" }),
+    format: text("format").notNull(),
+    status: text("status").notNull().default("queued"),
+    templateVersion: text("template_version").notNull(),
+    providerRenderId: text("provider_render_id"),
+    callbackToken: text("callback_token").notNull(),
+    objectKey: text("object_key"),
+    errorMessage: text("error_message"),
+    requestedBy: text("requested_by").notNull(),
+    attempts: integer("attempts").notNull().default(1),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+  },
+  (t) => [
+    pgPolicy("proposalVideos_read", { for: "select", to: "authenticated", using: sql`stimapulse_private.is_org_member(${t.organizationId}, false)` }),
+    uniqueIndex("proposal_videos_run_format_unique").on(t.calculationRunId, t.format),
+    uniqueIndex("proposal_videos_callback_token_unique").on(t.callbackToken),
+    index("proposal_videos_org_created_idx").on(t.organizationId, t.createdAt.desc()),
+    check("proposal_videos_format_valid", sql`${t.format} IN ('landscape','vertical')`),
+    check("proposal_videos_status_valid", sql`${t.status} IN ('queued','rendering','storing','ready','failed')`),
+  ],
+).enableRLS();
+
+/**
  * Restricted V1→V2 identity mapping (docs/DATA_MIGRATION_PLAN.md §3).
  * Ownership of imported data attaches ONLY through the claim flow: a
  * signed-in Neon Auth user with a VERIFIED email exactly matching a

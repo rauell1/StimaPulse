@@ -65,6 +65,11 @@ const serverEnvSchema = z.object({
   REPORT_ARTIFACTS_MODE: z.enum(["dynamic", "blob"]).default("dynamic"),
   MALWARE_SCAN_WORKER_TOKEN: z.string().min(64).optional(),
   BLOB_READ_WRITE_TOKEN: z.string().min(1).optional(),
+  // Proposal videos (docs/PROPOSAL_VIDEOS_MVP.md) render on HyperFrames Cloud
+  // and are stored privately in Blob. Off unless explicitly enabled.
+  PROPOSAL_VIDEOS_MODE: z.enum(["off", "hyperframes-cloud"]).default("off"),
+  HEYGEN_API_KEY: z.string().min(1).optional(),
+  HEYGEN_API_URL: z.string().url().default("https://api.heygen.com"),
   // Shared Redis credentials. Required in production - rate limiting uses a
   // sliding-window counter in Redis to enforce limits across all serverless
   // instances. In development/test the pair is optional and the rate limiter
@@ -171,6 +176,17 @@ const serverEnvSchema = z.object({
         path: ["BLOB_READ_WRITE_TOKEN"],
         message: "BLOB_READ_WRITE_TOKEN is required when REPORT_ARTIFACTS_MODE=blob",
       });
+    }
+  }
+  if (value.PROPOSAL_VIDEOS_MODE === "hyperframes-cloud") {
+    for (const name of ["APP_BASE_URL", "HEYGEN_API_KEY", "BLOB_READ_WRITE_TOKEN"] as const) {
+      if (!value[name]) {
+        context.addIssue({
+          code: "custom",
+          path: [name],
+          message: `${name} is required when PROPOSAL_VIDEOS_MODE=hyperframes-cloud`,
+        });
+      }
     }
   }
 });
