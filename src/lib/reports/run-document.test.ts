@@ -16,6 +16,7 @@ import { renderFigure } from "./figures";
 import { createElement, isValidElement, type ReactNode } from "react";
 import { ProposalDocument } from "@/features/workspace/components/proposal-document";
 import { scienceFixture } from "@/domain/solar-science-fixture";
+import { runEngineeringReview } from "@/features/workspace/run-engineering-review";
 vi.mock("next/image", () => ({ default: ({ src, alt, width, height, className }: { src: string; alt: string; width: number; height: number; className: string }) => createElement("img", { src, alt, width, height, className }) }));
 
 export function documentFixture(): RunRecord {
@@ -117,7 +118,7 @@ describe("saved run document exports", () => {
     expect(document).not.toContain("StimaPulse");
     expect(strFromU8(parts["word/footer1.xml"])).toContain('w:instr="PAGE"');
     expect(strFromU8(parts["word/settings.xml"])).toContain('w:autoHyphenation w:val="false"');
-    const images = Object.keys(parts).filter(p => p.startsWith("word/media/"));
+    const images = Object.keys(parts).filter(p => p.startsWith("word/media/") && p.endsWith(".png"));
     expect(images.length).toBeGreaterThanOrEqual(7);
     expect(document).toContain("<w:drawing>");
     expect(document).toContain("<w:tblHeader/>");
@@ -147,6 +148,76 @@ describe("saved run document exports", () => {
     expect(model.sections.find(s => s.title === "Hourly dispatch and charging schedules")!.tables![0].rows).toHaveLength(24);
     expect(model.sections.find(s => s.title === "Equipment and engineering schedule")!.tables![0].rows.length).toBeGreaterThan(0);
   });
+  it("draws the saved sizing as a vector single-line diagram in the PDF proposal", async () => {
+    const run = documentFixture();
+    run.inputs.engineeringSizing = sizeSystem(DEFAULT_SIZING_REQUEST);
+    const model = buildRunDocument(run, { name: "Rauell Systems" });
+    const [diagram] = model.sections.find(s => s.title === "Equipment and engineering schedule")!.diagrams!;
+    const labels = diagram.layout.primitives.flatMap(item => item.kind === "text" ? [item.text] : []);
+    expect(labels).toContain(`${run.inputs.engineeringSizing.pv.panelCount} x ${run.inputs.engineeringSizing.pv.panel.watts} W`);
+    // Customer proposals carry the issuing organization, never the platform name.
+    expect(labels).toContain("Rauell Systems");
+    expect(labels).not.toContain("StimaPulse Studio");
+    const parser = new PDFParse({ data: await renderPdfDocument(model) });
+    const text = (await parser.getText()).text;
+    expect(text).toContain("SINGLE-LINE DIAGRAM");
+    expect(text).toContain(run.inputs.engineeringSizing.inverter.product.model);
+  }, 20_000);
+  it("presents the saved design assessment and sensitivity, with a vector tornado in the PDF", async () => {
+    const run = documentFixture();
+    run.inputs.engineeringSizing = sizeSystem(DEFAULT_SIZING_REQUEST);
+    const review = runEngineeringReview(run.inputs, run.outputs!, runAnnualSimulation(annualizePreviewInputs(run.inputs)));
+    Object.assign(run.outputs!, review);
+    const model = buildRunDocument(run, { name: "Rauell Systems" });
+    const assessment = model.sections.find(s => s.title === "System design assessment")!;
+    expect(assessment.rows[0]).toEqual(["Overall design grade", `${review.designAssessment!.grade} (${review.designAssessment!.score}/100)`]);
+    expect(assessment.tables![0].rows).toHaveLength(6);
+    const sensitivity = model.sections.find(s => s.title === "Sensitivity analysis")!;
+    expect(sensitivity.tables![2].rows).toHaveLength(review.sensitivity!.rows.reduce((n, row) => n + row.cases.length, 0));
+    expect(sensitivity.diagrams![0].layout.primitives.some(p => p.kind === "rect" && p.fill === "dc")).toBe(true);
+    const text = (await new PDFParse({ data: await renderPdfDocument(model) }).getText()).text;
+    expect(text).toContain("NPV sensitivity (tornado)");
+    expect(text).toContain("Sub-score breakdown");
+    expect(model.sections.find(s => s.title === "Assessment record and calculation provenance")!.paragraphs!.join(" ")).not.toContain("design assessment and sensitivity analysis were saved");
+  }, 20_000);
+
+  it("embeds the SLD and tornado in Word as SVG with PNG fallbacks", () => {
+    const run = documentFixture();
+    run.inputs.engineeringSizing = sizeSystem(DEFAULT_SIZING_REQUEST);
+    Object.assign(run.outputs!, runEngineeringReview(run.inputs, run.outputs!, runAnnualSimulation(annualizePreviewInputs(run.inputs))));
+    const model = buildRunDocument(run, { name: "Rauell Systems" });
+    const first = renderWordDocument(model);
+    expect(renderWordDocument(model)).toEqual(first);
+    const parts = unzipSync(first);
+    const document = strFromU8(parts["word/document.xml"]);
+    const rels = strFromU8(parts["word/_rels/document.xml.rels"]);
+    const diagrams = model.sections.flatMap(s => s.diagrams ?? []);
+    expect(diagrams.map(d => d.title)).toEqual(["Single-line diagram", "NPV sensitivity (tornado)"]);
+    expect(document.match(/asvg:svgBlip/g)).toHaveLength(diagrams.length);
+    for (const d of diagrams) expect(document).toContain(d.title);
+    const svgs = Object.keys(parts).filter(p => p.endsWith(".svg"));
+    expect(svgs).toHaveLength(diagrams.length);
+    for (const name of svgs) {
+      const svg = strFromU8(parts[name]);
+      expect(svg).toContain("<svg xmlns=\"http://www.w3.org/2000/svg\"");
+      expect(svg).not.toContain("<image");
+      const png = parts[name.replace(/\.svg$/, ".png")];
+      expect(Array.from(png.slice(0, 8))).toEqual([137, 80, 78, 71, 13, 10, 26, 10]);
+      expect(rels).toContain(`Target="media/${name.slice("word/media/".length)}"`);
+    }
+    expect(strFromU8(parts["[Content_Types].xml"])).toContain('Extension="svg" ContentType="image/svg+xml"');
+    expect(svgs.some(name => strFromU8(parts[name]).includes("SINGLE-LINE DIAGRAM"))).toBe(true);
+    // Every embedded relationship id is unique.
+    const ids = [...rels.matchAll(/Id="(rId\d+)"/g)].map(m => m[1]);
+    expect(new Set(ids).size).toBe(ids.length);
+  }, 30_000);
+
+  it("states that older runs carry no saved assessment instead of inventing one", () => {
+    const model = buildRunDocument(documentFixture(), { name: "Rauell Systems" });
+    expect(model.sections.some(s => s.title === "Sensitivity analysis" || s.title === "System design assessment")).toBe(false);
+    expect(model.sections.find(s => s.title === "Assessment record and calculation provenance")!.paragraphs!.join(" ")).toContain("Recalculate to include them");
+  });
+
   it("keeps long cover continuations ahead of paginated contents and accurate chapter numbers", async () => {
     const run = documentFixture();
     run.siteName = "Long project name ".repeat(11).slice(0, 200);

@@ -1,5 +1,6 @@
 import { createCanvas, GlobalFonts, type SKRSContext2D } from "@napi-rs/canvas";
 import path from "node:path";
+import { SLD_COLORS, type SldLayout } from "@/features/studio/sld";
 import type { DocumentFigure, RunDocument } from "./run-document";
 
 const width = 1400, height = 780;
@@ -34,12 +35,48 @@ function diagram(ctx: SKRSContext2D, figure: DocumentFigure, color: string) {
   ctx.textAlign = "left"; ctx.fillStyle = "#60786C"; font(ctx, 25); ctx.fillText("A conceptual view of generation, storage and demand", 70, 725);
 }
 
+function registerFont() {
+  if (registered) return;
+  if (!GlobalFonts.registerFromPath(path.join(process.cwd(), "src/lib/reports/fonts/NotoSans-Regular.ttf"), "ExportNoto")) throw new Error("Export font unavailable");
+  registered = true;
+}
+
+/**
+ * Raster fallback of a vector drawing (single-line diagram, tornado) for
+ * readers that cannot show the embedded SVG. Drawn from the same primitives
+ * as the vector versions, at `scale` pixels per drawing unit.
+ */
+export function renderLayoutPng(layout: SldLayout, scale = 2): Uint8Array {
+  registerFont();
+  const canvas = createCanvas(Math.round(layout.width * scale), Math.round(layout.height * scale)), ctx = canvas.getContext("2d");
+  ctx.scale(scale, scale);
+  ctx.fillStyle = SLD_COLORS.paper; ctx.fillRect(0, 0, layout.width, layout.height);
+  ctx.lineCap = "square";
+  for (const item of layout.primitives) {
+    if (item.kind === "line") {
+      ctx.strokeStyle = SLD_COLORS[item.stroke]; ctx.lineWidth = item.width ?? 2; ctx.setLineDash(item.dashed ? [6, 4] : []);
+      ctx.beginPath(); ctx.moveTo(item.x1, item.y1); ctx.lineTo(item.x2, item.y2); ctx.stroke();
+    } else if (item.kind === "rect") {
+      ctx.setLineDash([]);
+      if (item.fill) { ctx.fillStyle = SLD_COLORS[item.fill]; ctx.fillRect(item.x, item.y, item.w, item.h); }
+      ctx.strokeStyle = SLD_COLORS[item.stroke]; ctx.lineWidth = item.width ?? 1.5; ctx.strokeRect(item.x, item.y, item.w, item.h);
+    } else if (item.kind === "circle") {
+      ctx.setLineDash([]); ctx.beginPath(); ctx.arc(item.cx, item.cy, item.r, 0, Math.PI * 2);
+      if (item.fill) { ctx.fillStyle = SLD_COLORS[item.fill]; ctx.fill(); }
+      ctx.strokeStyle = SLD_COLORS[item.stroke]; ctx.lineWidth = 1.5; ctx.stroke();
+    } else {
+      ctx.font = `${item.bold ? "bold " : ""}${item.size}px ExportNoto`;
+      ctx.fillStyle = SLD_COLORS[item.tone ?? "ink"];
+      ctx.textAlign = item.anchor === "middle" ? "center" : item.anchor === "end" ? "right" : "left";
+      ctx.fillText(item.text, item.x, item.y);
+    }
+  }
+  return canvas.toBuffer("image/png");
+}
+
 /** Embedded PNG figures, drawn locally with a bundled font; no browser or remote chart service. */
 export function renderFigure(figure: DocumentFigure, color: string): Uint8Array {
-  if (!registered) {
-    if (!GlobalFonts.registerFromPath(path.join(process.cwd(), "src/lib/reports/fonts/NotoSans-Regular.ttf"), "ExportNoto")) throw new Error("Export font unavailable");
-    registered = true;
-  }
+  registerFont();
   const canvas = createCanvas(width, height), ctx = canvas.getContext("2d");
   ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0, 0, width, height); font(ctx); ctx.fillStyle = "#314B3E";
   if (figure.kind === "diagram") diagram(ctx, figure, color);

@@ -33,6 +33,8 @@ export interface SizingRequest {
   preferredBrand: string;
   phase: Phase | "auto";
   targetPvKwp?: number;
+  /** Most PV the drawn roof or ground area can hold (kWp); absent = no area limit. */
+  siteMaxPvKwp?: number;
   dcAcRatio: number;
   panelWatts: number;
   batteryDodFrac: number;
@@ -569,6 +571,7 @@ export function sizeSystem(
     ["batteryRatedCycles", request.batteryRatedCycles, 1, 100_000],
     ["batteryCalendarYears", request.batteryCalendarYears, 1, 50],
     ["quotationVatFrac", request.quotationVatFrac, 0, 1],
+    ["siteMaxPvKwp", request.siteMaxPvKwp, 0.01, 1_000_000],
   ] as const) {
     if (value !== undefined && (!Number.isFinite(value) || value < min || value > max)) throw new Error(`Invalid ${name}.`);
   }
@@ -600,9 +603,10 @@ export function sizeSystem(
   const requestedPvKwp = request.targetPvKwp && request.targetPvKwp > 0
     ? request.targetPvKwp
     : acKw * request.dcAcRatio;
-  const targetPvKwp = Math.min(requestedPvKwp, maxPvKwp);
+  const siteLimitKwp = request.siteMaxPvKwp ?? Number.POSITIVE_INFINITY;
+  const targetPvKwp = Math.min(requestedPvKwp, maxPvKwp, siteLimitKwp);
   const desiredPanelCount = Math.max(1, Math.ceil((targetPvKwp * 1000) / panel.watts));
-  const maximumPanelCount = Math.max(1, Math.floor((maxPvKwp * 1000) / panel.watts));
+  const maximumPanelCount = Math.max(1, Math.floor((Math.min(maxPvKwp, siteLimitKwp) * 1000) / panel.watts));
   const panelCount = request.installedPanelCount ?? Math.min(desiredPanelCount, maximumPanelCount);
   const actualKwp = (panelCount * panel.watts) / 1000;
 
@@ -866,7 +870,7 @@ export function sizeSystem(
       {
         title: `${round(actualKwp)} kWp PV array`,
         why: `${panelCount} × ${panel.watts} W modules at a ${round(actualKwp / acKw)} DC/AC ratio are sized to offset a ${request.dailyLoadKwh} kWh/day site load. Actual daily yield depends on the site's solar resource and shading.`,
-        bindingConstraint: requestedPvKwp > maxPvKwp ? `${round(maxPvKwp)} kWp inverter PV input limit` : `${round(targetPvKwp)} kWp design target`,
+        bindingConstraint: siteLimitKwp < Math.min(requestedPvKwp, maxPvKwp) ? `${round(siteLimitKwp)} kWp usable site area limit` : requestedPvKwp > maxPvKwp ? `${round(maxPvKwp)} kWp inverter PV input limit` : `${round(targetPvKwp)} kWp design target`,
         confirmation: "Confirm roof or ground area, shading, orientation, and final string layout on site.",
       },
       {
