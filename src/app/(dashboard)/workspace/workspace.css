@@ -3008,7 +3008,7 @@ main [stop-color="#a3a39a" i]{stop-color:light-dark(#a3a39a,#6b6c64)}
 /* Project page, after the Prosili results screens: the name and one status
    line, one "what to do next" panel with its single action, the figures at a
    glance, and everything else folded away. */
-.project-page{display:grid;gap:20px;padding-top:20px}
+.project-page{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;padding-top:20px}
 .project-page .project-navigation{margin:0}
 .project-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:16px}
 .project-head h1{margin:4px 0 8px;font:600 clamp(30px,3.6vw,44px)/1.05 var(--font-display);letter-spacing:-.04em}
@@ -3035,4 +3035,28 @@ main [stop-color="#a3a39a" i]{stop-color:light-dark(#a3a39a,#6b6c64)}
   .project-next,.project-panel{padding:18px 16px}
   .project-equipment{grid-template-columns:repeat(2,minmax(0,1fr))}
   .project-equipment dd{font-size:18px}
+}
+
+/* Quotes and costs: the Prosili sub-menu (main tasks, then "More tools")
+   beside one task at a time. Equipment keeps the shared horizontal tabs. */
+.delivery-page{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;padding-top:20px}
+.delivery-layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:24px;align-items:start}
+.delivery-layout .delivery-toc{position:sticky;top:76px;display:grid;gap:4px;margin:0;padding:10px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface)}
+.delivery-layout .delivery-toc a{display:grid;gap:2px;min-height:44px;padding:9px 12px;border:1px solid transparent;border-radius:var(--radius-sm);background:transparent;color:var(--ink);font-size:var(--text-sm);font-weight:700}
+.delivery-layout .delivery-toc a small{color:var(--muted);font-size:var(--text-2xs);font-weight:600}
+.delivery-layout .delivery-toc a:hover{background:var(--soft);color:var(--ink)}
+.delivery-layout .delivery-toc a[aria-current="page"]{border-color:var(--panel);background:var(--panel);color:var(--on-ink)}
+.delivery-layout .delivery-toc a[aria-current="page"] small{color:var(--on-ink-soft)}
+.delivery-toc-label{margin:10px 12px 2px;color:var(--muted);font-size:var(--text-3xs);font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.delivery-layout .simple-task-grid{max-width:none}
+.delivery-other-options{margin-top:16px}
+.delivery-layout .settings-records{grid-template-columns:minmax(0,1fr)}
+.delivery-layout .supplier-invite-form{flex-wrap:wrap}
+.delivery-layout .supplier-invite-form input{min-width:0;flex:1 1 160px}
+@media (max-width:900px){
+  .delivery-layout{grid-template-columns:minmax(0,1fr)}
+  .delivery-layout .delivery-toc{position:static;display:flex;flex-wrap:nowrap;overflow-x:auto;padding:6px}
+  .delivery-layout .delivery-toc a{flex:none}
+  .delivery-layout .delivery-toc a small{display:none}
+  .delivery-toc-label{align-self:center;margin:0 4px 0 10px;white-space:nowrap}
 }

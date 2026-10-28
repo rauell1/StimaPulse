@@ -57,7 +57,13 @@ sidebar item is active on all three.
 **Quotes and costs** (`/workspace/decisions`) has no sidebar item. It belongs
 to one option and is reached from that option: journey step "5. Quotes and
 costs", the proposal toolbar and "Request supplier quotes" on the option page.
-Without a valid `?scenario=` the page asks which option to use. Its "Prices
+Without a valid `?scenario=` the page asks which option to use. Like the
+project page it opens with the journey and the option's name, then a
+Prosili style sub-menu beside one task at a time: **Supplier quotes** and
+**Project costs** first, then "More tools" (Compare system sizes, Equipment
+monitoring, Vehicles and chargers, Prices and sources). Supplier requests and
+cost checks for this option are listed first; the organization's others are
+folded under "Other options". Its "Prices
 and sources" task links to **Electricity prices we use**
 (`/workspace/electricity-prices`), which lists the base prices suggested for
 new assessments. The price tracker's operational status lives on the admin
