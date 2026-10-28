@@ -8,18 +8,31 @@ import styles from "../home.module.css";
 type TabId = "video" | "proposal" | "quotes" | "estimate";
 
 const TABS: { id: TabId; label: string; badge: string }[] = [
-  { id: "video", label: "Walkthrough", badge: "Live tour" },
+  { id: "video", label: "Film", badge: "Live tour" },
   { id: "proposal", label: "Proposal", badge: "Deliverable" },
   { id: "quotes", label: "Quotes", badge: "Decision tool" },
   { id: "estimate", label: "Estimate", badge: "First look" },
 ];
 
-const VIDEO_SRC = "/visuals/video/stimapulse-promo.mp4";
-const VIDEO_POSTER = "/visuals/video/stimapulse-promo-poster.jpg";
+// The brand film from marketing/ (16:9 cut). Captions follow the voiceover script.
+const VIDEO_SRC = "/visuals/video/stimapulse-film.mp4";
+// For browsers without H.264, such as some open-source Chromium builds.
+const VIDEO_WEBM = "/visuals/video/stimapulse-film.webm";
+const VIDEO_POSTER = "/visuals/video/stimapulse-film-poster.jpg";
+const VIDEO_CAPTIONS = "/visuals/video/stimapulse-film.en.vtt";
+
+function startFilm(video: HTMLVideoElement | null) {
+  if (!video) return;
+  video.focus();
+  video.play().catch(() => {
+    video.muted = true;
+    video.play().catch(() => {});
+  });
+}
 
 export function HeroShowcase() {
   const [activeTab, setActiveTab] = useState<TabId>("video");
-  // The poster and play button show until asked, so the 4 MB video never downloads on its own.
+  // The poster and play button show until asked, so the 3 MB video never downloads on its own.
   const [playing, setPlaying] = useState(false);
 
   return (
@@ -51,17 +64,18 @@ export function HeroShowcase() {
         {activeTab === "video" && (
           <div className={styles.videoFrame}>
             {playing ? (
-              // The walkthrough has no soundtrack; muted lets every browser start it straight away.
+              // The film has a voiceover. It mounts from the play click, so browsers allow sound;
+              // if one still refuses, it plays muted rather than not at all.
               <video
-                ref={video => video?.focus()}
-                src={VIDEO_SRC}
+                ref={startFilm}
                 poster={VIDEO_POSTER}
                 controls
-                autoPlay
-                muted
                 playsInline
-                aria-label="24-second StimaPulse product video walkthrough"
+                aria-label="37-second StimaPulse film, with voiceover"
               >
+                <source src={VIDEO_SRC} type="video/mp4" />
+                <source src={VIDEO_WEBM} type="video/webm" />
+                <track src={VIDEO_CAPTIONS} kind="captions" srcLang="en" label="English" />
                 Your browser does not support the video tag.
               </video>
             ) : (
@@ -70,11 +84,11 @@ export function HeroShowcase() {
                 <span className={styles.videoPlayIcon} aria-hidden="true">
                   <svg viewBox="0 0 24 24" width="28" height="28"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></svg>
                 </span>
-                <span className={styles.videoPlayLabel}>Play the walkthrough <span aria-hidden="true">·</span> 0:24</span>
+                <span className={styles.videoPlayLabel}>Play the film <span aria-hidden="true">·</span> 0:37</span>
               </button>
             )}
             <div className={styles.videoMeta}>
-              <span>24-second walkthrough: from bill to bankable proposal</span>
+              <span>37-second film: from your bill to supplier quotes</span>
               <a href={VIDEO_SRC} target="_blank" rel="noopener noreferrer" className={styles.videoFullLink}>
                 Watch full size
               </a>
