@@ -40,7 +40,7 @@
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.77",
-    "@ai-sdk/react": "^4.0.130",
+    "@ai-sdk/react": "^4.0.154",
     "@napi-rs/canvas": "^1.0.11",
     "@neondatabase/auth": "^0.4.2-beta",
     "@neondatabase/serverless": "^1.1.0",
