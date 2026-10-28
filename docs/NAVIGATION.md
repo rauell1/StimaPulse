@@ -106,6 +106,22 @@ after "Calculate again".
 The journey scrolls horizontally when necessary rather than compressing labels
 below a readable size.
 
+## Project page
+
+An option's page reads top to bottom, after the Prosili results screens:
+
+1. The breadcrumb and five-stage journey.
+2. The name, one plain status line, and Edit inputs and More.
+3. **What to do next**, one panel with its single action: confirm the
+   electricity price and calculate (shown in place, never folded away), the
+   calculation's progress, or, once results are ready, Open proposal with
+   Request supplier quotes and the full report.
+4. **At a glance**: cost, yearly saving and payback, then the equipment.
+   Before a final calculation, the newest quick estimate (for example the one
+   saved from the Design studio) is shown and labelled "Estimate, not final".
+5. Energy and savings details, cautions, and **Calculations and reports**
+   (the history, quick estimates and Calculate again), each folded away.
+
 ## Terminology
 
 Use the same words everywhere a user can see them:
@@ -123,8 +139,9 @@ Use the same words everywhere a user can see them:
   Water and pumping.
 - "Start assessment" on a project card passes the same `site` parameter.
 - "Open water plan" filters Water and pumping to that project's boreholes.
-- `/workspace/projects?new=1` opens the create form, which is also open by
-  default when the organization has no projects yet.
+- Projects leads with "Start a new design" (the Design studio saves the
+  project with its first design). "New empty project" and
+  `/workspace/projects?new=1` open the form for a project without a design.
 
 ## Accessibility requirements
 

@@ -3004,3 +3004,35 @@ main [stop-color="#a3a39a" i]{stop-color:light-dark(#a3a39a,#6b6c64)}
 .start-to-finish li.current{border-color:var(--moss);background:var(--soft)}
 .start-to-finish li.current .start-to-finish-mark{background:var(--panel);color:var(--on-ink)}
 @media (max-width:700px){.start-to-finish li{grid-template-columns:32px minmax(0,1fr)}.start-to-finish li .primary-button{grid-column:2;justify-self:start}}
+
+/* Project page, after the Prosili results screens: the name and one status
+   line, one "what to do next" panel with its single action, the figures at a
+   glance, and everything else folded away. */
+.project-page{display:grid;gap:20px;padding-top:20px}
+.project-page .project-navigation{margin:0}
+.project-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:16px}
+.project-head h1{margin:4px 0 8px;font:600 clamp(30px,3.6vw,44px)/1.05 var(--font-display);letter-spacing:-.04em}
+.project-head .ws-muted{margin:0;max-width:70ch}
+.project-next{padding:22px 24px;border:1px solid var(--line);border-left:6px solid var(--acid);border-radius:var(--radius-md);background:var(--surface)}
+.project-next[data-state="ready"]{border-left-color:var(--success)}
+.project-next[data-state="working"]{border-left-color:var(--moss)}
+.project-next h2{margin:4px 0 6px;font:700 var(--text-xl) var(--font-body)}
+.project-next>.ws-muted{margin:0 0 14px;max-width:70ch}
+.project-next .scenario-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.project-panel{padding:22px 24px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface)}
+.project-panel-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.project-panel-head h2{margin:0;font:700 var(--text-lg) var(--font-body)}
+.project-tag{padding:3px 10px;border-radius:var(--radius-pill);background:var(--soft);color:var(--muted);font-size:var(--text-2xs);font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.project-panel .result-summary dl{margin-block:16px 8px}
+.project-equipment{margin:16px 0 4px}
+.project-history>summary{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 12px;list-style:none;cursor:pointer;font-weight:700}
+.project-history>summary::-webkit-details-marker{display:none}
+.project-history>summary span:before{content:"+";display:inline-block;width:18px;color:var(--moss)}
+.project-history[open]>summary span:before{content:"−"}
+.project-history>summary small{color:var(--muted);font-size:var(--text-xs);font-weight:600}
+.project-history[open]>summary{margin-bottom:14px}
+@media (max-width:640px){
+  .project-next,.project-panel{padding:18px 16px}
+  .project-equipment{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .project-equipment dd{font-size:18px}
+}
