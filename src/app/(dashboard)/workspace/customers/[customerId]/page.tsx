@@ -46,7 +46,7 @@ async function CustomerProjects({
     return (
       <div className="ws-empty">
         <h2>No projects for {customer.name} yet.</h2>
-        <p className="ws-muted">Start their first project. It will hold the site details, options and proposals.</p>
+        <p className="ws-muted">Start their first design. When you save it, it becomes their first project here.</p>
       </div>
     );
   }
@@ -108,14 +108,18 @@ export default async function CustomerPage({
           </ul>
         </div>
         {canEdit && (
+          <div className="scenario-toolbar projects-header-actions">
+          <Link className="primary-button" href={`/workspace/studio?customer=${customer.id}`}>Start a new design</Link>
           <ProjectCreateDialog
             defaultOpen={openNew === "1"}
-            buttonLabel="New project"
+            buttonLabel="New empty project"
+            buttonClassName="secondary-button"
             title={`New project for ${customer.name}`}
             description="Give it a name and choose what to plan. You can change the details later."
           >
             <NewSiteForm fixedCustomer={{ id: customer.id, name: customer.name }} />
           </ProjectCreateDialog>
+          </div>
         )}
       </header>
 

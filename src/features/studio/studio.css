@@ -16,6 +16,7 @@ body:has(.studio-page) .assistant-trigger{bottom:96px}
 .studio-rail-logo{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:10px;background:#f5f4ed}
 .studio-rail-brand strong{display:block;font-size:var(--text-md);font-weight:800}
 .studio-rail-brand small{display:block;color:var(--on-ink-muted);font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.studio-steps .studio-rail-org small{display:block;margin-top:2px;color:var(--acid);font-size:var(--text-2xs);font-weight:700}
 .studio-rail-org{display:block;overflow:hidden;padding:9px 12px;border-radius:var(--radius-sm);background:#ffffff12;color:var(--on-ink-soft);font-size:var(--text-xs);font-weight:700;text-overflow:ellipsis;white-space:nowrap}
 .studio-steps ol{display:grid;flex:1;align-content:start;gap:4px;margin:0;padding:0;list-style:none}
 .studio-steps button{display:flex;gap:12px;align-items:center;width:100%;min-height:48px;padding:8px 12px;border:1px solid transparent;border-radius:var(--radius-sm);background:transparent;color:var(--on-ink-soft);font:inherit;text-align:left;cursor:pointer}
@@ -29,7 +30,8 @@ body:has(.studio-page) .assistant-trigger{bottom:96px}
 .studio-steps button[data-done] .studio-step-number{background:var(--moss);color:var(--on-ink)}
 .studio-rail-foot{display:grid;gap:4px;padding-top:12px;border-top:1px solid var(--on-ink-line)}
 .studio-rail-foot a{display:block;padding:8px 12px;border-radius:var(--radius-sm)}
-.studio-rail-foot a:hover{background:#ffffff10}
+.studio-rail-foot a:hover,.studio-rail-foot .studio-rail-reset:hover{background:#ffffff10}
+.studio-steps .studio-rail-reset{display:block;min-height:0;padding:8px 12px;border:0;border-radius:var(--radius-sm);background:transparent;color:inherit;text-align:left}
 .studio-rail-foot strong{display:block;font-size:var(--text-sm)}
 .studio-rail-foot small{display:block;color:var(--on-ink-muted);font-size:var(--text-2xs)}
 .studio-crumb{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 18px;color:var(--muted);font-size:var(--text-xs);font-weight:700}

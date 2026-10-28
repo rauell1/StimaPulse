@@ -34,6 +34,8 @@ interface Props {
   canTender: boolean;
   /** Shown at the top of the studio rail; the issuing organization of anything saved. */
   organizationName?: string;
+  /** The customer the design is for, when started from their customer page. */
+  customer?: { id: string; name: string } | null;
 }
 
 const STORAGE_KEY = "stimapulse.studio.v1";
@@ -51,7 +53,7 @@ function readSaved(): Partial<Saved> | null {
 }
 
 /** Seven-stage design workbench: site, demand, sunshine, design, finance, 8,760 h simulation, SLD and tender. */
-export function StudioWorkbench({ initialDraft, catalog, scenarios, canTender, organizationName }: Props) {
+export function StudioWorkbench({ initialDraft, catalog, scenarios, canTender, organizationName, customer = null }: Props) {
   const [step, setStep] = useState<StudioStepId>("project-setup");
   const [site, setSite] = useState<StudioSite>({ projectName: "", siteName: "", surface: "rooftop", ring: [] });
   const [view, setView] = useState<{ center: LngLat; zoom: number }>({ center: KENYA_PLACES[0].center, zoom: 16 });
@@ -199,7 +201,7 @@ export function StudioWorkbench({ initialDraft, catalog, scenarios, canTender, o
             <span className="studio-rail-logo"><LogoMark size={22} stroke="#275D4A" /></span>
             <span><strong>StimaPulse</strong><small>Design studio</small></span>
           </Link>
-          {organizationName && <span className="studio-rail-org" title="Active organization">{organizationName}</span>}
+          {organizationName && <span className="studio-rail-org" title="Active organization">{organizationName}{customer ? <small>For {customer.name}</small> : null}</span>}
         </div>
         <ol>
           {STUDIO_STEPS.map((item, position) => (
@@ -214,6 +216,11 @@ export function StudioWorkbench({ initialDraft, catalog, scenarios, canTender, o
         <div className="studio-rail-foot">
           <Link href="/workspace/projects"><strong>Projects</strong><small>Save, reopen, compare</small></Link>
           <Link href="/workspace"><strong>Exit studio</strong><small>Back to your workspace</small></Link>
+          <button type="button" className="studio-rail-reset" onClick={() => {
+            if (!window.confirm("Start a new design? The design saved on this device is cleared.")) return;
+            try { window.localStorage.removeItem(STORAGE_KEY); } catch { /* storage blocked: nothing saved */ }
+            window.location.reload();
+          }}><strong>Start over</strong><small>Clear this design</small></button>
         </div>
       </nav>
 
@@ -225,7 +232,7 @@ export function StudioWorkbench({ initialDraft, catalog, scenarios, canTender, o
             <h2 id="studio-stage-title">{STUDIO_STEPS[index].label}</h2>
             <p className="studio-intro">{STUDIO_STEPS[index].intro}</p>
           </div>
-          <SaveProjectButton draft={live.draft} projectName={site.projectName} onNameChange={projectName => setSite(current => ({ ...current, projectName }))} disabledReason={live.error} />
+          <SaveProjectButton draft={live.draft} projectName={site.projectName} onNameChange={projectName => setSite(current => ({ ...current, projectName }))} disabledReason={live.error} customerId={customer?.id} />
         </header>
 
         {step === "project-setup" && (

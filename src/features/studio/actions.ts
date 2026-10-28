@@ -1,10 +1,10 @@
 "use server";
 
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/db";
-import { auditEvents, sites } from "@/db/schema";
+import { auditEvents, customers, sites } from "@/db/schema";
 import { auth } from "@/lib/auth";
 import { resolveActor } from "@/lib/authz/membership";
 import { can } from "@/lib/authz/policy";
@@ -14,6 +14,7 @@ import { marketFor, planDraftSchema } from "@/features/workspace/plan-draft";
 import { getWorkspaceContext } from "@/features/workspace/queries";
 import { saveScenarioAction } from "@/features/workspace/scenario-actions";
 import { firstIssueMessage } from "@/features/workspace/schemas";
+import { customersReady } from "@/features/customers/availability";
 
 /** The first assessment a Studio design is saved as. */
 const STUDIO_ASSESSMENT_NAME = "Design studio option";
@@ -21,6 +22,8 @@ const STUDIO_ASSESSMENT_NAME = "Design studio option";
 const studioProjectSchema = z.object({
   projectName: z.string().trim().min(1, "Name the project first.").max(200, "Use a shorter project name."),
   draft: planDraftSchema,
+  /** The customer the design was started for (from their customer page). */
+  customerId: z.uuid().optional(),
 });
 
 export type StudioSaveState = { error?: string; nameError?: string };
@@ -43,7 +46,7 @@ export async function saveStudioProjectAction(input: unknown): Promise<StudioSav
     const nameIssue = parsed.error.issues.find(issue => issue.path[0] === "projectName");
     return nameIssue ? { error: nameIssue.message, nameError: nameIssue.message } : { error: firstIssueMessage(parsed.error) };
   }
-  const { projectName, draft } = parsed.data;
+  const { projectName, draft, customerId } = parsed.data;
 
   const context = await getWorkspaceContext();
   const organizationId = context?.organization?.id;
@@ -53,6 +56,13 @@ export async function saveStudioProjectAction(input: unknown): Promise<StudioSav
     return { error: "You don't have permission to save projects." };
   }
 
+  if (customerId) {
+    const found = await customersReady()
+      ? await db().select({ id: customers.id }).from(customers).where(and(eq(customers.id, customerId), eq(customers.organizationId, organizationId), isNull(customers.deletedAt))).limit(1)
+      : [];
+    if (!found[0]) return { error: "That customer was not found." };
+  }
+
   const market = marketFor(draft.countryCode);
   const siteId = crypto.randomUUID();
   try {
@@ -60,6 +70,7 @@ export async function saveStudioProjectAction(input: unknown): Promise<StudioSav
       db().insert(sites).values({
         id: siteId,
         organizationId,
+        ...(customerId ? { customerId } : {}),
         name: projectName,
         countryCode: market.countryCode,
         timezone: market.timezone,

@@ -9,7 +9,7 @@ import { saveStudioProjectAction } from "../actions";
  * assessment and opens the project. Asks for a name only when the project
  * has none yet.
  */
-export function SaveProjectButton({ draft, projectName, onNameChange, disabledReason }: { draft: PlanDraft | null; projectName: string; onNameChange: (name: string) => void; disabledReason: string | null }) {
+export function SaveProjectButton({ draft, projectName, onNameChange, disabledReason, customerId }: { draft: PlanDraft | null; projectName: string; onNameChange: (name: string) => void; disabledReason: string | null; customerId?: string }) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -19,7 +19,7 @@ export function SaveProjectButton({ draft, projectName, onNameChange, disabledRe
     if (!projectName.trim()) { setOpen(true); return; }
     setError(null);
     startTransition(async () => {
-      const result = await saveStudioProjectAction({ projectName, draft });
+      const result = await saveStudioProjectAction({ projectName, draft, customerId });
       // Success navigates to the new project; anything returned is a problem to show.
       if (result.error) { setError(result.error); setOpen(true); }
     });

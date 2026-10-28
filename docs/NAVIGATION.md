@@ -145,6 +145,9 @@ Use the same words everywhere a user can see them:
   Water and pumping.
 - "Start assessment" on a project card passes the same `site` parameter.
 - "Open water plan" filters Water and pumping to that project's boreholes.
+- A customer's page leads with "Start a new design" for them
+  (`/workspace/studio?customer=<id>`); the Studio shows "For <customer>" and
+  saves the project under that customer.
 - Projects leads with "Start a new design" (the Design studio saves the
   project with its first design). "New empty project" and
   `/workspace/projects?new=1` open the form for a project without a design.

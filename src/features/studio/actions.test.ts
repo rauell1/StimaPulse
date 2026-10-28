@@ -1,19 +1,25 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { defaultDraft } from "@/features/workspace/plan-draft";
 
-const mocks = vi.hoisted(() => ({ batch: vi.fn(), values: vi.fn(), deleted: vi.fn(), save: vi.fn(), allowed: true }));
+const mocks = vi.hoisted(() => ({ batch: vi.fn(), values: vi.fn(), deleted: vi.fn(), save: vi.fn(), allowed: true, customerRows: [] as { id: string }[] }));
 vi.mock("@/lib/auth", () => ({ auth: { getSession: async () => ({ data: { user: { id: "planner" } } }) } }));
 vi.mock("@/features/workspace/queries", () => ({ getWorkspaceContext: async () => ({ organization: { id: "org" } }) }));
 vi.mock("@/lib/authz/membership", () => ({ resolveActor: async () => ({ role: "planner" }) }));
 vi.mock("@/lib/authz/policy", () => ({ can: () => mocks.allowed }));
 vi.mock("@/features/workspace/scenario-actions", () => ({ saveScenarioAction: mocks.save }));
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
-vi.mock("@/db", () => ({ db: () => ({ insert: () => ({ values: mocks.values }), batch: mocks.batch, delete: () => ({ where: mocks.deleted }) }) }));
+vi.mock("@/features/customers/availability", () => ({ customersReady: async () => true }));
+vi.mock("@/db", () => ({ db: () => ({
+  insert: () => ({ values: mocks.values }),
+  batch: mocks.batch,
+  delete: () => ({ where: mocks.deleted }),
+  select: () => ({ from: () => ({ where: () => ({ limit: async () => mocks.customerRows }) }) }),
+}) }));
 import { saveStudioProjectAction } from "./actions";
 
 const draft = { ...defaultDraft(), measuredLoadKwByHour: new Array(24).fill(2), measuredLoadSource: "StimaPulse Studio load builder (commercial)", siteMaxPvKwp: 12.4, evChargerCount: 2 };
 
-beforeEach(() => { mocks.allowed = true; mocks.batch.mockReset(); mocks.values.mockReset(); mocks.deleted.mockReset(); mocks.save.mockReset(); });
+beforeEach(() => { mocks.allowed = true; mocks.customerRows = []; mocks.batch.mockReset(); mocks.values.mockReset(); mocks.deleted.mockReset(); mocks.save.mockReset(); });
 
 it("creates the project and saves the design as its first assessment", async () => {
   mocks.save.mockImplementation(async () => { throw new Error("NEXT_REDIRECT"); });
@@ -45,5 +51,20 @@ it("validates the name and keeps the permission gate", async () => {
   expect((await saveStudioProjectAction({ projectName: "  ", draft })).nameError).toBe("Name the project first.");
   mocks.allowed = false;
   expect((await saveStudioProjectAction({ projectName: "Kisumu clinic", draft })).error).toContain("permission");
+  expect(mocks.batch).not.toHaveBeenCalled();
+});
+
+it("files the project under the customer the design was started for", async () => {
+  const customerId = "33333333-3333-4333-8333-333333333333";
+  mocks.save.mockImplementation(async () => { throw new Error("NEXT_REDIRECT"); });
+  mocks.customerRows = [{ id: customerId }];
+  await expect(saveStudioProjectAction({ projectName: "Kisumu clinic", draft, customerId })).rejects.toThrow("NEXT_REDIRECT");
+  expect(mocks.values.mock.calls[0][0]).toMatchObject({ customerId });
+});
+
+it("refuses a customer that is not in the organization", async () => {
+  mocks.customerRows = [];
+  const result = await saveStudioProjectAction({ projectName: "Kisumu clinic", draft, customerId: "33333333-3333-4333-8333-333333333333" });
+  expect(result.error).toBe("That customer was not found.");
   expect(mocks.batch).not.toHaveBeenCalled();
 });
