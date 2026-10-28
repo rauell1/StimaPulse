@@ -33,7 +33,16 @@ jobs by calling the app back, and Vercel Blob keeps uploads and reports private.
 NVIDIA models power the assistant and document reading. The Python solar service
 is optional. See [ARCHITECTURE.md](ARCHITECTURE.md) for detail.
 
-## Promo video
+## Homepage film
+
+The homepage hero plays the 37 second brand film from the marketing kit, with
+voiceover and English captions: `public/visuals/video/stimapulse-film.mp4`, a
+WebM copy for browsers without H.264, its poster and `stimapulse-film.en.vtt`.
+They come from the 16:9 cut in `marketing/out/`, the poster is the frame at
+17.2 s, and the captions follow `marketing/voiceover.json`. See [marketing/README.md](../marketing/README.md) to
+change or re-render the film, then copy the files again.
+
+## Promo video (earlier)
 
 [stimapulse-promo.mp4](visuals/stimapulse-promo.mp4): 24 seconds, 1920x1080, no
 audio. Scenes: logo, the four answers from one bill, the free calculator on desktop

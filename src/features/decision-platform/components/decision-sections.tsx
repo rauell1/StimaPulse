@@ -1,4 +1,4 @@
-/** The six task sections of the quotes and costs page, one per tab. */
+/** The task sections of the quotes and costs page, one per tab. */
 
 import Link from "next/link";
 import { deleteFinanceCaseAction, deleteFleetAssetAction, deleteMarketDataAction, deleteRfqAction, deleteTelemetryConnectionAction } from "@/features/decision-platform/actions";
@@ -9,6 +9,22 @@ import { MarketDataReviewControls } from "@/features/workspace/components/market
 import { RecordDeleteButton } from "@/features/workspace/components/record-delete-button";
 import { SupplierInviteControls } from "@/features/workspace/components/supplier-invite-controls";
 import { RecordDetails, StatusBadge, financePayload } from "./record-details";
+
+/** This option's records first; the rest of the organization's are folded under "Other options". */
+function splitByOption<T extends { scenarioId: string }>(records: readonly T[], scenarioId: string | undefined): [T[], T[]] {
+  if (!scenarioId) return [[...records], []];
+  return [records.filter(record => record.scenarioId === scenarioId), records.filter(record => record.scenarioId !== scenarioId)];
+}
+
+function OtherOptions({ count, children }: { count: number; children: React.ReactNode }) {
+  if (count === 0) return null;
+  return (
+    <details className="advanced-disclosure delivery-other-options">
+      <summary>Other options ({count})</summary>
+      {children}
+    </details>
+  );
+}
 
 interface SectionProps {
   summary: Awaited<ReturnType<typeof getDecisionPlatformSummary>>;
@@ -140,21 +156,25 @@ export function FinanceSection({ summary, history, selectedScenarioId, hasScenar
         hasScenarios={hasScenarios}
         scenarioOptions={summary.scenarioOptions}
       />
-      {summary.recentFinanceCases.length > 0 && (
-        <ul className="settings-records">
-          {summary.recentFinanceCases.map((item) => (
-            <li key={item.id}>
-              <div className="settings-record-row">
-                <span><strong>{item.name}</strong> · {item.scenarioName} · {item.structureType} structure</span>
-                <span className="settings-record-side">
-                  <RecordDeleteButton action={deleteFinanceCaseAction} recordId={item.id} confirmMessage="Delete this finance case? This cannot be undone." />
-                </span>
-              </div>
-              <RecordDetails history={history[item.id] ?? []} payload={financePayload(item)} />
-            </li>
-          ))}
-        </ul>
-      )}
+      {(() => {
+        const [mine, others] = splitByOption(summary.recentFinanceCases, selectedScenarioId);
+        const list = (items: typeof mine) => (
+          <ul className="settings-records">
+            {items.map((item) => (
+              <li key={item.id}>
+                <div className="settings-record-row">
+                  <span><strong>{item.name}</strong> · {item.scenarioName} · {item.structureType} structure</span>
+                  <span className="settings-record-side">
+                    <RecordDeleteButton action={deleteFinanceCaseAction} recordId={item.id} confirmMessage="Delete this finance case? This cannot be undone." />
+                  </span>
+                </div>
+                <RecordDetails history={history[item.id] ?? []} payload={financePayload(item)} />
+              </li>
+            ))}
+          </ul>
+        );
+        return <>{mine.length > 0 && list(mine)}<OtherOptions count={others.length}>{list(others)}</OtherOptions></>;
+      })()}
     </section>
   );
 }
@@ -168,9 +188,11 @@ export function ProcurementSection({ summary, history, selectedScenarioId, hasSc
         hasScenarios={hasScenarios}
         scenarioOptions={summary.scenarioOptions}
       />
-      {summary.recentRfqs.length > 0 && (
-        <ul className="settings-records">
-          {summary.recentRfqs.map((rfq) => (
+      {(() => {
+        const [mine, others] = splitByOption(summary.recentRfqs, selectedScenarioId);
+        const list = (items: typeof mine) => (
+          <ul className="settings-records">
+          {items.map((rfq) => (
             <li key={rfq.id}>
               <div className="settings-record-row">
                 <span><strong>{rfq.title}</strong> · {rfq.scenarioName} · {rfq.evaluationCurrency}</span>
@@ -208,8 +230,10 @@ export function ProcurementSection({ summary, history, selectedScenarioId, hasSc
               {rfq.status !== 'closed' && rfq.status !== 'awarded' && <SupplierInviteControls rfqId={rfq.id} />}
             </li>
           ))}
-        </ul>
-      )}
+          </ul>
+        );
+        return <>{mine.length > 0 && list(mine)}<OtherOptions count={others.length}>{list(others)}</OtherOptions></>;
+      })()}
     </section>
   );
 }

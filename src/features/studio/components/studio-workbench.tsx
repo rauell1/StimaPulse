@@ -1,9 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { LogoMark } from "@/features/brand/logo";
 import { MONTH_NAMES } from "@/domain/solar-resource";
 import type { SizingCatalog } from "@/domain/sizing";
 import { resolveAutomaticDraft, type PlanDraft } from "@/features/workspace/plan-draft";
+import { lookupSolarResourceAction } from "@/features/workspace/run-actions";
+import { COUNTIES, countySourceLabel, shouldLoadCountySunshine, siteCounty } from "../county-sunshine";
 import { investmentVerdict, assessmentSummary, sensitivitySummary } from "@/domain/plain-language";
 import { formatCurrencyAmount, formatMoneyMinor } from "@/lib/format";
 import { polygonAreaM2, ringCentroid, type LngLat } from "../geo";
@@ -14,9 +18,13 @@ import { STUDIO_STEPS, type StudioLoad, type StudioSite, type StudioStepId } fro
 import { LoadProfileEditor, type EvSettings } from "./load-profile-editor";
 import { DesignAssessmentCard } from "./design-assessment";
 import { SensitivityTornado } from "./sensitivity-tornado";
+import { prerunChecks, readyToRun } from "../prerun-checks";
+import { PrerunChecklist, ScoreGauge } from "./results-visuals";
+import { SaveProjectButton } from "./save-project-button";
 import { SingleLineDiagram } from "./single-line-diagram";
 import { SiteMap, KENYA_PLACES } from "./site-map";
-import { Kpi, SolarResourceCard } from "./solar-resource-card";
+import { Kpi } from "./kpi";
+import { SolarResourceCard } from "./solar-resource-card";
 import type { TenderScenario } from "./tender-panel";
 
 interface Props {
@@ -24,12 +32,16 @@ interface Props {
   catalog: SizingCatalog;
   scenarios: TenderScenario[];
   canTender: boolean;
+  /** Shown at the top of the studio rail; the issuing organization of anything saved. */
+  organizationName?: string;
+  /** The customer the design is for, when started from their customer page. */
+  customer?: { id: string; name: string } | null;
 }
 
 const STORAGE_KEY = "stimapulse.studio.v1";
 const commercial = LOAD_PRESETS.find(preset => preset.id === "commercial")!;
 
-interface Saved { site: StudioSite; load: StudioLoad; ev: EvSettings; draft: PlanDraft; view: { center: LngLat; zoom: number } }
+interface Saved { site: StudioSite; load: StudioLoad; ev: EvSettings; draft: PlanDraft; view: { center: LngLat; zoom: number }; sunshineCounty?: string | null }
 
 function readSaved(): Partial<Saved> | null {
   try {
@@ -41,7 +53,7 @@ function readSaved(): Partial<Saved> | null {
 }
 
 /** Seven-stage design workbench: site, demand, sunshine, design, finance, 8,760 h simulation, SLD and tender. */
-export function StudioWorkbench({ initialDraft, catalog, scenarios, canTender }: Props) {
+export function StudioWorkbench({ initialDraft, catalog, scenarios, canTender, organizationName, customer = null }: Props) {
   const [step, setStep] = useState<StudioStepId>("project-setup");
   const [site, setSite] = useState<StudioSite>({ projectName: "", siteName: "", surface: "rooftop", ring: [] });
   const [view, setView] = useState<{ center: LngLat; zoom: number }>({ center: KENYA_PLACES[0].center, zoom: 16 });
@@ -52,6 +64,11 @@ export function StudioWorkbench({ initialDraft, catalog, scenarios, canTender }:
   const [runError, setRunError] = useState<string | null>(null);
   const [running, setRunning] = useState(false);
   const [restored, setRestored] = useState(false);
+  // Whether this browser can keep the design; every change is then saved at once.
+  const [storageOk, setStorageOk] = useState(false);
+  // County whose record the current sunshine values were loaded from automatically.
+  const [sunshineCounty, setSunshineCounty] = useState<string | null>(null);
+  const [sunshineStatus, setSunshineStatus] = useState<{ state: "loading" | "failed"; county: string } | null>(null);
 
   // Restore this browser's last Studio session once, then keep it saved.
   useEffect(() => {
@@ -62,15 +79,56 @@ export function StudioWorkbench({ initialDraft, catalog, scenarios, canTender }:
     if (saved?.ev) setEv(saved.ev);
     if (saved?.draft) setDraft({ ...initialDraft, ...saved.draft });
     if (saved?.view) setView(saved.view);
+    if (saved?.sunshineCounty) setSunshineCounty(saved.sunshineCounty);
+    try { window.localStorage.setItem(`${STORAGE_KEY}.probe`, "1"); window.localStorage.removeItem(`${STORAGE_KEY}.probe`); setStorageOk(true); } catch { setStorageOk(false); }
     setRestored(true);
     /* eslint-enable react-hooks/set-state-in-effect */
   }, [initialDraft]);
   useEffect(() => {
     if (!restored) return;
-    try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ site, load, ev, draft, view } satisfies Saved)); } catch { /* storage unavailable */ }
-  }, [restored, site, load, ev, draft, view]);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ site, load, ev, draft, view, sunshineCounty } satisfies Saved));
+    } catch { /* storage unavailable: the design simply is not kept on this device */ }
+  }, [restored, site, load, ev, draft, view, sunshineCounty]);
+
+  // County-smart sunshine: once the county is known, load its satellite
+  // record without a click, unless the user chose site data or typed values.
+  const county = siteCounty(site);
+  const countyToLoad = restored && shouldLoadCountySunshine(draft, sunshineCounty, county) ? county : null;
+  useEffect(() => {
+    if (!countyToLoad) return;
+    let cancelled = false;
+    const form = new FormData();
+    form.set("latitude", countyToLoad.lat.toFixed(4));
+    form.set("longitude", countyToLoad.lng.toFixed(4));
+    form.set("provider", "nasa");
+    /* eslint-disable-next-line react-hooks/set-state-in-effect -- shows progress for the request this effect starts */
+    setSunshineStatus({ state: "loading", county: countyToLoad.name });
+    lookupSolarResourceAction({}, form).then(result => {
+      if (cancelled) return;
+      if (result.error || !result.monthlyPeakSunHours || !result.source) {
+        setSunshineStatus({ state: "failed", county: countyToLoad.name });
+        setSunshineCounty(countyToLoad.slug);
+        return;
+      }
+      setDraft(current => ({
+        ...current,
+        monthlyPeakSunHours: result.monthlyPeakSunHours!,
+        monthlyAmbientTempC: result.monthlyAmbientTempC ?? current.monthlyAmbientTempC,
+        solarSource: countySourceLabel(result.source!, countyToLoad),
+        solarDatasetVersion: result.datasetVersion ?? null,
+        solarIrradianceBasis: "horizontal",
+        solarStudy: null,
+      }));
+      setSunshineCounty(countyToLoad.slug);
+      setSunshineStatus(null);
+    }, () => { if (!cancelled) { setSunshineStatus({ state: "failed", county: countyToLoad.name }); setSunshineCounty(countyToLoad.slug); } });
+    return () => { cancelled = true; };
+  }, [countyToLoad]);
 
   const patchDraft = (patch: Partial<PlanDraft>) => setDraft(current => ({ ...current, ...patch }));
+  /** Sunshine edits from the card: a site lookup or typed values replace the county record; a reset returns to it. */
+  const patchSunshine = (patch: Partial<PlanDraft>) => { setSunshineCounty(null); setSunshineStatus(null); patchDraft(patch); };
   const evDraft = useMemo(() => ({ ...draft, evChargerCount: ev.chargerCount, evChargerPowerKw: ev.chargerPowerKw, evDaytimeFlexibleKwh: ev.daytimeFlexibleKwh, evEveningKwh: ev.eveningKwh }), [draft, ev]);
 
   const panelWatts = catalog.panels.find(panel => panel.id === draft.selectedPanelId)?.watts ?? draft.panelWatts;
@@ -108,48 +166,89 @@ export function StudioWorkbench({ initialDraft, catalog, scenarios, canTender }:
     }, 16);
   };
 
+  const checks = prerunChecks({
+    county,
+    capacity,
+    dailyKwh: live.draft?.dailyLoadKwh ?? load.kwByHour.reduce((a, b) => a + b, 0),
+    peakKw: live.draft?.peakLoadKw ?? Math.max(...load.kwByHour),
+    evChargers: ev.chargerCount,
+    draft,
+    sizing: live.sizing,
+    sizingError: live.error,
+  });
+  const canRun = readyToRun(checks) && Boolean(live.draft);
+
   const currency = run?.preview.financial.currency ?? "KES";
   // Whole shillings read more easily; cents only matter for prices per kWh.
   const money = (minor: number) => Math.abs(minor) >= 100_000 ? formatCurrencyAmount(Math.round(minor / 100), currency, draft.countryCode, 0) : formatMoneyMinor(minor, currency, 2, draft.countryCode);
   const index = STUDIO_STEPS.findIndex(item => item.id === step);
   const sldContext = useMemo<SldContext | null>(() => run ? {
     projectName: site.projectName,
-    siteName: site.siteName,
+    siteName: site.siteName || (county ? `${county.name} County` : ""),
     gridAvailable: run.inputs.grid.available,
     hasGenerator: Boolean(run.inputs.generator),
     peakLoadKw: Math.max(...run.inputs.loadKwByHour),
     essentialLoadKw: live.draft?.essentialLoadKw ?? draft.essentialLoadKw,
     issuedOn: new Date().toISOString().slice(0, 10),
     runsM: { pvString: draft.pvStringRunM, dcMain: draft.dcMainRunM, acOutput: draft.acRunM, battery: draft.batteryRunM },
-  } : null, [run, site.projectName, site.siteName, live.draft, draft]);
+  } : null, [run, site.projectName, site.siteName, county, live.draft, draft]);
 
   return (
     <div className="studio">
       <nav className="studio-steps" aria-label="Studio stages">
+        <div className="studio-rail-head">
+          <Link className="studio-rail-brand" href="/workspace" aria-label="StimaPulse workspace overview">
+            <span className="studio-rail-logo"><LogoMark size={22} stroke="#275D4A" /></span>
+            <span><strong>StimaPulse</strong><small>Design studio</small></span>
+          </Link>
+          {organizationName && <span className="studio-rail-org" title="Active organization">{organizationName}{customer ? <small>For {customer.name}</small> : null}</span>}
+        </div>
         <ol>
           {STUDIO_STEPS.map((item, position) => (
             <li key={item.id}>
               <button type="button" aria-current={item.id === step ? "step" : undefined} onClick={() => setStep(item.id)} data-done={position < index || undefined}>
-                <span className="studio-step-number">{position + 1}</span>
+                <span className="studio-step-number" aria-hidden="true">{position < index ? "✓" : position + 1}</span>
                 <span><strong>{item.label}</strong><small>{item.hint}</small></span>
               </button>
             </li>
           ))}
         </ol>
+        <div className="studio-rail-foot">
+          <Link href="/workspace/projects"><strong>Projects</strong><small>Save, reopen, compare</small></Link>
+          <Link href="/workspace"><strong>Exit studio</strong><small>Back to your workspace</small></Link>
+          <button type="button" className="studio-rail-reset" onClick={() => {
+            if (!window.confirm("Start a new design? The design saved on this device is cleared.")) return;
+            try { window.localStorage.removeItem(STORAGE_KEY); } catch { /* storage blocked: nothing saved */ }
+            window.location.reload();
+          }}><strong>Start over</strong><small>Clear this design</small></button>
+        </div>
       </nav>
 
       <section className="studio-stage" aria-labelledby="studio-stage-title">
+        <p className="studio-crumb"><span>StimaPulse</span><span>Design studio</span><strong>{STUDIO_STEPS[index].label}</strong></p>
         <header className="studio-stage-header">
-          <p className="studio-eyebrow">Step {index + 1} of {STUDIO_STEPS.length}</p>
-          <h2 id="studio-stage-title">{STUDIO_STEPS[index].label}</h2>
-          <p className="studio-intro">{STUDIO_STEPS[index].intro}</p>
+          <div>
+            <p className="studio-eyebrow">Step {index + 1} of {STUDIO_STEPS.length}</p>
+            <h2 id="studio-stage-title">{STUDIO_STEPS[index].label}</h2>
+            <p className="studio-intro">{STUDIO_STEPS[index].intro}</p>
+          </div>
+          <SaveProjectButton draft={live.draft} projectName={site.projectName} onNameChange={projectName => setSite(current => ({ ...current, projectName }))} disabledReason={live.error} customerId={customer?.id} />
         </header>
 
         {step === "project-setup" && (
           <div className="studio-stack">
             <div className="studio-field-grid">
               <label className="studio-field"><span>Project name</span><input value={site.projectName} maxLength={120} onChange={event => setSite({ ...site, projectName: event.target.value })} placeholder="Kisumu Health Centre solar" /></label>
-              <label className="studio-field"><span>Location</span><input value={site.siteName} maxLength={120} onChange={event => setSite({ ...site, siteName: event.target.value })} placeholder="Kisumu County" /></label>
+              <label className="studio-field"><span>County</span>
+                <select value={site.countySlug ?? ""} onChange={event => {
+                  const chosen = COUNTIES.find(item => item.slug === event.target.value);
+                  setSite({ ...site, countySlug: chosen?.slug ?? null, siteName: chosen ? `${chosen.name} County` : site.siteName });
+                  if (chosen) setView({ center: [chosen.lng, chosen.lat], zoom: 15 });
+                }}>
+                  <option value="">{county && !site.countySlug ? `${county.name} (from the map)` : "Choose a county"}</option>
+                  {[...COUNTIES].sort((a, b) => a.name.localeCompare(b.name)).map(item => <option key={item.slug} value={item.slug}>{item.name}</option>)}
+                </select>
+              </label>
               <div className="studio-field">
                 <span>Panels go on</span>
                 <div className="studio-segmented" role="group" aria-label="Panels go on">
@@ -181,7 +280,7 @@ export function StudioWorkbench({ initialDraft, catalog, scenarios, canTender }:
 
         {step === "load-profile" && <LoadProfileEditor load={load} onLoadChange={setLoad} ev={ev} onEvChange={setEv} />}
 
-        {step === "solar-resource" && <SolarResourceCard draft={draft} site={centroid} onDraftChange={patchDraft} />}
+        {step === "solar-resource" && <SolarResourceCard draft={draft} site={centroid} onDraftChange={patchSunshine} countyStatus={sunshineStatus} />}
 
         {step === "system-design" && (
           <div className="studio-stack">
@@ -270,8 +369,9 @@ export function StudioWorkbench({ initialDraft, catalog, scenarios, canTender }:
 
         {step === "simulation" && (
           <div className="studio-stack">
+            {(!run || stale) && <PrerunChecklist checks={checks} onGoTo={setStep} />}
             <div className="studio-actions">
-              <button type="button" className="studio-button" onClick={simulate} disabled={running || !live.draft}>
+              <button type="button" className="studio-button" onClick={simulate} disabled={running || !canRun}>
                 {running ? "Calculating..." : run ? "Calculate again" : "Calculate results"}
               </button>
               {stale && <span className="studio-note" role="status">You changed something. Calculate again to update the results.</span>}
@@ -288,18 +388,27 @@ export function StudioWorkbench({ initialDraft, catalog, scenarios, canTender }:
         )}
 
         <footer className="studio-stage-footer">
-          <button type="button" className="studio-button-quiet" disabled={index === 0} onClick={() => setStep(STUDIO_STEPS[index - 1].id)}>Back</button>
-          {index < STUDIO_STEPS.length - 1 && <button type="button" className="studio-button" onClick={() => setStep(STUDIO_STEPS[index + 1].id)}>Next: {STUDIO_STEPS[index + 1].label}</button>}
+          <div className="studio-progress">
+            <ol className="studio-dots" aria-hidden="true">
+              {STUDIO_STEPS.map((item, position) => <li key={item.id} data-state={position < index ? "done" : position === index ? "current" : undefined} />)}
+            </ol>
+            <span>{index + 1} of {STUDIO_STEPS.length}</span>
+            {storageOk && <span className="studio-autosave">Saved on this device</span>}
+          </div>
+          <div className="studio-hud" role="status" aria-live="polite">
+            <HudItem label="Solar" value={live.sizing ? `${live.sizing.pv.actualKwp.toFixed(1)} kW` : "n/a"} />
+            <HudItem label="Battery" value={live.sizing?.battery.product ? `${live.sizing.battery.nameplateKwh.toFixed(1)} kWh` : "none"} />
+            <HudItem label="Cost" value={live.sizing ? formatCurrencyAmount(live.sizing.cost.total, live.sizing.cost.currency, "KE", 0) : "n/a"} />
+            <HudItem label="Pays back in" value={run && !stale && run.preview.financial.simplePaybackYears !== null ? `${run.preview.financial.simplePaybackYears.toFixed(1)} years` : "calculate"} />
+            <HudItem label="Design grade" value={run && !stale ? run.assessment.grade : "calculate"} />
+          </div>
+          <div className="studio-actions">
+            <button type="button" className="studio-button-quiet" disabled={index === 0} onClick={() => setStep(STUDIO_STEPS[index - 1].id)}>Back</button>
+            {index < STUDIO_STEPS.length - 1 && <button type="button" className="studio-button" onClick={() => setStep(STUDIO_STEPS[index + 1].id)}>Next<span className="studio-next-label">: {STUDIO_STEPS[index + 1].label}</span></button>}
+          </div>
         </footer>
       </section>
 
-      <div className="studio-hud" role="status" aria-live="polite">
-        <HudItem label="Solar" value={live.sizing ? `${live.sizing.pv.actualKwp.toFixed(1)} kW` : "n/a"} />
-        <HudItem label="Battery" value={live.sizing?.battery.product ? `${live.sizing.battery.nameplateKwh.toFixed(1)} kWh` : "none"} />
-        <HudItem label="Cost" value={live.sizing ? formatCurrencyAmount(live.sizing.cost.total, live.sizing.cost.currency, "KE", 0) : "n/a"} />
-        <HudItem label="Pays back in" value={run && !stale && run.preview.financial.simplePaybackYears !== null ? `${run.preview.financial.simplePaybackYears.toFixed(1)} years` : "calculate"} />
-        <HudItem label="Design grade" value={run && !stale ? run.assessment.grade : "calculate"} />
-      </div>
     </div>
   );
 }
@@ -327,7 +436,7 @@ function SimulationResults({ run, money }: { run: StudioRun; money: (minor: numb
       </div>
 
       <section className="studio-plain-block" aria-labelledby="studio-grade-title">
-        <div className="studio-grade-inline" data-tone={run.assessment.score >= 70 ? "good" : run.assessment.score >= 40 ? "warn" : "bad"} aria-hidden="true">{run.assessment.grade}</div>
+        <ScoreGauge score={run.assessment.score} grade={run.assessment.grade} />
         <div>
           <h3 id="studio-grade-title">How well it is designed</h3>
           <p>{assessmentSummary(run.assessment)}</p>

@@ -1,0 +1,54 @@
+@font-face { font-family: "SP Sans"; src: url("assets/fonts/inter-latin-400-normal.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: "SP Sans"; src: url("assets/fonts/inter-latin-600-normal.woff2") format("woff2"); font-weight: 600; }
+@font-face { font-family: "SP Sans"; src: url("assets/fonts/inter-latin-700-normal.woff2") format("woff2"); font-weight: 700; }
+@font-face { font-family: "SP Serif"; src: url("assets/fonts/gelasio-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-style: normal; }
+@font-face { font-family: "SP Serif"; src: url("assets/fonts/gelasio-latin-600-italic.woff2") format("woff2"); font-weight: 600; font-style: italic; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { margin: 0; width: var(--w); height: var(--h); overflow: hidden; background: #f5f4ed; }
+#root { position: relative; width: 100%; height: 100%; font-family: "SP Sans", sans-serif; color: #13241f; }
+.scene { position: absolute; inset: 0; }
+.inner { position: absolute; inset: 0; padding: var(--pad); display: flex; flex-direction: column; justify-content: center; }
+.center { align-items: center; text-align: center; }
+.paper { background: #f5f4ed; }
+.soft { background: #eef2ed; }
+.night { background: #13241f; color: #f5f4ed; }
+.eyebrow { font-weight: 700; font-size: var(--eyebrow); letter-spacing: 0.16em; text-transform: uppercase; color: #275d4a; }
+.night .eyebrow { color: #d9f95f; }
+.display { font-family: "SP Serif", serif; font-weight: 600; letter-spacing: -0.03em; line-height: 1.05; }
+.display em { font-style: italic; color: #275d4a; }
+.night .display em { color: #d9f95f; }
+h1.display { font-size: var(--h1); margin-top: 28px; overflow-wrap: anywhere; }
+h2.display { font-size: var(--h2); margin-top: 24px; }
+.sub { font-size: var(--sub); margin-top: 28px; color: rgba(245,244,237,0.78); }
+.logo { width: var(--logo); height: var(--logo); margin-bottom: 40px; }
+
+.cards { display: grid; gap: 28px; margin-top: var(--gap); }
+.card { background: #fff; border: 1px solid #dce3de; border-top: 8px solid #275d4a; border-radius: 16px; padding: 40px 40px 44px; }
+.card .k, .stat .k { font-weight: 700; font-size: var(--k); letter-spacing: 0.08em; text-transform: uppercase; color: #5c6b64; }
+.card .v { font-weight: 700; font-size: var(--v); letter-spacing: -0.03em; margin-top: 18px; white-space: nowrap; }
+.card .v small, .big small { font-size: 0.5em; font-weight: 600; color: #5c6b64; letter-spacing: 0; }
+.card .d, .stat .d { font-size: var(--d); color: #5c6b64; margin-top: 12px; }
+
+.label { font-size: var(--sub); margin-top: 36px; color: rgba(245,244,237,0.78); }
+.big { font-weight: 700; font-size: var(--big); letter-spacing: -0.04em; line-height: 1.05; margin-top: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#s4 .big { color: #d9f95f; }
+.note { font-size: var(--d); margin-top: 36px; color: rgba(245,244,237,0.64); }
+
+.pair { display: grid; gap: var(--gap); margin-top: var(--gap); }
+.stat .big { color: #275d4a; }
+.stat .payback-text { font-size: calc(var(--big) * 0.6); white-space: normal; }
+.scale { position: relative; height: 22px; border-radius: 11px; background: #dce3de; margin-top: 28px; overflow: hidden; }
+.fill { position: absolute; inset: 0; background: #275d4a; transform-origin: 0 50%; transform: scaleX(0); }
+
+.notes { list-style: none; margin-top: var(--gap); display: grid; gap: 28px; }
+.notes li { font-size: var(--note); line-height: 1.35; padding-left: 48px; position: relative; }
+.notes li::before { content: ""; position: absolute; left: 0; top: 0.42em; width: 20px; height: 20px; border-radius: 50%; background: #275d4a; }
+
+.contact { font-size: var(--sub); margin-top: 24px; color: rgba(245,244,237,0.86); }
+.contact strong { color: #f5f4ed; }
+.phone { font-weight: 700; font-size: var(--phone); color: #d9f95f; margin-top: 16px; overflow-wrap: anywhere; }
+.phone.long { font-size: calc(var(--phone) * 0.68); }
+.ref { font-size: var(--d); color: rgba(245,244,237,0.6); }
+.credit { position: absolute; left: 0; right: 0; bottom: var(--pad-y); font-size: var(--d); letter-spacing: 0.04em; color: rgba(245,244,237,0.6); }
+
+.sample { position: absolute; top: 36px; right: 36px; padding: 10px 22px; border-radius: 999px; background: #d9f95f; color: #13241f; font-weight: 700; font-size: 22px; letter-spacing: 0.06em; text-transform: uppercase; }

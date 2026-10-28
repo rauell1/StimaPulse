@@ -51,10 +51,13 @@ test("workspace shell exposes task navigation and skip link targets ws-main", as
   await expect(main).toBeVisible();
   const navigation = page.getByRole("navigation", { name: "Workspace navigation" });
   if (await navigation.isVisible()) {
-    await expect(navigation.getByRole("link", { name: /full assessment/i })).toBeVisible();
-    await expect(navigation.getByRole("link", { name: /quick quote/i })).toBeVisible();
+    await expect(navigation.getByRole("link", { name: /^new design/i })).toBeVisible();
     await expect(navigation.getByRole("link", { name: /^projects/i })).toBeVisible();
     await expect(navigation.getByRole("link", { name: /^equipment/i })).toBeVisible();
+    // The older planning entry points are folded under "Other ways to plan".
+    await navigation.getByText("Other ways to plan").click();
+    await expect(navigation.getByRole("link", { name: /full assessment/i })).toBeVisible();
+    await expect(navigation.getByRole("link", { name: /quick quote/i })).toBeVisible();
     await expect(navigation.getByRole("link", { name: /try an idea/i })).toBeVisible();
   }
 });

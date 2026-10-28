@@ -36,6 +36,7 @@ const eslintConfig = defineConfig([
     "docs/visuals/**",
     // Marketing kit and launch tour rendering scripts; not application source.
     "marketing/**",
+    "services/video-templates/*/assets/vendor/**",
   ]),
 ]);
 

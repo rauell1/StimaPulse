@@ -661,7 +661,7 @@ body:has(.footer-cookie-settings) .consent-trigger, body:has([data-calc-summary]
   .no-print,
   #chat-widget,
   .cookie-consent,
-  .workspace-sidebar,
+  .workspace-rail,
   .assistant-drawer,
   nav, breadcrumbs, button, .action-buttons, .cookie-banner {
     display: none !important;

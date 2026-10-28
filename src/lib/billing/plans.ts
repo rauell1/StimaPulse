@@ -1,7 +1,7 @@
 export type PlanTier = "free" | "pro";
 export const PLANS = {
-  free: { name: "Free", calculationsPerMonth: 3, calculationsPerDay: 3, optimizationPerDay: 0, description: "Try a complete assessment and view your saved results." },
-  pro: { name: "Pro", calculationsPerMonth: 1000, calculationsPerDay: 200, optimizationPerDay: 100, description: "Professional Word and PDF proposals, project tools and monitoring setup." },
+  free: { name: "Free", calculationsPerMonth: 3, calculationsPerDay: 3, optimizationPerDay: 0, proposalVideosPerMonth: 0, description: "Try a complete assessment and view your saved results." },
+  pro: { name: "Pro", calculationsPerMonth: 1000, calculationsPerDay: 200, optimizationPerDay: 100, proposalVideosPerMonth: 60, description: "Professional Word and PDF proposals, project tools and monitoring setup." },
 } as const;
 
 export function effectivePlan(org: { planTier: string; planExpiresAt: Date | null; permanentEnterpriseAccess?: boolean }, now = new Date()): PlanTier {

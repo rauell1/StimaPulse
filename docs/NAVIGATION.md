@@ -22,16 +22,31 @@ they remain available without custom keyboard behavior.
 
 ## Workspace navigation
 
-The desktop workspace uses a persistent sidebar with these groups:
+The workspace follows the Prosili studio layout: a full-height dark rail on
+the left and one light working area. The rail holds, from top to bottom:
 
-- **Your work:** Home, Projects, and New assessment.
-- **Project tools:** Equipment, Try an idea, Design studio
-  (`/workspace/studio`, see [DESIGN_STUDIO.md](DESIGN_STUDIO.md)), Water and
-  pumping, and Ask StimaPulse AI (opens the assistant over Home; it is never
-  shown as the current page).
-- **Organization:** Support, Plan and usage, and (for owners and
-  administrators) Your team and Organization settings.
-- **Platform:** the Admin hub for platform operators.
+- **Brand and organization:** the StimaPulse mark ("Planning workspace") and
+  the active organization (a switcher when the person belongs to several).
+- **The main places:** Home, **New design** (the Design studio,
+  `/workspace/studio`, see [DESIGN_STUDIO.md](DESIGN_STUDIO.md); highlighted
+  as the one way to start), Projects, Customers, Equipment, and Ask
+  StimaPulse AI (opens the assistant over Home; it is never shown as the
+  current page).
+- **Other ways to plan,** folded away: Quick quote, Full assessment, Try an
+  idea, and Water and pumping. It opens by itself when one of them is the
+  current page.
+- **The person's card** (name and plan): Account settings, Plan and usage,
+  Support, Your team and Organization settings (owners and administrators),
+  the Admin hub, Invitations and Plan & payments (platform operators), the
+  public website and Sign out.
+
+A slim top bar over the working area shows where you are
+("StimaPulse / Projects") and the help guide.
+
+**Design studio** is immersive: on `/workspace/studio` the workspace rail and
+top bar step aside and the Studio's own rail shows its seven steps (ticked
+once passed), with Projects and Exit studio at the bottom. Progress, the live
+system summary and Back / Next sit in one bar fixed to the bottom.
 
 **Equipment** is one place with a shared tab bar on three routes: "Your
 equipment" (`/workspace/equipment`), "Catalog and prices"
@@ -42,7 +57,13 @@ sidebar item is active on all three.
 **Quotes and costs** (`/workspace/decisions`) has no sidebar item. It belongs
 to one option and is reached from that option: journey step "5. Quotes and
 costs", the proposal toolbar and "Request supplier quotes" on the option page.
-Without a valid `?scenario=` the page asks which option to use. Its "Prices
+Without a valid `?scenario=` the page asks which option to use. Like the
+project page it opens with the journey and the option's name, then a
+Prosili style sub-menu beside one task at a time: **Supplier quotes** and
+**Project costs** first, then "More tools" (Compare system sizes, Equipment
+monitoring, Vehicles and chargers, Prices and sources). Supplier requests and
+cost checks for this option are listed first; the organization's others are
+folded under "Other options". Its "Prices
 and sources" task links to **Electricity prices we use**
 (`/workspace/electricity-prices`), which lists the base prices suggested for
 new assessments. The price tracker's operational status lives on the admin
@@ -57,9 +78,11 @@ People without an organization keep the standalone page so privacy and
 deletion controls stay available before onboarding. Active sessions show a
 readable device ("Chrome on Windows, last used 17 Oct 2026").
 
-On smaller screens, the sidebar becomes a native disclosure menu that displays
-the current destination. Selecting a link closes the menu. Organization and
-account controls remain in the persistent top bar.
+Below 900 px the rail is replaced by a native disclosure "Menu" in the top bar
+that names the current destination and lists the same places, the other ways
+to plan and the account links. Selecting a link closes the menu. In the
+Studio, the steps become a horizontal strip with Projects and Exit studio
+under it.
 
 The catalog route and its write actions repeat the owner or administrator
 authorization check on the server. Hiding the tab is presentation, not the
@@ -89,6 +112,22 @@ after "Calculate again".
 The journey scrolls horizontally when necessary rather than compressing labels
 below a readable size.
 
+## Project page
+
+An option's page reads top to bottom, after the Prosili results screens:
+
+1. The breadcrumb and five-stage journey.
+2. The name, one plain status line, and Edit inputs and More.
+3. **What to do next**, one panel with its single action: confirm the
+   electricity price and calculate (shown in place, never folded away), the
+   calculation's progress, or, once results are ready, Open proposal with
+   Request supplier quotes and the full report.
+4. **At a glance**: cost, yearly saving and payback, then the equipment.
+   Before a final calculation, the newest quick estimate (for example the one
+   saved from the Design studio) is shown and labelled "Estimate, not final".
+5. Energy and savings details, cautions, and **Calculations and reports**
+   (the history, quick estimates and Calculate again), each folded away.
+
 ## Terminology
 
 Use the same words everywhere a user can see them:
@@ -106,8 +145,12 @@ Use the same words everywhere a user can see them:
   Water and pumping.
 - "Start assessment" on a project card passes the same `site` parameter.
 - "Open water plan" filters Water and pumping to that project's boreholes.
-- `/workspace/projects?new=1` opens the create form, which is also open by
-  default when the organization has no projects yet.
+- A customer's page leads with "Start a new design" for them
+  (`/workspace/studio?customer=<id>`); the Studio shows "For <customer>" and
+  saves the project under that customer.
+- Projects leads with "Start a new design" (the Design studio saves the
+  project with its first design). "New empty project" and
+  `/workspace/projects?new=1` open the form for a project without a design.
 
 ## Accessibility requirements
 

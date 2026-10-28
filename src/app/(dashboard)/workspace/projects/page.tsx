@@ -3,7 +3,6 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
-  getOverviewStats,
   getWorkspaceContext,
   listSites,
   listPortfolioRuns,
@@ -88,9 +87,10 @@ async function ProjectsListContent({
             <h2>No projects yet.</h2>
             <p className="ws-muted">
               {canCreate
-                ? "Select New project to create your first one. It will hold the site details, options, recommendations and proposals."
+                ? "Start a new design: draw the site, see the savings, then save it here as your first project."
                 : "Your role is view-only; ask an organization member to create the first project."}
             </p>
+            {canCreate && <Link className="primary-button" href="/workspace/studio">Start a new design</Link>}
           </div>
         ) : (
           <ul className="project-card-grid">
@@ -114,7 +114,7 @@ async function ProjectsListContent({
           <div className="projects-section-heading">
             <div>
               <p className="eyebrow"><span /> Saved work</p>
-              <h2>Recent options</h2>
+              <h2>Reopen or compare</h2>
             </div>
             <p className="ws-muted">Open an earlier option or <Link href="/workspace/projects/compare">compare two options side by side</Link>.</p>
           </div>
@@ -167,16 +167,9 @@ export default async function ProjectsPage({
   const customerOptions = canCreate && customersEnabled
     ? await safeQuery("customer options", () => listCustomerOptions(organization.id))
     : null;
-  // Open the create form straight away when asked to, or when there is
-  // nothing else on the page to do yet.
-  let openCreate = params.new === "1";
-  if (canCreate && !openCreate) {
-    try {
-      openCreate = (await getOverviewStats(organization.id)).siteCount === 0;
-    } catch {
-      openCreate = false;
-    }
-  }
+  // New projects normally start in the Design studio, which saves the project
+  // with its first design; the empty-project form opens only when asked for.
+  const openCreate = params.new === "1";
 
   return (
     <main>
@@ -184,12 +177,15 @@ export default async function ProjectsPage({
         <div>
           <p className="eyebrow"><span /> Projects</p>
           <h1>Your projects.</h1>
-          <p className="ws-muted">Choose a project and StimaPulse will show you the next step.</p>
+          <p className="ws-muted">Open a project to see its next step. Save, reopen and compare your designs here.</p>
         </div>
         {canCreate && (
-          <ProjectCreateDialog defaultOpen={openCreate}>
+          <div className="scenario-toolbar projects-header-actions">
+            <Link className="primary-button" href="/workspace/studio">Start a new design</Link>
+            <ProjectCreateDialog defaultOpen={openCreate} buttonClassName="secondary-button" buttonLabel="New empty project">
             <NewSiteForm customers={customerOptions?.ok ? customerOptions.data : []} customersEnabled={customersEnabled} />
-          </ProjectCreateDialog>
+            </ProjectCreateDialog>
+          </div>
         )}
       </header>
 

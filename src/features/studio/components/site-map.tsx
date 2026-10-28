@@ -171,13 +171,6 @@ export function SiteMap({ ring, onRingChange, center, zoom, onViewChange }: Prop
   return (
     <div className="studio-map">
       <div className="studio-map-toolbar" role="toolbar" aria-label="Map tools">
-        <label className="studio-inline-field">
-          <span>Go to</span>
-          <select value="" onChange={event => { const place = KENYA_PLACES.find(item => item.label === event.target.value); if (place) onViewChange(place.center, 16); }}>
-            <option value="" disabled>Town</option>
-            {KENYA_PLACES.map(place => <option key={place.label} value={place.label}>{place.label}</option>)}
-          </select>
-        </label>
         <CoordinateJump onJump={point => onViewChange(point, 18)} />
         <div className="studio-segmented" role="group" aria-label="Basemap">
           {(Object.keys(BASEMAPS) as Array<keyof typeof BASEMAPS>).map(key => (

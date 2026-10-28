@@ -13,6 +13,9 @@ import { DocumentToolbar } from "@/features/workspace/components/document-toolba
 import { ShareProposalButton } from "@/features/workspace/components/share-proposal";
 import { SUPPORTED_MARKETS } from "@/features/workspace/schemas";
 import { formatMoneyMinor } from "@/lib/format";
+import { ProposalVideoPanel } from "@/features/workspace/components/proposal-video-panel";
+import { proposalVideosEnabled } from "@/features/proposal-videos/service";
+import { videoReadiness } from "@/features/proposal-videos/variables";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -48,6 +51,7 @@ export default async function ProposalPage({ params }: { params: Promise<{ scena
     ],
   };
   const free = effectivePlan(organization) === "free";
+  const readiness = videoReadiness(run);
   return <main className="report proposal-report">
     <DocumentToolbar
       primary={free
@@ -71,6 +75,7 @@ export default async function ProposalPage({ params }: { params: Promise<{ scena
       extra={<PrintReportButton />}
     />
     <div className="no-print"><ProjectJourney scenarioId={scenarioId} projectName={run.scenarioName} siteName={run.siteName} stage="proposal" proposalRunId={run.id} /></div>
+    {proposalVideosEnabled() ? <ProposalVideoPanel runId={run.id} free={free} blockedReason={readiness.ready ? null : readiness.reason} /> : null}
     <ProposalDocument model={model} hero={hero} figureSrc={(id) => `/api/runs/${run.id}/figures/${encodeURIComponent(id)}?c=${model.color}`} />
   </main>;
 }

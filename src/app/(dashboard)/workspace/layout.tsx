@@ -14,7 +14,8 @@ import { OnboardingForm } from "@/features/workspace/components/onboarding-form"
 import { V1ClaimCard } from "@/features/workspace/components/v1-claim-card";
 import { LogoMark } from "@/features/brand/logo";
 import { SignOutButton } from "./sign-out-button";
-import { WorkspaceNavLinks } from "./nav-links";
+import { WorkspaceBreadcrumb, WorkspaceMobileMenu, WorkspaceRail } from "./nav-links";
+import { effectivePlan, PLANS } from "@/lib/billing/plans";
 import { isSuperAdmin } from "@/lib/admin";
 import { AssistantWidget } from "@/features/assistant/assistant-widget";
 import { WorkspaceHelpGuide } from "@/features/help/workspace-help-guide";
@@ -26,7 +27,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * Workspace chrome: session check (defense in depth behind proxy.ts),
- * four-destination navigation, degraded banner, and first-run onboarding
+ * the workspace rail, degraded banner, and first-run onboarding
  * when the user has no organization yet.
  */
 export default async function WorkspaceLayout({
@@ -67,6 +68,7 @@ export default async function WorkspaceLayout({
     redirectDestination,
   });
   if (!context) redirect(`/auth/sign-in${nextParam}`);
+  const superAdmin = isSuperAdmin(userEmail);
 
 
   // First-run only: offer V1 data claiming before fresh-org creation.
@@ -107,74 +109,90 @@ export default async function WorkspaceLayout({
         </div>
       )}
 
-      <header className="workspace-topbar">
-        <div className="workspace-nav shell">
-          <Link className="brand" href="/workspace" aria-label="StimaPulse workspace overview">
-            <LogoMark size={28} />
-            <span>StimaPulse</span>
-          </Link>
-          <div className="workspace-nav-right">
-            {context.organization && (
-              <>
-                {context.organizations.length < 2 && (
-                  <span className="workspace-org" title="Active organization">
-                    {context.organization.name}
-                  </span>
-                )}
-                <OrganizationSwitcher
-                  activeId={context.organization.id}
-                  organizations={context.organizations}
-                />
-                <WorkspaceHelpGuide />
-              </>
-            )}
-            <details className="account-menu">
-              <summary aria-label="Account menu">
-                <span className="account-menu-name">{context.user?.name || userEmail || "Account"}</span>
-              </summary>
-              <div className="account-menu-panel">
-                {userEmail && <p className="account-menu-email">{userEmail}</p>}
-                <Link href="/workspace/account">Account settings</Link>
-                <Link href="/">Public website</Link>
-                <SignOutButton />
-              </div>
-            </details>
-          </div>
-        </div>
-      </header>
-
-      {context.degraded && (
-        <p className="ws-degraded shell" role="alert">
-          The database is currently unreachable - your workspace is shown in a
-          degraded state. Saved data is safe; try again shortly.
-        </p>
-      )}
-
       {context.organization ? (
-        <div className="workspace-frame shell">
-          <WorkspaceNavLinks role={context.organization.role} isSuperAdmin={isSuperAdmin(userEmail)} />
+        <div className="workspace-app">
+          <WorkspaceRail
+            role={context.organization.role}
+            isSuperAdmin={superAdmin}
+            organizationName={context.organization.name}
+            organizationControl={context.organizations.length > 1
+              ? <OrganizationSwitcher activeId={context.organization.id} organizations={context.organizations} />
+              : undefined}
+            userName={context.user?.name || userEmail || "Account"}
+            userEmail={userEmail}
+            planName={PLANS[effectivePlan(context.organization)].name}
+            signOut={<SignOutButton />}
+          />
           <div className="workspace-main-column">
-            <div id="ws-main" tabIndex={-1}>{children}</div>
-          </div>
-        </div>
-      ) : context.degraded ? (
-        <div className="workspace-standalone shell" id="ws-main" tabIndex={-1}>
-          <div className="ws-empty">
-            <h2>Service degraded</h2>
-            <p className="ws-muted">We cannot load your workspace right now. Please try again shortly.</p>
+            <header className="workspace-topbar">
+              <div className="workspace-nav">
+                <Link className="brand workspace-topbar-brand" href="/workspace" aria-label="StimaPulse workspace overview">
+                  <LogoMark size={28} />
+                  <span>StimaPulse</span>
+                </Link>
+                <WorkspaceBreadcrumb role={context.organization.role} isSuperAdmin={superAdmin} />
+                <div className="workspace-nav-right">
+                  <WorkspaceHelpGuide />
+                  <WorkspaceMobileMenu role={context.organization.role} isSuperAdmin={superAdmin} />
+                </div>
+              </div>
+            </header>
+            {context.degraded && (
+              <p className="ws-degraded" role="alert">
+                The database is currently unreachable - your workspace is shown in a
+                degraded state. Saved data is safe; try again shortly.
+              </p>
+            )}
+            <div className="workspace-content" id="ws-main" tabIndex={-1}>{children}</div>
           </div>
         </div>
       ) : (
-        <div className="workspace-standalone shell" id="ws-main" tabIndex={-1}>
-          {claimAvailable && <V1ClaimCard />}
-          <LegalAcceptanceCard />
-          <OnboardingForm />
-          <p className="onboarding-account-link">
-            <Link href="/account">
-              Account settings, privacy and deletion
-            </Link>
-          </p>
-        </div>
+        <>
+          <header className="workspace-topbar">
+            <div className="workspace-nav shell">
+              <Link className="brand" href="/workspace" aria-label="StimaPulse workspace overview">
+                <LogoMark size={28} />
+                <span>StimaPulse</span>
+              </Link>
+              <div className="workspace-nav-right">
+                <details className="account-menu">
+                  <summary aria-label="Account menu">
+                    <span className="account-menu-name">{context.user?.name || userEmail || "Account"}</span>
+                  </summary>
+                  <div className="account-menu-panel">
+                    {userEmail && <p className="account-menu-email">{userEmail}</p>}
+                    <Link href="/workspace/account">Account settings</Link>
+                    <Link href="/">Public website</Link>
+                    <SignOutButton />
+                  </div>
+                </details>
+              </div>
+            </div>
+          </header>
+          {context.degraded ? (
+            <div className="workspace-standalone shell" id="ws-main" tabIndex={-1}>
+              <p className="ws-degraded" role="alert">
+                The database is currently unreachable - your workspace is shown in a
+                degraded state. Saved data is safe; try again shortly.
+              </p>
+              <div className="ws-empty">
+                <h2>Service degraded</h2>
+                <p className="ws-muted">We cannot load your workspace right now. Please try again shortly.</p>
+              </div>
+            </div>
+          ) : (
+            <div className="workspace-standalone shell" id="ws-main" tabIndex={-1}>
+              {claimAvailable && <V1ClaimCard />}
+              <LegalAcceptanceCard />
+              <OnboardingForm />
+              <p className="onboarding-account-link">
+                <Link href="/account">
+                  Account settings, privacy and deletion
+                </Link>
+              </p>
+            </div>
+          )}
+        </>
       )}
 
       {context.organization && <AssistantWidget />}

@@ -1,0 +1,12 @@
+{
+  "name": "stimapulse-proposal-video",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "lint": "node build.mjs --check && npx --yes hyperframes@0.8.181 lint",
+    "check": "npx --yes hyperframes@0.8.181 check",
+    "preview": "npx --yes hyperframes@0.8.181 preview",
+    "render:sample": "npx --yes hyperframes@0.8.181 render --strict-variables --variables-file fixtures/sample.json --output renders/landscape.mp4 && npx --yes hyperframes@0.8.181 render --composition vertical.html --strict-variables --variables-file fixtures/sample.json --output renders/vertical.mp4"
+  }
+}

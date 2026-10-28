@@ -16,7 +16,7 @@ export interface JourneyState {
 }
 
 export interface JourneyStep {
-  id: "customer" | "project" | "assessment" | "results";
+  id: "customer" | "design" | "results";
   title: string;
   text: string;
   href: string;
@@ -36,19 +36,14 @@ export function journeySteps(state: JourneyState): JourneyStep[] {
       done: state.customerCount > 0 || state.projectCount > 0,
     },
     {
-      id: "project",
-      title: "Create a project",
-      text: "Name the site and choose what to plan.",
-      href: "/workspace/projects?new=1",
-      cta: "Create a project",
-      done: state.projectCount > 0,
-    },
-    {
-      id: "assessment",
-      title: "Fill in the assessment",
-      text: "Power use, backup needs and equipment, one step at a time.",
-      href: "/workspace/plan",
-      cta: "Start the assessment",
+      id: "design",
+      title: "Design the system",
+      // A project made elsewhere without an option is finished in the
+      // assessment, which can add an option to it; otherwise the Design
+      // studio creates the project and its first option in one go.
+      ...(state.projectCount > 0 && state.optionCount === 0
+        ? { text: "Your project has no design yet. Add power use, backup needs and equipment.", href: "/workspace/plan", cta: "Start the assessment" }
+        : { text: "Draw the site, pick how power is used and see the savings. Save it as a project.", href: "/workspace/studio", cta: "Start a new design" }),
       done: state.optionCount > 0,
     },
     {

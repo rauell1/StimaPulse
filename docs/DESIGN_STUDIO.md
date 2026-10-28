@@ -6,11 +6,11 @@ battery and inverter system with savings, a design grade, a sensitivity
 tornado, a single-line wiring diagram and a one-click supplier quote request.
 
 It was built against the "StimaPulse Studio" handover brief, benchmarked on
-two Prosili mini-grid reports and one Prosili SLD export. The brief also
-described Studio files, 58 Prosili screenshots and a handover document as
-already in the repository; none of them existed on any branch, so everything
-here was built from scratch on top of the existing sizing and dispatch
-domain (rauell1/StimaPulse#311).
+two Prosili mini-grid reports and one Prosili SLD export, on top of the
+existing sizing and dispatch domain (rauell1/StimaPulse#311). The follow-up
+round matched the 58 Prosili screenshots in `mockups/prosili/extracted/` and
+`docs/PROSILI_BENCHMARK_AND_CLAUDE_HANDOVER.md`: saving to a project,
+county-smart sunshine, a calmer stepper and a phone layout.
 
 ## What exists
 
@@ -20,7 +20,13 @@ domain (rauell1/StimaPulse#311).
 | Site map and area to capacity | `src/features/studio/geo.ts`, `components/site-map.tsx` | Dependency-free Web Mercator tiles (Esri imagery, OpenStreetMap streets). Spherical area matches `@turf/area`. |
 | Area cap in sizing | `SizingRequest.siteMaxPvKwp`, `PlanDraft.siteMaxPvKwp` | Optional; absent means no change to sizing. |
 | Load builder with presets, growth and EV charging | `components/load-profile-editor.tsx`, `load-presets.ts` | Six presets including an EV depot and boda swap preset. |
-| Sunshine | `components/solar-resource-card.tsx` | Kenya market climatology, NASA POWER lookup for the drawn site, manual monthly override. |
+| Sunshine | `components/solar-resource-card.tsx`, `county-sunshine.ts` | Loads the NASA POWER record for the site's county town on its own (chosen county, else the county nearest the drawn outline); the exact site's record and typed monthly values always win. Falls back to the Kenya average and says so if the lookup fails. Four summary cards. |
+| Save as project | `actions.ts`, `components/save-project-button.tsx` | One click creates a project (site) and its first assessment through `saveScenarioAction`, so the stored result is computed on the server; opens the project page, where the final calculation and the proposal are. Removes the project again if the assessment cannot be saved. |
+| Immersive layout | `studio-workbench.tsx`, `studio.css`, `src/app/(dashboard)/workspace/nav-links.tsx` | The Studio's seven steps replace the workspace rail (brand, organization, ticked steps, Projects, Exit studio); one sticky bottom bar holds progress, the live summary and Back / Next. The workspace itself uses the same dark rail, with "New design" as the way to start. |
+| Customers and starting over | `studio/page.tsx`, `actions.ts`, `studio-workbench.tsx` | `?customer=<id>` (from a customer's page) files the saved project under that customer, checked against the organization on the server. "Start over" in the rail clears the design saved on this device. |
+| Calm stepper | `studio-workbench.tsx`, `prerun-checks.ts`, `components/results-visuals.tsx`, `components/kpi.tsx` | Progress dots with "N of 7", "Saved on this device", Back and Next; summary cards on Power use; a pre-run checklist with a way back to each step; a half-circle score gauge. |
+| Phone layout | `studio.css` | Checked at 320, 390, 768 and 1280 px: nothing sticks out of the screen. On phones the summary bar shows solar, battery and cost; presets and cards go two to a row; the tornado puts names above the bars; the wiring diagram pans sideways with a hint. |
+| End-to-end test | `e2e/design-studio.spec.ts` | Signed-in walk through all seven steps on desktop and phone: county, outline, EV preset, sunshine, system, prices, results with gauge and tornado, SLD with SVG and PDF downloads, and an overflow check on every step. Runs with the existing E2E auth state; skipped without it. |
 | Simulation | `simulation.ts` | Reuses `draftToPreviewInputs`, `runPreview`, `annualizePreviewInputs` and `runAnnualSimulation`; no forked rules. |
 | Plain verdict and summaries | `src/domain/plain-language.ts` | Same sentences in the Studio and the proposal. |
 | Design grade (six sub-scores, A to F) | `src/domain/design-assessment.ts` | Linear scales stated next to every score. |
@@ -45,12 +51,12 @@ item says what is missing, why it matters, and where the work would go.
    `security-integration` and `python-optimization` have not executed. An
    owner must fix Settings, Billing / Actions, then re-run CI on `main` and
    fix anything it finds.
-2. **No end-to-end test for the Studio.** There is no Playwright spec under
-   `e2e/` that signs in, draws a site, calculates and downloads the PDF. The
-   flow was checked by hand through a temporary unauthenticated harness that
-   was not committed. Add `e2e/design-studio.spec.ts` covering the seven
-   steps, the PDF and SVG downloads and the quote request (against the E2E
-   database).
+2. **End-to-end test not yet run signed in.** `e2e/design-studio.spec.ts`
+   passed against a temporary unauthenticated harness (desktop and Pixel 7),
+   but not against the E2E database with real auth, because CI cannot run
+   (item 1). It does not click "Save as project" or send a quote request,
+   because both write shared data; add those once the E2E database is reset
+   per run.
 3. **Satellite imagery was never seen loading.** The build sandbox blocks the
    tile hosts, so only the empty map, the outline and the area maths were
    verified. Check the Vercel preview on a real network: tiles load, the CSP
@@ -59,10 +65,11 @@ item says what is missing, why it matters, and where the work would go.
 4. **No real-data check with an engineer.** The SLD ratings, cable labels and
    design grade have not been reviewed by a licensed electrical engineer or
    compared side by side with a real Prosili export for the same site.
-5. **Phone and dark mode not checked.** Layouts were checked at desktop widths
-   only. The map, the 24 bar load editor and the SLD sheet need a pass at
-   320 to 414 px and in dark mode (the SLD is always drawn on white paper by
-   design).
+5. **Dark mode not checked.** Phone widths from 320 px up are covered
+   (see "Phone layout" above). Dark mode has not been checked (the SLD is
+   always drawn on white paper by design). On phones the load chart's hour
+   labels are small, and the fixed summary bar can sit over the lower part of
+   the map until the page is scrolled.
 6. **No formal accessibility audit.** The map has keyboard panning, zoom and
    point entry, and every chart has a text label, but there has been no WCAG
    2.1 AA audit (focus order through the steps, screen reader reading of the
@@ -70,11 +77,10 @@ item says what is missing, why it matters, and where the work would go.
 
 ### 2. Site map
 
-1. **No address or place search.** You can jump to seven Kenyan towns or type
-   coordinates. There is no geocoder. The 47 county headquarters already in
-   `src/features/marketing/counties.ts` could replace the seven towns
-   immediately; a geocoder needs a provider decision, a key and a CSP
-   `connect-src` entry.
+1. **No address or place search.** You can choose one of the 47 counties
+   (the map moves to its headquarters town) or type coordinates. There is no
+   geocoder; that needs a provider decision, a key and a CSP `connect-src`
+   entry.
 2. **Tile provider licensing.** Esri World Imagery terms need confirming for
    commercial use, and the OpenStreetMap tile servers do not allow heavy
    production traffic. Choose a keyed provider (Mapbox, MapTiler, Esri with a
@@ -94,25 +100,25 @@ item says what is missing, why it matters, and where the work would go.
    per-plane azimuth and tilt.
 6. **No self-intersection check.** A crossed outline gives a wrong area.
    Reject or untangle it in `geo.ts` before computing capacity.
-7. **The outline is not saved to a project.** It lives only in the user's
-   browser (localStorage key `stimapulse.studio.v1`), so it is lost on another
-   device and invisible to teammates.
+7. **The outline is not saved to a project.** "Save as project" stores the
+   design (sizing, load, sunshine, prices and the area cap), but not the
+   outline itself, which lives only in the user's browser (localStorage key
+   `stimapulse.studio.v1`). Sites have no geometry column yet.
 
 ### 3. Data and calculation
 
-1. **Studio results are not saved.** The Studio calculates in the browser with
-   the preview engine. There is no "Save as project" that creates a site,
-   scenario and authoritative run, so a Studio design cannot be versioned,
-   compared, shared or turned into the standard proposal directly. This is
-   the largest functional gap; wire the Studio draft into the existing plan
-   and run actions (`src/features/workspace/run-actions.ts`).
+1. **Saving makes a new project every time.** "Save as project" always
+   creates a new project; it cannot add a second option to an existing
+   project or update one saved earlier. The final (authoritative) calculation
+   is still one click on the project page, because it needs the tariff
+   evidence reviewed there; the Studio does not start it.
 2. **Kenya only.** The page loads the KE catalog and KES cost book and the
    copy assumes Kenya. Other markets need a market selector, their cost
    books and translated tariff wording.
-3. **County solar profiles are not used.** The brief lists all 47 Kenya
-   county solar profiles; the Studio uses one national climatology unless the
-   user fetches NASA POWER for the drawn site. Default the sunshine step to
-   the nearest county from `counties.ts`.
+3. **County sunshine is one point per county.** The county record is the
+   NASA POWER record for the county headquarters town, fetched live (cached
+   per point). Large counties such as Turkana or Marsabit vary more than one
+   point shows; draw the site and use its own record there.
 4. **EPRA tariffs are not selectable.** Prices start from the organization's
    approved KE rate and are typed in. The reviewed EPRA/KPLC tariff profiles
    in `src/domain/tariffs.ts` (`APPROVED_REGIONAL_TARIFFS`) are not offered

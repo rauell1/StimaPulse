@@ -7,7 +7,7 @@ import type { LngLat, SiteSurface } from "./geo";
 export const STUDIO_STEPS = [
   { id: "project-setup", label: "Your site", hint: "Draw the roof or land", intro: "Name the project, then click the corners of the roof or land on the map. We work out how many panels fit." },
   { id: "load-profile", label: "Power use", hint: "How much, and when", intro: "Pick the closest match to the site, then drag the bars to match how power is used through the day." },
-  { id: "solar-resource", label: "Sunshine", hint: "How sunny the site is", intro: "We start from typical sunshine for Kenya. Fetch satellite data for the exact site if you have drawn it." },
+  { id: "solar-resource", label: "Sunshine", hint: "How sunny the site is", intro: "We load the satellite sunshine record for the site's county automatically. Use the exact site's record if you have drawn it." },
   { id: "system-design", label: "Your system", hint: "Panels, battery, inverter", intro: "This is the system we suggest for the site. Change the basics here; engineering settings are under the details." },
   { id: "financial-model", label: "Prices", hint: "What power costs today", intro: "Enter what the site pays for electricity now, so we can work out the savings." },
   { id: "simulation", label: "Results", hint: "Savings and payback", intro: "We simulate every hour of a year to see what the system saves and how well it is designed." },
@@ -19,6 +19,8 @@ export type StudioStepId = (typeof STUDIO_STEPS)[number]["id"];
 export interface StudioSite {
   projectName: string;
   siteName: string;
+  /** County picked in step 1; absent or null means "work it out from the outline". */
+  countySlug?: string | null;
   surface: SiteSurface;
   /** Outline vertices in drawing order; the ring closes implicitly. */
   ring: LngLat[];

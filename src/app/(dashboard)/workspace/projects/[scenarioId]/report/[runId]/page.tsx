@@ -211,7 +211,7 @@ export default async function ReportPage({
       {outputs.outlook ? (
         <ReportMultiDayOutlook outlook={outputs.outlook} />
       ) : (
-        <ReportSection title="The next few weeks">
+        <ReportSection title="The next few weeks" defaultOpen={false}>
           <p className="report-note">This legacy run predates persisted multi-day outlooks. Re-run the scenario to add reproducible 7, 14, 30, and 60-day charts.</p>
         </ReportSection>
       )}
@@ -235,18 +235,18 @@ export default async function ReportPage({
       </ReportSection>
 
       {sizing ? (
-        <ReportSection title="Equipment list and cables">
+        <ReportSection title="Equipment list and cables" defaultOpen={false}>
           <BomDetails sizing={sizing} />
         </ReportSection>
       ) : (
-        <ReportSection title="Equipment list and cables">
+        <ReportSection title="Equipment list and cables" defaultOpen={false}>
           <p className="report-note">
             This legacy calculation predates persisted engineering snapshots. Re-run the scenario to create a reproducible, versioned BOM; no replacement design has been inferred.
           </p>
         </ReportSection>
       )}
 
-      <ReportSection title="A typical day">
+      <ReportSection title="A typical day" defaultOpen={false}>
         <table className="report-table">
           <tbody>
             <tr><th>Solar generation</th><td>{d.solarKwhDay.toFixed(1)} kWh/day{d.clippedKwhDay > 0 ? ` (${d.clippedKwhDay.toFixed(1)} kWh clipped by inverter limit)` : ""}</td></tr>
@@ -267,7 +267,7 @@ export default async function ReportPage({
         </table>
       </ReportSection>
 
-      <ReportSection title="Where your energy comes from and goes">
+      <ReportSection title="Where your energy comes from and goes" defaultOpen={false}>
         <div className="energy-donut-grid">
           <EnergyDonut title="Demand Supply Sources" centre={`${((insights.renewableFrac ?? 0) * 100).toFixed(0)}% renewable`} slices={insights.demandSupply} />
           <EnergyDonut title="Solar Utilization Breakdown" centre={`${(d.selfConsumptionFrac === null ? 0 : d.selfConsumptionFrac * 100).toFixed(0)}% on site`} slices={insights.solarDestination} />
@@ -276,7 +276,7 @@ export default async function ReportPage({
       </ReportSection>
 
       {outputs.annual && (
-        <ReportSection title="The whole year">
+        <ReportSection title="The whole year" defaultOpen={false}>
           <p className="report-note">
             {outputs.annual.metadata.intervalCount.toLocaleString()} hourly intervals were evaluated with battery state carried chronologically. Weather data: {plainSource(outputs.annual.metadata.provenance.weatherSource)}. Electricity use: {plainSource(outputs.annual.metadata.provenance.loadSource)}.
           </p>
@@ -326,7 +326,7 @@ export default async function ReportPage({
         </ReportSection>
       )}
 
-      <ReportSection title="How the battery is used">
+      <ReportSection title="How the battery is used" defaultOpen={false}>
         <p>
           The battery state of charge operated smoothly between {(d.minSocFrac * 100).toFixed(0)}% and{" "}
           {(d.maxSocFrac * 100).toFixed(0)}% across the representative 24-hour cycle, delivering{" "}
@@ -335,7 +335,7 @@ export default async function ReportPage({
         </p>
       </ReportSection>
 
-      <ReportSection title="How this was calculated">
+      <ReportSection title="How this was calculated" defaultOpen={false}>
         <table className="report-meta">
           <tbody>
             <tr><th>Organization</th><td>{run.organizationName}</td></tr>

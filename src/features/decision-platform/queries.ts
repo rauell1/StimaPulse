@@ -74,6 +74,7 @@ export async function getDecisionPlatformSummary(organizationId: string) {
       structureType: financeCases.structureType,
       assumptions: financeCases.assumptions,
       results: financeCases.results,
+      scenarioId: financeCases.scenarioId,
       scenarioName: scenarios.name,
       countryCode: sites.countryCode,
     })
@@ -88,6 +89,7 @@ export async function getDecisionPlatformSummary(organizationId: string) {
       title: procurementRfqs.title,
       status: procurementRfqs.status,
       evaluationCurrency: procurementRfqs.evaluationCurrency,
+      scenarioId: procurementRfqs.scenarioId,
       scenarioName: scenarios.name,
       lines: procurementRfqs.lines,
     })

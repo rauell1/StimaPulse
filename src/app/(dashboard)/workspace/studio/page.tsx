@@ -8,12 +8,14 @@ import { safeQuery } from "@/features/workspace/safe-query";
 import { listScenarios } from "@/features/workspace/scenario-queries";
 import { loadSizingCatalog } from "@/features/workspace/sizing-catalog-source";
 import { can } from "@/lib/authz/policy";
+import { getCustomer } from "@/features/customers/queries";
+import { z } from "zod";
 import "@/features/studio/studio.css";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Design studio" };
 
-export default async function StudioPage() {
+export default async function StudioPage({ searchParams }: { searchParams: Promise<{ customer?: string }> }) {
   const context = await getWorkspaceContext();
   const organization = context?.organization;
   if (!context || !organization) redirect("/auth/sign-in");
@@ -25,6 +27,12 @@ export default async function StudioPage() {
     listApprovedTariffs(organization.id),
   ]));
   if (!data.ok) return <DegradedNotice />;
+  // "Start a new design" on a customer's page files the saved project under them.
+  const { customer: customerParam } = await searchParams;
+  const customerLookup = z.uuid().safeParse(customerParam).success
+    ? await safeQuery("studio customer", () => getCustomer(organization.id, customerParam!))
+    : null;
+  const customer = customerLookup?.ok && customerLookup.data ? { id: customerLookup.data.id, name: customerLookup.data.name } : null;
   const [catalog, scenarioPage, approvedTariffs] = data.data;
   const rate = approvedTariffs.KE?.rateMajor ?? 0;
   const initialDraft = { ...defaultDraft(), offPeakPriceMajor: rate, peakPriceMajor: rate };
@@ -32,16 +40,14 @@ export default async function StudioPage() {
 
   return (
     <main className="studio-page">
-      <header className="ws-header">
-        <p className="eyebrow">Design studio</p>
-        <h1>Design a solar system</h1>
-        <p>Draw the site, see what it saves, and send the equipment list to suppliers for prices.</p>
-      </header>
+      <h1 className="sr-only">Design a solar system</h1>
       <StudioWorkbench
         initialDraft={initialDraft}
         catalog={catalog}
         scenarios={scenarioPage.items.map(item => ({ id: item.id, name: item.name, siteName: item.siteName }))}
         canTender={canTender}
+        organizationName={organization.name}
+        customer={customer}
       />
     </main>
   );

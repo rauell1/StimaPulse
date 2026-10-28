@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { metricValue, tornadoBars, type SensitivityMetric, type SensitivityParameterId, type SensitivityResult } from "@/domain/sensitivity";
 
 const METRICS: Array<{ id: SensitivityMetric; label: string }> = [
@@ -19,11 +19,24 @@ const PLAIN_LABEL: Record<SensitivityParameterId, string> = {
   "diesel-price": "Diesel price",
 };
 
-const CHART = { width: 720, left: 150, right: 24, row: 34, top: 30, bottom: 30 } as const;
+/** Wide layout puts the names in a left gutter; the compact one (phones) puts them above each bar so the text stays readable. */
+const WIDE = { width: 720, left: 150, right: 24, row: 34, top: 30, bottom: 30, barY: 4, labelAbove: false } as const;
+const COMPACT = { width: 320, left: 8, right: 8, row: 42, top: 30, bottom: 30, barY: 18, labelAbove: true } as const;
+const COMPACT_BELOW_PX = 480;
 
 /** One-at-a-time sensitivity tornado with the detailed case table. */
 export function SensitivityTornado({ result, money }: { result: SensitivityResult; money: (minor: number) => string }) {
   const [metric, setMetric] = useState<SensitivityMetric>("npv");
+  const [compact, setCompact] = useState(false);
+  const figureRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const figure = figureRef.current;
+    if (!figure || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(([entry]) => setCompact(entry.contentRect.width < COMPACT_BELOW_PX));
+    observer.observe(figure);
+    return () => observer.disconnect();
+  }, []);
+  const CHART = compact ? COMPACT : WIDE;
   const bars = tornadoBars(result, metric);
   const base = metricValue(result.base, metric);
   const format = (value: number | null) => value === null ? "n/a" : metric === "npv" ? money(value) : metric === "lcoe" ? `${money(value)}/kWh` : `${value.toFixed(1)} yr`;
@@ -46,7 +59,7 @@ export function SensitivityTornado({ result, money }: { result: SensitivityResul
         </div>
       </div>
       {bars.length === 0 ? <p className="studio-note">This metric is not defined for these inputs (for example, no payback within the analysis period).</p> : (
-        <figure className="studio-chart">
+        <figure className="studio-chart" ref={figureRef}>
           <svg viewBox={`0 0 ${CHART.width} ${height}`} role="img" aria-label={`${METRICS.find(item => item.id === metric)!.label} sensitivity tornado. ${bars.map(bar => `${PLAIN_LABEL[bar.id]} from ${format(bar.low)} to ${format(bar.high)}`).join("; ")}.`}>
             {bars.map((bar, index) => {
               const y = CHART.top + index * CHART.row;
@@ -54,15 +67,15 @@ export function SensitivityTornado({ result, money }: { result: SensitivityResul
               const split = baseX === null ? left : Math.min(Math.max(baseX, left), right);
               return (
                 <g key={bar.id}>
-                  <text x={CHART.left - 10} y={y + 17} textAnchor="end" className="studio-tornado-label">{PLAIN_LABEL[bar.id]}</text>
-                  {split > left && <rect x={left} y={y + 4} width={split - left} height={20} className="studio-tornado-low" />}
-                  {right > split && <rect x={split} y={y + 4} width={right - split} height={20} className="studio-tornado-high" />}
-                  {right - left < 1 && <rect x={left - 1} y={y + 4} width={2} height={20} className="studio-tornado-flat" />}
+                  <text x={CHART.labelAbove ? CHART.left : CHART.left - 10} y={CHART.labelAbove ? y + 13 : y + 17} textAnchor={CHART.labelAbove ? "start" : "end"} className="studio-tornado-label">{PLAIN_LABEL[bar.id]}</text>
+                  {split > left && <rect x={left} y={y + CHART.barY} width={split - left} height={20} className="studio-tornado-low" />}
+                  {right > split && <rect x={split} y={y + CHART.barY} width={right - split} height={20} className="studio-tornado-high" />}
+                  {right - left < 1 && <rect x={left - 1} y={y + CHART.barY} width={2} height={20} className="studio-tornado-flat" />}
                 </g>
               );
             })}
             {baseX !== null && <line x1={baseX} x2={baseX} y1={CHART.top - 8} y2={height - CHART.bottom + 6} className="studio-tornado-base" />}
-            {baseX !== null && <text x={baseX} y={CHART.top - 12} textAnchor="middle" className="studio-axis">Base {format(base)}</text>}
+            {baseX !== null && <text x={Math.min(Math.max(baseX, CHART.left + 70), CHART.width - CHART.right - 70)} y={CHART.top - 12} textAnchor="middle" className="studio-axis">Base {format(base)}</text>}
             <text x={CHART.left} y={height - 8} className="studio-axis">{format(min)}</text>
             <text x={CHART.width - CHART.right} y={height - 8} textAnchor="end" className="studio-axis">{format(max)}</text>
           </svg>

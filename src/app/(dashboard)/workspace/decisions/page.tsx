@@ -48,11 +48,19 @@ export default async function DecisionsPage({
   const hasScenarios = summary.scenarioOptions.length > 0;
   const params = await searchParams;
   const requestedScenarioId = params.scenario;
-  const sections = [
-    {id: "procurement", label: "Supplier quotes"}, {id: "finance", label: "Project costs"},
-    {id: "operations", label: "Equipment monitoring"}, {id: "optimize", label: "Compare system sizes"},
-    {id: "fleet", label: "Vehicles and chargers"}, {id: "market-data", label: "Prices and sources"},
+  // The two jobs most people come for, then the less used tools, as a
+  // Prosili style sub-menu beside one task at a time.
+  const mainSections = [
+    { id: "procurement", label: "Supplier quotes", hint: "Ask suppliers to price this design" },
+    { id: "finance", label: "Project costs", hint: "Check the costs and financing" },
   ];
+  const moreSections = [
+    { id: "optimize", label: "Compare system sizes", hint: "" },
+    { id: "operations", label: "Equipment monitoring", hint: "" },
+    { id: "fleet", label: "Vehicles and chargers", hint: "" },
+    { id: "market-data", label: "Prices and sources", hint: "" },
+  ];
+  const sections = [...mainSections, ...moreSections];
   const activeSection = sections.some(section => section.id === params.section) ? params.section : "procurement";
   // These tasks are Pro features (see PREMIUM_ACTIONS in lib/authz/policy.ts).
   // On Free, show why and how to upgrade instead of a form that would be refused.
@@ -95,9 +103,9 @@ export default async function DecisionsPage({
           </ul>
         ) : (
           <section className="ws-card">
-            <h2>You have no options yet.</h2>
-            <p className="ws-muted">Complete an assessment for a project first. You can then ask suppliers to quote for it.</p>
-            <p><Link className="primary-button" href="/workspace/plan">Start an assessment</Link></p>
+            <h2>You have no designs yet.</h2>
+            <p className="ws-muted">Design a system and save it as a project first. You can then ask suppliers to quote for it.</p>
+            <p><Link className="primary-button" href="/workspace/studio">Start a new design</Link></p>
           </section>
         )}
       </main>
@@ -114,20 +122,33 @@ export default async function DecisionsPage({
     proposalRunId = null;
   }
 
+  const taskLink = (section: { id: string; label: string; hint: string }) => (
+    <Link key={section.id} href={sectionHref(section.id)} aria-current={activeSection === section.id ? "page" : undefined}>
+      <span>{section.label}{isFree && proSections.has(section.id) ? <span className="pro-badge">Pro</span> : null}</span>
+      {section.hint && <small>{section.hint}</small>}
+    </Link>
+  );
+
   return (
-    <main>
-      <header className="ws-header">
-        <p className="eyebrow"><span /> Quotes and costs</p>
-        <h1>Get supplier quotes and check costs.</h1>
-        <p className="ws-muted">Ask suppliers to quote for your project, check project costs, or connect installed equipment. Choose one task below.</p>
+    <main className="delivery-page">
+      <ProjectJourney scenarioId={selectedScenario.id} projectName={selectedScenario.name} siteName={selectedScenario.siteName} stage="delivery" proposalRunId={proposalRunId} />
+
+      <header className="project-head">
+        <div>
+          <p className="eyebrow">Quotes and costs</p>
+          <h1>{selectedScenario.name}</h1>
+          <p className="ws-muted">
+            Ask suppliers to quote for this design and check what it costs.{" "}
+            <Link className="text-link" href="/workspace/decisions">Change option</Link>
+          </p>
+        </div>
       </header>
 
-      <ProjectJourney scenarioId={selectedScenario.id} projectName={selectedScenario.name} siteName={selectedScenario.siteName} stage="delivery" proposalRunId={proposalRunId} />
-      <p className="delivery-switch"><Link className="text-link" href="/workspace/decisions">Change project option</Link></p>
-
-      {context.organization.role !== "viewer" ? <div>
+      {context.organization.role !== "viewer" ? <div className="delivery-layout">
           <nav className="delivery-toc" aria-label="Project tasks">
-            {sections.map(section => <Link key={section.id} href={sectionHref(section.id)} aria-current={activeSection === section.id ? "page" : undefined}>{section.label}{isFree && proSections.has(section.id) ? <span className="pro-badge">Pro</span> : null}</Link>)}
+            {mainSections.map(taskLink)}
+            <p className="delivery-toc-label">More tools</p>
+            {moreSections.map(taskLink)}
           </nav>
           <div className="settings-grid simple-task-grid">
         {proLocked ? (

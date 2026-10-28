@@ -71,12 +71,13 @@ export function SingleLineDiagram({ sizing, context, scenarios, canTender }: { s
       </div>
 
       <div className="studio-sld-body" data-drawer={drawer ?? undefined}>
-        <div className="studio-sld-sheet">
+        <div className="studio-sld-sheet" tabIndex={0} aria-label="Wiring diagram, scrolls sideways on small screens">
           <svg viewBox={`0 0 ${layout.width} ${layout.height}`} role="img" aria-label={`${title}. ${checks.length} checks, ${failing} failing, ${warnings} to review.`} fontFamily="Helvetica, Arial, sans-serif">
             <rect width={layout.width} height={layout.height} fill={SLD_COLORS.paper} />
             {layout.primitives.map((item, index) => <Primitive key={index} item={item} />)}
           </svg>
         </div>
+        <p className="studio-note studio-sld-hint">Swipe sideways to see the whole drawing, or download the PDF.</p>
 
         {drawer === "checks" && (
           <aside className="studio-drawer" aria-label="Wiring checks">

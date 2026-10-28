@@ -26,7 +26,7 @@ async function CustomerListContent({ organizationId, search }: { organizationId:
       <div className="ws-empty">
         <h2>No customers yet.</h2>
         <p className="ws-muted">
-          Add a customer to keep their projects together. You can then start new projects for them in one click.
+          Add a customer to keep their projects together. Open them to start a new design that is saved under their name.
         </p>
         {stats.siteCount > 0 && (
           <p className="ws-muted">
@@ -86,7 +86,7 @@ export default async function CustomersPage({
         <div>
           <p className="eyebrow"><span /> Customers</p>
           <h1>Your customers.</h1>
-          <p className="ws-muted">Each customer keeps their projects in one place. Open a customer to see every project and start a new one.</p>
+          <p className="ws-muted">Each customer keeps their projects in one place. Open one to see their projects or start a new design for them.</p>
         </div>
         {canCreate && enabled && (
           <ProjectCreateDialog
