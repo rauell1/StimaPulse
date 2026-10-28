@@ -1,0 +1,49 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import type { PlanDraft } from "@/features/workspace/plan-draft";
+import { saveStudioProjectAction } from "../actions";
+
+/**
+ * One click to keep the design: saves it as a new project with its first
+ * assessment and opens the project. Asks for a name only when the project
+ * has none yet.
+ */
+export function SaveProjectButton({ draft, projectName, onNameChange, disabledReason }: { draft: PlanDraft | null; projectName: string; onNameChange: (name: string) => void; disabledReason: string | null }) {
+  const [open, setOpen] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+
+  const save = () => {
+    if (!draft) return;
+    if (!projectName.trim()) { setOpen(true); return; }
+    setError(null);
+    startTransition(async () => {
+      const result = await saveStudioProjectAction({ projectName, draft });
+      // Success navigates to the new project; anything returned is a problem to show.
+      if (result.error) { setError(result.error); setOpen(true); }
+    });
+  };
+
+  return (
+    <div className="studio-save">
+      <button type="button" className="studio-button" onClick={save} disabled={pending || !draft} title={disabledReason ?? undefined}>
+        {pending ? "Saving..." : "Save as project"}
+      </button>
+      {open && (
+        <form className="studio-save-panel" onSubmit={event => { event.preventDefault(); save(); }}>
+          <label className="studio-field">
+            <span>Project name</span>
+            <input value={projectName} maxLength={200} autoFocus onChange={event => onNameChange(event.target.value)} placeholder="Kisumu Health Centre solar" aria-invalid={error ? true : undefined} aria-describedby={error ? "studio-save-error" : undefined} />
+          </label>
+          {error && <p id="studio-save-error" className="studio-error" role="alert">{error}</p>}
+          <div className="studio-actions">
+            <button type="submit" className="studio-button" disabled={pending || !projectName.trim()}>{pending ? "Saving..." : "Save"}</button>
+            <button type="button" className="studio-button-quiet" onClick={() => { setOpen(false); setError(null); }}>Cancel</button>
+          </div>
+          <p className="studio-note">Saved to your organization&apos;s projects. You can calculate the final results and make the proposal from there.</p>
+        </form>
+      )}
+    </div>
+  );
+}

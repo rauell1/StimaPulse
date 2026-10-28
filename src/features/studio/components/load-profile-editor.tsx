@@ -3,6 +3,7 @@
 import { useRef, type PointerEvent as ReactPointerEvent } from "react";
 import { designLoadCurve, LOAD_PRESETS, presetCurve } from "../load-presets";
 import type { StudioLoad } from "../types";
+import { Kpi } from "./kpi";
 
 export interface EvSettings { chargerCount: number; chargerPowerKw: number; daytimeFlexibleKwh: number; eveningKwh: number }
 
@@ -21,6 +22,8 @@ export function LoadProfileEditor({ load, onLoadChange, ev, onEvChange }: Props)
   const dragging = useRef(false);
   const design = designLoadCurve(load.kwByHour, load.growthPctPerYear, load.designYears);
   const daily = load.kwByHour.reduce((a, b) => a + b, 0);
+  const peak = Math.max(...load.kwByHour);
+  const average = daily / 24;
   const designDaily = design.reduce((a, b) => a + b, 0);
   const max = Math.max(1, ...design, ...load.kwByHour) * 1.15;
   const plotW = CHART.width - CHART.left - CHART.right;
@@ -98,6 +101,13 @@ export function LoadProfileEditor({ load, onLoadChange, ev, onEvChange }: Props)
           Bars: power used in each hour today. {load.designYears > 0 && load.growthPctPerYear !== 0 ? `Shaded: power use after ${load.designYears} years of ${load.growthPctPerYear}% growth a year (${designDaily.toFixed(1)} kWh a day). The system is sized for this.` : "Drag across the bars to change the day."}
         </figcaption>
       </figure>
+
+      <div className="studio-kpis">
+        <Kpi label="Peak demand" value={`${peak.toFixed(1)} kW`} />
+        <Kpi label="Average load" value={`${average.toFixed(1)} kW`} />
+        <Kpi label="Load factor" value={peak > 0 ? `${Math.round((average / peak) * 100)}%` : "n/a"} />
+        <Kpi label="Power used per year" value={`${Math.round(daily * 365).toLocaleString("en-KE")} kWh`} />
+      </div>
 
       <details className="studio-details">
         <summary>Type the hourly values</summary>

@@ -5,15 +5,18 @@ import { MONTH_NAMES, solarResourceFor } from "@/domain/solar-resource";
 import { lookupSolarResourceAction } from "@/features/workspace/run-actions";
 import type { PlanDraft } from "@/features/workspace/plan-draft";
 import type { LngLat } from "../geo";
+import { Kpi } from "./kpi";
 
 interface Props {
   draft: PlanDraft;
   site: LngLat | null;
   onDraftChange: (patch: Partial<PlanDraft>) => void;
+  /** Progress of the automatic county load, when one is running or has failed. */
+  countyStatus?: { state: "loading" | "failed"; county: string } | null;
 }
 
 /** Monthly sunshine at the site: market climatology, a NASA POWER lookup, or manual values. */
-export function SolarResourceCard({ draft, site, onDraftChange }: Props) {
+export function SolarResourceCard({ draft, site, onDraftChange, countyStatus = null }: Props) {
   const market = solarResourceFor(draft.countryCode);
   const monthly = draft.monthlyPeakSunHours ?? market.monthlyPeakSunHours;
   const temps = draft.monthlyAmbientTempC ?? market.monthlyAmbientTempC;
@@ -21,7 +24,10 @@ export function SolarResourceCard({ draft, site, onDraftChange }: Props) {
   const [message, setMessage] = useState<string | null>(null);
   const annual = monthly.reduce((sum, psh, month) => sum + psh * DAYS[month], 0);
   const max = Math.max(7, ...monthly);
-  const source = draft.solarSource ?? "StimaPulse market climatology";
+  const source = draft.solarSource ?? "Kenya national average (StimaPulse market climatology)";
+  const best = monthly.indexOf(Math.max(...monthly));
+  const worst = monthly.indexOf(Math.min(...monthly));
+  const meanTemp = temps.reduce((a, b) => a + b, 0) / temps.length;
 
   const lookup = () => {
     if (!site) return;
@@ -55,10 +61,19 @@ export function SolarResourceCard({ draft, site, onDraftChange }: Props) {
 
   return (
     <div className="studio-stack">
-      <p className="studio-answer">
-        The site gets about <strong>{(annual / 365).toFixed(1)} hours of full sunshine a day</strong> on average:
-        {" "}most in {MONTH_NAMES[monthly.indexOf(Math.max(...monthly))]}, least in {MONTH_NAMES[monthly.indexOf(Math.min(...monthly))]}.
+      <p className="studio-answer" role="status">
+        {countyStatus?.state === "loading"
+          ? <>Loading the satellite sunshine record for <strong>{countyStatus.county} County</strong>...</>
+          : countyStatus?.state === "failed"
+            ? <>The satellite record for {countyStatus.county} County could not be reached, so we use the Kenya average for now. You can enter values below.</>
+            : <>Using <strong>{source}</strong>.</>}
       </p>
+      <div className="studio-kpis">
+        <Kpi label="Average full sunshine" value={`${(annual / 365).toFixed(1)} h a day`} />
+        <Kpi label="Sunniest month" value={`${MONTH_NAMES[best]} ${monthly[best].toFixed(1)} h`} />
+        <Kpi label="Least sunny month" value={`${MONTH_NAMES[worst]} ${monthly[worst].toFixed(1)} h`} />
+        <Kpi label="Average daytime temperature" value={`${meanTemp.toFixed(0)}°C`} />
+      </div>
       <figure className="studio-chart">
         <svg viewBox="0 0 720 220" role="img" aria-label={`Monthly peak sun hours from ${source}`}>
           {monthly.map((psh, month) => {
@@ -80,7 +95,7 @@ export function SolarResourceCard({ draft, site, onDraftChange }: Props) {
           {pending ? "Fetching satellite data..." : "Use NASA satellite data for this site"}
         </button>
         <button type="button" className="studio-button-quiet" onClick={() => onDraftChange({ monthlyPeakSunHours: null, monthlyAmbientTempC: null, solarSource: null, solarDatasetVersion: null, solarIrradianceBasis: "panel-plane", solarStudy: null })}>
-          Use typical Kenya sunshine
+          Use the county record
         </button>
         {!site && <span className="studio-note">Draw the site in step 1 to use satellite data for it.</span>}
         {message && <span className="studio-note" role="status">{message}</span>}
@@ -102,12 +117,3 @@ export function SolarResourceCard({ draft, site, onDraftChange }: Props) {
 }
 
 const DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-
-export function Kpi({ label, value, tone }: { label: string; value: string; tone?: "good" | "warn" | "bad" }) {
-  return (
-    <div className="studio-kpi" data-tone={tone}>
-      <span>{label}</span>
-      <strong>{value}</strong>
-    </div>
-  );
-}
