@@ -200,7 +200,7 @@ item says what is missing, why it matters, and where the work would go.
    do not mention the Design studio.
 2. **Marketing and AI crawler content not updated.** `llms-full.txt` and the
    marketing pages do not describe the Studio.
-3. **Prosili screenshots never received.** Only two PDF reports and one SLD
-   image were available as benchmarks; the 58-screenshot archive
-   (`mockups/prosili/`) was not in the repository, so the screen-by-screen
-   comparison in the brief was not possible.
+3. **Prosili screenshots received.** The 58-screenshot archive and extracted
+   images are now committed in the repository under `mockups/prosili/extracted/`
+   (and `mockups/prosili/Screenshots.rar`) for screen-by-screen benchmarking and
+   feature matching.
