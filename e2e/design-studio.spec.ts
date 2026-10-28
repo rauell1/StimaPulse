@@ -31,7 +31,7 @@ async function expectStep(page: Page, position: number) {
 }
 
 async function next(page: Page, position: number) {
-  await page.locator(".studio-stage-footer").getByRole("button", { name: `Next: ${STEPS[position + 1]}` }).click();
+  await page.locator(".studio-stage-footer").getByRole("button", { name: /^Next/ }).click();
   await expectStep(page, position + 1);
 }
 
@@ -47,7 +47,9 @@ test("design studio walks the seven steps from site to drawing exports", async (
   const response = await page.goto("/workspace/studio");
   expect(response?.status()).toBe(200);
   await expect(page).not.toHaveURL(/\/auth\/sign-in/);
-  await expect(page.getByRole("heading", { level: 1, name: "Design a solar system" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Design a solar system" })).toBeAttached();
+  // The Studio replaces the workspace rail with its own seven steps.
+  await expect(page.getByRole("navigation", { name: "Studio stages" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Save as project" })).toBeVisible();
 
   // 1. Site: name it, pick the county, outline a roof on the map.

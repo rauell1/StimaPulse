@@ -87,7 +87,8 @@ async function HomeContent({
 
       {canCreate && !guiding && (
         <div className="home-actions" aria-label="Start something new">
-          <ProjectCreateDialog defaultOpen={false}>
+          <Link className="primary-button" href="/workspace/studio">Start a new design</Link>
+          <ProjectCreateDialog defaultOpen={false} buttonClassName="secondary-button">
             <NewSiteForm customers={customerOptions} customersEnabled={customersEnabled} />
           </ProjectCreateDialog>
           {customersEnabled && <ProjectCreateDialog
@@ -99,7 +100,6 @@ async function HomeContent({
           >
             <CustomerForm />
           </ProjectCreateDialog>}
-          <Link className="text-link" href="/workspace/quick-sizing">Quick quote</Link>
         </div>
       )}
 
@@ -152,7 +152,7 @@ async function HomeContent({
             </ul>
           ) : (
             <p className="ws-muted">
-              {heroScenario ? "Nothing else in progress." : "No saved projects yet. Start one with New project."}
+              {heroScenario ? "Nothing else in progress." : "No saved projects yet. Start one with Start a new design."}
             </p>
           )}
         </section>

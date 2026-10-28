@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { LogoMark } from "@/features/brand/logo";
 import { MONTH_NAMES } from "@/domain/solar-resource";
 import type { SizingCatalog } from "@/domain/sizing";
 import { resolveAutomaticDraft, type PlanDraft } from "@/features/workspace/plan-draft";
@@ -30,6 +32,8 @@ interface Props {
   catalog: SizingCatalog;
   scenarios: TenderScenario[];
   canTender: boolean;
+  /** Shown at the top of the studio rail; the issuing organization of anything saved. */
+  organizationName?: string;
 }
 
 const STORAGE_KEY = "stimapulse.studio.v1";
@@ -47,7 +51,7 @@ function readSaved(): Partial<Saved> | null {
 }
 
 /** Seven-stage design workbench: site, demand, sunshine, design, finance, 8,760 h simulation, SLD and tender. */
-export function StudioWorkbench({ initialDraft, catalog, scenarios, canTender }: Props) {
+export function StudioWorkbench({ initialDraft, catalog, scenarios, canTender, organizationName }: Props) {
   const [step, setStep] = useState<StudioStepId>("project-setup");
   const [site, setSite] = useState<StudioSite>({ projectName: "", siteName: "", surface: "rooftop", ring: [] });
   const [view, setView] = useState<{ center: LngLat; zoom: number }>({ center: KENYA_PLACES[0].center, zoom: 16 });
@@ -190,19 +194,31 @@ export function StudioWorkbench({ initialDraft, catalog, scenarios, canTender }:
   return (
     <div className="studio">
       <nav className="studio-steps" aria-label="Studio stages">
+        <div className="studio-rail-head">
+          <Link className="studio-rail-brand" href="/workspace" aria-label="StimaPulse workspace overview">
+            <span className="studio-rail-logo"><LogoMark size={22} stroke="#275D4A" /></span>
+            <span><strong>StimaPulse</strong><small>Design studio</small></span>
+          </Link>
+          {organizationName && <span className="studio-rail-org" title="Active organization">{organizationName}</span>}
+        </div>
         <ol>
           {STUDIO_STEPS.map((item, position) => (
             <li key={item.id}>
               <button type="button" aria-current={item.id === step ? "step" : undefined} onClick={() => setStep(item.id)} data-done={position < index || undefined}>
-                <span className="studio-step-number">{position + 1}</span>
+                <span className="studio-step-number" aria-hidden="true">{position < index ? "✓" : position + 1}</span>
                 <span><strong>{item.label}</strong><small>{item.hint}</small></span>
               </button>
             </li>
           ))}
         </ol>
+        <div className="studio-rail-foot">
+          <Link href="/workspace/projects"><strong>Projects</strong><small>Save, reopen, compare</small></Link>
+          <Link href="/workspace"><strong>Exit studio</strong><small>Back to your workspace</small></Link>
+        </div>
       </nav>
 
       <section className="studio-stage" aria-labelledby="studio-stage-title">
+        <p className="studio-crumb"><span>StimaPulse</span><span>Design studio</span><strong>{STUDIO_STEPS[index].label}</strong></p>
         <header className="studio-stage-header">
           <div>
             <p className="studio-eyebrow">Step {index + 1} of {STUDIO_STEPS.length}</p>
@@ -372,20 +388,20 @@ export function StudioWorkbench({ initialDraft, catalog, scenarios, canTender }:
             <span>{index + 1} of {STUDIO_STEPS.length}</span>
             {storageOk && <span className="studio-autosave">Saved on this device</span>}
           </div>
+          <div className="studio-hud" role="status" aria-live="polite">
+            <HudItem label="Solar" value={live.sizing ? `${live.sizing.pv.actualKwp.toFixed(1)} kW` : "n/a"} />
+            <HudItem label="Battery" value={live.sizing?.battery.product ? `${live.sizing.battery.nameplateKwh.toFixed(1)} kWh` : "none"} />
+            <HudItem label="Cost" value={live.sizing ? formatCurrencyAmount(live.sizing.cost.total, live.sizing.cost.currency, "KE", 0) : "n/a"} />
+            <HudItem label="Pays back in" value={run && !stale && run.preview.financial.simplePaybackYears !== null ? `${run.preview.financial.simplePaybackYears.toFixed(1)} years` : "calculate"} />
+            <HudItem label="Design grade" value={run && !stale ? run.assessment.grade : "calculate"} />
+          </div>
           <div className="studio-actions">
             <button type="button" className="studio-button-quiet" disabled={index === 0} onClick={() => setStep(STUDIO_STEPS[index - 1].id)}>Back</button>
-            {index < STUDIO_STEPS.length - 1 && <button type="button" className="studio-button" onClick={() => setStep(STUDIO_STEPS[index + 1].id)}>Next: {STUDIO_STEPS[index + 1].label}</button>}
+            {index < STUDIO_STEPS.length - 1 && <button type="button" className="studio-button" onClick={() => setStep(STUDIO_STEPS[index + 1].id)}>Next<span className="studio-next-label">: {STUDIO_STEPS[index + 1].label}</span></button>}
           </div>
         </footer>
       </section>
 
-      <div className="studio-hud" role="status" aria-live="polite">
-        <HudItem label="Solar" value={live.sizing ? `${live.sizing.pv.actualKwp.toFixed(1)} kW` : "n/a"} />
-        <HudItem label="Battery" value={live.sizing?.battery.product ? `${live.sizing.battery.nameplateKwh.toFixed(1)} kWh` : "none"} />
-        <HudItem label="Cost" value={live.sizing ? formatCurrencyAmount(live.sizing.cost.total, live.sizing.cost.currency, "KE", 0) : "n/a"} />
-        <HudItem label="Pays back in" value={run && !stale && run.preview.financial.simplePaybackYears !== null ? `${run.preview.financial.simplePaybackYears.toFixed(1)} years` : "calculate"} />
-        <HudItem label="Design grade" value={run && !stale ? run.assessment.grade : "calculate"} />
-      </div>
     </div>
   );
 }

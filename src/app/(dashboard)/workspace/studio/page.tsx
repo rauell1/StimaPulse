@@ -32,16 +32,13 @@ export default async function StudioPage() {
 
   return (
     <main className="studio-page">
-      <header className="ws-header">
-        <p className="eyebrow">Design studio</p>
-        <h1>Design a solar system</h1>
-        <p>Draw the site, see what it saves, and send the equipment list to suppliers for prices.</p>
-      </header>
+      <h1 className="sr-only">Design a solar system</h1>
       <StudioWorkbench
         initialDraft={initialDraft}
         catalog={catalog}
         scenarios={scenarioPage.items.map(item => ({ id: item.id, name: item.name, siteName: item.siteName }))}
         canTender={canTender}
+        organizationName={organization.name}
       />
     </main>
   );
