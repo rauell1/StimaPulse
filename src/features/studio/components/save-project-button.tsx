@@ -9,19 +9,44 @@ import { saveStudioProjectAction } from "../actions";
  * assessment and opens the project. Asks for a name only when the project
  * has none yet.
  */
-export function SaveProjectButton({ draft, projectName, onNameChange, disabledReason, customerId }: { draft: PlanDraft | null; projectName: string; onNameChange: (name: string) => void; disabledReason: string | null; customerId?: string }) {
+export function SaveProjectButton({
+  draft,
+  projectName,
+  onNameChange,
+  disabledReason,
+  customerId,
+  existingScenarioId,
+  existingSiteId,
+}: {
+  draft: PlanDraft | null;
+  projectName: string;
+  onNameChange: (name: string) => void;
+  disabledReason: string | null;
+  customerId?: string;
+  existingScenarioId?: string;
+  existingSiteId?: string;
+}) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [calculateImmediately, setCalculateImmediately] = useState(true);
   const [pending, startTransition] = useTransition();
+
+  const isExisting = Boolean(existingScenarioId && existingSiteId);
 
   const save = () => {
     if (!draft) return;
     if (!projectName.trim()) { setOpen(true); return; }
     setError(null);
     startTransition(async () => {
-      const result = await saveStudioProjectAction({ projectName, draft, customerId, calculateImmediately });
-      // Success navigates to the new project; anything returned is a problem to show.
+      const result = await saveStudioProjectAction({
+        projectName,
+        draft,
+        customerId,
+        calculateImmediately,
+        existingScenarioId,
+        existingSiteId,
+      });
+      // Success navigates to the project; anything returned is a problem to show.
       if (result.error) { setError(result.error); setOpen(true); }
     });
   };
@@ -29,7 +54,7 @@ export function SaveProjectButton({ draft, projectName, onNameChange, disabledRe
   return (
     <div className="studio-save">
       <button type="button" className="studio-button" onClick={save} disabled={pending || !draft} title={disabledReason ?? undefined}>
-        {pending ? "Saving..." : "Save as project"}
+        {pending ? "Saving..." : isExisting ? "Save changes" : "Save as project"}
       </button>
       {open && (
         <form className="studio-save-panel" onSubmit={event => { event.preventDefault(); save(); }}>
@@ -48,7 +73,7 @@ export function SaveProjectButton({ draft, projectName, onNameChange, disabledRe
           {error && <p id="studio-save-error" className="studio-error" role="alert">{error}</p>}
           <div className="studio-actions">
             <button type="submit" className="studio-button" disabled={pending || !projectName.trim()}>
-              {pending ? "Saving..." : calculateImmediately ? "Save and calculate proposal" : "Save"}
+              {pending ? "Saving..." : calculateImmediately ? "Save and calculate proposal" : isExisting ? "Save changes" : "Save"}
             </button>
             <button type="button" className="studio-button-quiet" onClick={() => { setOpen(false); setError(null); }}>Cancel</button>
           </div>

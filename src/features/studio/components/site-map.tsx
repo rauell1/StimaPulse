@@ -2,7 +2,17 @@
 
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type WheelEvent } from "react";
 import { COUNTIES } from "@/features/marketing/counties";
-import { polygonAreaM2, projectToWorld, unprojectFromWorld, metresPerPixel, type LngLat } from "../geo";
+import {
+  computeSetbackRing,
+  hasSelfIntersection,
+  metresPerPixel,
+  polygonAreaM2,
+  projectToWorld,
+  unprojectFromWorld,
+  wouldSelfIntersect,
+  type LngLat,
+  type SiteSurface,
+} from "../geo";
 
 /**
  * Dependency-free slippy map for outlining a roof or ground area. Tiles are
@@ -54,17 +64,19 @@ interface Props {
   center: LngLat;
   zoom: number;
   onViewChange: (center: LngLat, zoom: number) => void;
+  surface?: SiteSurface;
 }
 
 type Drag =
   | { kind: "pan"; startX: number; startY: number; originX: number; originY: number; moved: boolean; pointerId: number }
   | { kind: "vertex"; index: number; pointerId: number };
 
-export function SiteMap({ ring, onRingChange, center, zoom, onViewChange }: Props) {
+export function SiteMap({ ring, onRingChange, center, zoom, onViewChange, surface = "rooftop" }: Props) {
   const frameRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 800, height: 480 });
   const [basemap, setBasemap] = useState<keyof typeof BASEMAPS>("satellite");
   const [drawing, setDrawing] = useState(true);
+  const [warning, setWarning] = useState<string | null>(null);
   const drag = useRef<Drag | null>(null);
 
   useEffect(() => {
@@ -116,7 +128,13 @@ export function SiteMap({ ring, onRingChange, center, zoom, onViewChange }: Prop
     if (!current || current.pointerId !== event.pointerId) return;
     if (current.kind === "vertex") {
       const point = localPoint(event);
-      onRingChange(ring.map((vertex, index) => index === current.index ? toLngLat(point.x, point.y) : vertex));
+      const updated = ring.map((vertex, index) => index === current.index ? toLngLat(point.x, point.y) : vertex);
+      if (hasSelfIntersection(updated)) {
+        setWarning("Boundary lines cross each other. Adjust the corner.");
+      } else {
+        setWarning(null);
+      }
+      onRingChange(updated);
       return;
     }
     const dx = event.clientX - current.startX;
@@ -132,7 +150,13 @@ export function SiteMap({ ring, onRingChange, center, zoom, onViewChange }: Prop
     if (!current || current.pointerId !== event.pointerId) return;
     if (current.kind === "pan" && !current.moved && drawing) {
       const point = localPoint(event);
-      onRingChange([...ring, toLngLat(point.x, point.y)]);
+      const nextPoint = toLngLat(point.x, point.y);
+      if (wouldSelfIntersect(ring, nextPoint)) {
+        setWarning("Edges cannot cross each other. Click to place a non-crossing corner.");
+        return;
+      }
+      setWarning(null);
+      onRingChange([...ring, nextPoint]);
     }
   };
 
@@ -152,7 +176,15 @@ export function SiteMap({ ring, onRingChange, center, zoom, onViewChange }: Prop
       "+": () => setZoom(zoom + 1),
       "=": () => setZoom(zoom + 1),
       "-": () => setZoom(zoom - 1),
-      Enter: () => drawing && onRingChange([...ring, center]),
+      Enter: () => {
+        if (!drawing) return;
+        if (wouldSelfIntersect(ring, center)) {
+          setWarning("Edges cannot cross each other at the crosshair.");
+          return;
+        }
+        setWarning(null);
+        onRingChange([...ring, center]);
+      },
       Backspace: () => onRingChange(ring.slice(0, -1)),
     };
     const action = actions[event.key];
@@ -174,6 +206,10 @@ export function SiteMap({ ring, onRingChange, center, zoom, onViewChange }: Prop
   const screen = ring.map(toScreen);
   const path = screen.map(point => `${point.x},${point.y}`).join(" ");
   const area = polygonAreaM2(ring);
+  const isIntersecting = hasSelfIntersection(ring);
+  const setbackRing = computeSetbackRing(ring, surface);
+  const setbackScreen = setbackRing.map(toScreen);
+  const setbackPath = setbackScreen.map(point => `${point.x},${point.y}`).join(" ");
   // Scale bar: the largest round distance that fits in 120 px.
   const mpp = metresPerPixel(center[1], zoom);
   const scaleM = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000].reverse().find(m => m / mpp <= 120) ?? 1;
@@ -216,7 +252,14 @@ export function SiteMap({ ring, onRingChange, center, zoom, onViewChange }: Prop
           {tiles.map(tile => <image key={tile.key} href={tile.src} x={tile.left} y={tile.top} width={TILE} height={TILE} preserveAspectRatio="none" />)}
         </svg>
         <svg className="studio-map-overlay" width={size.width} height={size.height} aria-hidden="true">
-          {screen.length >= 3 && <polygon points={path} className="studio-map-polygon" />}
+          {screen.length >= 3 && (
+            <>
+              <polygon points={path} className={`studio-map-polygon${isIntersecting ? " is-invalid" : ""}`} />
+              {!isIntersecting && setbackScreen.length >= 3 && (
+                <polygon points={setbackPath} className="studio-map-setback-polygon" />
+              )}
+            </>
+          )}
           {screen.length === 2 && <polyline points={path} className="studio-map-polyline" />}
           {screen.map((point, index) => (
             <circle key={index} data-vertex={index} cx={point.x} cy={point.y} r={index === 0 ? 8 : 6} className="studio-map-vertex" />
@@ -234,7 +277,14 @@ export function SiteMap({ ring, onRingChange, center, zoom, onViewChange }: Prop
           <svg width={Math.round(scaleM / mpp) + 4} height={8}><path d={`M2 1 V6 H${Math.round(scaleM / mpp) + 2} V1`} /></svg>
           {scaleM >= 1000 ? `${scaleM / 1000} km` : `${scaleM} m`}
         </div>
-        {ring.length >= 3 && <div className="studio-map-area" aria-live="polite">{Math.round(area).toLocaleString("en-KE")} m²</div>}
+        {ring.length >= 3 && (
+          <div className="studio-map-area" aria-live="polite">
+            <span>{Math.round(area).toLocaleString("en-KE")} m² {surface === "ground" ? "ground" : "roof"}</span>
+            <small> ({Math.round(area * (surface === "ground" ? 0.5 : 0.7)).toLocaleString("en-KE")} m² usable)</small>
+            {isIntersecting && <span className="studio-map-warning">Crossing lines</span>}
+          </div>
+        )}
+        {warning && <div className="studio-map-toast" role="alert">{warning}</div>}
         <div className="studio-map-attribution">{BASEMAPS[basemap].attribution}</div>
       </div>
     </div>

@@ -1,5 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { capacityFromArea, haversineM, metresPerPixel, polygonAreaM2, polygonPerimeterM, projectToWorld, ringCentroid, unprojectFromWorld, type LngLat } from "./geo";
+import {
+  capacityFromArea,
+  computeSetbackRing,
+  hasSelfIntersection,
+  haversineM,
+  metresPerPixel,
+  polygonAreaM2,
+  polygonPerimeterM,
+  projectToWorld,
+  ringCentroid,
+  segmentsIntersectLngLat,
+  unprojectFromWorld,
+  wouldSelfIntersect,
+  type LngLat,
+} from "./geo";
 
 /**
  * A square of `side` metres near Nairobi on the same sphere the area formula
@@ -64,5 +78,66 @@ describe("capacity from area", () => {
   it("rejects invalid inputs", () => {
     expect(() => capacityFromArea(-1, "rooftop", 620)).toThrow();
     expect(() => capacityFromArea(10, "rooftop", 0)).toThrow();
+  });
+});
+
+describe("setback margin ring", () => {
+  it("scales inward to reflect rooftop and ground usable fractions", () => {
+    const ring = square(40);
+    const roofSetback = computeSetbackRing(ring, "rooftop");
+    const groundSetback = computeSetbackRing(ring, "ground");
+
+    expect(roofSetback).toHaveLength(4);
+    expect(groundSetback).toHaveLength(4);
+
+    const fullArea = polygonAreaM2(ring);
+    const roofArea = polygonAreaM2(roofSetback);
+    const groundArea = polygonAreaM2(groundSetback);
+
+    // 0.837^2 is approx 0.70 (rooftop 70% usable)
+    expect(roofArea / fullArea).toBeCloseTo(0.70, 2);
+    // 0.707^2 is approx 0.50 (ground 50% usable)
+    expect(groundArea / fullArea).toBeCloseTo(0.50, 2);
+  });
+
+  it("returns an empty ring when fewer than three points are provided", () => {
+    expect(computeSetbackRing([])).toEqual([]);
+    expect(computeSetbackRing([[36.8, -1.2]])).toEqual([]);
+  });
+});
+
+describe("self-intersection prevention", () => {
+  it("detects when two line segments intersect strictly", () => {
+    const a: LngLat = [0, 0];
+    const b: LngLat = [2, 2];
+    const c: LngLat = [0, 2];
+    const d: LngLat = [2, 0];
+    expect(segmentsIntersectLngLat(a, b, c, d)).toBe(true);
+  });
+
+  it("does not report intersection for segments sharing a vertex", () => {
+    const a: LngLat = [0, 0];
+    const b: LngLat = [1, 1];
+    const c: LngLat = [2, 0];
+    expect(segmentsIntersectLngLat(a, b, b, c)).toBe(false);
+  });
+
+  it("flags bowtie or self-crossing polygons", () => {
+    // Normal quad: (0,0) -> (2,0) -> (2,2) -> (0,2)
+    const normalQuad: LngLat[] = [[0, 0], [2, 0], [2, 2], [0, 2]];
+    expect(hasSelfIntersection(normalQuad)).toBe(false);
+
+    // Bowtie quad: (0,0) -> (2,2) -> (2,0) -> (0,2) crosses itself
+    const bowtieQuad: LngLat[] = [[0, 0], [2, 2], [2, 0], [0, 2]];
+    expect(hasSelfIntersection(bowtieQuad)).toBe(true);
+  });
+
+  it("predicts if a candidate point would cause self-intersection", () => {
+    const ring: LngLat[] = [[0, 0], [2, 0], [2, 2]];
+    // Point [0, 2] completes a clean rectangle
+    expect(wouldSelfIntersect(ring, [0, 2])).toBe(false);
+
+    // Point [1, -1] crosses edge (0,0)->(2,0)
+    expect(wouldSelfIntersect(ring, [1, -1])).toBe(true);
   });
 });

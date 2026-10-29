@@ -5,7 +5,7 @@ import { DegradedNotice } from "@/features/workspace/components/degraded-notice"
 import { defaultDraft } from "@/features/workspace/plan-draft";
 import { getWorkspaceContext } from "@/features/workspace/queries";
 import { safeQuery } from "@/features/workspace/safe-query";
-import { listScenarios } from "@/features/workspace/scenario-queries";
+import { listScenarios, getScenario } from "@/features/workspace/scenario-queries";
 import { loadSizingCatalog } from "@/features/workspace/sizing-catalog-source";
 import { can } from "@/lib/authz/policy";
 import { getCustomer } from "@/features/customers/queries";
@@ -15,28 +15,69 @@ import "@/features/studio/studio.css";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Design studio" };
 
-export default async function StudioPage({ searchParams }: { searchParams: Promise<{ customer?: string }> }) {
+export default async function StudioPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ customer?: string; project?: string; scenario?: string }>;
+}) {
   const context = await getWorkspaceContext();
   const organization = context?.organization;
   if (!context || !organization) redirect("/auth/sign-in");
 
-  // The Studio prices against the Kenyan cost book; other markets keep the assessment flow.
-  const data = await safeQuery("studio data", () => Promise.all([
-    loadSizingCatalog(organization.id, "KE"),
-    listScenarios(organization.id, null, 50),
-    listApprovedTariffs(organization.id),
-  ]));
+  const queryParams = await searchParams;
+  const { customer: customerParam } = queryParams;
+  const targetScenarioId = queryParams.project || queryParams.scenario;
+
+  const [data, scenarioLookup, customerLookup] = await Promise.all([
+    safeQuery("studio data", () =>
+      Promise.all([
+        loadSizingCatalog(organization.id, "KE"),
+        listScenarios(organization.id, null, 50),
+        listApprovedTariffs(organization.id),
+      ]),
+    ),
+    targetScenarioId && z.uuid().safeParse(targetScenarioId).success
+      ? safeQuery("studio project lookup", () => getScenario(organization.id, targetScenarioId))
+      : Promise.resolve(null),
+    customerParam && z.uuid().safeParse(customerParam).success
+      ? safeQuery("studio customer", () => getCustomer(organization.id, customerParam))
+      : Promise.resolve(null),
+  ]);
+
   if (!data.ok) return <DegradedNotice />;
-  // "Start a new design" on a customer's page files the saved project under them.
-  const { customer: customerParam } = await searchParams;
-  const customerLookup = z.uuid().safeParse(customerParam).success
-    ? await safeQuery("studio customer", () => getCustomer(organization.id, customerParam!))
-    : null;
-  const customer = customerLookup?.ok && customerLookup.data ? { id: customerLookup.data.id, name: customerLookup.data.name } : null;
+
   const [catalog, scenarioPage, approvedTariffs] = data.data;
+  const loadedProject = scenarioLookup?.ok && scenarioLookup.data
+    ? {
+        id: scenarioLookup.data.id,
+        siteId: scenarioLookup.data.siteId,
+        name: scenarioLookup.data.name,
+        siteName: scenarioLookup.data.siteName,
+        draft: scenarioLookup.data.draft,
+        customer: scenarioLookup.data.customer,
+      }
+    : null;
+
+  const customer = customerLookup?.ok && customerLookup.data
+    ? { id: customerLookup.data.id, name: customerLookup.data.name }
+    : loadedProject?.customer ?? null;
+
   const rate = approvedTariffs.KE?.rateMajor ?? 0;
-  const initialDraft = { ...defaultDraft(), offPeakPriceMajor: rate, peakPriceMajor: rate };
-  const canTender = can({ authUserId: context.authUserId, organizationId: organization.id, role: organization.role, planTier: organization.planTier, planExpiresAt: organization.planExpiresAt, permanentEnterpriseAccess: organization.permanentEnterpriseAccess }, "procurement.manage", { organizationId: organization.id });
+  const defaultBaseDraft = { ...defaultDraft(), offPeakPriceMajor: rate, peakPriceMajor: rate };
+  const initialDraft = loadedProject?.draft ? { ...defaultBaseDraft, ...loadedProject.draft } : defaultBaseDraft;
+
+  const canTender = can(
+    {
+      authUserId: context.authUserId,
+      organizationId: organization.id,
+      role: organization.role,
+      planTier: organization.planTier,
+      planExpiresAt: organization.planExpiresAt,
+      permanentEnterpriseAccess: organization.permanentEnterpriseAccess,
+    },
+    "procurement.manage",
+    { organizationId: organization.id },
+  );
 
   return (
     <main className="studio-page">
@@ -48,6 +89,7 @@ export default async function StudioPage({ searchParams }: { searchParams: Promi
         canTender={canTender}
         organizationName={organization.name}
         customer={customer}
+        loadedProject={loadedProject}
       />
     </main>
   );

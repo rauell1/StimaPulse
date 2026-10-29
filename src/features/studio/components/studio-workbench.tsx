@@ -25,7 +25,18 @@ import { SingleLineDiagram } from "./single-line-diagram";
 import { SiteMap, KENYA_PLACES } from "./site-map";
 import { Kpi } from "./kpi";
 import { SolarResourceCard } from "./solar-resource-card";
+import { IndustryTemplatesBar } from "./industry-templates";
+import type { IndustryTemplate } from "../industry-templates";
 import type { TenderScenario } from "./tender-panel";
+
+export interface LoadedStudioProject {
+  id: string;
+  siteId: string;
+  name: string;
+  siteName: string;
+  draft: PlanDraft | null;
+  customer?: { id: string; name: string } | null;
+}
 
 interface Props {
   initialDraft: PlanDraft;
@@ -36,6 +47,8 @@ interface Props {
   organizationName?: string;
   /** The customer the design is for, when started from their customer page. */
   customer?: { id: string; name: string } | null;
+  /** When opened from an existing project option, pre-loads its data into the visual designer. */
+  loadedProject?: LoadedStudioProject | null;
 }
 
 const STORAGE_KEY = "stimapulse.studio.v1";
@@ -53,9 +66,22 @@ function readSaved(): Partial<Saved> | null {
 }
 
 /** Seven-stage design workbench: site, demand, sunshine, design, finance, 8,760 h simulation, SLD and tender. */
-export function StudioWorkbench({ initialDraft, catalog, scenarios, canTender, organizationName, customer = null }: Props) {
+export function StudioWorkbench({
+  initialDraft,
+  catalog,
+  scenarios,
+  canTender,
+  organizationName,
+  customer = null,
+  loadedProject = null,
+}: Props) {
   const [step, setStep] = useState<StudioStepId>("project-setup");
-  const [site, setSite] = useState<StudioSite>({ projectName: "", siteName: "", surface: "rooftop", ring: [] });
+  const [site, setSite] = useState<StudioSite>({
+    projectName: loadedProject?.name ?? "",
+    siteName: loadedProject?.siteName ?? "",
+    surface: "rooftop",
+    ring: [],
+  });
   const [view, setView] = useState<{ center: LngLat; zoom: number }>({ center: KENYA_PLACES[0].center, zoom: 16 });
   const [load, setLoad] = useState<StudioLoad>({ presetId: "commercial", kwByHour: presetCurve(commercial), growthPctPerYear: 3, designYears: 0 });
   const [ev, setEv] = useState<EvSettings>({ chargerCount: 0, chargerPowerKw: 7, daytimeFlexibleKwh: 0, eveningKwh: 0 });
@@ -69,9 +95,40 @@ export function StudioWorkbench({ initialDraft, catalog, scenarios, canTender, o
   // County whose record the current sunshine values were loaded from automatically.
   const [sunshineCounty, setSunshineCounty] = useState<string | null>(null);
   const [sunshineStatus, setSunshineStatus] = useState<{ state: "loading" | "failed"; county: string } | null>(null);
+  const [activeTemplateId, setActiveTemplateId] = useState<string | null>(null);
+  const [templateToast, setTemplateToast] = useState<string | null>(null);
 
-  // Restore this browser's last Studio session once, then keep it saved.
+  // Restore this browser's last Studio session once, or load existing project data.
   useEffect(() => {
+    if (loadedProject) {
+      setSite(current => ({
+        ...current,
+        projectName: loadedProject.name,
+        siteName: loadedProject.siteName,
+      }));
+      if (loadedProject.draft) {
+        setDraft(loadedProject.draft);
+        if (loadedProject.draft.measuredLoadKwByHour?.length === 24) {
+          setLoad({
+            presetId: "custom",
+            kwByHour: [...loadedProject.draft.measuredLoadKwByHour],
+            growthPctPerYear: 3,
+            designYears: 0,
+          });
+        }
+        if (loadedProject.draft.evChargerCount > 0) {
+          setEv({
+            chargerCount: loadedProject.draft.evChargerCount,
+            chargerPowerKw: loadedProject.draft.evChargerPowerKw,
+            daytimeFlexibleKwh: loadedProject.draft.evDaytimeFlexibleKwh,
+            eveningKwh: loadedProject.draft.evEveningKwh,
+          });
+        }
+      }
+      setRestored(true);
+      return;
+    }
+
     const saved = readSaved();
     /* eslint-disable react-hooks/set-state-in-effect -- one-time hydration from browser storage */
     if (saved?.site) setSite(saved.site);
@@ -83,7 +140,7 @@ export function StudioWorkbench({ initialDraft, catalog, scenarios, canTender, o
     try { window.localStorage.setItem(`${STORAGE_KEY}.probe`, "1"); window.localStorage.removeItem(`${STORAGE_KEY}.probe`); setStorageOk(true); } catch { setStorageOk(false); }
     setRestored(true);
     /* eslint-enable react-hooks/set-state-in-effect */
-  }, [initialDraft]);
+  }, [initialDraft, loadedProject]);
   useEffect(() => {
     if (!restored) return;
     try {
@@ -193,6 +250,39 @@ export function StudioWorkbench({ initialDraft, catalog, scenarios, canTender, o
     runsM: { pvString: draft.pvStringRunM, dcMain: draft.dcMainRunM, acOutput: draft.acRunM, battery: draft.batteryRunM },
   } : null, [run, site.projectName, site.siteName, county, live.draft, draft]);
 
+  const applyTemplate = (tpl: IndustryTemplate) => {
+    setActiveTemplateId(tpl.id);
+    setSite(current => ({
+      ...current,
+      projectName: current.projectName && current.projectName !== "Design studio option" ? current.projectName : `${tpl.name} Solar`,
+      surface: tpl.surface,
+    }));
+    setLoad({
+      presetId: "custom",
+      kwByHour: [...tpl.kwByHour],
+      growthPctPerYear: 3,
+      designYears: 0,
+    });
+    if (tpl.ev) {
+      setEv({ ...tpl.ev });
+    } else {
+      setEv({ chargerCount: 0, chargerPowerKw: 7, daytimeFlexibleKwh: 0, eveningKwh: 0 });
+    }
+    setDraft(current => ({
+      ...current,
+      dailyLoadKwh: tpl.dailyKwh,
+      peakLoadKw: tpl.peakKw,
+      essentialLoadKw: tpl.essentialKw,
+      backupHours: tpl.backupHours,
+      architecture: tpl.architecture,
+      gridAvailable: tpl.gridAvailable,
+      measuredLoadKwByHour: [...tpl.kwByHour],
+      measuredLoadSource: `template:${tpl.id}`,
+    }));
+    setTemplateToast(`Applied template: ${tpl.name}`);
+    window.setTimeout(() => setTemplateToast(null), 4000);
+  };
+
   return (
     <div className="studio">
       <nav className="studio-steps" aria-label="Studio stages">
@@ -214,7 +304,14 @@ export function StudioWorkbench({ initialDraft, catalog, scenarios, canTender, o
           ))}
         </ol>
         <div className="studio-rail-foot">
-          <Link href="/workspace/projects"><strong>Projects</strong><small>Save, reopen, compare</small></Link>
+          {loadedProject ? (
+            <Link href={`/workspace/projects/${loadedProject.id}`}>
+              <strong>Project overview</strong>
+              <small>Back to {loadedProject.name}</small>
+            </Link>
+          ) : (
+            <Link href="/workspace/projects"><strong>Projects</strong><small>Save, reopen, compare</small></Link>
+          )}
           <Link href="/workspace"><strong>Exit studio</strong><small>Back to your workspace</small></Link>
           <button type="button" className="studio-rail-reset" onClick={() => {
             if (!window.confirm("Start a new design? The design saved on this device is cleared.")) return;
@@ -232,11 +329,27 @@ export function StudioWorkbench({ initialDraft, catalog, scenarios, canTender, o
             <h2 id="studio-stage-title">{STUDIO_STEPS[index].label}</h2>
             <p className="studio-intro">{STUDIO_STEPS[index].intro}</p>
           </div>
-          <SaveProjectButton draft={live.draft} projectName={site.projectName} onNameChange={projectName => setSite(current => ({ ...current, projectName }))} disabledReason={live.error} customerId={customer?.id} />
+          <SaveProjectButton
+            draft={live.draft}
+            projectName={site.projectName}
+            onNameChange={projectName => setSite(current => ({ ...current, projectName }))}
+            disabledReason={live.error}
+            customerId={customer?.id}
+            existingScenarioId={loadedProject?.id}
+            existingSiteId={loadedProject?.siteId}
+          />
         </header>
 
         {step === "project-setup" && (
           <div className="studio-stack">
+            {loadedProject && (
+              <div className="studio-loaded-project-banner" role="status">
+                <span>Visual Designer for <strong>{loadedProject.name}</strong> ({loadedProject.siteName})</span>
+                <Link href={`/workspace/projects/${loadedProject.id}`}>Back to project overview</Link>
+              </div>
+            )}
+            <IndustryTemplatesBar onSelect={applyTemplate} activeId={activeTemplateId} />
+            {templateToast && <div className="studio-map-toast" role="status">{templateToast}</div>}
             <div className="studio-field-grid">
               <label className="studio-field"><span>Project name</span><input value={site.projectName} maxLength={120} onChange={event => setSite({ ...site, projectName: event.target.value })} placeholder="Kisumu Health Centre solar" /></label>
               <label className="studio-field"><span>County</span>
@@ -257,7 +370,14 @@ export function StudioWorkbench({ initialDraft, catalog, scenarios, canTender, o
                 </div>
               </div>
             </div>
-            <SiteMap ring={site.ring} onRingChange={ring => setSite(current => ({ ...current, ring }))} center={view.center} zoom={view.zoom} onViewChange={(center, zoom) => setView({ center, zoom })} />
+            <SiteMap
+              ring={site.ring}
+              onRingChange={ring => setSite(current => ({ ...current, ring }))}
+              center={view.center}
+              zoom={view.zoom}
+              onViewChange={(center, zoom) => setView({ center, zoom })}
+              surface={site.surface}
+            />
             <p className="studio-answer" aria-live="polite">
               {capacity
                 ? <>This {site.surface === "rooftop" ? "roof" : "land"} fits about <strong>{capacity.moduleCount} panels</strong>, so up to <strong>{capacity.maxKwp.toFixed(1)} kW of solar</strong>.</>

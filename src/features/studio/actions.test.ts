@@ -79,3 +79,19 @@ it("dispatches immediate calculation when calculateImmediately is requested", as
   expect(form.get("tariffReviewed")).toBe("on");
   expect(form.get("name")).toBe("Design studio option");
 });
+
+it("updates existing scenario directly without creating a new site", async () => {
+  mocks.save.mockImplementation(async () => { throw new Error("NEXT_REDIRECT"); });
+  await expect(saveStudioProjectAction({
+    projectName: "Updated Clinic",
+    draft,
+    existingScenarioId: "11111111-1111-4111-8111-111111111111",
+    existingSiteId: "22222222-2222-4222-8222-222222222222",
+  })).rejects.toThrow("NEXT_REDIRECT");
+  expect(mocks.batch).not.toHaveBeenCalled();
+  expect(mocks.save).toHaveBeenCalledOnce();
+  const form: FormData = mocks.save.mock.calls[0][1];
+  expect(form.get("scenarioId")).toBe("11111111-1111-4111-8111-111111111111");
+  expect(form.get("siteId")).toBe("22222222-2222-4222-8222-222222222222");
+  expect(form.get("name")).toBe("Updated Clinic");
+});

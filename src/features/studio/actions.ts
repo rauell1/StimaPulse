@@ -28,6 +28,9 @@ const studioProjectSchema = z.object({
   customerId: z.uuid().optional(),
   /** When true, immediately dispatches the authoritative calculation to prepare the client proposal. */
   calculateImmediately: z.boolean().optional(),
+  /** When provided, updates the existing scenario instead of creating a new project. */
+  existingScenarioId: z.uuid().optional(),
+  existingSiteId: z.uuid().optional(),
 });
 
 export type StudioSaveState = { error?: string; nameError?: string };
@@ -49,7 +52,7 @@ export async function saveStudioProjectAction(input: unknown): Promise<StudioSav
     const nameIssue = parsed.error.issues.find(issue => issue.path[0] === "projectName");
     return nameIssue ? { error: nameIssue.message, nameError: nameIssue.message } : { error: firstIssueMessage(parsed.error) };
   }
-  const { projectName, draft, customerId, calculateImmediately } = parsed.data;
+  const { projectName, draft, customerId, calculateImmediately, existingScenarioId, existingSiteId } = parsed.data;
 
   const context = await getWorkspaceContext();
   const organizationId = context?.organization?.id;
@@ -57,6 +60,41 @@ export async function saveStudioProjectAction(input: unknown): Promise<StudioSav
   const actor = await resolveActor(session.user.id, organizationId);
   if (!actor || !can(actor, "site.create", { organizationId }) || !can(actor, "scenario.create", { organizationId })) {
     return { error: "You don't have permission to save projects." };
+  }
+
+  // When updating an existing project from the Visual Designer:
+  if (existingScenarioId && existingSiteId) {
+    const form = new FormData();
+    form.set("siteId", existingSiteId);
+    form.set("scenarioId", existingScenarioId);
+    form.set("draftKey", `scenario:${existingScenarioId}`);
+    form.set("name", projectName || STUDIO_ASSESSMENT_NAME);
+    form.set("draft", JSON.stringify(draft));
+
+    if (calculateImmediately) {
+      try {
+        const catalog = await loadKplcCatalog();
+        const preset = tariffEvidencePreset(draft, catalog.profiles);
+        const now = new Date().toISOString().slice(0, 10);
+        form.set("tariffReviewed", "on");
+        form.set("tariffReviewedAt", now);
+        form.set("tariffSourceUrl", preset?.sourceUrl ?? "https://stimapulse.com/kenya-electricity-tariffs");
+        form.set("tariffSourceDescription", preset?.label ?? "EPRA Approved Commercial Tariff");
+        form.set("tariffEffectiveFrom", preset?.effectiveFrom ?? "2023-04-01");
+        form.set("tariffEffectiveTo", preset?.effectiveTo ?? "2026-06-30");
+
+        await calculateScenarioAction({}, form);
+      } catch (e) {
+        if (e instanceof Error && e.message !== "NEXT_REDIRECT") {
+          logger.warn("studio: calculateImmediately fallback to plain save", { reason: e.message });
+        } else {
+          throw e;
+        }
+      }
+    }
+
+    const saved = await saveScenarioAction({}, form);
+    return { error: saved.error ?? "We couldn't save the design changes. Please try again." };
   }
 
   if (customerId) {

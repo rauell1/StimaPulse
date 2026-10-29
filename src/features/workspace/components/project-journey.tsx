@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 
 export type ProjectStage =
   | "overview"
+  | "studio"
   | "assessment"
   | "recommendation"
   | "proposal"
@@ -70,6 +71,7 @@ export function ProjectJourney({
 
   const stages = [
     { id: "overview", label: "1. Project", href: `/workspace/projects/${scenarioId}` },
+    { id: "studio", label: "Visual designer", href: `/workspace/studio?project=${scenarioId}` },
     { id: "assessment", label: "2. Assessment", href: `/workspace/projects/${scenarioId}/assessment` },
     {
       id: "recommendation",

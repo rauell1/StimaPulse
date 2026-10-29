@@ -194,6 +194,9 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
           <p className="ws-muted">{statusLine}</p>
         </div>
         <div className="scenario-toolbar project-header-actions">
+          <Link className="secondary-button" href={`/workspace/studio?project=${scenario.id}`}>
+            Open in Studio
+          </Link>
           <Link className="secondary-button" href={`/workspace/projects/${scenario.id}/assessment`}>
             Edit inputs
           </Link>
