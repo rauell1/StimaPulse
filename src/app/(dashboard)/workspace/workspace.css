@@ -56,6 +56,7 @@ html:has(.workspace-page),body:has(.workspace-page){overflow-x:clip}
 .workspace-rail{position:sticky;top:0;display:flex;flex-direction:column;gap:18px;height:100vh;padding:18px 14px 14px;overflow-y:auto;background:var(--panel);color:var(--on-ink)}
 .workspace-rail a{color:inherit}
 .workspace-rail a:focus-visible,.workspace-rail summary:focus-visible{outline:2px solid var(--acid);outline-offset:-2px}
+.workspace-rail a:focus:not(:focus-visible),.workspace-rail summary:focus:not(:focus-visible){outline:none}
 .workspace-rail-head{display:grid;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--on-ink-line)}
 .workspace-rail-brand{display:flex;align-items:center;gap:10px;min-height:44px}
 .workspace-rail-logo{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:10px;background:#f5f4ed}
@@ -3001,7 +3002,7 @@ main [stop-color="#a3a39a" i]{stop-color:light-dark(#a3a39a,#6b6c64)}
 .home-quick-estimate>summary span{color:var(--muted)}
 .home-quick-estimate[open]>summary{border-bottom:1px solid var(--line)}
 .home-quick-estimate>section{padding:0 22px 22px}
-.home-footer-links{font-size:var(--text-xs)}
+.home-footer-links{font-size:var(--text-xs);margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}
 
 .customers-section{padding:8px 0 56px}
 .customer-search{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 18px}
