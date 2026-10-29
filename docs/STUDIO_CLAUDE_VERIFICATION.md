@@ -62,6 +62,21 @@ To provide instant value without requiring users to manually dial 24 hourly load
   - Formats key proposal figures (`Upfront cost`, `First-year saving`, `Payback`, and system chips) into a clean, pre-composed WhatsApp message.
   - Added to the client proposal toolbar and to the 45-second vertical proposal video download cards.
 
+### E. Equipment Catalogue Quick Quote Panel
+- [`src/features/studio/components/quick-quote-panel.tsx`](file:///c:/Users/royok/OneDrive/Documents/Coding/safaricharge-v2/src/features/studio/components/quick-quote-panel.tsx):
+  - Integrates Step 4 (System Design) directly with the live East African equipment cost book.
+  - Quick Quote Summary Card: Itemizes total CapEx (inc. 16% VAT & installation), Solar Capacity (kWp), Inverter Rating (kW AC), Battery Storage (kWh), and estimated Payback (years).
+  - Selected Products Grid: Displays specific catalogue models for Solar PV Panels (Jinko/JA Solar), Inverters (Huawei/Solis/Deye), Battery Storage (BYD/Dyness), and BoS cabling.
+  - Interactive Brand/Model Pickers: Users can customize preferred panels, inverters, and battery models with instant price reflections.
+  - Step 7 Handoff Banner: Prominently bridges the visual design to the Stage 2 Bankable Assessment so users can save and immediately trigger the full 8,760h proposal calculation.
+
+### F. Two-Phase Workflow Guide on Project Page
+- [`src/features/workspace/components/workflow-stages-guide.tsx`](file:///c:/Users/royok/OneDrive/Documents/Coding/safaricharge-v2/src/features/workspace/components/workflow-stages-guide.tsx):
+  - Placed prominently on the Project Overview page (`/workspace/projects/[scenarioId]`).
+  - Clearly distinguishes Stage 1 (Visual Design & Quick Quote) from Stage 2 (Bankable Assessment & Proposal).
+  - Educational "Why two stages?" explainer explains that Stage 1 provides rapid preliminary sizing and catalogue equipment costs, while Stage 2 executes an authoritative 8,760-hour simulation across 365 days of weather against verified EPRA/KPLC gazetted tariffs to create bank-financeable documentation.
+  - Direct action buttons route users to "Open in Studio" or "Calculate Bankable Results" / "Open Client Proposal".
+
 ---
 
 ## 3. Verification Test Suite
@@ -75,14 +90,17 @@ npm run check:dashes
 # 2. Verify TypeScript across all App Router routes and components
 npm run typecheck
 
-# 3. Run all Studio tests (geometry, simulation, SLD, actions, templates)
+# 3. Run all Studio tests (geometry, simulation, SLD, actions, templates, quick quote)
 npx vitest run src/features/studio/
 
-# 4. Run WhatsApp and proposal export tests
+# 4. Run workflow guide and navigation tests
+npx vitest run src/features/workspace/components/workflow-stages-guide.test.tsx src/app/(dashboard)/workspace/nav-active.test.ts
+
+# 5. Run WhatsApp and proposal export tests
 npx vitest run src/features/workspace/components/share-proposal.test.tsx src/features/workspace/components/proposal-video-panel.test.tsx
 ```
 
-All 52 studio unit tests and workspace component tests must pass with exit code 0.
+All 55 studio unit tests and workspace component tests pass with exit code 0.
 
 ---
 

@@ -25,6 +25,7 @@ import { SingleLineDiagram } from "./single-line-diagram";
 import { SiteMap, KENYA_PLACES } from "./site-map";
 import { Kpi } from "./kpi";
 import { SolarResourceCard } from "./solar-resource-card";
+import { QuickQuotePanel } from "./quick-quote-panel";
 import { IndustryTemplatesBar } from "./industry-templates";
 import type { IndustryTemplate } from "../industry-templates";
 import type { TenderScenario } from "./tender-panel";
@@ -405,12 +406,15 @@ export function StudioWorkbench({
         {step === "system-design" && (
           <div className="studio-stack">
             {live.sizing ? (
-              <p className="studio-answer">
-                We suggest <strong>{live.sizing.pv.panelCount} solar panels ({live.sizing.pv.actualKwp.toFixed(1)} kW)</strong>, a <strong>{live.sizing.inverter.acKw.toFixed(0)} kW inverter</strong>
-                {live.sizing.battery.product ? <> and a <strong>{live.sizing.battery.nameplateKwh.toFixed(1)} kWh battery</strong></> : " and no battery"}.
-                {" "}Estimated cost <strong>{formatCurrencyAmount(live.sizing.cost.total, live.sizing.cost.currency, "KE", 0)}</strong> including VAT.
-                {capacity && live.sizing.pv.actualKwp >= capacity.maxKwp - 0.7 ? " The number of panels is limited by the area you drew." : ""}
-              </p>
+              <QuickQuotePanel
+                sizing={live.sizing}
+                catalog={catalog}
+                draft={draft}
+                onDraftChange={patchDraft}
+                capacity={capacity}
+                annualSavingsMajor={run?.preview.financial.savingsYear1Minor ? Math.round(run.preview.financial.savingsYear1Minor / 100) : null}
+                paybackYears={run?.preview.financial.simplePaybackYears ?? null}
+              />
             ) : <p className="studio-error" role="alert">{live.error}</p>}
             <div className="studio-field-grid">
               <label className="studio-check"><input type="checkbox" checked={draft.gridAvailable} onChange={event => patchDraft({ gridAvailable: event.target.checked })} /><span>Grid power is available</span></label>
@@ -502,9 +506,34 @@ export function StudioWorkbench({
         )}
 
         {step === "results" && (
-          run && sldContext
-            ? <SingleLineDiagram sizing={run.sizing} context={sldContext} scenarios={scenarios} canTender={canTender} />
-            : <div className="studio-empty"><p>Calculate the results first. The wiring diagram and equipment list come from them.</p><button type="button" className="studio-button" onClick={() => setStep("simulation")}>Go to results</button></div>
+          run && sldContext ? (
+            <div className="studio-stack">
+              <SingleLineDiagram sizing={run.sizing} context={sldContext} scenarios={scenarios} canTender={canTender} />
+              <div className="studio-handoff-banner">
+                <div>
+                  <span className="studio-workflow-pill">Stage 2 Next Step</span>
+                  <h3 style={{ margin: "4px 0 6px", fontSize: "1.1rem" }}>Generate Bankable Client Proposal</h3>
+                  <p className="studio-note" style={{ margin: 0 }}>
+                    Save this design to launch the authoritative 8,760-hour simulation with verified EPRA tariffs, branded PDF proposals, and WhatsApp video deliverables.
+                  </p>
+                </div>
+                <SaveProjectButton
+                  draft={live.draft}
+                  projectName={site.projectName}
+                  onNameChange={projectName => setSite(current => ({ ...current, projectName }))}
+                  disabledReason={live.error}
+                  customerId={customer?.id}
+                  existingScenarioId={loadedProject?.id}
+                  existingSiteId={loadedProject?.siteId}
+                />
+              </div>
+            </div>
+          ) : (
+            <div className="studio-empty">
+              <p>Calculate the results first. The wiring diagram and equipment list come from them.</p>
+              <button type="button" className="studio-button" onClick={() => setStep("simulation")}>Go to results</button>
+            </div>
+          )
         )}
 
         <footer className="studio-stage-footer">
@@ -524,7 +553,21 @@ export function StudioWorkbench({
           </div>
           <div className="studio-actions">
             <button type="button" className="studio-button-quiet" disabled={index === 0} onClick={() => setStep(STUDIO_STEPS[index - 1].id)}>Back</button>
-            {index < STUDIO_STEPS.length - 1 && <button type="button" className="studio-button" onClick={() => setStep(STUDIO_STEPS[index + 1].id)}>Next<span className="studio-next-label">: {STUDIO_STEPS[index + 1].label}</span></button>}
+            {index < STUDIO_STEPS.length - 1 ? (
+              <button type="button" className="studio-button" onClick={() => setStep(STUDIO_STEPS[index + 1].id)}>
+                Next<span className="studio-next-label">: {STUDIO_STEPS[index + 1].label}</span>
+              </button>
+            ) : (
+              <SaveProjectButton
+                draft={live.draft}
+                projectName={site.projectName}
+                onNameChange={projectName => setSite(current => ({ ...current, projectName }))}
+                disabledReason={live.error}
+                customerId={customer?.id}
+                existingScenarioId={loadedProject?.id}
+                existingSiteId={loadedProject?.siteId}
+              />
+            )}
           </div>
         </footer>
       </section>

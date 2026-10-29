@@ -11,6 +11,7 @@ import { listRuns, getRunRecord } from "@/features/workspace/run-queries";
 import { ScenarioActions } from "@/features/workspace/components/scenario-row-actions";
 import { RequestRunButton, CancelRunButton, DeleteRunButton } from "@/features/workspace/components/run-controls";
 import { ProjectJourney } from "@/features/workspace/components/project-journey";
+import { WorkflowStagesGuide } from "@/features/workspace/components/workflow-stages-guide";
 import { draftWithSavedEquipment, resolveWorkspaceEquipment } from "@/features/workspace/equipment-context";
 import { marketFor } from "@/features/workspace/plan-draft";
 import { nextStepFor } from "@/features/workspace/next-step";
@@ -203,6 +204,16 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
           <ScenarioActions scenarioId={scenario.id} canDelete={canDelete} />
         </div>
       </header>
+
+      <WorkflowStagesGuide
+        scenarioId={scenario.id}
+        hasDraft={Boolean(scenario.draft)}
+        hasAuthoritativeRun={Boolean(outputs && run?.authority === "authoritative")}
+        hasEstimate={Boolean(latestEstimate)}
+        inFlight={inFlight}
+        proposalHref={hasRecommendation && nextStep.kind === "review-recommendation" ? nextStep.proposal.href : null}
+        canCalculate={canCalculate}
+      />
 
       {/* One next step, with its one action, always first. */}
       <section className="project-next" id="calculate" aria-labelledby="project-next-title" data-state={hasRecommendation ? "ready" : inFlight ? "working" : "todo"}>

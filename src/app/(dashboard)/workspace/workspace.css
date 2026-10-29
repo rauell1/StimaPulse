@@ -3088,3 +3088,33 @@ main [stop-color="#a3a39a" i]{stop-color:light-dark(#a3a39a,#6b6c64)}
 .workspace-app .ws-header h1{font-size:clamp(30px,3.6vw,44px);line-height:1.05;letter-spacing:-.04em}
 .workspace-app .projects-header{align-items:flex-start}
 .projects-header-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+
+/* Two-Phase Solar Design Workflow Guide (Studio to Bankable Proposal) */
+.workflow-stages-card{padding:22px 24px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface);display:grid;gap:16px}
+.workflow-stages-header{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px}
+.workflow-stages-eyebrow{display:block;font-size:var(--text-2xs);font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--moss);margin-bottom:4px}
+.workflow-stages-title{margin:0;font-size:var(--text-lg);font-weight:700}
+.workflow-why-details{position:relative}
+.workflow-why-details>summary{list-style:none;cursor:pointer}
+.workflow-why-details>summary::-webkit-details-marker{display:none}
+.workflow-why-toggle{font-size:var(--text-xs);font-weight:700}
+.workflow-why-callout{margin-top:12px;padding:14px 16px;background:var(--soft);border-radius:var(--radius-sm);font-size:var(--text-xs);line-height:1.5;display:grid;gap:8px}
+.workflow-why-callout strong{color:var(--ink)}
+.workflow-why-callout p{margin:0;color:var(--muted)}
+.workflow-stages-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:768px){.workflow-stages-grid{grid-template-columns:1fr}}
+.workflow-stage-column{padding:18px 20px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface);display:flex;flex-direction:column;gap:10px}
+.workflow-stage-column[data-state="completed"]{border-color:#a4ceb8;background:linear-gradient(180deg,#f7fbf9 0%,var(--surface) 100%)}
+.workflow-stage-column[data-state="active"]{border-color:var(--moss)}
+.workflow-stage-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.workflow-stage-pill{font-size:var(--text-3xs);font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:var(--soft);color:var(--muted);padding:2px 8px;border-radius:var(--radius-pill)}
+.workflow-stage-column[data-state="completed"] .workflow-stage-pill{background:#e6f4ea;color:#1e7e34}
+.workflow-stage-status{font-size:var(--text-2xs);font-weight:700;color:var(--muted)}
+.workflow-stage-column[data-state="completed"] .workflow-stage-status{color:#1e7e34}
+.workflow-stage-name{margin:0;font-size:var(--text-md);font-weight:700}
+.workflow-stage-desc{margin:0;font-size:var(--text-xs);color:var(--muted);line-height:1.4}
+.workflow-stage-features{margin:4px 0;padding-left:18px;list-style:disc;font-size:var(--text-xs);color:var(--muted);line-height:1.5;flex:1}
+.workflow-stage-features li{margin-bottom:2px}
+.workflow-stage-action{margin-top:8px;display:flex;align-items:center;gap:8px}
+.workflow-stage-action .primary-button,.workflow-stage-action .secondary-button{width:100%;justify-content:center;text-align:center;min-height:40px;font-size:var(--text-xs)}
+
