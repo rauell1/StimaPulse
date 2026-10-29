@@ -5,10 +5,11 @@ import Image from "next/image";
 import Link from "next/link";
 import styles from "../home.module.css";
 
-type TabId = "video" | "proposal" | "quotes" | "estimate";
+type TabId = "video" | "studio" | "proposal" | "quotes" | "estimate";
 
 const TABS: { id: TabId; label: string; badge: string }[] = [
   { id: "video", label: "Film", badge: "Live tour" },
+  { id: "studio", label: "Studio", badge: "Interactive" },
   { id: "proposal", label: "Proposal", badge: "Deliverable" },
   { id: "quotes", label: "Quotes", badge: "Decision tool" },
   { id: "estimate", label: "Estimate", badge: "First look" },
@@ -92,6 +93,52 @@ export function HeroShowcase() {
               <a href={VIDEO_SRC} target="_blank" rel="noopener noreferrer" className={styles.videoFullLink}>
                 Watch full size
               </a>
+            </div>
+          </div>
+        )}
+
+        {activeTab === "studio" && (
+          <div className={styles.screenshotFrame}>
+            <div className={styles.browserBar}>
+              <div className={styles.browserDots} aria-hidden="true">
+                <span />
+                <span />
+                <span />
+              </div>
+              <span className={styles.browserUrl}>stimapulse.com/workspace/studio</span>
+            </div>
+            <div className={styles.studioHeroPreview}>
+              <div className={styles.studioPreviewMap}>
+                <div className={styles.studioMapMockHeader}>
+                  <strong>Interactive Rooftop Designer</strong>
+                  <span>Automatic Setback Envelopes (70% roof / 50% ground)</span>
+                </div>
+                <div className={styles.studioMapMockCanvas}>
+                  <div className={styles.studioMockPolygon}>
+                    <span className={styles.studioMockLabel}>Rooftop Solar: 52 kWp</span>
+                    <span className={styles.studioMockSublabel}>84 × Jinko 620W Bifacial TOPCon</span>
+                  </div>
+                </div>
+              </div>
+              <div className={styles.studioPreviewSidebar}>
+                <div className={styles.studioPreviewCard}>
+                  <small>Quick Quote Estimate</small>
+                  <strong>KES 4,850,000</strong>
+                  <span>Inc. 16% VAT & installation</span>
+                </div>
+                <div className={styles.studioPreviewCard}>
+                  <small>Payback Period</small>
+                  <strong>3.8 years</strong>
+                  <span>KES 1,280,000 / yr savings</span>
+                </div>
+                <Link href="/workspace/studio" className={styles.jumpLink}>
+                  Open Visual Studio →
+                </Link>
+              </div>
+            </div>
+            <div className={styles.screenshotMeta}>
+              <strong>Visual Design Studio & Quick Quote</strong>
+              <span>Satellite rooftop drawing · Live catalogue pricing · Single-line diagram</span>
             </div>
           </div>
         )}

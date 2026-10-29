@@ -80,12 +80,12 @@ export default function Home() {
       <div>
         <p className="eyebrow"><span /> Solar, backup power and EV charging for businesses</p>
         <h1>Energy decisions, <em>made simple.</em></h1>
-        <p className={styles.lede}>StimaPulse turns your electricity bill into a clear answer: the system your business needs, what it costs, what you save and how long it takes to pay back. Then it helps you compare supplier quotes, so you buy the right system once.</p>
+        <p className={styles.lede}>From satellite rooftop layout to bankable commercial proposals. StimaPulse turns your site and electricity bill into a clear answer: exact equipment sizing, what it costs from Kenyan distributors, what you save and how long it takes to pay back.</p>
         <div className={styles.actions}>
           <Link className="primary-button" href="#estimate">Try the free calculator <span aria-hidden="true">→</span></Link>
-          <Link className={styles.secondary} href="/how-it-works">See how it works</Link>
+          <Link className={styles.secondary} href="/workspace/studio">Explore Design Studio</Link>
         </div>
-        <ul className={styles.reassure}><li>Free, no sign-up</li><li>Reviewed KPLC tariffs</li><li>Results in a minute</li></ul>
+        <ul className={styles.reassure}><li>Free, no sign-up</li><li>Reviewed KPLC tariffs</li><li>Kenya equipment catalogue</li><li>Results in a minute</li></ul>
       </div>
       <HeroShowcase />
     </section>
@@ -94,6 +94,32 @@ export default function Home() {
       <span>Built for</span>
       {BUSINESS_TYPES.map(type => <Link key={type.href} href={type.href}>{type.label}</Link>)}
     </nav>
+
+    <section className={`${styles.section} shell`} aria-labelledby="templates-heading">
+      <div className={styles.head}>
+        <p className="eyebrow"><span /> 1-Click Industry Templates</p>
+        <h2 id="templates-heading">Pre-configured for East African commercial realities.</h2>
+        <p>Start from tested industry load shapes, backup reserve targets, and KPLC tariff profiles.</p>
+      </div>
+      <div className={styles.whyGrid}>
+        <article>
+          <h3>Healthcare & Hospitals</h3>
+          <p>24/7 cold-chain vaccine storage, daytime surgical suites, and 6-hour battery backup with seamless diesel generator transition.</p>
+        </article>
+        <article>
+          <h3>Tea & Processing Factories</h3>
+          <p>Heavy motor loads and boiler auxiliaries peak-shaved against KPLC evening Time-of-Use tariffs to slash maximum demand charges.</p>
+        </article>
+        <article>
+          <h3>Schools & Campuses</h3>
+          <p>Daytime classroom energy demand matched to rooftop solar hours with pure grid-tied savings and zero battery expenditure.</p>
+        </article>
+        <article>
+          <h3>Petrol Stations & Marts</h3>
+          <p>24-hour canopy lighting, refrigeration, and EV charging with automatic load priority during grid blackouts.</p>
+        </article>
+      </div>
+    </section>
 
     <div id="estimate" className={`${styles.estimateHead} shell`}>
       <div className={styles.head}>

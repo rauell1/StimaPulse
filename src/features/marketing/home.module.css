@@ -138,6 +138,24 @@
 .estimatePreviewHead p{margin:0;color:var(--on-ink-soft);font-size:var(--text-md);line-height:1.6}
 .estimateAction{margin-top:6px}
 .jumpLink{display:inline-flex;align-items:center;gap:8px;color:var(--acid);font-size:var(--text-sm);font-weight:700;text-decoration:underline;text-underline-offset:4px}
+
+/* Studio interactive tab in hero showcase */
+.studioHeroPreview{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;padding:16px;background:#0f1d19;min-height:280px}
+@media(max-width:680px){.studioHeroPreview{grid-template-columns:1fr}}
+.studioPreviewMap{border-radius:var(--radius-sm);background:radial-gradient(circle at 50% 50%,#1a382e 0%,#0d1a16 100%);border:1px solid #ffffff1a;padding:14px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.studioMapMockHeader{display:flex;flex-direction:column;gap:2px;z-index:2}
+.studioMapMockHeader strong{font-size:var(--text-xs);color:var(--on-ink)}
+.studioMapMockHeader span{font-size:11px;color:var(--acid)}
+.studioMapMockCanvas{margin:14px 0;height:130px;border-radius:6px;background:#13241f80;border:1px dashed rgba(230,251,138,.4);display:flex;align-items:center;justify-content:center;position:relative}
+.studioMockPolygon{padding:10px 16px;border-radius:8px;background:rgba(39,93,74,.85);border:2px solid var(--acid);box-shadow:0 4px 20px rgba(0,0,0,.4);text-align:center;display:flex;flex-direction:column;gap:2px}
+.studioMockLabel{font-size:var(--text-sm);font-weight:800;color:#ffffff}
+.studioMockSublabel{font-size:11px;color:var(--acid)}
+.studioPreviewSidebar{display:flex;flex-direction:column;gap:8px;justify-content:center}
+.studioPreviewCard{padding:10px 12px;border-radius:var(--radius-sm);background:#182e27;border:1px solid #ffffff14;display:flex;flex-direction:column;gap:2px}
+.studioPreviewCard small{font-size:10px;color:var(--on-ink-muted);text-transform:uppercase;letter-spacing:.05em}
+.studioPreviewCard strong{font-size:var(--text-md);color:var(--on-ink)}
+.studioPreviewCard span{font-size:11px;color:var(--on-ink-soft)}
+
 .showcaseFooter{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:12px 20px;border-top:1px solid var(--on-ink-wash);background:#0d1a16;font-size:var(--text-2xs);color:var(--on-ink-muted);font-weight:600}
 .showcaseFooter span{display:inline-flex;align-items:center;gap:6px}
 .showcaseFooter span:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--acid)}

@@ -99,6 +99,7 @@ function DestinationLink({ destination, active, onNavigate }: { destination: Rai
       href={destination.href}
       className={`${active ? "active" : ""}${destination.emphasized ? " emphasized" : ""}`.trim() || undefined}
       aria-current={active ? "page" : undefined}
+      data-nav={destination.label.toLowerCase().replace(/\s+/g, "-")}
       title={destination.description}
       onClick={onNavigate}
     >
