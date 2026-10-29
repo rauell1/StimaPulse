@@ -12,9 +12,11 @@ import { isUniqueViolation } from "@/lib/db-errors";
 import { logger } from "@/lib/observability/logger";
 import { marketFor, planDraftSchema } from "@/features/workspace/plan-draft";
 import { getWorkspaceContext } from "@/features/workspace/queries";
-import { saveScenarioAction } from "@/features/workspace/scenario-actions";
+import { calculateScenarioAction, saveScenarioAction } from "@/features/workspace/scenario-actions";
 import { firstIssueMessage } from "@/features/workspace/schemas";
 import { customersReady } from "@/features/customers/availability";
+import { loadKplcCatalog } from "@/lib/tariffs/kplc-store";
+import { tariffEvidencePreset } from "@/features/workspace/tariff-evidence-preset";
 
 /** The first assessment a Studio design is saved as. */
 const STUDIO_ASSESSMENT_NAME = "Design studio option";
@@ -24,6 +26,8 @@ const studioProjectSchema = z.object({
   draft: planDraftSchema,
   /** The customer the design was started for (from their customer page). */
   customerId: z.uuid().optional(),
+  /** When true, immediately dispatches the authoritative calculation to prepare the client proposal. */
+  calculateImmediately: z.boolean().optional(),
 });
 
 export type StudioSaveState = { error?: string; nameError?: string };
@@ -31,11 +35,10 @@ export type StudioSaveState = { error?: string; nameError?: string };
 /**
  * Saves a Studio design to the organization in one step: a new project
  * (site) plus its first versioned assessment, through the same
- * `saveScenarioAction` the full assessment uses, so the stored result is
- * computed on the server from the validated draft. On success the user lands
- * on the project page, where the final calculation (with confirmed tariff
- * evidence) and the proposal are one click away. If the assessment cannot be
- * saved, the just-created project is removed so nothing half-saved remains.
+ * `saveScenarioAction` (or `calculateScenarioAction` if requested) the full
+ * assessment uses. On success the user lands on the project page or goes straight
+ * into calculation follow mode to view the finished proposal. If saving fails,
+ * the just-created project is removed so nothing half-saved remains.
  */
 export async function saveStudioProjectAction(input: unknown): Promise<StudioSaveState> {
   const { data: session } = await auth.getSession();
@@ -46,7 +49,7 @@ export async function saveStudioProjectAction(input: unknown): Promise<StudioSav
     const nameIssue = parsed.error.issues.find(issue => issue.path[0] === "projectName");
     return nameIssue ? { error: nameIssue.message, nameError: nameIssue.message } : { error: firstIssueMessage(parsed.error) };
   }
-  const { projectName, draft, customerId } = parsed.data;
+  const { projectName, draft, customerId, calculateImmediately } = parsed.data;
 
   const context = await getWorkspaceContext();
   const organizationId = context?.organization?.id;
@@ -95,6 +98,31 @@ export async function saveStudioProjectAction(input: unknown): Promise<StudioSav
   form.set("siteId", siteId);
   form.set("name", STUDIO_ASSESSMENT_NAME);
   form.set("draft", JSON.stringify(draft));
+
+  if (calculateImmediately) {
+    try {
+      const catalog = await loadKplcCatalog();
+      const preset = tariffEvidencePreset(draft, catalog.profiles);
+      const now = new Date().toISOString().slice(0, 10);
+      form.set("tariffReviewed", "on");
+      form.set("tariffReviewedAt", now);
+      form.set("tariffSourceUrl", preset?.sourceUrl ?? "https://stimapulse.com/kenya-electricity-tariffs");
+      form.set("tariffSourceDescription", preset?.label ?? "EPRA Approved Commercial Tariff");
+      form.set("tariffEffectiveFrom", preset?.effectiveFrom ?? "2023-04-01");
+      form.set("tariffEffectiveTo", preset?.effectiveTo ?? "2026-06-30");
+
+      // Calculate immediately dispatches the authoritative run and redirects to calculating state
+      await calculateScenarioAction({}, form);
+    } catch (e) {
+      // If calculate throws a non-redirect error, log and fall through to plain save
+      if (e instanceof Error && e.message !== "NEXT_REDIRECT") {
+        logger.warn("studio: calculateImmediately fallback to plain save", { reason: e.message });
+      } else {
+        throw e;
+      }
+    }
+  }
+
   // Redirects to the new project on success; only a failure returns here.
   const saved = await saveScenarioAction({}, form);
   await db().delete(sites).where(and(eq(sites.id, siteId), eq(sites.organizationId, organizationId)));

@@ -10,7 +10,7 @@ import { getDocumentBrand } from "@/features/workspace/document-brand";
 import { safeQuery } from "@/features/workspace/safe-query";
 import { buildRunDocument } from "@/lib/reports/run-document";
 import { DocumentToolbar } from "@/features/workspace/components/document-toolbar";
-import { ShareProposalButton } from "@/features/workspace/components/share-proposal";
+import { ShareProposalButton, ShareToWhatsAppButton } from "@/features/workspace/components/share-proposal";
 import { SUPPORTED_MARKETS } from "@/features/workspace/schemas";
 import { formatMoneyMinor } from "@/lib/format";
 import { ProposalVideoPanel } from "@/features/workspace/components/proposal-video-panel";
@@ -57,6 +57,13 @@ export default async function ProposalPage({ params }: { params: Promise<{ scena
       primary={free
         ? <ShareProposalButton title={model.title} />
         : { label: "Request supplier quotes", href: `/workspace/decisions?section=procurement&scenario=${scenarioId}` }}
+      secondary={
+        <ShareToWhatsAppButton
+          title={model.title}
+          figures={hero.figures}
+          chips={hero.chips}
+        />
+      }
       items={[
         ...(free
           ? [

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { ShareToWhatsAppButton } from "./share-proposal";
 
 type Format = "vertical" | "landscape";
 interface Video { format: Format; status: "queued" | "rendering" | "ready" | "failed"; message: string | null }
@@ -113,6 +114,12 @@ export function ProposalVideoPanel({ runId, free, blockedReason }: { runId: stri
                   <>
                     <video controls preload="metadata" src={src} aria-label={`${format.label} proposal video`} />
                     <a className="text-link" href={`${src}?download=1`} download>Download {format.label.toLowerCase()} video</a>
+                    <ShareToWhatsAppButton
+                      title={`Solar proposal ${format.label.toLowerCase()} video`}
+                      customText={`Watch our 45-second solar proposal video (${format.label.toLowerCase()}):`}
+                      label="Share video on WhatsApp"
+                      variant="link"
+                    />
                   </>
                 ) : video.status === "failed" ? (
                   <>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type WheelEvent } from "react";
+import { COUNTIES } from "@/features/marketing/counties";
 import { polygonAreaM2, projectToWorld, unprojectFromWorld, metresPerPixel, type LngLat } from "../geo";
 
 /**
@@ -29,13 +30,22 @@ export const BASEMAPS = {
 } as const;
 
 export const KENYA_PLACES: ReadonlyArray<{ label: string; center: LngLat }> = [
-  { label: "Nairobi", center: [36.8219, -1.2921] },
-  { label: "Mombasa", center: [39.6682, -4.0435] },
-  { label: "Kisumu", center: [34.7617, -0.0917] },
-  { label: "Nakuru", center: [36.08, -0.3031] },
-  { label: "Eldoret", center: [35.2698, 0.5143] },
-  { label: "Garissa", center: [39.6461, -0.4532] },
-  { label: "Lodwar", center: [35.5973, 3.1191] },
+  ...COUNTIES.map(c => ({
+    label: c.town === c.name ? `${c.name} town` : `${c.town} (${c.name})`,
+    center: [c.lng, c.lat] as LngLat,
+  })),
+  { label: "Naivasha (Nakuru)", center: [36.43, -0.72] },
+  { label: "Thika (Kiambu)", center: [37.07, -1.04] },
+  { label: "Nanyuki (Laikipia)", center: [37.07, 0.01] },
+  { label: "Malindi (Kilifi)", center: [40.12, -3.22] },
+];
+
+export const TOP_HUBS = [
+  { label: "Nairobi", center: [36.8219, -1.2921] as LngLat },
+  { label: "Mombasa", center: [39.6682, -4.0435] as LngLat },
+  { label: "Kisumu", center: [34.7617, -0.0917] as LngLat },
+  { label: "Nakuru", center: [36.08, -0.3031] as LngLat },
+  { label: "Eldoret", center: [35.2698, 0.5143] as LngLat },
 ];
 
 interface Props {
@@ -171,7 +181,12 @@ export function SiteMap({ ring, onRingChange, center, zoom, onViewChange }: Prop
   return (
     <div className="studio-map">
       <div className="studio-map-toolbar" role="toolbar" aria-label="Map tools">
-        <CoordinateJump onJump={point => onViewChange(point, 18)} />
+        <PlaceSearch onJump={(point, targetZoom) => onViewChange(point, targetZoom)} />
+        <div className="studio-segmented studio-map-quickhubs" role="group" aria-label="Quick jump hubs">
+          {TOP_HUBS.map(hub => (
+            <button key={hub.label} type="button" onClick={() => onViewChange(hub.center, 16)}>{hub.label}</button>
+          ))}
+        </div>
         <div className="studio-segmented" role="group" aria-label="Basemap">
           {(Object.keys(BASEMAPS) as Array<keyof typeof BASEMAPS>).map(key => (
             <button key={key} type="button" aria-pressed={basemap === key} onClick={() => setBasemap(key)}>{BASEMAPS[key].label}</button>
@@ -226,23 +241,60 @@ export function SiteMap({ ring, onRingChange, center, zoom, onViewChange }: Prop
   );
 }
 
-function CoordinateJump({ onJump }: { onJump: (point: LngLat) => void }) {
+function PlaceSearch({ onJump }: { onJump: (point: LngLat, zoom: number) => void }) {
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
+
+  const jumpTo = (text: string) => {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    const place = KENYA_PLACES.find(
+      p => p.label.toLowerCase() === trimmed.toLowerCase() ||
+           p.label.toLowerCase().includes(trimmed.toLowerCase())
+    );
+    if (place) {
+      setError(null);
+      onJump(place.center, 16);
+      return;
+    }
+    const parts = trimmed.split(/[,\s]+/).filter(Boolean).map(Number);
+    if (parts.length === 2 && Number.isFinite(parts[0]) && Number.isFinite(parts[1])) {
+      const [lat, lng] = Math.abs(parts[0]) <= 10 && Math.abs(parts[1]) > 20 ? [parts[0], parts[1]] : [parts[1], parts[0]];
+      if (Math.abs(lat) <= 85 && Math.abs(lng) <= 180) {
+        setError(null);
+        onJump([lng, lat], 18);
+        return;
+      }
+    }
+    setError("Choose a place or enter latitude, longitude");
+  };
+
   return (
     <form
-      className="studio-inline-field"
+      className="studio-inline-field studio-place-field"
       onSubmit={event => {
         event.preventDefault();
-        const [lat, lng] = value.split(/[,\s]+/).filter(Boolean).map(Number);
-        if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 85 || Math.abs(lng) > 180) { setError("Enter latitude, longitude"); return; }
-        setError(null);
-        onJump([lng, lat]);
+        jumpTo(value);
       }}
     >
-      <span>Coordinates</span>
-      <input value={value} onChange={event => setValue(event.target.value)} placeholder="-1.2921, 36.8219" aria-invalid={error ? true : undefined} aria-describedby={error ? "studio-coordinate-error" : undefined} inputMode="decimal" />
-      <button type="submit">Go</button>
+      <span>Find location</span>
+      <input
+        list="studio-kenya-places"
+        value={value}
+        onChange={event => {
+          setValue(event.target.value);
+          setError(null);
+        }}
+        placeholder="Eldoret, Nakuru, -1.29, 36.82"
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? "studio-coordinate-error" : undefined}
+      />
+      <datalist id="studio-kenya-places">
+        {KENYA_PLACES.map(place => (
+          <option key={place.label} value={place.label} />
+        ))}
+      </datalist>
+      <button type="submit">Jump</button>
       {error && <small id="studio-coordinate-error" role="alert">{error}</small>}
     </form>
   );

@@ -16,11 +16,14 @@ export interface ToolbarItem {
  */
 export function DocumentToolbar({
   primary,
+  secondary,
   items,
   extra,
 }: {
   /** A link, or a ready-made control such as a share button. */
   primary: { label: string; href: string } | React.ReactElement;
+  /** Secondary action next to the primary action (for example WhatsApp share). */
+  secondary?: React.ReactNode;
   items: ToolbarItem[];
   /** Client controls (for example Print) placed at the end of the menu. */
   extra?: React.ReactNode;
@@ -28,6 +31,7 @@ export function DocumentToolbar({
   return (
     <div className="doc-toolbar no-print">
       {"href" in primary && "label" in primary ? <Link className="primary-button" href={primary.href}>{primary.label}</Link> : primary}
+      {secondary}
       <details className="doc-more">
         <summary className="secondary-button">More</summary>
         <ul className="doc-more-menu">

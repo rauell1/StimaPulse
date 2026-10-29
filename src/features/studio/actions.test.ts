@@ -1,12 +1,14 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { defaultDraft } from "@/features/workspace/plan-draft";
 
-const mocks = vi.hoisted(() => ({ batch: vi.fn(), values: vi.fn(), deleted: vi.fn(), save: vi.fn(), allowed: true, customerRows: [] as { id: string }[] }));
+const mocks = vi.hoisted(() => ({ batch: vi.fn(), values: vi.fn(), deleted: vi.fn(), save: vi.fn(), calculate: vi.fn(), allowed: true, customerRows: [] as { id: string }[] }));
 vi.mock("@/lib/auth", () => ({ auth: { getSession: async () => ({ data: { user: { id: "planner" } } }) } }));
 vi.mock("@/features/workspace/queries", () => ({ getWorkspaceContext: async () => ({ organization: { id: "org" } }) }));
 vi.mock("@/lib/authz/membership", () => ({ resolveActor: async () => ({ role: "planner" }) }));
 vi.mock("@/lib/authz/policy", () => ({ can: () => mocks.allowed }));
-vi.mock("@/features/workspace/scenario-actions", () => ({ saveScenarioAction: mocks.save }));
+vi.mock("@/features/workspace/scenario-actions", () => ({ saveScenarioAction: mocks.save, calculateScenarioAction: mocks.calculate }));
+vi.mock("@/lib/tariffs/kplc-store", () => ({ loadKplcCatalog: async () => ({ profiles: [] }) }));
+vi.mock("@/features/workspace/tariff-evidence-preset", () => ({ tariffEvidencePreset: () => null }));
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 vi.mock("@/features/customers/availability", () => ({ customersReady: async () => true }));
 vi.mock("@/db", () => ({ db: () => ({
@@ -67,4 +69,13 @@ it("refuses a customer that is not in the organization", async () => {
   const result = await saveStudioProjectAction({ projectName: "Kisumu clinic", draft, customerId: "33333333-3333-4333-8333-333333333333" });
   expect(result.error).toBe("That customer was not found.");
   expect(mocks.batch).not.toHaveBeenCalled();
+});
+
+it("dispatches immediate calculation when calculateImmediately is requested", async () => {
+  mocks.calculate.mockImplementation(async () => { throw new Error("NEXT_REDIRECT"); });
+  await expect(saveStudioProjectAction({ projectName: "Kisumu clinic", draft, calculateImmediately: true })).rejects.toThrow("NEXT_REDIRECT");
+  expect(mocks.calculate).toHaveBeenCalledOnce();
+  const form: FormData = mocks.calculate.mock.calls[0][1];
+  expect(form.get("tariffReviewed")).toBe("on");
+  expect(form.get("name")).toBe("Design studio option");
 });
