@@ -10,6 +10,7 @@ import { NewSiteForm } from "@/features/workspace/components/new-site-form";
 import { CustomerForm } from "@/features/customers/components/customer-form";
 import { listCustomers } from "@/features/customers/queries";
 import { customersReady } from "@/features/customers/availability";
+import { CookieSettingsLink } from "@/features/privacy-consent/components/CookieSettingsLink";
 import styles from "./page.module.css";
 
 export const dynamic = "force-dynamic";
@@ -128,6 +129,8 @@ async function HomeContent({
         <Link className="text-link" href="/workspace/subscription">Your plan allowance</Link>
         {" · "}
         <Link className="text-link" href="/workspace/support">Get help</Link>
+        {" · "}
+        <CookieSettingsLink />
       </p>
     </>
   );

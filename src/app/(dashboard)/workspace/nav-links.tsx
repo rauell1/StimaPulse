@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useRef, type ReactNode } from "react";
 import type { OrganizationRole } from "@/db/schema";
 import { LogoMark } from "@/features/brand/logo";
+import { CookieSettingsLink } from "@/features/privacy-consent/components/CookieSettingsLink";
 import { isDestinationActive, type NavDestination as Destination } from "./nav-active";
 import { WATER_PUMPING_AVAILABLE } from "@/features/workspace/systems";
 
@@ -166,6 +167,7 @@ export function WorkspaceRail({
           <ul>
             {account.map(destination => <li key={destination.href}><DestinationLink destination={destination} active={isActive(destination)} /></li>)}
             <li><Link href="/">Public website</Link></li>
+            <li><CookieSettingsLink /></li>
           </ul>
           {signOut}
         </nav>

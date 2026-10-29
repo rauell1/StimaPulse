@@ -1,14 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { usePrivacyConsent } from "../context/PrivacyConsentContext";
 
 export function FloatingConsentTrigger() {
-  const { openPreferenceCenter, isBannerVisible } = usePrivacyConsent();
-  // Stay a compact icon so the label never covers navigation; it expands on hover or focus.
+  const { openPreferenceCenter, isBannerVisible, hasConsented } = usePrivacyConsent();
+  const [mounted, setMounted] = useState(false);
   const [focused, setFocused] = useState(false);
-  // The open banner already offers its own customize action.
-  if (isBannerVisible) return null;
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  // Autohide: do not show before hydration, when the banner is visible, or once the user
+  // has already set or displayed what cookies they want.
+  if (!mounted || isBannerVisible || hasConsented) return null;
 
   return (
     <button
