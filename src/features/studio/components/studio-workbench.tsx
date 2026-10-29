@@ -27,7 +27,7 @@ import { Kpi } from "./kpi";
 import { SolarResourceCard } from "./solar-resource-card";
 import { QuickQuotePanel } from "./quick-quote-panel";
 import { IndustryTemplatesBar } from "./industry-templates";
-import type { IndustryTemplate } from "../industry-templates";
+import { INDUSTRY_TEMPLATES, type IndustryTemplate } from "../industry-templates";
 import type { TenderScenario } from "./tender-panel";
 
 export interface LoadedStudioProject {
@@ -50,6 +50,8 @@ interface Props {
   customer?: { id: string; name: string } | null;
   /** When opened from an existing project option, pre-loads its data into the visual designer. */
   loadedProject?: LoadedStudioProject | null;
+  /** When opened with an industry preset template ID (e.g. 'hospital-50kw'). */
+  initialTemplateId?: string | null;
 }
 
 const STORAGE_KEY = "stimapulse.studio.v1";
@@ -75,6 +77,7 @@ export function StudioWorkbench({
   organizationName,
   customer = null,
   loadedProject = null,
+  initialTemplateId = null,
 }: Props) {
   const [step, setStep] = useState<StudioStepId>("project-setup");
   const [site, setSite] = useState<StudioSite>({
@@ -98,6 +101,39 @@ export function StudioWorkbench({
   const [sunshineStatus, setSunshineStatus] = useState<{ state: "loading" | "failed"; county: string } | null>(null);
   const [activeTemplateId, setActiveTemplateId] = useState<string | null>(null);
   const [templateToast, setTemplateToast] = useState<string | null>(null);
+
+  const handleApplyTemplate = (tpl: IndustryTemplate) => {
+    setActiveTemplateId(tpl.id);
+    setSite(current => ({
+      ...current,
+      projectName: current.projectName && current.projectName !== "Design studio option" ? current.projectName : `${tpl.name} Solar`,
+      surface: tpl.surface,
+    }));
+    setLoad({
+      presetId: "custom",
+      kwByHour: [...tpl.kwByHour],
+      growthPctPerYear: 3,
+      designYears: 0,
+    });
+    if (tpl.ev) {
+      setEv({ ...tpl.ev });
+    } else {
+      setEv({ chargerCount: 0, chargerPowerKw: 7, daytimeFlexibleKwh: 0, eveningKwh: 0 });
+    }
+    setDraft(current => ({
+      ...current,
+      dailyLoadKwh: tpl.dailyKwh,
+      peakLoadKw: tpl.peakKw,
+      essentialLoadKw: tpl.essentialKw,
+      backupHours: tpl.backupHours,
+      architecture: tpl.architecture,
+      gridAvailable: tpl.gridAvailable,
+      measuredLoadKwByHour: [...tpl.kwByHour],
+      measuredLoadSource: `template:${tpl.id}`,
+    }));
+    setTemplateToast(`Applied template: ${tpl.name}`);
+    window.setTimeout(() => setTemplateToast(null), 4000);
+  };
 
   // Restore this browser's last Studio session once, or load existing project data.
   useEffect(() => {
@@ -128,6 +164,16 @@ export function StudioWorkbench({
       }
       setRestored(true);
       return;
+    }
+
+    if (initialTemplateId && !loadedProject) {
+      const match = INDUSTRY_TEMPLATES.find(t => t.id === initialTemplateId);
+      if (match) {
+        handleApplyTemplate(match);
+        setRestored(true);
+        setStorageOk(true);
+        return;
+      }
     }
 
     const saved = readSaved();
@@ -251,39 +297,6 @@ export function StudioWorkbench({
     runsM: { pvString: draft.pvStringRunM, dcMain: draft.dcMainRunM, acOutput: draft.acRunM, battery: draft.batteryRunM },
   } : null, [run, site.projectName, site.siteName, county, live.draft, draft]);
 
-  const applyTemplate = (tpl: IndustryTemplate) => {
-    setActiveTemplateId(tpl.id);
-    setSite(current => ({
-      ...current,
-      projectName: current.projectName && current.projectName !== "Design studio option" ? current.projectName : `${tpl.name} Solar`,
-      surface: tpl.surface,
-    }));
-    setLoad({
-      presetId: "custom",
-      kwByHour: [...tpl.kwByHour],
-      growthPctPerYear: 3,
-      designYears: 0,
-    });
-    if (tpl.ev) {
-      setEv({ ...tpl.ev });
-    } else {
-      setEv({ chargerCount: 0, chargerPowerKw: 7, daytimeFlexibleKwh: 0, eveningKwh: 0 });
-    }
-    setDraft(current => ({
-      ...current,
-      dailyLoadKwh: tpl.dailyKwh,
-      peakLoadKw: tpl.peakKw,
-      essentialLoadKw: tpl.essentialKw,
-      backupHours: tpl.backupHours,
-      architecture: tpl.architecture,
-      gridAvailable: tpl.gridAvailable,
-      measuredLoadKwByHour: [...tpl.kwByHour],
-      measuredLoadSource: `template:${tpl.id}`,
-    }));
-    setTemplateToast(`Applied template: ${tpl.name}`);
-    window.setTimeout(() => setTemplateToast(null), 4000);
-  };
-
   return (
     <div className="studio">
       <nav className="studio-steps" aria-label="Studio stages">
@@ -349,7 +362,7 @@ export function StudioWorkbench({
                 <Link href={`/workspace/projects/${loadedProject.id}`}>Back to project overview</Link>
               </div>
             )}
-            <IndustryTemplatesBar onSelect={applyTemplate} activeId={activeTemplateId} />
+            <IndustryTemplatesBar onSelect={handleApplyTemplate} activeId={activeTemplateId} />
             {templateToast && <div className="studio-map-toast" role="status">{templateToast}</div>}
             <div className="studio-field-grid">
               <label className="studio-field"><span>Project name</span><input value={site.projectName} maxLength={120} onChange={event => setSite({ ...site, projectName: event.target.value })} placeholder="Kisumu Health Centre solar" /></label>

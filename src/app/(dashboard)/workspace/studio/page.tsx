@@ -18,14 +18,14 @@ export const metadata = { title: "Design studio" };
 export default async function StudioPage({
   searchParams,
 }: {
-  searchParams: Promise<{ customer?: string; project?: string; scenario?: string }>;
+  searchParams: Promise<{ customer?: string; project?: string; scenario?: string; template?: string }>;
 }) {
   const context = await getWorkspaceContext();
   const organization = context?.organization;
   if (!context || !organization) redirect("/auth/sign-in");
 
   const queryParams = await searchParams;
-  const { customer: customerParam } = queryParams;
+  const { customer: customerParam, template: templateParam } = queryParams;
   const targetScenarioId = queryParams.project || queryParams.scenario;
 
   const [data, scenarioLookup, customerLookup] = await Promise.all([
@@ -90,6 +90,7 @@ export default async function StudioPage({
         organizationName={organization.name}
         customer={customer}
         loadedProject={loadedProject}
+        initialTemplateId={templateParam}
       />
     </main>
   );

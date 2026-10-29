@@ -10,6 +10,9 @@ import { NewSiteForm } from "@/features/workspace/components/new-site-form";
 import { CustomerForm } from "@/features/customers/components/customer-form";
 import { listCustomers } from "@/features/customers/queries";
 import { customersReady } from "@/features/customers/availability";
+import { mostActionableScenario } from "@/features/workspace/scenario-queries";
+import { nextStepFor, presentNextStep } from "@/features/workspace/next-step";
+import { optionLabel } from "@/features/workspace/option-label";
 import { CookieSettingsLink } from "@/features/privacy-consent/components/CookieSettingsLink";
 import styles from "./page.module.css";
 
@@ -36,12 +39,17 @@ async function HomeContent({
       getOverviewStats(organization.id),
       listCustomers(organization.id),
       customersReady(),
+      mostActionableScenario(organization.id),
     ]),
   );
   if (!result.ok) return <DegradedNotice />;
-  const [stats, customerList, customersEnabled] = result.data;
+  const [stats, customerList, customersEnabled, heroScenario] = result.data;
   const canCreate = organization.role !== "viewer";
   const customerOptions = customerList.map(({ id, name }) => ({ id, name }));
+
+  const resumeView = heroScenario ? presentNextStep(nextStepFor(heroScenario)) : null;
+  const resumeHref = resumeView?.primary?.href ?? (heroScenario ? `/workspace/projects/${heroScenario.id}` : "/workspace/projects");
+  const resumeActionLabel = resumeView?.primary?.label ?? "Resume project";
 
   return (
     <>
@@ -65,21 +73,62 @@ async function HomeContent({
             <strong>{customerList.length}</strong>
           </div>
         )}
+        <div className="home-stat-chip market-pulse" title="EPRA gazetted commercial Time-of-Use rates">
+          <span className="market-pulse-dot" aria-hidden="true" />
+          <span>EPRA / KPLC:</span>
+          <strong>KES 12.50 / 19.80 TOU</strong>
+        </div>
       </div>
+
+      {/* 1-Line Quick Resume Bar for Returning Planners */}
+      {heroScenario && (
+        <div className="home-resume-bar" aria-label="Resume recent project">
+          <span className="home-resume-badge">Resume recent</span>
+          <Link href={resumeHref} className="home-resume-link">
+            <strong>{optionLabel(heroScenario.siteName, heroScenario.name)}</strong>
+            <span className="home-resume-action">{resumeActionLabel} →</span>
+          </Link>
+        </div>
+      )}
+
+      {/* Sample Commercial Project Banner for First-Time Users */}
+      {stats.siteCount === 0 && (
+        <div className="home-sample-banner" aria-label="Explore sample commercial project">
+          <div className="home-sample-content">
+            <span className="home-sample-badge">First time in StimaPulse?</span>
+            <h3>Explore a pre-sized commercial solar project</h3>
+            <p>Inspect a 50 kW Hospital hybrid system with satellite rooftop layout, 24h demand curve, single-line diagram, and client proposal.</p>
+          </div>
+          <Link href="/workspace/studio?template=hospital-50kw" className="primary-button home-sample-action">
+            Explore sample in Studio →
+          </Link>
+        </div>
+      )}
 
       {/* 3-Card Planning Pathways Launchpad */}
       {canCreate && (
         <section className="home-launchpad" aria-label="Planning pathways">
-          <Link href="/workspace/studio" className="home-launch-card featured">
+          <div className="home-launch-card featured">
             <div className="home-launch-top">
               <span className="home-launch-pill">Interactive Map</span>
             </div>
-            <h3 className="home-launch-title">Visual Design Studio</h3>
-            <p className="home-launch-desc">
-              Draw roof polygons on satellite imagery, size solar and batteries, and get instant equipment quick quotes.
-            </p>
-            <span className="home-launch-action">Open Visual Studio →</span>
-          </Link>
+            <Link href="/workspace/studio" className="home-launch-main-link">
+              <h3 className="home-launch-title">Visual Design Studio</h3>
+              <p className="home-launch-desc">
+                Draw roof polygons on satellite imagery, size solar and batteries, and get instant equipment quick quotes.
+              </p>
+            </Link>
+            <div className="home-launch-presets">
+              <span className="home-launch-preset-label">1-click starter presets:</span>
+              <div className="home-launch-preset-tags">
+                <Link href="/workspace/studio?template=hospital-50kw" className="home-preset-tag">50kW Hospital</Link>
+                <Link href="/workspace/studio?template=tea-factory-100kw" className="home-preset-tag">100kW Tea Factory</Link>
+                <Link href="/workspace/studio?template=school-20kw" className="home-preset-tag">20kW School</Link>
+                <Link href="/workspace/studio?template=petrol-station-15kw" className="home-preset-tag">15kW Petrol Mart</Link>
+              </div>
+            </div>
+            <Link href="/workspace/studio" className="home-launch-action">Open Visual Studio →</Link>
+          </div>
 
           <Link href="/workspace/quick-sizing" className="home-launch-card">
             <div className="home-launch-top">
