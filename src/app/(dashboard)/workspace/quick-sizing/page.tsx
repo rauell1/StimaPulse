@@ -14,18 +14,19 @@ import { LevelEyebrow, LevelNote } from "@/features/workspace/components/level-b
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Quick quote" };
 
-export default async function QuickSizingPage({ searchParams }: { searchParams: Promise<{ kw?: string; backup?: string; tariff?: string }> }) {
+export default async function QuickSizingPage({ searchParams }: { searchParams: Promise<{ kw?: string; backup?: string; tariff?: string; site?: string }> }) {
   const context = await getWorkspaceContext();
   const organization = context?.organization;
   if (!context || !organization) redirect("/auth/sign-in");
 
+  const queryParams = await searchParams;
   const data = await safeQuery("quick sizing", () =>
     Promise.all([listSites(organization.id), listApprovedTariffs(organization.id), loadSizingCatalog(organization.id, "KE")]),
   );
   if (!data.ok) return <DegradedNotice />;
   const [sites, approvedTariffs, catalog] = data.data;
   const tariff = approvedTariffs.KE?.rateMajor ?? 0;
-  const questions = questionsFromQuery(await searchParams);
+  const questions = questionsFromQuery(queryParams);
   let initialInputs;
   try {
     initialInputs = questions ? estimateInputs(catalog, { ...questions, tariffMajor: questions.tariffMajor || tariff }) : undefined;
@@ -44,7 +45,7 @@ export default async function QuickSizingPage({ searchParams }: { searchParams: 
         </p>
         <LevelNote level={2} />
       </header>
-      <QuickSizing catalog={catalog} baseDraft={defaultDraft()} defaultTariffMajor={tariff} initialInputs={initialInputs} projects={projects} />
+      <QuickSizing catalog={catalog} baseDraft={defaultDraft()} defaultTariffMajor={tariff} initialInputs={initialInputs} projects={projects} initialProjectId={queryParams.site} />
     </main>
   );
 }

@@ -138,7 +138,64 @@ function StepIdentity({
   );
 }
 
-// ── Step 2: System selection ──────────────────────────────────────────────────
+// ── Step 2: Pathway and system selection ────────────────────────────────────────
+
+export type ProjectPathway = "studio" | "plan" | "quick-sizing";
+
+const PATHWAYS = [
+  {
+    id: "studio" as const,
+    label: "Visual Design Studio",
+    tag: "Recommended",
+    icon: "🗺️",
+    description: "Draw roof polygons on satellite maps, customize 24h curve, and get instant quotes.",
+  },
+  {
+    id: "plan" as const,
+    label: "Full 8,760h Assessment",
+    tag: "Bankable",
+    icon: "📊",
+    description: "Hourly simulation against gazetted KPLC tariffs, generator curves, and bankable reports.",
+  },
+  {
+    id: "quick-sizing" as const,
+    label: "Quick Sizing Ballpark",
+    tag: "1-Min Ballpark",
+    icon: "⚡",
+    description: "Instant estimate of CapEx, equipment, and payback directly from monthly electricity bills.",
+  },
+] as const;
+
+function PathwayCard({
+  pathway,
+  selected,
+  onSelect,
+}: {
+  pathway: (typeof PATHWAYS)[number];
+  selected: boolean;
+  onSelect: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className={`pathway-card${selected ? " pathway-card-selected" : ""}`}
+      onClick={onSelect}
+      aria-pressed={selected}
+    >
+      <div className="pathway-card-top">
+        <span className="pathway-card-icon" aria-hidden="true">{pathway.icon}</span>
+        <span className={`pathway-card-check${selected ? " visible" : ""}`} aria-hidden="true">✓</span>
+      </div>
+      <div className="pathway-card-body">
+        <div className="pathway-card-title-row">
+          <strong>{pathway.label}</strong>
+          {pathway.tag && <span className="pathway-card-badge">{pathway.tag}</span>}
+        </div>
+        <p>{pathway.description}</p>
+      </div>
+    </button>
+  );
+}
 
 function SystemCard({
   system,
@@ -170,12 +227,16 @@ function SystemCard({
 }
 
 function StepSystems({
+  pathway,
+  onSelectPathway,
   selected,
   onToggle,
   onBack,
   pending,
   error,
 }: {
+  pathway: ProjectPathway;
+  onSelectPathway: (pathway: ProjectPathway) => void;
   selected: Set<SystemId>;
   onToggle: (id: SystemId) => void;
   onBack: () => void;
@@ -186,19 +247,37 @@ function StepSystems({
     <div className="wizard-step">
       <div className="wizard-step-header">
         <span className="wizard-step-num">2 of 2</span>
-        <h2>What should this project include?</h2>
-        <p className="ws-muted">Choose what you want to plan. You can change this later.</p>
+        <h2>How would you like to design?</h2>
+        <p className="ws-muted">Select where to start. You can switch between tools anytime.</p>
       </div>
 
-      <div className="system-card-grid">
-        {AVAILABLE_SYSTEMS.map((system) => (
-          <SystemCard
-            key={system.id}
-            system={system}
-            selected={selected.has(system.id)}
-            onToggle={() => onToggle(system.id)}
+      <div className="pathway-card-grid">
+        {PATHWAYS.map((p) => (
+          <PathwayCard
+            key={p.id}
+            pathway={p}
+            selected={pathway === p.id}
+            onSelect={() => onSelectPathway(p.id)}
           />
         ))}
+      </div>
+
+      <div className="wizard-systems-section">
+        <details className="wizard-systems-details">
+          <summary className="wizard-systems-summary">
+            Customize included systems ({selected.size} active)
+          </summary>
+          <div className="system-card-grid" style={{ marginTop: "12px" }}>
+            {AVAILABLE_SYSTEMS.map((system) => (
+              <SystemCard
+                key={system.id}
+                system={system}
+                selected={selected.has(system.id)}
+                onToggle={() => onToggle(system.id)}
+              />
+            ))}
+          </div>
+        </details>
       </div>
 
       {selected.size === 0 && (
@@ -242,9 +321,17 @@ export function NewSiteForm({
   const [step, setStep] = useState<1 | 2>(1);
   const [name, setName] = useState("");
   const [countryCode, setCountryCode] = useState("KE");
-  const [selected, setSelected] = useState<Set<SystemId>>(new Set(["solarEnabled"]));
+  const [pathway, setPathway] = useState<ProjectPathway>("studio");
+  const [selected, setSelected] = useState<Set<SystemId>>(new Set(["solarEnabled", "gridEnabled"]));
 
   const market = SUPPORTED_MARKETS.find((m) => m.countryCode === countryCode);
+
+  function handleSelectPathway(p: ProjectPathway) {
+    setPathway(p);
+    if (p === "studio" || p === "quick-sizing") {
+      setSelected((prev) => new Set([...prev, "solarEnabled", "gridEnabled"]));
+    }
+  }
 
   function toggle(id: SystemId) {
     setSelected((prev) => {
@@ -262,6 +349,7 @@ export function NewSiteForm({
       <input type="hidden" name="timezone" value={market?.timezone ?? ""} />
       <input type="hidden" name="customerId" value={customerChoice} />
       <input type="hidden" name="newCustomerName" value={customerChoice === "new" ? newCustomerName : ""} />
+      <input type="hidden" name="pathway" value={pathway} />
       {AVAILABLE_SYSTEMS.map((system) => (
         <input
           key={system.id}
@@ -292,6 +380,8 @@ export function NewSiteForm({
         />
       ) : (
         <StepSystems
+          pathway={pathway}
+          onSelectPathway={handleSelectPathway}
           selected={selected}
           onToggle={toggle}
           onBack={() => setStep(1)}

@@ -31,6 +31,7 @@ export function QuickSizing({
   defaultTariffMajor,
   initialInputs,
   projects,
+  initialProjectId,
 }: {
   catalog: SizingCatalog;
   baseDraft: PlanDraft;
@@ -38,10 +39,13 @@ export function QuickSizing({
   /** Answers carried over from the estimate on Home. */
   initialInputs?: QuickInputs;
   projects: QuickSizingProject[];
+  initialProjectId?: string;
 }) {
   const router = useRouter();
   const [inputs, setInputs] = useState<QuickInputs>(() => initialInputs ?? defaultQuickInputs(catalog, defaultTariffMajor));
-  const [projectId, setProjectId] = useState(projects[0]?.id ?? "");
+  const [projectId, setProjectId] = useState(() =>
+    initialProjectId && projects.some(p => p.id === initialProjectId) ? initialProjectId : (projects[0]?.id ?? "")
+  );
   const [handoff, setHandoff] = useState<{ busy: boolean; error: string | null }>({ busy: false, error: null });
 
   function update(patch: Partial<QuickInputs>) {

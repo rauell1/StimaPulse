@@ -3,7 +3,7 @@ import { listApprovedTariffs } from "@/features/decision-platform/queries";
 import { StudioWorkbench } from "@/features/studio/components/studio-workbench";
 import { DegradedNotice } from "@/features/workspace/components/degraded-notice";
 import { defaultDraft } from "@/features/workspace/plan-draft";
-import { getWorkspaceContext } from "@/features/workspace/queries";
+import { getWorkspaceContext, listSites } from "@/features/workspace/queries";
 import { safeQuery } from "@/features/workspace/safe-query";
 import { listScenarios, getScenario } from "@/features/workspace/scenario-queries";
 import { loadSizingCatalog } from "@/features/workspace/sizing-catalog-source";
@@ -18,17 +18,17 @@ export const metadata = { title: "Design studio" };
 export default async function StudioPage({
   searchParams,
 }: {
-  searchParams: Promise<{ customer?: string; project?: string; scenario?: string; template?: string }>;
+  searchParams: Promise<{ customer?: string; project?: string; scenario?: string; template?: string; site?: string }>;
 }) {
   const context = await getWorkspaceContext();
   const organization = context?.organization;
   if (!context || !organization) redirect("/auth/sign-in");
 
   const queryParams = await searchParams;
-  const { customer: customerParam, template: templateParam } = queryParams;
+  const { customer: customerParam, template: templateParam, site: siteParam } = queryParams;
   const targetScenarioId = queryParams.project || queryParams.scenario;
 
-  const [data, scenarioLookup, customerLookup] = await Promise.all([
+  const [data, scenarioLookup, customerLookup, sitesLookup] = await Promise.all([
     safeQuery("studio data", () =>
       Promise.all([
         loadSizingCatalog(organization.id, "KE"),
@@ -41,6 +41,9 @@ export default async function StudioPage({
       : Promise.resolve(null),
     customerParam && z.uuid().safeParse(customerParam).success
       ? safeQuery("studio customer", () => getCustomer(organization.id, customerParam))
+      : Promise.resolve(null),
+    siteParam && z.uuid().safeParse(siteParam).success
+      ? safeQuery("studio site lookup", () => listSites(organization.id))
       : Promise.resolve(null),
   ]);
 
@@ -58,9 +61,23 @@ export default async function StudioPage({
       }
     : null;
 
+  const matchedSite = sitesLookup?.ok && siteParam
+    ? sitesLookup.data.find(s => s.id === siteParam)
+    : null;
+
+  const initialSite = matchedSite
+    ? {
+        id: matchedSite.id,
+        name: matchedSite.name,
+        customer: matchedSite.customerId && matchedSite.customerName
+          ? { id: matchedSite.customerId, name: matchedSite.customerName }
+          : null,
+      }
+    : null;
+
   const customer = customerLookup?.ok && customerLookup.data
     ? { id: customerLookup.data.id, name: customerLookup.data.name }
-    : loadedProject?.customer ?? null;
+    : initialSite?.customer ?? loadedProject?.customer ?? null;
 
   const rate = approvedTariffs.KE?.rateMajor ?? 0;
   const defaultBaseDraft = { ...defaultDraft(), offPeakPriceMajor: rate, peakPriceMajor: rate };
@@ -91,6 +108,7 @@ export default async function StudioPage({
         customer={customer}
         loadedProject={loadedProject}
         initialTemplateId={templateParam}
+        initialSite={initialSite}
       />
     </main>
   );

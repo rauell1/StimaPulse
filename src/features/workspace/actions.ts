@@ -250,11 +250,23 @@ export async function createSiteAction(
   revalidatePath("/workspace");
   revalidatePath("/workspace/projects");
   revalidatePath("/workspace/customers", "layout");
-  // Take the user straight to the next useful step for the new project
-  // instead of back to the list they just came from.
+  // Take the user straight to their chosen design pathway for the new project.
+  const rawPathway = formData.get("pathway")?.toString();
+  const pathway = rawPathway === "studio" || rawPathway === "quick-sizing" ? rawPathway : "plan";
   const { gridEnabled, solarEnabled, evChargingEnabled, waterPumpingEnabled } = parsed.data;
-  if (gridEnabled || solarEnabled || evChargingEnabled) redirect(`/workspace/plan?site=${siteId}`);
-  if (waterPumpingEnabled) redirect(`/workspace/water?site=${encodeURIComponent(siteId)}`);
+
+  if (pathway === "studio" && (solarEnabled || gridEnabled)) {
+    redirect(`/workspace/studio?site=${encodeURIComponent(siteId)}`);
+  }
+  if (pathway === "quick-sizing" && (solarEnabled || gridEnabled)) {
+    redirect(`/workspace/quick-sizing?site=${encodeURIComponent(siteId)}`);
+  }
+  if (gridEnabled || solarEnabled || evChargingEnabled) {
+    redirect(`/workspace/plan?site=${encodeURIComponent(siteId)}`);
+  }
+  if (waterPumpingEnabled) {
+    redirect(`/workspace/water?site=${encodeURIComponent(siteId)}`);
+  }
   redirect("/workspace/projects");
 }
 

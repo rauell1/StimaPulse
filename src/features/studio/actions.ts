@@ -105,31 +105,33 @@ export async function saveStudioProjectAction(input: unknown): Promise<StudioSav
   }
 
   const market = marketFor(draft.countryCode);
-  const siteId = crypto.randomUUID();
-  try {
-    await db().batch([
-      db().insert(sites).values({
-        id: siteId,
-        organizationId,
-        ...(customerId ? { customerId } : {}),
-        name: projectName,
-        countryCode: market.countryCode,
-        timezone: market.timezone,
-        gridEnabled: draft.gridAvailable,
-        solarEnabled: true,
-        evChargingEnabled: draft.evChargerCount > 0,
-        waterPumpingEnabled: false,
-        waterSourceType: null,
-      }),
-      db().insert(auditEvents).values({ organizationId, authUserId: session.user.id, action: "site.create", subjectType: "site", subjectId: siteId, metadata: { source: "design-studio" } }),
-    ]);
-  } catch (error) {
-    if (isUniqueViolation(error, "sites_org_name_unique")) {
-      const message = "A project with that name already exists. Choose another name.";
-      return { error: message, nameError: message };
+  const siteId = existingSiteId ?? crypto.randomUUID();
+  if (!existingSiteId) {
+    try {
+      await db().batch([
+        db().insert(sites).values({
+          id: siteId,
+          organizationId,
+          ...(customerId ? { customerId } : {}),
+          name: projectName,
+          countryCode: market.countryCode,
+          timezone: market.timezone,
+          gridEnabled: draft.gridAvailable,
+          solarEnabled: true,
+          evChargingEnabled: draft.evChargerCount > 0,
+          waterPumpingEnabled: false,
+          waterSourceType: null,
+        }),
+        db().insert(auditEvents).values({ organizationId, authUserId: session.user.id, action: "site.create", subjectType: "site", subjectId: siteId, metadata: { source: "design-studio" } }),
+      ]);
+    } catch (error) {
+      if (isUniqueViolation(error, "sites_org_name_unique")) {
+        const message = "A project with that name already exists. Choose another name.";
+        return { error: message, nameError: message };
+      }
+      logger.error("studio: project create failed", { reason: error instanceof Error ? error.message : "unknown" });
+      return { error: "We couldn't save the project. Please try again." };
     }
-    logger.error("studio: project create failed", { reason: error instanceof Error ? error.message : "unknown" });
-    return { error: "We couldn't save the project. Please try again." };
   }
 
   const form = new FormData();

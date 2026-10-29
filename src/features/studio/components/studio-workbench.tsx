@@ -52,6 +52,8 @@ interface Props {
   loadedProject?: LoadedStudioProject | null;
   /** When opened with an industry preset template ID (e.g. 'hospital-50kw'). */
   initialTemplateId?: string | null;
+  /** When opened directly from a created project site. */
+  initialSite?: { id: string; name: string; customer?: { id: string; name: string } | null } | null;
 }
 
 const STORAGE_KEY = "stimapulse.studio.v1";
@@ -78,11 +80,14 @@ export function StudioWorkbench({
   customer = null,
   loadedProject = null,
   initialTemplateId = null,
+  initialSite = null,
 }: Props) {
   const [step, setStep] = useState<StudioStepId>("project-setup");
+  const effectiveSiteId = loadedProject?.siteId ?? initialSite?.id;
+  const effectiveCustomer = customer ?? initialSite?.customer ?? loadedProject?.customer ?? null;
   const [site, setSite] = useState<StudioSite>({
     projectName: loadedProject?.name ?? "",
-    siteName: loadedProject?.siteName ?? "",
+    siteName: loadedProject?.siteName ?? initialSite?.name ?? "",
     surface: "rooftop",
     ring: [],
   });
@@ -348,9 +353,9 @@ export function StudioWorkbench({
             projectName={site.projectName}
             onNameChange={projectName => setSite(current => ({ ...current, projectName }))}
             disabledReason={live.error}
-            customerId={customer?.id}
+            customerId={effectiveCustomer?.id}
             existingScenarioId={loadedProject?.id}
-            existingSiteId={loadedProject?.siteId}
+            existingSiteId={effectiveSiteId}
           />
         </header>
 
@@ -360,6 +365,11 @@ export function StudioWorkbench({
               <div className="studio-loaded-project-banner" role="status">
                 <span>Visual Designer for <strong>{loadedProject.name}</strong> ({loadedProject.siteName})</span>
                 <Link href={`/workspace/projects/${loadedProject.id}`}>Back to project overview</Link>
+              </div>
+            )}
+            {initialSite && !loadedProject && (
+              <div className="studio-loaded-project-banner" role="status">
+                <span>Designing for site <strong>{initialSite.name}</strong>{initialSite.customer ? ` (${initialSite.customer.name})` : ""}</span>
               </div>
             )}
             <IndustryTemplatesBar onSelect={handleApplyTemplate} activeId={activeTemplateId} />
@@ -535,9 +545,9 @@ export function StudioWorkbench({
                   projectName={site.projectName}
                   onNameChange={projectName => setSite(current => ({ ...current, projectName }))}
                   disabledReason={live.error}
-                  customerId={customer?.id}
+                  customerId={effectiveCustomer?.id}
                   existingScenarioId={loadedProject?.id}
-                  existingSiteId={loadedProject?.siteId}
+                  existingSiteId={effectiveSiteId}
                 />
               </div>
             </div>
@@ -576,9 +586,9 @@ export function StudioWorkbench({
                 projectName={site.projectName}
                 onNameChange={projectName => setSite(current => ({ ...current, projectName }))}
                 disabledReason={live.error}
-                customerId={customer?.id}
+                customerId={effectiveCustomer?.id}
                 existingScenarioId={loadedProject?.id}
-                existingSiteId={loadedProject?.siteId}
+                existingSiteId={effectiveSiteId}
               />
             )}
           </div>
