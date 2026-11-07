@@ -5,9 +5,8 @@ const mockUsePrivacyConsent = vi.fn();
 vi.mock("react", async (importOriginal) => ({
   ...(await importOriginal<typeof import("react")>()),
   useState: <T,>(initial: T) => [initial, () => undefined],
-  useEffect: (fn: () => void) => {
-    fn();
-  },
+  // Rendered as in the browser after hydration.
+  useSyncExternalStore: <T,>(_subscribe: unknown, getSnapshot: () => T) => getSnapshot(),
 }));
 
 vi.mock("../context/PrivacyConsentContext", () => ({

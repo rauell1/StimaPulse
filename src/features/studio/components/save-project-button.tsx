@@ -62,7 +62,7 @@ export function SaveProjectButton({
             <span>Project name</span>
             <input value={projectName} maxLength={200} autoFocus onChange={event => onNameChange(event.target.value)} placeholder="Kisumu Health Centre solar" aria-invalid={error ? true : undefined} aria-describedby={error ? "studio-save-error" : undefined} />
           </label>
-          <label className="studio-checkbox" style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginTop: "0.5rem", cursor: "pointer", fontSize: "0.875rem" }}>
+          <label className="studio-checkbox">
             <input
               type="checkbox"
               checked={calculateImmediately}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 interface SearchItem {
@@ -117,6 +117,12 @@ export function WorkspaceQuickSearch() {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
+  // Every opening starts from an empty search with the first result selected.
+  const openPalette = useCallback(() => {
+    setQuery("");
+    setSelectedIndex(0);
+    setOpen(true);
+  }, []);
 
   // Keyboard shortcut listener (Ctrl+K or Cmd+K)
   useEffect(() => {
@@ -124,24 +130,21 @@ export function WorkspaceQuickSearch() {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setOpen((prev) => !prev);
+        if (open) setOpen(false);
+        else openPalette();
       } else if (e.key === "Escape" && open) {
         setOpen(false);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [open]);
+  }, [open, openPalette]);
 
   // Focus input on open
   useEffect(() => {
-    if (open) {
-      setQuery("");
-      setSelectedIndex(0);
-      if (typeof window !== "undefined") {
-        window.setTimeout(() => inputRef.current?.focus(), 50);
-      }
-    }
+    if (!open) return;
+    const timer = window.setTimeout(() => inputRef.current?.focus(), 50);
+    return () => window.clearTimeout(timer);
   }, [open]);
 
   // Filter items based on query
@@ -183,7 +186,7 @@ export function WorkspaceQuickSearch() {
       <button
         type="button"
         className="ws-quick-search-trigger"
-        onClick={() => setOpen(true)}
+        onClick={openPalette}
         aria-label="Quick search and jump to tools"
         title="Quick search (Ctrl+K)"
       >

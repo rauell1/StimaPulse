@@ -3218,3 +3218,5 @@ main [stop-color="#a3a39a" i]{stop-color:light-dark(#a3a39a,#6b6c64)}
 .ws-quick-search-footer{display:flex;align-items:center;gap:16px;padding:10px 16px;border-top:1px solid var(--line);background:var(--paper);font-size:var(--text-2xs);color:var(--muted)}
 .ws-quick-search-footer kbd{font-family:monospace;font-size:10px;padding:1px 4px;border-radius:3px;border:1px solid var(--line);background:var(--surface)}
 
+.wizard-systems-grid{margin-top:12px}
+.workflow-stage-busy{padding:8px 16px}

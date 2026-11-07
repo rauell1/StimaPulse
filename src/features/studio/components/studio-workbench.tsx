@@ -142,6 +142,7 @@ export function StudioWorkbench({
 
   // Restore this browser's last Studio session once, or load existing project data.
   useEffect(() => {
+    /* eslint-disable react-hooks/set-state-in-effect -- one-time hydration from the saved project or browser storage */
     if (loadedProject) {
       setSite(current => ({
         ...current,
@@ -182,7 +183,6 @@ export function StudioWorkbench({
     }
 
     const saved = readSaved();
-    /* eslint-disable react-hooks/set-state-in-effect -- one-time hydration from browser storage */
     if (saved?.site) setSite(saved.site);
     if (saved?.load?.kwByHour?.length === 24) setLoad(saved.load);
     if (saved?.ev) setEv(saved.ev);
@@ -192,7 +192,7 @@ export function StudioWorkbench({
     try { window.localStorage.setItem(`${STORAGE_KEY}.probe`, "1"); window.localStorage.removeItem(`${STORAGE_KEY}.probe`); setStorageOk(true); } catch { setStorageOk(false); }
     setRestored(true);
     /* eslint-enable react-hooks/set-state-in-effect */
-  }, [initialDraft, loadedProject]);
+  }, [initialDraft, loadedProject, initialTemplateId]);
   useEffect(() => {
     if (!restored) return;
     try {
@@ -535,8 +535,8 @@ export function StudioWorkbench({
               <div className="studio-handoff-banner">
                 <div>
                   <span className="studio-workflow-pill">Stage 2 Next Step</span>
-                  <h3 style={{ margin: "4px 0 6px", fontSize: "1.1rem" }}>Generate Bankable Client Proposal</h3>
-                  <p className="studio-note" style={{ margin: 0 }}>
+                  <h3 className="studio-handoff-title">Generate Bankable Client Proposal</h3>
+                  <p className="studio-note studio-handoff-note">
                     Save this design to launch the authoritative 8,760-hour simulation with verified EPRA tariffs, branded PDF proposals, and WhatsApp video deliverables.
                   </p>
                 </div>

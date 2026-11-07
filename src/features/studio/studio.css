@@ -355,3 +355,6 @@ body:has(.studio-page) .assistant-trigger{bottom:96px}
 .studio-handoff-banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:20px;border:1px solid #a4ceb8;border-radius:var(--radius-md);background:linear-gradient(180deg,#f7fbf9 0%,var(--surface) 100%)}
 .studio-handoff-banner .studio-save{margin-left:auto}
 
+.studio-checkbox{display:flex;align-items:center;gap:8px;margin-top:8px;cursor:pointer;font-size:var(--text-sm)}
+.studio-handoff-title{margin:4px 0 6px;font-size:1.1rem}
+.studio-handoff-note{margin:0}

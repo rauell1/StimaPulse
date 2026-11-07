@@ -267,7 +267,7 @@ function StepSystems({
           <summary className="wizard-systems-summary">
             Customize included systems ({selected.size} active)
           </summary>
-          <div className="system-card-grid" style={{ marginTop: "12px" }}>
+          <div className="system-card-grid wizard-systems-grid">
             {AVAILABLE_SYSTEMS.map((system) => (
               <SystemCard
                 key={system.id}

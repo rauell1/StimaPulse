@@ -20,7 +20,6 @@ export function QuickQuotePanel({
   catalog,
   draft,
   onDraftChange,
-  capacity,
   annualSavingsMajor,
   paybackYears,
 }: Props) {
@@ -31,10 +30,6 @@ export function QuickQuotePanel({
   const panelBrands = Array.from(new Set(catalog.panels.map((p) => p.brand))).filter(Boolean).sort();
   const inverterBrands = Array.from(new Set(catalog.inverters.map((i) => i.brand))).filter(Boolean).sort();
   const batteryBrands = Array.from(new Set(catalog.batteries.map((b) => b.brand))).filter(Boolean).sort();
-
-  const activePanelBrand = sizing.pv.panel.brand;
-  const activeInverterBrand = sizing.inverter.product.brand;
-  const activeBatteryBrand = sizing.battery.product?.brand ?? "";
 
   const pvCost = sizing.bom.lineItems.find((item) => item.itemId.startsWith("pv-"))?.total ?? (sizing.pv.panelCount * sizing.pv.panel.price);
   const inverterCost = sizing.bom.lineItems.find((item) => item.itemId.startsWith("inv-"))?.total ?? (sizing.inverter.units * sizing.inverter.product.price);
