@@ -17,6 +17,7 @@ county-smart sunshine, a calmer stepper and a phone layout.
 | Area | Where | Notes |
 | --- | --- | --- |
 | Seven plain steps: Your site, Power use, Sunshine, Your system, Prices, Results, Drawing and quotes | `src/features/studio/components/studio-workbench.tsx`, `src/features/studio/types.ts` | Each step opens with one plain sentence; engineering detail sits under "details" (docs/VISUAL_GUIDE.md standard). |
+| Sizing sheet (one-page live workbook view) | `src/features/studio/use-studio-design.ts`, `components/sizing-sheet.tsx`, `components/sheet/`, `sheet-helpers.ts` | **Steps \| Sheet** toggle at the top of the Studio (`?layout=sheet` and localStorage). Shows Panels A to E and a sticky Live Result column on one page, debounces the 8,760-hour simulation as you type, and supports manual overrides with "Back to automatic" and editable quotation extras. |
 | Site map and area to capacity | `src/features/studio/geo.ts`, `components/site-map.tsx` | Dependency-free Web Mercator tiles (Esri imagery, OpenStreetMap streets). Spherical area matches `@turf/area`. |
 | Area cap in sizing | `SizingRequest.siteMaxPvKwp`, `PlanDraft.siteMaxPvKwp` | Optional; absent means no change to sizing. |
 | Load builder with presets, growth and EV charging | `components/load-profile-editor.tsx`, `load-presets.ts` | Six presets including an EV depot and boda swap preset. |
@@ -42,8 +43,7 @@ county-smart sunshine, a calmer stepper and a phone layout.
 Everything below is known and deliberately out of the first release. Each
 item says what is missing, why it matters, and where the work would go.
 
-**Sizing sheet (one-page, live, overridable view of the same design):** handed
-over to Argon in [`docs/handover/ARGON_SIZING_SHEET.md`](handover/ARGON_SIZING_SHEET.md).
+**Sizing sheet (one-page, live, overridable view of the same design):** implemented in `src/features/studio/components/sizing-sheet.tsx` per [`docs/handover/ARGON_SIZING_SHEET.md`](handover/ARGON_SIZING_SHEET.md).
 
 ### 1. Verification and release
 

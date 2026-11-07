@@ -1,0 +1,342 @@
+"use client";
+
+import { COUNTIES, type County } from "../../county-sunshine";
+import { polygonAreaM2, type AreaCapacity, type LngLat } from "../../geo";
+import { INDUSTRY_TEMPLATES, type IndustryTemplate } from "../../industry-templates";
+import { LOAD_PRESETS, presetCurve } from "../../load-presets";
+import { reshapeLoadToPeakKw, scaleLoadToDailyKwh } from "../../sheet-helpers";
+import type { StudioLoad, StudioSite } from "../../types";
+import type { PlanDraft } from "@/features/workspace/plan-draft";
+import type { EvSettings } from "../load-profile-editor";
+import { SiteMap } from "../site-map";
+import { latestFuelPrices } from "@/domain/fuel-prices";
+
+interface Props {
+  site: StudioSite;
+  onSiteChange: (site: StudioSite) => void;
+  county: County | null;
+  view: { center: LngLat; zoom: number };
+  onViewChange: (view: { center: LngLat; zoom: number }) => void;
+  capacity: AreaCapacity | null;
+  panelWatts: number;
+  load: StudioLoad;
+  onLoadChange: (load: StudioLoad) => void;
+  ev: EvSettings;
+  onEvChange: (ev: EvSettings) => void;
+  dailyKwh: number;
+  peakKw: number;
+  draft: PlanDraft;
+  onDraftChange: (patch: Partial<PlanDraft>) => void;
+  activeTemplateId: string | null;
+  onSelectTemplate: (template: IndustryTemplate) => void;
+}
+
+export function SitePowerPanel({
+  site,
+  onSiteChange,
+  county,
+  view,
+  onViewChange,
+  capacity,
+  panelWatts,
+  load,
+  onLoadChange,
+  ev,
+  onEvChange,
+  dailyKwh,
+  peakKw,
+  draft,
+  onDraftChange,
+  activeTemplateId,
+  onSelectTemplate,
+}: Props) {
+  const applyPreset = (presetId: string) => {
+    const preset = LOAD_PRESETS.find(item => item.id === presetId);
+    if (!preset) return;
+    onLoadChange({ ...load, presetId: preset.id, kwByHour: presetCurve(preset) });
+    onEvChange(
+      preset.ev ?? {
+        chargerCount: 0,
+        chargerPowerKw: ev.chargerPowerKw,
+        daytimeFlexibleKwh: 0,
+        eveningKwh: 0,
+      },
+    );
+  };
+
+  return (
+    <section className="studio-sheet-panel" aria-labelledby="sheet-panel-a-title">
+      <header className="studio-sheet-panel-head">
+        <span className="studio-sheet-letter" aria-hidden="true">A</span>
+        <div>
+          <h3 id="sheet-panel-a-title">Site and power use</h3>
+          <p className="studio-note">Where the site is and how much power it uses in a day.</p>
+        </div>
+      </header>
+
+      <div className="studio-templates-compact" role="group" aria-label="Typical sites">
+        <span>Start from a typical site:</span>
+        {INDUSTRY_TEMPLATES.map(tpl => (
+          <button
+            key={tpl.id}
+            type="button"
+            className="studio-template-chip"
+            aria-pressed={activeTemplateId === tpl.id}
+            onClick={() => onSelectTemplate(tpl)}
+            title={`${tpl.description} (${tpl.dailyKwh} kWh/day, ${tpl.peakKw} kW peak)`}
+          >
+            {tpl.name}
+          </button>
+        ))}
+      </div>
+
+      <div className="studio-field-grid">
+        <label className="studio-field">
+          <span>Project name</span>
+          <input
+            value={site.projectName}
+            maxLength={120}
+            onChange={event => onSiteChange({ ...site, projectName: event.target.value })}
+            placeholder="Kisumu Health Centre solar"
+          />
+        </label>
+
+        <label className="studio-field">
+          <span>County</span>
+          <select
+            value={site.countySlug ?? ""}
+            onChange={event => {
+              const chosen = COUNTIES.find(item => item.slug === event.target.value);
+              onSiteChange({
+                ...site,
+                countySlug: chosen?.slug ?? null,
+                siteName: chosen ? `${chosen.name} County` : site.siteName,
+              });
+              if (chosen) onViewChange({ center: [chosen.lng, chosen.lat], zoom: 15 });
+            }}
+          >
+            <option value="">
+              {county && !site.countySlug ? `${county.name} (from the map)` : "Choose a county"}
+            </option>
+            {[...COUNTIES]
+              .sort((a, b) => a.name.localeCompare(b.name))
+              .map(item => (
+                <option key={item.slug} value={item.slug}>
+                  {item.name}
+                </option>
+              ))}
+          </select>
+        </label>
+
+        <label className="studio-field">
+          <span>Usage pattern</span>
+          <select value={load.presetId} onChange={event => applyPreset(event.target.value)}>
+            {LOAD_PRESETS.map(preset => (
+              <option key={preset.id} value={preset.id}>
+                {preset.label} ({preset.dailyKwh} kWh/day)
+              </option>
+            ))}
+            {load.presetId === "custom" && <option value="custom">Custom hourly shape</option>}
+          </select>
+        </label>
+
+        <label className="studio-field">
+          <span>How much power the site uses in a day (kWh)</span>
+          <input
+            type="number"
+            min={1}
+            max={1_000_000}
+            step={1}
+            value={Math.round(dailyKwh * 10) / 10}
+            onChange={event => {
+              const next = Number(event.target.value);
+              if (Number.isFinite(next) && next >= 0) {
+                onLoadChange(scaleLoadToDailyKwh(load, next));
+              }
+            }}
+          />
+        </label>
+
+        <label className="studio-field">
+          <span>Highest power draw at one time (kW)</span>
+          <input
+            type="number"
+            min={0.5}
+            max={100_000}
+            step={0.5}
+            value={Math.round(peakKw * 10) / 10}
+            onChange={event => {
+              const next = Number(event.target.value);
+              if (Number.isFinite(next) && next > 0) {
+                onLoadChange(reshapeLoadToPeakKw(load, next));
+              }
+            }}
+          />
+        </label>
+
+        <label className="studio-field">
+          <span>Power to keep on in a blackout (kW)</span>
+          <input
+            type="number"
+            min={0}
+            max={100_000}
+            step={0.5}
+            value={draft.essentialLoadKw}
+            onChange={event => {
+              const next = Number(event.target.value);
+              if (Number.isFinite(next) && next >= 0) {
+                onDraftChange({ essentialLoadKw: next });
+              }
+            }}
+          />
+        </label>
+
+        <label className="studio-field">
+          <span>Hours of backup power needed</span>
+          <input
+            type="number"
+            min={0}
+            max={72}
+            step={0.5}
+            value={draft.backupHours}
+            onChange={event => {
+              const next = Number(event.target.value);
+              if (Number.isFinite(next) && next >= 0) {
+                onDraftChange({ backupHours: Math.min(72, next) });
+              }
+            }}
+          />
+        </label>
+
+        <div className="studio-field">
+          <span>Panels go on</span>
+          <div className="studio-segmented" role="group" aria-label="Panels go on">
+            <button
+              type="button"
+              aria-pressed={site.surface === "rooftop"}
+              onClick={() => onSiteChange({ ...site, surface: "rooftop" })}
+            >
+              A roof
+            </button>
+            <button
+              type="button"
+              aria-pressed={site.surface === "ground"}
+              onClick={() => onSiteChange({ ...site, surface: "ground" })}
+            >
+              The ground
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="studio-field-grid">
+        <label className="studio-check">
+          <input
+            type="checkbox"
+            checked={draft.gridAvailable}
+            onChange={event => onDraftChange({ gridAvailable: event.target.checked })}
+          />
+          <span>Grid power is available</span>
+        </label>
+        <label className="studio-check">
+          <input
+            type="checkbox"
+            checked={draft.exportAllowed}
+            onChange={event => onDraftChange({ exportAllowed: event.target.checked })}
+          />
+          <span>Extra solar can be sold to the grid</span>
+        </label>
+        <label className="studio-check">
+          <input
+            type="checkbox"
+            checked={draft.hasGenerator}
+            onChange={event => {
+              const hasGenerator = event.target.checked;
+              const epraDieselMajor = Math.round(latestFuelPrices().dieselMinor) / 100;
+              onDraftChange({
+                hasGenerator,
+                ...(hasGenerator && draft.fuelPricePerLMajor === 0 ? { fuelPricePerLMajor: epraDieselMajor } : {}),
+              });
+            }}
+          />
+          <span>The site has a backup generator</span>
+        </label>
+      </div>
+
+      <details className="studio-details">
+        <summary>
+          Outline roof or land on the map, or add EV chargers
+          {capacity ? ` (fits up to ${capacity.maxKwp.toFixed(1)} kWp)` : ""}
+          {ev.chargerCount > 0 ? ` · ${ev.chargerCount} EV chargers` : ""}
+        </summary>
+        <div className="studio-stack studio-details-body">
+          <SiteMap
+            ring={site.ring}
+            onRingChange={ring => onSiteChange({ ...site, ring })}
+            center={view.center}
+            zoom={view.zoom}
+            onViewChange={(center, zoom) => onViewChange({ center, zoom })}
+            surface={site.surface}
+          />
+          <p className="studio-note">
+            {capacity
+              ? `Outlined ${Math.round(polygonAreaM2(site.ring)).toLocaleString("en-KE")} m² (${Math.round(capacity.usableAreaM2).toLocaleString("en-KE")} m² usable) fits up to ${capacity.moduleCount} panels (${panelWatts} W each), or ${capacity.maxKwp.toFixed(1)} kWp.`
+              : "Click corners on the satellite map to cap solar at the roof or ground area available."}
+          </p>
+          <div className="studio-field-grid">
+            <label className="studio-field">
+              <span>EV chargers (count)</span>
+              <input
+                type="number"
+                min={0}
+                max={200}
+                step={1}
+                value={ev.chargerCount}
+                onChange={event =>
+                  onEvChange({ ...ev, chargerCount: Math.max(0, Math.round(Number(event.target.value) || 0)) })
+                }
+              />
+            </label>
+            <label className="studio-field">
+              <span>Charger power (kW)</span>
+              <input
+                type="number"
+                min={1}
+                max={350}
+                step={0.5}
+                value={ev.chargerPowerKw}
+                onChange={event =>
+                  onEvChange({ ...ev, chargerPowerKw: Math.max(1, Number(event.target.value) || 7) })
+                }
+              />
+            </label>
+            <label className="studio-field">
+              <span>Daytime EV charging (kWh a day)</span>
+              <input
+                type="number"
+                min={0}
+                step={1}
+                value={ev.daytimeFlexibleKwh}
+                onChange={event =>
+                  onEvChange({ ...ev, daytimeFlexibleKwh: Math.max(0, Number(event.target.value) || 0) })
+                }
+              />
+            </label>
+            <label className="studio-field">
+              <span>Evening EV charging (kWh a day)</span>
+              <input
+                type="number"
+                min={0}
+                step={1}
+                value={ev.eveningKwh}
+                onChange={event =>
+                  onEvChange({ ...ev, eveningKwh: Math.max(0, Number(event.target.value) || 0) })
+                }
+              />
+            </label>
+          </div>
+        </div>
+      </details>
+    </section>
+  );
+}

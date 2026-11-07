@@ -19,7 +19,7 @@ export const metadata = { title: "Design studio" };
 export default async function StudioPage({
   searchParams,
 }: {
-  searchParams: Promise<{ customer?: string; project?: string; scenario?: string; template?: string; site?: string; daily?: string; backup?: string; essential?: string; tariff?: string }>;
+  searchParams: Promise<{ customer?: string; project?: string; scenario?: string; template?: string; site?: string; daily?: string; backup?: string; essential?: string; tariff?: string; layout?: string }>;
 }) {
   const context = await getWorkspaceContext();
   const organization = context?.organization;
@@ -111,6 +111,7 @@ export default async function StudioPage({
         initialTemplateId={templateParam}
         prefill={studioPrefillFromQuery(queryParams)}
         initialSite={initialSite}
+        initialLayout={queryParams.layout === "sheet" ? "sheet" : queryParams.layout === "steps" ? "steps" : undefined}
       />
     </main>
   );

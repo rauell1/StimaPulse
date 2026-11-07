@@ -255,4 +255,16 @@ describe("system lots scale with the site", () => {
     expect(small.pv.stringCount).toBeLessThanOrEqual(small.inverter.units * 2);
     expect(combiner?.total ?? 0).toBe(0);
   });
+
+  it("flags an installed panel count override that exceeds the outlined site area limit instead of clipping it", () => {
+    const panel = DEFAULT_SIZING_CATALOG.panels[0]!;
+    const result = sizeSystem({
+      ...DEFAULT_SIZING_REQUEST,
+      siteMaxPvKwp: 5,
+      selectedPanelId: panel.id,
+      installedPanelCount: 20,
+    });
+    expect(result.pv.panelCount).toBe(20);
+    expect(result.equipmentCompatibility?.some(c => c.status === "fail" && /site area limit/i.test(c.message))).toBe(true);
+  });
 });

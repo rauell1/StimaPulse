@@ -777,6 +777,7 @@ export function sizeSystem(
   const equipmentCompatibility: NonNullable<BuildableSystem["equipmentCompatibility"]> = [];
   const check = (status: "pass" | "fail" | "not-assessed", message: string) => equipmentCompatibility.push({ status, message });
   if (actualKwp > maxPvKwp) check("fail", "Installed PV capacity exceeds the selected inverter PV rating.");
+  if (actualKwp > siteLimitKwp + 1e-6) check("fail", `Installed PV capacity (${round(actualKwp, 1)} kWp) exceeds the outlined site area limit (${round(siteLimitKwp, 1)} kWp).`);
   if (panelsPerString > panelCount || panelCount % panelsPerString !== 0) check(request.installedPanelsPerString ? "fail" : "not-assessed", "The panel count does not form equal full strings. Confirm the actual wiring and each MPPT layout with an installer.");
   if (inverter.pvElectricalSpecs && panel.vocTemperatureCoeffFracPerC !== undefined) {
     check(panelsPerString * coldVoc <= inverter.pvElectricalSpecs.maxDcVoltageV && stringVoltageV >= window.min && stringVoltageV <= window.max && panelsPerString <= panelCount ? "pass" : "fail", "Full PV string voltage at STC and cold open-circuit voltage against exact inverter limits. Hot operating voltage still needs installer confirmation.");

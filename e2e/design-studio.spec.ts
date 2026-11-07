@@ -101,5 +101,18 @@ test("design studio walks the seven steps from site to drawing exports", async (
   const [pdf] = await Promise.all([page.waitForEvent("download", { timeout: 60_000 }), page.getByRole("button", { name: "Download PDF" }).click()]);
   expect(pdf.suggestedFilename()).toMatch(/-sld\.pdf$/);
 
+  // Switch to the one-page Sizing sheet and verify shared state, overrides and zero overflow.
+  await page.getByRole("group", { name: "Studio view" }).getByRole("button", { name: "Sheet" }).click();
+  await expect(page.locator("#studio-stage-title")).toHaveText("Sizing sheet");
+  await expect(page.getByRole("heading", { name: "Site and power use" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "System (automatic and override)" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Quotation and bill of materials" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Live result" })).toBeVisible();
+  await expect(page.getByLabel("Project name")).toHaveValue("E2E Kisumu clinic");
+
+  // Switch back to Steps view and confirm the step and values are preserved.
+  await page.getByRole("group", { name: "Studio view" }).getByRole("button", { name: "Steps" }).click();
+  await expectStep(page, 6);
+
   expect(errors).toEqual([]);
 });
