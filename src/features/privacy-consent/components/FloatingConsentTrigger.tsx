@@ -1,16 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { usePrivacyConsent } from "../context/PrivacyConsentContext";
+
+const subscribeToNothing = () => () => {};
 
 export function FloatingConsentTrigger() {
   const { openPreferenceCenter, isBannerVisible, hasConsented } = usePrivacyConsent();
-  const [mounted, setMounted] = useState(false);
+  // False during server rendering and hydration, true once running in the browser.
+  const mounted = useSyncExternalStore(subscribeToNothing, () => true, () => false);
   const [focused, setFocused] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   // Autohide: do not show before hydration, when the banner is visible, or once the user
   // has already set or displayed what cookies they want.

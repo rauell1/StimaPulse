@@ -36,11 +36,15 @@ describe("Full assessment wizard structure", () => {
     expect(source).toContain("Power needed during an outage");
     expect(source).toContain("How long should backup last?");
 
+    // One section shows at a time behind tabs, in the order the sections appear
+    expect(source).toContain('sections={["Key power needs", "Electricity and tariffs", "Location and sunshine", "Bill and documents"]}');
+    for (const index of [0, 1, 2, 3]) expect(source).toContain(`data-section="${index}"`);
+
     // Secondary inputs are organized into two columns: left for tariffs, right for location and upload
     expect(source).toContain("assessment-section-grid");
     const gridIndex = source.indexOf("assessment-section-grid");
     const tariffsIndex = source.indexOf("More about your electricity use and tariffs");
-    const locationIndex = source.indexOf("Location and sunshine");
+    const locationIndex = source.indexOf("Location and sunshine", gridIndex);
     const uploadIndex = source.indexOf("Upload bill or documents (optional)");
 
     expect(gridIndex).toBeGreaterThan(-1);
@@ -61,7 +65,7 @@ describe("Full assessment wizard structure", () => {
 
     // Ensure core inputs appear before the first collapsible details section
     const coreIndex = source.indexOf("core-power-needs-section");
-    const detailsIndex = source.indexOf("<details className=\"calc-section\">");
+    const detailsIndex = source.indexOf("<details className=\"calc-section\" data-section=\"1\">");
     expect(coreIndex).toBeGreaterThan(-1);
     expect(detailsIndex).toBeGreaterThan(coreIndex);
   });

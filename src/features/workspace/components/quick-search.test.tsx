@@ -14,6 +14,7 @@ vi.mock("react", async (importOriginal) => ({
   },
   useRef: () => ({ current: null }),
   useMemo: <T,>(fn: () => T) => fn(),
+  useCallback: <T,>(fn: T) => fn,
 }));
 
 const { WorkspaceQuickSearch } = await import("./quick-search");

@@ -7,12 +7,6 @@ const { QuickQuotePanel } = await import("./quick-quote-panel");
 
 type Element = ReactElement<{ children?: ReactNode; href?: string; className?: string }>;
 
-function elements(node: ReactNode): Element[] {
-  if (Array.isArray(node)) return node.flatMap(elements);
-  if (!node || typeof node !== "object" || !("props" in node)) return [];
-  const element = node as Element;
-  return [element, ...elements(element.props.children)];
-}
 
 function text(node: ReactNode): string {
   if (node === null || node === undefined || typeof node === "boolean") return "";

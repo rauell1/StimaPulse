@@ -9,14 +9,21 @@ const howItWorks = read("src/app/(marketing)/how-it-works/page.tsx");
 const calculator = read("src/features/marketing/components/solar-calculator.tsx");
 
 describe("marketing depth levels", () => {
-  it("shows the three ways to use StimaPulse on the home page", () => {
-    expect(home).toContain("Choose how deep to go");
-    expect(home).toContain("Quick estimate");
+  it("walks the home page through the four-step journey", () => {
+    expect(home).toContain("How it works");
+    expect(home).toContain("Estimate from your bill");
     expect(home).toContain("#estimate");
-    expect(home).toContain("Quick quote");
-    expect(home).toContain("/workspace/quick-sizing");
-    expect(home).toContain("Full assessment");
-    expect(home).toContain("/workspace/plan");
+    expect(home).toContain("Design your site");
+    expect(home).toContain("/workspace/studio");
+    expect(home).toContain("Final results and proposal");
+    expect(home).toContain("Compare supplier quotes");
+  });
+
+  it("opens the Design studio from each industry starting point", () => {
+    for (const template of ["hospital-50kw", "tea-factory-100kw", "school-20kw", "petrol-station-15kw"]) {
+      expect(home).toContain(`template: "${template}"`);
+    }
+    expect(home).toContain("/workspace/studio?template=");
   });
 
   it("says which steps need an account", () => {

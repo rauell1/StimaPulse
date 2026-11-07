@@ -17,7 +17,6 @@ export function WorkflowStagesGuide({
   scenarioId,
   hasDraft,
   hasAuthoritativeRun,
-  hasEstimate,
   inFlight,
   proposalHref,
   canCalculate,
@@ -111,7 +110,7 @@ export function WorkflowStagesGuide({
                 Open Client Proposal
               </Link>
             ) : inFlight ? (
-              <span className="ws-badge" style={{ padding: "8px 16px" }}>
+              <span className="ws-badge workflow-stage-busy">
                 Calculating simulation...
               </span>
             ) : canCalculate ? (

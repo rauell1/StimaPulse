@@ -8,6 +8,8 @@ import { type PlanStepperProps, usePlanStepper } from "./use-plan-stepper";
 
 const BomDetails = dynamic(() => import("./bom-details").then((m) => m.BomDetails));
 
+const STEP_HINTS = ["Use, prices, location", "Equipment and costs", "Check, then calculate"];
+
 /**
  * The three-step assessment wizard. State lives in usePlanStepper; each step
  * column is its own component.
@@ -15,6 +17,8 @@ const BomDetails = dynamic(() => import("./bom-details").then((m) => m.BomDetail
 export function PlanStepper(props: PlanStepperProps) {
   const s = usePlanStepper(props);
   const { initialDraft, step, draft, publishing, stepNames, equipmentCatalog, autosave, topLevelSizing, goToStep } = s;
+  // A design saved from the Design studio carries its hourly power use.
+  const fromStudio = /studio/i.test(initialDraft?.measuredLoadSource ?? "");
   return (
     <>
       {initialDraft && JSON.stringify(draft) !== JSON.stringify(initialDraft) && <p role="status">Inputs changed. Calculate again to update your saved results; the estimate below reflects your edits.</p>}
@@ -24,15 +28,25 @@ export function PlanStepper(props: PlanStepperProps) {
         {autosave.conflict && <button type="button" className="text-link" onClick={autosave.reload}>Reload latest draft</button>}
       </div>
       {!equipmentCatalog.ready && <p role="status">{equipmentCatalog.error ?? "Loading equipment for this market..."}{equipmentCatalog.error && <button type="button" onClick={equipmentCatalog.retry}>Retry equipment lookup</button>}</p>}
+      {fromStudio && (
+        <p className="assessment-from-studio" role="status">
+          <strong>Filled in from the Design studio.</strong> Your site, power use, sunshine, system and prices are already here. Check each section, change what you need, then calculate.
+        </p>
+      )}
       <fieldset className="assessment-editor" disabled={!autosave.ready || autosave.conflict} inert={publishing}>
       <nav className="assessment-steps" aria-label="Assessment steps">
-        {stepNames.map((name, index) => (
-          <button key={name} type="button" aria-current={step === index ? "step" : undefined} onClick={() => goToStep(index)}>
-            <span aria-hidden="true">{index + 1}.</span> {name}
-          </button>
-        ))}
+        <ol>
+          {stepNames.map((name, index) => (
+            <li key={name}>
+              <button type="button" aria-current={step === index ? "step" : undefined} data-done={index < step || undefined} onClick={() => goToStep(index)}>
+                <span className="assessment-step-number" aria-hidden="true">{index < step ? "✓" : index + 1}</span>
+                <span><strong>{name}</strong><small>{STEP_HINTS[index]}</small></span>
+              </button>
+            </li>
+          ))}
+        </ol>
       </nav>
-      <p className="ws-muted">{step < 2 ? `Step ${step + 1} of 3. Calculate my system is on the last step.` : "Step 3 of 3. Check the details, then select Calculate my system."}</p>
+      <div className="assessment-body">
       <div className="plan-calculator guided-assessment">
       <PlanInputsStep s={s} />
       <PlanSystemStep s={s} />
@@ -45,8 +59,17 @@ export function PlanStepper(props: PlanStepperProps) {
       </details>
     )}
     <div className="assessment-step-actions">
-      {step > 0 && <button type="button" className="secondary-button" onClick={() => goToStep(step - 1)}>Back</button>}
-      {step < 2 && <button type="button" className="primary-button" onClick={() => goToStep(step + 1)}>{step === 0 ? "Continue to your system" : "Review and calculate"}</button>}
+      <div className="assessment-progress">
+        <ol className="assessment-dots" aria-hidden="true">
+          {stepNames.map((name, index) => <li key={name} data-state={index < step ? "done" : index === step ? "current" : undefined} />)}
+        </ol>
+        <span>Step {step + 1} of {stepNames.length}{step < 2 ? ". Calculate my system is on the last step." : ""}</span>
+      </div>
+      <div className="assessment-step-buttons">
+        {step > 0 && <button type="button" className="secondary-button" onClick={() => goToStep(step - 1)}>Back</button>}
+        {step < 2 && <button type="button" className="primary-button" onClick={() => goToStep(step + 1)}>{step === 0 ? "Continue to your system" : "Review and calculate"}</button>}
+      </div>
+    </div>
     </div>
     </fieldset>
     </>

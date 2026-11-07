@@ -3,7 +3,7 @@ name = "stimapulse-solar-science"
 version = "1.0.0"
 requires-python = ">=3.12"
 dependencies = [
-  "fastapi==0.161.1", "uvicorn==0.54.0", "pydantic==2.14.1",
+  "fastapi==0.162.0", "uvicorn==0.54.0", "pydantic==2.14.2",
   "pvlib==0.16.1", "pandas==3.1.0", "numpy==2.5.4", "pvanalytics==0.2.2",
 ]
 
@@ -12,4 +12,4 @@ historical = ["solar-data-tools>=2.1.5,<3"]
 raytrace = ["bifacial-radiance>=0.5.4,<1"]
 
 [dependency-groups]
-dev = ["pytest>=9.1.1", "httpx>=0.28.1,<1"]
+dev = ["pytest>=9.2.0", "httpx>=0.28.1,<1"]

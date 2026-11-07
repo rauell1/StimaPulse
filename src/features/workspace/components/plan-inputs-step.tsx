@@ -12,6 +12,7 @@ import { ApplianceLoadBuilder } from "./appliance-load-builder";
 import { isFlatSolarOverride, NumberField, RooftopShadingControl, SeasonalSolarEditor, Toggle } from "./assessment-controls";
 import { MarketFeedbackPrompt } from "./market-feedback";
 import { ProjectDocuments } from "./project-documents";
+import { SectionTabs } from "./section-tabs";
 import { SolarStudyControls } from "./solar-study-controls";
 import type { PlanStepperState } from "./use-plan-stepper";
 
@@ -92,8 +93,9 @@ export function PlanInputsStep({ s }: { s: PlanStepperState }) {
         </div>
       ) : null}
 
+      <SectionTabs label="Power needs sections" sections={["Key power needs", "Electricity and tariffs", "Location and sunshine", "Bill and documents"]}>
       {/* Core inputs card: 4-5 key questions visible immediately */}
-      <section className="core-power-needs-section" aria-labelledby="core-needs-heading">
+      <section className="core-power-needs-section" aria-labelledby="core-needs-heading" data-section="0">
         <h3 id="core-needs-heading">Key power requirements</h3>
         <p className="core-power-needs-lead">
           Enter your daily electricity use and target backup. Starting numbers are indicative estimates; update them with figures from your bill or site survey.
@@ -155,7 +157,7 @@ export function PlanInputsStep({ s }: { s: PlanStepperState }) {
       <div className="assessment-section-grid">
         <div className="assessment-section-column">
           {/* Section: Tariffs & Grid */}
-          <details className="calc-section">
+          <details className="calc-section" data-section="1">
             <summary>More about your electricity use and tariffs</summary>
             <MarketFeedbackPrompt market={market} />
             <div className="calc-section-body">
@@ -390,7 +392,7 @@ export function PlanInputsStep({ s }: { s: PlanStepperState }) {
 
         <div className="assessment-section-column">
           {/* Section: Location and sunshine */}
-          <details className="calc-section assessment-location-section">
+          <details className="calc-section assessment-location-section" data-section="2">
             <summary>Location and sunshine</summary>
             <div className="calc-section-body">
               <p className="field-hint">Sunlight starts with a regional estimate. Review it if you have measurements for this location.</p>
@@ -477,7 +479,7 @@ export function PlanInputsStep({ s }: { s: PlanStepperState }) {
           </details>
 
           {/* Upload card */}
-          <details className="calc-section assessment-upload-section">
+          <details className="calc-section assessment-upload-section" data-section="3">
             <summary>Upload bill or documents (optional)</summary>
             <div className="calc-section-body">
               <p className="assessment-upload-text">
@@ -503,6 +505,7 @@ export function PlanInputsStep({ s }: { s: PlanStepperState }) {
           </details>
         </div>
       </div>
+      </SectionTabs>
     </div>
   );
 }

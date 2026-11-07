@@ -5,6 +5,7 @@ import type { PlanDraft } from "@/features/workspace/plan-draft";
 import { NumberField, Toggle } from "./assessment-controls";
 import { EquipmentSelection } from "./equipment-selection";
 import { RecommendationCard } from "./recommendation-card";
+import { SectionTabs } from "./section-tabs";
 import type { PlanStepperState } from "./use-plan-stepper";
 import { WorkbookSizingOptions } from "./workbook-sizing-options";
 
@@ -22,6 +23,8 @@ export function PlanSystemStep({ s }: { s: PlanStepperState }) {
         <span className="calc-col-hint">Suggested from your answers</span>
       </div>
       <div className="calc-section-body">
+        <SectionTabs label="System sections" sections={["Suggested system", "Engineering", "Costs and returns", "Financing", "Generator backup"]}>
+        <div data-section="0">
         {equipmentCatalog.ready && <RecommendationCard draft={draft} catalog={catalog} />}
 
         <details className="engineering-details is-spaced" open={!draft.autoSize}>
@@ -93,7 +96,9 @@ export function PlanSystemStep({ s }: { s: PlanStepperState }) {
           </div>
         </details>
 
-        <details className="engineering-details is-spaced">
+        </div>
+
+        <details className="engineering-details is-spaced" data-section="1">
           <summary>Engineering options</summary>
           <div className="ws-form is-full">
             <label>
@@ -137,7 +142,7 @@ export function PlanSystemStep({ s }: { s: PlanStepperState }) {
           </div>
         </details>
 
-        <details className="engineering-details is-spaced">
+        <details className="engineering-details is-spaced" data-section="2">
           <summary>Cost and return assumptions</summary>
           <div className="ws-form is-full">
             <Toggle label="Use catalog budget rates" checked={draft.autoCost} onChange={(v) => update("autoCost", v)} />
@@ -153,7 +158,7 @@ export function PlanSystemStep({ s }: { s: PlanStepperState }) {
           </div>
         </details>
 
-        <details className="engineering-details is-spaced">
+        <details className="engineering-details is-spaced" data-section="3">
           <summary>Financing</summary>
           <div className="ws-form is-full">
             <NumberField label="Loan share" suffix="%" value={draft.debtFractionPct} max={100} step={5} onChange={(v) => update("debtFractionPct", v)} hint="Percentage of capital cost financed by debt. Set to 0 for fully equity-funded." />
@@ -165,7 +170,7 @@ export function PlanSystemStep({ s }: { s: PlanStepperState }) {
           </div>
         </details>
 
-        <details className="engineering-details is-spaced">
+        <details className="engineering-details is-spaced" data-section="4">
           <summary>Generator backup</summary>
           <div className="ws-form is-full">
             <Toggle
@@ -193,6 +198,7 @@ export function PlanSystemStep({ s }: { s: PlanStepperState }) {
             )}
           </div>
         </details>
+        </SectionTabs>
       </div>
     </div>
   );
