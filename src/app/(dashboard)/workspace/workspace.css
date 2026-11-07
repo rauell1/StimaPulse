@@ -3098,6 +3098,9 @@ main [stop-color="#a3a39a" i]{stop-color:light-dark(#a3a39a,#6b6c64)}
 .project-panel-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 .project-panel-head h2{margin:0;font:700 var(--text-lg) var(--font-body)}
 .project-tag{padding:3px 10px;border-radius:var(--radius-pill);background:var(--soft);color:var(--muted);font-size:var(--text-2xs);font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.project-earlier-note{margin:0 0 14px;padding:10px 14px;border-radius:var(--radius-md);background:var(--soft);font-size:var(--text-sm)}
+.run-history .project-tag{margin-left:8px}
+.run-history-figures{margin-top:2px}
 .project-panel .result-summary dl{margin-block:16px 8px}
 .project-equipment{margin:16px 0 4px}
 .project-history>summary{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 12px;list-style:none;cursor:pointer;font-weight:700}

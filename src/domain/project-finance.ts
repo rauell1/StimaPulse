@@ -145,3 +145,54 @@ export function evaluateRiskCases(
     }),
   }));
 }
+
+export type LoanCoverageTone = "comfortable" | "tight" | "short";
+
+export interface LoanCoverage {
+  principalMinor: number;
+  annualRepaymentMinor: number;
+  /** Year-one savings less maintenance, over the yearly repayment. */
+  minimumDscr: number;
+  tone: LoanCoverageTone;
+}
+
+/** Lenders usually look for savings of at least 1.3 times the repayment. */
+export const COMFORTABLE_DSCR = 1.3;
+
+/**
+ * Whether the savings repay a loan for part of the system, year by year.
+ * Savings are held at their first-year level, so a rising electricity price
+ * only makes the real cover better. Null when nothing is borrowed.
+ */
+export function loanCoverage(input: {
+  capexMinor: number;
+  debtFrac: number;
+  annualInterestFrac: number;
+  tenorYears: number;
+  annualSavingsMinor: number;
+  annualOperatingCostMinor: number;
+}): LoanCoverage | null {
+  const principalMinor = Math.round(input.capexMinor * input.debtFrac);
+  if (!(principalMinor > 0) || !(input.tenorYears > 0)) return null;
+  const result = evaluateFinancingCase({
+    projectCapexMinor: input.capexMinor,
+    annualRevenueMinor: input.annualSavingsMinor,
+    annualOperatingCostMinor: input.annualOperatingCostMinor,
+    analysisYears: input.tenorYears,
+    discountRateFrac: 0,
+    structure: {
+      type: "loan",
+      equityMinor: input.capexMinor - principalMinor,
+      principalMinor,
+      annualInterestFrac: input.annualInterestFrac,
+      tenorYears: Math.round(input.tenorYears),
+    },
+  });
+  const minimumDscr = result.minimumDscr;
+  return {
+    principalMinor,
+    annualRepaymentMinor: result.cashflows[0]?.debtServiceMinor ?? 0,
+    minimumDscr,
+    tone: minimumDscr >= COMFORTABLE_DSCR ? "comfortable" : minimumDscr >= 1 ? "tight" : "short",
+  };
+}

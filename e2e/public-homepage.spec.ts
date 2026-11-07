@@ -18,7 +18,7 @@ test.describe("public launch experience", () => {
       page.waitForURL(/\/solutions$/),
       navigation.getByRole("link", { name: "Solutions" }).click(),
     ]);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(/institutions/i);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/every business uses power differently/i);
   });
 
   // Regression: below 1000px the desktop link row is hidden. Before the
@@ -33,14 +33,14 @@ test.describe("public launch experience", () => {
     // primary nav is reachable until the disclosure is opened.
     await expect(navigation.getByRole("link", { name: "How it works", exact: true })).toBeHidden();
     await navigation.getByLabel(/navigation menu/i).click();
-    for (const label of ["Solutions", "What you receive", "How it works", "Trust and security", "About", "Sign in"]) {
+    for (const label of ["How it works", "Solutions", "Pricing", "Guides", "About", "Free calculator", "Talk to us", "Sign in"]) {
       await expect(navigation.getByRole("link", { name: label, exact: true })).toBeVisible();
     }
     await Promise.all([
       page.waitForURL(/\/solutions$/),
       navigation.getByRole("link", { name: "Solutions", exact: true }).click(),
     ]);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(/institutions/i);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/every business uses power differently/i);
   });
 
   test("solutions navigation identifies the current section and reaches the school workflow", async ({ page }) => {
@@ -52,7 +52,7 @@ test.describe("public launch experience", () => {
     await expect(navigation.getByRole("link", { name: "Solutions", exact: true }).first()).toHaveAttribute("aria-current", "page");
     await Promise.all([
       page.waitForURL(/\/solutions\/schools$/),
-      page.getByRole("link", { name: "Explore the school workflow" }).click(),
+      page.getByRole("link", { name: "Planning support for schools" }).click(),
     ]);
     await expect(page).toHaveURL(/\/solutions\/schools$/);
     await expect(page.getByRole("heading", { level: 1 })).toContainText(/infrastructure decision clear/i);
@@ -79,7 +79,7 @@ test.describe("public launch experience", () => {
   test("assessment request has a labeled email field and specific action", async ({ page }) => {
     await page.goto("/contact");
     await expect(page.getByRole("textbox", { name: "Work email", exact: true })).toBeVisible();
-    await expect(page.getByRole("button", { name: /request assessment/i })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Send my question", exact: true })).toBeVisible();
   });
 
   for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {

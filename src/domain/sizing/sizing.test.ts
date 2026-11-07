@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analyzeSizingSensitivity, analyzeSizingSensitivityReport, DEFAULT_SIZING_REQUEST, sizeSystem } from ".";
+import { analyzeSizingSensitivity, analyzeSizingSensitivityReport, DEFAULT_SIZING_REQUEST, FIXED_LOT_MIN_SCALE, FIXED_LOT_REFERENCE_AC_KW, sizeSystem } from ".";
 import { DEFAULT_SIZING_CATALOG } from "./catalog";
 
 describe("sizeSystem", () => {
@@ -225,5 +225,34 @@ describe("analyzeSizingSensitivityReport", () => {
     expect(analyzeSizingSensitivity(request)).toEqual(
       analyzeSizingSensitivityReport(request).cases,
     );
+  });
+});
+
+describe("system lots scale with the site", () => {
+  const line = (result: ReturnType<typeof sizeSystem>, id: string) => result.bom.lineItems.find(item => item.itemId === id)!;
+  const book = DEFAULT_SIZING_CATALOG.costBook;
+
+  it("charges a small site a smaller share of the distribution board, earthing and containment", () => {
+    const small = sizeSystem({ ...DEFAULT_SIZING_REQUEST, peakLoadKw: 3, essentialLoadKw: 3, dailyLoadKwh: 15, targetPvKwp: 4 });
+    expect(small.inverter.acKw).toBeLessThan(FIXED_LOT_REFERENCE_AC_KW);
+    expect(line(small, "ac-db").total).toBeLessThan(book.acDistributionBoard);
+    expect(line(small, "ac-db").total).toBeGreaterThanOrEqual(book.acDistributionBoard * FIXED_LOT_MIN_SCALE);
+    expect(line(small, "earthing").total).toBeLessThan(book.earthing);
+    expect(line(small, "ac-db").specification).toMatch(/^Scaled to \d+%/);
+  });
+
+  it("charges a commercial site the full book price", () => {
+    const large = sizeSystem({ ...DEFAULT_SIZING_REQUEST, peakLoadKw: 40, essentialLoadKw: 20, dailyLoadKwh: 300, targetPvKwp: 60 });
+    expect(large.inverter.acKw).toBeGreaterThanOrEqual(FIXED_LOT_REFERENCE_AC_KW);
+    expect(line(large, "ac-db").total).toBe(book.acDistributionBoard);
+    expect(line(large, "containment").total).toBe(book.containment);
+  });
+
+  it("leaves out the DC combiner when the strings fit the inverter inputs", () => {
+    const small = sizeSystem({ ...DEFAULT_SIZING_REQUEST, peakLoadKw: 3, essentialLoadKw: 3, dailyLoadKwh: 15, targetPvKwp: 4 });
+    // Lines that cost nothing are left off the quotation.
+    const combiner = small.bom.lineItems.find(item => item.itemId === "dc-combiner");
+    expect(small.pv.stringCount).toBeLessThanOrEqual(small.inverter.units * 2);
+    expect(combiner?.total ?? 0).toBe(0);
   });
 });

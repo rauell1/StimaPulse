@@ -18,6 +18,8 @@ export interface RunListItem {
   authority: string;
   status: string;
   failureMessage: string | null;
+  /** The design version the run calculated; compare with the scenario's active one. */
+  assumptionSetId: string;
   createdAt: Date;
   completedAt: Date | null;
   outputs: PreviewResult | null;
@@ -40,6 +42,7 @@ export async function listRuns(
       authority: calculationRuns.authority,
       status: calculationRuns.status,
       failureMessage: calculationRuns.failureMessage,
+      assumptionSetId: calculationRuns.assumptionSetId,
       createdAt: calculationRuns.createdAt,
       completedAt: calculationRuns.completedAt,
       outputs: calculationRuns.outputs,

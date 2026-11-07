@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { evaluateFinancingCase, formatFinanceCaseForDisplay } from "./project-finance";
+import { evaluateFinancingCase, formatFinanceCaseForDisplay, loanCoverage } from "./project-finance";
 
 describe("formatFinanceCaseForDisplay", () => {
   const money = (minor: number) => `${(minor / 100).toFixed(2)} KES`;
@@ -89,5 +89,26 @@ describe("formatFinanceCaseForDisplay", () => {
     expect(display.results["Project NPV"]).toBeNull();
     expect(display.results.Cashflows).toEqual([]);
     expect(display.assumptions["Discount rate"]).toBe("-");
+  });
+});
+
+describe("loanCoverage", () => {
+  const base = { capexMinor: 1_000_000_00, debtFrac: 0.7, annualInterestFrac: 0.12, tenorYears: 7, annualOperatingCostMinor: 10_000_00 };
+
+  it("returns nothing when no part is borrowed", () => {
+    expect(loanCoverage({ ...base, debtFrac: 0, annualSavingsMinor: 300_000_00 })).toBeNull();
+  });
+
+  it("works out the yearly repayment as an annuity", () => {
+    const result = loanCoverage({ ...base, annualSavingsMinor: 300_000_00 })!;
+    expect(result.principalMinor).toBe(700_000_00);
+    // 700,000 at 12% over 7 years repays about 153,383 a year.
+    expect(result.annualRepaymentMinor / 100).toBeCloseTo(153_383, -1);
+  });
+
+  it("grades the cover the way a lender would", () => {
+    expect(loanCoverage({ ...base, annualSavingsMinor: 300_000_00 })!.tone).toBe("comfortable");
+    expect(loanCoverage({ ...base, annualSavingsMinor: 175_000_00 })!.tone).toBe("tight");
+    expect(loanCoverage({ ...base, annualSavingsMinor: 120_000_00 })!.tone).toBe("short");
   });
 });

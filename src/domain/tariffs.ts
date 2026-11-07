@@ -83,6 +83,37 @@ export const KPLC_STANDARD_SURCHARGES: TariffSurcharges = {
   vatPercent: 16,
 };
 
+export interface AllInRateLine {
+  id: "base" | "fcc" | "ferfa" | "infa" | "erc" | "warma" | "rep" | "vat";
+  label: string;
+  /** Per kWh, in major units (KES), unrounded. */
+  perKwhMajor: number;
+}
+
+/**
+ * The parts of a KPLC billed unit, in the order a bill lists them: the base
+ * energy rate, Fuel Cost Charge, forex and inflation adjustments, the ERC and
+ * water levies, the REP levy (a share of the base rate) and VAT (on energy
+ * plus fuel cost).
+ */
+export function allInRateBreakdown(
+  baseRateMinor: number,
+  surcharges: TariffSurcharges = KPLC_STANDARD_SURCHARGES,
+): AllInRateLine[] {
+  const baseMajor = baseRateMinor / 100;
+  const fccMajor = surcharges.fccPerKwhMinor / 100;
+  return [
+    { id: "base", label: "Energy charge", perKwhMajor: baseMajor },
+    { id: "fcc", label: "Fuel cost charge", perKwhMajor: fccMajor },
+    { id: "ferfa", label: "Forex adjustment (FERFA)", perKwhMajor: surcharges.ferfaPerKwhMinor / 100 },
+    { id: "infa", label: "Inflation adjustment", perKwhMajor: surcharges.infaPerKwhMinor / 100 },
+    { id: "erc", label: "ERC levy", perKwhMajor: surcharges.ercPerKwhMinor / 100 },
+    { id: "warma", label: "Water levy (WARMA)", perKwhMajor: surcharges.warmaPerKwhMinor / 100 },
+    { id: "rep", label: `Rural electrification levy (${surcharges.repPercent}% of energy)`, perKwhMajor: baseMajor * (surcharges.repPercent / 100) },
+    { id: "vat", label: `VAT (${surcharges.vatPercent}% of energy and fuel)`, perKwhMajor: (baseMajor + fccMajor) * (surcharges.vatPercent / 100) },
+  ];
+}
+
 /**
  * Calculates the all-in billed rate per kWh (in minor units) accounting for
  * the base energy rate, Fuel Cost Charge, statutory levies (FERFA, INFA, ERC, REP, WARMA),
@@ -92,18 +123,7 @@ export function computeAllInRate(
   baseRateMinor: number,
   surcharges: TariffSurcharges = KPLC_STANDARD_SURCHARGES,
 ): number {
-  const baseMajor = baseRateMinor / 100;
-  const fccMajor = surcharges.fccPerKwhMinor / 100;
-  const energyMajor = baseMajor + fccMajor;
-  const vatMajor = energyMajor * (surcharges.vatPercent / 100);
-  const repMajor = baseMajor * (surcharges.repPercent / 100);
-  const leviesMajor =
-    (surcharges.ferfaPerKwhMinor +
-      surcharges.infaPerKwhMinor +
-      surcharges.ercPerKwhMinor +
-      surcharges.warmaPerKwhMinor) /
-    100;
-  const allInMajor = baseMajor + fccMajor + vatMajor + repMajor + leviesMajor;
+  const allInMajor = allInRateBreakdown(baseRateMinor, surcharges).reduce((sum, line) => sum + line.perKwhMajor, 0);
   return Math.round(allInMajor * 100);
 }
 

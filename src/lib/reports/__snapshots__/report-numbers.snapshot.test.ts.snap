@@ -84,7 +84,7 @@ exports[`report numbers > stay identical for a saved run 1`] = `
         ],
         [
           "Indicative turnkey cost including VAT",
-          "KES 1,911,948.00",
+          "KES 1,630,973.00",
         ],
       ],
       "tables": [],
@@ -604,23 +604,23 @@ exports[`report numbers > stay identical for a saved run 1`] = `
         ],
         [
           "Balance of system",
-          "KES 787,400.00",
+          "KES 567,200.00",
         ],
         [
           "Installation and commissioning",
-          "KES 149,839.00",
+          "KES 127,819.00",
         ],
         [
           "Subtotal before VAT",
-          "KES 1,648,231.00",
+          "KES 1,406,011.00",
         ],
         [
           "VAT",
-          "KES 263,717.00",
+          "KES 224,962.00",
         ],
         [
           "Total turnkey estimate",
-          "KES 1,911,948.00",
+          "KES 1,630,973.00",
         ],
       ],
       "tables": [
@@ -690,7 +690,7 @@ MC4 connector allowance",
           ],
           [
             "DC combiner
-Per-inverter allowance",
+Per-inverter allowance, when an inverter takes more than two strings",
             "1 unit",
             "KES 75,000.00",
             "KES 75,000.00",
@@ -718,38 +718,38 @@ Remote monitoring per inverter",
           ],
           [
             "AC distribution board
-System allowance",
+Scaled to 40% of the 20 kW system allowance",
             "1 lot",
-            "KES 145,000.00",
-            "KES 145,000.00",
+            "KES 58,000.00",
+            "KES 58,000.00",
           ],
           [
             "Inverter MCCB protection
-Per-inverter allowance",
+Scaled to 40% of the 20 kW system allowance",
             "1 unit",
-            "KES 75,000.00",
-            "KES 75,000.00",
+            "KES 30,000.00",
+            "KES 30,000.00",
           ],
           [
             "AC surge protection
-System allowance",
+Scaled to 40% of the 20 kW system allowance",
             "1 lot",
-            "KES 22,000.00",
-            "KES 22,000.00",
+            "KES 8,800.00",
+            "KES 8,800.00",
           ],
           [
             "Earthing and bonding
-System allowance",
+Scaled to 40% of the 20 kW system allowance",
             "1 lot",
-            "KES 65,000.00",
-            "KES 65,000.00",
+            "KES 26,000.00",
+            "KES 26,000.00",
           ],
           [
             "Cable containment
-System allowance",
+Scaled to 40% of the 20 kW system allowance",
             "1 lot",
-            "KES 60,000.00",
-            "KES 60,000.00",
+            "KES 24,000.00",
+            "KES 24,000.00",
           ],
           [
             "Battery rack or cabinet
@@ -783,8 +783,8 @@ Project allowance",
             "Installation and labour
 10% of equipment and BOS",
             "1 lot",
-            "KES 149,839.17",
-            "KES 149,839.17",
+            "KES 127,819.17",
+            "KES 127,819.17",
           ],
         ],
       ],

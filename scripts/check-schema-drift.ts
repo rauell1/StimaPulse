@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { neon } from "@neondatabase/serverless";
 import { foreignKeyAction } from "./migration/foreign-key-action";
+import { normalizeIndexColumn } from "./migration/index-column";
 
 /**
  * Baseline check: verifies the TARGET database's schema structurally matches
@@ -141,7 +142,7 @@ function loadSnapshot(): { tables: Map<string, TableDef>; latestTag: string } {
     for (const [iname, idx] of Object.entries(t.indexes)) {
       indexes.set(iname, {
         isUnique: idx.isUnique,
-        columns: idx.columns.map((c) => c.expression),
+        columns: idx.columns.map((c) => normalizeIndexColumn(c.expression)),
         partial: idx.where !== undefined,
       });
     }
@@ -198,10 +199,11 @@ async function main() {
   const indexRows = await sql`
     select t.relname as table_name, i.relname as index_name, ix.indisunique,
            pg_get_indexdef(ix.indexrelid) as indexdef,
-           (select array_agg(a.attname order by k.ord)
+           -- One entry per key column: its name, or the expression text for an
+           -- expression column such as lower(name) (stored with attnum 0).
+           (select array_agg(pg_get_indexdef(ix.indexrelid, k.ord::int, true) order by k.ord)
               from unnest(ix.indkey) with ordinality as k(attnum, ord)
-              join pg_attribute a on a.attrelid = t.oid and a.attnum = k.attnum
-             where k.attnum <> 0) as columns
+             where k.ord <= ix.indnkeyatts) as columns
       from pg_index ix
       join pg_class t on t.oid = ix.indrelid
       join pg_class i on i.oid = ix.indexrelid
@@ -238,11 +240,12 @@ async function main() {
     const def = String(r.indexdef);
     const rawCols = r.columns;
     const cols = Array.isArray(rawCols)
-      ? rawCols.map((c: unknown) => String(c))
+      ? rawCols.map((c: unknown) => normalizeIndexColumn(String(c)))
       : String(rawCols ?? "")
           .replace(/[{}]/g, "")
           .split(",")
-          .filter((c: string) => c.length > 0);
+          .filter((c: string) => c.length > 0)
+          .map(normalizeIndexColumn);
     live.get(tname)!.indexes.set(String(r.index_name), {
       isUnique: Boolean(r.indisunique),
       columns: cols,
