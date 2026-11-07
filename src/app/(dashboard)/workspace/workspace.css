@@ -3266,3 +3266,38 @@ main [stop-color="#a3a39a" i]{stop-color:light-dark(#a3a39a,#6b6c64)}
   .section-tabs-list{flex-wrap:nowrap;overflow-x:auto}
   .section-tabs-list button{flex:none}
 }
+
+/* One journey, everywhere: the five project stages as a small strip. */
+.journey-mini{display:flex;flex-wrap:wrap;gap:4px 6px;margin:0;padding:0;list-style:none}
+.journey-mini li{display:flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:var(--radius-pill);background:var(--soft);color:var(--muted);font-size:var(--text-xs);font-weight:700}
+.journey-mini-dot{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--surface);color:var(--muted);font-size:var(--text-3xs);font-weight:800}
+.journey-mini li[data-state="done"]{color:var(--moss)}
+.journey-mini li[data-state="done"] .journey-mini-dot{background:var(--moss);color:var(--on-ink)}
+.journey-mini li[data-state="current"]{background:var(--panel);color:var(--on-ink)}
+.journey-mini li[data-state="current"] .journey-mini-dot{background:var(--acid);color:#13241f}
+.journey-mini li[data-state="optional"]{background:transparent;border:1px dashed var(--line-strong)}
+
+/* Home: start a project, or carry one on. */
+.home-start{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px 32px;align-items:center;margin:8px 0 24px;padding:24px 28px;border:1px solid var(--line);border-left:6px solid var(--acid);border-radius:var(--radius-lg);background:var(--surface)}
+.home-start h2{margin:0 0 6px;font:700 var(--text-xl) var(--font-body)}
+.home-start .ws-muted{margin:0 0 14px;max-width:60ch}
+.home-start-actions{display:grid;gap:12px;justify-items:start}
+.home-start-templates{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0;color:var(--muted);font-size:var(--text-sm)}
+.home-start-templates a{color:var(--moss);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.home-continue{margin-bottom:24px}
+.home-continue-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}
+.home-continue-heading h2{margin:0;font:700 var(--text-lg) var(--font-body)}
+.home-projects{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.home-projects>li{display:grid;grid-template-columns:minmax(180px,1fr) auto auto;align-items:center;gap:10px 20px;padding:14px 18px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface)}
+.home-project-name{display:grid;gap:2px;min-width:0}
+.home-project-name strong{overflow:hidden;color:var(--ink);text-overflow:ellipsis;white-space:nowrap}
+.home-project-name span{color:var(--muted);font-size:var(--text-xs)}
+.home-project-next{white-space:nowrap}
+.home-footer-links span:first-child{font-weight:700}
+@media (max-width:1100px){.home-projects>li{grid-template-columns:minmax(0,1fr) auto}.home-projects .journey-mini{grid-column:1/-1;grid-row:2}}
+@media (max-width:760px){.home-start{grid-template-columns:minmax(0,1fr);padding:20px}.home-projects>li{grid-template-columns:minmax(0,1fr)}.home-project-next{justify-self:start}}
+.projects-compare{margin-top:24px;padding:16px 20px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface)}
+.projects-compare>summary{cursor:pointer;font-weight:700}
+.projects-compare[open]>summary{margin-bottom:12px}
+.project-card .journey-mini{margin:12px 0 4px}
+.project-card-status{font-size:var(--text-xs)}
