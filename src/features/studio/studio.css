@@ -401,3 +401,11 @@ body:has(.studio-page) .assistant-trigger{bottom:96px}
   .studio-missing{padding:6px 10px;font-size:var(--text-xs)}
   .studio-missing li:not(:first-child){display:none}
 }
+
+/* Paying with a loan, and what makes up a billed kWh. */
+.studio-subhead{margin:6px 0 0;font-size:var(--text-sm);font-weight:800}
+.studio-rate-table{width:100%;max-width:460px;border-collapse:collapse;font-size:var(--text-sm)}
+.studio-rate-table th,.studio-rate-table td{padding:6px 0;border-bottom:1px solid var(--line);text-align:left;font-weight:500}
+.studio-rate-table td{text-align:right;font-variant-numeric:tabular-nums}
+.studio-rate-table tfoot th,.studio-rate-table tfoot td{font-weight:800;border-bottom:0}
+.studio-verdict .studio-kpis{margin:10px 0}

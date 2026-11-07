@@ -6,7 +6,8 @@ import type { PreviewInputs, PreviewResult } from "@/domain/schema";
 import { DEFAULT_SIZING_CATALOG, type BuildableSystem, type SizingCatalog } from "@/domain/sizing";
 import { draftToPreviewInputs, type PlanDraft } from "@/features/workspace/plan-draft";
 import { assessDesign, generatorStats, type DesignAssessment, type GeneratorStats } from "@/domain/design-assessment";
-import { capacityFromArea, polygonAreaM2, type AreaCapacity } from "./geo";
+import { capacityFromArea, polygonAreaM2, ringCentroid, type AreaCapacity } from "./geo";
+import { solarStudySchema } from "@/domain/solar-science";
 import { designLoadCurve } from "./load-presets";
 import { runSensitivity, type SensitivityResult } from "@/domain/sensitivity";
 import type { StudioLoad, StudioSite } from "./types";
@@ -43,6 +44,10 @@ export function studioDraft(base: PlanDraft, site: StudioSite, load: StudioLoad,
   const capacity = siteAreaCapacity(site, panel?.watts ?? base.panelWatts);
   if (capacity && capacity.maxKwp <= 0) throw new Error("The outlined area is too small for a single module. Draw a larger area.");
   const daytime = curve.slice(9, 16);
+  // A drawn outline places the site, so the final calculation can run the
+  // site's own hourly weather study instead of the seasonal estimate.
+  const centroid = site.ring.length >= 3 ? ringCentroid(site.ring) : null;
+  const solarStudy = base.solarStudy ?? (centroid ? solarStudySchema.parse({ latitude: round(centroid[1], 5), longitude: round(centroid[0], 5), locationConfirmed: true }) : null);
   return {
     ...base,
     dailyLoadKwh: round(dailyLoadKwh, 3),
@@ -55,6 +60,7 @@ export function studioDraft(base: PlanDraft, site: StudioSite, load: StudioLoad,
     siteRing: site.ring.length >= 3 ? site.ring : undefined,
     siteSurface: site.surface,
     countySlug: site.countySlug ?? null,
+    solarStudy,
   };
 }
 

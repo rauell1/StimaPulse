@@ -29,6 +29,7 @@ import { SiteMap, KENYA_PLACES } from "./site-map";
 import { Kpi } from "./kpi";
 import { SolarResourceCard } from "./solar-resource-card";
 import { QuickQuotePanel } from "./quick-quote-panel";
+import { LoanCheck, TariffBreakdown } from "./finance-checks";
 import { IndustryTemplatesBar } from "./industry-templates";
 import { INDUSTRY_TEMPLATES, type IndustryTemplate } from "../industry-templates";
 import type { TenderScenario } from "./tender-panel";
@@ -146,6 +147,7 @@ export function StudioWorkbench({
   const [activeTemplateId, setActiveTemplateId] = useState<string | null>(null);
   const [templateToast, setTemplateToast] = useState<string | null>(null);
   const [selectedTariffId, setSelectedTariffId] = useState<string>("");
+  const selectedSchedule = KPLC_SCHEDULES.find(item => item.slug === selectedTariffId) ?? null;
   const [includeTariffAllIn, setIncludeTariffAllIn] = useState<boolean>(true);
 
   const handleApplyTemplate = (tpl: IndustryTemplate) => {
@@ -336,7 +338,9 @@ export function StudioWorkbench({
     }
   }, [evDraft, site, load, catalog]);
 
-  const runKey = JSON.stringify([evDraft, site, load]);
+  // Loan terms are read straight from the draft by the loan check; changing
+  // them does not need the year to be simulated again.
+  const runKey = JSON.stringify([{ ...evDraft, debtFractionPct: 0, loanInterestRatePct: 0, loanTermYears: 0 }, site, load]);
   const [runFor, setRunFor] = useState<string | null>(null);
   const stale = run !== null && runFor !== runKey;
 
@@ -391,6 +395,8 @@ export function StudioWorkbench({
   // Whole shillings read more easily; cents only matter for prices per kWh.
   const money = (minor: number) => Math.abs(minor) >= 100_000 ? formatCurrencyAmount(Math.round(minor / 100), currency, draft.countryCode, 0) : formatMoneyMinor(minor, currency, 2, draft.countryCode);
   const index = STUDIO_STEPS.findIndex(item => item.id === step);
+  // The HUD sizes the system once power use has been looked at, or came with the design.
+  const hudSized = index > 0 || Boolean(loadedProject) || Boolean(prefill) || Boolean(initialTemplateId);
   const missing = missingRequirements(step, requirementInput);
   const reachable = furthestReachableStep(requirementInput);
   const sldContext = useMemo<SldContext | null>(() => run ? {
@@ -659,6 +665,13 @@ export function StudioWorkbench({
               <p className="studio-note">
                 Pick a gazetted KPLC tariff category to fill in electricity and peak rates automatically, or type the exact rate from the site&apos;s bill below.
               </p>
+              {selectedSchedule && includeTariffAllIn && (
+                <TariffBreakdown
+                  baseRateMinor={Math.min(...selectedSchedule.structure.energyWindows.map(window => window.pricePerKwhMinor))}
+                  surcharges={selectedSchedule.structure.surcharges ?? KPLC_STANDARD_SURCHARGES}
+                  label={selectedSchedule.structure.energyWindows.length > 1 ? "off-peak" : "billed"}
+                />
+              )}
             </div>
             <div className="studio-field-grid">
               <NumberField label="Electricity price (KES per kWh)" value={draft.offPeakPriceMajor} min={0} max={1000} step={0.5} onChange={offPeakPriceMajor => patchDraft({ offPeakPriceMajor, peakPriceMajor: Math.max(draft.peakPriceMajor, offPeakPriceMajor) })} />
@@ -689,6 +702,12 @@ export function StudioWorkbench({
                   <NumberField label="Years to assess" value={draft.analysisYears} min={1} max={40} step={1} onChange={analysisYears => patchDraft({ analysisYears })} />
                   <NumberField label="Electricity price rise per year (%)" value={draft.escalationPct} min={-10} max={30} step={0.5} onChange={escalationPct => patchDraft({ escalationPct })} />
                 </div>
+                <h4 className="studio-subhead">Paying with a loan</h4>
+                <div className="studio-field-grid">
+                  <NumberField label="Share borrowed (%), 0 for cash" value={draft.debtFractionPct} min={0} max={100} step={5} onChange={debtFractionPct => patchDraft({ debtFractionPct })} />
+                  {draft.debtFractionPct > 0 && <NumberField label="Loan interest (% a year)" value={draft.loanInterestRatePct} min={0} max={50} step={0.5} onChange={loanInterestRatePct => patchDraft({ loanInterestRatePct })} />}
+                  {draft.debtFractionPct > 0 && <NumberField label="Loan term (years)" value={draft.loanTermYears} min={1} max={30} step={1} onChange={loanTermYears => patchDraft({ loanTermYears: Math.round(loanTermYears) })} />}
+                </div>
               </div>
             </details>
           </div>
@@ -704,7 +723,7 @@ export function StudioWorkbench({
               {stale && <span className="studio-note" role="status">You changed something. Calculate again to update the results.</span>}
             </div>
             {(runError ?? (!live.draft ? live.error : null)) && <p className="studio-error" role="alert">{runError ?? live.error}</p>}
-            {run && <SimulationResults run={run} money={money} />}
+            {run && <SimulationResults run={run} money={money} loan={{ debtPct: draft.debtFractionPct, ratePct: draft.loanInterestRatePct, years: draft.loanTermYears }} />}
           </div>
         )}
 
@@ -761,9 +780,10 @@ export function StudioWorkbench({
             {storageOk && <span className="studio-autosave">Saved on this device</span>}
           </div>
           <div className="studio-hud" role="status" aria-live="polite">
-            <HudItem label="Solar" value={live.sizing ? `${live.sizing.pv.actualKwp.toFixed(1)} kW` : "n/a"} />
-            <HudItem label="Battery" value={live.sizing?.battery.product ? `${live.sizing.battery.nameplateKwh.toFixed(1)} kWh` : "none"} />
-            <HudItem label="Cost" value={live.sizing ? formatCurrencyAmount(live.sizing.cost.total, live.sizing.cost.currency, "KE", 0) : "n/a"} />
+            {/* A fresh design has only the example power use on step 1, so its sizes would be guesses. */}
+            <HudItem label="Solar" value={!hudSized ? "after power use" : live.sizing ? `${live.sizing.pv.actualKwp.toFixed(1)} kW` : "n/a"} />
+            <HudItem label="Battery" value={!hudSized ? "after power use" : live.sizing?.battery.product ? `${live.sizing.battery.nameplateKwh.toFixed(1)} kWh` : "none"} />
+            <HudItem label="Cost" value={!hudSized ? "after power use" : live.sizing ? formatCurrencyAmount(live.sizing.cost.total, live.sizing.cost.currency, "KE", 0) : "n/a"} />
             <HudItem label="Pays back in" value={run && !stale && run.preview.financial.simplePaybackYears !== null ? `${run.preview.financial.simplePaybackYears.toFixed(1)} years` : "calculate"} />
             <HudItem label="Design grade" value={run && !stale ? run.assessment.grade : "calculate"} />
           </div>
@@ -798,7 +818,7 @@ export function StudioWorkbench({
   );
 }
 
-function SimulationResults({ run, money }: { run: StudioRun; money: (minor: number) => string }) {
+function SimulationResults({ run, money, loan }: { run: StudioRun; money: (minor: number) => string; loan: { debtPct: number; ratePct: number; years: number } }) {
   const { annual, months } = run.annual;
   const f = run.preview.financial;
   const verdict = investmentVerdict(f, money);
@@ -819,6 +839,8 @@ function SimulationResults({ run, money }: { run: StudioRun; money: (minor: numb
         <Kpi label="Pays for itself in" value={f.simplePaybackYears === null ? "Not within the period" : `${f.simplePaybackYears.toFixed(1)} years`} />
         <Kpi label="Power from solar" value={annual.renewableFrac === null ? "n/a" : `${Math.round(annual.renewableFrac * 100)}%`} />
       </div>
+
+      <LoanCheck capexMinor={run.inputs.financial.capexMinor} savingsMinor={f.savingsYear1Minor} omMinor={run.inputs.financial.omPerYearMinor} {...loan} money={money} />
 
       <section className="studio-plain-block" aria-labelledby="studio-grade-title">
         <ScoreGauge score={run.assessment.score} grade={run.assessment.grade} />

@@ -38,38 +38,49 @@ function runKindLabel(authority: string) {
 
 type HistoryRun = Awaited<ReturnType<typeof listRuns>>[number];
 
-function RunHistoryList({ runs, scenarioId }: { runs: HistoryRun[]; scenarioId: string }) {
+function RunHistoryList({ runs, scenarioId, activeAssumptionSetId, money }: { runs: HistoryRun[]; scenarioId: string; activeAssumptionSetId: string | null; money: (minor: number) => string }) {
   return (
     <ul className="run-history">
-      {runs.map((item) => (
-        <li key={item.id}>
-          <div>
-            <strong>{runKindLabel(item.authority)} · {RUN_STATUS_LABELS[item.status] ?? item.status}</strong>
-            <p className="ws-muted">
-              <LocalTime date={item.createdAt} />
-            </p>
-            {item.status === "failed" && <p role="status">{item.failureMessage ?? "The calculation could not finish. Please try again."}</p>}
-          </div>
-          {item.status === "queued" || item.status === "running" ? <CancelRunButton runId={item.id} /> : null}
-          <span className="run-links">
-            {item.status === "succeeded" && item.outputs ? (
-              <>
-                <Link className="ws-badge" href={`/workspace/projects/${scenarioId}/report/${item.id}`}>
-                  View report
-                </Link>
-                <a
-                  className="ws-badge"
-                  href={item.artifactStatus === "succeeded" && item.artifactReportId ? `/api/reports/${item.artifactReportId}/download` : `/api/runs/${item.id}/export`}
-                  download
-                >
-                  Data export
-                </a>
-              </>
-            ) : null}
-            <DeleteRunButton runId={item.id} />
-          </span>
-        </li>
-      ))}
+      {runs.map((item) => {
+        const financial = item.status === "succeeded" ? item.outputs?.financial : undefined;
+        const earlier = item.authority === "authoritative" && activeAssumptionSetId !== null && item.assumptionSetId !== activeAssumptionSetId;
+        return (
+          <li key={item.id}>
+            <div>
+              <strong>{runKindLabel(item.authority)} · {RUN_STATUS_LABELS[item.status] ?? item.status}</strong>
+              {earlier && <span className="project-tag">Earlier version of the design</span>}
+              <p className="ws-muted">
+                <LocalTime date={item.createdAt} />
+              </p>
+              {/* The figures that usually differ between runs, so two reports can be told apart. */}
+              {financial && financial.baselineCostDayMinor > 0 && (
+                <p className="ws-muted run-history-figures">
+                  Power cost before solar {money(financial.baselineCostDayMinor)}/day · saves {money(financial.savingsDayMinor * 365)}/year · {financial.simplePaybackYears === null ? "payback not reached" : `pays back in ${financial.simplePaybackYears.toFixed(1)} years`}
+                </p>
+              )}
+              {item.status === "failed" && <p role="status">{item.failureMessage ?? "The calculation could not finish. Please try again."}</p>}
+            </div>
+            {item.status === "queued" || item.status === "running" ? <CancelRunButton runId={item.id} /> : null}
+            <span className="run-links">
+              {item.status === "succeeded" && item.outputs ? (
+                <>
+                  <Link className="ws-badge" href={`/workspace/projects/${scenarioId}/report/${item.id}`}>
+                    View report
+                  </Link>
+                  <a
+                    className="ws-badge"
+                    href={item.artifactStatus === "succeeded" && item.artifactReportId ? `/api/reports/${item.artifactReportId}/download` : `/api/runs/${item.id}/export`}
+                    download
+                  >
+                    Data export
+                  </a>
+                </>
+              ) : null}
+              <DeleteRunButton runId={item.id} />
+            </span>
+          </li>
+        );
+      })}
     </ul>
   );
 }
@@ -159,6 +170,14 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
   const canDelete = context.organization.role === "owner" || context.organization.role === "admin";
   // Final calculations first; browser previews are never the first thing opened.
   const finalRuns = runs.filter((item) => item.authority === "authoritative");
+  // Failed and stopped runs are kept for the record but folded away.
+  const unfinishedFinalRuns = finalRuns.filter((item) => item.status === "failed" || item.status === "cancelled");
+  const listedFinalRuns = finalRuns.filter((item) => item.status !== "failed" && item.status !== "cancelled");
+  // The newest final result made before the design was last edited, if the
+  // current design has none of its own.
+  const earlierFinal = !outputs
+    ? finalRuns.find((item) => item.status === "succeeded" && item.outputs && item.assumptionSetId !== scenario.assumptionSetId)
+    : undefined;
   const quickEstimates = runs.filter((item) => item.authority !== "authoritative");
 
   const shown = outputs && resultRecord?.inputs
@@ -264,6 +283,12 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
           <h2 id="project-glance-title">{shown?.final ? "Your recommended system" : "The design at a glance"}</h2>
           {shown && !shown.final && <span className="project-tag">Estimate, not final</span>}
         </div>
+        {earlierFinal && (
+          <p className="project-earlier-note" role="note">
+            The design was changed after its last final calculation (<LocalTime date={earlierFinal.createdAt} />), so these figures are an estimate for the changed design.{" "}
+            <Link href={`/workspace/projects/${scenario.id}/report/${earlierFinal.id}`}>See the earlier final result</Link>, or calculate again to update it.
+          </p>
+        )}
         {shown ? <ResultSummary inputs={shown.inputs} outputs={shown.outputs} showExplanation={false} showHeading={false} /> : (
           <p className="ws-muted">The cost, savings and payback appear here once the design has been calculated.</p>
         )}
@@ -296,7 +321,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
                   <div><dt>Estimated daily saving</dt><dd>{money(shown.outputs.financial.savingsDayMinor)}</dd></div>
                   <div><dt>Estimated annual saving</dt><dd>{money(shown.outputs.financial.savingsDayMinor * 365)}</dd></div>
                   <div><dt>Simple payback</dt><dd>{shown.outputs.financial.simplePaybackYears === null ? "Not reached" : `${shown.outputs.financial.simplePaybackYears.toFixed(1)} years`}</dd></div>
-                  <div><dt>Lifetime project saving</dt><dd>{money(shown.outputs.financial.lifetimeSavingsMinor || shown.outputs.financial.savingsDayMinor * 365 * 25)}</dd></div>
+                  <div><dt>Lifetime project saving</dt><dd>{money(shown.outputs.financial.lifetimeSavingsMinor || shown.outputs.financial.savingsDayMinor * 365 * shown.inputs.financial.analysisYears)}</dd></div>
                 </dl>
               </div>
             )}
@@ -313,25 +338,31 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
         )}
       </section>
 
-      <details className="project-panel project-history" open={runs.some((item) => item.status === "failed") || undefined}>
+      <details className="project-panel project-history" open={followed?.status === "failed" || undefined}>
         <summary>
           <span>Calculations and reports</span>
-          <small>{finalRuns.length === 1 ? "1 final calculation" : `${finalRuns.length} final calculations`}</small>
+          <small>{listedFinalRuns.length === 1 ? "1 final calculation" : `${listedFinalRuns.length} final calculations`}</small>
         </summary>
         {runs.length === 0 ? (
           <p className="ws-muted">No calculations yet.</p>
         ) : (
           <>
-            {finalRuns.length > 0 ? (
-              <RunHistoryList runs={finalRuns} scenarioId={scenario.id} />
+            {listedFinalRuns.length > 0 ? (
+              <RunHistoryList runs={listedFinalRuns} scenarioId={scenario.id} activeAssumptionSetId={scenario.assumptionSetId} money={money} />
             ) : (
               <p className="ws-muted">No final calculations yet.</p>
+            )}
+            {unfinishedFinalRuns.length > 0 && (
+              <details className="advanced-disclosure run-history-estimates" open={followed?.status === "failed" || undefined}>
+                <summary>Show calculations that did not finish ({unfinishedFinalRuns.length})</summary>
+                <RunHistoryList runs={unfinishedFinalRuns} scenarioId={scenario.id} activeAssumptionSetId={scenario.assumptionSetId} money={money} />
+              </details>
             )}
             {quickEstimates.length > 0 && (
               <details className="advanced-disclosure run-history-estimates">
                 <summary>Show quick estimates ({quickEstimates.length})</summary>
                 <p className="ws-muted">Quick estimates are made in your browser while you design. They are not the final calculation.</p>
-                <RunHistoryList runs={quickEstimates} scenarioId={scenario.id} />
+                <RunHistoryList runs={quickEstimates} scenarioId={scenario.id} activeAssumptionSetId={scenario.assumptionSetId} money={money} />
               </details>
             )}
           </>

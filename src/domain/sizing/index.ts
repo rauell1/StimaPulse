@@ -11,6 +11,11 @@ import {
   type SizingCatalog,
 } from "./catalog";
 
+/** The AC size the cost book's system lots are priced for. */
+export const FIXED_LOT_REFERENCE_AC_KW = 20;
+/** The smallest share of a system lot a small site pays. */
+export const FIXED_LOT_MIN_SCALE = 0.35;
+
 export interface SizingRequest {
   installedInverterUnits?: number;
   installedPanelCount?: number;
@@ -673,17 +678,30 @@ export function sizeSystem(
     units * request.dcMainRunM * 2 * cables.dcMain.parallelRuns * cables.dcMain.pricePerMeter +
     units * request.acRunM * cables.acOutput.parallelRuns * cables.acOutput.pricePerMeter +
     batteryCableCost;
+  // The cost book prices its system lots (distribution board, MCCBs, AC surge
+  // protection, earthing, containment) for a commercial site of about 20 kW
+  // AC. A smaller site gets smaller versions of the same items, so those lots
+  // scale with the AC size, down to 35% of the book price. A DC combiner is
+  // only needed when an inverter takes more strings than its own two inputs.
+  const lotScale = Math.min(1, Math.max(FIXED_LOT_MIN_SCALE, acKw / FIXED_LOT_REFERENCE_AC_KW));
+  const combinerUnits = stringCount > units * 2 ? units : 0;
+  const acDistributionBoard = bos.acDistributionBoard * lotScale;
+  const mccbPerInverter = bos.mccbPerInverter * lotScale;
+  const acSpd = bos.acSpd * lotScale;
+  const earthing = bos.earthing * lotScale;
+  const containment = bos.containment * lotScale;
+  const lotSpec = lotScale < 1 ? `Scaled to ${round(lotScale * 100, 0)}% of the ${FIXED_LOT_REFERENCE_AC_KW} kW system allowance` : "System allowance";
   const bosCost =
     actualKwp * bos.mountingPerKwp +
     actualKwp * bos.mc4PerKwp +
-    units * bos.dcCombinerPerInverter +
+    combinerUnits * bos.dcCombinerPerInverter +
     units * bos.dcSpdPerInverter +
     units * bos.dcIsolatorPerInverter +
-    bos.acDistributionBoard +
-    units * bos.mccbPerInverter +
-    bos.acSpd +
-    bos.earthing +
-    bos.containment +
+    acDistributionBoard +
+    units * mccbPerInverter +
+    acSpd +
+    earthing +
+    containment +
     battery.banks * bos.batteryRackPerBank +
     battery.banks * bos.batteryFusePerBank +
     battery.banks * bos.batteryConnectorPerBank +
@@ -715,15 +733,15 @@ export function sizeSystem(
     ...(cables.battery ? [{ category: "cable" as const, itemId: `battery-cable-${cables.battery.sizeMm2}`, description: "Battery interconnect cable", specification: `${cables.battery.sizeMm2} mm² copper, ${cables.battery.parallelRuns} parallel run(s)`, quantity: battery.banks * request.batteryRunM * 2 * cables.battery.parallelRuns, unit: "m", unitPrice: cables.battery.pricePerMeter, total: batteryCableCost, source: catalog.source, confidence: "indicative" as const }] : []),
     { category: "balance-of-system", itemId: "mounting", description: "PV mounting structure", specification: "Regional cost-book allowance", quantity: actualKwp, unit: "kWp", unitPrice: bos.mountingPerKwp, total: actualKwp * bos.mountingPerKwp, source: bos.source, confidence: "indicative" },
     { category: "balance-of-system", itemId: "mc4", description: "PV connectors", specification: "MC4 connector allowance", quantity: actualKwp, unit: "kWp", unitPrice: bos.mc4PerKwp, total: actualKwp * bos.mc4PerKwp, source: bos.source, confidence: "indicative" },
-    { category: "balance-of-system", itemId: "dc-combiner", description: "DC combiner", specification: "Per-inverter allowance", quantity: units, unit: "unit", unitPrice: bos.dcCombinerPerInverter, total: units * bos.dcCombinerPerInverter, source: bos.source, confidence: "indicative" },
+    { category: "balance-of-system", itemId: "dc-combiner", description: "DC combiner", specification: "Per-inverter allowance, when an inverter takes more than two strings", quantity: combinerUnits, unit: "unit", unitPrice: bos.dcCombinerPerInverter, total: combinerUnits * bos.dcCombinerPerInverter, source: bos.source, confidence: "indicative" },
     { category: "balance-of-system", itemId: "dc-spd", description: "DC surge protection", specification: "Per-inverter allowance", quantity: units, unit: "unit", unitPrice: bos.dcSpdPerInverter, total: units * bos.dcSpdPerInverter, source: bos.source, confidence: "indicative" },
     { category: "balance-of-system", itemId: "dc-isolator", description: "DC isolator switch", specification: "Suntree 4P 32A 1000VDC per inverter unit", quantity: units, unit: "unit", unitPrice: bos.dcIsolatorPerInverter, total: units * bos.dcIsolatorPerInverter, source: bos.source, confidence: "confirmed" },
     { category: "balance-of-system", itemId: "monitoring", description: "Wi-Fi monitoring dongle", specification: "Remote monitoring per inverter", quantity: units, unit: "unit", unitPrice: bos.monitoringDonglePerInverter, total: units * bos.monitoringDonglePerInverter, source: bos.source, confidence: "confirmed" },
-    { category: "balance-of-system", itemId: "ac-db", description: "AC distribution board", specification: "System allowance", quantity: 1, unit: "lot", unitPrice: bos.acDistributionBoard, total: bos.acDistributionBoard, source: bos.source, confidence: "indicative" },
-    { category: "balance-of-system", itemId: "mccb", description: "Inverter MCCB protection", specification: "Per-inverter allowance", quantity: units, unit: "unit", unitPrice: bos.mccbPerInverter, total: units * bos.mccbPerInverter, source: bos.source, confidence: "indicative" },
-    { category: "balance-of-system", itemId: "ac-spd", description: "AC surge protection", specification: "System allowance", quantity: 1, unit: "lot", unitPrice: bos.acSpd, total: bos.acSpd, source: bos.source, confidence: "indicative" },
-    { category: "balance-of-system", itemId: "earthing", description: "Earthing and bonding", specification: "System allowance", quantity: 1, unit: "lot", unitPrice: bos.earthing, total: bos.earthing, source: bos.source, confidence: "indicative" },
-    { category: "balance-of-system", itemId: "containment", description: "Cable containment", specification: "System allowance", quantity: 1, unit: "lot", unitPrice: bos.containment, total: bos.containment, source: bos.source, confidence: "indicative" },
+    { category: "balance-of-system", itemId: "ac-db", description: "AC distribution board", specification: lotSpec, quantity: 1, unit: "lot", unitPrice: acDistributionBoard, total: acDistributionBoard, source: bos.source, confidence: "indicative" },
+    { category: "balance-of-system", itemId: "mccb", description: "Inverter MCCB protection", specification: lotScale < 1 ? lotSpec : "Per-inverter allowance", quantity: units, unit: "unit", unitPrice: mccbPerInverter, total: units * mccbPerInverter, source: bos.source, confidence: "indicative" },
+    { category: "balance-of-system", itemId: "ac-spd", description: "AC surge protection", specification: lotSpec, quantity: 1, unit: "lot", unitPrice: acSpd, total: acSpd, source: bos.source, confidence: "indicative" },
+    { category: "balance-of-system", itemId: "earthing", description: "Earthing and bonding", specification: lotSpec, quantity: 1, unit: "lot", unitPrice: earthing, total: earthing, source: bos.source, confidence: "indicative" },
+    { category: "balance-of-system", itemId: "containment", description: "Cable containment", specification: lotSpec, quantity: 1, unit: "lot", unitPrice: containment, total: containment, source: bos.source, confidence: "indicative" },
     ...(battery.banks > 0 ? [
       { category: "balance-of-system" as const, itemId: "battery-rack", description: "Battery rack or cabinet", specification: "Per-bank allowance", quantity: battery.banks, unit: "unit", unitPrice: bos.batteryRackPerBank, total: battery.banks * bos.batteryRackPerBank, source: bos.source, confidence: "indicative" as const },
       { category: "balance-of-system" as const, itemId: "battery-fuse", description: "Battery main fuse", specification: "Per-bank protection fuse", quantity: battery.banks, unit: "unit", unitPrice: bos.batteryFusePerBank, total: battery.banks * bos.batteryFusePerBank, source: bos.source, confidence: "confirmed" as const },

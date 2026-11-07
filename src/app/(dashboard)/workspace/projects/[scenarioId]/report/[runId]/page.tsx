@@ -151,7 +151,11 @@ export default async function ReportPage({
         <p className="eyebrow">{run.authority === "authoritative" ? "Final assessment" : "Quick estimate"}</p>
         <h1>Your system report</h1>
         <p className="report-head-line">{optionLabel(run.siteName, run.scenarioName)} · calculated {run.completedAt?.toISOString().slice(0, 10) ?? "-"}</p>
-        <p className="report-head-summary">Hour-by-hour engineering simulation and financial projection for your site. Ready for installer procurement and client review.</p>
+        <p className="report-head-summary">
+          {run.inputs.solarResource.study?.locationConfirmed
+            ? "Hour-by-hour simulation with the site's own weather study, and the financial projection. Ready for installer procurement and client review."
+            : "Hour-by-hour simulation using the seasonal sunshine estimate for the area, and the financial projection. Draw the site on the map in the Studio for a site-specific weather study."}
+        </p>
       </header>
 
       <aside className="report-next-step-card no-print" aria-label="Next steps">

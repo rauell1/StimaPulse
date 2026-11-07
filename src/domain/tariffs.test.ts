@@ -124,3 +124,15 @@ describe("APPROVED_REGIONAL_TARIFFS", () => {
   });
 });
 
+
+describe("allInRateBreakdown", () => {
+  it("lists every part of a billed unit and adds up to the all-in rate", async () => {
+    const { allInRateBreakdown, computeAllInRate, KPLC_STANDARD_SURCHARGES } = await import("./tariffs");
+    const lines = allInRateBreakdown(1600, KPLC_STANDARD_SURCHARGES);
+    expect(lines.map(line => line.id)).toEqual(["base", "fcc", "ferfa", "infa", "erc", "warma", "rep", "vat"]);
+    const total = lines.reduce((sum, line) => sum + line.perKwhMajor, 0);
+    expect(Math.round(total * 100)).toBe(computeAllInRate(1600, KPLC_STANDARD_SURCHARGES));
+    expect(lines.find(line => line.id === "vat")!.perKwhMajor).toBeCloseTo((16 + 3.51) * 0.16, 6);
+    expect(lines.find(line => line.id === "rep")!.perKwhMajor).toBeCloseTo(16 * 0.05, 6);
+  });
+});
