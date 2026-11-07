@@ -48,7 +48,7 @@
     "@sentry/nextjs": "^11.10.0",
     "@upstash/qstash": "^2.12.1",
     "@upstash/ratelimit": "^2.0.8",
-    "@upstash/redis": "^1.39.0",
+    "@upstash/redis": "^1.40.0",
     "@vercel/analytics": "^2.0.1",
     "@vercel/blob": "^2.8.0",
     "ai": "^7.0.127",
