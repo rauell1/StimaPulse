@@ -64,7 +64,17 @@ describe("ProjectCard", () => {
     const tree = card();
     expect(hrefs(tree)).toContain("/workspace/customers/customer-1");
     expect(text(tree)).toContain("Acme Dairies · Kenya");
-    expect(text(tree)).toContain("Start assessment");
+    // A project with nothing saved yet starts in the Design studio.
+    expect(text(tree)).toContain("Design this site");
+    expect(hrefs(tree)).toContain("/workspace/studio?site=site-1");
+  });
+
+  it("shows the project's stage and the same next action as Home", () => {
+    const tree = card({ latest: { id: "option-1", latestRun: null } });
+    expect(text(tree)).toContain("Designed, not calculated yet");
+    expect(text(tree)).toContain("Calculate the results");
+    expect(hrefs(tree)).toContain("/workspace/projects/option-1#calculate");
+    expect(elements(tree).some((element) => element.props.className === "journey-mini" || (typeof element.type === "function" && element.type.name === "JourneyMini"))).toBe(true);
   });
 
   it("keeps customer, systems and delete behind one settings disclosure", () => {

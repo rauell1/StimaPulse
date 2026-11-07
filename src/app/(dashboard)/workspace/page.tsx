@@ -1,17 +1,13 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getWorkspaceContext, getOverviewStats } from "@/features/workspace/queries";
+import { getWorkspaceContext } from "@/features/workspace/queries";
 import { safeQuery } from "@/features/workspace/safe-query";
 import { DegradedNotice } from "@/features/workspace/components/degraded-notice";
 import { SkeletonCards } from "@/features/workspace/components/page-skeleton";
-import { ProjectCreateDialog } from "@/features/workspace/components/project-create-dialog";
-import { NewSiteForm } from "@/features/workspace/components/new-site-form";
-import { CustomerForm } from "@/features/customers/components/customer-form";
-import { listCustomers } from "@/features/customers/queries";
-import { customersReady } from "@/features/customers/availability";
-import { mostActionableScenario } from "@/features/workspace/scenario-queries";
-import { nextStepFor, presentNextStep } from "@/features/workspace/next-step";
+import { JourneyMini } from "@/features/workspace/components/journey-mini";
+import { listRecentScenarios } from "@/features/workspace/scenario-queries";
+import { journeyPosition } from "@/features/workspace/journey";
 import { optionLabel } from "@/features/workspace/option-label";
 import { CookieSettingsLink } from "@/features/privacy-consent/components/CookieSettingsLink";
 import styles from "./page.module.css";
@@ -23,158 +19,82 @@ function HomeSkeleton() {
   return <SkeletonCards label="Loading your workspace" />;
 }
 
-async function HomeContent({
-  organization,
-}: {
-  organization: {
-    id: string;
-    role: string;
-    planTier: string;
-    planExpiresAt: Date | null;
-    permanentEnterpriseAccess?: boolean;
-  };
-}) {
-  const result = await safeQuery("home summary", () =>
-    Promise.all([
-      getOverviewStats(organization.id),
-      listCustomers(organization.id),
-      customersReady(),
-      mostActionableScenario(organization.id),
-    ]),
-  );
-  if (!result.ok) return <DegradedNotice />;
-  const [stats, customerList, customersEnabled, heroScenario] = result.data;
-  const canCreate = organization.role !== "viewer";
-  const customerOptions = customerList.map(({ id, name }) => ({ id, name }));
+const RECENT_PROJECTS = 6;
 
-  const resumeView = heroScenario ? presentNextStep(nextStepFor(heroScenario)) : null;
-  const resumeHref = resumeView?.primary?.href ?? (heroScenario ? `/workspace/projects/${heroScenario.id}` : "/workspace/projects");
-  const resumeActionLabel = resumeView?.primary?.label ?? "Resume project";
+/** Typical sites that open the Design studio already set up. */
+const STARTERS = [
+  { label: "Clinic or hospital", template: "hospital-50kw" },
+  { label: "School", template: "school-20kw" },
+  { label: "Factory", template: "tea-factory-100kw" },
+  { label: "Petrol station", template: "petrol-station-15kw" },
+] as const;
+
+const NEW_PROJECT_STATES = { design: "current", details: "optional", results: "todo", proposal: "todo", quotes: "todo" } as const;
+
+/**
+ * Home has one job: start a project, or carry one on. Every project shows the
+ * same five stages (Design, Details, Results, Proposal, Quotes) and the one
+ * thing to do next, so the path is the same wherever you look.
+ */
+async function HomeContent({ organization }: { organization: { id: string; role: string } }) {
+  const result = await safeQuery("home summary", () => listRecentScenarios(organization.id, RECENT_PROJECTS));
+  if (!result.ok) return <DegradedNotice />;
+  const canCreate = organization.role !== "viewer";
+  // One row per project (site): its newest option.
+  const seen = new Set<string>();
+  const recent = result.data.filter((option) => (seen.has(option.siteId) ? false : (seen.add(option.siteId), true)));
 
   return (
     <>
-      {/* Overview Pulse Metrics Bar */}
-      <div className="home-stats-bar" aria-label="Workspace overview metrics">
-        <div className="home-stat-chip">
-          <span>Active sites:</span>
-          <strong>{stats.siteCount}</strong>
-        </div>
-        <div className="home-stat-chip">
-          <span>Project options:</span>
-          <strong>{stats.scenarioCount}</strong>
-        </div>
-        <div className="home-stat-chip">
-          <span>Calculations run:</span>
-          <strong>{stats.runCount}</strong>
-        </div>
-        {customersEnabled && (
-          <div className="home-stat-chip">
-            <span>Clients:</span>
-            <strong>{customerList.length}</strong>
-          </div>
-        )}
-        <div className="home-stat-chip market-pulse" title="EPRA gazetted commercial Time-of-Use rates">
-          <span className="market-pulse-dot" aria-hidden="true" />
-          <span>EPRA / KPLC:</span>
-          <strong>KES 12.50 / 19.80 TOU</strong>
-        </div>
-      </div>
-
-      {/* 1-Line Quick Resume Bar for Returning Planners */}
-      {heroScenario && (
-        <div className="home-resume-bar" aria-label="Resume recent project">
-          <span className="home-resume-badge">Resume recent</span>
-          <Link href={resumeHref} className="home-resume-link">
-            <strong>{optionLabel(heroScenario.siteName, heroScenario.name)}</strong>
-            <span className="home-resume-action">{resumeActionLabel} →</span>
-          </Link>
-        </div>
-      )}
-
-      {/* Sample Commercial Project Banner for First-Time Users */}
-      {stats.siteCount === 0 && (
-        <div className="home-sample-banner" aria-label="Explore sample commercial project">
-          <div className="home-sample-content">
-            <span className="home-sample-badge">First time in StimaPulse?</span>
-            <h3>Explore a pre-sized commercial solar project</h3>
-            <p>Inspect a 50 kW Hospital hybrid system with satellite rooftop layout, 24h demand curve, single-line diagram, and client proposal.</p>
-          </div>
-          <Link href="/workspace/studio?template=hospital-50kw" className="primary-button home-sample-action">
-            Explore sample in Studio →
-          </Link>
-        </div>
-      )}
-
-      {/* 3-Card Planning Pathways Launchpad */}
       {canCreate && (
-        <section className="home-launchpad" aria-label="Planning pathways">
-          <div className="home-launch-card featured">
-            <div className="home-launch-top">
-              <span className="home-launch-pill">Interactive Map</span>
-            </div>
-            <Link href="/workspace/studio" className="home-launch-main-link">
-              <h3 className="home-launch-title">Visual Design Studio</h3>
-              <p className="home-launch-desc">
-                Draw roof polygons on satellite imagery, size solar and batteries, and get instant equipment quick quotes.
-              </p>
-            </Link>
-            <div className="home-launch-presets">
-              <span className="home-launch-preset-label">1-click starter presets:</span>
-              <div className="home-launch-preset-tags">
-                <Link href="/workspace/studio?template=hospital-50kw" className="home-preset-tag">50kW Hospital</Link>
-                <Link href="/workspace/studio?template=tea-factory-100kw" className="home-preset-tag">100kW Tea Factory</Link>
-                <Link href="/workspace/studio?template=school-20kw" className="home-preset-tag">20kW School</Link>
-                <Link href="/workspace/studio?template=petrol-station-15kw" className="home-preset-tag">15kW Petrol Mart</Link>
-              </div>
-            </div>
-            <Link href="/workspace/studio" className="home-launch-action">Open Visual Studio →</Link>
+        <section className="home-start" aria-labelledby="home-start-title">
+          <div>
+            <h2 id="home-start-title">Start a new project</h2>
+            <p className="ws-muted">Every project follows the same five steps. Begin by designing the site; you can stop at any step and carry on later.</p>
+            <JourneyMini states={NEW_PROJECT_STATES} label="The five steps of a project" />
           </div>
-
-          <Link href="/workspace/quick-sizing" className="home-launch-card">
-            <div className="home-launch-top">
-              <span className="home-launch-pill">1-Minute Ballpark</span>
-            </div>
-            <h3 className="home-launch-title">Quick Sizing</h3>
-            <p className="home-launch-desc">
-              Fast equipment, CapEx, and simple payback numbers on a single screen without drawing boundaries.
+          <div className="home-start-actions">
+            <Link className="primary-button" href="/workspace/studio">Start a new design <span aria-hidden="true">→</span></Link>
+            <p className="home-start-templates">
+              <span>Or start from a typical site:</span>
+              {STARTERS.map((item) => <Link key={item.template} href={`/workspace/studio?template=${item.template}`}>{item.label}</Link>)}
             </p>
-            <span className="home-launch-action">Calculate quick quote →</span>
-          </Link>
-
-          <Link href="/workspace/plan" className="home-launch-card">
-            <div className="home-launch-top">
-              <span className="home-launch-pill">Authoritative 8,760h</span>
-            </div>
-            <h3 className="home-launch-title">Full Assessment</h3>
-            <p className="home-launch-desc">
-              Simulate a full year against gazetted KPLC time-of-use tariffs, generator curves, and export bankable proposals.
-            </p>
-            <span className="home-launch-action">Start full assessment →</span>
-          </Link>
+          </div>
         </section>
       )}
 
-      {/* Action dialogs for creating manual site or customer */}
-      {canCreate && (
-        <div className="home-actions" aria-label="Start something new">
-          <ProjectCreateDialog defaultOpen={false} buttonClassName="secondary-button" buttonLabel="New project site">
-            <NewSiteForm customers={customerOptions} customersEnabled={customersEnabled} />
-          </ProjectCreateDialog>
-          {customersEnabled && (
-            <ProjectCreateDialog
-              defaultOpen={false}
-              buttonLabel="New customer"
-              buttonClassName="secondary-button"
-              title="Add a customer"
-              description="Only the name is needed. Add contact details now or later."
-            >
-              <CustomerForm />
-            </ProjectCreateDialog>
-          )}
+      <section className="home-continue" aria-labelledby="home-continue-title">
+        <div className="home-continue-heading">
+          <h2 id="home-continue-title">Continue where you left off</h2>
+          {recent.length > 0 && <Link className="text-link" href="/workspace/projects">All projects</Link>}
         </div>
-      )}
+        {recent.length > 0 ? (
+          <ul className="home-projects">
+            {recent.map((option) => {
+              const position = journeyPosition(option);
+              return (
+                <li key={option.id}>
+                  <div className="home-project-name">
+                    <Link href={`/workspace/projects/${option.id}`}><strong>{optionLabel(option.siteName, option.name)}</strong></Link>
+                    <span>{position.status}</span>
+                  </div>
+                  <JourneyMini states={position.states} />
+                  {position.next && <Link className="secondary-button home-project-next" href={position.next.href}>{position.next.label}</Link>}
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className="ws-muted">No projects yet. Your first design appears here once you save it.</p>
+        )}
+      </section>
 
       <p className="ws-muted home-footer-links">
+        <span>Other ways to plan:</span>{" "}
+        <Link className="text-link" href="/workspace/quick-sizing">Quick quote</Link>
+        {" · "}
+        <Link className="text-link" href="/workspace/plan">Full assessment form</Link>
+        {" · "}
         <Link className="text-link" href="/workspace/subscription">Your plan allowance</Link>
         {" · "}
         <Link className="text-link" href="/workspace/support">Get help</Link>
@@ -193,7 +113,7 @@ export default async function HomePage() {
       <header className={styles.greeting}>
         <p className="eyebrow"><span /> Planning workspace · {context.organization.name}</p>
         <h1>Good to see you, {context.displayName}.</h1>
-        <p className="ws-muted">Design commercial solar systems, compare equipment quotes, and generate bankable client proposals.</p>
+        <p className="ws-muted">Design a system, check the results, share the proposal and compare supplier quotes, all in one place.</p>
       </header>
       <Suspense fallback={<HomeSkeleton />}>
         <HomeContent organization={context.organization} />

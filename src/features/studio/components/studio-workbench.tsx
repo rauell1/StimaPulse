@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { LogoMark } from "@/features/brand/logo";
+import { JourneyMini } from "@/features/workspace/components/journey-mini";
 import { MONTH_NAMES } from "@/domain/solar-resource";
 import type { SizingCatalog } from "@/domain/sizing";
 import { resolveAutomaticDraft, type PlanDraft } from "@/features/workspace/plan-draft";
@@ -331,7 +332,7 @@ export function StudioWorkbench({
         <div className="studio-rail-head">
           <Link className="studio-rail-brand" href="/workspace" aria-label="StimaPulse workspace overview">
             <span className="studio-rail-logo"><LogoMark size={22} stroke="#275D4A" /></span>
-            <span><strong>StimaPulse</strong><small>Design studio</small></span>
+            <span><strong>StimaPulse</strong><small>Project step 1: Design</small></span>
           </Link>
           {organizationName && <span className="studio-rail-org" title="Active organization">{organizationName}{customer ? <small>For {customer.name}</small> : null}</span>}
         </div>
@@ -364,7 +365,7 @@ export function StudioWorkbench({
       </nav>
 
       <section className="studio-stage" aria-labelledby="studio-stage-title">
-        <p className="studio-crumb"><span>StimaPulse</span><span>Design studio</span><strong>{STUDIO_STEPS[index].label}</strong></p>
+        <p className="studio-crumb"><span>StimaPulse</span><span>{loadedProject ? loadedProject.name : "New project"}</span><span>Design</span><strong>{STUDIO_STEPS[index].label}</strong></p>
         <header className="studio-stage-header">
           <div>
             <p className="studio-eyebrow">Step {index + 1} of {STUDIO_STEPS.length}</p>
@@ -395,8 +396,6 @@ export function StudioWorkbench({
                 <span>Designing for site <strong>{initialSite.name}</strong>{initialSite.customer ? ` (${initialSite.customer.name})` : ""}</span>
               </div>
             )}
-            <IndustryTemplatesBar onSelect={handleApplyTemplate} activeId={activeTemplateId} />
-            {templateToast && <div className="studio-map-toast" role="status">{templateToast}</div>}
             <div className="studio-field-grid">
               <label className="studio-field"><span>Project name</span><input value={site.projectName} maxLength={120} onChange={event => setSite({ ...site, projectName: event.target.value })} placeholder="Kisumu Health Centre solar" /></label>
               <label className="studio-field"><span>County</span>
@@ -417,6 +416,8 @@ export function StudioWorkbench({
                 </div>
               </div>
             </div>
+            <IndustryTemplatesBar onSelect={handleApplyTemplate} activeId={activeTemplateId} />
+            {templateToast && <div className="studio-map-toast" role="status">{templateToast}</div>}
             <SiteMap
               ring={site.ring}
               onRingChange={ring => setSite(current => ({ ...current, ring }))}
@@ -566,6 +567,7 @@ export function StudioWorkbench({
             <div className="studio-stack">
               <section className="studio-next-choice" aria-labelledby="studio-next-title">
                 <h3 id="studio-next-title">What next?</h3>
+                <JourneyMini states={{ design: "done", details: "optional", results: "current", proposal: "todo", quotes: "todo" }} label="Your project so far" />
                 <div className="studio-next-options">
                   <article>
                     <h4>Make the client proposal</h4>

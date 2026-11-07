@@ -122,6 +122,22 @@ inputs keep their state, and without JavaScript the sections still open as
 plain disclosures. Progress and Back / Next stay in a bar at the bottom. A
 design that came from the Design studio opens with a note saying so.
 
+## One journey
+
+Every project follows the same five stages, named the same way everywhere
+(`src/features/workspace/journey.ts`, drawn by `journey-mini.tsx`):
+
+1. **Design** in the Design studio (`/workspace/studio?scenario=<id>`).
+2. **Details**, optional: the full assessment.
+3. **Results**: the final calculation, on the project page.
+4. **Proposal**.
+5. **Quotes** from suppliers.
+
+Home shows "Start a new project" (the five stages, "Start a new design" and
+typical sites) and "Continue where you left off", one row per project with
+its stage strip and its one next action. Project cards, the project journey
+bar and the Studio's "What next?" use the same stages and wording.
+
 ## Project page
 
 An option's page reads top to bottom, after the Prosili results screens:

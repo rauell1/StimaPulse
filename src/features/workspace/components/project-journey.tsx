@@ -36,7 +36,8 @@ export function ProjectJourney({
   // scrolling the overview no longer highlights it.
   const tracksScroll = isOverviewPage && !proposalRunId;
   const [scrolledStage, setScrolledStage] = useState<ProjectStage>(initialStage);
-  const activeStage = tracksScroll ? scrolledStage : initialStage;
+  const rawStage = tracksScroll ? scrolledStage : initialStage;
+  const activeStage: ProjectStage = rawStage === "overview" ? "recommendation" : rawStage;
 
   useEffect(() => {
     if (!tracksScroll) return;
@@ -69,16 +70,17 @@ export function ProjectJourney({
     };
   }, [tracksScroll, scenarioId]);
 
+  // The same five stages as Home, the project cards and the Design studio
+  // (features/workspace/journey.ts). The project page is the Results stage.
   const stages = [
-    { id: "overview", label: "1. Project", href: `/workspace/projects/${scenarioId}` },
-    { id: "studio", label: "Visual designer", href: `/workspace/studio?project=${scenarioId}` },
-    { id: "assessment", label: "2. Assessment", href: `/workspace/projects/${scenarioId}/assessment` },
+    { id: "studio", label: "1. Design", href: `/workspace/studio?scenario=${scenarioId}` },
+    { id: "assessment", label: "2. Details", href: `/workspace/projects/${scenarioId}/assessment` },
     {
       id: "recommendation",
       label: "3. Results",
       // The latest final (authoritative) report; before one exists, the
-      // project page explains what is still needed.
-      href: proposalRunId ? `/workspace/projects/${scenarioId}/report/${proposalRunId}` : `/workspace/projects/${scenarioId}#recommendation`,
+      // project page, where the results are calculated.
+      href: proposalRunId ? `/workspace/projects/${scenarioId}/report/${proposalRunId}` : `/workspace/projects/${scenarioId}`,
     },
     {
       id: "proposal",
@@ -87,9 +89,9 @@ export function ProjectJourney({
       // as unavailable rather than silently linking back to site inputs.
       href: proposalRunId ? `/workspace/projects/${scenarioId}/proposal/${proposalRunId}` : null,
     },
-    { id: "delivery", label: "5. Quotes and costs", href: `/workspace/decisions?section=procurement&scenario=${scenarioId}` },
+    { id: "delivery", label: "5. Quotes", href: `/workspace/decisions?section=procurement&scenario=${scenarioId}` },
   ] as const;
-  const currentStage = stages.find((item) => item.id === activeStage)?.label.replace(/^\d+\.\s*/, "") ?? "Project";
+  const currentStage = stages.find((item) => item.id === activeStage)?.label.replace(/^\d+\.\s*/, "") ?? "Results";
 
   return (
     <div className="project-navigation">
@@ -124,14 +126,6 @@ export function ProjectJourney({
             className={activeStage === item.id ? "active" : undefined}
             aria-current={activeStage === item.id ? "step" : undefined}
             href={item.href}
-            onClick={(e) => {
-              if (item.id === "overview" && isOverviewPage) {
-                e.preventDefault();
-                window.scrollTo({ top: 0, behavior: "smooth" });
-                window.history.pushState(null, "", pathname);
-                setScrolledStage("overview");
-              }
-            }}
           >
             {item.label}
           </Link>

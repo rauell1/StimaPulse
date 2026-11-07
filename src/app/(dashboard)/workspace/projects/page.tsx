@@ -110,14 +110,9 @@ async function ProjectsListContent({
       </section>
 
       {scenarioPage.items.length > 0 && (
-        <section className="saved-assessments" aria-label="Saved assessments">
-          <div className="projects-section-heading">
-            <div>
-              <p className="eyebrow"><span /> Saved work</p>
-              <h2>Reopen or compare</h2>
-            </div>
-            <p className="ws-muted">Open an earlier option or <Link href="/workspace/projects/compare">compare two options side by side</Link>.</p>
-          </div>
+        <details className="saved-assessments projects-compare" open={Boolean(compareWith || cursor) || undefined}>
+          <summary>Compare two options</summary>
+          <p className="ws-muted">Pick an option, then the one to compare it with, or <Link href="/workspace/projects/compare">open the comparison page</Link>.</p>
           {compareWith && (
             <p className="plan-step-note" role="status">
               Choose the second option to compare, or <Link href="/workspace/projects">cancel</Link>.
@@ -145,7 +140,7 @@ async function ProjectsListContent({
               View older options →
             </Link>
           )}
-        </section>
+        </details>
       )}
     </>
   );

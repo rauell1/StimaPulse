@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { SiteListItem } from "@/features/workspace/queries";
-import { nextStepFor, presentNextStep } from "@/features/workspace/next-step";
+import type { nextStepFor } from "@/features/workspace/next-step";
+import { journeyPosition } from "@/features/workspace/journey";
+import { JourneyMini } from "./journey-mini";
 import { enabledSystemIds, hasEnergySystems, systemById, WATER_PUMPING_AVAILABLE } from "@/features/workspace/systems";
 import { SiteSystemsForm } from "./site-systems-form";
 import { SiteDeleteButton } from "./site-delete-button";
@@ -30,7 +32,8 @@ export function ProjectCard({
   customers: readonly { id: string; name: string }[];
   showCustomer?: boolean;
 }) {
-  const next = latest ? presentNextStep(nextStepFor(latest)) : null;
+  // The same five stages and next action as Home and the project pages.
+  const position = latest ? journeyPosition(latest) : null;
   return (
     <li className="project-card">
       <div className="project-card-main">
@@ -53,6 +56,7 @@ export function ProjectCard({
               : `${site.scenarioCount} saved ${site.scenarioCount === 1 ? "option" : "options"}`}
           </span>
         </div>
+        {position && <JourneyMini states={position.states} />}
         <div className="site-system-badges">
           {enabledSystemIds(site).map((id) => (
             <span className="ws-badge" key={id}>{systemById(id).shortLabel}</span>
@@ -60,19 +64,14 @@ export function ProjectCard({
         </div>
       </div>
       <div className="project-card-actions">
-        {next ? (
+        {position && latest ? (
           <>
-            {next.primary ? (
-              <Link className="primary-button" href={next.primary.href}>{next.primary.label}</Link>
-            ) : (
-              <span className="ws-badge" role="status">{next.status}</span>
-            )}
-            {next.secondary && (
-              <Link className="text-link" href={next.secondary.href}>{next.secondary.label}</Link>
-            )}
+            <span className="ws-muted project-card-status" role="status">{position.status}</span>
+            {position.next && <Link className="primary-button" href={position.next.href}>{position.next.label}</Link>}
+            <Link className="text-link" href={`/workspace/projects/${latest.id}`}>Open project</Link>
           </>
         ) : hasEnergySystems(site) ? (
-          <Link className="primary-button" href={`/workspace/plan?site=${site.id}`}>Start assessment</Link>
+          <Link className="primary-button" href={`/workspace/studio?site=${site.id}`}>Design this site</Link>
         ) : site.waterPumpingEnabled && !WATER_PUMPING_AVAILABLE ? (
           <span className="ws-muted">Water planning is paused for now. Add solar in Project settings to assess this site.</span>
         ) : null}
