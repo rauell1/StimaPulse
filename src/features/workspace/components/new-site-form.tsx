@@ -145,21 +145,21 @@ export type ProjectPathway = "studio" | "plan" | "quick-sizing";
 const PATHWAYS = [
   {
     id: "studio" as const,
-    label: "Visual Design Studio",
-    tag: "Recommended",
+    label: "Design studio",
+    tag: "Step 1 · Recommended",
     icon: "🗺️",
-    description: "Draw roof polygons on satellite maps, customize 24h curve, and get instant quotes.",
+    description: "Draw roof polygons on satellite maps, shape the 24h load curve, and get instant quotes and wiring diagrams.",
   },
   {
     id: "plan" as const,
-    label: "Full 8,760h Assessment",
-    tag: "Bankable",
+    label: "Full assessment",
+    tag: "Step 2 · Bankable",
     icon: "📊",
-    description: "Hourly simulation against gazetted KPLC tariffs, generator curves, and bankable reports.",
+    description: "Detailed 8,760-hour simulation against gazetted KPLC tariffs, generator curves, and financing terms.",
   },
   {
     id: "quick-sizing" as const,
-    label: "Quick Sizing Ballpark",
+    label: "Quick quote",
     tag: "1-Min Ballpark",
     icon: "⚡",
     description: "Instant estimate of CapEx, equipment, and payback directly from monthly electricity bills.",

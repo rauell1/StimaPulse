@@ -32,7 +32,7 @@ describe("QuickQuotePanel", () => {
     });
 
     const renderedText = text(rendered);
-    expect(renderedText).toContain("Stage 1 of 2");
+    expect(renderedText).toContain("Project step 1: Design");
     expect(renderedText).toContain("Visual Design & Quick Quote");
     expect(renderedText).toContain("Equipment Catalog");
     expect(renderedText).toContain("Bankable Assessment");

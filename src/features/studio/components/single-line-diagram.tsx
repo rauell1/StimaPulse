@@ -34,7 +34,19 @@ function download(bytes: BlobPart, type: string, filename: string) {
 const slug = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "stimapulse-studio";
 
 /** Vector SLD with validation and bill-of-materials drawers, exports and the tender hand-off. */
-export function SingleLineDiagram({ sizing, context, scenarios, canTender }: { sizing: BuildableSystem; context: SldContext; scenarios: TenderScenario[]; canTender: boolean }) {
+export function SingleLineDiagram({
+  sizing,
+  context,
+  scenarios,
+  canTender,
+  defaultScenarioId,
+}: {
+  sizing: BuildableSystem;
+  context: SldContext;
+  scenarios: TenderScenario[];
+  canTender: boolean;
+  defaultScenarioId?: string;
+}) {
   const layout = useMemo(() => layoutSld(sizing, context), [sizing, context]);
   const checks = useMemo(() => sldChecks(sizing), [sizing]);
   const [drawer, setDrawer] = useState<"checks" | "bom" | "tender" | null>("checks");
@@ -144,7 +156,7 @@ export function SingleLineDiagram({ sizing, context, scenarios, canTender }: { s
 
         {drawer === "tender" && (
           <aside className="studio-drawer" aria-label="Supplier quotes">
-            <TenderPanel sizing={sizing} projectName={context.projectName} scenarios={scenarios} canTender={canTender} />
+            <TenderPanel sizing={sizing} projectName={context.projectName} scenarios={scenarios} canTender={canTender} defaultScenarioId={defaultScenarioId} />
           </aside>
         )}
       </div>

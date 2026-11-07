@@ -25,20 +25,20 @@ export function WorkflowStagesGuide({
     <section className="workflow-stages-card" aria-labelledby="workflow-guide-heading">
       <div className="workflow-stages-header">
         <div>
-          <span className="workflow-stages-eyebrow">Two-Phase Solar Design</span>
+          <span className="workflow-stages-eyebrow">One 5-Step Journey: Design to Quotes</span>
           <h2 id="workflow-guide-heading" className="workflow-stages-title">
             From Visual Design to Bankable Proposal
           </h2>
         </div>
         <details className="workflow-why-details">
-          <summary className="workflow-why-toggle text-link">Why two stages?</summary>
+          <summary className="workflow-why-toggle text-link">How the 5 steps fit together</summary>
           <div className="workflow-why-callout" role="note">
-            <strong>Understanding the two stages:</strong>
+            <strong>One continuous project journey:</strong>
             <p>
-              <strong>Stage 1 (Visual Design & Quick Quote)</strong> provides immediate preliminary sizing and catalog equipment pricing directly on the map.
+              <strong>Steps 1 and 2 (Design &amp; Details)</strong> provide immediate visual roof sizing, equipment catalog pricing, and optional full-assessment engineering refinements.
             </p>
             <p>
-              <strong>Stage 2 (Bankable Assessment)</strong> runs an authoritative 8,760-hour hourly engineering simulation across all 365 days of local weather, testing against official EPRA and KPLC gazetted tariffs to create an investment-grade proposal suitable for customer approval and bank financing.
+              <strong>Steps 3, 4 and 5 (Results, Proposal &amp; Quotes)</strong> run the authoritative 8,760-hour simulation across all 365 days of local weather and gazetted KPLC tariffs, then unlock the client proposal and supplier RFQ tender.
             </p>
           </div>
         </details>
@@ -48,7 +48,7 @@ export function WorkflowStagesGuide({
         {/* Stage 1: Visual Design & Quick Quote */}
         <div className="workflow-stage-column" data-state={hasDraft ? "completed" : "pending"}>
           <div className="workflow-stage-top">
-            <span className="workflow-stage-pill">Stage 1</span>
+            <span className="workflow-stage-pill">Steps 1-2: Design &amp; Details</span>
             <span className="workflow-stage-status">
               {hasDraft ? "Design Saved" : "Not Started"}
             </span>
@@ -68,7 +68,7 @@ export function WorkflowStagesGuide({
 
           <div className="workflow-stage-action">
             <Link
-              href={`/workspace/studio?project=${scenarioId}`}
+              href={`/workspace/studio?scenario=${scenarioId}`}
               className="secondary-button"
             >
               Open in Studio
@@ -82,7 +82,7 @@ export function WorkflowStagesGuide({
           data-state={hasAuthoritativeRun ? "completed" : inFlight ? "active" : "pending"}
         >
           <div className="workflow-stage-top">
-            <span className="workflow-stage-pill">Stage 2</span>
+            <span className="workflow-stage-pill">Steps 3-5: Results, Proposal &amp; Quotes</span>
             <span className="workflow-stage-status">
               {hasAuthoritativeRun
                 ? "Bankable Proposal Ready"

@@ -169,6 +169,8 @@ export async function saveStudioProjectAction(input: unknown): Promise<StudioSav
 
   // Redirects to the new project on success; only a failure returns here.
   const saved = await saveScenarioAction({}, form);
-  await db().delete(sites).where(and(eq(sites.id, siteId), eq(sites.organizationId, organizationId)));
+  if (!existingSiteId) {
+    await db().delete(sites).where(and(eq(sites.id, siteId), eq(sites.organizationId, organizationId)));
+  }
   return { error: saved.error ?? "We couldn't save the design. Please try again." };
 }

@@ -52,6 +52,9 @@ export function studioDraft(base: PlanDraft, site: StudioSite, load: StudioLoad,
     measuredLoadSource: `StimaPulse Studio load builder (${load.presetId}${load.designYears > 0 ? `, ${load.growthPctPerYear}%/yr for ${load.designYears} yr` : ""})`,
     daytimeLoadKw: round(daytime.reduce((a, b) => a + b, 0) / daytime.length, 3),
     siteMaxPvKwp: capacity ? round(capacity.maxKwp, 3) : null,
+    siteRing: site.ring.length >= 3 ? site.ring : undefined,
+    siteSurface: site.surface,
+    countySlug: site.countySlug ?? null,
   };
 }
 

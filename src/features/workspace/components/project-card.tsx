@@ -34,8 +34,13 @@ export function ProjectCard({
 }) {
   // The same five stages and next action as Home and the project pages.
   const position = latest ? journeyPosition(latest) : null;
+  const stageTone = position
+    ? latest?.hasInFlightRun
+      ? "calculating"
+      : position.current
+    : "new";
   return (
-    <li className="project-card">
+    <li className="project-card" data-stage={stageTone}>
       <div className="project-card-main">
         <div className="project-card-heading">
           <div>
@@ -66,7 +71,7 @@ export function ProjectCard({
       <div className="project-card-actions">
         {position && latest ? (
           <>
-            <span className="ws-muted project-card-status" role="status">{position.status}</span>
+            <span className="ws-muted project-card-status" data-stage={stageTone} role="status">{position.status}</span>
             {position.next && <Link className="primary-button" href={position.next.href}>{position.next.label}</Link>}
             <Link className="text-link" href={`/workspace/projects/${latest.id}`}>Open project</Link>
           </>

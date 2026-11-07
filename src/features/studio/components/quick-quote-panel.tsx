@@ -41,12 +41,12 @@ export function QuickQuotePanel({
       {/* Educational workflow callout for new users */}
       <div className="studio-workflow-callout" role="note">
         <div className="studio-workflow-callout-header">
-          <span className="studio-workflow-pill">Stage 1 of 2</span>
+          <span className="studio-workflow-pill">Project step 1: Design</span>
           <strong id="quick-quote-heading">Visual Design & Quick Quote</strong>
         </div>
         <p>
           Products below are selected directly from your <strong>Equipment Catalog</strong> at current distributor prices.
-          When you save this project, you can calculate the <strong>Bankable Assessment</strong> (Stage 2) to simulate 8,760 hours of annual grid dispatch against verified KPLC tariffs and generate the formal client proposal.
+          When you save this project, you can refine <strong>Details</strong> or calculate final <strong>Results</strong> (8,760 hours of annual grid dispatch against verified KPLC tariffs) for your <strong>Bankable Assessment</strong>, client <strong>Proposal</strong>, and supplier <strong>Quotes</strong>.
         </p>
       </div>
 

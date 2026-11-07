@@ -31,6 +31,36 @@ import { QuickQuotePanel } from "./quick-quote-panel";
 import { IndustryTemplatesBar } from "./industry-templates";
 import { INDUSTRY_TEMPLATES, type IndustryTemplate } from "../industry-templates";
 import type { TenderScenario } from "./tender-panel";
+import {
+  APPROVED_REGIONAL_TARIFFS,
+  EPRA_KPLC_EMOBILITY_TOU,
+  computeAllInRate,
+  KPLC_STANDARD_SURCHARGES,
+  type ReviewedTariffProfile,
+} from "@/domain/tariffs";
+import { latestFuelPrices } from "@/domain/fuel-prices";
+
+const KPLC_SCHEDULES: readonly ReviewedTariffProfile[] = [...APPROVED_REGIONAL_TARIFFS, EPRA_KPLC_EMOBILITY_TOU];
+
+function extractScheduleRates(profile: ReviewedTariffProfile, allIn: boolean) {
+  const windows = profile.structure.energyWindows;
+  const minMinor = Math.min(...windows.map(w => w.pricePerKwhMinor));
+  const maxMinor = Math.max(...windows.map(w => w.pricePerKwhMinor));
+  const peakWin = windows.find(w => w.pricePerKwhMinor === maxMinor && maxMinor > minMinor);
+  const surcharges = profile.structure.surcharges ?? KPLC_STANDARD_SURCHARGES;
+  const offPeakMinor = allIn ? computeAllInRate(minMinor, surcharges) : minMinor;
+  const peakMinor = allIn ? computeAllInRate(maxMinor, surcharges) : maxMinor;
+  return {
+    offPeakPriceMajor: offPeakMinor / 100,
+    peakPriceMajor: peakMinor / 100,
+    peakStartHour: peakWin ? peakWin.startHour : 18,
+    peakEndHour: peakWin ? peakWin.endHour : 22,
+    demandChargePerKwMajor:
+      profile.structure.demandChargeMinorPerKwMonth > 0
+        ? profile.structure.demandChargeMinorPerKwMonth / 100
+        : null,
+  };
+}
 
 export interface LoadedStudioProject {
   id: string;
@@ -90,10 +120,11 @@ export function StudioWorkbench({
   const effectiveSiteId = loadedProject?.siteId ?? initialSite?.id;
   const effectiveCustomer = customer ?? initialSite?.customer ?? loadedProject?.customer ?? null;
   const [site, setSite] = useState<StudioSite>({
-    projectName: loadedProject?.name ?? "",
+    projectName: loadedProject?.name ?? initialSite?.name ?? "",
     siteName: loadedProject?.siteName ?? initialSite?.name ?? "",
-    surface: "rooftop",
-    ring: [],
+    countySlug: loadedProject?.draft?.countySlug ?? null,
+    surface: loadedProject?.draft?.siteSurface ?? "rooftop",
+    ring: loadedProject?.draft?.siteRing ?? [],
   });
   const [view, setView] = useState<{ center: LngLat; zoom: number }>({ center: KENYA_PLACES[0].center, zoom: 16 });
   const [load, setLoad] = useState<StudioLoad>({ presetId: "commercial", kwByHour: presetCurve(commercial), growthPctPerYear: 3, designYears: 0 });
@@ -110,6 +141,8 @@ export function StudioWorkbench({
   const [sunshineStatus, setSunshineStatus] = useState<{ state: "loading" | "failed"; county: string } | null>(null);
   const [activeTemplateId, setActiveTemplateId] = useState<string | null>(null);
   const [templateToast, setTemplateToast] = useState<string | null>(null);
+  const [selectedTariffId, setSelectedTariffId] = useState<string>("");
+  const [includeTariffAllIn, setIncludeTariffAllIn] = useState<boolean>(true);
 
   const handleApplyTemplate = (tpl: IndustryTemplate) => {
     setActiveTemplateId(tpl.id);
@@ -148,11 +181,24 @@ export function StudioWorkbench({
   useEffect(() => {
     /* eslint-disable react-hooks/set-state-in-effect -- one-time hydration from the saved project or browser storage */
     if (loadedProject) {
+      const savedRing = loadedProject.draft?.siteRing ?? [];
+      const savedSurface = loadedProject.draft?.siteSurface ?? "rooftop";
+      const savedCountySlug = loadedProject.draft?.countySlug ?? null;
       setSite(current => ({
         ...current,
         projectName: loadedProject.name,
         siteName: loadedProject.siteName,
+        countySlug: savedCountySlug ?? current.countySlug,
+        surface: savedSurface,
+        ring: savedRing.length >= 3 ? savedRing : current.ring,
       }));
+      if (savedRing.length >= 3) {
+        const center = ringCentroid(savedRing);
+        if (center) setView({ center, zoom: 17 });
+      } else if (savedCountySlug) {
+        const chosen = COUNTIES.find(item => item.slug === savedCountySlug);
+        if (chosen) setView({ center: [chosen.lng, chosen.lat], zoom: 15 });
+      }
       if (loadedProject.draft) {
         setDraft(loadedProject.draft);
         if (loadedProject.draft.measuredLoadKwByHour?.length === 24) {
@@ -180,10 +226,24 @@ export function StudioWorkbench({
       const match = INDUSTRY_TEMPLATES.find(t => t.id === initialTemplateId);
       if (match) {
         handleApplyTemplate(match);
+        if (initialSite) {
+          setSite(current => ({ ...current, projectName: initialSite.name, siteName: initialSite.name }));
+        }
         setRestored(true);
         setStorageOk(true);
         return;
       }
+    }
+
+    if (initialSite && !loadedProject) {
+      setSite(current => ({
+        ...current,
+        projectName: initialSite.name,
+        siteName: initialSite.name,
+      }));
+      try { window.localStorage.setItem(`${STORAGE_KEY}.probe`, "1"); window.localStorage.removeItem(`${STORAGE_KEY}.probe`); setStorageOk(true); } catch { setStorageOk(false); }
+      setRestored(true);
+      return;
     }
 
     const saved = readSaved();
@@ -196,7 +256,7 @@ export function StudioWorkbench({
     try { window.localStorage.setItem(`${STORAGE_KEY}.probe`, "1"); window.localStorage.removeItem(`${STORAGE_KEY}.probe`); setStorageOk(true); } catch { setStorageOk(false); }
     setRestored(true);
     /* eslint-enable react-hooks/set-state-in-effect */
-  }, [initialDraft, loadedProject, initialTemplateId]);
+  }, [initialDraft, loadedProject, initialTemplateId, initialSite]);
   useEffect(() => {
     if (!restored) return;
     try {
@@ -476,7 +536,21 @@ export function StudioWorkbench({
             <div className="studio-field-grid">
               <label className="studio-check"><input type="checkbox" checked={draft.gridAvailable} onChange={event => patchDraft({ gridAvailable: event.target.checked })} /><span>Grid power is available</span></label>
               <label className="studio-check"><input type="checkbox" checked={draft.exportAllowed} onChange={event => patchDraft({ exportAllowed: event.target.checked })} /><span>Extra solar can be sold to the grid</span></label>
-              <label className="studio-check"><input type="checkbox" checked={draft.hasGenerator} onChange={event => patchDraft({ hasGenerator: event.target.checked })} /><span>The site has a backup generator</span></label>
+              <label className="studio-check">
+                <input
+                  type="checkbox"
+                  checked={draft.hasGenerator}
+                  onChange={event => {
+                    const hasGenerator = event.target.checked;
+                    const epraDieselMajor = Math.round(latestFuelPrices().dieselMinor) / 100;
+                    patchDraft({
+                      hasGenerator,
+                      ...(hasGenerator && draft.fuelPricePerLMajor === 0 ? { fuelPricePerLMajor: epraDieselMajor } : {}),
+                    });
+                  }}
+                />
+                <span>The site has a backup generator</span>
+              </label>
             </div>
             <div className="studio-field-grid">
               <NumberField label="Hours of backup power needed" value={draft.backupHours} min={0} max={72} step={0.5} onChange={backupHours => patchDraft({ backupHours })} />
@@ -523,13 +597,66 @@ export function StudioWorkbench({
 
         {step === "financial-model" && (
           <div className="studio-stack">
+            <div className="studio-tariff-preset-card">
+              <div className="studio-field-grid">
+                <label className="studio-field">
+                  <span>KPLC tariff schedule (EPRA gazetted)</span>
+                  <select
+                    value={selectedTariffId}
+                    onChange={event => {
+                      const nextSlug = event.target.value;
+                      setSelectedTariffId(nextSlug);
+                      const chosen = KPLC_SCHEDULES.find(item => item.slug === nextSlug);
+                      if (!chosen) return;
+                      patchDraft(extractScheduleRates(chosen, includeTariffAllIn));
+                    }}
+                  >
+                    <option value="">Custom or enter from electricity bill</option>
+                    {KPLC_SCHEDULES.map(schedule => {
+                      const rates = extractScheduleRates(schedule, includeTariffAllIn);
+                      return (
+                        <option key={schedule.slug} value={schedule.slug}>
+                          {schedule.customerClass} (KES {rates.peakPriceMajor.toFixed(2)}/kWh{rates.peakPriceMajor > rates.offPeakPriceMajor ? `, off-peak ${rates.offPeakPriceMajor.toFixed(2)}` : ""})
+                        </option>
+                      );
+                    })}
+                  </select>
+                </label>
+                <label className="studio-check">
+                  <input
+                    type="checkbox"
+                    checked={includeTariffAllIn}
+                    onChange={event => {
+                      const allIn = event.target.checked;
+                      setIncludeTariffAllIn(allIn);
+                      const chosen = KPLC_SCHEDULES.find(item => item.slug === selectedTariffId);
+                      if (!chosen) return;
+                      patchDraft(extractScheduleRates(chosen, allIn));
+                    }}
+                  />
+                  <span>Include KPLC fuel, forex, levies and 16% VAT (all-in billed rate)</span>
+                </label>
+              </div>
+              <p className="studio-note">
+                Pick a gazetted KPLC tariff category to fill in electricity and peak rates automatically, or type the exact rate from the site&apos;s bill below.
+              </p>
+            </div>
             <div className="studio-field-grid">
               <NumberField label="Electricity price (KES per kWh)" value={draft.offPeakPriceMajor} min={0} max={1000} step={0.5} onChange={offPeakPriceMajor => patchDraft({ offPeakPriceMajor, peakPriceMajor: Math.max(draft.peakPriceMajor, offPeakPriceMajor) })} />
               <NumberField label="Evening peak price (KES per kWh)" value={draft.peakPriceMajor} min={0} max={1000} step={0.5} onChange={peakPriceMajor => patchDraft({ peakPriceMajor })} />
-              {draft.hasGenerator && <NumberField label="Diesel price (KES per litre)" value={draft.fuelPricePerLMajor} min={0} max={1000} step={1} onChange={fuelPricePerLMajor => patchDraft({ fuelPricePerLMajor })} />}
+              {draft.hasGenerator && (
+                <NumberField
+                  label={`Diesel price (KES per litre, EPRA Nairobi: ${(latestFuelPrices().dieselMinor / 100).toFixed(2)})`}
+                  value={draft.fuelPricePerLMajor}
+                  min={0}
+                  max={1000}
+                  step={0.5}
+                  onChange={fuelPricePerLMajor => patchDraft({ fuelPricePerLMajor })}
+                />
+              )}
               {draft.exportAllowed && <NumberField label="Paid for power sold (KES per kWh)" value={draft.exportPricePerKwhMajor ?? 0} min={0} max={1000} step={0.5} onChange={value => patchDraft({ exportPricePerKwhMajor: value })} />}
             </div>
-            {draft.offPeakPriceMajor === 0 && <p className="studio-note">Take the price per kWh from the latest electricity bill. Without it we cannot work out savings.</p>}
+            {draft.offPeakPriceMajor === 0 && <p className="studio-note">Pick a KPLC schedule above or take the price per kWh from the latest electricity bill. Without it we cannot work out savings.</p>}
             <details className="studio-details">
               <summary>Cost and finance settings</summary>
               <div className="studio-stack studio-details-body">
@@ -580,6 +707,8 @@ export function StudioWorkbench({
                       customerId={effectiveCustomer?.id}
                       existingScenarioId={loadedProject?.id}
                       existingSiteId={effectiveSiteId}
+                      defaultCalculateImmediately={true}
+                      buttonLabel="Save and calculate proposal"
                     />
                   </article>
                   <article>
@@ -595,7 +724,7 @@ export function StudioWorkbench({
                   </article>
                 </div>
               </section>
-              <SingleLineDiagram sizing={run.sizing} context={sldContext} scenarios={scenarios} canTender={canTender} />
+              <SingleLineDiagram sizing={run.sizing} context={sldContext} scenarios={scenarios} canTender={canTender} defaultScenarioId={loadedProject?.id} />
             </div>
           ) : (
             <div className="studio-empty">

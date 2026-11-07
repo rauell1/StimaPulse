@@ -9,11 +9,26 @@ import { bomToRfqLines } from "../bom-rfq";
 export interface TenderScenario { id: string; name: string; siteName: string | null }
 
 /** One-click supplier tender from the sized bill of materials. */
-export function TenderPanel({ sizing, projectName, scenarios, canTender }: { sizing: BuildableSystem; projectName: string; scenarios: TenderScenario[]; canTender: boolean }) {
+export function TenderPanel({
+  sizing,
+  projectName,
+  scenarios,
+  canTender,
+  defaultScenarioId,
+}: {
+  sizing: BuildableSystem;
+  projectName: string;
+  scenarios: TenderScenario[];
+  canTender: boolean;
+  defaultScenarioId?: string;
+}) {
   const [includeServices, setIncludeServices] = useState(false);
   const lines = useMemo(() => bomToRfqLines(sizing, { includeServices }), [sizing, includeServices]);
   const [excluded, setExcluded] = useState<Set<string>>(new Set());
-  const [scenarioId, setScenarioId] = useState(scenarios[0]?.id ?? "");
+  const initialScenarioId = defaultScenarioId && scenarios.some(s => s.id === defaultScenarioId)
+    ? defaultScenarioId
+    : (scenarios[0]?.id ?? "");
+  const [scenarioId, setScenarioId] = useState(initialScenarioId);
   const [title, setTitle] = useState(`${projectName || "Solar system"}: ${sizing.pv.actualKwp.toFixed(1)} kW solar, equipment quote request`);
   const [pending, startTransition] = useTransition();
   const [result, setResult] = useState<{ error?: string; rfqId?: string } | null>(null);
@@ -30,7 +45,7 @@ export function TenderPanel({ sizing, projectName, scenarios, canTender }: { siz
       <div className="studio-stack" role="status">
         <p><strong>Quote request saved with {selected.length} items.</strong></p>
         <p className="studio-note">Next, invite suppliers. We check every quote against the equipment list and rank them for you.</p>
-        <Link className="studio-button" href="/workspace/decisions?section=procurement">Invite suppliers</Link>
+        <Link className="studio-button" href={`/workspace/decisions?section=procurement${scenarioId ? `&scenario=${scenarioId}` : ""}`}>Invite suppliers</Link>
       </div>
     );
   }

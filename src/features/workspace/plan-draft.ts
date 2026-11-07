@@ -128,6 +128,12 @@ export const planDraftSchema = z.object({
   daytimeLoadKw: z.number().finite().min(0).max(100_000).nullable().optional(),
   /** PV capacity the outlined roof or ground area can hold; null = no area limit. */
   siteMaxPvKwp: z.number().finite().min(0.01).max(1_000_000).nullable().optional(),
+  /** Outlined roof or land polygon vertices ([lng, lat]) from the Design Studio. */
+  siteRing: z.array(z.tuple([z.number().finite().min(-180).max(180), z.number().finite().min(-90).max(90)])).max(500).optional(),
+  /** Whether the outlined area is a roof or open ground. */
+  siteSurface: z.enum(["rooftop", "ground"]).optional(),
+  /** Kenya county slug selected in the Design Studio, if set explicitly. */
+  countySlug: z.string().max(80).nullable().optional(),
   batteryCyclesPerDay: z.number().finite().min(0).max(10).optional(),
   batteryRatedCycles: z.number().finite().min(1).max(100_000).optional(),
   batteryCalendarYears: z.number().finite().min(1).max(50).optional(),
@@ -230,6 +236,9 @@ export interface PlanDraft {
   batteryRunM: number;
   daytimeLoadKw?: number | null;
   siteMaxPvKwp?: number | null;
+  siteRing?: [number, number][];
+  siteSurface?: "rooftop" | "ground";
+  countySlug?: string | null;
   batteryCyclesPerDay?: number;
   batteryRatedCycles?: number;
   batteryCalendarYears?: number;

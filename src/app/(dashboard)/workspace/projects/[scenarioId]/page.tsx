@@ -195,7 +195,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
           <p className="ws-muted">{statusLine}</p>
         </div>
         <div className="scenario-toolbar project-header-actions">
-          <Link className="secondary-button" href={`/workspace/studio?project=${scenario.id}`}>
+          <Link className="secondary-button" href={`/workspace/studio?scenario=${scenario.id}`}>
             Open in Studio
           </Link>
           <Link className="secondary-button" href={`/workspace/projects/${scenario.id}/assessment`}>
@@ -204,16 +204,6 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
           <ScenarioActions scenarioId={scenario.id} canDelete={canDelete} />
         </div>
       </header>
-
-      <WorkflowStagesGuide
-        scenarioId={scenario.id}
-        hasDraft={Boolean(scenario.draft)}
-        hasAuthoritativeRun={Boolean(outputs && run?.authority === "authoritative")}
-        hasEstimate={Boolean(latestEstimate)}
-        inFlight={inFlight}
-        proposalHref={hasRecommendation && nextStep.kind === "review-recommendation" ? nextStep.proposal.href : null}
-        canCalculate={canCalculate}
-      />
 
       {/* One next step, with its one action, always first. */}
       <section className="project-next" id="calculate" aria-labelledby="project-next-title" data-state={hasRecommendation ? "ready" : inFlight ? "working" : "todo"}>
@@ -253,6 +243,21 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
         <ResultProgress active={followed ? ["queued", "running"].includes(followed.status) : hasInFlightRun} resultHref={followed?.status === "succeeded" && followed.outputs ? `/workspace/projects/${scenario.id}/report/${followed.id}` : undefined} />
         {followed && ["failed", "cancelled"].includes(followed.status) && <p role="alert">{followed.status === "failed" ? "This calculation could not finish. Your inputs are saved. Review them and calculate again." : "Calculation stopped. Your inputs remain saved."} <Link href={`/workspace/projects/${scenario.id}/assessment`}>Review and retry</Link></p>}
       </section>
+
+      <details className="project-details project-workflow-disclosure">
+        <summary>How Design Studio, Full Assessment, Proposal, and Supplier Quotes fit together</summary>
+        <div className="project-details-body">
+          <WorkflowStagesGuide
+            scenarioId={scenario.id}
+            hasDraft={Boolean(scenario.draft)}
+            hasAuthoritativeRun={Boolean(outputs && run?.authority === "authoritative")}
+            hasEstimate={Boolean(latestEstimate)}
+            inFlight={inFlight}
+            proposalHref={hasRecommendation && nextStep.kind === "review-recommendation" ? nextStep.proposal.href : null}
+            canCalculate={canCalculate}
+          />
+        </div>
+      </details>
 
       <section className="project-panel" id="recommendation" aria-labelledby="project-glance-title">
         <div className="project-panel-head">

@@ -17,6 +17,8 @@ export function SaveProjectButton({
   customerId,
   existingScenarioId,
   existingSiteId,
+  defaultCalculateImmediately = false,
+  buttonLabel,
 }: {
   draft: PlanDraft | null;
   projectName: string;
@@ -25,13 +27,16 @@ export function SaveProjectButton({
   customerId?: string;
   existingScenarioId?: string;
   existingSiteId?: string;
+  defaultCalculateImmediately?: boolean;
+  buttonLabel?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [calculateImmediately, setCalculateImmediately] = useState(true);
+  const [calculateImmediately, setCalculateImmediately] = useState(defaultCalculateImmediately);
   const [pending, startTransition] = useTransition();
 
   const isExisting = Boolean(existingScenarioId && existingSiteId);
+  const defaultLabel = buttonLabel ?? (calculateImmediately ? "Save and calculate proposal" : isExisting ? "Save changes" : "Save as project");
 
   const save = () => {
     if (!draft) return;
@@ -54,7 +59,7 @@ export function SaveProjectButton({
   return (
     <div className="studio-save">
       <button type="button" className="studio-button" onClick={save} disabled={pending || !draft} title={disabledReason ?? undefined}>
-        {pending ? "Saving..." : isExisting ? "Save changes" : "Save as project"}
+        {pending ? (calculateImmediately ? "Saving and calculating..." : "Saving...") : defaultLabel}
       </button>
       {open && (
         <form className="studio-save-panel" onSubmit={event => { event.preventDefault(); save(); }}>

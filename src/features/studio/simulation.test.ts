@@ -32,11 +32,15 @@ describe("load presets", () => {
 
 describe("studio simulation", () => {
   it("folds the load curve and area limit into the plan draft", () => {
-    const draft = studioDraft(defaultDraft(), site(8), load);
+    const s = { ...site(8), countySlug: "nairobi" };
+    const draft = studioDraft(defaultDraft(), s, load);
     expect(draft.measuredLoadKwByHour).toHaveLength(24);
     expect(draft.dailyLoadKwh).toBeCloseTo(120, 1);
     expect(draft.peakLoadKw).toBeCloseTo(Math.max(...load.kwByHour), 3);
-    expect(draft.siteMaxPvKwp).toBeCloseTo(siteAreaCapacity(site(8), 620)!.maxKwp, 3);
+    expect(draft.siteMaxPvKwp).toBeCloseTo(siteAreaCapacity(s, 620)!.maxKwp, 3);
+    expect(draft.siteRing).toHaveLength(4);
+    expect(draft.siteSurface).toBe("rooftop");
+    expect(draft.countySlug).toBe("nairobi");
   });
 
   it("leaves capacity unconstrained without an outline", () => {

@@ -17,6 +17,39 @@ interface HelpSection {
 // Ordered to follow the guided assessment steps (see plan-steps.ts).
 const HELP_SECTIONS: HelpSection[] = [
   {
+    id: "design-studio-journey",
+    category: "Design Studio",
+    title: "5-Step Project Journey & Design Studio",
+    badge: "Workflow",
+    summary:
+      "Every project follows one five-step journey: 1. Design (Visual Studio), 2. Details (Full Assessment), 3. Results (8,760h Simulation), 4. Proposal (Client PDF/Word/Video), and 5. Quotes (Supplier RFQ).",
+    definitions: [
+      {
+        term: "Roof & Land Polygon Sizing",
+        meaning:
+          "Click the corners of a roof or open land plot on the satellite map. StimaPulse applies a 70% packing factor on roofs (for fire-access paths and setbacks) and 50% on open ground (for row spacing) to calculate maximum panel count and kWp capacity.",
+      },
+      {
+        term: "County-Smart Sunshine",
+        meaning:
+          "Selecting a Kenya county or drawing a site outline automatically fetches the NASA POWER 12-month satellite solar and temperature record for that location.",
+      },
+      {
+        term: "Single-Line Diagram (SLD)",
+        meaning:
+          "Generated in Step 7 of the Design Studio: an IEC 60364-7-712 electrical schematic with string Voc/MPPT checks, DC/AC cable sizing, breaker ratings, and downloadable SVG/PDF sheets.",
+      },
+      {
+        term: "One-Click Supplier RFQ",
+        meaning:
+          "Converts the sized Bill of Materials (panels, inverters, batteries, protection gear) into a blind Request for Quotation so suppliers can bid on exact quantities.",
+      },
+    ],
+    proTip:
+      "Start in the Design Studio for rapid visual layout and equipment selection, then click 'Continue in the full assessment' whenever a project requires debt financing, custom generator dispatch, or tariff audit trails.",
+    suggestedPrompt: "How does StimaPulse calculate usable roof area and string protection in the Design Studio?",
+  },
+  {
     id: "site-solar",
     category: "Site & Solar",
     title: "Site Location & Solar Resource",
