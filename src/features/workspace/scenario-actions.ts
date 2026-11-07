@@ -333,7 +333,9 @@ async function saveAssessment(_previous: ActionState, formData: FormData, calcul
   revalidatePath("/workspace");
   revalidatePath("/workspace/projects");
   if (calculationId) { dispatchCalculation(calculationId); redirect(`/workspace/projects/${scenarioId}?run=${calculationId}&calculating=1`); }
-  redirect(`/workspace/projects/${scenarioId}`);
+  // A design saved from the Studio can continue straight into the full
+  // assessment, which opens with everything it already holds.
+  redirect(formData.get("continueTo") === "assessment" ? `/workspace/projects/${scenarioId}/assessment` : `/workspace/projects/${scenarioId}`);
 }
 
 export async function duplicateScenarioAction(

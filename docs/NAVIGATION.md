@@ -112,6 +112,16 @@ after "Calculate again".
 The journey scrolls horizontally when necessary rather than compressing labels
 below a readable size.
 
+## Full assessment
+
+The full assessment keeps its three steps (Your power needs, Your system,
+Review and calculate) in a list on the left, like the Design studio. Inside a
+step, its sections sit behind a row of tabs (`section-tabs.tsx`) and show one
+at a time instead of a stack of drop-downs; nothing moves in the tree, so
+inputs keep their state, and without JavaScript the sections still open as
+plain disclosures. Progress and Back / Next stay in a bar at the bottom. A
+design that came from the Design studio opens with a note saying so.
+
 ## Project page
 
 An option's page reads top to bottom, after the Prosili results screens:

@@ -31,6 +31,8 @@ const studioProjectSchema = z.object({
   /** When provided, updates the existing scenario instead of creating a new project. */
   existingScenarioId: z.uuid().optional(),
   existingSiteId: z.uuid().optional(),
+  /** Where to go after a plain save: the project page (default) or the full assessment. */
+  continueTo: z.enum(["project", "assessment"]).optional(),
 });
 
 export type StudioSaveState = { error?: string; nameError?: string };
@@ -52,7 +54,7 @@ export async function saveStudioProjectAction(input: unknown): Promise<StudioSav
     const nameIssue = parsed.error.issues.find(issue => issue.path[0] === "projectName");
     return nameIssue ? { error: nameIssue.message, nameError: nameIssue.message } : { error: firstIssueMessage(parsed.error) };
   }
-  const { projectName, draft, customerId, calculateImmediately, existingScenarioId, existingSiteId } = parsed.data;
+  const { projectName, draft, customerId, calculateImmediately, existingScenarioId, existingSiteId, continueTo } = parsed.data;
 
   const context = await getWorkspaceContext();
   const organizationId = context?.organization?.id;
@@ -70,6 +72,7 @@ export async function saveStudioProjectAction(input: unknown): Promise<StudioSav
     form.set("draftKey", `scenario:${existingScenarioId}`);
     form.set("name", projectName || STUDIO_ASSESSMENT_NAME);
     form.set("draft", JSON.stringify(draft));
+    if (continueTo) form.set("continueTo", continueTo);
 
     if (calculateImmediately) {
       try {
@@ -138,6 +141,7 @@ export async function saveStudioProjectAction(input: unknown): Promise<StudioSav
   form.set("siteId", siteId);
   form.set("name", STUDIO_ASSESSMENT_NAME);
   form.set("draft", JSON.stringify(draft));
+  if (continueTo) form.set("continueTo", continueTo);
 
   if (calculateImmediately) {
     try {

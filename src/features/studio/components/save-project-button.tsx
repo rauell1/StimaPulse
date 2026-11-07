@@ -83,3 +83,40 @@ export function SaveProjectButton({
     </div>
   );
 }
+
+/**
+ * Saves the design (as a new project, or into the project it was opened
+ * from) and opens the full assessment with everything already filled in.
+ */
+export function ContinueToAssessmentButton({
+  draft,
+  projectName,
+  customerId,
+  existingScenarioId,
+  existingSiteId,
+}: {
+  draft: PlanDraft | null;
+  projectName: string;
+  customerId?: string;
+  existingScenarioId?: string;
+  existingSiteId?: string;
+}) {
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+  const go = () => {
+    if (!draft) return;
+    setError(null);
+    startTransition(async () => {
+      const result = await saveStudioProjectAction({ projectName, draft, customerId, existingScenarioId, existingSiteId, continueTo: "assessment" });
+      if (result.error) setError(result.error);
+    });
+  };
+  return (
+    <div className="studio-save">
+      <button type="button" className="studio-button-quiet" onClick={go} disabled={pending || !draft || !projectName.trim()}>
+        {pending ? "Saving..." : "Continue in the full assessment"}
+      </button>
+      {error && <p className="studio-error" role="alert">{error}</p>}
+    </div>
+  );
+}

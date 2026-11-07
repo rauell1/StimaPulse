@@ -19,8 +19,9 @@ import { LoadProfileEditor, type EvSettings } from "./load-profile-editor";
 import { DesignAssessmentCard } from "./design-assessment";
 import { SensitivityTornado } from "./sensitivity-tornado";
 import { prerunChecks, readyToRun } from "../prerun-checks";
+import { furthestReachableStep, missingRequirements } from "../step-requirements";
 import { PrerunChecklist, ScoreGauge } from "./results-visuals";
-import { SaveProjectButton } from "./save-project-button";
+import { ContinueToAssessmentButton, SaveProjectButton } from "./save-project-button";
 import { SingleLineDiagram } from "./single-line-diagram";
 import { SiteMap, KENYA_PLACES } from "./site-map";
 import { Kpi } from "./kpi";
@@ -57,6 +58,8 @@ interface Props {
 }
 
 const STORAGE_KEY = "stimapulse.studio.v1";
+/** The sunshine source named when the planner chooses the national average on purpose. */
+const KENYA_AVERAGE_SOURCE = "Kenya national average (StimaPulse market climatology), confirmed by the planner";
 const commercial = LOAD_PRESETS.find(preset => preset.id === "commercial")!;
 
 interface Saved { site: StudioSite; load: StudioLoad; ev: EvSettings; draft: PlanDraft; view: { center: LngLat; zoom: number }; sunshineCounty?: string | null }
@@ -287,10 +290,30 @@ export function StudioWorkbench({
   });
   const canRun = readyToRun(checks) && Boolean(live.draft);
 
+  // Each step's essentials must be filled in before moving on; later steps
+  // stay locked until then, so a finished design accounts for everything.
+  const requirementInput = {
+    projectName: site.projectName,
+    hasCounty: county !== null,
+    dailyKwh: live.draft?.dailyLoadKwh ?? load.kwByHour.reduce((a, b) => a + b, 0),
+    sunshineConfirmed: Boolean(draft.solarSource),
+    sunshineLoading: sunshineStatus?.state === "loading",
+    systemBuildable: Boolean(live.sizing) && checks.find(item => item.id === "system")?.state !== "missing",
+    gridAvailable: draft.gridAvailable,
+    electricityPrice: draft.offPeakPriceMajor,
+    hasGenerator: draft.hasGenerator,
+    dieselPrice: draft.fuelPricePerLMajor,
+    exportAllowed: draft.exportAllowed,
+    exportPrice: draft.exportPricePerKwhMajor,
+    resultsCurrent: run !== null && !stale,
+  };
+
   const currency = run?.preview.financial.currency ?? "KES";
   // Whole shillings read more easily; cents only matter for prices per kWh.
   const money = (minor: number) => Math.abs(minor) >= 100_000 ? formatCurrencyAmount(Math.round(minor / 100), currency, draft.countryCode, 0) : formatMoneyMinor(minor, currency, 2, draft.countryCode);
   const index = STUDIO_STEPS.findIndex(item => item.id === step);
+  const missing = missingRequirements(step, requirementInput);
+  const reachable = furthestReachableStep(requirementInput);
   const sldContext = useMemo<SldContext | null>(() => run ? {
     projectName: site.projectName,
     siteName: site.siteName || (county ? `${county.name} County` : ""),
@@ -315,7 +338,7 @@ export function StudioWorkbench({
         <ol>
           {STUDIO_STEPS.map((item, position) => (
             <li key={item.id}>
-              <button type="button" aria-current={item.id === step ? "step" : undefined} onClick={() => setStep(item.id)} data-done={position < index || undefined}>
+              <button type="button" aria-current={item.id === step ? "step" : undefined} onClick={() => setStep(item.id)} data-done={position < index || undefined} disabled={position > reachable} title={position > reachable ? "Finish the earlier steps first" : undefined}>
                 <span className="studio-step-number" aria-hidden="true">{position < index ? "✓" : position + 1}</span>
                 <span><strong>{item.label}</strong><small>{item.hint}</small></span>
               </button>
@@ -424,7 +447,17 @@ export function StudioWorkbench({
 
         {step === "load-profile" && <LoadProfileEditor load={load} onLoadChange={setLoad} ev={ev} onEvChange={setEv} />}
 
-        {step === "solar-resource" && <SolarResourceCard draft={draft} site={centroid} onDraftChange={patchSunshine} countyStatus={sunshineStatus} />}
+        {step === "solar-resource" && (
+          <div className="studio-stack">
+            {!draft.solarSource && sunshineStatus?.state !== "loading" && (
+              <div className="studio-confirm" role="status">
+                <p>No sunshine record is loaded for this site yet. Load the site&apos;s own record below, or use the Kenya average for now.</p>
+                <button type="button" className="studio-button-quiet" onClick={() => patchDraft({ solarSource: KENYA_AVERAGE_SOURCE })}>Use the Kenya average</button>
+              </div>
+            )}
+            <SolarResourceCard draft={draft} site={centroid} onDraftChange={patchSunshine} countyStatus={sunshineStatus} />
+          </div>
+        )}
 
         {step === "system-design" && (
           <div className="studio-stack">
@@ -531,25 +564,36 @@ export function StudioWorkbench({
         {step === "results" && (
           run && sldContext ? (
             <div className="studio-stack">
-              <SingleLineDiagram sizing={run.sizing} context={sldContext} scenarios={scenarios} canTender={canTender} />
-              <div className="studio-handoff-banner">
-                <div>
-                  <span className="studio-workflow-pill">Stage 2 Next Step</span>
-                  <h3 className="studio-handoff-title">Generate Bankable Client Proposal</h3>
-                  <p className="studio-note studio-handoff-note">
-                    Save this design to launch the authoritative 8,760-hour simulation with verified EPRA tariffs, branded PDF proposals, and WhatsApp video deliverables.
-                  </p>
+              <section className="studio-next-choice" aria-labelledby="studio-next-title">
+                <h3 id="studio-next-title">What next?</h3>
+                <div className="studio-next-options">
+                  <article>
+                    <h4>Make the client proposal</h4>
+                    <p>Save the design and calculate the final results. The proposal, PDF and Word documents come from them.</p>
+                    <SaveProjectButton
+                      draft={live.draft}
+                      projectName={site.projectName}
+                      onNameChange={projectName => setSite(current => ({ ...current, projectName }))}
+                      disabledReason={live.error}
+                      customerId={effectiveCustomer?.id}
+                      existingScenarioId={loadedProject?.id}
+                      existingSiteId={effectiveSiteId}
+                    />
+                  </article>
+                  <article>
+                    <h4>Go deeper in the full assessment</h4>
+                    <p>Everything you entered here is carried over. Add the details that matter for a final decision, then calculate.</p>
+                    <ContinueToAssessmentButton
+                      draft={live.draft}
+                      projectName={site.projectName}
+                      customerId={effectiveCustomer?.id}
+                      existingScenarioId={loadedProject?.id}
+                      existingSiteId={effectiveSiteId}
+                    />
+                  </article>
                 </div>
-                <SaveProjectButton
-                  draft={live.draft}
-                  projectName={site.projectName}
-                  onNameChange={projectName => setSite(current => ({ ...current, projectName }))}
-                  disabledReason={live.error}
-                  customerId={effectiveCustomer?.id}
-                  existingScenarioId={loadedProject?.id}
-                  existingSiteId={effectiveSiteId}
-                />
-              </div>
+              </section>
+              <SingleLineDiagram sizing={run.sizing} context={sldContext} scenarios={scenarios} canTender={canTender} />
             </div>
           ) : (
             <div className="studio-empty">
@@ -574,10 +618,16 @@ export function StudioWorkbench({
             <HudItem label="Pays back in" value={run && !stale && run.preview.financial.simplePaybackYears !== null ? `${run.preview.financial.simplePaybackYears.toFixed(1)} years` : "calculate"} />
             <HudItem label="Design grade" value={run && !stale ? run.assessment.grade : "calculate"} />
           </div>
+          {missing.length > 0 && (
+            <div className="studio-missing" id="studio-missing" role="status">
+              <strong>To continue:</strong>
+              <ul>{missing.map(item => <li key={item.id}>{item.label}</li>)}</ul>
+            </div>
+          )}
           <div className="studio-actions">
             <button type="button" className="studio-button-quiet" disabled={index === 0} onClick={() => setStep(STUDIO_STEPS[index - 1].id)}>Back</button>
             {index < STUDIO_STEPS.length - 1 ? (
-              <button type="button" className="studio-button" onClick={() => setStep(STUDIO_STEPS[index + 1].id)}>
+              <button type="button" className="studio-button" disabled={missing.length > 0} aria-describedby={missing.length > 0 ? "studio-missing" : undefined} onClick={() => setStep(STUDIO_STEPS[index + 1].id)}>
                 Next<span className="studio-next-label">: {STUDIO_STEPS[index + 1].label}</span>
               </button>
             ) : (

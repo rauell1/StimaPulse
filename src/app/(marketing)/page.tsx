@@ -21,9 +21,10 @@ export const metadata: Metadata = pageMetadata({
 const BUSINESS_START = { bill: "60000", daytimeShare: 70, essentialKw: "3", backupHours: "2" };
 const BUSINESS_TARIFF = "kplc-sc3-tou";
 
+/** The journey in four plain steps, from a first number to supplier quotes. */
 const steps = [
   {
-    title: "Quick estimate",
+    title: "Estimate from your bill",
     tag: "Free, no account",
     text: "Enter your monthly KPLC bill. See the solar size, battery for backup, monthly savings and payback in about a minute.",
     points: ["Answer in about a minute", "Uses reviewed KPLC tariffs", "No sign up needed"],
@@ -31,21 +32,37 @@ const steps = [
     link: "Try the calculator",
   },
   {
-    title: "Quick quote",
+    title: "Design your site",
     tag: "Free account",
-    text: "Tell us how much power you need and how many hours of backup. See the exact equipment, a parts list and a budget price on one screen.",
-    points: ["Exact equipment and parts list", "Budget price in KES, including VAT", "The checks your installer will make"],
-    href: "/workspace/quick-sizing",
-    link: "Get a quick quote",
+    text: "Draw the roof or land on the map, pick how the site uses power, and see the system, savings and wiring diagram step by step.",
+    points: ["Satellite map of your site", "Sunshine for all 47 counties", "Exact equipment and budget price in KES"],
+    href: "/workspace/studio",
+    link: "Start a design",
   },
   {
-    title: "Full assessment",
-    tag: "Free account, supplier quotes on Pro",
-    text: "Add your real bills or meter readings, tariff and outages. We work it out hour by hour for a full year and save every version as a report you can share.",
-    points: ["Worked out hour by hour for your site", "A report for your team, board or lender", "Send suppliers a secure link and compare quotes (Pro)"],
-    href: "/workspace/plan",
-    link: "Start a full assessment",
+    title: "Final results and proposal",
+    tag: "Free account",
+    text: "Confirm your electricity price and we work out a full year for your site. Share the result as a proposal your board or lender can read.",
+    points: ["A full year worked out for your site", "PDF and Word proposal in your brand", "Every version saved"],
+    href: "/workspace/projects",
+    link: "See your projects",
   },
+  {
+    title: "Compare supplier quotes",
+    tag: "Pro",
+    text: "Send suppliers one secure request built from your design, then compare their quotes side by side on the same basis.",
+    points: ["One equipment list for every supplier", "Quotes compared on cost per kWh", "Send suppliers a secure link and compare quotes (Pro)"],
+    href: "/pricing",
+    link: "See plans",
+  },
+] as const;
+
+/** Starting points that open the Design studio already set up for the business. */
+const industries = [
+  { title: "Clinics and hospitals", text: "Cold-chain storage and theatre loads around the clock, with hours of battery backup and a smooth hand-over to the generator.", template: "hospital-50kw" },
+  { title: "Factories and processing", text: "Heavy motor loads moved off the expensive evening hours to cut demand charges.", template: "tea-factory-100kw" },
+  { title: "Schools and campuses", text: "Daytime classrooms matched to rooftop solar hours, for savings without a large battery.", template: "school-20kw" },
+  { title: "Petrol stations and shops", text: "Lighting, refrigeration and EV charging that stay on through grid outages.", template: "petrol-station-15kw" },
 ] as const;
 
 const questions = [
@@ -67,60 +84,25 @@ export default function Home() {
   return <PublicShell>
     <section className={`${styles.hero} shell`}>
       <div>
-        <p className="eyebrow"><span /> Solar, backup power and EV charging for businesses</p>
+        <p className="eyebrow"><span /> Solar, backup power and EV charging for Kenyan businesses</p>
         <h1>Energy decisions, <em>made simple.</em></h1>
-        <p className={styles.lede}>From satellite rooftop layout to bankable commercial proposals. StimaPulse turns your site and KPLC bill into exact equipment sizing, distributor pricing, and payback in minutes.</p>
+        <p className={styles.lede}>Find out what solar and a battery would cost your business, what you would save, and how to compare supplier quotes fairly. Start with your electricity bill; no engineering knowledge needed.</p>
         <div className={styles.actions}>
           <Link className="primary-button" href="#estimate">Try the free calculator <span aria-hidden="true">→</span></Link>
-          <Link className={styles.secondary} href="/workspace/studio">Explore Design Studio</Link>
+          <Link className={styles.secondary} href="/workspace/studio">Start a design</Link>
         </div>
         <ul className={styles.reassure}><li>Free, no sign-up</li><li>Reviewed KPLC tariffs</li><li>Kenya equipment catalogue</li><li>Results in a minute</li></ul>
       </div>
       <HeroShowcase />
     </section>
 
-    <section className={`${styles.section} shell`} aria-labelledby="templates-heading">
+    <section className={`${styles.section} shell`} aria-labelledby="steps-heading">
       <div className={styles.head}>
-        <p className="eyebrow"><span /> 1-Click Industry Templates</p>
-        <h2 id="templates-heading">Pre-configured for East African commercial realities.</h2>
-        <p>Start from tested industry load shapes, backup reserve targets, and KPLC tariff profiles.</p>
+        <p className="eyebrow"><span /> How it works</p>
+        <h2 id="steps-heading">From your bill to the right supplier, in four steps.</h2>
+        <p>Start with a free estimate. Each step builds on the last, so nothing you enter is lost on the way.</p>
       </div>
-      <div className={styles.whyGrid}>
-        <article>
-          <h3>Healthcare & Hospitals</h3>
-          <p>24/7 cold-chain vaccine storage, daytime surgical suites, and 6-hour battery backup with seamless diesel generator transition.</p>
-        </article>
-        <article>
-          <h3>Tea & Processing Factories</h3>
-          <p>Heavy motor loads and boiler auxiliaries peak-shaved against KPLC evening Time-of-Use tariffs to slash maximum demand charges.</p>
-        </article>
-        <article>
-          <h3>Schools & Campuses</h3>
-          <p>Daytime classroom energy demand matched to rooftop solar hours with pure grid-tied savings and zero battery expenditure.</p>
-        </article>
-        <article>
-          <h3>Petrol Stations & Marts</h3>
-          <p>24-hour canopy lighting, refrigeration, and EV charging with automatic load priority during grid blackouts.</p>
-        </article>
-      </div>
-    </section>
-
-    <div id="estimate" className={`${styles.estimateHead} shell`}>
-      <div className={styles.head}>
-        <p className="eyebrow"><span /> Free calculator</p>
-        <h2>Try it with your own bill.</h2>
-        <p>It starts with a typical business on the small commercial tariff. Change the bill, tariff and daytime use to match yours.</p>
-      </div>
-    </div>
-    <SolarCalculator tariffs={tariffs} defaultTariff={BUSINESS_TARIFF} monthlyPeakSunHours={monthlyPeakSunHours} heading="Your business estimate" start={BUSINESS_START} />
-
-    <section className={`${styles.section} ${styles.afterCalculator} shell`} aria-labelledby="steps-heading">
-      <div className={styles.head}>
-        <p className="eyebrow"><span /> Choose how deep to go</p>
-        <h2 id="steps-heading">Start simple. Go deeper when you are ready.</h2>
-        <p>Begin with a free estimate. Move on to a quick quote or a full assessment only when you need more.</p>
-      </div>
-      <ol className={styles.steps}>
+      <ol className={`${styles.steps} ${styles.journey}`}>
         {steps.map((step, index) => <li key={step.title}>
           <span className={styles.stepNum} aria-hidden="true">{index + 1}</span>
           <span className={styles.tag}>{step.tag}</span>
@@ -130,6 +112,32 @@ export default function Home() {
           <Link className={styles.stepLink} href={step.href}>{step.link} <span aria-hidden="true">→</span></Link>
         </li>)}
       </ol>
+    </section>
+
+    <div id="estimate" className={`${styles.estimateHead} shell`}>
+      <div className={styles.head}>
+        <p className="eyebrow"><span /> Step 1: free calculator</p>
+        <h2>Try it with your own bill.</h2>
+        <p>It starts with a typical business on the small commercial tariff. Change the bill, tariff and daytime use to match yours.</p>
+      </div>
+    </div>
+    <SolarCalculator tariffs={tariffs} defaultTariff={BUSINESS_TARIFF} monthlyPeakSunHours={monthlyPeakSunHours} heading="Your business estimate" start={BUSINESS_START} />
+
+    <section className={`${styles.section} ${styles.afterCalculator} shell`} aria-labelledby="industries-heading">
+      <div className={styles.head}>
+        <p className="eyebrow"><span /> Built for your kind of site</p>
+        <h2 id="industries-heading">Start from a site like yours.</h2>
+        <p>Each starting point opens the Design studio with typical power use, backup hours and tariff for that kind of business. Change anything to match your site.</p>
+      </div>
+      <ul className={styles.industries}>
+        {industries.map(item => <li key={item.template}>
+          <Link href={`/workspace/studio?template=${item.template}`}>
+            <h3>{item.title}</h3>
+            <p>{item.text}</p>
+            <span>Start with this site <span aria-hidden="true">→</span></span>
+          </Link>
+        </li>)}
+      </ul>
     </section>
 
     <section className={`${styles.why} shell`} aria-labelledby="why-heading">
@@ -162,7 +170,7 @@ export default function Home() {
       </div>
       <div className={styles.finalActions}>
         <Link className={styles.darkButton} href="#estimate">Try the free calculator <span aria-hidden="true">→</span></Link>
-        <Link className={styles.secondary} href="/workspace/studio">Explore Studio</Link>
+        <Link className={styles.secondary} href="/workspace/studio">Start a design</Link>
         <Link className={styles.secondary} href="/pricing">Pricing</Link>
       </div>
     </section>

@@ -358,3 +358,20 @@ body:has(.studio-page) .assistant-trigger{bottom:96px}
 .studio-checkbox{display:flex;align-items:center;gap:8px;margin-top:8px;cursor:pointer;font-size:var(--text-sm)}
 .studio-handoff-title{margin:4px 0 6px;font-size:1.1rem}
 .studio-handoff-note{margin:0}
+/* Required fields: what is still missing sits at the top of the bottom bar. */
+.studio-missing{grid-column:1/-1;order:-1;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:8px 12px;border-radius:var(--radius-sm);background:light-dark(#fff7e0,#2a2414);color:var(--ink);font-size:var(--text-sm)}
+.studio-missing strong{color:var(--warning)}
+.studio-missing ul{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0;padding:0;list-style:none}
+.studio-missing li::before{content:"•";margin-right:6px;color:var(--warning)}
+.studio-steps button:disabled{opacity:.45;cursor:not-allowed}
+.studio-steps button:disabled:hover{background:transparent;color:var(--on-ink-soft)}
+.studio-confirm{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:14px 16px;border:1px solid var(--line);border-left:4px solid var(--warning);border-radius:var(--radius-md);background:var(--surface-muted)}
+.studio-confirm p{margin:0;max-width:60ch}
+/* The last step's choice: the proposal now, or the full assessment first. */
+.studio-next-choice{display:grid;gap:12px}
+.studio-next-choice h3{margin:0;font-size:var(--text-lg)}
+.studio-next-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+.studio-next-options article{display:grid;gap:8px;align-content:start;padding:16px 18px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface-muted)}
+.studio-next-options article:first-child{border-color:var(--moss)}
+.studio-next-options h4{margin:0;font-size:var(--text-md)}
+.studio-next-options p{margin:0;color:var(--muted)}
