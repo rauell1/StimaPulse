@@ -9,14 +9,14 @@ import { CookieSettingsLink } from "@/features/privacy-consent/components/Cookie
 import { isDestinationActive, type NavDestination as Destination } from "./nav-active";
 import { WATER_PUMPING_AVAILABLE } from "@/features/workspace/systems";
 
-type Icon = "home" | "design" | "projects" | "customers" | "equipment" | "assistant";
+type Icon = "home" | "design" | "projects" | "customers" | "equipment" | "water" | "assistant";
 type RailDestination = Destination & { icon?: Icon };
 
 /**
  * The few places most work happens, in the order a planner uses them. "New
- * design" (the Design studio) is the one way to start; the older entry points
- * stay available under "Other ways to plan". Quotes and costs is reached from
- * inside each option (project journey, proposal toolbar), so it has no entry.
+ * design" (the Design studio) is the one way to start a system; the full
+ * assessment is the "Details" stage of a saved project. Quotes and costs is
+ * reached from inside each project, so it has no entry of its own.
  */
 const PRIMARY: readonly RailDestination[] = [
   { href: "/workspace", label: "Home", description: "Your next step and recent work", exact: true, icon: "home" },
@@ -31,15 +31,9 @@ const PRIMARY: readonly RailDestination[] = [
     also: ["/workspace/admin/catalog", "/workspace/microinverters"],
     icon: "equipment",
   },
+  ...(WATER_PUMPING_AVAILABLE ? [{ href: "/workspace/water", label: "Water and pumping", description: "Plan borehole energy demand", icon: "water" as const }] : []),
   // Opens the StimaPulse AI drawer over Home; never shown as the current page.
   { href: "/workspace?ai=true", label: "Ask StimaPulse AI", description: "Questions about your projects", icon: "assistant" },
-];
-
-const OTHER_WAYS: readonly Destination[] = [
-  { href: "/workspace/quick-sizing", label: "Quick quote", description: "Equipment, price and payback on one screen" },
-  { href: "/workspace/plan", label: "Full assessment", description: "Every input on one guided form" },
-  { href: "/workspace/simulate", label: "Try an idea", description: "Test a change without saving" },
-  ...(WATER_PUMPING_AVAILABLE ? [{ href: "/workspace/water", label: "Water and pumping", description: "Plan borehole energy demand" }] : []),
 ];
 
 function accountDestinations(role: OrganizationRole, isSuperAdmin: boolean): Destination[] {
@@ -68,8 +62,8 @@ function useNavigation(role: OrganizationRole, isSuperAdmin: boolean) {
   const pathname = usePathname();
   const account = accountDestinations(role, isSuperAdmin);
   const isActive = (destination: Destination) => isDestinationActive(destination, pathname);
-  const current = [...PRIMARY, ...OTHER_WAYS, ...account].find(isActive);
-  return { account, isActive, current, otherActive: OTHER_WAYS.some(isActive), accountActive: account.some(isActive) };
+  const current = [...PRIMARY, ...account].find(isActive);
+  return { account, isActive, current, accountActive: account.some(isActive) };
 }
 
 const ICON_PATHS: Record<Icon, string> = {
@@ -78,6 +72,7 @@ const ICON_PATHS: Record<Icon, string> = {
   projects: "M3 6h6l2 2h10v11H3z",
   customers: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5M16 4.5a3.3 3.3 0 0 1 0 6.3M18 14.8c1.8.7 3 2.5 3.4 5.2",
   equipment: "M4 7.5 12 3l8 4.5v9L12 21l-8-4.5zM4 7.5l8 4.5 8-4.5M12 12v9",
+  water: "M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z",
   assistant: "M4 5h16v11H9l-5 4z",
 };
 
@@ -134,7 +129,7 @@ export function WorkspaceRail({
   planName: string;
   signOut: ReactNode;
 }) {
-  const { account, isActive, otherActive, accountActive } = useNavigation(role, isSuperAdmin);
+  const { account, isActive, accountActive } = useNavigation(role, isSuperAdmin);
   return (
     <aside className="workspace-rail">
       <div className="workspace-rail-head">
@@ -149,12 +144,6 @@ export function WorkspaceRail({
         <ul>
           {PRIMARY.map(destination => <li key={destination.href}><DestinationLink destination={destination} active={isActive(destination)} /></li>)}
         </ul>
-        <details className="workspace-rail-more" open={otherActive || undefined}>
-          <summary>Other ways to plan</summary>
-          <ul>
-            {OTHER_WAYS.map(destination => <li key={destination.href}><DestinationLink destination={destination} active={isActive(destination)} /></li>)}
-          </ul>
-        </details>
       </nav>
 
       <details className="workspace-rail-account" open={accountActive || undefined}>
@@ -183,7 +172,6 @@ export function WorkspaceMobileMenu({ role, isSuperAdmin = false }: { role: Orga
   const close = () => menuRef.current?.removeAttribute("open");
   const groups = [
     { id: "work", label: "Your work", destinations: PRIMARY },
-    { id: "other", label: "Other ways to plan", destinations: OTHER_WAYS },
     { id: "account", label: "Account and organization", destinations: account },
   ];
   return (

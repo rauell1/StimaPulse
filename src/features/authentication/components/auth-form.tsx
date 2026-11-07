@@ -18,20 +18,14 @@ export function AuthForm({ registrationsEnabled = false }: { registrationsEnable
   const inFlight = useRef(false);
   const searchParams = useSearchParams();
   const destination = resolveSafeInternalPath(searchParams.get("next") ?? searchParams.get("callbackUrl"));
-  const isQuickQuoteTarget = destination.startsWith("/workspace/quick-sizing");
-  const isPlanTarget = destination.startsWith("/workspace/plan");
+  // Quick quote, Full assessment and Try an idea now all open the Design studio.
+  const isDesignTarget = ["/workspace/studio", "/workspace/quick-sizing", "/workspace/plan", "/workspace/simulate"].some((path) => destination.startsWith(path));
 
-  const heading = isQuickQuoteTarget
-    ? "Sign in to see your quote."
-    : isPlanTarget
-      ? "Sign in to start your assessment."
-      : "Welcome back.";
+  const heading = isDesignTarget ? "Sign in to design your system." : "Welcome back.";
 
-  const introText = isQuickQuoteTarget
-    ? "Sign in to view your equipment bill of materials and turnkey budget."
-    : isPlanTarget
-      ? "Sign in to run an engineering assessment and client proposal."
-      : "Plan solar, backup and EV charging, then compare supplier quotes.";
+  const introText = isDesignTarget
+    ? "Sign in to see the equipment, a full year of savings and the payback for your site."
+    : "Plan solar, backup and EV charging, then compare supplier quotes.";
 
   // Already signed in: go straight on. The auth client loads after first paint to keep this page light.
   useEffect(() => {

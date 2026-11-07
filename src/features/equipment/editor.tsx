@@ -124,7 +124,7 @@ export function EquipmentEditor({ catalog, region, canEdit, assets = [] }: { cat
         {canEdit && <button type="button" className="secondary-button" onClick={() => { setSourceId(product.id); populate(product); }}>Edit as new revision</button>}
         <details className="simple-disclosure compact-disclosure"><summary>Revision history</summary><ul>{products.filter(item => item.profile?.profileId === product.profile!.profileId).map(item => <li key={item.id}>Revision {item.profile!.revision}: {item.model}, effective {item.profile!.effectiveFrom}, recorded {item.profile!.recordedAt}</li>)}</ul></details>
       </li>)}</ul>
-      <Link href="/workspace/plan" className="secondary-button">Select equipment in an assessment</Link>
+      <Link href="/workspace/studio" className="secondary-button">Use it in a design</Link>
     </section>
     {canEdit ? <section className="ws-card"><h2>{selected?.profile ? "New specification revision" : "Add equipment"}</h2>
       <p>Copying a catalog model fills known values. Changing the manufacturer or model clears inherited ratings. Missing ratings stay blank. Enter values from your exact datasheet; saving does not verify the manufacturer or configure the physical device.</p>

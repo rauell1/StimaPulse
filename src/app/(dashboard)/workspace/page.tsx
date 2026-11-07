@@ -90,11 +90,6 @@ async function HomeContent({ organization }: { organization: { id: string; role:
       </section>
 
       <p className="ws-muted home-footer-links">
-        <span>Other ways to plan:</span>{" "}
-        <Link className="text-link" href="/workspace/quick-sizing">Quick quote</Link>
-        {" · "}
-        <Link className="text-link" href="/workspace/plan">Full assessment form</Link>
-        {" · "}
         <Link className="text-link" href="/workspace/subscription">Your plan allowance</Link>
         {" · "}
         <Link className="text-link" href="/workspace/support">Get help</Link>

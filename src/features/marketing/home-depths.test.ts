@@ -29,7 +29,7 @@ describe("marketing depth levels", () => {
   it("says which steps need an account", () => {
     expect(home).toContain('tag: "Free, no account"');
     expect(home).toContain('tag: "Free account"');
-    expect(calculator).toContain("Both need a free account.");
+    expect(calculator).toContain("It needs a free account.");
   });
 
   it("keeps supplier quote comparison on the home page", () => {
@@ -44,12 +44,11 @@ describe("marketing depth levels", () => {
     }
   });
 
-  it("offers both next steps from the calculator results", () => {
+  it("sends calculator results into the Design studio with their numbers", () => {
     expect(calculator).toContain("Want more than an estimate?");
-    expect(calculator).toContain("/workspace/quick-sizing");
-    expect(calculator).toContain("quickQuoteHref");
-    expect(calculator).toContain("Get a quick quote");
-    expect(calculator).toContain("/workspace/plan");
-    expect(calculator).toContain("Full assessment");
+    expect(calculator).toContain("studioHrefWith");
+    expect(calculator).toContain("dailyKwh: estimate.dailyUseKwh");
+    expect(calculator).toContain("Design your site");
+    expect(calculator).not.toContain("/workspace/quick-sizing");
   });
 });

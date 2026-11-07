@@ -26,14 +26,11 @@ describe("Project, report, and simulation simplification (PR 6)", () => {
     expect(source).toContain("defaultOpen={false}");
   });
 
-  it("Simulation cockpit folds equipment selection and includes a takeaway banner", () => {
+  it("sends Try an idea to the Design studio, where changes are not saved until chosen", () => {
     const source = fs.readFileSync(
-      path.join(process.cwd(), "src/features/workspace/components/simulation-cockpit.tsx"),
+      path.join(process.cwd(), "src/app/(dashboard)/workspace/simulate/page.tsx"),
       "utf-8",
     );
-
-    expect(source).toContain("Change equipment selection (optional)");
-    expect(source).toContain("sim-takeaway-banner");
-    expect(source).toContain("Simulation takeaway:");
+    expect(source).toContain('redirect(scenario ? `/workspace/studio?scenario=${encodeURIComponent(scenario)}` : "/workspace/studio")');
   });
 });

@@ -1,7 +1,6 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { serializeSimulationSession, SIMULATION_SESSION_STORAGE_KEY } from "@/features/workspace/simulation-session";
 import { tariffEvidencePreset } from "../tariff-evidence-preset";
 import { SaveScenarioForm } from "./save-scenario-form";
 import type { PlanStepperState } from "./use-plan-stepper";
@@ -40,24 +39,6 @@ export function PlanReviewStep({ s }: { s: PlanStepperState }) {
                 </section>
               ) : null}
             />
-            <button
-              type="button"
-              className="text-link"
-              onClick={() => {
-                try {
-                  const now = Date.now();
-                  window.sessionStorage.setItem(
-                    SIMULATION_SESSION_STORAGE_KEY,
-                    serializeSimulationSession(draft, now, 1),
-                  );
-                  window.open(`/workspace/simulate?country=${encodeURIComponent(draft.countryCode)}`, "_blank");
-                } catch (err) {
-                  console.error(err);
-                }
-              }}
-            >
-              Try a change without saving (opens a new tab)
-            </button>
           </div>
       </div>
   );
