@@ -61,7 +61,18 @@ export function TenderPanel({
       <label className="studio-field">
         <span>Save to project</span>
         <select value={scenarioId} onChange={event => setScenarioId(event.target.value)} required>
-          {scenarios.map(scenario => <option key={scenario.id} value={scenario.id}>{scenario.name}{scenario.siteName ? ` (${scenario.siteName})` : ""}</option>)}
+          {scenarios.map(scenario => {
+            const distinctSite =
+              scenario.siteName &&
+              scenario.siteName.trim().toLowerCase() !== scenario.name.trim().toLowerCase()
+                ? scenario.siteName
+                : null;
+            return (
+              <option key={scenario.id} value={scenario.id}>
+                {scenario.name}{distinctSite ? ` · ${distinctSite}` : ""}
+              </option>
+            );
+          })}
         </select>
       </label>
       <label className="studio-field">

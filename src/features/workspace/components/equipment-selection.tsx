@@ -2,20 +2,85 @@
 import Link from "next/link";
 import { EquipmentComparison } from "./equipment-comparison";
 import styles from "@/features/equipment/equipment.module.css";
-import type { SizingCatalog } from "@/domain/sizing/catalog";
+import type { BatteryProduct, InverterProduct, PanelProduct, SizingCatalog } from "@/domain/sizing/catalog";
 import type { PlanDraft } from "../plan-draft";
+
+function formatInverterLabel(p: InverterProduct) {
+  const kind = p.batteryClass === "none" ? "Grid-tied" : `${p.batteryClass} hybrid`;
+  const suffix = p.profile ? ` · rev ${p.profile.revision}` : "";
+  return `${p.brand} ${p.model} · ${p.ratedAcKw} kW ${p.phase} (${kind})${suffix}`;
+}
+
+function formatPanelLabel(p: PanelProduct) {
+  const suffix = p.profile ? ` · rev ${p.profile.revision}` : "";
+  return `${p.brand} ${p.model} · ${p.watts} W${suffix}`;
+}
+
+function formatBatteryLabel(p: BatteryProduct) {
+  const suffix = p.profile ? ` · rev ${p.profile.revision}` : "";
+  return `${p.brand} ${p.model} · ${p.moduleKwh} kWh (${p.batteryClass})${suffix}`;
+}
+
+function renderGroupedOptions<T extends { id: string; brand: string; profile?: { revision: number } }>(
+  products: readonly T[],
+  formatLabel: (product: T) => string,
+) {
+  const custom = products.filter((p) => Boolean(p.profile));
+  const standard = products.filter((p) => !p.profile);
+  const brands = Array.from(new Set(standard.map((p) => p.brand))).filter(Boolean).sort();
+  return (
+    <>
+      {custom.length > 0 && (
+        <optgroup label="Your saved equipment">
+          {custom.map((product) => (
+            <option key={product.id} value={product.id}>
+              {formatLabel(product)}
+            </option>
+          ))}
+        </optgroup>
+      )}
+      {brands.map((brand) => (
+        <optgroup key={brand} label={brand}>
+          {standard
+            .filter((p) => p.brand === brand)
+            .map((product) => (
+              <option key={product.id} value={product.id}>
+                {formatLabel(product)}
+              </option>
+            ))}
+        </optgroup>
+      ))}
+    </>
+  );
+}
+
 export function EquipmentSelection({ draft, catalog, onChange }: { draft: PlanDraft; catalog: SizingCatalog; onChange: (patch: Partial<PlanDraft>) => void }) {
   const choices = [
-    { key: "selectedInverterId", label: "Exact inverter model", products: catalog.inverters },
-    { key: "selectedPanelId", label: "Exact solar panel model", products: catalog.panels },
-    { key: "selectedBatteryId", label: "Exact battery model", products: catalog.batteries },
-  ] as const;
+    {
+      key: "selectedInverterId" as const,
+      label: "Exact inverter model",
+      products: catalog.inverters,
+      options: renderGroupedOptions(catalog.inverters, formatInverterLabel),
+    },
+    {
+      key: "selectedPanelId" as const,
+      label: "Exact solar panel model",
+      products: catalog.panels,
+      options: renderGroupedOptions(catalog.panels, formatPanelLabel),
+    },
+    {
+      key: "selectedBatteryId" as const,
+      label: "Exact battery model",
+      products: catalog.batteries,
+      options: renderGroupedOptions(catalog.batteries, formatBatteryLabel),
+    },
+  ];
 
   return (
     <section className={`equipment-selection-block ${styles.selection}`}>
       <div className="equipment-selection-header">
         <h3>Equipment models</h3>
-        <p className="ws-muted">Pick an exact model to use its ratings, or leave it on automatic catalog selection.</p>
+        <p className="ws-muted">Pick an exact model by brand and rating, or leave it on automatic catalog selection.</p>
       </div>
       <div className="equipment-model-grid">
         {choices.map((choice) => (
@@ -31,13 +96,8 @@ export function EquipmentSelection({ draft, catalog, onChange }: { draft: PlanDr
                 })
               }
             >
-              <option value="">Automatic catalog selection</option>
-              {choice.products.map((product) => (
-                <option key={product.id} value={product.id}>
-                  {product.brand} {product.model}
-                  {product.profile ? ` (user supplied, rev ${product.profile.revision})` : " (catalog)"}
-                </option>
-              ))}
+              <option value="">Automatic catalog selection (recommended)</option>
+              {choice.options}
             </select>
             {draft[choice.key] && !choice.products.some((product) => product.id === draft[choice.key]) && (
               <p role="alert" className="field-error">This revision is unavailable. Select a model again.</p>

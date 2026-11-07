@@ -23,9 +23,19 @@
 .form summary { cursor: pointer; font-size: var(--text-md); font-weight: 600; line-height: 1.5; }
 .form details[open] summary { margin-bottom: 1rem; }
 .form details > button { min-height: 44px; margin-top: .75rem; padding: 10px 14px; border: 1px solid var(--line-input); border-radius: var(--radius-sm); background: var(--surface); font-size: var(--text-md); cursor: pointer; }
-.profiles { padding: 0; list-style: none; display: grid; gap: 1.25rem; }
+.profiles { padding: 0; list-style: none; display: grid; gap: 1rem; }
 .profiles li { overflow-wrap: anywhere; }
+.profileCard { padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-muted); }
+.profileHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.profileBadge { padding: 2px 8px; border-radius: var(--radius-pill); background: var(--moss-tint); color: var(--moss); font-size: var(--text-2xs); font-weight: 800; }
 .profiles button { display: block; margin: .75rem 0; }
+.kindTabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 4px; margin: .5rem 0 1.25rem; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-muted); }
+.kindTab, .kindTabActive { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 6px 8px; border: 0; border-radius: 6px; font: 700 var(--text-xs) var(--font-body); cursor: pointer; transition: background .15s ease, color .15s ease; }
+.kindTab { background: transparent; color: var(--muted); }
+.kindTab:hover { background: var(--soft); color: var(--ink); }
+.kindTabActive { background: var(--panel); color: var(--on-ink); }
+.kindCount { padding: 1px 6px; border-radius: var(--radius-pill); background: var(--soft); color: var(--ink); font-size: var(--text-3xs); font-weight: 800; }
+.kindTabActive .kindCount { background: var(--acid); color: #13241f; }
 .form .confirm { display: flex; align-items: start; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-muted); font-weight: 400; cursor: pointer; }
 .confirm input { flex-shrink: 0; width: 18px; height: 18px; margin-top: .1rem; accent-color: var(--moss); }
 .form > button { width: 100%; white-space: normal; }

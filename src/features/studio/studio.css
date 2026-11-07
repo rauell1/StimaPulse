@@ -384,3 +384,7 @@ body:has(.studio-page) .assistant-trigger{bottom:96px}
 .studio-template-chip:focus-visible{outline:2px solid var(--moss);outline-offset:2px}
 .studio-tariff-preset-card{display:grid;gap:10px;padding:14px 18px;border:1px solid light-dark(#b7dec9,#275d4a);border-left:4px solid var(--moss);border-radius:var(--radius-md);background:light-dark(#f6fbf8,#16241f)}
 .studio-tariff-preset-card .studio-note{margin:0}
+.studio select{cursor:pointer;transition:border-color .15s ease,box-shadow .15s ease}
+.studio select:hover:not(:disabled){border-color:var(--moss)}
+.studio select optgroup{font-weight:700;color:var(--ink)}
+.studio select option{font-weight:500;color:var(--ink)}

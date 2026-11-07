@@ -5,8 +5,16 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import type { SizingCatalog } from "@/domain/sizing";
+import {
+  APPROVED_REGIONAL_TARIFFS,
+  EPRA_KPLC_EMOBILITY_TOU,
+  computeAllInRate,
+  KPLC_STANDARD_SURCHARGES,
+} from "@/domain/tariffs";
 import { formatCurrencyAmount, formatNumber } from "@/lib/format";
 import type { PlanDraft } from "../plan-draft";
+
+const QUICK_KPLC_SCHEDULES = [...APPROVED_REGIONAL_TARIFFS, EPRA_KPLC_EMOBILITY_TOU];
 import {
   batteryOptions, brandOptions, classOptions, defaultQuickInputs, groupQuotation, inverterOptions,
   reconcileEquipment, runQuickSizing, suggestedUnits, type InverterClass, type QuickInputs,
@@ -212,6 +220,30 @@ export function QuickSizing({
                   onChange={v => update({ essentialLoadKw: v })}
                 />
               )}
+              <label>
+                <span className="field-name">KPLC tariff preset (optional)</span>
+                <select
+                  defaultValue=""
+                  onChange={e => {
+                    const chosen = QUICK_KPLC_SCHEDULES.find(item => item.slug === e.target.value);
+                    if (!chosen) return;
+                    const maxMinor = Math.max(...chosen.structure.energyWindows.map(w => w.pricePerKwhMinor));
+                    const allInMinor = computeAllInRate(maxMinor, chosen.structure.surcharges ?? KPLC_STANDARD_SURCHARGES);
+                    update({ tariffMajor: Number((allInMinor / 100).toFixed(2)) });
+                  }}
+                >
+                  <option value="">Custom or enter from bill</option>
+                  {QUICK_KPLC_SCHEDULES.map(schedule => {
+                    const maxMinor = Math.max(...schedule.structure.energyWindows.map(w => w.pricePerKwhMinor));
+                    const allInMajor = computeAllInRate(maxMinor, schedule.structure.surcharges ?? KPLC_STANDARD_SURCHARGES) / 100;
+                    return (
+                      <option key={schedule.slug} value={schedule.slug}>
+                        {schedule.customerClass} · KES {allInMajor.toFixed(2)}/kWh all-in
+                      </option>
+                    );
+                  })}
+                </select>
+              </label>
               <NumberField
                 label="Electricity price"
                 suffix="KES/kWh"
@@ -255,7 +287,7 @@ export function QuickSizing({
                   <span className="field-name">Inverter model</span>
                   <select value={inputs.inverterId} onChange={e => update({ inverterId: e.target.value, inverterUnits: 0 })}>
                     {inverters.map(item => (
-                      <option key={item.id} value={item.id}>{item.model} : {num(item.ratedAcKw)} kW {item.phase} : {kes(item.price)}</option>
+                      <option key={item.id} value={item.id}>{item.model} · {num(item.ratedAcKw)} kW ({item.phase}) · {kes(item.price)}</option>
                     ))}
                   </select>
                 </label>
@@ -277,8 +309,12 @@ export function QuickSizing({
                 <label className={styles.wide}>
                   <span className="field-name">Solar panel model</span>
                   <select value={inputs.panelId} onChange={e => update({ panelId: e.target.value })}>
-                    {panels.map(item => (
-                      <option key={item.id} value={item.id}>{item.brand} {item.model} : {kes(item.price)}</option>
+                    {Array.from(new Set(panels.map(p => p.brand))).sort().map(brand => (
+                      <optgroup key={brand} label={brand}>
+                        {panels.filter(p => p.brand === brand).map(item => (
+                          <option key={item.id} value={item.id}>{item.brand} {item.model} ({item.watts} W) · {kes(item.price)}</option>
+                        ))}
+                      </optgroup>
                     ))}
                   </select>
                 </label>
@@ -312,8 +348,12 @@ export function QuickSizing({
                   <label className={styles.wide}>
                     <span className="field-name">Battery model</span>
                     <select value={inputs.batteryId ?? ""} onChange={e => update({ batteryId: e.target.value })}>
-                      {batteries.map(item => (
-                        <option key={item.id} value={item.id}>{item.brand} {item.model} : {num(item.moduleKwh, 2)} kWh : {kes(item.price)}</option>
+                      {Array.from(new Set(batteries.map(b => b.brand))).sort().map(brand => (
+                        <optgroup key={brand} label={brand}>
+                          {batteries.filter(b => b.brand === brand).map(item => (
+                            <option key={item.id} value={item.id}>{item.brand} {item.model} · {num(item.moduleKwh, 2)} kWh · {kes(item.price)}</option>
+                          ))}
+                        </optgroup>
                       ))}
                     </select>
                   </label>

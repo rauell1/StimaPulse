@@ -25,31 +25,40 @@ export function ScenarioActions({
 
   return (
     <div className="scenario-actions">
-      <form action={duplicate}>
-        <input type="hidden" name="scenarioId" value={scenarioId} />
-        <button className="oauth-button" disabled={dupPending} aria-busy={dupPending}>
-          {dupPending ? "Duplicating…" : "Duplicate"}
-        </button>
-      </form>
-      {canDelete && (
-        <form
-          action={remove}
-          onSubmit={(e) => {
-            // Soft delete, but still worth an explicit confirmation.
-            if (!window.confirm("Delete this scenario? Its runs are kept for audit.")) {
-              e.preventDefault();
-            }
-          }}
-        >
-          <input type="hidden" name="scenarioId" value={scenarioId} />
-          <button className="danger-button" disabled={delPending} aria-busy={delPending}>
-            {delPending ? "Deleting…" : "Delete"}
-          </button>
-        </form>
+      <details className="doc-more scenario-more">
+        <summary className="secondary-button">
+          More
+        </summary>
+        <div className="doc-more-menu scenario-more-menu">
+          <form action={duplicate}>
+            <input type="hidden" name="scenarioId" value={scenarioId} />
+            <button type="submit" className="scenario-menu-item" disabled={dupPending} aria-busy={dupPending}>
+              {dupPending ? "Duplicating…" : "Duplicate option"}
+            </button>
+          </form>
+          {canDelete && (
+            <form
+              action={remove}
+              onSubmit={(e) => {
+                // Soft delete, but still worth an explicit confirmation.
+                if (!window.confirm("Delete this scenario? Its runs are kept for audit.")) {
+                  e.preventDefault();
+                }
+              }}
+            >
+              <input type="hidden" name="scenarioId" value={scenarioId} />
+              <button type="submit" className="scenario-menu-item is-danger" disabled={delPending} aria-busy={delPending}>
+                {delPending ? "Deleting…" : "Delete option"}
+              </button>
+            </form>
+          )}
+        </div>
+      </details>
+      {(dupState.error || delState.error) && (
+        <p className="auth-error" role="alert" aria-live="polite">
+          {dupState.error ?? delState.error}
+        </p>
       )}
-      <p className="auth-error" role="alert" aria-live="polite">
-        {dupState.error ?? delState.error ?? ""}
-      </p>
     </div>
   );
 }

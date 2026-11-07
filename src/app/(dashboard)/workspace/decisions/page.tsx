@@ -90,16 +90,31 @@ export default async function DecisionsPage({
         </header>
         {hasScenarios ? (
           <ul className="settings-records" aria-label="Your options">
-            {summary.scenarioOptions.map((option) => (
-              <li key={option.id}>
-                <div className="settings-record-row">
-                  <Link href={`/workspace/decisions?section=${activeSection}&scenario=${encodeURIComponent(option.id)}`}>
-                    <strong>{option.name}</strong>
-                  </Link>
-                  <span className="ws-muted">{option.siteName}</span>
-                </div>
-              </li>
-            ))}
+            {summary.scenarioOptions.map((option) => {
+              const distinctSite =
+                option.siteName &&
+                option.siteName.trim().toLowerCase() !== option.name.trim().toLowerCase()
+                  ? option.siteName
+                  : null;
+              return (
+                <li key={option.id}>
+                  <div className="settings-record-row">
+                    <div>
+                      <Link href={`/workspace/decisions?section=${activeSection}&scenario=${encodeURIComponent(option.id)}`}>
+                        <strong>{option.name}</strong>
+                      </Link>
+                      {distinctSite ? <span className="ws-muted"> · {distinctSite}</span> : null}
+                    </div>
+                    <Link
+                      className="secondary-button"
+                      href={`/workspace/decisions?section=${activeSection}&scenario=${encodeURIComponent(option.id)}`}
+                    >
+                      Open quotes &amp; costs
+                    </Link>
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         ) : (
           <section className="ws-card">
@@ -138,10 +153,37 @@ export default async function DecisionsPage({
           <p className="eyebrow">Quotes and costs</p>
           <h1>{selectedScenario.name}</h1>
           <p className="ws-muted">
-            Ask suppliers to quote for this design and check what it costs.{" "}
-            <Link className="text-link" href="/workspace/decisions">Change option</Link>
+            Ask suppliers to quote for this design and check what it costs.
           </p>
         </div>
+        {summary.scenarioOptions.length > 1 && (
+          <div className="scenario-toolbar project-header-actions">
+            <details className="doc-more">
+              <summary className="secondary-button">
+                Switch option
+              </summary>
+              <ul className="doc-more-menu">
+                {summary.scenarioOptions.map((option) => {
+                  const distinctSite =
+                    option.siteName &&
+                    option.siteName.trim().toLowerCase() !== option.name.trim().toLowerCase()
+                      ? option.siteName
+                      : null;
+                  return (
+                    <li key={option.id}>
+                      <Link
+                        href={`/workspace/decisions?section=${activeSection}&scenario=${encodeURIComponent(option.id)}`}
+                        aria-current={option.id === selectedScenario.id ? "page" : undefined}
+                      >
+                        {option.name}{distinctSite ? ` · ${distinctSite}` : ""}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </details>
+          </div>
+        )}
       </header>
 
       {context.organization.role !== "viewer" ? <div className="delivery-layout">

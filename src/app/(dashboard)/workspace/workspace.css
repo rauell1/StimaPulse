@@ -3314,3 +3314,12 @@ main [stop-color="#a3a39a" i]{stop-color:light-dark(#a3a39a,#6b6c64)}
 .project-workflow-disclosure>summary{cursor:pointer;font-size:var(--text-sm);font-weight:700;color:var(--moss)}
 .project-workflow-disclosure[open]>summary{margin-bottom:14px}
 .project-workflow-disclosure .workflow-stages-card{padding:0;border:0;background:transparent}
+.doc-more[open]>summary::after{content:"▴"}
+.doc-more-menu a[aria-current="page"]{background:var(--moss-tint) !important;color:var(--moss) !important;font-weight:700 !important}
+.scenario-more>.scenario-more-menu,.project-header-actions .doc-more-menu{left:auto;right:0;min-width:210px}
+.doc-more-menu .scenario-menu-item.is-danger{color:var(--danger) !important}
+.doc-more-menu .scenario-menu-item.is-danger:hover,.doc-more-menu .scenario-menu-item.is-danger:focus-visible{background:var(--danger-wash) !important}
+.workspace-app select{cursor:pointer;transition:border-color .15s ease,box-shadow .15s ease,background-color .15s ease}
+.workspace-app select:hover:not(:disabled){border-color:var(--moss)}
+.workspace-app select optgroup{font-weight:700;color:var(--ink)}
+.workspace-app select option{font-weight:500;color:var(--ink)}

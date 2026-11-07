@@ -11,6 +11,25 @@ import { latestProfiles, productsFor, type EquipmentKind, type EquipmentProduct 
 import styles from "./equipment.module.css";
 import { ExtractionReview } from "./extraction-review";
 
+function formatProductRating(product: EquipmentProduct): string {
+  if ("ratedAcKw" in product) {
+    return `${product.ratedAcKw} kW ${product.phase}`;
+  }
+  if ("watts" in product) {
+    return `${product.watts} W`;
+  }
+  if ("moduleKwh" in product) {
+    return `${product.moduleKwh} kWh (${product.batteryClass})`;
+  }
+  return "";
+}
+
+const KIND_TABS: Array<{ id: EquipmentKind; label: string }> = [
+  { id: "inverter", label: "Inverters" },
+  { id: "battery", label: "Batteries" },
+  { id: "panel", label: "Solar panels" },
+];
+
 export function EquipmentEditor({ catalog, region, canEdit, assets = [] }: { catalog: SizingCatalog; region: string; canEdit: boolean; assets?: Array<{ id: string; fileName: string }> }) {
   const router = useRouter();
   const [kind, setKind] = useState<EquipmentKind>("inverter");
@@ -25,6 +44,16 @@ export function EquipmentEditor({ catalog, region, canEdit, assets = [] }: { cat
   const products = productsFor(catalog, kind);
   const selected = products.find(product => product.id === sourceId);
   const profiles = latestProfiles(products);
+  const catalogTemplates = products.filter(product => !product.profile);
+  function switchKind(nextKind: EquipmentKind) {
+    setKind(nextKind);
+    setSourceId("");
+    setValues({});
+    setDatasheet("");
+    setAttachment("");
+    setConfirmed(false);
+    setMessage("");
+  }
   function populate(product?: EquipmentProduct) {
     const record = product as unknown as Record<string, unknown> | undefined;
     const pv = record?.pvElectricalSpecs as Record<string, unknown> | undefined;
@@ -63,11 +92,33 @@ export function EquipmentEditor({ catalog, region, canEdit, assets = [] }: { cat
     <section className="ws-card">
       <label>Equipment market<select aria-label="Equipment market" value={region} onChange={event => router.push(`/workspace/equipment?region=${event.target.value}`)}>{SUPPORTED_MARKETS.map(market => <option key={market.countryCode} value={market.countryCode}>{market.label} ({market.currency})</option>)}</select></label>
       <p>Prices use {catalog.costBook.currency}. Specifications and revisions are private to this workspace.</p>
-      <label>Equipment type<select aria-label="Equipment type" value={kind} onChange={event => { setKind(event.target.value as EquipmentKind); setSourceId(""); setValues({}); setDatasheet(""); setAttachment(""); setConfirmed(false); setMessage(""); }}><option value="inverter">Inverter</option><option value="battery">Battery</option><option value="panel">Solar panel</option></select></label>
+      <div className={styles.kindTabs} role="tablist" aria-label="Filter by equipment type">
+        {KIND_TABS.map(tab => {
+          const count = latestProfiles(productsFor(catalog, tab.id)).length;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={kind === tab.id}
+              className={kind === tab.id ? styles.kindTabActive : styles.kindTab}
+              onClick={() => switchKind(tab.id)}
+            >
+              <span>{tab.label}</span>
+              {count > 0 ? <small className={styles.kindCount}>{count}</small> : null}
+            </button>
+          );
+        })}
+      </div>
+      <label className="sr-only">Equipment type<select aria-label="Equipment type" value={kind} onChange={event => switchKind(event.target.value as EquipmentKind)}><option value="inverter">Inverter</option><option value="battery">Battery</option><option value="panel">Solar panel</option></select></label>
       <h2>Your equipment</h2>
       {!profiles.length && <p>No private profiles yet. Add your exact model or copy a catalog model and verify its specifications.</p>}
-      <ul className={styles.profiles}>{profiles.map(product => <li key={product.id}>
-        <strong>{product.brand} {product.model}</strong><p>User supplied · Revision {product.profile!.revision} · Effective {product.profile!.effectiveFrom}</p>
+      <ul className={styles.profiles}>{profiles.map(product => <li key={product.id} className={styles.profileCard}>
+        <div className={styles.profileHead}>
+          <strong>{product.brand} {product.model}</strong>
+          <span className={styles.profileBadge}>{formatProductRating(product)}</span>
+        </div>
+        <p>User supplied · Revision {product.profile!.revision} · Effective {product.profile!.effectiveFrom}</p>
         {product.profile!.datasheetUrl && <a href={product.profile!.datasheetUrl} target="_blank" rel="noopener noreferrer">Datasheet reference</a>}
         {product.profile!.datasheetAssetId && <a href={`/api/uploads/${product.profile!.datasheetAssetId}`}>Download private datasheet</a>}
         {canEdit && <button type="button" className="secondary-button" onClick={() => { setSourceId(product.id); populate(product); }}>Edit as new revision</button>}
@@ -78,7 +129,27 @@ export function EquipmentEditor({ catalog, region, canEdit, assets = [] }: { cat
     {canEdit ? <section className="ws-card"><h2>{selected?.profile ? "New specification revision" : "Add equipment"}</h2>
       <p>Copying a catalog model fills known values. Changing the manufacturer or model clears inherited ratings. Missing ratings stay blank. Enter values from your exact datasheet; saving does not verify the manufacturer or configure the physical device.</p>
       <form onSubmit={submit} className={styles.form}>
-        <label>Start from an existing model<select aria-label="Start from an existing model" value={sourceId} onChange={event => { setSourceId(event.target.value); populate(products.find(product => product.id === event.target.value)); }}><option value="">New model with blank specifications</option>{products.filter(product => !product.profile || profiles.some(item => item.id === product.id)).map(product => <option key={product.id} value={product.id}>{product.brand} {product.model}{product.profile ? ` (private revision ${product.profile.revision})` : " (catalog copy)"}</option>)}</select></label>
+        <label>Start from an existing model
+          <select aria-label="Start from an existing model" value={sourceId} onChange={event => { setSourceId(event.target.value); populate(products.find(product => product.id === event.target.value)); }}>
+            <option value="">New model with blank specifications</option>
+            {profiles.length > 0 && (
+              <optgroup label="Your saved equipment (new revision)">
+                {profiles.map(product => (
+                  <option key={product.id} value={product.id}>
+                    {product.brand} {product.model} · {formatProductRating(product)} (revision {product.profile!.revision})
+                  </option>
+                ))}
+              </optgroup>
+            )}
+            <optgroup label="Catalog models (copy specifications)">
+              {catalogTemplates.map(product => (
+                <option key={product.id} value={product.id}>
+                  {product.brand} {product.model} · {formatProductRating(product)} (catalog copy)
+                </option>
+              ))}
+            </optgroup>
+          </select>
+        </label>
         <div className={styles.fields}>{equipmentFields[kind].map(field => {
           const noBattery = kind === "inverter" && values.batteryClass === "none" && ["maxBatteryCurrentA", "maxChargeCurrentA", "batteryVoltageMinV", "batteryVoltageMaxV", "supportedBmsProtocols"].includes(field.key);
           return <label key={field.key}>{field.label}{field.options ? <select aria-label={field.label} required value={values[field.key] ?? ""} onChange={event => updateField(field.key, event.target.value)}><option value="">Select</option>{field.options.map(value => <option key={value} value={value}>{value}</option>)}</select> : <input required={!noBattery} disabled={noBattery} type={field.text ? "text" : "number"} step="any" maxLength={field.text ? 200 : undefined} value={noBattery ? "" : values[field.key] ?? ""} onChange={event => updateField(field.key, event.target.value)} />}</label>;

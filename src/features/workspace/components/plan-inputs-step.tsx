@@ -5,7 +5,15 @@ import { LOAD_SHAPES, type LoadShapeId } from "@/domain/load-profiles";
 import { EV_FLEET_PRESETS } from "@/domain/mobility";
 import { solarResourceFor } from "@/domain/solar-resource";
 import { solarStudySchema } from "@/domain/solar-science";
+import {
+  APPROVED_REGIONAL_TARIFFS,
+  EPRA_KPLC_EMOBILITY_TOU,
+  computeAllInRate,
+  KPLC_STANDARD_SURCHARGES,
+} from "@/domain/tariffs";
 import { SecureUploadZone } from "@/features/uploads/components/secure-upload-zone";
+
+const PLAN_KPLC_SCHEDULES = [...APPROVED_REGIONAL_TARIFFS, EPRA_KPLC_EMOBILITY_TOU];
 import { marketFor, type PlanDraft } from "@/features/workspace/plan-draft";
 import { SUPPORTED_MARKETS } from "@/features/workspace/schemas";
 import { ApplianceLoadBuilder } from "./appliance-load-builder";
@@ -150,6 +158,49 @@ export function PlanInputsStep({ s }: { s: PlanStepperState }) {
               onChange={(v) => update("backupHours", v)}
               hint="Hours of essential load support from battery storage."
             />
+            {market.countryCode === "KE" && (
+              <label>
+                <span className="field-name">KPLC tariff preset (optional)</span>
+                <select
+                  defaultValue=""
+                  onChange={(e) => {
+                    const chosen = PLAN_KPLC_SCHEDULES.find((item) => item.slug === e.target.value);
+                    if (!chosen) return;
+                    const windows = chosen.structure.energyWindows;
+                    const minMinor = Math.min(...windows.map((w) => w.pricePerKwhMinor));
+                    const maxMinor = Math.max(...windows.map((w) => w.pricePerKwhMinor));
+                    const peakWin = windows.find((w) => w.pricePerKwhMinor === maxMinor && maxMinor > minMinor);
+                    const surcharges = chosen.structure.surcharges ?? KPLC_STANDARD_SURCHARGES;
+                    const offPeakMajor = Number((computeAllInRate(minMinor, surcharges) / 100).toFixed(2));
+                    const peakMajor = Number((computeAllInRate(maxMinor, surcharges) / 100).toFixed(2));
+                    update("offPeakPriceMajor", offPeakMajor);
+                    update("peakPriceMajor", peakMajor > offPeakMajor ? peakMajor : 0);
+                    if (peakWin) {
+                      update("peakStartHour", peakWin.startHour);
+                      update("peakEndHour", peakWin.endHour);
+                    }
+                    update(
+                      "demandChargePerKwMajor",
+                      chosen.structure.demandChargeMinorPerKwMonth > 0
+                        ? chosen.structure.demandChargeMinorPerKwMonth / 100
+                        : null,
+                    );
+                  }}
+                >
+                  <option value="">Custom or enter from bill</option>
+                  {PLAN_KPLC_SCHEDULES.map((schedule) => {
+                    const maxMinor = Math.max(...schedule.structure.energyWindows.map((w) => w.pricePerKwhMinor));
+                    const allInMajor = computeAllInRate(maxMinor, schedule.structure.surcharges ?? KPLC_STANDARD_SURCHARGES) / 100;
+                    return (
+                      <option key={schedule.slug} value={schedule.slug}>
+                        {schedule.customerClass} · KES {allInMajor.toFixed(2)}/kWh all-in
+                      </option>
+                    );
+                  })}
+                </select>
+                <small className="field-hint">Fills in the all-in KPLC rate, TOU peak window, and demand charge.</small>
+              </label>
+            )}
           </div>
         </div>
       </section>
