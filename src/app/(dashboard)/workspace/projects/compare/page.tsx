@@ -182,7 +182,7 @@ function ChooseOptions({ options, first }: { options: ScenarioListItem[]; first?
         <section className="ws-card">
           <h2>You need two options to compare</h2>
           <p className="ws-muted">Save another option for a project, then come back here.</p>
-          <Link className="primary-button" href="/workspace/plan">Full assessment</Link>
+          <Link className="primary-button" href="/workspace/studio">Start a new design</Link>
         </section>
       ) : (
         <form className="ws-card compare-picker" action="/workspace/projects/compare" method="get">

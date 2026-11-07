@@ -17,7 +17,6 @@ export function SaveProjectButton({
   customerId,
   existingScenarioId,
   existingSiteId,
-  defaultCalculateImmediately = false,
   buttonLabel,
 }: {
   draft: PlanDraft | null;
@@ -27,16 +26,14 @@ export function SaveProjectButton({
   customerId?: string;
   existingScenarioId?: string;
   existingSiteId?: string;
-  defaultCalculateImmediately?: boolean;
   buttonLabel?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [calculateImmediately, setCalculateImmediately] = useState(defaultCalculateImmediately);
   const [pending, startTransition] = useTransition();
 
   const isExisting = Boolean(existingScenarioId && existingSiteId);
-  const defaultLabel = buttonLabel ?? (calculateImmediately ? "Save and calculate proposal" : isExisting ? "Save changes" : "Save as project");
+  const defaultLabel = buttonLabel ?? (isExisting ? "Save changes" : "Save as project");
 
   const save = () => {
     if (!draft) return;
@@ -47,7 +44,6 @@ export function SaveProjectButton({
         projectName,
         draft,
         customerId,
-        calculateImmediately,
         existingScenarioId,
         existingSiteId,
       });
@@ -59,7 +55,7 @@ export function SaveProjectButton({
   return (
     <div className="studio-save">
       <button type="button" className="studio-button" onClick={save} disabled={pending || !draft} title={disabledReason ?? undefined}>
-        {pending ? (calculateImmediately ? "Saving and calculating..." : "Saving...") : defaultLabel}
+        {pending ? "Saving..." : defaultLabel}
       </button>
       {open && (
         <form className="studio-save-panel" onSubmit={event => { event.preventDefault(); save(); }}>
@@ -67,22 +63,14 @@ export function SaveProjectButton({
             <span>Project name</span>
             <input value={projectName} maxLength={200} autoFocus onChange={event => onNameChange(event.target.value)} placeholder="Kisumu Health Centre solar" aria-invalid={error ? true : undefined} aria-describedby={error ? "studio-save-error" : undefined} />
           </label>
-          <label className="studio-checkbox">
-            <input
-              type="checkbox"
-              checked={calculateImmediately}
-              onChange={event => setCalculateImmediately(event.target.checked)}
-            />
-            <span>Calculate proposal immediately</span>
-          </label>
           {error && <p id="studio-save-error" className="studio-error" role="alert">{error}</p>}
           <div className="studio-actions">
             <button type="submit" className="studio-button" disabled={pending || !projectName.trim()}>
-              {pending ? "Saving..." : calculateImmediately ? "Save and calculate proposal" : isExisting ? "Save changes" : "Save"}
+              {pending ? "Saving..." : isExisting ? "Save changes" : "Save"}
             </button>
             <button type="button" className="studio-button-quiet" onClick={() => { setOpen(false); setError(null); }}>Cancel</button>
           </div>
-          <p className="studio-note">Saved to your organization&apos;s projects. {calculateImmediately ? "Calculating opens the full proposal once ready." : "You can calculate the final results and make the proposal from there."}</p>
+          <p className="studio-note">Saved to your organization&apos;s projects. You confirm the electricity price and calculate the final results from there.</p>
         </form>
       )}
     </div>

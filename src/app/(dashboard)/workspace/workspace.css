@@ -3323,3 +3323,7 @@ main [stop-color="#a3a39a" i]{stop-color:light-dark(#a3a39a,#6b6c64)}
 .workspace-app select:hover:not(:disabled){border-color:var(--moss)}
 .workspace-app select optgroup{font-weight:700;color:var(--ink)}
 .workspace-app select option{font-weight:500;color:var(--ink)}
+
+/* No floating buttons over the work: StimaPulse AI opens from the side menu
+   ("Ask StimaPulse AI"), the phone menu and the Studio's own menu. */
+.workspace-page .assistant-trigger{display:none}

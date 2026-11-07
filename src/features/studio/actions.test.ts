@@ -71,13 +71,19 @@ it("refuses a customer that is not in the organization", async () => {
   expect(mocks.batch).not.toHaveBeenCalled();
 });
 
-it("dispatches immediate calculation when calculateImmediately is requested", async () => {
-  mocks.calculate.mockImplementation(async () => { throw new Error("NEXT_REDIRECT"); });
+it("never confirms electricity prices on the planner's behalf", async () => {
+  mocks.save.mockImplementation(async () => { throw new Error("NEXT_REDIRECT"); });
+  // An old client may still send calculateImmediately; it is ignored.
   await expect(saveStudioProjectAction({ projectName: "Kisumu clinic", draft, calculateImmediately: true })).rejects.toThrow("NEXT_REDIRECT");
-  expect(mocks.calculate).toHaveBeenCalledOnce();
-  const form: FormData = mocks.calculate.mock.calls[0][1];
-  expect(form.get("tariffReviewed")).toBe("on");
-  expect(form.get("name")).toBe("Design studio option");
+  expect(mocks.calculate).not.toHaveBeenCalled();
+  const form: FormData = mocks.save.mock.calls[0][1];
+  expect(form.get("tariffReviewed")).toBeNull();
+});
+
+it("opens the full assessment after saving when asked", async () => {
+  mocks.save.mockImplementation(async () => { throw new Error("NEXT_REDIRECT"); });
+  await expect(saveStudioProjectAction({ projectName: "Kisumu clinic", draft, continueTo: "assessment" })).rejects.toThrow("NEXT_REDIRECT");
+  expect((mocks.save.mock.calls[0][1] as FormData).get("continueTo")).toBe("assessment");
 });
 
 it("updates existing scenario directly without creating a new site", async () => {

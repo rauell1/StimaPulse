@@ -21,6 +21,7 @@ import { DesignAssessmentCard } from "./design-assessment";
 import { SensitivityTornado } from "./sensitivity-tornado";
 import { prerunChecks, readyToRun } from "../prerun-checks";
 import { furthestReachableStep, missingRequirements } from "../step-requirements";
+import type { StudioPrefill } from "../prefill";
 import { PrerunChecklist, ScoreGauge } from "./results-visuals";
 import { ContinueToAssessmentButton, SaveProjectButton } from "./save-project-button";
 import { SingleLineDiagram } from "./single-line-diagram";
@@ -86,6 +87,8 @@ interface Props {
   initialTemplateId?: string | null;
   /** When opened directly from a created project site. */
   initialSite?: { id: string; name: string; customer?: { id: string; name: string } | null } | null;
+  /** Numbers carried in from a quick estimate; they start a fresh design. */
+  prefill?: StudioPrefill | null;
 }
 
 const STORAGE_KEY = "stimapulse.studio.v1";
@@ -115,6 +118,7 @@ export function StudioWorkbench({
   loadedProject = null,
   initialTemplateId = null,
   initialSite = null,
+  prefill = null,
 }: Props) {
   const [step, setStep] = useState<StudioStepId>("project-setup");
   const effectiveSiteId = loadedProject?.siteId ?? initialSite?.id;
@@ -235,6 +239,20 @@ export function StudioWorkbench({
       }
     }
 
+    if (prefill && !loadedProject) {
+      if (prefill.dailyKwh) setLoad(current => ({ ...current, presetId: "commercial", kwByHour: presetCurve(commercial, prefill.dailyKwh) }));
+      setDraft({
+        ...initialDraft,
+        ...(prefill.backupHours !== undefined ? { backupHours: prefill.backupHours } : {}),
+        ...(prefill.essentialKw !== undefined ? { essentialLoadKw: prefill.essentialKw } : {}),
+        ...(prefill.tariffMajor ? { offPeakPriceMajor: prefill.tariffMajor, peakPriceMajor: Math.max(initialDraft.peakPriceMajor, prefill.tariffMajor) } : {}),
+      });
+      if (initialSite) setSite(current => ({ ...current, projectName: initialSite.name, siteName: initialSite.name }));
+      try { window.localStorage.setItem(`${STORAGE_KEY}.probe`, "1"); window.localStorage.removeItem(`${STORAGE_KEY}.probe`); setStorageOk(true); } catch { setStorageOk(false); }
+      setRestored(true);
+      return;
+    }
+
     if (initialSite && !loadedProject) {
       setSite(current => ({
         ...current,
@@ -256,7 +274,7 @@ export function StudioWorkbench({
     try { window.localStorage.setItem(`${STORAGE_KEY}.probe`, "1"); window.localStorage.removeItem(`${STORAGE_KEY}.probe`); setStorageOk(true); } catch { setStorageOk(false); }
     setRestored(true);
     /* eslint-enable react-hooks/set-state-in-effect */
-  }, [initialDraft, loadedProject, initialTemplateId, initialSite]);
+  }, [initialDraft, loadedProject, initialTemplateId, initialSite, prefill]);
   useEffect(() => {
     if (!restored) return;
     try {
@@ -415,6 +433,7 @@ export function StudioWorkbench({
           ) : (
             <Link href="/workspace/projects"><strong>Projects</strong><small>Save, reopen, compare</small></Link>
           )}
+          <button type="button" className="studio-rail-reset" onClick={() => window.dispatchEvent(new Event("safari-ai-ask"))}><strong>Ask StimaPulse AI</strong><small>Questions about this design</small></button>
           <Link href="/workspace"><strong>Exit studio</strong><small>Back to your workspace</small></Link>
           <button type="button" className="studio-rail-reset" onClick={() => {
             if (!window.confirm("Start a new design? The design saved on this device is cleared.")) return;
@@ -698,7 +717,7 @@ export function StudioWorkbench({
                 <div className="studio-next-options">
                   <article>
                     <h4>Make the client proposal</h4>
-                    <p>Save the design and calculate the final results. The proposal, PDF and Word documents come from them.</p>
+                    <p>Save the design, confirm the electricity price, and the final results calculate. The proposal, PDF and Word documents come from them.</p>
                     <SaveProjectButton
                       draft={live.draft}
                       projectName={site.projectName}
@@ -707,8 +726,7 @@ export function StudioWorkbench({
                       customerId={effectiveCustomer?.id}
                       existingScenarioId={loadedProject?.id}
                       existingSiteId={effectiveSiteId}
-                      defaultCalculateImmediately={true}
-                      buttonLabel="Save and calculate proposal"
+                      buttonLabel="Save, then calculate"
                     />
                   </article>
                   <article>

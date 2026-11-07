@@ -388,3 +388,16 @@ body:has(.studio-page) .assistant-trigger{bottom:96px}
 .studio select:hover:not(:disabled){border-color:var(--moss)}
 .studio select optgroup{font-weight:700;color:var(--ink)}
 .studio select option{font-weight:500;color:var(--ink)}
+/* Phones: the work gets the screen. A slim rail, and a bottom bar with only
+   the next thing to do and Back / Next. */
+@media (max-width:640px){
+  .studio-rail-org,.studio-rail-brand small,.studio-rail-foot small{display:none}
+  .studio-rail-head{padding-bottom:6px}
+  .studio-rail-logo{width:30px;height:30px}
+  .studio-rail-foot{flex-wrap:nowrap;overflow-x:auto;gap:2px;padding-top:6px}
+  .studio-rail-foot a,.studio-steps .studio-rail-reset{flex:none;padding:6px 8px;white-space:nowrap}
+  .studio-rail-foot strong{font-size:var(--text-xs)}
+  .studio-stage-footer .studio-hud{display:none}
+  .studio-missing{padding:6px 10px;font-size:var(--text-xs)}
+  .studio-missing li:not(:first-child){display:none}
+}

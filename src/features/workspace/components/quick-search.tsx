@@ -22,22 +22,6 @@ const ITEMS: readonly SearchItem[] = [
     keywords: ["map", "roof", "satellite", "draw", "cad", "studio", "solar", "visual", "sld"],
   },
   {
-    id: "quick-sizing",
-    title: "Quick quote",
-    subtitle: "Instant CapEx, equipment and payback from a monthly KPLC bill",
-    category: "Design",
-    href: "/workspace/quick-sizing",
-    keywords: ["quick", "bill", "ballpark", "quote", "sizing", "estimate"],
-  },
-  {
-    id: "plan",
-    title: "Full assessment",
-    subtitle: "8,760h hourly simulation, generator curves, bankable proposal",
-    category: "Design",
-    href: "/workspace/plan",
-    keywords: ["full", "assessment", "simulation", "tou", "generator", "bankable", "details"],
-  },
-  {
     id: "decisions",
     title: "Quotes & Decisions",
     subtitle: "Compare scenarios, invite suppliers, and rank equipment RFQ quotes",

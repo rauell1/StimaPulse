@@ -5,7 +5,6 @@ import { redirect } from "next/navigation";
 import {
   getWorkspaceContext,
   listSites,
-  listPortfolioRuns,
 } from "@/features/workspace/queries";
 import {
   latestScenarioPerSite,
@@ -48,32 +47,17 @@ async function ProjectsListContent({
       listSites(organizationId),
       listScenarios(organizationId, cursor),
       latestScenarioPerSite(organizationId),
-      listPortfolioRuns(organizationId),
       listCustomerOptions(organizationId),
     ]),
   );
   if (!listsResult.ok) return <DegradedNotice />;
-  const [siteList, scenarioPage, latestScenarioBySite, portfolioRuns, customerOptions] = listsResult.data;
+  const [siteList, scenarioPage, latestScenarioBySite, customerOptions] = listsResult.data;
   const marketLabel = (code: string) =>
     SUPPORTED_MARKETS.find((m) => m.countryCode === code)?.label ?? code;
 
-  const totals = portfolioRuns.reduce(
-    (total, run) => ({
-      solarKwhDay: total.solarKwhDay + run.outputs.dispatch.solarKwhDay,
-      co2AvoidedKgYear: total.co2AvoidedKgYear + (run.outputs.financial.co2AvoidedKgYear ?? 0),
-    }),
-    { solarKwhDay: 0, co2AvoidedKgYear: 0 },
-  );
 
   return (
     <>
-      {portfolioRuns.length > 0 && (
-        <section className="ws-stats workspace-section-spaced" aria-label="Portfolio totals">
-          <article><strong>{portfolioRuns.length}</strong><span>assessed options</span></article>
-          <article><strong>{Math.round(totals.solarKwhDay).toLocaleString("en")}</strong><span>solar kWh/day</span></article>
-          {totals.co2AvoidedKgYear > 0 && <article><strong>{Math.round(totals.co2AvoidedKgYear).toLocaleString("en")}</strong><span>kg CO₂ avoided/year</span></article>}
-        </section>
-      )}
 
       <section className="projects-section" aria-label="Projects">
         <div className="projects-section-heading">

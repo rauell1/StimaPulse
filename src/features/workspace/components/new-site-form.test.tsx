@@ -24,12 +24,9 @@ function findInputs(node: ReactNode): Element[] {
 }
 
 describe("NewSiteForm pathway and configuration", () => {
-  it("includes hidden pathway input defaulting to studio", () => {
-    const rendered = NewSiteForm();
-    const inputs = findInputs(rendered);
-    const pathwayInput = inputs.find((inp) => inp.props.name === "pathway");
-    expect(pathwayInput).toBeDefined();
-    expect(pathwayInput?.props.value).toBe("studio");
+  it("has no pathway choice: every new project opens the Design studio", () => {
+    const inputs = findInputs(NewSiteForm());
+    expect(inputs.find((inp) => inp.props.name === "pathway")).toBeUndefined();
   });
 
   it("includes default systems for solar and grid", () => {

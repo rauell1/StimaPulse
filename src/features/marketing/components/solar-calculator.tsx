@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { studioHrefWith } from "@/features/studio/prefill";
 import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from "react";
 import { ESTIMATE_ASSUMPTIONS, EV_TYPES, estimateSolar, kwhFromBill, type EvTypeId, type TariffRates } from "../solar-estimate";
 import { COUNTIES } from "../counties";
@@ -77,15 +78,13 @@ export function SolarCalculator({ tariffs, defaultTariff, monthlyPeakSunHours, r
   const benchmarkPayback = benchmarkTurnkeyKes > 0 && estimate.annualSavingsKes > 0 ? benchmarkTurnkeyKes / estimate.annualSavingsKes : null;
   const summaryPayback = estimate.paybackYears !== null ? `${num(estimate.paybackYears, 1)} yr payback` : benchmarkPayback !== null ? `~${num(benchmarkPayback, 1)} yr payback` : null;
 
-  const quickQuoteQuery = new URLSearchParams();
-  const targetKw = Math.max(1, Math.min(1000, Math.round(estimate.inverterKw || estimate.pvKwp || 5)));
-  quickQuoteQuery.set("kw", String(targetKw));
-  const backupNum = Math.max(0, Math.min(48, Math.round(parse(backupHours) || 0)));
-  if (backupNum > 0) quickQuoteQuery.set("backup", String(backupNum));
-  if (rates?.averageMinor && rates.averageMinor > 0) {
-    quickQuoteQuery.set("tariff", String(Number((rates.averageMinor / 100).toFixed(1))));
-  }
-  const quickQuoteHref = `/workspace/quick-sizing?${quickQuoteQuery.toString()}`;
+  // The Design studio opens with this estimate's numbers already filled in.
+  const designHref = studioHrefWith({
+    dailyKwh: estimate.dailyUseKwh,
+    backupHours: parse(backupHours),
+    essentialKw: parse(essentialKw),
+    tariffMajor: rates?.averageMinor ? rates.averageMinor / 100 : undefined,
+  });
 
   return <section className={`${styles.calculator} shell`} aria-labelledby="calculator-heading">
     <h2 id="calculator-heading">{heading}</h2>
@@ -201,11 +200,10 @@ export function SolarCalculator({ tariffs, defaultTariff, monthlyPeakSunHours, r
           <div className={styles.calcNext}>
             <div>
               <strong>Want more than an estimate?</strong>
-              <p>See the exact equipment and a budget price on one screen, or run a full assessment for a report you can share. Both need a free account.</p>
+              <p>Design your site with these numbers already filled in: the exact equipment, a full year worked out hour by hour, the savings and the payback. It needs a free account.</p>
             </div>
             <div className={styles.calcNextActions}>
-              <Link className="primary-button" href={quickQuoteHref}>Get a quick quote <span aria-hidden="true">→</span></Link>
-              <Link className={styles.calcNextSecondary} href="/workspace/plan">Full assessment <span aria-hidden="true">→</span></Link>
+              <Link className="primary-button" href={designHref}>Design your site <span aria-hidden="true">→</span></Link>
             </div>
           </div>
         </>}

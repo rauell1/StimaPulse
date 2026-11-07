@@ -9,6 +9,7 @@ import { listScenarios, getScenario } from "@/features/workspace/scenario-querie
 import { loadSizingCatalog } from "@/features/workspace/sizing-catalog-source";
 import { can } from "@/lib/authz/policy";
 import { getCustomer } from "@/features/customers/queries";
+import { studioPrefillFromQuery } from "@/features/studio/prefill";
 import { z } from "zod";
 import "@/features/studio/studio.css";
 
@@ -18,7 +19,7 @@ export const metadata = { title: "Design studio" };
 export default async function StudioPage({
   searchParams,
 }: {
-  searchParams: Promise<{ customer?: string; project?: string; scenario?: string; template?: string; site?: string }>;
+  searchParams: Promise<{ customer?: string; project?: string; scenario?: string; template?: string; site?: string; daily?: string; backup?: string; essential?: string; tariff?: string }>;
 }) {
   const context = await getWorkspaceContext();
   const organization = context?.organization;
@@ -108,6 +109,7 @@ export default async function StudioPage({
         customer={customer}
         loadedProject={loadedProject}
         initialTemplateId={templateParam}
+        prefill={studioPrefillFromQuery(queryParams)}
         initialSite={initialSite}
       />
     </main>

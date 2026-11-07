@@ -32,9 +32,16 @@ the left and one light working area. The rail holds, from top to bottom:
   as the one way to start), Projects, Customers, Equipment, and Ask
   StimaPulse AI (opens the assistant over Home; it is never shown as the
   current page).
-- **Other ways to plan,** folded away: Quick quote, Full assessment, Try an
-  idea, and Water and pumping. It opens by itself when one of them is the
-  current page.
+- **Water and pumping**, when that feature is switched on.
+- **One way to design.** Quick quote, a new Full assessment and Try an idea
+  were merged into the Design studio. Their old addresses redirect there:
+  `/workspace/quick-sizing` (carrying backup hours and the electricity price),
+  `/workspace/plan` (a `?scenario=` still opens that project's Details stage)
+  and `/workspace/simulate` (a `?scenario=` opens that project's design, where
+  nothing is saved until the planner chooses). The full assessment lives on
+  as the optional Details stage of a saved project.
+- **No floating buttons.** StimaPulse AI opens from the side menu, the phone
+  menu and the Studio's own menu.
 - **The person's card** (name and plan): Account settings, Plan and usage,
   Support, Your team and Organization settings (owners and administrators),
   the Admin hub, Invitations and Plan & payments (platform operators), the
@@ -166,10 +173,13 @@ Use the same words everywhere a user can see them:
 
 ## Shortcuts between pages
 
-- Creating a project with an energy system opens the assessment with that
-  project preselected (`/workspace/plan?site=<id>`); a water-only project opens
-  Water and pumping.
-- "Start assessment" on a project card passes the same `site` parameter.
+- Creating a project with an energy system opens the Design studio for it
+  (`/workspace/studio?site=<id>`); a water-only project opens Water and
+  pumping.
+- "Design this site" on a project card passes the same `site` parameter.
+- The public calculator's "Design your site" opens the Studio with its daily
+  use, backup hours, essential load and price filled in
+  (`/workspace/studio?daily=&backup=&essential=&tariff=`).
 - "Open water plan" filters Water and pumping to that project's boreholes.
 - A customer's page leads with "Start a new design" for them
   (`/workspace/studio?customer=<id>`); the Studio shows "For <customer>" and
