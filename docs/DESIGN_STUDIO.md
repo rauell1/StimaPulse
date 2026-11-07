@@ -42,6 +42,9 @@ county-smart sunshine, a calmer stepper and a phone layout.
 Everything below is known and deliberately out of the first release. Each
 item says what is missing, why it matters, and where the work would go.
 
+**Sizing sheet (one-page, live, overridable view of the same design):** handed
+over to Argon in [`docs/handover/ARGON_SIZING_SHEET.md`](handover/ARGON_SIZING_SHEET.md).
+
 ### 1. Verification and release
 
 1. **CI has never run on this code.** Since at least 20 October 2026 every
