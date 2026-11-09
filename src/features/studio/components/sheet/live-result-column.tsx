@@ -7,6 +7,7 @@ import type { PlanDraft } from "@/features/workspace/plan-draft";
 import { formatCurrencyAmount } from "@/lib/format";
 import { buildCalculationTrace } from "../../sheet-helpers";
 import type { StudioRun } from "../../simulation";
+import { resolveStudioCalculationState } from "../../state-machines";
 import { DesignAssessmentCard } from "../design-assessment";
 import { LoanCheck } from "../finance-checks";
 import { Kpi } from "../kpi";
@@ -69,6 +70,16 @@ export function LiveResultColumn({
   const months = run?.annual.months ?? [];
   const maxMonthEnergy =
     months.length > 0 ? Math.max(...months.map(m => Math.max(m.solarKwh, m.loadKwh)), 1) : 1;
+  const calcMachine = resolveStudioCalculationState({
+    hudSized,
+    sizing,
+    sizingError,
+    run,
+    runError,
+    running,
+    stale: false,
+    canRun: Boolean(liveDraft),
+  });
 
   return (
     <aside
@@ -76,6 +87,7 @@ export function LiveResultColumn({
       aria-labelledby="sheet-live-result-title"
       aria-live="polite"
       aria-busy={running || undefined}
+      data-machine-phase={calcMachine.phase}
     >
       <header className="studio-sheet-results-head">
         <div>
@@ -84,15 +96,9 @@ export function LiveResultColumn({
         </div>
         <span
           className="studio-sheet-status-pill"
-          data-state={!hudSized ? "idle" : running ? "busy" : sizingError || runError ? "error" : "ready"}
+          data-state={calcMachine.pillState}
         >
-          {!hudSized
-            ? "After power use"
-            : running
-              ? "Updating..."
-              : sizingError || runError
-                ? "Needs attention"
-                : "Up to date"}
+          {calcMachine.badgeLabel}
         </span>
       </header>
 

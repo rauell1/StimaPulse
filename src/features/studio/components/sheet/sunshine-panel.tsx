@@ -6,6 +6,7 @@ import { lookupSolarResourceAction } from "@/features/workspace/run-actions";
 import type { PlanDraft } from "@/features/workspace/plan-draft";
 import type { LngLat } from "../../geo";
 import { KENYA_AVERAGE_SOURCE } from "../../sheet-helpers";
+import { resolveStudioSunshineState } from "../../state-machines";
 import { Kpi } from "../kpi";
 
 interface Props {
@@ -25,7 +26,8 @@ export function SunshinePanel({ draft, site, onSunshineChange, countyStatus }: P
   const [message, setMessage] = useState<string | null>(null);
 
   const annual = monthly.reduce((sum, psh, month) => sum + psh * DAYS[month]!, 0);
-  const source = draft.solarSource ?? "Kenya national average (StimaPulse market climatology)";
+  const sunshineMachine = resolveStudioSunshineState(draft, countyStatus);
+  const source = sunshineMachine.sourceLabel;
   const best = monthly.indexOf(Math.max(...monthly));
   const worst = monthly.indexOf(Math.min(...monthly));
   const meanTemp = temps.reduce((a, b) => a + b, 0) / temps.length;
@@ -66,14 +68,19 @@ export function SunshinePanel({ draft, site, onSunshineChange, countyStatus }: P
   };
 
   return (
-    <section id="sheet-panel-b" className="studio-sheet-panel" aria-labelledby="sheet-panel-b-title">
+    <section
+      id="sheet-panel-b"
+      className="studio-sheet-panel"
+      aria-labelledby="sheet-panel-b-title"
+      data-sunshine-phase={sunshineMachine.phase}
+    >
       <header className="studio-sheet-panel-head">
         <span className="studio-sheet-letter" aria-hidden="true">B</span>
         <div>
           <h3 id="sheet-panel-b-title">Sunshine</h3>
           <p className="studio-note">
-            {countyStatus?.state === "loading"
-              ? `Loading satellite sunshine record for ${countyStatus.county} County...`
+            {sunshineMachine.isLoading
+              ? `Loading satellite sunshine record for ${sunshineMachine.countyName} County...`
               : `Source: ${source}`}
           </p>
         </div>

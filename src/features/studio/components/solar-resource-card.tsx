@@ -5,6 +5,7 @@ import { MONTH_NAMES, solarResourceFor } from "@/domain/solar-resource";
 import { lookupSolarResourceAction } from "@/features/workspace/run-actions";
 import type { PlanDraft } from "@/features/workspace/plan-draft";
 import type { LngLat } from "../geo";
+import { resolveStudioSunshineState } from "../state-machines";
 import { Kpi } from "./kpi";
 
 interface Props {
@@ -24,7 +25,8 @@ export function SolarResourceCard({ draft, site, onDraftChange, countyStatus = n
   const [message, setMessage] = useState<string | null>(null);
   const annual = monthly.reduce((sum, psh, month) => sum + psh * DAYS[month], 0);
   const max = Math.max(7, ...monthly);
-  const source = draft.solarSource ?? "Kenya national average (StimaPulse market climatology)";
+  const sunshineMachine = resolveStudioSunshineState(draft, countyStatus);
+  const source = sunshineMachine.sourceLabel;
   const best = monthly.indexOf(Math.max(...monthly));
   const worst = monthly.indexOf(Math.min(...monthly));
   const meanTemp = temps.reduce((a, b) => a + b, 0) / temps.length;
@@ -60,12 +62,12 @@ export function SolarResourceCard({ draft, site, onDraftChange, countyStatus = n
   };
 
   return (
-    <div className="studio-stack">
+    <div className="studio-stack" data-sunshine-phase={sunshineMachine.phase}>
       <p className="studio-answer" role="status">
-        {countyStatus?.state === "loading"
-          ? <>Loading the satellite sunshine record for <strong>{countyStatus.county} County</strong>...</>
-          : countyStatus?.state === "failed"
-            ? <>The satellite record for {countyStatus.county} County could not be reached, so we use the Kenya average for now. You can enter values below.</>
+        {sunshineMachine.phase === "loading-county"
+          ? <>Loading the satellite sunshine record for <strong>{sunshineMachine.countyName} County</strong>...</>
+          : sunshineMachine.phase === "county-failed"
+            ? <>The satellite record for {sunshineMachine.countyName} County could not be reached, so we use the Kenya average for now. You can enter values below.</>
             : <>Using <strong>{source}</strong>.</>}
       </p>
       <div className="studio-kpis">

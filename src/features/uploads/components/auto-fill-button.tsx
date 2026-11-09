@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { resolveDocumentAutoFillState } from "@/features/workspace/state-machines";
 import styles from "./auto-fill-button.module.css";
 
 export interface ProjectDocumentExtraction extends Record<string, unknown> {
@@ -77,14 +78,24 @@ export function AutoFillButton({ assetId, onExtracted }: { assetId: string, onEx
     return () => { controller.abort(); if (timer) clearTimeout(timer); };
   }, [assetId, loading]);
 
+  const machine = resolveDocumentAutoFillState({
+    loading,
+    status,
+    retryable,
+    hasResult: Boolean(result),
+    reviewed,
+    applied,
+  });
+
   const handleExtract = async () => {
-    if (status === "completed" && result) {
-      if (!reviewed) return;
+    if (machine.action === "apply" && result) {
       onExtracted(result);
       setApplied(true);
       return;
     }
+    if (machine.action !== "analyze") return;
     setLoading(true);
+    setApplied(false);
     setError(null);
     try {
       const res = await fetch(`/api/uploads/${assetId}/extract`, { method: "POST" });
@@ -105,14 +116,15 @@ export function AutoFillButton({ assetId, onExtracted }: { assetId: string, onEx
   };
 
   return (
-    <div className={styles.wrapper}>
+    <div className={styles.wrapper} data-autofill-phase={machine.phase}>
       <button
         className={styles.action}
         type="button"
         onClick={handleExtract}
-        disabled={!retryable || loading || (status === "completed" && !reviewed) || ["loading", "processing", "scanning", "blocked"].includes(status)}
+        disabled={machine.disabled}
+        data-state={machine.phase}
       >
-        {loading || status === "loading" ? "Checking your document..." : status === "scanning" ? "Checking file safety..." : status === "blocked" ? "File unavailable for safety" : status === "processing" ? "Reading your document..." : status === "not_permitted" ? "AI analysis not permitted" : status === "failed" ? (retryable ? "Retry analysis" : "Analysis limit reached") : status === "idle" ? "Analyze document" : "Use these details"}
+        {machine.buttonLabel}
       </button>
 
       {error && <p role="alert" className={styles.error}>{error}</p>}

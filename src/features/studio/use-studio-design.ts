@@ -26,6 +26,11 @@ import {
   STORAGE_KEY,
   type PinnedStudioScenario,
 } from "./sheet-helpers";
+import {
+  resolveEquipmentOverrideMachine,
+  resolveStudioCalculationState,
+  resolveStudioSunshineState,
+} from "./state-machines";
 
 export { extractScheduleRates, KENYA_AVERAGE_SOURCE, KPLC_SCHEDULES, STORAGE_KEY };
 export type StudioLayout = "steps" | "sheet";
@@ -547,12 +552,25 @@ export function useStudioDesign({
     };
   }, [layout, restored, hudSized, live.draft, catalog, capacity, runKey, runFor, runError]);
 
+  const calculationMachine = resolveStudioCalculationState({
+    hudSized,
+    sizing: live.sizing,
+    sizingError: live.error,
+    run,
+    runError,
+    running,
+    stale,
+    canRun,
+  });
+  const sunshineMachine = resolveStudioSunshineState(draft, sunshineStatus);
+  const overrideMachine = resolveEquipmentOverrideMachine(draft);
+
   const requirementInput = {
     projectName: site.projectName,
     hasCounty: county !== null,
     dailyKwh,
-    sunshineConfirmed: Boolean(draft.solarSource),
-    sunshineLoading: sunshineStatus?.state === "loading",
+    sunshineConfirmed: sunshineMachine.isConfirmed,
+    sunshineLoading: sunshineMachine.isLoading,
     systemBuildable: Boolean(live.sizing) && checks.find(item => item.id === "system")?.state !== "missing",
     gridAvailable: draft.gridAvailable,
     electricityPrice: draft.offPeakPriceMajor,
@@ -560,7 +578,7 @@ export function useStudioDesign({
     dieselPrice: draft.fuelPricePerLMajor,
     exportAllowed: draft.exportAllowed,
     exportPrice: draft.exportPricePerKwhMajor,
-    resultsCurrent: run !== null && !stale,
+    resultsCurrent: calculationMachine.isUpToDate,
   };
 
   const currency = run?.preview.financial.currency ?? "KES";
@@ -652,6 +670,9 @@ export function useStudioDesign({
     pinCurrentScenario,
     removeScenario,
     restoreScenario,
+    calculationMachine,
+    sunshineMachine,
+    overrideMachine,
   };
 }
 

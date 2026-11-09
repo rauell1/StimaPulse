@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { assessmentDraftValueSchema, serializeAssessmentDraft, type AssessmentDraftValue } from "../assessment-draft";
+import { resolveAssessmentAutosaveState, type AssessmentAutosaveRawStatus } from "../state-machines";
 
-type Status = "loading" | "idle" | "saving" | "saved" | "error" | "conflict";
+type Status = AssessmentAutosaveRawStatus;
 export function useAssessmentDraft(key: string, value: AssessmentDraftValue, restore: (value: AssessmentDraftValue) => void, paused: boolean) {
   const serialized = serializeAssessmentDraft(value);
   const current = useRef(serialized);
@@ -124,7 +125,21 @@ export function useAssessmentDraft(key: string, value: AssessmentDraftValue, res
       allowLeave.current = true; window.location.reload();
     }
   }
-  const label = status === "loading" ? "Loading your draft…" : status === "saving" ? "Saving draft…"
-    : status === "error" || status === "conflict" ? message : dirty ? "Unsaved changes" : status === "saved" ? "Saved" : "Your draft saves as you work.";
-  return { ready, dirty, label, retry, reload, hasError: status === "error", conflict: status === "conflict" };
+  const machine = resolveAssessmentAutosaveState({
+    ready,
+    status,
+    dirty,
+    paused,
+    message,
+  });
+  return {
+    ready,
+    dirty,
+    phase: machine.phase,
+    label: machine.label,
+    retry,
+    reload,
+    hasError: machine.hasError,
+    conflict: machine.conflict,
+  };
 }

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { resolveProposalVideoPanelState } from "../state-machines";
 import { ShareToWhatsAppButton } from "./share-proposal";
 
 type Format = "vertical" | "landscape";
@@ -42,7 +43,14 @@ export function ProposalVideoPanel({ runId, free, blockedReason }: { runId: stri
     void fetchVideos(endpoint).then((list) => { if (!cancelled && list) setVideos(list); });
     return () => { cancelled = true; };
   }, [endpoint]);
-  const working = videos.some((video) => video.status === "queued" || video.status === "rendering");
+  const panelMachine = resolveProposalVideoPanelState({
+    free,
+    blockedReason,
+    videos,
+    chosen,
+    busy,
+  });
+  const working = panelMachine.shouldPoll;
   useEffect(() => {
     if (!working) return;
     const timer = window.setInterval(() => {
@@ -72,7 +80,11 @@ export function ProposalVideoPanel({ runId, free, blockedReason }: { runId: stri
   }
 
   return (
-    <section className="proposal-video no-print" aria-labelledby="proposal-video-title">
+    <section
+      className="proposal-video no-print"
+      aria-labelledby="proposal-video-title"
+      data-video-phase={panelMachine.phase}
+    >
       <div className="proposal-video-head">
         <h2 id="proposal-video-title">Proposal video</h2>
         <p>A 45-second video of this proposal&apos;s system, cost, savings and payback, in StimaPulse branding, ready to send.</p>

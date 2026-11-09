@@ -5,9 +5,6 @@ import type { PlanDraft } from "@/features/workspace/plan-draft";
 import { formatCurrencyAmount } from "@/lib/format";
 import type { AreaCapacity } from "../../geo";
 import {
-  isBatteryOverridden,
-  isInverterOverridden,
-  isPanelOverridden,
   overrideBatteryLayout,
   overrideInverterUnits,
   overridePanelCount,
@@ -16,6 +13,7 @@ import {
   resetInverterOverrides,
   resetPanelOverrides,
 } from "../../sheet-helpers";
+import { resetAllEquipmentOverrides, resolveEquipmentOverrideMachine } from "../../state-machines";
 
 interface Props {
   draft: PlanDraft;
@@ -41,15 +39,21 @@ export function SystemOverridesPanel({
   const panelBrands = Array.from(new Set(catalog.panels.map(p => p.brand))).filter(Boolean).sort();
   const batteryBrands = Array.from(new Set(catalog.batteries.map(b => b.brand))).filter(Boolean).sort();
 
-  const invOverridden = isInverterOverridden(draft);
-  const pvOverridden = isPanelOverridden(draft);
-  const batOverridden = isBatteryOverridden(draft);
+  const overrideMachine = resolveEquipmentOverrideMachine(draft);
+  const invOverridden = overrideMachine.inverter.overridden;
+  const pvOverridden = overrideMachine.pv.overridden;
+  const batOverridden = overrideMachine.battery.overridden;
 
   const failedChecks = sizing?.equipmentCompatibility?.filter(item => item.status === "fail") ?? [];
-  const anyOverridden = invOverridden || pvOverridden || batOverridden;
+  const anyOverridden = overrideMachine.anyOverridden;
 
   return (
-    <section id="sheet-panel-c" className="studio-sheet-panel" aria-labelledby="sheet-panel-c-title">
+    <section
+      id="sheet-panel-c"
+      className="studio-sheet-panel"
+      aria-labelledby="sheet-panel-c-title"
+      data-override-mode={overrideMachine.mode}
+    >
       <header className="studio-sheet-panel-head">
         <span className="studio-sheet-letter" aria-hidden="true">C</span>
         <div className="studio-sheet-panel-title-wrap">
@@ -62,13 +66,7 @@ export function SystemOverridesPanel({
           <button
             type="button"
             className="studio-link"
-            onClick={() =>
-              onDraftChange({
-                ...resetInverterOverrides(),
-                ...resetPanelOverrides(),
-                ...resetBatteryOverrides(),
-              })
-            }
+            onClick={() => onDraftChange(resetAllEquipmentOverrides())}
           >
             Reset all to automatic
           </button>
