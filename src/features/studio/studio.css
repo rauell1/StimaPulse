@@ -28,6 +28,9 @@ body:has(.studio-page) .assistant-trigger{bottom:96px}
 .studio-step-number{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:8px;background:#ffffff14;font-size:var(--text-xs);font-weight:800}
 .studio-steps button[aria-current="step"] .studio-step-number{background:var(--acid);color:#13241f}
 .studio-steps button[data-done] .studio-step-number{background:var(--moss);color:var(--on-ink)}
+.studio-steps ol button:not([aria-current="step"]) .studio-step-number[data-status="ready"]{background:var(--moss);color:var(--on-ink)}
+.studio-steps ol button:not([aria-current="step"]) .studio-step-number[data-status="check"]{background:var(--warning-surface);color:var(--warning)}
+.studio-steps ol button:not([aria-current="step"]) .studio-step-number[data-status="missing"]{background:var(--danger-surface);color:var(--danger)}
 .studio-rail-foot{display:grid;gap:4px;padding-top:12px;border-top:1px solid var(--on-ink-line)}
 .studio-rail-foot a{display:block;padding:8px 12px;border-radius:var(--radius-sm)}
 .studio-rail-foot a:hover,.studio-rail-foot .studio-rail-reset:hover{background:#ffffff10}

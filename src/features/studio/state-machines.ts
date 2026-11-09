@@ -10,6 +10,31 @@ import {
   resetPanelOverrides,
 } from "./sheet-helpers";
 import type { StudioRun } from "./simulation";
+import type { StudioStepId } from "./types";
+
+export type SizingSheetTab = "system" | "financials" | "simulation" | "all";
+
+export function stepToSheetTab(step: StudioStepId): SizingSheetTab {
+  if (step === "financial-model") return "financials";
+  if (step === "simulation" || step === "results") return "simulation";
+  return "system";
+}
+
+export function sheetTabToStep(tab: SizingSheetTab, currentStep: StudioStepId): StudioStepId {
+  if (tab === "financials") return "financial-model";
+  if (tab === "simulation") {
+    return currentStep === "results" ? "results" : "simulation";
+  }
+  if (tab === "system") {
+    return currentStep === "project-setup" ||
+      currentStep === "load-profile" ||
+      currentStep === "solar-resource" ||
+      currentStep === "system-design"
+      ? currentStep
+      : "system-design";
+  }
+  return currentStep;
+}
 
 /**
  * Explicit State Machines for the Design Studio (UX + DX + AX).

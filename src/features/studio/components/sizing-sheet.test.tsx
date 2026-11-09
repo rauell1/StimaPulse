@@ -6,6 +6,7 @@ import { SystemOverridesPanel } from "./sheet/system-overrides-panel";
 import { QuotationPanel } from "./sheet/quotation-panel";
 import { PricesMoneyPanel } from "./sheet/prices-money-panel";
 import { ScenarioNotebookPanel } from "./sheet/scenario-notebook-panel";
+import { sheetTabToStep, stepToSheetTab } from "../state-machines";
 import { LOAD_PRESETS, presetCurve } from "../load-presets";
 
 type Element = ReactElement<{ children?: ReactNode }>;
@@ -147,5 +148,22 @@ describe("SizingSheet panels", () => {
     expect(renderedText).toContain("Daytime solar only");
     expect(renderedText).toContain("45.2 kWp");
     expect(renderedText).toContain("Load");
+  });
+
+  it("synchronizes StudioStepId and SizingSheetTab bidirectionally", () => {
+    expect(stepToSheetTab("project-setup")).toBe("system");
+    expect(stepToSheetTab("load-profile")).toBe("system");
+    expect(stepToSheetTab("solar-resource")).toBe("system");
+    expect(stepToSheetTab("system-design")).toBe("system");
+    expect(stepToSheetTab("financial-model")).toBe("financials");
+    expect(stepToSheetTab("simulation")).toBe("simulation");
+    expect(stepToSheetTab("results")).toBe("simulation");
+
+    expect(sheetTabToStep("system", "financial-model")).toBe("system-design");
+    expect(sheetTabToStep("system", "load-profile")).toBe("load-profile");
+    expect(sheetTabToStep("financials", "project-setup")).toBe("financial-model");
+    expect(sheetTabToStep("simulation", "project-setup")).toBe("simulation");
+    expect(sheetTabToStep("simulation", "results")).toBe("results");
+    expect(sheetTabToStep("all", "solar-resource")).toBe("solar-resource");
   });
 });

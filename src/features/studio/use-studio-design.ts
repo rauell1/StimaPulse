@@ -397,6 +397,7 @@ export function useStudioDesign({
   }, [countyToLoad]);
 
   const patchDraft = useCallback((patch: Partial<PlanDraft>) => {
+    setUserSized(true);
     setDraft(current => ({ ...current, ...patch }));
   }, []);
 
@@ -527,10 +528,10 @@ export function useStudioDesign({
     setLoadState({ ...scenario.load, kwByHour: [...scenario.load.kwByHour] });
   }, []);
 
-  // In the Sheet view, debounce full-year simulation (~300 ms) so results stay live without a Calculate button.
+  // Debounce full-year simulation (~280 ms) across both Steps and Sheet views so results stay live and synchronized.
   useEffect(() => {
     const draftToRun = live.draft;
-    if (layout !== "sheet" || !restored || !hudSized || !draftToRun) return;
+    if (!restored || !hudSized || !draftToRun) return;
     if (runFor === runKey && !runError) return;
     let frameTimer: number | null = null;
     const debounceTimer = window.setTimeout(() => {
@@ -551,7 +552,7 @@ export function useStudioDesign({
       window.clearTimeout(debounceTimer);
       if (frameTimer !== null) window.clearTimeout(frameTimer);
     };
-  }, [layout, restored, hudSized, live.draft, catalog, capacity, runKey, runFor, runError]);
+  }, [restored, hudSized, live.draft, catalog, capacity, runKey, runFor, runError]);
 
   const calculationMachine = resolveStudioCalculationState({
     hudSized,

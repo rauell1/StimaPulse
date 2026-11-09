@@ -12,7 +12,7 @@ import { investmentVerdict, assessmentSummary, sensitivitySummary } from "@/doma
 import { formatCurrencyAmount } from "@/lib/format";
 import { polygonAreaM2 } from "../geo";
 import type { StudioRun } from "../simulation";
-import { STUDIO_STEPS } from "../types";
+import { STUDIO_STEPS, type StudioStepId } from "../types";
 import { LoadProfileEditor } from "./load-profile-editor";
 import { DesignAssessmentCard } from "./design-assessment";
 import { SensitivityTornado } from "./sensitivity-tornado";
@@ -26,7 +26,16 @@ import { SolarResourceCard } from "./solar-resource-card";
 import { QuickQuotePanel } from "./quick-quote-panel";
 import { LoanCheck, TariffBreakdown } from "./finance-checks";
 import { IndustryTemplatesBar } from "./industry-templates";
-import { SizingSheet, type SizingSheetTab } from "./sizing-sheet";
+import { QuotationPanel } from "./sheet/quotation-panel";
+import { ScenarioNotebookPanel } from "./sheet/scenario-notebook-panel";
+import { SimulationEvidencePanel } from "./sheet/simulation-evidence-panel";
+import { SystemOverridesPanel } from "./sheet/system-overrides-panel";
+import {
+  SizingSheet,
+  sheetTabToStep,
+  stepToSheetTab,
+  type SizingSheetTab,
+} from "./sizing-sheet";
 import type { TenderScenario } from "./tender-panel";
 import { KPLC_STANDARD_SURCHARGES } from "@/domain/tariffs";
 import { latestFuelPrices } from "@/domain/fuel-prices";
@@ -128,16 +137,36 @@ export function StudioWorkbench({
     live,
     checks,
     canRun,
+    currency,
     money,
     index,
     hudSized,
     missing,
     reachable,
     sldContext,
+    pinnedScenarios,
+    pinCurrentScenario,
+    removeScenario,
+    restoreScenario,
     parameterStatus,
   } = design;
 
-  const [sheetTab, setSheetTab] = useState<SizingSheetTab>("system");
+  const [sheetTab, setSheetTab] = useState<SizingSheetTab>(() => stepToSheetTab(step));
+
+  const switchLayout = (nextLayout: StudioLayout) => {
+    if (nextLayout === "sheet") {
+      setSheetTab(stepToSheetTab(step));
+      setLayout("sheet");
+    } else {
+      setStep(sheetTabToStep(sheetTab, step));
+      setLayout("steps");
+    }
+  };
+
+  const selectStep = (nextStep: StudioStepId) => {
+    setStep(nextStep);
+    setSheetTab(stepToSheetTab(nextStep));
+  };
 
   const parameterTabMap: Record<string, SizingSheetTab> = {
     "sheet-panel-a": "system",
@@ -147,6 +176,26 @@ export function StudioWorkbench({
     "sheet-panel-e": "financials",
     "sheet-panel-f": "simulation",
     "sheet-panel-g": "simulation",
+  };
+
+  const parameterStepMap: Record<string, StudioStepId> = {
+    "sheet-panel-a": "project-setup",
+    "sheet-panel-b": "solar-resource",
+    "sheet-panel-c": "system-design",
+    "sheet-panel-d": "financial-model",
+    "sheet-panel-e": "financial-model",
+    "sheet-panel-f": "simulation",
+    "sheet-panel-g": "simulation",
+  };
+
+  const stepStatusMap: Record<StudioStepId, typeof parameterStatus.a> = {
+    "project-setup": parameterStatus.a,
+    "load-profile": parameterStatus.a,
+    "solar-resource": parameterStatus.b,
+    "system-design": parameterStatus.c,
+    "financial-model": parameterStatus.d,
+    "simulation": parameterStatus.g,
+    "results": parameterStatus.g,
   };
 
   return (
@@ -182,6 +231,10 @@ export function StudioWorkbench({
                         if (target && sheetTab !== "all") {
                           setSheetTab(target);
                         }
+                        const mappedStep = parameterStepMap[p.id];
+                        if (mappedStep) {
+                          setStep(mappedStep);
+                        }
                       }}
                     >
                       <span className="studio-step-number" data-status={p.status} aria-hidden="true">
@@ -206,7 +259,7 @@ export function StudioWorkbench({
               <button
                 type="button"
                 className="studio-rail-mode-switch"
-                onClick={() => setLayout("steps")}
+                onClick={() => switchLayout("steps")}
               >
                 <span>Switch to 5-step guided wizard</span>
                 <span aria-hidden="true">→</span>
@@ -216,27 +269,42 @@ export function StudioWorkbench({
         ) : (
           <>
             <ol>
-              {STUDIO_STEPS.map((item, position) => (
-                <li key={item.id}>
-                  <button
-                    type="button"
-                    aria-current={item.id === step ? "step" : undefined}
-                    onClick={() => setStep(item.id)}
-                    data-done={position < index || undefined}
-                    disabled={position > reachable}
-                    title={position > reachable ? "Finish the earlier steps first" : undefined}
-                  >
-                    <span className="studio-step-number" aria-hidden="true">{position < index ? "✓" : position + 1}</span>
-                    <span><strong>{item.label}</strong><small>{item.hint}</small></span>
-                  </button>
-                </li>
-              ))}
+              {STUDIO_STEPS.map((item, position) => {
+                const stepStatus = stepStatusMap[item.id];
+                const dot = stepStatus.status === "ready" ? "🟢" : stepStatus.status === "check" ? "🟡" : "🔴";
+                return (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      aria-current={item.id === step ? "step" : undefined}
+                      onClick={() => selectStep(item.id)}
+                      data-done={position < index || undefined}
+                      disabled={position > reachable}
+                      title={position > reachable ? "Finish the earlier steps first" : undefined}
+                    >
+                      <span className="studio-step-number" data-status={stepStatus.status} aria-hidden="true">
+                        {position < index ? "✓" : position + 1}
+                      </span>
+                      <span>
+                        <strong>{dot} {item.label}</strong>
+                        <small>{stepStatus.badge} · {item.hint}</small>
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
             </ol>
+            {parameterStatus.actionRequired && (
+              <div className="studio-rail-action-required" role="status">
+                <span className="studio-rail-action-badge">Action needed</span>
+                <p>{parameterStatus.actionRequired}</p>
+              </div>
+            )}
             <div className="studio-rail-switch-wrap">
               <button
                 type="button"
                 className="studio-rail-mode-switch"
-                onClick={() => setLayout("sheet")}
+                onClick={() => switchLayout("sheet")}
               >
                 <span>Switch to one-page sizing sheet</span>
                 <span aria-hidden="true">→</span>
@@ -289,14 +357,14 @@ export function StudioWorkbench({
               <button
                 type="button"
                 aria-pressed={layout === "steps"}
-                onClick={() => setLayout("steps")}
+                onClick={() => switchLayout("steps")}
               >
                 Steps
               </button>
               <button
                 type="button"
                 aria-pressed={layout === "sheet"}
-                onClick={() => setLayout("sheet")}
+                onClick={() => switchLayout("sheet")}
               >
                 Sheet
               </button>
@@ -318,6 +386,8 @@ export function StudioWorkbench({
             design={design}
             catalog={catalog}
             loadedScenarioId={loadedProject?.id}
+            scenarios={scenarios}
+            canTender={canTender}
             activeTab={sheetTab}
             onTabChange={setSheetTab}
           />
@@ -436,42 +506,14 @@ export function StudioWorkbench({
                   <NumberField label="Hours of backup power needed" value={draft.backupHours} min={0} max={72} step={0.5} onChange={backupHours => patchDraft({ backupHours })} />
                   <NumberField label="Power to keep on in a blackout (kW)" value={draft.essentialLoadKw} min={0} max={100_000} step={0.5} onChange={essentialLoadKw => patchDraft({ essentialLoadKw })} />
                 </div>
-                <details className="studio-details">
-                  <summary>Engineering settings and equipment models</summary>
-                  <div className="studio-stack studio-details-body">
-                    {live.sizing && (
-                      <div className="studio-kpis">
-                        <Kpi label="Panels" value={`${live.sizing.pv.panelCount} x ${live.sizing.pv.panel.brand} ${live.sizing.pv.panel.watts} W`} />
-                        <Kpi label="Inverter" value={`${live.sizing.inverter.units} x ${live.sizing.inverter.product.brand} ${live.sizing.inverter.product.model}`} />
-                        <Kpi label="Battery" value={live.sizing.battery.product ? `${live.sizing.battery.modules} x ${live.sizing.battery.product.brand} ${live.sizing.battery.product.model}` : "None"} />
-                        <Kpi label="What limits the solar size" value={live.sizing.recommendations.find(item => item.title.endsWith("kWp PV array"))?.bindingConstraint ?? "Design target"} />
-                      </div>
-                    )}
-                    <div className="studio-field-grid">
-                      <label className="studio-field"><span>System type</span>
-                        <select value={draft.architecture} onChange={event => patchDraft({ architecture: event.target.value as PlanDraft["architecture"] })}>
-                          <option value="auto">Choose for me</option><option value="hybrid">Hybrid (grid and battery)</option><option value="grid-tied">Grid-tied (no battery)</option><option value="off-grid">Off-grid</option>
-                        </select>
-                      </label>
-                      <label className="studio-field"><span>Supply phase</span>
-                        <select value={draft.phase} onChange={event => patchDraft({ phase: event.target.value as PlanDraft["phase"] })}>
-                          <option value="auto">Choose for me</option><option value="1P">Single phase</option><option value="3P">Three phase</option>
-                        </select>
-                      </label>
-                      <NumberField label="Panels compared with inverter (DC/AC ratio)" value={draft.dcAcRatio} min={0.8} max={2} step={0.05} onChange={dcAcRatio => patchDraft({ dcAcRatio })} />
-                      <NumberField label="Battery depth of discharge (%)" value={draft.batteryDodPct} min={50} max={100} step={1} onChange={batteryDodPct => patchDraft({ batteryDodPct })} />
-                    </div>
-                    <fieldset className="studio-fieldset">
-                      <legend>Cable lengths, one way (metres)</legend>
-                      <div className="studio-field-grid">
-                        <NumberField label="Panels to combiner" value={draft.pvStringRunM} min={1} max={500} step={1} onChange={pvStringRunM => patchDraft({ pvStringRunM })} />
-                        <NumberField label="Combiner to inverter" value={draft.dcMainRunM} min={1} max={300} step={1} onChange={dcMainRunM => patchDraft({ dcMainRunM })} />
-                        <NumberField label="Inverter to main board" value={draft.acRunM} min={1} max={500} step={1} onChange={acRunM => patchDraft({ acRunM })} />
-                        <NumberField label="Battery to inverter" value={draft.batteryRunM} min={1} max={50} step={0.5} onChange={batteryRunM => patchDraft({ batteryRunM })} />
-                      </div>
-                    </fieldset>
-                  </div>
-                </details>
+                <SystemOverridesPanel
+                  draft={draft}
+                  onDraftChange={patchDraft}
+                  sizing={live.sizing}
+                  sizingError={live.error}
+                  catalog={catalog}
+                  capacity={capacity}
+                />
               </div>
             )}
 
@@ -565,12 +607,17 @@ export function StudioWorkbench({
                     </div>
                   </div>
                 </details>
+                <QuotationPanel
+                  draft={draft}
+                  onDraftChange={patchDraft}
+                  sizing={live.sizing}
+                />
               </div>
             )}
 
             {step === "simulation" && (
               <div className="studio-stack">
-                {(!run || stale) && <PrerunChecklist checks={checks} onGoTo={setStep} />}
+                {(!run || stale) && <PrerunChecklist checks={checks} onGoTo={selectStep} />}
                 <div className="studio-actions">
                   <button type="button" className="studio-button" onClick={simulate} disabled={running || !canRun}>
                     {running ? "Calculating..." : run ? "Calculate again" : "Calculate results"}
@@ -578,7 +625,21 @@ export function StudioWorkbench({
                   {stale && <span className="studio-note" role="status">You changed something. Calculate again to update the results.</span>}
                 </div>
                 {(runError ?? (!live.draft ? live.error : null)) && <p className="studio-error" role="alert">{runError ?? live.error}</p>}
-                {run && <SimulationResults run={run} money={money} loan={{ debtPct: draft.debtFractionPct, ratePct: draft.loanInterestRatePct, years: draft.loanTermYears }} />}
+                {run && (
+                  <>
+                    <SimulationEvidencePanel run={run} money={money} />
+                    <SimulationResults run={run} money={money} loan={{ debtPct: draft.debtFractionPct, ratePct: draft.loanInterestRatePct, years: draft.loanTermYears }} />
+                  </>
+                )}
+                <ScenarioNotebookPanel
+                  scenarios={pinnedScenarios}
+                  onPinCurrent={pinCurrentScenario}
+                  onRestore={restoreScenario}
+                  onRemove={removeScenario}
+                  canPin={Boolean(live.sizing)}
+                  currency={currency}
+                  money={money}
+                />
               </div>
             )}
 
@@ -621,7 +682,7 @@ export function StudioWorkbench({
               ) : (
                 <div className="studio-empty">
                   <p>Calculate the results first. The wiring diagram and equipment list come from them.</p>
-                  <button type="button" className="studio-button" onClick={() => setStep("simulation")}>Go to results</button>
+                  <button type="button" className="studio-button" onClick={() => selectStep("simulation")}>Go to results</button>
                 </div>
               )
             )}
@@ -649,9 +710,9 @@ export function StudioWorkbench({
                 </div>
               )}
               <div className="studio-actions">
-                <button type="button" className="studio-button-quiet" disabled={index === 0} onClick={() => setStep(STUDIO_STEPS[index - 1].id)}>Back</button>
+                <button type="button" className="studio-button-quiet" disabled={index === 0} onClick={() => selectStep(STUDIO_STEPS[index - 1].id)}>Back</button>
                 {index < STUDIO_STEPS.length - 1 ? (
-                  <button type="button" className="studio-button" disabled={missing.length > 0} aria-describedby={missing.length > 0 ? "studio-missing" : undefined} onClick={() => setStep(STUDIO_STEPS[index + 1].id)}>
+                  <button type="button" className="studio-button" disabled={missing.length > 0} aria-describedby={missing.length > 0 ? "studio-missing" : undefined} onClick={() => selectStep(STUDIO_STEPS[index + 1].id)}>
                     Next<span className="studio-next-label">: {STUDIO_STEPS[index + 1].label}</span>
                   </button>
                 ) : (

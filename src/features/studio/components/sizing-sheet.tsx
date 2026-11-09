@@ -2,7 +2,14 @@
 
 import { useState } from "react";
 import type { SizingCatalog } from "@/domain/sizing";
+import {
+  sheetTabToStep,
+  stepToSheetTab,
+  type SizingSheetTab,
+} from "../state-machines";
 import type { StudioDesignState } from "../use-studio-design";
+import { SingleLineDiagram } from "./single-line-diagram";
+import type { TenderScenario } from "./tender-panel";
 import { LiveResultColumn } from "./sheet/live-result-column";
 import { PricesMoneyPanel } from "./sheet/prices-money-panel";
 import { QuotationPanel } from "./sheet/quotation-panel";
@@ -12,12 +19,14 @@ import { SitePowerPanel } from "./sheet/site-power-panel";
 import { SunshinePanel } from "./sheet/sunshine-panel";
 import { SystemOverridesPanel } from "./sheet/system-overrides-panel";
 
-export type SizingSheetTab = "system" | "financials" | "simulation" | "all";
+export { sheetTabToStep, stepToSheetTab, type SizingSheetTab };
 
 interface Props {
   design: StudioDesignState;
   catalog: SizingCatalog;
   loadedScenarioId?: string;
+  scenarios?: TenderScenario[];
+  canTender?: boolean;
   activeTab?: SizingSheetTab;
   onTabChange?: (tab: SizingSheetTab) => void;
 }
@@ -26,24 +35,21 @@ interface Props {
  * Clean 3-workstation view of the Studio design:
  * Tab 1: System & Equipment (Panels A, B, C)
  * Tab 2: Tariffs & Quotation (Panels D, E)
- * Tab 3: Simulation & Risk (Panels F, G)
+ * Tab 3: Simulation, SLD & Risk (Panels F, G, H)
  * Plus a sticky PVsyst Live Result column on the right.
+ * Shares 100% of state and live simulation with the Steps view.
  */
 export function SizingSheet({
   design,
   catalog,
   loadedScenarioId,
+  scenarios = [],
+  canTender = false,
   activeTab: controlledTab,
   onTabChange,
 }: Props) {
-  const [internalTab, setInternalTab] = useState<SizingSheetTab>("system");
-  const activeTab = controlledTab ?? internalTab;
-  const selectTab = (tab: SizingSheetTab) => {
-    setInternalTab(tab);
-    onTabChange?.(tab);
-  };
-
   const {
+    step,
     site,
     setSite,
     county,
@@ -85,9 +91,18 @@ export function SizingSheet({
     pinCurrentScenario,
     removeScenario,
     restoreScenario,
+    sldContext,
     parameterStatus,
     calculationMachine,
   } = design;
+
+  const [internalTab, setInternalTab] = useState<SizingSheetTab>(() => stepToSheetTab(step));
+  const activeTab = controlledTab ?? internalTab;
+  const selectTab = (tab: SizingSheetTab) => {
+    setInternalTab(tab);
+    onTabChange?.(tab);
+    setStep(sheetTabToStep(tab, step));
+  };
 
   const patchDraftAndSize = (patch: Partial<typeof draft>) => {
     setUserSized(true);
@@ -303,6 +318,27 @@ export function SizingSheet({
               currency={currency}
               money={money}
             />
+
+            {run && sldContext && (
+              <section className="studio-sheet-panel" id="sheet-panel-h" aria-labelledby="sheet-panel-h-title">
+                <header className="studio-sheet-panel-head">
+                  <span className="studio-sheet-letter" aria-hidden="true">H</span>
+                  <div className="studio-sheet-panel-title-wrap">
+                    <h3 id="sheet-panel-h-title">Single-line diagram and supplier RFQ</h3>
+                    <p className="studio-note">
+                      Live electrical single-line schematic (SVG/PDF) and supplier tender package synchronized with your design.
+                    </p>
+                  </div>
+                </header>
+                <SingleLineDiagram
+                  sizing={run.sizing}
+                  context={sldContext}
+                  scenarios={scenarios}
+                  canTender={canTender}
+                  defaultScenarioId={loadedScenarioId}
+                />
+              </section>
+            )}
           </div>
         )}
       </div>
@@ -324,10 +360,16 @@ export function SizingSheet({
         existingScenarioId={loadedScenarioId}
         existingSiteId={effectiveSiteId}
         money={money}
-        onSwitchToSteps={() => setLayout("steps")}
-        onOpenDrawingStep={() => {
-          setStep("results");
+        onSwitchToSteps={() => {
+          setStep(sheetTabToStep(activeTab, step));
           setLayout("steps");
+        }}
+        onOpenDrawingStep={() => {
+          selectTab("simulation");
+          setStep("results");
+          window.setTimeout(() => {
+            document.getElementById("sheet-panel-h")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          }, 50);
         }}
         onPinScenario={() => pinCurrentScenario()}
         pinnedCount={pinnedScenarios.length}
