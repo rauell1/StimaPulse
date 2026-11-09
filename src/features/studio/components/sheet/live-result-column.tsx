@@ -242,8 +242,26 @@ export function LiveResultColumn({
               <div>
                 <h4>Design grade {run.assessment.grade}</h4>
                 <p>{assessmentSummary(run.assessment)}</p>
+
+                <div className="studio-sheet-audit-list" aria-label="8,760-hour engineering audit scores">
+                  {run.assessment.dimensions
+                    .filter(d => d.score !== null)
+                    .map(d => {
+                      const tone = d.score! >= 70 ? "good" : d.score! >= 40 ? "warn" : "bad";
+                      return (
+                        <div key={d.id} className="studio-sheet-audit-item" data-tone={tone}>
+                          <div className="studio-sheet-audit-top">
+                            <span className="studio-sheet-audit-label">{d.label}</span>
+                            <span className="studio-sheet-audit-badge">{d.score}/100</span>
+                          </div>
+                          <small className="studio-sheet-audit-evidence">{d.evidence}</small>
+                        </div>
+                      );
+                    })}
+                </div>
+
                 <details className="studio-details">
-                  <summary>See sub-scores</summary>
+                  <summary>See calculation formulas and scales</summary>
                   <div className="studio-details-body">
                     <DesignAssessmentCard assessment={run.assessment} />
                   </div>

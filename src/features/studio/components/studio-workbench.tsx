@@ -155,6 +155,7 @@ export function StudioWorkbench({
               <li><a href="#sheet-panel-d"><span className="studio-step-number" aria-hidden="true">D</span><span><strong>Prices and money</strong><small>KPLC tariff, diesel, loan</small></span></a></li>
               <li><a href="#sheet-panel-e"><span className="studio-step-number" aria-hidden="true">E</span><span><strong>Quotation and BOM</strong><small>Line items, VAT, KES/kWp</small></span></a></li>
               <li><a href="#sheet-panel-f"><span className="studio-step-number" aria-hidden="true">F</span><span><strong>Scenario notebook</strong><small>Pin and compare options</small></span></a></li>
+              <li><a href="#sheet-panel-g"><span className="studio-step-number" aria-hidden="true">G</span><span><strong>Simulation evidence</strong><small>24h dispatch, risk tornado</small></span></a></li>
             </ul>
             <span className="studio-rail-section-label">Guided steps</span>
           </div>

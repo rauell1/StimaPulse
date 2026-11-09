@@ -6,6 +6,7 @@ import { LiveResultColumn } from "./sheet/live-result-column";
 import { PricesMoneyPanel } from "./sheet/prices-money-panel";
 import { QuotationPanel } from "./sheet/quotation-panel";
 import { ScenarioNotebookPanel } from "./sheet/scenario-notebook-panel";
+import { SimulationEvidencePanel } from "./sheet/simulation-evidence-panel";
 import { SitePowerPanel } from "./sheet/site-power-panel";
 import { SunshinePanel } from "./sheet/sunshine-panel";
 import { SystemOverridesPanel } from "./sheet/system-overrides-panel";
@@ -136,6 +137,8 @@ export function SizingSheet({ design, catalog, loadedScenarioId }: Props) {
           currency={currency}
           money={money}
         />
+
+        <SimulationEvidencePanel run={run} money={money} />
       </div>
 
       <LiveResultColumn
