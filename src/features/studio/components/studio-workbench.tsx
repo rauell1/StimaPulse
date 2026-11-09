@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { LogoMark } from "@/features/brand/logo";
 import { JourneyMini } from "@/features/workspace/components/journey-mini";
@@ -25,7 +26,7 @@ import { SolarResourceCard } from "./solar-resource-card";
 import { QuickQuotePanel } from "./quick-quote-panel";
 import { LoanCheck, TariffBreakdown } from "./finance-checks";
 import { IndustryTemplatesBar } from "./industry-templates";
-import { SizingSheet } from "./sizing-sheet";
+import { SizingSheet, type SizingSheetTab } from "./sizing-sheet";
 import type { TenderScenario } from "./tender-panel";
 import { KPLC_STANDARD_SURCHARGES } from "@/domain/tariffs";
 import { latestFuelPrices } from "@/domain/fuel-prices";
@@ -136,6 +137,18 @@ export function StudioWorkbench({
     parameterStatus,
   } = design;
 
+  const [sheetTab, setSheetTab] = useState<SizingSheetTab>("system");
+
+  const parameterTabMap: Record<string, SizingSheetTab> = {
+    "sheet-panel-a": "system",
+    "sheet-panel-b": "system",
+    "sheet-panel-c": "system",
+    "sheet-panel-d": "financials",
+    "sheet-panel-e": "financials",
+    "sheet-panel-f": "simulation",
+    "sheet-panel-g": "simulation",
+  };
+
   return (
     <div className="studio" data-layout={layout}>
       <nav className="studio-steps" aria-label="Studio stages">
@@ -146,7 +159,7 @@ export function StudioWorkbench({
           </Link>
           {organizationName && <span className="studio-rail-org" title="Active organization">{organizationName}{customer ? <small>For {customer.name}</small> : null}</span>}
         </div>
-        {layout === "sheet" && (
+        {layout === "sheet" ? (
           <div className="studio-rail-sheet-jumps">
             <span className="studio-rail-section-label">Parameters (PVsyst checklist)</span>
             <ul>
@@ -162,7 +175,15 @@ export function StudioWorkbench({
                 const dot = p.status === "ready" ? "🟢" : p.status === "check" ? "🟡" : "🔴";
                 return (
                   <li key={p.id}>
-                    <a href={`#${p.id}`}>
+                    <a
+                      href={`#${p.id}`}
+                      onClick={() => {
+                        const target = parameterTabMap[p.id];
+                        if (target && sheetTab !== "all") {
+                          setSheetTab(target);
+                        }
+                      }}
+                    >
                       <span className="studio-step-number" data-status={p.status} aria-hidden="true">
                         {p.letter}
                       </span>
@@ -181,29 +202,48 @@ export function StudioWorkbench({
                 <p>{parameterStatus.actionRequired}</p>
               </div>
             )}
-            <span className="studio-rail-section-label">Guided steps</span>
-          </div>
-        )}
-        <ol>
-          {STUDIO_STEPS.map((item, position) => (
-            <li key={item.id}>
+            <div className="studio-rail-switch-wrap">
               <button
                 type="button"
-                aria-current={layout === "steps" && item.id === step ? "step" : undefined}
-                onClick={() => {
-                  setStep(item.id);
-                  if (layout !== "steps") setLayout("steps");
-                }}
-                data-done={position < index || undefined}
-                disabled={layout === "steps" && position > reachable}
-                title={layout === "steps" && position > reachable ? "Finish the earlier steps first" : undefined}
+                className="studio-rail-mode-switch"
+                onClick={() => setLayout("steps")}
               >
-                <span className="studio-step-number" aria-hidden="true">{position < index ? "✓" : position + 1}</span>
-                <span><strong>{item.label}</strong><small>{item.hint}</small></span>
+                <span>Switch to 5-step guided wizard</span>
+                <span aria-hidden="true">→</span>
               </button>
-            </li>
-          ))}
-        </ol>
+            </div>
+          </div>
+        ) : (
+          <>
+            <ol>
+              {STUDIO_STEPS.map((item, position) => (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    aria-current={item.id === step ? "step" : undefined}
+                    onClick={() => setStep(item.id)}
+                    data-done={position < index || undefined}
+                    disabled={position > reachable}
+                    title={position > reachable ? "Finish the earlier steps first" : undefined}
+                  >
+                    <span className="studio-step-number" aria-hidden="true">{position < index ? "✓" : position + 1}</span>
+                    <span><strong>{item.label}</strong><small>{item.hint}</small></span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+            <div className="studio-rail-switch-wrap">
+              <button
+                type="button"
+                className="studio-rail-mode-switch"
+                onClick={() => setLayout("sheet")}
+              >
+                <span>Switch to one-page sizing sheet</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </>
+        )}
         <div className="studio-rail-foot">
           {loadedProject ? (
             <Link href={`/workspace/projects/${loadedProject.id}`}>
@@ -274,7 +314,13 @@ export function StudioWorkbench({
         </header>
 
         {layout === "sheet" ? (
-          <SizingSheet design={design} catalog={catalog} loadedScenarioId={loadedProject?.id} />
+          <SizingSheet
+            design={design}
+            catalog={catalog}
+            loadedScenarioId={loadedProject?.id}
+            activeTab={sheetTab}
+            onTabChange={setSheetTab}
+          />
         ) : (
           <>
             {step === "project-setup" && (
