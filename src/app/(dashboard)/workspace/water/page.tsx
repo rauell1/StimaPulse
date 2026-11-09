@@ -161,7 +161,7 @@ export default async function WaterPage({
           )}
 
           <section className="ws-card">
-            <p className="eyebrow"><span /> Step 2</p>
+            <p className="eyebrow"><span /> Step 3</p>
             <h2>Pump energy calculator</h2>
             <PumpingPlanner />
           </section>

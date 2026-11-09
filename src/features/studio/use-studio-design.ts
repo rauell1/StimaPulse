@@ -28,6 +28,7 @@ import {
 } from "./sheet-helpers";
 import {
   resolveEquipmentOverrideMachine,
+  resolveSheetParameterStatus,
   resolveStudioCalculationState,
   resolveStudioSunshineState,
 } from "./state-machines";
@@ -564,6 +565,16 @@ export function useStudioDesign({
   });
   const sunshineMachine = resolveStudioSunshineState(draft, sunshineStatus);
   const overrideMachine = resolveEquipmentOverrideMachine(draft);
+  const parameterStatus = resolveSheetParameterStatus({
+    countyName: county?.name ?? null,
+    dailyKwh,
+    sunshine: sunshineMachine,
+    sizing: live.sizing,
+    sizingError: live.error,
+    draft,
+    calculation: calculationMachine,
+    pinnedCount: pinnedScenarios.length,
+  });
 
   const requirementInput = {
     projectName: site.projectName,
@@ -673,6 +684,7 @@ export function useStudioDesign({
     calculationMachine,
     sunshineMachine,
     overrideMachine,
+    parameterStatus,
   };
 }
 

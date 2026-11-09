@@ -133,6 +133,7 @@ export function StudioWorkbench({
     missing,
     reachable,
     sldContext,
+    parameterStatus,
   } = design;
 
   return (
@@ -147,16 +148,39 @@ export function StudioWorkbench({
         </div>
         {layout === "sheet" && (
           <div className="studio-rail-sheet-jumps">
-            <span className="studio-rail-section-label">On this sheet</span>
+            <span className="studio-rail-section-label">Parameters (PVsyst checklist)</span>
             <ul>
-              <li><a href="#sheet-panel-a"><span className="studio-step-number" aria-hidden="true">A</span><span><strong>Site and power use</strong><small>County, bill or kWh, load</small></span></a></li>
-              <li><a href="#sheet-panel-b"><span className="studio-step-number" aria-hidden="true">B</span><span><strong>Sunshine</strong><small>County or site satellite</small></span></a></li>
-              <li><a href="#sheet-panel-c"><span className="studio-step-number" aria-hidden="true">C</span><span><strong>System and overrides</strong><small>Inverter, panels, battery</small></span></a></li>
-              <li><a href="#sheet-panel-d"><span className="studio-step-number" aria-hidden="true">D</span><span><strong>Prices and money</strong><small>KPLC tariff, diesel, loan</small></span></a></li>
-              <li><a href="#sheet-panel-e"><span className="studio-step-number" aria-hidden="true">E</span><span><strong>Quotation and BOM</strong><small>Line items, VAT, KES/kWp</small></span></a></li>
-              <li><a href="#sheet-panel-f"><span className="studio-step-number" aria-hidden="true">F</span><span><strong>Scenario notebook</strong><small>Pin and compare options</small></span></a></li>
-              <li><a href="#sheet-panel-g"><span className="studio-step-number" aria-hidden="true">G</span><span><strong>Simulation evidence</strong><small>24h dispatch, risk tornado</small></span></a></li>
+              {[
+                parameterStatus.a,
+                parameterStatus.b,
+                parameterStatus.c,
+                parameterStatus.d,
+                parameterStatus.e,
+                parameterStatus.f,
+                parameterStatus.g,
+              ].map(p => {
+                const dot = p.status === "ready" ? "🟢" : p.status === "check" ? "🟡" : "🔴";
+                return (
+                  <li key={p.id}>
+                    <a href={`#${p.id}`}>
+                      <span className="studio-step-number" data-status={p.status} aria-hidden="true">
+                        {p.letter}
+                      </span>
+                      <span>
+                        <strong>{dot} {p.label}</strong>
+                        <small>{p.badge} · {p.detail}</small>
+                      </span>
+                    </a>
+                  </li>
+                );
+              })}
             </ul>
+            {parameterStatus.actionRequired && (
+              <div className="studio-rail-action-required" role="status">
+                <span className="studio-rail-action-badge">Action needed</span>
+                <p>{parameterStatus.actionRequired}</p>
+              </div>
+            )}
             <span className="studio-rail-section-label">Guided steps</span>
           </div>
         )}

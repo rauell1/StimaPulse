@@ -3285,9 +3285,57 @@ main [stop-color="#a3a39a" i]{stop-color:light-dark(#a3a39a,#6b6c64)}
 .home-start h2{margin:0 0 6px;font:700 var(--text-xl) var(--font-body)}
 .home-start .ws-muted{margin:0 0 14px;max-width:60ch}
 .home-start-actions{display:grid;gap:12px;justify-items:start}
-.home-start-templates{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0;color:var(--muted);font-size:var(--text-sm)}
+.home-start-templates{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:12px 0 0;color:var(--muted);font-size:var(--text-sm)}
 .home-start-templates a{color:var(--moss);font-weight:700;text-decoration:underline;text-underline-offset:3px}
-.home-continue{margin-bottom:24px}
+
+/* PVsyst-Style 3-Mode Launchpad */
+.pvsyst-launchpad-section{margin:8px 0 24px}
+.pvsyst-launchpad-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
+.pvsyst-launchpad-heading h2{margin:0;font:700 var(--text-lg) var(--font-body)}
+.pvsyst-launchpad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.pvsyst-mode-card{display:flex;flex-direction:column;justify-content:space-between;padding:18px 20px;border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--surface);text-decoration:none;color:var(--ink);transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease}
+.pvsyst-mode-card:hover{transform:translateY(-2px);border-color:var(--moss);box-shadow:0 8px 24px rgba(20,30,24,.08)}
+.pvsyst-mode-card:focus-visible{outline:2px solid var(--acid);outline-offset:2px}
+.pvsyst-mode-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.pvsyst-mode-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:var(--radius-md);background:var(--soft);color:var(--moss);font-size:20px}
+.pvsyst-mode-icon svg{width:22px;height:22px;stroke:currentColor;stroke-width:2;fill:none}
+.pvsyst-mode-badge{font-size:var(--text-3xs);font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:var(--radius-pill);background:var(--soft);color:var(--muted)}
+.pvsyst-mode-card[data-mode="grid"] .pvsyst-mode-icon{background:light-dark(#eef6f2,#1a2923);color:var(--moss)}
+.pvsyst-mode-card[data-mode="grid"] .pvsyst-mode-badge{background:light-dark(#eef6f2,#1a2923);color:var(--moss)}
+.pvsyst-mode-card[data-mode="hybrid"] .pvsyst-mode-icon{background:light-dark(#fdf5e6,#2d2616);color:light-dark(#b37400,#f5c451)}
+.pvsyst-mode-card[data-mode="hybrid"] .pvsyst-mode-badge{background:light-dark(#fdf5e6,#2d2616);color:light-dark(#b37400,#f5c451)}
+.pvsyst-mode-card[data-mode="pumping"] .pvsyst-mode-icon{background:light-dark(#ebf5fa,#172a38);color:light-dark(#1f729b,#62bfe8)}
+.pvsyst-mode-card[data-mode="pumping"] .pvsyst-mode-badge{background:light-dark(#ebf5fa,#172a38);color:light-dark(#1f729b,#62bfe8)}
+.pvsyst-mode-title{margin:0 0 2px;font:700 var(--text-md) var(--font-body);color:var(--ink)}
+.pvsyst-mode-subtitle{margin:0 0 8px;font-size:var(--text-xs);font-weight:600;color:var(--muted)}
+.pvsyst-mode-desc{margin:0 0 12px;font-size:var(--text-xs);line-height:1.45;color:var(--ink);opacity:.88}
+.pvsyst-mode-bullets{display:grid;gap:4px;margin:0 0 16px;padding:0;list-style:none}
+.pvsyst-mode-bullets li{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
+.pvsyst-mode-bullets li::before{content:"•";color:var(--moss);font-weight:700}
+.pvsyst-mode-cta{display:inline-flex;align-items:center;gap:6px;margin-top:auto;font-size:var(--text-xs);font-weight:700;color:var(--moss)}
+.pvsyst-mode-card:hover .pvsyst-mode-cta{text-decoration:underline;text-underline-offset:3px}
+
+/* PVsyst & HOMER 2-Column Dashboard */
+.pvsyst-layout-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(320px,1fr);gap:24px;align-items:start;margin-bottom:24px}
+.pvsyst-utilities-dock{display:grid;gap:16px}
+.pvsyst-dock-card{padding:16px 18px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface)}
+.pvsyst-dock-header{display:flex;align-items:center;gap:10px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.pvsyst-dock-icon{font-size:18px}
+.pvsyst-dock-header h3{margin:0;font:700 var(--text-sm) var(--font-body);color:var(--ink)}
+.pvsyst-dock-header p{margin:2px 0 0;font-size:var(--text-2xs)}
+.pvsyst-dock-list{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.pvsyst-dock-list a{display:grid;gap:2px;padding:8px 10px;border-radius:var(--radius-sm);text-decoration:none;color:var(--ink);transition:background .12s ease}
+.pvsyst-dock-list a:hover{background:var(--soft)}
+.pvsyst-dock-list strong{font-size:var(--text-xs);font-weight:700;color:var(--moss)}
+.pvsyst-dock-list span{font-size:11px;color:var(--muted);line-height:1.35}
+
+/* System Kind Badges on Project Rows */
+.home-project-kind-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:var(--radius-pill);font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:var(--soft);color:var(--muted);width:fit-content}
+.home-project-kind-badge[data-kind="pumping"]{background:light-dark(#ebf5fa,#172a38);color:light-dark(#1f729b,#62bfe8)}
+.home-project-kind-badge[data-kind="offgrid"]{background:light-dark(#fdf5e6,#2d2616);color:light-dark(#b37400,#f5c451)}
+.home-project-kind-badge[data-kind="grid"]{background:light-dark(#eef6f2,#1a2923);color:var(--moss)}
+
+.home-continue{margin-bottom:0}
 .home-continue-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}
 .home-continue-heading h2{margin:0;font:700 var(--text-lg) var(--font-body)}
 .home-projects{display:grid;gap:8px;margin:0;padding:0;list-style:none}
@@ -3297,7 +3345,7 @@ main [stop-color="#a3a39a" i]{stop-color:light-dark(#a3a39a,#6b6c64)}
 .home-project-name span{color:var(--muted);font-size:var(--text-xs)}
 .home-project-next{white-space:nowrap}
 .home-footer-links span:first-child{font-weight:700}
-@media (max-width:1100px){.home-projects>li{grid-template-columns:minmax(0,1fr) auto}.home-projects .journey-mini{grid-column:1/-1;grid-row:2}}
+@media (max-width:1100px){.home-projects>li{grid-template-columns:minmax(0,1fr) auto}.home-projects .journey-mini{grid-column:1/-1;grid-row:2}.pvsyst-launchpad{grid-template-columns:1fr}.pvsyst-layout-grid{grid-template-columns:1fr}}
 @media (max-width:760px){.home-start{grid-template-columns:minmax(0,1fr);padding:20px}.home-projects>li{grid-template-columns:minmax(0,1fr)}.home-project-next{justify-self:start}}
 .projects-compare{margin-top:24px;padding:16px 20px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface)}
 .projects-compare>summary{cursor:pointer;font-weight:700}

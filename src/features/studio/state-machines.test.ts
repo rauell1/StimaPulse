@@ -5,6 +5,7 @@ import { KENYA_AVERAGE_SOURCE } from "./sheet-helpers";
 import {
   resetAllEquipmentOverrides,
   resolveEquipmentOverrideMachine,
+  resolveSheetParameterStatus,
   resolveStudioCalculationState,
   resolveStudioSunshineState,
 } from "./state-machines";
@@ -223,5 +224,79 @@ describe("studio state machines", () => {
     });
     expect(reset.mode).toBe("all-automatic");
     expect(reset.anyOverridden).toBe(false);
+  });
+
+  it("evaluates PVsyst parameter checklist and HOMER action banner", () => {
+    const sunshineState = resolveStudioSunshineState(
+      { ...baseDraft, solarSource: "NASA POWER satellite (Nairobi County)" },
+      null,
+    );
+    const calculationReady = resolveStudioCalculationState({
+      hudSized: true,
+      sizing: sampleSizing,
+      sizingError: null,
+      run: {
+        summary: {
+          designGrade: "A",
+          solarFractionPct: 88,
+          curtailmentPct: 4,
+          batteryUtilizationPct: 75,
+          paybackYears: 4.2,
+          generatorEfficiencyKwhPerLitre: null,
+        },
+      } as never,
+      runError: null,
+      running: false,
+      stale: false,
+      canRun: true,
+    });
+
+    const readyStatus = resolveSheetParameterStatus({
+      countyName: "Nairobi",
+      dailyKwh: 45,
+      sunshine: sunshineState,
+      sizing: sampleSizing,
+      sizingError: null,
+      draft: { ...baseDraft, offPeakPriceMajor: 24.5 },
+      calculation: calculationReady,
+      pinnedCount: 1,
+    });
+
+    expect(readyStatus.a.status).toBe("ready");
+    expect(readyStatus.b.status).toBe("ready");
+    expect(readyStatus.c.status).toBe("ready");
+    expect(readyStatus.d.status).toBe("ready");
+    expect(readyStatus.e.status).toBe("ready");
+    expect(readyStatus.f.status).toBe("ready");
+    expect(readyStatus.g.status).toBe("ready");
+    expect(readyStatus.allReady).toBe(true);
+    expect(readyStatus.actionRequired).toBeNull();
+
+    const missingLoadStatus = resolveSheetParameterStatus({
+      countyName: "Nairobi",
+      dailyKwh: 0,
+      sunshine: sunshineState,
+      sizing: null,
+      sizingError: "No load specified",
+      draft: { ...baseDraft, offPeakPriceMajor: 0 },
+      calculation: resolveStudioCalculationState({
+        hudSized: false,
+        sizing: null,
+        sizingError: null,
+        run: null,
+        runError: null,
+        running: false,
+        stale: false,
+        canRun: false,
+      }),
+      pinnedCount: 0,
+    });
+
+    expect(missingLoadStatus.a.status).toBe("missing");
+    expect(missingLoadStatus.c.status).toBe("missing");
+    expect(missingLoadStatus.e.status).toBe("missing");
+    expect(missingLoadStatus.d.status).toBe("check");
+    expect(missingLoadStatus.allReady).toBe(false);
+    expect(missingLoadStatus.actionRequired).toContain("Action needed in Panel A");
   });
 });
