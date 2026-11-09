@@ -104,7 +104,7 @@ export function LiveResultColumn({
 
       {!hudSized ? (
         <p className="studio-answer studio-answer-small">
-          Enter how much power the site uses in Panel A (or choose a typical site) to see the live system size, cost and payback.
+          Enter how much power the site uses in Panel A to see the live system size, cost and payback.
         </p>
       ) : (
         <>

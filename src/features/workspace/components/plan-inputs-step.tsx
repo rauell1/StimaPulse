@@ -160,7 +160,7 @@ export function PlanInputsStep({ s }: { s: PlanStepperState }) {
             />
             {market.countryCode === "KE" && (
               <label>
-                <span className="field-name">KPLC tariff preset (optional)</span>
+                <span className="field-name">KPLC tariff preset</span>
                 <select
                   defaultValue=""
                   onChange={(e) => {
@@ -448,7 +448,7 @@ export function PlanInputsStep({ s }: { s: PlanStepperState }) {
             <div className="calc-section-body">
               <p className="field-hint">Sunlight starts with a regional estimate. Review it if you have measurements for this location.</p>
               <SolarStudyControls draft={draft} update={update} />
-              <details className="simple-disclosure"><summary>Adjust sunlight estimates (optional)</summary><SeasonalSolarEditor draft={draft} update={update} /></details>
+              <details className="simple-disclosure"><summary>Adjust sunlight estimates</summary><SeasonalSolarEditor draft={draft} update={update} /></details>
               <details className="simple-disclosure">
                 <summary>Use a different market (advanced)</summary>
                 <label>
@@ -531,7 +531,7 @@ export function PlanInputsStep({ s }: { s: PlanStepperState }) {
 
           {/* Upload card */}
           <details className="calc-section assessment-upload-section" data-section="3">
-            <summary>Upload bill or documents (optional)</summary>
+            <summary>Upload bill or documents</summary>
             <div className="calc-section-body">
               <p className="assessment-upload-text">
                 A photo or PDF of your electricity bill helps fill in your answers. Check the details before using them.

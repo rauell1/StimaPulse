@@ -20,7 +20,7 @@ export function OrganizationBrandingForm({ organization: org }: { organization: 
     <div className="ws-field"><label htmlFor="name">Organization name</label>
       <input id="name" name="name" defaultValue={org.name} maxLength={200} required /></div>
     <div className="ws-field">
-      <label htmlFor="logoFile">Organization logo (optional)</label>
+      <label htmlFor="logoFile">Organization logo</label>
       {preview && <Image src={preview} alt="Organization logo preview" width={160} height={100} unoptimized
         className="branding-logo-preview" />}
       <input id="logoFile" name="logoFile" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg"
@@ -47,11 +47,11 @@ export function OrganizationBrandingForm({ organization: org }: { organization: 
     </div>
     <div className="ws-field"><label htmlFor="brandColor">Brand color</label>
       <input id="brandColor" name="brandColor" type="color" defaultValue={org.brandColor || "#275D4A"} /></div>
-    <div className="ws-field"><label htmlFor="contactEmail">Contact email (optional)</label>
+    <div className="ws-field"><label htmlFor="contactEmail">Contact email</label>
       <input id="contactEmail" name="contactEmail" type="email" defaultValue={org.contactEmail || ""} maxLength={254} /></div>
-    <div className="ws-field"><label htmlFor="websiteUrl">Website link (optional)</label>
+    <div className="ws-field"><label htmlFor="websiteUrl">Website link</label>
       <input id="websiteUrl" name="websiteUrl" type="url" defaultValue={org.websiteUrl || ""} maxLength={2048} /></div>
-    <div className="ws-field"><label htmlFor="address">Address (optional)</label>
+    <div className="ws-field"><label htmlFor="address">Address</label>
       <textarea id="address" name="address" defaultValue={org.address || ""} rows={3} maxLength={2000} /></div>
     {(fileError || state.error) && <p role="alert">{fileError || state.error}</p>}
     {state.success && !pending && <p role="status">Changes saved.</p>}

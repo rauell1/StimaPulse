@@ -45,7 +45,7 @@ describe("Full assessment wizard structure", () => {
     const gridIndex = source.indexOf("assessment-section-grid");
     const tariffsIndex = source.indexOf("More about your electricity use and tariffs");
     const locationIndex = source.indexOf("Location and sunshine", gridIndex);
-    const uploadIndex = source.indexOf("Upload bill or documents (optional)");
+    const uploadIndex = source.indexOf("Upload bill or documents");
 
     expect(gridIndex).toBeGreaterThan(-1);
     expect(tariffsIndex).toBeGreaterThan(gridIndex);
@@ -78,7 +78,7 @@ describe("Full assessment wizard structure", () => {
 
     expect(source).toContain("<RecommendationCard");
     expect(source).toContain("open={!draft.autoSize}");
-    expect(source).toContain("Customize equipment and sizing (optional)");
+    expect(source).toContain("Customize equipment and sizing");
     expect(source).toContain("Manual sizing and equipment selection");
 
     // Recommendation card comes before the equipment customization disclosure

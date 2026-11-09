@@ -59,7 +59,7 @@ export function OptimizationControls({
       </label>
       {objective === "balanced" && (
         <details className="simple-disclosure">
-          <summary>Adjust priorities (optional)</summary>
+          <summary>Adjust priorities</summary>
           <label>
             Cost priority
             <input

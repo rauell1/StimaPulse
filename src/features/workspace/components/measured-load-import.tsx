@@ -12,7 +12,7 @@ export function MeasuredLoadImport({ onImport }: { onImport: (profile: { hourlyK
   return (
     <details className="measured-load-import-card">
       <summary className="measured-load-summary">
-        <span>Upload meter readings (optional)</span>
+        <span>Upload meter readings</span>
         <small>Hourly readings from a meter or data logger, as a CSV file</small>
       </summary>
       <div className="measured-load-body">

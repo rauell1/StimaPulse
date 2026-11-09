@@ -169,7 +169,7 @@ export function SolarCalculator({ tariffs, defaultTariff, monthlyPeakSunHours, r
             ? <Field label="Average monthly KPLC bill (KES)" hint={`About ${num(monthlyKwh)} kWh a month at ${kes(rates.averageMinor / 100)}/kWh all-in.`}>{id => <input id={id} inputMode="decimal" value={bill} onChange={e => setBill(e.target.value)} />}</Field>
             : <Field label="Average monthly use (kWh)" hint="Shown on your bill as units consumed.">{id => <input id={id} inputMode="decimal" value={kwh} onChange={e => setKwh(e.target.value)} />}</Field>}
           <Field label="Tariff class">{id => <select id={id} value={rates.slug} onChange={e => setTariffSlug(e.target.value)}>{tariffs.map(t => <option key={t.slug} value={t.slug}>{t.label}</option>)}</select>}</Field>
-          <Field label="Kenyan county (optional)" hint="Select your county to view its local solar resource and weather profile.">
+          <Field label="Kenyan county" hint="Select your county to view its local solar resource and weather profile.">
             {id => (
               <>
                 <select id={id} value={countySlug} onChange={e => setCountySlug(e.target.value)}>
@@ -210,7 +210,7 @@ export function SolarCalculator({ tariffs, defaultTariff, monthlyPeakSunHours, r
           <fieldset>
             <legend>Targets</legend>
             <Field label={`Cover ${coverage}% of the use solar can serve`}>{id => <input id={id} type="range" min={20} max={100} step={5} value={coverage} onChange={e => setCoverage(Number(e.target.value))} />}</Field>
-            <Field label="Supplier quote, optional (KES)" hint="Enter a total installed price to see simple payback.">
+            <Field label="Supplier quote (KES)" hint="Enter a total installed price to see simple payback.">
               {id => (
                 <>
                   <input id={id} inputMode="decimal" placeholder="e.g. 850000" value={quote} onChange={e => setQuote(e.target.value)} />

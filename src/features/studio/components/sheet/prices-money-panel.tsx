@@ -32,7 +32,7 @@ export function PricesMoneyPanel({
         <div>
           <h3 id="sheet-panel-d-title">Prices and money</h3>
           <p className="studio-note">
-            Electricity and fuel prices, cost of money, and optional loan terms.
+            Electricity and fuel prices, cost of money, and loan terms.
           </p>
         </div>
       </header>

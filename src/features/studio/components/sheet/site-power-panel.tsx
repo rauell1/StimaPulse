@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { COUNTIES, type County } from "../../county-sunshine";
 import { polygonAreaM2, type AreaCapacity, type LngLat } from "../../geo";
-import { INDUSTRY_TEMPLATES, type IndustryTemplate } from "../../industry-templates";
 import { LOAD_PRESETS, presetCurve } from "../../load-presets";
 import {
   dailyKwhFromMonthlyBill,
@@ -33,8 +32,6 @@ interface Props {
   peakKw: number;
   draft: PlanDraft;
   onDraftChange: (patch: Partial<PlanDraft>) => void;
-  activeTemplateId: string | null;
-  onSelectTemplate: (template: IndustryTemplate) => void;
 }
 
 export function SitePowerPanel({
@@ -53,8 +50,6 @@ export function SitePowerPanel({
   peakKw,
   draft,
   onDraftChange,
-  activeTemplateId,
-  onSelectTemplate,
 }: Props) {
   const [energyInputBasis, setEnergyInputBasis] = useState<"daily" | "monthly" | "bill">("daily");
   const effectiveRate = draft.offPeakPriceMajor > 0 ? draft.offPeakPriceMajor : 28;
@@ -84,22 +79,6 @@ export function SitePowerPanel({
           <p className="studio-note">Where the site is and how much power it uses in a day, a month or on your KPLC bill.</p>
         </div>
       </header>
-
-      <div className="studio-templates-compact" role="group" aria-label="Typical sites">
-        <span>Start from a typical site:</span>
-        {INDUSTRY_TEMPLATES.map(tpl => (
-          <button
-            key={tpl.id}
-            type="button"
-            className="studio-template-chip"
-            aria-pressed={activeTemplateId === tpl.id}
-            onClick={() => onSelectTemplate(tpl)}
-            title={`${tpl.description} (${tpl.dailyKwh} kWh/day, ${tpl.peakKw} kW peak)`}
-          >
-            {tpl.name}
-          </button>
-        ))}
-      </div>
 
       <div className="studio-sheet-input-basis">
         <span className="studio-note">Enter electricity use from:</span>

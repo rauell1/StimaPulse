@@ -9,7 +9,7 @@ export function SolarStudyControls({ draft, update }: { draft: PlanDraft; update
     if (study) update("solarStudy", { ...study, [key]: value, ...((key === "latitude" || key === "longitude") ? { locationConfirmed: false } : {}) });
   };
   return <details className="simple-disclosure">
-    <summary>More accurate solar assessment (optional)</summary>
+    <summary>More accurate solar assessment</summary>
     <p className="field-hint">Use hourly weather for this location. Advanced panel studies stay in the background; results are saved with your assessment.</p>
     <label className="toggle-field"><input type="checkbox" checked={Boolean(study)} onChange={e => update("solarStudy", e.target.checked ? solarStudySchema.parse({ latitude: 0, longitude: 0, azimuthDeg: 0 }) : null)} />Use hourly weather</label>
     {study && <>

@@ -12,7 +12,7 @@ import { nextStepFor, type ScenarioNextStep } from "./next-step";
  */
 export const JOURNEY_STAGES = [
   { id: "design", label: "Design", hint: "Site, power use and system" },
-  { id: "details", label: "Details", hint: "Optional: every input" },
+  { id: "details", label: "Details", hint: "Fine-tune engineering inputs" },
   { id: "results", label: "Results", hint: "The final calculation" },
   { id: "proposal", label: "Proposal", hint: "For the client" },
   { id: "quotes", label: "Quotes", hint: "From suppliers" },

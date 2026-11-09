@@ -5,7 +5,7 @@ import type { z } from "zod";
 export function ApplianceLoadBuilder({ onApply }: { onApply:(profile:ReturnType<typeof applianceLoad>)=>void }) {
   const [items,setItems] = useState<z.infer<typeof applianceSchema>[]>([{name:"Lights",watts:10,count:5,hours:6,startHour:18}]);
   const [error,setError] = useState("");
-  return <details className="simple-disclosure"><summary>Estimate use from an equipment list (optional)</summary>
+  return <details className="simple-disclosure"><summary>Estimate use from an equipment list</summary>
     <p className="field-hint">Use this if you do not have readings or a bill. Include the quantity and hours of use for each item. Motor starting power needs a separate installer check.</p>
     {items.map((item,n)=><div className="appliance-row" key={n}>
       <label className="appliance-name"><span className="field-name">Equipment</span><input value={item.name} maxLength={80} onChange={e=>setItems(old=>old.map((v,k)=>k===n?{...v,name:e.target.value}:v))} /></label>

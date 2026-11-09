@@ -35,7 +35,7 @@ export function WorkflowStagesGuide({
           <div className="workflow-why-callout" role="note">
             <strong>One continuous project journey:</strong>
             <p>
-              <strong>Steps 1 and 2 (Design &amp; Details)</strong> provide immediate visual roof sizing, equipment catalog pricing, and optional full-assessment engineering refinements.
+              <strong>Steps 1 and 2 (Design &amp; Details)</strong> provide immediate visual roof sizing, equipment catalog pricing, and full-assessment engineering refinements.
             </p>
             <p>
               <strong>Steps 3, 4 and 5 (Results, Proposal &amp; Quotes)</strong> run the authoritative 8,760-hour simulation across all 365 days of local weather and gazetted KPLC tariffs, then unlock the client proposal and supplier RFQ tender.

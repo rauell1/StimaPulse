@@ -263,8 +263,6 @@ export function SizingSheet({
                 peakKw={peakKw}
                 draft={draft}
                 onDraftChange={patchDraftAndSize}
-                activeTemplateId={activeTemplateId}
-                onSelectTemplate={handleApplyTemplate}
               />
               <SunshinePanel
                 draft={draft}

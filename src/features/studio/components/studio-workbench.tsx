@@ -426,7 +426,6 @@ export function StudioWorkbench({
                     </div>
                   </div>
                 </div>
-                <IndustryTemplatesBar onSelect={handleApplyTemplate} activeId={activeTemplateId} />
                 {templateToast && <div className="studio-map-toast" role="status">{templateToast}</div>}
                 <SiteMap
                   ring={site.ring}

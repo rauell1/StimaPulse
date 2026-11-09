@@ -30,7 +30,7 @@ export function PlanSystemStep({ s }: { s: PlanStepperState }) {
         <details className="engineering-details is-spaced" open={!draft.autoSize}>
           <summary>
             {draft.autoSize
-              ? "Customize equipment and sizing (optional)"
+              ? "Customize equipment and sizing"
               : "Manual sizing and equipment selection"}
           </summary>
           <div className="customize-equipment-body ws-form is-full">

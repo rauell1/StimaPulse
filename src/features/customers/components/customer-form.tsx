@@ -30,20 +30,20 @@ export function CustomerForm({ customer }: { customer?: CustomerValues }) {
         </label>
         <div className="customer-form-pair">
           <label>
-            Contact person <span className="ws-muted">(optional)</span>
+            Contact person
             <input name="contactName" defaultValue={customer?.contactName ?? ""} maxLength={200} autoComplete="off" />
           </label>
           <label>
-            Phone <span className="ws-muted">(optional)</span>
+            Phone
             <input name="phone" type="tel" defaultValue={customer?.phone ?? ""} maxLength={40} autoComplete="off" />
           </label>
         </div>
         <label>
-          Email <span className="ws-muted">(optional)</span>
+          Email
           <input name="email" type="email" defaultValue={customer?.email ?? ""} maxLength={254} autoComplete="off" />
         </label>
         <label>
-          Notes <span className="ws-muted">(optional)</span>
+          Notes
           <textarea name="notes" defaultValue={customer?.notes ?? ""} maxLength={2000} rows={3} />
         </label>
       </div>

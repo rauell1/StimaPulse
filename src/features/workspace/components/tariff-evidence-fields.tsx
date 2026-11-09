@@ -91,7 +91,7 @@ export function TariffEvidenceFields({
               <FieldError name="tariffSourceDescription" />
             </label>
             <label className={`${styles.field} ${styles.source}`}>
-              <span>Link to the bill or price schedule (optional)</span>
+              <span>Link to the bill or price schedule</span>
               <input name="tariffSourceUrl" value={custom.tariffSourceUrl} onChange={event => edit("tariffSourceUrl", event.target.value)} type="url" />
               <small className={styles.description}>{uploadHint}</small>
               <FieldError name="tariffSourceUrl" />

@@ -21,14 +21,6 @@ function HomeSkeleton() {
 
 const RECENT_PROJECTS = 6;
 
-/** Benchmark Kenya facilities that open the sizing sheet pre-calibrated. */
-const BENCHMARK_TEMPLATES = [
-  { label: "Clinic or hospital (50 kW)", template: "hospital-50kw" },
-  { label: "Secondary school (20 kW)", template: "school-20kw" },
-  { label: "Tea factory (100 kW)", template: "tea-factory-100kw" },
-  { label: "Petrol station (15 kW)", template: "petrol-station-15kw" },
-] as const;
-
 function resolveSystemKind(option: ScenarioListItem) {
   if (option.waterPumpingEnabled) {
     return { label: "Solar Pumping", icon: "🚰", kind: "pumping" as const };
@@ -198,15 +190,6 @@ async function HomeContent({
           ) : (
             <p className="ws-muted">No projects yet. Select a mode above to start your first design.</p>
           )}
-
-          <div className="home-start-templates">
-            <span>Or start from a benchmark site:</span>
-            {BENCHMARK_TEMPLATES.map((item) => (
-              <Link key={item.template} href={`/workspace/studio?template=${item.template}`}>
-                {item.label}
-              </Link>
-            ))}
-          </div>
         </section>
 
         <aside className="pvsyst-utilities-dock" aria-label="Engineering utilities and databases">
