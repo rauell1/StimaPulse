@@ -25,7 +25,7 @@ export function QuotationPanel({ draft, onDraftChange, sizing }: Props) {
   const perKwp = sizing ? costPerKwpMajor(sizing.cost.total, sizing.pv.actualKwp) : null;
 
   return (
-    <section className="studio-sheet-panel" aria-labelledby="sheet-panel-e-title">
+    <section id="sheet-panel-e" className="studio-sheet-panel" aria-labelledby="sheet-panel-e-title">
       <header className="studio-sheet-panel-head">
         <span className="studio-sheet-letter" aria-hidden="true">E</span>
         <div>

@@ -22,6 +22,29 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
 /** Starting values, so a business-focused page can open with a typical business bill and load instead of a household's. */
 export interface CalculatorStart { bill?: string; daytimeShare?: number; essentialKw?: string; backupHours?: string; countySlug?: string }
 
+interface PinnedCalcCase {
+  id: string;
+  label: string;
+  monthlyKwh: number;
+  pvKwp: number;
+  panelCount: number;
+  batteryUsableKwh: number;
+  monthlySavingsKes: number;
+  turnkeyKes: number;
+  paybackYears: number | null;
+  bill: string;
+  daytimeShare: number;
+  essentialKw: string;
+  backupHours: string;
+}
+
+const CALC_STARTERS = [
+  { id: "home", label: "Home (KES 15k bill)", bill: "15000", daytimeShare: 45, essentialKw: "1.5", backupHours: "4", evCount: "0" },
+  { id: "office", label: "Office / shop (KES 60k)", bill: "60000", daytimeShare: 75, essentialKw: "3", backupHours: "2", evCount: "0" },
+  { id: "clinic", label: "Clinic (6h backup)", bill: "95000", daytimeShare: 65, essentialKw: "6", backupHours: "6", evCount: "0" },
+  { id: "ev", label: "Solar + EV charging", bill: "45000", daytimeShare: 65, essentialKw: "2.5", backupHours: "3", evCount: "2" },
+] as const;
+
 export function SolarCalculator({ tariffs, defaultTariff, monthlyPeakSunHours, resourceLabel = "Kenya's average monthly solar resource", heading = "Estimate your system", start = {} }: {
   tariffs: readonly TariffRates[]; defaultTariff: string; monthlyPeakSunHours: readonly number[];
   start?: CalculatorStart;
@@ -42,6 +65,7 @@ export function SolarCalculator({ tariffs, defaultTariff, monthlyPeakSunHours, r
   const [evDaytime, setEvDaytime] = useState(true);
   const [coverage, setCoverage] = useState(100);
   const [quote, setQuote] = useState("");
+  const [pinnedCases, setPinnedCases] = useState<PinnedCalcCase[]>([]);
   const resultsId = useId();
   const form = useRef<HTMLFormElement>(null);
   const used = useRef(false);
@@ -78,6 +102,29 @@ export function SolarCalculator({ tariffs, defaultTariff, monthlyPeakSunHours, r
   const benchmarkPayback = benchmarkTurnkeyKes > 0 && estimate.annualSavingsKes > 0 ? benchmarkTurnkeyKes / estimate.annualSavingsKes : null;
   const summaryPayback = estimate.paybackYears !== null ? `${num(estimate.paybackYears, 1)} yr payback` : benchmarkPayback !== null ? `~${num(benchmarkPayback, 1)} yr payback` : null;
 
+  const avgPsh = monthlyPeakSunHours.reduce((a, b) => a + b, 0) / Math.max(monthlyPeakSunHours.length, 1);
+  const effectivePayback = estimate.paybackYears ?? benchmarkPayback;
+
+  const pinCurrentCase = () => {
+    if (!hasLoad) return;
+    const nextItem: PinnedCalcCase = {
+      id: `case-${Date.now()}-${pinnedCases.length + 1}`,
+      label: `${num(estimate.pvKwp, 1)} kWp${estimate.batteryUsableKwh > 0 ? ` + ${num(estimate.batteryUsableKwh, 1)} kWh` : " (Daytime)"}`,
+      monthlyKwh: Math.round(monthlyKwh),
+      pvKwp: estimate.pvKwp,
+      panelCount: estimate.panelCount,
+      batteryUsableKwh: estimate.batteryUsableKwh,
+      monthlySavingsKes: Math.round(estimate.annualSavingsKes / 12),
+      turnkeyKes: quote.trim() ? parse(quote) : benchmarkTurnkeyKes,
+      paybackYears: effectivePayback,
+      bill,
+      daytimeShare,
+      essentialKw,
+      backupHours,
+    };
+    setPinnedCases(current => [...current, nextItem].slice(-4));
+  };
+
   // The Design studio opens with this estimate's numbers already filled in.
   const designHref = studioHrefWith({
     dailyKwh: estimate.dailyUseKwh,
@@ -87,7 +134,29 @@ export function SolarCalculator({ tariffs, defaultTariff, monthlyPeakSunHours, r
   });
 
   return <section className={`${styles.calculator} shell`} aria-labelledby="calculator-heading">
-    <h2 id="calculator-heading">{heading}</h2>
+    <div className={styles.calcTopHead}>
+      <h2 id="calculator-heading">{heading}</h2>
+      <div className={styles.calcStarterRow} role="group" aria-label="Quick example presets">
+        <span>Try an example:</span>
+        {CALC_STARTERS.map(preset => (
+          <button
+            key={preset.id}
+            type="button"
+            className={styles.calcStarterChip}
+            onClick={() => {
+              setInputMode("bill");
+              setBill(preset.bill);
+              setDaytimeShare(preset.daytimeShare);
+              setEssentialKw(preset.essentialKw);
+              setBackupHours(preset.backupHours);
+              setEvCount(preset.evCount);
+            }}
+          >
+            {preset.label}
+          </button>
+        ))}
+      </div>
+    </div>
     <div className={styles.calcLayout}>
       <form ref={form} className={styles.calcForm} onSubmit={event => event.preventDefault()} onInput={() => { if (!used.current) { used.current = true; trackConversion("calculator_used"); } }} aria-describedby="calculator-note">
         <fieldset>
@@ -196,7 +265,84 @@ export function SolarCalculator({ tariffs, defaultTariff, monthlyPeakSunHours, r
               <thead><tr><th scope="col">Month</th><th scope="col">Generated (kWh)</th><th scope="col">Used on site (kWh)</th><th scope="col">Savings</th></tr></thead>
               <tbody>{estimate.months.map(m => <tr key={m.month}><th scope="row">{MONTHS[m.month - 1]}</th><td>{num(m.generationKwh)}</td><td>{num(m.usedKwh)}</td><td>{kes(m.savingsKes)}</td></tr>)}</tbody>
             </table></div></details>
+            <details className={styles.calcMethodDetails}>
+              <summary>The calculation, explained (step by step)</summary>
+              <ol className={styles.calcMethodList}>
+                <li>
+                  <strong>01 · Bill to energy use:</strong> {inputMode === "bill" ? `${kes(parse(bill))}/mo ÷ ${kes(rates.averageMinor / 100)}/kWh all-in = ${num(monthlyKwh)} kWh/mo` : `${num(monthlyKwh)} kWh/mo`} ({num(estimate.dailyUseKwh, 1)} kWh/day).
+                </li>
+                <li>
+                  <strong>02 · Solar array &amp; whole panels:</strong> At {num(avgPsh, 1)} peak sun hours/day and {Math.round(ESTIMATE_ASSUMPTIONS.performanceRatio * 100)}% performance ratio, rounded to whole {ESTIMATE_ASSUMPTIONS.panelWatts} W modules = <strong>{estimate.panelCount} panels ({num(estimate.pvKwp, 2)} kWp)</strong>.
+                </li>
+                <li>
+                  <strong>03 · Battery backup:</strong> {parse(essentialKw)} kW essential load × {parse(backupHours)} h = <strong>{num(estimate.batteryUsableKwh, 1)} kWh usable</strong> ({num(estimate.batteryNominalKwh, 1)} kWh nominal LiFePO₄ at 90% DoD).
+                </li>
+                <li>
+                  <strong>04 · Bill savings &amp; payback:</strong> {num(estimate.annualUsedKwh)} kWh/yr used on site saves <strong>{kes(estimate.annualSavingsKes)}/yr</strong>{effectivePayback !== null ? ` (~${num(effectivePayback, 1)} yr simple payback)` : ""}.
+                </li>
+              </ol>
+            </details>
           </figure>
+
+          <div className={styles.calcNotebookBlock}>
+            <div className={styles.calcNotebookHead}>
+              <span>Compare assumptions side by side</span>
+              <button type="button" className={styles.calcPinButton} onClick={pinCurrentCase}>
+                + Pin scenario to compare ({pinnedCases.length}/4)
+              </button>
+            </div>
+            {pinnedCases.length > 0 && (
+              <div className={styles.tableScroll}>
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Case</th>
+                      <th scope="col">Solar</th>
+                      <th scope="col">Battery</th>
+                      <th scope="col">Monthly saving</th>
+                      <th scope="col">Payback</th>
+                      <th scope="col">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {pinnedCases.map(item => (
+                      <tr key={item.id}>
+                        <th scope="row">{item.label}</th>
+                        <td>{num(item.pvKwp, 1)} kWp ({item.panelCount}p)</td>
+                        <td>{item.batteryUsableKwh > 0 ? `${num(item.batteryUsableKwh, 1)} kWh` : "None"}</td>
+                        <td>{kes(item.monthlySavingsKes)}/mo</td>
+                        <td>{item.paybackYears !== null ? `~${num(item.paybackYears, 1)} yrs` : "n/a"}</td>
+                        <td>
+                          <button
+                            type="button"
+                            className={styles.calcCaseAction}
+                            onClick={() => {
+                              setInputMode("bill");
+                              setBill(item.bill);
+                              setDaytimeShare(item.daytimeShare);
+                              setEssentialKw(item.essentialKw);
+                              setBackupHours(item.backupHours);
+                            }}
+                          >
+                            Load
+                          </button>
+                          {" · "}
+                          <button
+                            type="button"
+                            className={styles.calcCaseAction}
+                            onClick={() => setPinnedCases(cur => cur.filter(c => c.id !== item.id))}
+                          >
+                            Remove
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+
           <div className={styles.calcNext}>
             <div>
               <strong>Want more than an estimate?</strong>
@@ -204,6 +350,7 @@ export function SolarCalculator({ tariffs, defaultTariff, monthlyPeakSunHours, r
             </div>
             <div className={styles.calcNextActions}>
               <Link className="primary-button" href={designHref}>Design your site <span aria-hidden="true">→</span></Link>
+              <Link className={styles.calcNextSecondary} href={`${designHref}&layout=sheet`}>Open in Sizing sheet</Link>
             </div>
           </div>
         </>}

@@ -4,14 +4,19 @@ import { defaultDraft } from "@/features/workspace/plan-draft";
 import { LOAD_PRESETS, presetCurve } from "./load-presets";
 import {
   addQuotationExtra,
+  buildCalculationTrace,
   costPerKwpMajor,
+  dailyKwhFromMonthlyBill,
   isBatteryOverridden,
   isInverterOverridden,
   isPanelOverridden,
+  monthlyBillFromDailyKwh,
   overrideBatteryLayout,
   overrideInverterUnits,
   overridePanelCount,
   overridePanelsPerString,
+  pinStudioScenario,
+  removePinnedScenario,
   removeQuotationExtra,
   resetBatteryOverrides,
   resetInverterOverrides,
@@ -99,5 +104,48 @@ describe("sheet-helpers", () => {
   it("computes cost per kWp cleanly", () => {
     expect(costPerKwpMajor(1_500_000, 10)).toBe(150_000);
     expect(costPerKwpMajor(1_500_000, 0)).toBeNull();
+  });
+
+  it("converts between monthly electricity bill and daily kWh", () => {
+    const daily = dailyKwhFromMonthlyBill(60_000, 30);
+    expect(daily).toBeCloseTo(65.71, 1);
+    const bill = monthlyBillFromDailyKwh(daily, 30);
+    expect(bill).toBeCloseTo(60_000, -1);
+  });
+
+  it("builds a 5-step transparent calculation trace from a sized system", () => {
+    const draft = defaultDraft();
+    const sizing = sizeSystem(DEFAULT_SIZING_REQUEST, DEFAULT_SIZING_CATALOG);
+    const trace = buildCalculationTrace(sizing, 220, 27.3, draft);
+    expect(trace).toHaveLength(5);
+    expect(trace[0]?.title).toContain("Site energy demand");
+    expect(trace[1]?.title).toContain("Solar array");
+    expect(trace[2]?.title).toContain("String voltage window");
+    expect(trace[4]?.title).toContain("Turnkey cost");
+  });
+
+  it("pins and removes studio scenarios up to the notebook limit", () => {
+    const draft = defaultDraft();
+    const load = sampleLoad();
+    let list = pinStudioScenario([], {
+      label: "Base case",
+      dailyKwh: 220,
+      peakKw: 27.3,
+      pvKwp: 45,
+      panelCount: 73,
+      batteryKwh: 30,
+      inverterKw: 40,
+      totalCostMajor: 5_200_000,
+      savingsYear1Minor: 145_000_000,
+      paybackYears: 3.6,
+      npvMinor: 420_000_000,
+      grade: "A",
+      draft,
+      load,
+    });
+    expect(list).toHaveLength(1);
+    expect(list[0]?.label).toBe("Base case");
+    list = removePinnedScenario(list, list[0]!.id);
+    expect(list).toHaveLength(0);
   });
 });

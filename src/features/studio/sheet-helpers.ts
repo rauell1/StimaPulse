@@ -249,3 +249,144 @@ export function costPerKwpMajor(totalCostMajor: number, actualKwp: number): numb
   if (!(actualKwp > 0) || !Number.isFinite(totalCostMajor)) return null;
   return Math.round(totalCostMajor / actualKwp);
 }
+
+const DAYS_PER_MONTH = 365 / 12;
+
+/**
+ * Derives daily electricity use (kWh/day) from a monthly electricity bill and unit tariff rate.
+ */
+export function dailyKwhFromMonthlyBill(monthlyBillMajor: number, ratePerKwhMajor: number): number {
+  if (!Number.isFinite(monthlyBillMajor) || monthlyBillMajor <= 0) return 0;
+  const effectiveRate = Number.isFinite(ratePerKwhMajor) && ratePerKwhMajor > 0 ? ratePerKwhMajor : 28;
+  return round3(monthlyBillMajor / effectiveRate / DAYS_PER_MONTH);
+}
+
+/**
+ * Estimates a monthly energy bill from daily electricity use (kWh/day) and unit tariff rate.
+ */
+export function monthlyBillFromDailyKwh(dailyKwh: number, ratePerKwhMajor: number): number {
+  if (!Number.isFinite(dailyKwh) || dailyKwh <= 0) return 0;
+  const effectiveRate = Number.isFinite(ratePerKwhMajor) && ratePerKwhMajor > 0 ? ratePerKwhMajor : 28;
+  return Math.round(dailyKwh * DAYS_PER_MONTH * effectiveRate);
+}
+
+export interface CalculationStepTrace {
+  step: string;
+  title: string;
+  formula: string;
+  result: string;
+  note: string;
+}
+
+/**
+ * Builds a transparent, human-readable step-by-step arithmetic trace of the current sizing
+ * (inspired by EnergySystemSizer's "Method & Boundaries" and Prosili's engineering notes).
+ */
+export function buildCalculationTrace(
+  sizing: BuildableSystem,
+  dailyKwh: number,
+  peakKw: number,
+  draft: PlanDraft,
+): CalculationStepTrace[] {
+  const pshList = draft.monthlyPeakSunHours ?? [5.4, 5.7, 5.6, 5.1, 4.8, 4.7, 4.6, 4.8, 5.4, 5.4, 4.9, 5.2];
+  const avgPsh = pshList.reduce((a, b) => a + b, 0) / Math.max(pshList.length, 1);
+  const monthlyKwh = Math.round(dailyKwh * DAYS_PER_MONTH);
+  const perKwp = costPerKwpMajor(sizing.cost.total, sizing.pv.actualKwp);
+  const footprintM2 = Math.ceil(sizing.pv.panelCount * 2.6);
+  const stringVmp = sizing.pv.panelsPerString * sizing.pv.panel.vmpV;
+  const stringVoc = sizing.pv.panelsPerString * sizing.pv.panel.vocV;
+  const mpptSpecs = sizing.inverter.product.pvElectricalSpecs;
+
+  const steps: CalculationStepTrace[] = [
+    {
+      step: "01",
+      title: "Site energy demand",
+      formula: `${dailyKwh.toFixed(1)} kWh/day x 30.4 days = ${monthlyKwh.toLocaleString("en-KE")} kWh/month`,
+      result: `${dailyKwh.toFixed(1)} kWh/day (${peakKw.toFixed(1)} kW peak)`,
+      note: `Tariff basis: KES ${draft.offPeakPriceMajor.toFixed(2)}/kWh standard, KES ${draft.peakPriceMajor.toFixed(2)}/kWh evening peak.`,
+    },
+    {
+      step: "02",
+      title: "Solar array & whole-panel rounding",
+      formula: `${sizing.pv.panelCount} panels x ${sizing.pv.panel.watts} Wp = ${sizing.pv.actualKwp.toFixed(2)} kWp (${sizing.pv.stringCount} strings of ${sizing.pv.panelsPerString})`,
+      result: `${sizing.pv.actualKwp.toFixed(1)} kWp (~${footprintM2} m² roof area)`,
+      note: `At ${avgPsh.toFixed(1)} peak sun hours/day, DC/AC ratio is ${sizing.pv.dcAcRatio.toFixed(2)} into ${sizing.inverter.acKw.toFixed(1)} kW AC inverter capacity.`,
+    },
+    {
+      step: "03",
+      title: "String voltage window check",
+      formula: `${sizing.pv.panelsPerString} modules/string -> Vmp ${stringVmp.toFixed(0)} V (STC) / Voc ${stringVoc.toFixed(0)} V (STC)`,
+      result: mpptSpecs
+        ? `Inverter MPPT ${mpptSpecs.mpptMinV} V to ${mpptSpecs.mpptMaxV} V (max ${mpptSpecs.maxDcVoltageV} V)`
+        : `${sizing.inverter.product.mpptCount} MPPT input(s) on ${sizing.inverter.product.brand} ${sizing.inverter.product.model}`,
+      note: `Checks string operating and open-circuit voltage against ${sizing.inverter.product.brand} ${sizing.inverter.product.model} (${sizing.inverter.units} x ${sizing.inverter.product.ratedAcKw} kW).`,
+    },
+  ];
+
+  if (sizing.battery.product) {
+    steps.push({
+      step: "04",
+      title: "Battery backup & topology",
+      formula: `${draft.essentialLoadKw.toFixed(1)} kW essential x ${draft.backupHours.toFixed(1)} h = ${(draft.essentialLoadKw * draft.backupHours).toFixed(1)} kWh target`,
+      result: `${sizing.battery.nameplateKwh.toFixed(1)} kWh nameplate (${sizing.battery.usableKwh.toFixed(1)} kWh usable)`,
+      note: `${sizing.battery.modules} x ${sizing.battery.product.model} (${sizing.battery.banks} bank(s) x ${sizing.battery.modulesPerBank} in series, ${sizing.battery.bankVoltageV.toFixed(0)} V bus).`,
+    });
+  } else {
+    steps.push({
+      step: "04",
+      title: "Battery backup",
+      formula: "Daytime solar / grid-tied configuration (0 battery modules)",
+      result: "No battery bank",
+      note: "Set backup hours and essential load in Panel A or switch architecture to Hybrid to include storage.",
+    });
+  }
+
+  steps.push({
+    step: "05",
+    title: "Turnkey cost & VAT",
+    formula: `KES ${Math.round(sizing.cost.preVat).toLocaleString("en-KE")} pre-VAT + KES ${Math.round(sizing.cost.vat).toLocaleString("en-KE")} (16% VAT)`,
+    result: `KES ${Math.round(sizing.cost.total).toLocaleString("en-KE")}${perKwp ? ` (KES ${perKwp.toLocaleString("en-KE")}/kWp)` : ""}`,
+    note: "Includes solar modules, inverter(s), battery rack, cabling, protection switchgear, mounting, transport and 10% installation labour.",
+  });
+
+  return steps;
+}
+
+export interface PinnedStudioScenario {
+  id: string;
+  label: string;
+  createdAt: string;
+  dailyKwh: number;
+  peakKw: number;
+  pvKwp: number;
+  panelCount: number;
+  batteryKwh: number;
+  inverterKw: number;
+  totalCostMajor: number;
+  savingsYear1Minor: number | null;
+  paybackYears: number | null;
+  npvMinor: number | null;
+  grade: string | null;
+  draft: PlanDraft;
+  load: StudioLoad;
+}
+
+export function pinStudioScenario(
+  current: readonly PinnedStudioScenario[],
+  entry: Omit<PinnedStudioScenario, "id" | "createdAt">,
+  maxCount = 4,
+): PinnedStudioScenario[] {
+  const nextItem: PinnedStudioScenario = {
+    ...entry,
+    id: `scn-${Date.now()}-${current.length + 1}`,
+    createdAt: new Date().toISOString(),
+  };
+  return [...current, nextItem].slice(-maxCount);
+}
+
+export function removePinnedScenario(
+  current: readonly PinnedStudioScenario[],
+  id: string,
+): PinnedStudioScenario[] {
+  return current.filter(item => item.id !== id);
+}

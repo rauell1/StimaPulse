@@ -5,6 +5,8 @@ import { defaultDraft } from "@/features/workspace/plan-draft";
 import { SystemOverridesPanel } from "./sheet/system-overrides-panel";
 import { QuotationPanel } from "./sheet/quotation-panel";
 import { PricesMoneyPanel } from "./sheet/prices-money-panel";
+import { ScenarioNotebookPanel } from "./sheet/scenario-notebook-panel";
+import { LOAD_PRESETS, presetCurve } from "../load-presets";
 
 type Element = ReactElement<{ children?: ReactNode }>;
 
@@ -103,5 +105,47 @@ describe("SizingSheet panels", () => {
     expect(renderedText).toContain("Electricity price (KES per kWh)");
     expect(renderedText).toContain("Loan interest (% a year)");
     expect(renderedText).toContain("Loan term (years)");
+  });
+
+  it("renders pinned scenarios side by side in ScenarioNotebookPanel", () => {
+    const commercial = LOAD_PRESETS[0]!;
+    const rendered = ScenarioNotebookPanel({
+      scenarios: [
+        {
+          id: "scn-1",
+          label: "Daytime solar only",
+          createdAt: "2026-11-08T12:00:00Z",
+          dailyKwh: 220,
+          peakKw: 27.3,
+          pvKwp: 45.2,
+          panelCount: 73,
+          batteryKwh: 0,
+          inverterKw: 40,
+          totalCostMajor: 4_100_000,
+          savingsYear1Minor: 120_000_000,
+          paybackYears: 3.4,
+          npvMinor: 380_000_000,
+          grade: "A",
+          draft: defaultDraft(),
+          load: {
+            presetId: "commercial",
+            kwByHour: presetCurve(commercial),
+            growthPctPerYear: 3,
+            designYears: 0,
+          },
+        },
+      ],
+      onPinCurrent: vi.fn(),
+      onRestore: vi.fn(),
+      onRemove: vi.fn(),
+      canPin: true,
+      currency: "KES",
+      money: minor => `KES ${Math.round(minor / 100).toLocaleString("en-KE")}`,
+    });
+    const renderedText = text(rendered);
+    expect(renderedText).toContain("Scenario notebook (compare options)");
+    expect(renderedText).toContain("Daytime solar only");
+    expect(renderedText).toContain("45.2 kWp");
+    expect(renderedText).toContain("Load");
   });
 });

@@ -1,10 +1,16 @@
 "use client";
 
+import { useState } from "react";
 import { COUNTIES, type County } from "../../county-sunshine";
 import { polygonAreaM2, type AreaCapacity, type LngLat } from "../../geo";
 import { INDUSTRY_TEMPLATES, type IndustryTemplate } from "../../industry-templates";
 import { LOAD_PRESETS, presetCurve } from "../../load-presets";
-import { reshapeLoadToPeakKw, scaleLoadToDailyKwh } from "../../sheet-helpers";
+import {
+  dailyKwhFromMonthlyBill,
+  monthlyBillFromDailyKwh,
+  reshapeLoadToPeakKw,
+  scaleLoadToDailyKwh,
+} from "../../sheet-helpers";
 import type { StudioLoad, StudioSite } from "../../types";
 import type { PlanDraft } from "@/features/workspace/plan-draft";
 import type { EvSettings } from "../load-profile-editor";
@@ -50,6 +56,11 @@ export function SitePowerPanel({
   activeTemplateId,
   onSelectTemplate,
 }: Props) {
+  const [energyInputBasis, setEnergyInputBasis] = useState<"daily" | "monthly" | "bill">("daily");
+  const effectiveRate = draft.offPeakPriceMajor > 0 ? draft.offPeakPriceMajor : 28;
+  const monthlyKwh = Math.round(dailyKwh * (365 / 12));
+  const monthlyBillKes = monthlyBillFromDailyKwh(dailyKwh, effectiveRate);
+
   const applyPreset = (presetId: string) => {
     const preset = LOAD_PRESETS.find(item => item.id === presetId);
     if (!preset) return;
@@ -65,12 +76,12 @@ export function SitePowerPanel({
   };
 
   return (
-    <section className="studio-sheet-panel" aria-labelledby="sheet-panel-a-title">
+    <section id="sheet-panel-a" className="studio-sheet-panel" aria-labelledby="sheet-panel-a-title">
       <header className="studio-sheet-panel-head">
         <span className="studio-sheet-letter" aria-hidden="true">A</span>
         <div>
           <h3 id="sheet-panel-a-title">Site and power use</h3>
-          <p className="studio-note">Where the site is and how much power it uses in a day.</p>
+          <p className="studio-note">Where the site is and how much power it uses in a day, a month or on your KPLC bill.</p>
         </div>
       </header>
 
@@ -88,6 +99,33 @@ export function SitePowerPanel({
             {tpl.name}
           </button>
         ))}
+      </div>
+
+      <div className="studio-sheet-input-basis">
+        <span className="studio-note">Enter electricity use from:</span>
+        <div className="studio-segmented" role="group" aria-label="Enter electricity use from">
+          <button
+            type="button"
+            aria-pressed={energyInputBasis === "daily"}
+            onClick={() => setEnergyInputBasis("daily")}
+          >
+            Daily kWh
+          </button>
+          <button
+            type="button"
+            aria-pressed={energyInputBasis === "monthly"}
+            onClick={() => setEnergyInputBasis("monthly")}
+          >
+            Monthly kWh
+          </button>
+          <button
+            type="button"
+            aria-pressed={energyInputBasis === "bill"}
+            onClick={() => setEnergyInputBasis("bill")}
+          >
+            Monthly KPLC bill (KES)
+          </button>
+        </div>
       </div>
 
       <div className="studio-field-grid">
@@ -139,6 +177,51 @@ export function SitePowerPanel({
             {load.presetId === "custom" && <option value="custom">Custom hourly shape</option>}
           </select>
         </label>
+
+        {energyInputBasis === "bill" && (
+          <label className="studio-field">
+            <span>Average monthly KPLC bill (KES)</span>
+            <input
+              type="number"
+              min={0}
+              max={100_000_000}
+              step={500}
+              value={monthlyBillKes}
+              onChange={event => {
+                const nextBill = Number(event.target.value);
+                if (Number.isFinite(nextBill) && nextBill >= 0) {
+                  const derivedDaily = dailyKwhFromMonthlyBill(nextBill, effectiveRate);
+                  onLoadChange(scaleLoadToDailyKwh(load, derivedDaily));
+                }
+              }}
+            />
+            <small className="studio-note">
+              About {monthlyKwh.toLocaleString("en-KE")} kWh/month at KES {effectiveRate.toFixed(2)}/kWh
+            </small>
+          </label>
+        )}
+
+        {energyInputBasis === "monthly" && (
+          <label className="studio-field">
+            <span>Monthly electricity use (kWh/month)</span>
+            <input
+              type="number"
+              min={0}
+              max={30_000_000}
+              step={10}
+              value={monthlyKwh}
+              onChange={event => {
+                const nextMonthly = Number(event.target.value);
+                if (Number.isFinite(nextMonthly) && nextMonthly >= 0) {
+                  onLoadChange(scaleLoadToDailyKwh(load, nextMonthly / (365 / 12)));
+                }
+              }}
+            />
+            <small className="studio-note">
+              About KES {monthlyBillKes.toLocaleString("en-KE")}/month at KES {effectiveRate.toFixed(2)}/kWh
+            </small>
+          </label>
+        )}
 
         <label className="studio-field">
           <span>How much power the site uses in a day (kWh)</span>

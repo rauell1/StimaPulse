@@ -26,7 +26,7 @@ export function PricesMoneyPanel({
   onIncludeTariffAllInChange,
 }: Props) {
   return (
-    <section className="studio-sheet-panel" aria-labelledby="sheet-panel-d-title">
+    <section id="sheet-panel-d" className="studio-sheet-panel" aria-labelledby="sheet-panel-d-title">
       <header className="studio-sheet-panel-head">
         <span className="studio-sheet-letter" aria-hidden="true">D</span>
         <div>

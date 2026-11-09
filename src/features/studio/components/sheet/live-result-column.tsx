@@ -1,9 +1,11 @@
 "use client";
 
+import { MONTH_NAMES } from "@/domain/solar-resource";
 import { assessmentSummary, investmentVerdict, sensitivitySummary } from "@/domain/plain-language";
 import type { BuildableSystem } from "@/domain/sizing";
 import type { PlanDraft } from "@/features/workspace/plan-draft";
 import { formatCurrencyAmount } from "@/lib/format";
+import { buildCalculationTrace } from "../../sheet-helpers";
 import type { StudioRun } from "../../simulation";
 import { DesignAssessmentCard } from "../design-assessment";
 import { LoanCheck } from "../finance-checks";
@@ -21,6 +23,8 @@ interface Props {
   running: boolean;
   draft: PlanDraft;
   liveDraft: PlanDraft | null;
+  dailyKwh: number;
+  peakKw: number;
   projectName: string;
   onNameChange: (name: string) => void;
   customerId?: string;
@@ -29,6 +33,8 @@ interface Props {
   money: (minor: number) => string;
   onSwitchToSteps: () => void;
   onOpenDrawingStep: () => void;
+  onPinScenario?: () => void;
+  pinnedCount?: number;
 }
 
 export function LiveResultColumn({
@@ -40,6 +46,8 @@ export function LiveResultColumn({
   running,
   draft,
   liveDraft,
+  dailyKwh,
+  peakKw,
   projectName,
   onNameChange,
   customerId,
@@ -48,6 +56,8 @@ export function LiveResultColumn({
   money,
   onSwitchToSteps,
   onOpenDrawingStep,
+  onPinScenario,
+  pinnedCount = 0,
 }: Props) {
   const currency = sizing?.cost.currency ?? "KES";
   const moneyMajor = (amount: number) => formatCurrencyAmount(Math.round(amount), currency, "KE", 0);
@@ -55,6 +65,10 @@ export function LiveResultColumn({
   const verdict = f ? investmentVerdict(f, money) : null;
   const simWarnings = run?.preview.warnings.filter(w => w.severity !== "info") ?? [];
   const sizingWarnings = sizing?.warnings ?? [];
+  const trace = sizing ? buildCalculationTrace(sizing, dailyKwh, peakKw, draft) : [];
+  const months = run?.annual.months ?? [];
+  const maxMonthEnergy =
+    months.length > 0 ? Math.max(...months.map(m => Math.max(m.solarKwh, m.loadKwh)), 1) : 1;
 
   return (
     <aside
@@ -92,6 +106,56 @@ export function LiveResultColumn({
             <p className="studio-error" role="alert">
               {sizingError ?? runError}
             </p>
+          )}
+
+          {sizing && (
+            <div className="studio-sheet-hero-card">
+              <div className="studio-sheet-hero-main">
+                <div>
+                  <span className="studio-sheet-hero-kicker">Recommended solar array</span>
+                  <strong className="studio-sheet-hero-big">
+                    {sizing.pv.actualKwp.toFixed(1)} <small>kWp</small>
+                  </strong>
+                  <span className="studio-sheet-hero-sub">
+                    {sizing.pv.panelCount} x {sizing.pv.panel.watts} W panels · ~{Math.ceil(sizing.pv.panelCount * 2.6)} m²
+                  </span>
+                </div>
+                <div className="studio-sheet-hero-right">
+                  <span className="studio-sheet-hero-kicker">Turnkey cost (inc. VAT)</span>
+                  <strong className="studio-sheet-hero-cost">{moneyMajor(sizing.cost.total)}</strong>
+                  <span className="studio-sheet-hero-sub">
+                    {f
+                      ? `${money(f.savingsYear1Minor)}/yr saved${f.simplePaybackYears !== null ? ` · ${f.simplePaybackYears.toFixed(1)} yr payback` : ""}`
+                      : "Calculating annual savings..."}
+                  </span>
+                </div>
+              </div>
+              {months.length === 12 && (
+                <div className="studio-sheet-mini-chart" aria-label="12-month solar generation profile">
+                  <div className="studio-sheet-mini-bars" aria-hidden="true">
+                    {months.map((m, i) => {
+                      const pct = Math.max(12, Math.round((m.solarKwh / maxMonthEnergy) * 100));
+                      return (
+                        <span
+                          key={i}
+                          title={`${MONTH_NAMES[i]?.slice(0, 3)}: ${Math.round(m.solarKwh).toLocaleString("en-KE")} kWh solar vs ${Math.round(m.loadKwh).toLocaleString("en-KE")} kWh demand`}
+                        >
+                          <svg aria-hidden="true">
+                            <rect x="0" y={`${100 - pct}%`} width="100%" height="100%" rx="2" />
+                          </svg>
+                        </span>
+                      );
+                    })}
+                  </div>
+                  <div className="studio-sheet-mini-caption">
+                    <span>Jan to Dec solar yield ({Math.round(run?.annual.annual.solarKwh ?? 0).toLocaleString("en-KE")} kWh/yr)</span>
+                    {run?.annual.annual.renewableFrac != null && (
+                      <strong>{Math.round(run.annual.annual.renewableFrac * 100)}% solar share</strong>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
           )}
 
           {sizing && (
@@ -248,6 +312,25 @@ export function LiveResultColumn({
             </div>
           )}
 
+          {trace.length > 0 && (
+            <details className="studio-details studio-sheet-method-details">
+              <summary>The numbers, explained (step-by-step math)</summary>
+              <ol className="studio-sheet-method-list studio-details-body">
+                {trace.map(item => (
+                  <li key={item.step}>
+                    <div className="studio-sheet-method-head">
+                      <span className="studio-sheet-method-step">{item.step}</span>
+                      <strong>{item.title}</strong>
+                      <span className="studio-sheet-method-result">{item.result}</span>
+                    </div>
+                    <code className="studio-sheet-method-formula">{item.formula}</code>
+                    <small>{item.note}</small>
+                  </li>
+                ))}
+              </ol>
+            </details>
+          )}
+
           {sizing && (
             <details className="studio-details">
               <summary>Cable sizing and sensitivity</summary>
@@ -321,6 +404,11 @@ export function LiveResultColumn({
           existingScenarioId={existingScenarioId}
           existingSiteId={existingSiteId}
         />
+        {onPinScenario && sizing && (
+          <button type="button" className="studio-button-quiet" onClick={onPinScenario}>
+            + Pin to compare ({pinnedCount}/4)
+          </button>
+        )}
         <button type="button" className="studio-button-quiet" onClick={onSwitchToSteps}>
           Steps view
         </button>

@@ -145,6 +145,20 @@ export function StudioWorkbench({
           </Link>
           {organizationName && <span className="studio-rail-org" title="Active organization">{organizationName}{customer ? <small>For {customer.name}</small> : null}</span>}
         </div>
+        {layout === "sheet" && (
+          <div className="studio-rail-sheet-jumps">
+            <span className="studio-rail-section-label">On this sheet</span>
+            <ul>
+              <li><a href="#sheet-panel-a"><span className="studio-step-number" aria-hidden="true">A</span><span><strong>Site and power use</strong><small>County, bill or kWh, load</small></span></a></li>
+              <li><a href="#sheet-panel-b"><span className="studio-step-number" aria-hidden="true">B</span><span><strong>Sunshine</strong><small>County or site satellite</small></span></a></li>
+              <li><a href="#sheet-panel-c"><span className="studio-step-number" aria-hidden="true">C</span><span><strong>System and overrides</strong><small>Inverter, panels, battery</small></span></a></li>
+              <li><a href="#sheet-panel-d"><span className="studio-step-number" aria-hidden="true">D</span><span><strong>Prices and money</strong><small>KPLC tariff, diesel, loan</small></span></a></li>
+              <li><a href="#sheet-panel-e"><span className="studio-step-number" aria-hidden="true">E</span><span><strong>Quotation and BOM</strong><small>Line items, VAT, KES/kWp</small></span></a></li>
+              <li><a href="#sheet-panel-f"><span className="studio-step-number" aria-hidden="true">F</span><span><strong>Scenario notebook</strong><small>Pin and compare options</small></span></a></li>
+            </ul>
+            <span className="studio-rail-section-label">Guided steps</span>
+          </div>
+        )}
         <ol>
           {STUDIO_STEPS.map((item, position) => (
             <li key={item.id}>

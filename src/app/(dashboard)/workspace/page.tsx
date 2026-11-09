@@ -54,7 +54,10 @@ async function HomeContent({ organization }: { organization: { id: string; role:
             <JourneyMini states={NEW_PROJECT_STATES} label="The five steps of a project" />
           </div>
           <div className="home-start-actions">
-            <Link className="primary-button" href="/workspace/studio">Start a new design <span aria-hidden="true">→</span></Link>
+            <div className="ws-actions">
+              <Link className="primary-button" href="/workspace/studio">Start a new design <span aria-hidden="true">→</span></Link>
+              <Link className="secondary-button" href="/workspace/studio?layout=sheet">Open sizing sheet</Link>
+            </div>
             <p className="home-start-templates">
               <span>Or start from a typical site:</span>
               {STARTERS.map((item) => <Link key={item.template} href={`/workspace/studio?template=${item.template}`}>{item.label}</Link>)}

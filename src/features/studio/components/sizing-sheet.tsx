@@ -5,6 +5,7 @@ import type { StudioDesignState } from "../use-studio-design";
 import { LiveResultColumn } from "./sheet/live-result-column";
 import { PricesMoneyPanel } from "./sheet/prices-money-panel";
 import { QuotationPanel } from "./sheet/quotation-panel";
+import { ScenarioNotebookPanel } from "./sheet/scenario-notebook-panel";
 import { SitePowerPanel } from "./sheet/site-power-panel";
 import { SunshinePanel } from "./sheet/sunshine-panel";
 import { SystemOverridesPanel } from "./sheet/system-overrides-panel";
@@ -54,10 +55,15 @@ export function SizingSheet({ design, catalog, loadedScenarioId }: Props) {
     running,
     effectiveCustomer,
     effectiveSiteId,
+    currency,
     money,
     setLayout,
     setStep,
-     setUserSized,
+    setUserSized,
+    pinnedScenarios,
+    pinCurrentScenario,
+    removeScenario,
+    restoreScenario,
   } = design;
 
   const patchDraftAndSize = (patch: Partial<typeof draft>) => {
@@ -120,6 +126,16 @@ export function SizingSheet({ design, catalog, loadedScenarioId }: Props) {
           onDraftChange={patchDraftAndSize}
           sizing={live.sizing}
         />
+
+        <ScenarioNotebookPanel
+          scenarios={pinnedScenarios}
+          onPinCurrent={pinCurrentScenario}
+          onRestore={restoreScenario}
+          onRemove={removeScenario}
+          canPin={Boolean(live.sizing)}
+          currency={currency}
+          money={money}
+        />
       </div>
 
       <LiveResultColumn
@@ -131,6 +147,8 @@ export function SizingSheet({ design, catalog, loadedScenarioId }: Props) {
         running={running}
         draft={draft}
         liveDraft={live.draft}
+        dailyKwh={dailyKwh}
+        peakKw={peakKw}
         projectName={site.projectName}
         onNameChange={projectName => setSite(current => ({ ...current, projectName }))}
         customerId={effectiveCustomer?.id}
@@ -142,6 +160,8 @@ export function SizingSheet({ design, catalog, loadedScenarioId }: Props) {
           setStep("results");
           setLayout("steps");
         }}
+        onPinScenario={() => pinCurrentScenario()}
+        pinnedCount={pinnedScenarios.length}
       />
     </div>
   );

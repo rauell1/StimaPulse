@@ -21,7 +21,10 @@ import {
   extractScheduleRates,
   KENYA_AVERAGE_SOURCE,
   KPLC_SCHEDULES,
+  pinStudioScenario,
+  removePinnedScenario,
   STORAGE_KEY,
+  type PinnedStudioScenario,
 } from "./sheet-helpers";
 
 export { extractScheduleRates, KENYA_AVERAGE_SOURCE, KPLC_SCHEDULES, STORAGE_KEY };
@@ -58,6 +61,7 @@ interface Saved {
   sunshineCounty?: string | null;
   layout?: StudioLayout;
   userSized?: boolean;
+  pinnedScenarios?: PinnedStudioScenario[];
 }
 
 function readSaved(): Partial<Saved> | null {
@@ -122,6 +126,7 @@ export function useStudioDesign({
   const [selectedTariffId, setSelectedTariffId] = useState<string>("");
   const selectedSchedule = KPLC_SCHEDULES.find(item => item.slug === selectedTariffId) ?? null;
   const [includeTariffAllIn, setIncludeTariffAllIn] = useState<boolean>(true);
+  const [pinnedScenarios, setPinnedScenarios] = useState<PinnedStudioScenario[]>([]);
 
   const setLayout = useCallback((nextLayout: StudioLayout) => {
     setLayoutState(nextLayout);
@@ -303,6 +308,7 @@ export function useStudioDesign({
     if (saved?.view) setView(saved.view);
     if (saved?.sunshineCounty) setSunshineCounty(saved.sunshineCounty);
     if (saved?.userSized) setUserSized(true);
+    if (Array.isArray(saved?.pinnedScenarios)) setPinnedScenarios(saved.pinnedScenarios);
     if (!initialLayout && (saved?.layout === "sheet" || saved?.layout === "steps")) {
       setLayoutState(saved.layout);
     }
@@ -322,12 +328,22 @@ export function useStudioDesign({
     try {
       window.localStorage.setItem(
         STORAGE_KEY,
-        JSON.stringify({ site, load, ev, draft, view, sunshineCounty, layout, userSized } satisfies Saved),
+        JSON.stringify({
+          site,
+          load,
+          ev,
+          draft,
+          view,
+          sunshineCounty,
+          layout,
+          userSized,
+          pinnedScenarios,
+        } satisfies Saved),
       );
     } catch {
       /* storage unavailable: the design simply is not kept on this device */
     }
-  }, [restored, site, load, ev, draft, view, sunshineCounty, layout, userSized]);
+  }, [restored, site, load, ev, draft, view, sunshineCounty, layout, userSized, pinnedScenarios]);
 
   // County-smart sunshine: once the county is known, load its satellite
   // record without a click, unless the user chose site data or typed values.
@@ -460,10 +476,50 @@ export function useStudioDesign({
   const canRun = readyToRun(checks) && Boolean(live.draft);
 
   const index = STUDIO_STEPS.findIndex(item => item.id === step);
-  // The HUD and Sheet size the system once power use has been looked at, or came with the design.
+  // The HUD and Sheet size the system immediately in Sheet mode, or once power use has been looked at in Steps mode.
   const hudSized =
-    (index > 0 || userSized || Boolean(loadedProject) || Boolean(prefill) || Boolean(initialTemplateId)) &&
+    (layout === "sheet" || index > 0 || userSized || Boolean(loadedProject) || Boolean(prefill) || Boolean(initialTemplateId)) &&
     dailyKwh > 0;
+
+  const pinCurrentScenario = useCallback(
+    (customLabel?: string) => {
+      if (!live.sizing) return;
+      const f = run?.preview.financial ?? null;
+      const defaultName =
+        customLabel?.trim() ||
+        site.projectName.trim() ||
+        `${live.sizing.pv.actualKwp.toFixed(1)} kWp + ${live.sizing.battery.nameplateKwh.toFixed(0)} kWh`;
+      setPinnedScenarios(current =>
+        pinStudioScenario(current, {
+          label: defaultName,
+          dailyKwh,
+          peakKw,
+          pvKwp: live.sizing!.pv.actualKwp,
+          panelCount: live.sizing!.pv.panelCount,
+          batteryKwh: live.sizing!.battery.nameplateKwh,
+          inverterKw: live.sizing!.inverter.acKw,
+          totalCostMajor: live.sizing!.cost.total,
+          savingsYear1Minor: f ? f.savingsYear1Minor : null,
+          paybackYears: f ? f.simplePaybackYears : null,
+          npvMinor: f ? f.npvMinor : null,
+          grade: run?.assessment.grade ?? null,
+          draft: { ...draft },
+          load: { ...load, kwByHour: [...load.kwByHour] },
+        }),
+      );
+    },
+    [live.sizing, run, site.projectName, dailyKwh, peakKw, draft, load],
+  );
+
+  const removeScenario = useCallback((id: string) => {
+    setPinnedScenarios(current => removePinnedScenario(current, id));
+  }, []);
+
+  const restoreScenario = useCallback((scenario: PinnedStudioScenario) => {
+    setUserSized(true);
+    setDraft({ ...scenario.draft });
+    setLoadState({ ...scenario.load, kwByHour: [...scenario.load.kwByHour] });
+  }, []);
 
   // In the Sheet view, debounce full-year simulation (~300 ms) so results stay live without a Calculate button.
   useEffect(() => {
@@ -592,6 +648,10 @@ export function useStudioDesign({
     missing,
     reachable,
     sldContext,
+    pinnedScenarios,
+    pinCurrentScenario,
+    removeScenario,
+    restoreScenario,
   };
 }
 

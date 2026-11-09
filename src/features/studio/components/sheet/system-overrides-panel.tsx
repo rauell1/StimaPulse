@@ -46,17 +46,33 @@ export function SystemOverridesPanel({
   const batOverridden = isBatteryOverridden(draft);
 
   const failedChecks = sizing?.equipmentCompatibility?.filter(item => item.status === "fail") ?? [];
+  const anyOverridden = invOverridden || pvOverridden || batOverridden;
 
   return (
-    <section className="studio-sheet-panel" aria-labelledby="sheet-panel-c-title">
+    <section id="sheet-panel-c" className="studio-sheet-panel" aria-labelledby="sheet-panel-c-title">
       <header className="studio-sheet-panel-head">
         <span className="studio-sheet-letter" aria-hidden="true">C</span>
-        <div>
+        <div className="studio-sheet-panel-title-wrap">
           <h3 id="sheet-panel-c-title">System (automatic and override)</h3>
           <p className="studio-note">
             We size the inverter, solar panels and battery automatically. Pick any model or type over any quantity to override it.
           </p>
         </div>
+        {anyOverridden && (
+          <button
+            type="button"
+            className="studio-link"
+            onClick={() =>
+              onDraftChange({
+                ...resetInverterOverrides(),
+                ...resetPanelOverrides(),
+                ...resetBatteryOverrides(),
+              })
+            }
+          >
+            Reset all to automatic
+          </button>
+        )}
       </header>
 
       {sizingError && (
