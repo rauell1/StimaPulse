@@ -1,6 +1,7 @@
 import {
   DEFAULT_SIZING_CATALOG,
   type Architecture,
+  type BatteryClass,
   type BatteryProduct,
   type CableReference,
   type CostBook,
@@ -226,9 +227,14 @@ const round = (value: number, digits = 2) => {
 };
 
 function selectArchitecture(request: SizingRequest): Architecture {
-  if (request.architecture !== "auto") return request.architecture;
+  if (request.architecture !== "auto") {
+    if (request.architecture === "grid-tied" && (request.selectedBatteryId || request.installedBatteryBanks || request.installedBatteryModulesPerBank)) {
+      return "hybrid";
+    }
+    return request.architecture;
+  }
   if (!request.gridAvailable) return "off-grid";
-  if (request.essentialLoadKw > 0 && request.backupHours > 0) return "hybrid";
+  if ((request.essentialLoadKw > 0 && request.backupHours > 0) || request.selectedBatteryId || request.installedBatteryBanks) return "hybrid";
   return "grid-tied";
 }
 
@@ -242,6 +248,7 @@ function selectInverter(
   inverters: InverterProduct[],
   request: SizingRequest,
   architecture: Architecture,
+  batteryClass?: BatteryClass,
 ): { product: InverterProduct; units: number } {
   const requiredAcKw = Math.max(
     1,
@@ -264,10 +271,18 @@ function selectInverter(
       product.architecture === architecture &&
       (request.preferredBrand === "auto" || product.brand === request.preferredBrand),
   );
+  if (batteryClass && architecture !== "grid-tied") {
+    const batteryClassMatches = products.filter(product => product.batteryClass === batteryClass);
+    if (batteryClassMatches.length > 0) products = batteryClassMatches;
+  }
   const phaseMatches = products.filter((product) => product.phase === preferredPhase);
   if (phaseMatches.length > 0) products = phaseMatches;
   if (products.length === 0) {
     products = inverters.filter((product) => product.architecture === architecture);
+    if (batteryClass && architecture !== "grid-tied") {
+      const fallbackClassMatches = products.filter(product => product.batteryClass === batteryClass);
+      if (fallbackClassMatches.length > 0) products = fallbackClassMatches;
+    }
   }
   if (products.length === 0) {
     products = inverters.filter((product) => product.architecture === "hybrid");
@@ -332,9 +347,15 @@ function configureBattery(
     0.1,
     request.batteryDodFrac * request.batteryEndOfLifeFrac * dischargeEfficiency,
   );
-  let requestedNameplateKwh =
-    request.essentialLoadKw > 0 && request.backupHours > 0
-      ? (request.essentialLoadKw * request.backupHours) / denominator
+  const hasExplicitNeeds = request.essentialLoadKw > 0 && request.backupHours > 0;
+  const effectiveHours = request.backupHours > 0 ? request.backupHours : 4;
+  const effectiveLoad = request.essentialLoadKw > 0
+    ? request.essentialLoadKw
+    : Math.max(1, Math.round(request.peakLoadKw * 0.5 * 10) / 10);
+  let requestedNameplateKwh = hasExplicitNeeds
+    ? (request.essentialLoadKw * request.backupHours) / denominator
+    : (architecture === "hybrid" || architecture === "off-grid" || request.selectedBatteryId || request.installedBatteryBanks)
+      ? (effectiveLoad * effectiveHours) / denominator
       : 0;
   if (request.selectedBatteryId && !batteries.some(item => item.id === request.selectedBatteryId)) throw new Error("The selected battery revision is unavailable in this workspace. Select equipment again.");
   const compatible = batteries.filter(
@@ -357,7 +378,11 @@ function configureBattery(
     candidate: BatteryProduct,
   ): { banks: number; modulesPerBank: number } | null => {
     const candidateDenominator = Math.max(0.1, Math.min(request.batteryDodFrac, candidate.usableFraction ?? 1) * request.batteryEndOfLifeFrac * Math.sqrt(candidate.roundTripEfficiencyFrac ?? SIZING_ROUND_TRIP_EFF));
-    const candidateNameplate = request.essentialLoadKw > 0 && request.backupHours > 0 ? request.essentialLoadKw * request.backupHours / candidateDenominator : 0;
+    const candidateNameplate = hasExplicitNeeds
+      ? (request.essentialLoadKw * request.backupHours) / candidateDenominator
+      : (architecture === "hybrid" || architecture === "off-grid" || request.selectedBatteryId || request.installedBatteryBanks)
+        ? (effectiveLoad * effectiveHours) / candidateDenominator
+        : 0;
     const requiredModules = Math.ceil(candidateNameplate / candidate.moduleKwh);
     if (request.installedBatteryBanks || request.installedBatteryModulesPerBank) {
       if (!request.installedBatteryBanks || !request.installedBatteryModulesPerBank) throw new Error("Enter both battery banks and modules per bank.");
@@ -599,7 +624,8 @@ export function sizeSystem(
   if ([request.installedInverterUnits, request.installedPanelCount, request.installedPanelsPerString, request.installedBatteryBanks, request.installedBatteryModulesPerBank].some(value => value !== undefined && (!Number.isInteger(value) || value <= 0))) throw new Error("Installed equipment quantities must be positive integers.");
   const explicitInverter = request.selectedInverterId ? catalog.inverters.find(item => item.id === request.selectedInverterId) : undefined;
   const architecture = request.architecture === "auto" && explicitInverter ? explicitInverter.architecture : selectArchitecture(request);
-  const selected = selectInverter(catalog.inverters, request, architecture);
+  const targetBattery = request.selectedBatteryId ? catalog.batteries.find(item => item.id === request.selectedBatteryId) : undefined;
+  const selected = selectInverter(catalog.inverters, request, architecture, targetBattery?.batteryClass);
   const { product: inverter, units } = selected;
   const acKw = inverter.ratedAcKw * units;
   const maxPvKwp = inverter.maxPvKwp * units;

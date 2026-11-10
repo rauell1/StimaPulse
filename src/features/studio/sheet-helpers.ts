@@ -183,8 +183,9 @@ export function overrideBatteryLayout(
   sizing: BuildableSystem | null,
   patch: { banks?: number | undefined; modulesPerBank?: number | undefined },
   enableBothFromAuto = false,
+  fallbackBatteryId?: string,
 ): Partial<PlanDraft> {
-  const selectedBatteryId = draft.selectedBatteryId ?? sizing?.battery.product?.id ?? null;
+  const selectedBatteryId = draft.selectedBatteryId ?? sizing?.battery.product?.id ?? fallbackBatteryId ?? "dyness-stack100";
   const nextBanks =
     "banks" in patch
       ? patch.banks
@@ -197,10 +198,13 @@ export function overrideBatteryLayout(
       : enableBothFromAuto
         ? (draft.installedBatteryModulesPerBank ?? sizing?.battery.modulesPerBank ?? 1)
         : draft.installedBatteryModulesPerBank;
+  const wantsStorage = Boolean(nextBanks || nextModulesPerBank);
   return {
     selectedBatteryId,
     installedBatteryBanks: nextBanks,
     installedBatteryModulesPerBank: nextModulesPerBank,
+    ...(wantsStorage && draft.architecture === "grid-tied" ? { architecture: "hybrid" } : {}),
+    ...(wantsStorage && (!draft.backupHours || draft.backupHours <= 0) ? { backupHours: 4 } : {}),
     autoSize: true,
   };
 }

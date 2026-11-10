@@ -313,138 +313,185 @@ export function SystemOverridesPanel({
         </div>
 
         {/* 3. Battery row */}
-        <div className="studio-sheet-override-card" data-overridden={batOverridden || undefined}>
-          <div className="studio-sheet-override-top">
-            <div>
-              <strong>Battery storage</strong>
-              {sizing && (
-                <span className="studio-sheet-override-summary">
-                  {sizing.battery.product
-                    ? `${sizing.battery.modules} x ${sizing.battery.product.brand} ${sizing.battery.product.model} (${sizing.battery.nameplateKwh.toFixed(1)} kWh nameplate, ${sizing.battery.usableKwh.toFixed(1)} kWh usable, ${sizing.battery.banks} bank${sizing.battery.banks === 1 ? "" : "s"} x ${sizing.battery.modulesPerBank} modules)`
-                    : "No battery (grid-tied or 0 backup hours)"}
-                </span>
-              )}
-            </div>
-            <div className="studio-sheet-override-actions">
-              <span className="studio-sheet-mode-pill" data-mode={batOverridden ? "override" : "auto"}>
-                {batOverridden ? "Overridden" : "Automatic"}
-              </span>
-              {batOverridden ? (
-                <button
-                  type="button"
-                  className="studio-link"
-                  onClick={() => onDraftChange(resetBatteryOverrides())}
-                >
-                  Back to automatic
-                </button>
-              ) : (
-                sizing?.battery.product && (
-                  <button
-                    type="button"
-                    className="studio-link"
-                    onClick={() =>
-                      onDraftChange(
-                        overrideBatteryLayout(
-                          draft,
-                          sizing,
-                          {
-                            banks: Math.max(1, sizing.battery.banks),
-                            modulesPerBank: Math.max(1, sizing.battery.modulesPerBank),
-                          },
-                          true,
-                        ),
-                      )
-                    }
+        {(() => {
+          const hasBattery = Boolean(sizing?.battery.product && sizing.battery.usableKwh > 0);
+          return (
+            <div className="studio-sheet-override-card" data-overridden={batOverridden || undefined}>
+              <div className="studio-sheet-override-top">
+                <div>
+                  <strong>Battery storage</strong>
+                  {sizing && (
+                    <span className="studio-sheet-override-summary">
+                      {hasBattery
+                        ? `${sizing.battery.modules} x ${sizing.battery.product?.brand} ${sizing.battery.product?.model} (${sizing.battery.nameplateKwh.toFixed(1)} kWh nameplate, ${sizing.battery.usableKwh.toFixed(1)} kWh usable, ${sizing.battery.banks} bank${sizing.battery.banks === 1 ? "" : "s"} x ${sizing.battery.modulesPerBank} modules)`
+                        : "No battery storage (pure grid-tied without storage)"}
+                    </span>
+                  )}
+                </div>
+                <div className="studio-sheet-override-actions">
+                  <span className="studio-sheet-mode-pill" data-mode={hasBattery ? (batOverridden ? "override" : "auto") : "none"}>
+                    {hasBattery ? (batOverridden ? "Overridden" : "Automatic") : "No battery"}
+                  </span>
+                  {hasBattery ? (
+                    batOverridden ? (
+                      <button
+                        type="button"
+                        className="studio-link"
+                        onClick={() => onDraftChange(resetBatteryOverrides())}
+                      >
+                        Back to automatic
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        className="studio-link"
+                        onClick={() =>
+                          onDraftChange({
+                            architecture: "grid-tied",
+                            backupHours: 0,
+                            selectedBatteryId: null,
+                            installedBatteryBanks: undefined,
+                            installedBatteryModulesPerBank: undefined,
+                          })
+                        }
+                      >
+                        Remove battery
+                      </button>
+                    )
+                  ) : (
+                    <button
+                      type="button"
+                      className="studio-link"
+                      onClick={() =>
+                        onDraftChange({
+                          architecture: "hybrid",
+                          backupHours: draft.backupHours > 0 ? draft.backupHours : 4,
+                          essentialLoadKw: draft.essentialLoadKw > 0 ? draft.essentialLoadKw : Math.max(1, Math.round((draft.peakLoadKw || 5) * 0.5 * 10) / 10),
+                          autoSize: true,
+                        })
+                      }
+                    >
+                      + Add battery storage
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div className="studio-field-grid">
+                <label className="studio-field">
+                  <span>Backup autonomy (hours)</span>
+                  <input
+                    type="number"
+                    aria-label="Backup autonomy hours"
+                    min={0}
+                    max={72}
+                    step={0.5}
+                    value={draft.backupHours}
+                    onChange={event => {
+                      const raw = Number(event.target.value);
+                      if (Number.isFinite(raw) && raw >= 0) {
+                        onDraftChange({
+                          backupHours: Math.min(72, raw),
+                          ...(raw > 0 && draft.architecture === "grid-tied" ? { architecture: "hybrid" } : {}),
+                          ...(raw === 0 && !draft.selectedBatteryId ? { architecture: "grid-tied" } : {}),
+                        });
+                      }
+                    }}
+                  />
+                </label>
+
+                <label className="studio-field">
+                  <span>Battery model</span>
+                  <select
+                    aria-label="Battery model"
+                    value={draft.selectedBatteryId ?? ""}
+                    onChange={event => {
+                      const nextId = event.target.value || null;
+                      if (nextId) {
+                        onDraftChange({
+                          selectedBatteryId: nextId,
+                          architecture: draft.architecture === "grid-tied" ? "hybrid" : draft.architecture,
+                          backupHours: draft.backupHours > 0 ? draft.backupHours : 4,
+                          essentialLoadKw: draft.essentialLoadKw > 0 ? draft.essentialLoadKw : Math.max(1, Math.round((draft.peakLoadKw || 5) * 0.5 * 10) / 10),
+                          autoSize: true,
+                        });
+                      } else {
+                        onDraftChange({
+                          selectedBatteryId: null,
+                          installedBatteryBanks: undefined,
+                          installedBatteryModulesPerBank: undefined,
+                        });
+                      }
+                    }}
                   >
-                    Override
-                  </button>
-                )
-              )}
+                    <option value="">
+                      Automatic ({hasBattery ? `${sizing?.battery.product?.brand} ${sizing?.battery.product?.model}` : "none / automatic"})
+                    </option>
+                    {batteryBrands.map(brand => (
+                      <optgroup key={brand} label={brand}>
+                        {catalog.batteries
+                          .filter(b => b.brand === brand)
+                          .map(b => (
+                            <option key={b.id} value={b.id}>
+                              {b.brand} {b.model} · {b.moduleKwh} kWh ({b.batteryClass}) · {money(b.price)}
+                            </option>
+                          ))}
+                      </optgroup>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="studio-field">
+                  <span>Battery banks</span>
+                  <input
+                    type="number"
+                    aria-label="Battery banks"
+                    min={1}
+                    max={100}
+                    step={1}
+                    value={draft.installedBatteryBanks ?? ""}
+                    placeholder={hasBattery ? `${sizing?.battery.banks} (automatic)` : "Automatic"}
+                    onChange={event => {
+                      const raw = event.target.value;
+                      if (raw === "") {
+                        onDraftChange(overrideBatteryLayout(draft, sizing, { banks: undefined }, false));
+                        return;
+                      }
+                      const banks = Math.max(1, Math.round(Number(raw)));
+                      if (Number.isFinite(banks)) {
+                        onDraftChange(overrideBatteryLayout(draft, sizing, { banks }, true));
+                      }
+                    }}
+                  />
+                </label>
+
+                <label className="studio-field">
+                  <span>Modules per bank</span>
+                  <input
+                    type="number"
+                    aria-label="Modules per bank"
+                    min={1}
+                    max={100}
+                    step={1}
+                    value={draft.installedBatteryModulesPerBank ?? ""}
+                    placeholder={hasBattery ? `${sizing?.battery.modulesPerBank} (automatic)` : "Automatic"}
+                    onChange={event => {
+                      const raw = event.target.value;
+                      if (raw === "") {
+                        onDraftChange(overrideBatteryLayout(draft, sizing, { modulesPerBank: undefined }, false));
+                        return;
+                      }
+                      const modulesPerBank = Math.max(1, Math.round(Number(raw)));
+                      if (Number.isFinite(modulesPerBank)) {
+                        onDraftChange(overrideBatteryLayout(draft, sizing, { modulesPerBank }, true));
+                      }
+                    }}
+                  />
+                </label>
+              </div>
             </div>
-          </div>
-
-          <div className="studio-field-grid">
-            <label className="studio-field">
-              <span>Battery model</span>
-              <select
-                aria-label="Battery model"
-                value={draft.selectedBatteryId ?? ""}
-                onChange={event => {
-                  const nextId = event.target.value || null;
-                  onDraftChange({
-                    selectedBatteryId: nextId,
-                    ...(nextId
-                      ? { autoSize: true }
-                      : { installedBatteryBanks: undefined, installedBatteryModulesPerBank: undefined }),
-                  });
-                }}
-              >
-                <option value="">
-                  Automatic ({sizing?.battery.product ? `${sizing.battery.product.brand} ${sizing.battery.product.model}` : "none / automatic"})
-                </option>
-                {batteryBrands.map(brand => (
-                  <optgroup key={brand} label={brand}>
-                    {catalog.batteries
-                      .filter(b => b.brand === brand)
-                      .map(b => (
-                        <option key={b.id} value={b.id}>
-                          {b.brand} {b.model} · {b.moduleKwh} kWh ({b.batteryClass}) · {money(b.price)}
-                        </option>
-                      ))}
-                  </optgroup>
-                ))}
-              </select>
-            </label>
-
-            <label className="studio-field">
-              <span>Battery banks</span>
-              <input
-                type="number"
-                aria-label="Battery banks"
-                min={1}
-                max={100}
-                step={1}
-                value={draft.installedBatteryBanks ?? ""}
-                placeholder={sizing?.battery.product ? `${sizing.battery.banks} (automatic)` : "Automatic"}
-                onChange={event => {
-                  const raw = event.target.value;
-                  if (raw === "") {
-                    onDraftChange(overrideBatteryLayout(draft, sizing, { banks: undefined }, false));
-                    return;
-                  }
-                  const banks = Math.max(1, Math.round(Number(raw)));
-                  if (Number.isFinite(banks)) {
-                    onDraftChange(overrideBatteryLayout(draft, sizing, { banks }, true));
-                  }
-                }}
-              />
-            </label>
-
-            <label className="studio-field">
-              <span>Modules per bank</span>
-              <input
-                type="number"
-                aria-label="Modules per bank"
-                min={1}
-                max={100}
-                step={1}
-                value={draft.installedBatteryModulesPerBank ?? ""}
-                placeholder={sizing?.battery.product ? `${sizing.battery.modulesPerBank} (automatic)` : "Automatic"}
-                onChange={event => {
-                  const raw = event.target.value;
-                  if (raw === "") {
-                    onDraftChange(overrideBatteryLayout(draft, sizing, { modulesPerBank: undefined }, false));
-                    return;
-                  }
-                  const modulesPerBank = Math.max(1, Math.round(Number(raw)));
-                  if (Number.isFinite(modulesPerBank)) {
-                    onDraftChange(overrideBatteryLayout(draft, sizing, { modulesPerBank }, true));
-                  }
-                }}
-              />
-            </label>
-          </div>
-        </div>
+          );
+        })()}
       </div>
 
       <details className="studio-details">

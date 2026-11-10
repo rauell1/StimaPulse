@@ -48,6 +48,43 @@ describe("sizeSystem", () => {
     expect(result.cables.battery).toBeNull();
   });
 
+  it("automatically sizes a battery for hybrid architecture even with 0 backup hours", () => {
+    const result = sizeSystem({
+      ...DEFAULT_SIZING_REQUEST,
+      architecture: "hybrid",
+      essentialLoadKw: 0,
+      backupHours: 0,
+      phase: "3P",
+    });
+    expect(result.architecture).toBe("hybrid");
+    expect(result.battery.product).not.toBeNull();
+    expect(result.battery.modules).toBeGreaterThan(0);
+    expect(result.battery.usableKwh).toBeGreaterThan(0);
+  });
+
+  it("automatically upgrades grid-tied to hybrid when a battery is selected", () => {
+    const result = sizeSystem({
+      ...DEFAULT_SIZING_REQUEST,
+      architecture: "grid-tied",
+      selectedBatteryId: "dyness-dl5",
+      phase: "3P",
+    });
+    expect(result.architecture).toBe("hybrid");
+    expect(result.battery.product?.id).toBe("dyness-dl5");
+    expect(result.battery.modules).toBeGreaterThan(0);
+
+    const hvResult = sizeSystem({
+      ...DEFAULT_SIZING_REQUEST,
+      architecture: "grid-tied",
+      selectedBatteryId: "dyness-stack100",
+      phase: "3P",
+    });
+    expect(hvResult.architecture).toBe("hybrid");
+    expect(hvResult.battery.product?.id).toBe("dyness-stack100");
+    expect(hvResult.inverter.product.batteryClass).toBe("HV");
+    expect(hvResult.battery.modules).toBeGreaterThan(0);
+  });
+
   it("uses off-grid equipment when no grid exists", () => {
     const result = sizeSystem({
       ...DEFAULT_SIZING_REQUEST,

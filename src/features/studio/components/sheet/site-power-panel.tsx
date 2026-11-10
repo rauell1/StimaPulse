@@ -248,7 +248,10 @@ export function SitePowerPanel({
             onChange={event => {
               const next = Number(event.target.value);
               if (Number.isFinite(next) && next >= 0) {
-                onDraftChange({ essentialLoadKw: next });
+                onDraftChange({
+                  essentialLoadKw: next,
+                  ...(next > 0 && draft.backupHours > 0 && draft.architecture === "grid-tied" ? { architecture: "hybrid" } : {}),
+                });
               }
             }}
           />
@@ -265,7 +268,10 @@ export function SitePowerPanel({
             onChange={event => {
               const next = Number(event.target.value);
               if (Number.isFinite(next) && next >= 0) {
-                onDraftChange({ backupHours: Math.min(72, next) });
+                onDraftChange({
+                  backupHours: Math.min(72, next),
+                  ...(next > 0 && draft.architecture === "grid-tied" ? { architecture: "hybrid" } : {}),
+                });
               }
             }}
           />
