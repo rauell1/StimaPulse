@@ -324,32 +324,8 @@ export function SizingSheet({
 
         <footer className="studio-stage-footer">
           <div className="studio-progress">
-            <span>{currentStageIndex >= 0 ? `Stage ${currentStageIndex + 1} of 5` : "All Stages"}</span>
+            <span>{currentStageIndex >= 0 ? `Stage ${currentStageIndex + 1} of 5 · ${WORKFLOW_STAGES[currentStageIndex].title.replace(/^\d+\.\s*/, "")}` : "All Stages"}</span>
             <span className="studio-autosave" title="All changes saved to your browser">Autosaved</span>
-          </div>
-          <div className="studio-hud">
-            {live.sizing && (
-              <>
-                <div className="studio-hud-item">
-                  <span>Solar</span>
-                  <strong>{live.sizing.pv.actualKwp.toFixed(1)} kWp</strong>
-                </div>
-                <div className="studio-hud-item">
-                  <span>Battery</span>
-                  <strong>{live.sizing.battery.product ? `${live.sizing.battery.nameplateKwh} kWh` : "None"}</strong>
-                </div>
-                <div className="studio-hud-item">
-                  <span>Total w/ VAT</span>
-                  <strong>{formatCurrencyAmount(Math.round(live.sizing.cost.total), currency, "KE", 0)}</strong>
-                </div>
-                {run?.preview.financial.simplePaybackYears !== null && run?.preview.financial.simplePaybackYears !== undefined && (
-                  <div className="studio-hud-item">
-                    <span>Payback</span>
-                    <strong>{run.preview.financial.simplePaybackYears.toFixed(1)} yrs</strong>
-                  </div>
-                )}
-              </>
-            )}
           </div>
           <div className="studio-actions">
             {prevStage && (
