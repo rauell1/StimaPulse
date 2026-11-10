@@ -1,7 +1,7 @@
 "use client";
 
 import { MONTH_NAMES } from "@/domain/solar-resource";
-import { assessmentSummary, investmentVerdict, sensitivitySummary } from "@/domain/plain-language";
+import { assessmentSummary, investmentVerdict } from "@/domain/plain-language";
 import type { BuildableSystem } from "@/domain/sizing";
 import type { PlanDraft } from "@/features/workspace/plan-draft";
 import { formatCurrencyAmount } from "@/lib/format";
@@ -12,8 +12,7 @@ import { DesignAssessmentCard } from "../design-assessment";
 import { LoanCheck } from "../finance-checks";
 import { Kpi } from "../kpi";
 import { ScoreGauge } from "../results-visuals";
-import { ContinueToAssessmentButton, SaveProjectButton } from "../save-project-button";
-import { SensitivityTornado } from "../sensitivity-tornado";
+import { SaveProjectButton } from "../save-project-button";
 
 interface Props {
   hudSized: boolean;
@@ -32,7 +31,6 @@ interface Props {
   existingScenarioId?: string;
   existingSiteId?: string;
   money: (minor: number) => string;
-  onSwitchToSteps?: () => void;
   onOpenDrawingStep: () => void;
   onPinScenario?: () => void;
   pinnedCount?: number;
@@ -55,7 +53,6 @@ export function LiveResultColumn({
   existingScenarioId,
   existingSiteId,
   money,
-  onSwitchToSteps,
   onOpenDrawingStep,
   onPinScenario,
   pinnedCount = 0,
@@ -104,7 +101,7 @@ export function LiveResultColumn({
 
       {!hudSized ? (
         <p className="studio-answer studio-answer-small">
-          Enter how much power the site uses in Panel A to see the live system size, cost and payback.
+          Enter how much power the site uses in Stage 1 to see the live system size, cost and payback.
         </p>
       ) : (
         <>
@@ -354,60 +351,6 @@ export function LiveResultColumn({
               </ol>
             </details>
           )}
-
-          {sizing && (
-            <details className="studio-details">
-              <summary>Cable sizing and sensitivity</summary>
-              <div className="studio-stack studio-details-body">
-                <table className="studio-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Circuit</th>
-                      <th scope="col">Cable</th>
-                      <th scope="col">Drop</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td>PV string ({draft.pvStringRunM} m)</td>
-                      <td>{sizing.cables.pvString.sizeMm2} mm²</td>
-                      <td>{sizing.cables.pvString.actualDropPct.toFixed(2)}%</td>
-                    </tr>
-                    <tr>
-                      <td>DC main ({draft.dcMainRunM} m)</td>
-                      <td>{sizing.cables.dcMain.sizeMm2} mm²</td>
-                      <td>{sizing.cables.dcMain.actualDropPct.toFixed(2)}%</td>
-                    </tr>
-                    <tr>
-                      <td>AC output ({draft.acRunM} m)</td>
-                      <td>{sizing.cables.acOutput.sizeMm2} mm²</td>
-                      <td>{sizing.cables.acOutput.actualDropPct.toFixed(2)}%</td>
-                    </tr>
-                    {sizing.cables.battery && (
-                      <tr>
-                        <td>Battery ({draft.batteryRunM} m)</td>
-                        <td>{sizing.cables.battery.sizeMm2} mm²</td>
-                        <td>{sizing.cables.battery.actualDropPct.toFixed(2)}%</td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-
-                {run && (
-                  <div>
-                    <p className="studio-note">{sensitivitySummary(run.sensitivity, money)}</p>
-                    <SensitivityTornado result={run.sensitivity} money={money} />
-                  </div>
-                )}
-
-                {run && (
-                  <button type="button" className="studio-button-quiet" onClick={onOpenDrawingStep}>
-                    Open single-line diagram and supplier RFQ
-                  </button>
-                )}
-              </div>
-            </details>
-          )}
         </>
       )}
 
@@ -421,21 +364,14 @@ export function LiveResultColumn({
           existingScenarioId={existingScenarioId}
           existingSiteId={existingSiteId}
         />
-        <ContinueToAssessmentButton
-          draft={liveDraft}
-          projectName={projectName}
-          customerId={customerId}
-          existingScenarioId={existingScenarioId}
-          existingSiteId={existingSiteId}
-        />
         {onPinScenario && sizing && (
           <button type="button" className="studio-button-quiet" onClick={onPinScenario}>
             + Pin to compare ({pinnedCount}/4)
           </button>
         )}
-        {onSwitchToSteps && (
-          <button type="button" className="studio-button-quiet" onClick={onSwitchToSteps}>
-            Steps view
+        {run && (
+          <button type="button" className="studio-button-quiet" onClick={onOpenDrawingStep}>
+            Open simulation & SLD →
           </button>
         )}
       </div>

@@ -19,6 +19,7 @@ import { SimulationEvidencePanel } from "./sheet/simulation-evidence-panel";
 import { SitePowerPanel } from "./sheet/site-power-panel";
 import { SunshinePanel } from "./sheet/sunshine-panel";
 import { SystemOverridesPanel } from "./sheet/system-overrides-panel";
+import { SaveProjectButton } from "./save-project-button";
 
 export { sheetTabToStep, stepToSheetTab, type SizingSheetTab };
 
@@ -103,6 +104,9 @@ export function SizingSheet({
     setInternalTab(tab);
     onTabChange?.(tab);
     setStep(sheetTabToStep(tab, step));
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   };
 
   const patchDraftAndSize = (patch: Partial<typeof draft>) => {
@@ -165,15 +169,26 @@ export function SizingSheet({
   ] as const;
 
   const STAGE_ORDER = ["site-demand", "solar-resource", "system-design", "tariffs-quotation", "simulation-sld"] as const;
-  const currentStageIndex = STAGE_ORDER.indexOf(activeTab as typeof STAGE_ORDER[number]);
+  const normalizedTab: (typeof STAGE_ORDER)[number] =
+    activeTab === "solar-resource"
+      ? "solar-resource"
+      : activeTab === "system-design"
+        ? "system-design"
+        : activeTab === "tariffs-quotation" || (activeTab as string) === "financials"
+          ? "tariffs-quotation"
+          : activeTab === "simulation-sld" || (activeTab as string) === "simulation"
+            ? "simulation-sld"
+            : "site-demand";
+
+  const currentStageIndex = STAGE_ORDER.indexOf(normalizedTab);
   const prevStage = currentStageIndex > 0 ? WORKFLOW_STAGES[currentStageIndex - 1] : null;
   const nextStage = currentStageIndex >= 0 && currentStageIndex < WORKFLOW_STAGES.length - 1 ? WORKFLOW_STAGES[currentStageIndex + 1] : null;
 
-  const showSiteDemand = activeTab === "site-demand" || activeTab === "system" || activeTab === "all";
-  const showSolarResource = activeTab === "solar-resource" || activeTab === "system" || activeTab === "all";
-  const showSystemDesign = activeTab === "system-design" || activeTab === "system" || activeTab === "all";
-  const showTariffsQuotation = activeTab === "tariffs-quotation" || activeTab === "financials" || activeTab === "all";
-  const showSimulationSld = activeTab === "simulation-sld" || activeTab === "simulation" || activeTab === "all";
+  const showSiteDemand = normalizedTab === "site-demand";
+  const showSolarResource = normalizedTab === "solar-resource";
+  const showSystemDesign = normalizedTab === "system-design";
+  const showTariffsQuotation = normalizedTab === "tariffs-quotation";
+  const showSimulationSld = normalizedTab === "simulation-sld";
 
   const averagePsh = draft.monthlyPeakSunHours
     ? (draft.monthlyPeakSunHours.reduce((sum, val) => sum + val, 0) / 12).toFixed(1)
@@ -299,6 +314,70 @@ export function SizingSheet({
               money={money}
             />
 
+            {live.sizing && (
+              <section className="studio-sheet-panel" id="sheet-panel-cables" aria-labelledby="sheet-panel-cables-title">
+                <header className="studio-sheet-panel-head">
+                  <span className="studio-sheet-letter" aria-hidden="true">C</span>
+                  <div className="studio-sheet-panel-title-wrap">
+                    <h3 id="sheet-panel-cables-title">Cable Sizing and Voltage Drop Schedule</h3>
+                    <p className="studio-note">
+                      Conductor cross-sections and maximum voltage drop percentages calculated according to IEE Wiring Regulations (BS 7671 / KS IEC 60364).
+                    </p>
+                  </div>
+                </header>
+                <div className="studio-sheet-table-wrap">
+                  <table className="studio-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Circuit</th>
+                        <th scope="col">Length</th>
+                        <th scope="col">Cable Size</th>
+                        <th scope="col">Design Current</th>
+                        <th scope="col">Voltage Drop</th>
+                        <th scope="col">Standard Limit</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>PV String to Inverter (DC)</td>
+                        <td>{draft.pvStringRunM} m</td>
+                        <td>{live.sizing.cables.pvString.sizeMm2} mm² Cu</td>
+                        <td>{live.sizing.cables.pvString.designCurrentA.toFixed(1)} A</td>
+                        <td>{live.sizing.cables.pvString.actualDropPct.toFixed(2)}%</td>
+                        <td>&le; 1.0%</td>
+                      </tr>
+                      <tr>
+                        <td>DC Main Combiner</td>
+                        <td>{draft.dcMainRunM} m</td>
+                        <td>{live.sizing.cables.dcMain.sizeMm2} mm² Cu</td>
+                        <td>{live.sizing.cables.dcMain.designCurrentA.toFixed(1)} A</td>
+                        <td>{live.sizing.cables.dcMain.actualDropPct.toFixed(2)}%</td>
+                        <td>&le; 1.0%</td>
+                      </tr>
+                      <tr>
+                        <td>Inverter to Main AC Board (AC)</td>
+                        <td>{draft.acRunM} m</td>
+                        <td>{live.sizing.cables.acOutput.sizeMm2} mm² Cu</td>
+                        <td>{live.sizing.cables.acOutput.designCurrentA.toFixed(1)} A</td>
+                        <td>{live.sizing.cables.acOutput.actualDropPct.toFixed(2)}%</td>
+                        <td>&le; 2.5%</td>
+                      </tr>
+                      {live.sizing.cables.battery && (
+                        <tr>
+                          <td>Battery Storage to Inverter</td>
+                          <td>{draft.batteryRunM} m</td>
+                          <td>{live.sizing.cables.battery.sizeMm2} mm² Cu</td>
+                          <td>{live.sizing.cables.battery.designCurrentA.toFixed(1)} A</td>
+                          <td>{live.sizing.cables.battery.actualDropPct.toFixed(2)}%</td>
+                          <td>&le; 1.0%</td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            )}
+
             {run && sldContext && (
               <section className="studio-sheet-panel" id="sheet-panel-h" aria-labelledby="sheet-panel-h-title">
                 <header className="studio-sheet-panel-head">
@@ -324,7 +403,7 @@ export function SizingSheet({
 
         <footer className="studio-stage-footer">
           <div className="studio-progress">
-            <span>{currentStageIndex >= 0 ? `Stage ${currentStageIndex + 1} of 5 · ${WORKFLOW_STAGES[currentStageIndex].title.replace(/^\d+\.\s*/, "")}` : "All Stages"}</span>
+            <span>{`Stage ${currentStageIndex + 1} of 5 · ${WORKFLOW_STAGES[currentStageIndex].title.replace(/^\d+\.\s*/, "")}`}</span>
             <span className="studio-autosave" title="All changes saved to your browser">Autosaved</span>
           </div>
           <div className="studio-actions">
@@ -337,7 +416,7 @@ export function SizingSheet({
                 ← Back: {prevStage.title}
               </button>
             )}
-            {nextStage && (
+            {nextStage ? (
               <button
                 type="button"
                 className="studio-button"
@@ -345,6 +424,17 @@ export function SizingSheet({
               >
                 Next: {nextStage.title} →
               </button>
+            ) : (
+              <SaveProjectButton
+                draft={live.draft}
+                projectName={site.projectName}
+                onNameChange={projectName => setSite(current => ({ ...current, projectName }))}
+                disabledReason={live.error}
+                customerId={effectiveCustomer?.id}
+                existingScenarioId={loadedScenarioId}
+                existingSiteId={effectiveSiteId}
+                buttonLabel="Save & Finish Assessment"
+              />
             )}
           </div>
         </footer>

@@ -85,6 +85,9 @@ export function StudioWorkbench({
   const selectStage = (stageId: SizingSheetTab) => {
     setSheetTab(stageId);
     setStep(sheetTabToStep(stageId, step));
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   };
 
   const RAIL_STAGES = [
@@ -134,6 +137,8 @@ export function StudioWorkbench({
     },
   ] as const;
 
+  const currentStage = RAIL_STAGES.find((s) => s.id === sheetTab) ?? RAIL_STAGES[0];
+
   return (
     <div className="studio" data-layout="sheet">
       <nav className="studio-steps" aria-label="Studio stages">
@@ -158,13 +163,11 @@ export function StudioWorkbench({
               const isCurrent = sheetTab === s.id;
               return (
                 <li key={s.id}>
-                  <a
-                    href={`#${s.panelId}`}
+                  <button
+                    type="button"
+                    className="studio-rail-stage-btn"
                     aria-current={isCurrent ? "step" : undefined}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      selectStage(s.id);
-                    }}
+                    onClick={() => selectStage(s.id)}
                   >
                     <span className="studio-step-number" data-status={s.status} aria-hidden="true">
                       {s.letter}
@@ -173,28 +176,10 @@ export function StudioWorkbench({
                       <strong>{dot} {s.label}</strong>
                       <small>{s.badge}</small>
                     </span>
-                  </a>
+                  </button>
                 </li>
               );
             })}
-            <li>
-              <a
-                href="#tab-panel-all"
-                aria-current={sheetTab === "all" ? "step" : undefined}
-                onClick={(e) => {
-                  e.preventDefault();
-                  selectStage("all");
-                }}
-              >
-                <span className="studio-step-number" aria-hidden="true">
-                  *
-                </span>
-                <span>
-                  <strong>Show All</strong>
-                  <small>Continuous sheet</small>
-                </span>
-              </a>
-            </li>
           </ul>
 
           {parameterStatus.actionRequired && (
@@ -244,7 +229,7 @@ export function StudioWorkbench({
         <header className="studio-stage-header">
           <div>
             <p className="studio-eyebrow">
-              Engineering Workstation
+              {`Stage ${currentStage.letter} of 5 · ${currentStage.label}`}
             </p>
             <h2 id="studio-stage-title">
               Solar Sizing Studio

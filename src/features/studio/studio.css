@@ -433,10 +433,15 @@ body:has(.studio-page) .assistant-trigger{bottom:96px}
 .studio-rail-sheet-jumps{display:grid;gap:6px;padding-bottom:12px;border-bottom:1px solid var(--line)}
 .studio-rail-section-label{padding:2px 8px 0;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
 .studio-rail-sheet-jumps ul{display:grid;gap:3px;margin:0;padding:0;list-style:none}
-.studio-rail-sheet-jumps a{display:flex;align-items:center;gap:10px;padding:6px 10px;border:1px solid transparent;border-radius:var(--radius-sm);color:var(--muted);text-decoration:none}
-.studio-rail-sheet-jumps a:hover{background:var(--soft);color:var(--ink)}
-.studio-rail-sheet-jumps a[aria-current="step"]{background:var(--moss-tint);color:var(--ink);border-color:var(--moss);font-weight:700}
-.studio-rail-sheet-jumps a[aria-current="step"] .studio-step-number{background:var(--moss);color:#fff}
+.studio-rail-sheet-jumps a,
+.studio-rail-stage-btn{display:flex;align-items:center;gap:10px;width:100%;padding:6px 10px;border:1px solid transparent;border-radius:var(--radius-sm);background:transparent;color:var(--muted);text-decoration:none;font:inherit;text-align:left;cursor:pointer}
+.studio-rail-sheet-jumps a:hover,
+.studio-rail-stage-btn:hover{background:var(--soft);color:var(--ink)}
+.studio-rail-sheet-jumps a[aria-current="step"],
+.studio-rail-stage-btn[aria-current="step"]{background:var(--moss-tint);color:var(--ink);border-color:var(--moss);font-weight:700}
+.studio-rail-sheet-jumps a[aria-current="step"] .studio-step-number,
+.studio-rail-stage-btn[aria-current="step"] .studio-step-number{background:var(--moss);color:#fff}
+.studio-rail-stage-btn:focus-visible{outline:2px solid var(--moss);outline-offset:-2px}
 .studio-rail-sheet-jumps .studio-step-number{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:6px;background:var(--soft);color:var(--ink);font-size:11px;font-weight:800}
 .studio-rail-sheet-jumps .studio-step-number[data-status="ready"]{background:var(--success-surface);color:var(--success)}
 .studio-rail-sheet-jumps .studio-step-number[data-status="check"]{background:var(--warning-surface);color:var(--warning)}
