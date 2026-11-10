@@ -7,7 +7,7 @@ export interface IndustryTemplate {
   badge: string;
   description: string;
   surface: SiteSurface;
-  architecture: "hybrid" | "grid-tied";
+  architecture: "hybrid" | "grid-tied" | "off-grid";
   gridAvailable: boolean;
   backupHours: number;
   dailyKwh: number;
@@ -128,6 +128,25 @@ export const INDUSTRY_TEMPLATES: readonly IndustryTemplate[] = [
     kwByHour: scaleCurve(
       [8, 8, 8, 8, 9, 14, 22, 28, 31, 32, 32, 30, 26, 31, 31, 29, 24, 16, 12, 10, 9, 8, 8, 8],
       32,
+    ),
+  },
+  {
+    id: "water-pumping-15kw",
+    name: "15 kW Solar Water Pumping",
+    category: "Hydrogeology",
+    badge: "Borehole & VFD",
+    description:
+      "Submersible borehole pump with solar VFD inverter, daytime tank filling, step-drawdown flow matching, and optional grid/generator changeover.",
+    surface: "ground",
+    architecture: "off-grid",
+    gridAvailable: false,
+    backupHours: 0,
+    peakKw: 15,
+    dailyKwh: 90,
+    essentialKw: 15,
+    kwByHour: scaleCurve(
+      [0, 0, 0, 0, 0, 0, 2, 8, 14, 15, 15, 15, 14, 15, 14, 8, 2, 0, 0, 0, 0, 0, 0, 0],
+      15,
     ),
   },
 ];

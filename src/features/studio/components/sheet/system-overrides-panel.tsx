@@ -455,12 +455,19 @@ export function SystemOverridesPanel({
               <span>System type</span>
               <select
                 value={draft.architecture}
-                onChange={event => onDraftChange({ architecture: event.target.value as PlanDraft["architecture"] })}
+                onChange={event => {
+                  const arch = event.target.value as PlanDraft["architecture"];
+                  onDraftChange({
+                    architecture: arch,
+                    ...(arch === "grid-tied" ? { gridAvailable: true } : {}),
+                    ...(arch === "off-grid" ? { gridAvailable: false } : {}),
+                  });
+                }}
               >
                 <option value="auto">Choose for me</option>
                 <option value="hybrid">Hybrid (grid and battery)</option>
                 <option value="grid-tied">Grid-tied (no battery)</option>
-                <option value="off-grid">Off-grid</option>
+                <option value="off-grid">Off-grid (standalone)</option>
               </select>
             </label>
             <label className="studio-field">

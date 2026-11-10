@@ -297,14 +297,30 @@ export function SitePowerPanel({
           <input
             type="checkbox"
             checked={draft.gridAvailable}
-            onChange={event => onDraftChange({ gridAvailable: event.target.checked })}
+            disabled={draft.architecture === "grid-tied"}
+            onChange={event => {
+              const gridAvailable = event.target.checked;
+              onDraftChange({
+                gridAvailable,
+                exportAllowed: gridAvailable ? draft.exportAllowed : false,
+                ...(draft.architecture === "off-grid" && gridAvailable ? { architecture: "hybrid" } : {}),
+                ...(draft.architecture === "hybrid" && !gridAvailable ? { architecture: "off-grid" } : {}),
+              });
+            }}
           />
-          <span>Grid power is available</span>
+          <span>
+            {draft.architecture === "grid-tied"
+              ? "Grid power connected (Required for grid-tied C&I inverters)"
+              : draft.gridAvailable
+                ? "Grid power available (National grid / KPLC connected)"
+                : "No grid connection (100% off-grid standalone microgrid)"}
+          </span>
         </label>
         <label className="studio-check">
           <input
             type="checkbox"
-            checked={draft.exportAllowed}
+            checked={draft.exportAllowed && draft.gridAvailable}
+            disabled={!draft.gridAvailable}
             onChange={event => onDraftChange({ exportAllowed: event.target.checked })}
           />
           <span>Extra solar can be sold to the grid</span>
@@ -344,9 +360,8 @@ export function SitePowerPanel({
 
       <details className="studio-details">
         <summary>
-          Outline roof or land on the map, or add EV chargers
+          Outline roof or land on satellite map
           {capacity ? ` (fits up to ${capacity.maxKwp.toFixed(1)} kWp)` : ""}
-          {ev.chargerCount > 0 ? ` · ${ev.chargerCount} EV chargers` : ""}
         </summary>
         <div className="studio-stack studio-details-body">
           <SiteMap
@@ -362,58 +377,6 @@ export function SitePowerPanel({
               ? `Outlined ${Math.round(polygonAreaM2(site.ring)).toLocaleString("en-KE")} m² (${Math.round(capacity.usableAreaM2).toLocaleString("en-KE")} m² usable) fits up to ${capacity.moduleCount} panels (${panelWatts} W each), or ${capacity.maxKwp.toFixed(1)} kWp.`
               : "Click corners on the satellite map to cap solar at the roof or ground area available."}
           </p>
-          <div className="studio-field-grid">
-            <label className="studio-field">
-              <span>EV chargers (count)</span>
-              <input
-                type="number"
-                min={0}
-                max={200}
-                step={1}
-                value={ev.chargerCount}
-                onChange={event =>
-                  onEvChange({ ...ev, chargerCount: Math.max(0, Math.round(Number(event.target.value) || 0)) })
-                }
-              />
-            </label>
-            <label className="studio-field">
-              <span>Charger power (kW)</span>
-              <input
-                type="number"
-                min={1}
-                max={350}
-                step={0.5}
-                value={ev.chargerPowerKw}
-                onChange={event =>
-                  onEvChange({ ...ev, chargerPowerKw: Math.max(1, Number(event.target.value) || 7) })
-                }
-              />
-            </label>
-            <label className="studio-field">
-              <span>Daytime EV charging (kWh a day)</span>
-              <input
-                type="number"
-                min={0}
-                step={1}
-                value={ev.daytimeFlexibleKwh}
-                onChange={event =>
-                  onEvChange({ ...ev, daytimeFlexibleKwh: Math.max(0, Number(event.target.value) || 0) })
-                }
-              />
-            </label>
-            <label className="studio-field">
-              <span>Evening EV charging (kWh a day)</span>
-              <input
-                type="number"
-                min={0}
-                step={1}
-                value={ev.eveningKwh}
-                onChange={event =>
-                  onEvChange({ ...ev, eveningKwh: Math.max(0, Number(event.target.value) || 0) })
-                }
-              />
-            </label>
-          </div>
 
           <div className="studio-field-grid">
             <label className="studio-field">
@@ -447,6 +410,84 @@ export function SitePowerPanel({
               </label>
             )}
           </div>
+        </div>
+      </details>
+
+      <details className="studio-details">
+        <summary>
+          Electric vehicle (EV) fleet and customer charging
+          {ev.chargerCount > 0 ? ` (${ev.chargerCount} chargers · ${(ev.daytimeFlexibleKwh + ev.eveningKwh).toFixed(0)} kWh/day)` : " (optional)"}
+        </summary>
+        <div className="studio-stack studio-details-body">
+          <label className="studio-check">
+            <input
+              type="checkbox"
+              checked={ev.chargerCount > 0}
+              onChange={event => {
+                if (event.target.checked) {
+                  onEvChange({ chargerCount: 2, chargerPowerKw: 7, daytimeFlexibleKwh: 28, eveningKwh: 14 });
+                } else {
+                  onEvChange({ chargerCount: 0, chargerPowerKw: 7, daytimeFlexibleKwh: 0, eveningKwh: 0 });
+                }
+              }}
+            />
+            <span>This site provides Electric Vehicle (EV) charging</span>
+          </label>
+
+          {ev.chargerCount > 0 && (
+            <div className="studio-field-grid">
+              <label className="studio-field">
+                <span>EV chargers (count)</span>
+                <input
+                  type="number"
+                  min={1}
+                  max={200}
+                  step={1}
+                  value={ev.chargerCount}
+                  onChange={event =>
+                    onEvChange({ ...ev, chargerCount: Math.max(1, Math.round(Number(event.target.value) || 1)) })
+                  }
+                />
+              </label>
+              <label className="studio-field">
+                <span>Charger power rating (kW)</span>
+                <input
+                  type="number"
+                  min={1}
+                  max={350}
+                  step={0.5}
+                  value={ev.chargerPowerKw}
+                  onChange={event =>
+                    onEvChange({ ...ev, chargerPowerKw: Math.max(1, Number(event.target.value) || 7) })
+                  }
+                />
+              </label>
+              <label className="studio-field">
+                <span>Daytime charging energy (kWh a day)</span>
+                <input
+                  type="number"
+                  min={0}
+                  step={1}
+                  value={ev.daytimeFlexibleKwh}
+                  onChange={event =>
+                    onEvChange({ ...ev, daytimeFlexibleKwh: Math.max(0, Number(event.target.value) || 0) })
+                  }
+                />
+              </label>
+              <label className="studio-field">
+                <span>Evening charging energy (kWh a day)</span>
+                <input
+                  type="number"
+                  min={0}
+                  step={1}
+                  value={ev.eveningKwh}
+                  onChange={event =>
+                    onEvChange({ ...ev, eveningKwh: Math.max(0, Number(event.target.value) || 0) })
+                  }
+                />
+              </label>
+            </div>
+          )}
         </div>
       </details>
 

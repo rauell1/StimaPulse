@@ -19,7 +19,22 @@ export const metadata = { title: "Design studio" };
 export default async function StudioPage({
   searchParams,
 }: {
-  searchParams: Promise<{ customer?: string; project?: string; scenario?: string; template?: string; site?: string; daily?: string; backup?: string; essential?: string; tariff?: string; layout?: string }>;
+  searchParams: Promise<{
+    customer?: string;
+    project?: string;
+    scenario?: string;
+    template?: string;
+    site?: string;
+    daily?: string;
+    backup?: string;
+    essential?: string;
+    tariff?: string;
+    layout?: string;
+    architecture?: string;
+    mode?: string;
+    new?: string;
+    fresh?: string;
+  }>;
 }) {
   const context = await getWorkspaceContext();
   const organization = context?.organization;
@@ -28,6 +43,9 @@ export default async function StudioPage({
   const queryParams = await searchParams;
   const { customer: customerParam, template: templateParam, site: siteParam } = queryParams;
   const targetScenarioId = queryParams.project || queryParams.scenario;
+  const isNewSession = Boolean(queryParams.new === "1" || queryParams.fresh === "1" || queryParams.mode || (queryParams.architecture && !targetScenarioId));
+  const initialArchitecture = (queryParams.architecture as "grid-tied" | "hybrid" | "off-grid") || null;
+  const initialMode = queryParams.mode || null;
 
   const [data, scenarioLookup, customerLookup, sitesLookup] = await Promise.all([
     safeQuery("studio data", () =>
@@ -112,6 +130,9 @@ export default async function StudioPage({
         prefill={studioPrefillFromQuery(queryParams)}
         initialSite={initialSite}
         initialLayout={queryParams.layout === "sheet" ? "sheet" : queryParams.layout === "steps" ? "steps" : undefined}
+        isNewSession={isNewSession}
+        initialArchitecture={initialArchitecture}
+        initialMode={initialMode}
       />
     </main>
   );

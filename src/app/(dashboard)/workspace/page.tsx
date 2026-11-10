@@ -61,7 +61,7 @@ async function HomeContent({
 
           <div className="pvsyst-launchpad">
             <Link
-              href="/workspace/studio?layout=sheet&architecture=grid-tied"
+              href="/workspace/studio?new=1&architecture=grid-tied"
               className="pvsyst-mode-card"
               data-mode="grid"
             >
@@ -91,7 +91,7 @@ async function HomeContent({
             </Link>
 
             <Link
-              href="/workspace/studio?layout=sheet&architecture=hybrid"
+              href="/workspace/studio?new=1&architecture=hybrid"
               className="pvsyst-mode-card"
               data-mode="hybrid"
             >
@@ -122,7 +122,7 @@ async function HomeContent({
             </Link>
 
             <Link
-              href="/workspace/water"
+              href="/workspace/studio?new=1&mode=water-pumping&template=water-pumping-15kw"
               className="pvsyst-mode-card"
               data-mode="pumping"
             >

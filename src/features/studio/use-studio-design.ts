@@ -54,6 +54,9 @@ export interface UseStudioDesignOptions {
   initialSite?: { id: string; name: string; customer?: { id: string; name: string } | null } | null;
   prefill?: StudioPrefill | null;
   initialLayout?: StudioLayout;
+  isNewSession?: boolean;
+  initialArchitecture?: "grid-tied" | "hybrid" | "off-grid" | null;
+  initialMode?: string | null;
 }
 
 const commercial = LOAD_PRESETS.find(preset => preset.id === "commercial")!;
@@ -88,19 +91,66 @@ export function useStudioDesign({
   initialSite = null,
   prefill = null,
   initialLayout,
+  isNewSession,
+  initialArchitecture,
+  initialMode,
 }: UseStudioDesignOptions) {
+  const isExplicitNew = Boolean(isNewSession || initialArchitecture || initialMode);
+  const defaultModeName = initialArchitecture === "grid-tied"
+    ? "New Grid-Tied Solar Project"
+    : initialArchitecture === "hybrid"
+      ? "New Hybrid Solar Project"
+      : initialMode === "water-pumping"
+        ? "New Solar Water Pumping Project"
+        : "";
+
+  const initialBaseDraft: PlanDraft = useMemo(() => {
+    if (!isExplicitNew) return initialDraft;
+    if (initialArchitecture === "grid-tied") {
+      return {
+        ...initialDraft,
+        architecture: "grid-tied",
+        gridAvailable: true,
+        batteryKwh: 0,
+        batteryPowerKw: 0,
+        backupHours: 0,
+      };
+    }
+    if (initialArchitecture === "hybrid") {
+      return {
+        ...initialDraft,
+        architecture: "hybrid",
+        gridAvailable: true,
+        batteryKwh: 51.2,
+        batteryPowerKw: 25,
+        backupHours: 4,
+      };
+    }
+    if (initialArchitecture === "off-grid" || initialMode === "water-pumping") {
+      return {
+        ...initialDraft,
+        architecture: "off-grid",
+        gridAvailable: false,
+        batteryKwh: initialMode === "water-pumping" ? 20 : 60,
+        batteryPowerKw: initialMode === "water-pumping" ? 10 : 30,
+        backupHours: 0,
+      };
+    }
+    return initialDraft;
+  }, [initialDraft, isExplicitNew, initialArchitecture, initialMode]);
+
   const [step, setStep] = useState<StudioStepId>("project-setup");
   const [layout, setLayoutState] = useState<StudioLayout>(initialLayout ?? "steps");
   const [userSized, setUserSized] = useState<boolean>(
-    Boolean(loadedProject) || Boolean(prefill) || Boolean(initialTemplateId),
+    Boolean(loadedProject) || Boolean(prefill) || Boolean(initialTemplateId) || isExplicitNew,
   );
   const effectiveSiteId = loadedProject?.siteId ?? initialSite?.id;
   const effectiveCustomer = customer ?? initialSite?.customer ?? loadedProject?.customer ?? null;
   const [site, setSite] = useState<StudioSite>({
-    projectName: loadedProject?.name ?? initialSite?.name ?? "",
-    siteName: loadedProject?.siteName ?? initialSite?.name ?? "",
+    projectName: loadedProject?.name ?? initialSite?.name ?? defaultModeName,
+    siteName: loadedProject?.siteName ?? initialSite?.name ?? defaultModeName,
     countySlug: loadedProject?.draft?.countySlug ?? null,
-    surface: loadedProject?.draft?.siteSurface ?? "rooftop",
+    surface: loadedProject?.draft?.siteSurface ?? (initialMode === "water-pumping" ? "ground" : "rooftop"),
     ring: loadedProject?.draft?.siteRing ?? [],
   });
   const [view, setView] = useState<{ center: LngLat; zoom: number }>({
@@ -119,7 +169,7 @@ export function useStudioDesign({
     daytimeFlexibleKwh: 0,
     eveningKwh: 0,
   });
-  const [draft, setDraft] = useState<PlanDraft>(initialDraft);
+  const [draft, setDraft] = useState<PlanDraft>(initialBaseDraft);
   const [run, setRun] = useState<StudioRun | null>(null);
   const [runError, setRunError] = useState<string | null>(null);
   const [running, setRunning] = useState(false);
@@ -306,6 +356,21 @@ export function useStudioDesign({
       return;
     }
 
+    if (isExplicitNew && !loadedProject) {
+      if (initialMode === "water-pumping") {
+        const match = INDUSTRY_TEMPLATES.find(t => t.id === "water-pumping-15kw");
+        if (match) handleApplyTemplate(match);
+      }
+      try {
+        window.localStorage.removeItem(STORAGE_KEY);
+        setStorageOk(true);
+      } catch {
+        setStorageOk(false);
+      }
+      setRestored(true);
+      return;
+    }
+
     const saved = readSaved();
     if (saved?.site) setSite(saved.site);
     if (saved?.load?.kwByHour?.length === 24) setLoadState(saved.load);
@@ -327,7 +392,7 @@ export function useStudioDesign({
     }
     setRestored(true);
     /* eslint-enable react-hooks/set-state-in-effect */
-  }, [initialDraft, loadedProject, initialTemplateId, initialSite, prefill, initialLayout, handleApplyTemplate]);
+  }, [initialDraft, loadedProject, initialTemplateId, initialSite, prefill, initialLayout, handleApplyTemplate, isExplicitNew, initialMode]);
 
   useEffect(() => {
     if (!restored) return;

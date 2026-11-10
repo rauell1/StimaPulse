@@ -42,6 +42,12 @@ interface Props {
   prefill?: StudioPrefill | null;
   /** Initial view layout ('steps' or 'sheet') from URL query param. */
   initialLayout?: StudioLayout;
+  /** Whether this workbench invocation is explicitly starting a clean new session. */
+  isNewSession?: boolean;
+  /** Preselected engineering architecture for new sessions. */
+  initialArchitecture?: "grid-tied" | "hybrid" | "off-grid" | null;
+  /** Preselected specialized mode for new sessions (e.g. 'water-pumping'). */
+  initialMode?: string | null;
 }
 
 /** Unified 5-stage Engineering Workstation for Solar Sizing. */
@@ -57,6 +63,9 @@ export function StudioWorkbench({
   initialSite = null,
   prefill = null,
   initialLayout,
+  isNewSession,
+  initialArchitecture,
+  initialMode,
 }: Props) {
   const design = useStudioDesign({
     initialDraft,
@@ -67,6 +76,9 @@ export function StudioWorkbench({
     initialSite,
     prefill,
     initialLayout,
+    isNewSession,
+    initialArchitecture,
+    initialMode,
   });
 
   const {
