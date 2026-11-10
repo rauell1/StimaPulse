@@ -11,10 +11,31 @@ const AssistantChat = dynamic(() => import("./assistant-chat").then((module) => 
   loading: () => <p className="assistant-loading" role="status">Loading StimaPulse AI…</p>,
 });
 import { LogoMark } from "@/features/brand/logo";
+import { useAssistantPreview } from "./live-context";
+
+const GENERAL_SUGGESTIONS = [
+  "How does a battery decide when to discharge?",
+  "How is LCOE calculated?",
+  "What affects solar payback the most?",
+];
+const RUN_SUGGESTIONS = [
+  "Summarise this result in plain language",
+  "Why is the battery discharging at 19:00?",
+  "What are the main risks in this design?",
+];
+const DESIGN_SUGGESTIONS = [
+  "Is this design worth the investment?",
+  "Why does the site still import from the grid?",
+  "How could I shorten the payback?",
+];
 
 export function AssistantWidget() {
   const searchParams = useSearchParams();
   const runId = searchParams.get("run") ?? undefined;
+  // A saved run in the URL is the authority; otherwise use the design the
+  // Studio currently has on screen, if any.
+  const livePreview = useAssistantPreview();
+  const preview = runId ? undefined : livePreview ?? undefined;
   // Opens only when asked (?ai=true). ?run alone also marks a calculation the
   // project page is following, and must not cover its progress screen.
   const autoOpen = searchParams.get("ai") === "true";
@@ -94,13 +115,10 @@ export function AssistantWidget() {
         <div className="assistant-drawer-body">
           {chatLoaded && <AssistantChat
             runId={runId}
+            preview={preview}
             compact
             focusOnMount
-            suggestions={[
-              "Why is the battery discharging at 19:00?",
-              "How is LCOE calculated?",
-              "What cable size is recommended?",
-            ]}
+            suggestions={runId ? RUN_SUGGESTIONS : preview ? DESIGN_SUGGESTIONS : GENERAL_SUGGESTIONS}
           />}
         </div>
       </dialog>
