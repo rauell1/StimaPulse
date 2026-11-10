@@ -250,7 +250,7 @@ export default function Home() {
         start={BUSINESS_START}
       />
 
-      <section className={`${styles.final} theme-light shell`} aria-labelledby="final-heading">
+      <section className={`${styles.final} shell`} aria-labelledby="final-heading">
         <div>
           <h2 id="final-heading">Start with this month&apos;s bill.</h2>
           <p>
