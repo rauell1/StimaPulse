@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { SizingCatalog } from "@/domain/sizing";
+import { formatCurrencyAmount } from "@/lib/format";
 import {
   sheetTabToStep,
   stepToSheetTab,
@@ -109,30 +110,70 @@ export function SizingSheet({
     patchDraft(patch);
   };
 
-  const systemStatus =
-    parameterStatus.a.status === "missing" || parameterStatus.c.status === "missing"
+  const siteDemandStatus = parameterStatus.a.status;
+  const solarResourceStatus = parameterStatus.b.status;
+  const systemDesignStatus = parameterStatus.c.status;
+  const tariffsQuotationStatus =
+    parameterStatus.d.status === "missing" || parameterStatus.e.status === "missing"
       ? "missing"
-      : parameterStatus.a.status === "check" || parameterStatus.b.status === "check"
+      : parameterStatus.d.status === "check" || parameterStatus.e.status === "check"
         ? "check"
         : "ready";
-
-  const financialsStatus =
-    parameterStatus.e.status === "missing"
-      ? "missing"
-      : parameterStatus.d.status === "check"
-        ? "check"
-        : "ready";
-
-  const simulationStatus =
+  const simulationSldStatus =
     calculationMachine.phase === "simulation-failed"
       ? "missing"
       : !calculationMachine.isUpToDate
         ? "check"
         : "ready";
 
-  const showSystem = activeTab === "system" || activeTab === "all";
-  const showFinancials = activeTab === "financials" || activeTab === "all";
-  const showSimulation = activeTab === "simulation" || activeTab === "all";
+  const WORKFLOW_STAGES = [
+    {
+      id: "site-demand" as const,
+      num: 1,
+      title: "1. Site & Demand",
+      desc: "Map outline, daily kWh & load curve",
+      status: siteDemandStatus,
+    },
+    {
+      id: "solar-resource" as const,
+      num: 2,
+      title: "2. Solar Resource",
+      desc: "NASA satellite climatology & PSH",
+      status: solarResourceStatus,
+    },
+    {
+      id: "system-design" as const,
+      num: 3,
+      title: "3. System & Equipment",
+      desc: "Panels, inverter, battery & overrides",
+      status: systemDesignStatus,
+    },
+    {
+      id: "tariffs-quotation" as const,
+      num: 4,
+      title: "4. Tariffs & Quotation",
+      desc: "KPLC schedules, financing & BoQ",
+      status: tariffsQuotationStatus,
+    },
+    {
+      id: "simulation-sld" as const,
+      num: 5,
+      title: "5. Simulation & SLD",
+      desc: "8,760h dispatch, 2D SLD & RFQ",
+      status: simulationSldStatus,
+    },
+  ] as const;
+
+  const STAGE_ORDER = ["site-demand", "solar-resource", "system-design", "tariffs-quotation", "simulation-sld"] as const;
+  const currentStageIndex = STAGE_ORDER.indexOf(activeTab as typeof STAGE_ORDER[number]);
+  const prevStage = currentStageIndex > 0 ? WORKFLOW_STAGES[currentStageIndex - 1] : null;
+  const nextStage = currentStageIndex >= 0 && currentStageIndex < WORKFLOW_STAGES.length - 1 ? WORKFLOW_STAGES[currentStageIndex + 1] : null;
+
+  const showSiteDemand = activeTab === "site-demand" || activeTab === "system" || activeTab === "all";
+  const showSolarResource = activeTab === "solar-resource" || activeTab === "system" || activeTab === "all";
+  const showSystemDesign = activeTab === "system-design" || activeTab === "system" || activeTab === "all";
+  const showTariffsQuotation = activeTab === "tariffs-quotation" || activeTab === "financials" || activeTab === "all";
+  const showSimulationSld = activeTab === "simulation-sld" || activeTab === "simulation" || activeTab === "all";
 
   const averagePsh = draft.monthlyPeakSunHours
     ? (draft.monthlyPeakSunHours.reduce((sum, val) => sum + val, 0) / 12).toFixed(1)
@@ -178,54 +219,28 @@ export function SizingSheet({
           </div>
         </div>
 
-        <div className="studio-sheet-tab-bar" role="tablist" aria-label="Sizing Sheet Workstations">
-          <button
-            type="button"
-            role="tab"
-            id="tab-btn-system"
-            aria-controls="tab-panel-system"
-            aria-selected={activeTab === "system"}
-            className={`studio-sheet-tab-pill ${activeTab === "system" ? "is-active" : ""}`}
-            onClick={() => selectTab("system")}
-          >
-            <span className="studio-sheet-tab-dot" data-status={systemStatus} />
-            <span className="studio-sheet-tab-text">
-              <strong>1. System & Equipment</strong>
-              <small>Site, sunshine, panels, inverter & battery</small>
-            </span>
-          </button>
-
-          <button
-            type="button"
-            role="tab"
-            id="tab-btn-financials"
-            aria-controls="tab-panel-financials"
-            aria-selected={activeTab === "financials"}
-            className={`studio-sheet-tab-pill ${activeTab === "financials" ? "is-active" : ""}`}
-            onClick={() => selectTab("financials")}
-          >
-            <span className="studio-sheet-tab-dot" data-status={financialsStatus} />
-            <span className="studio-sheet-tab-text">
-              <strong>2. Tariffs & Quotation</strong>
-              <small>EPRA tariffs, turnkey BoQ & Kenyan VAT</small>
-            </span>
-          </button>
-
-          <button
-            type="button"
-            role="tab"
-            id="tab-btn-simulation"
-            aria-controls="tab-panel-simulation"
-            aria-selected={activeTab === "simulation"}
-            className={`studio-sheet-tab-pill ${activeTab === "simulation" ? "is-active" : ""}`}
-            onClick={() => selectTab("simulation")}
-          >
-            <span className="studio-sheet-tab-dot" data-status={simulationStatus} />
-            <span className="studio-sheet-tab-text">
-              <strong>3. Simulation & Risk</strong>
-              <small>24h dispatch, sensitivity tornado & scenarios</small>
-            </span>
-          </button>
+        <div className="studio-sheet-tab-bar" role="tablist" aria-label="Sizing Workstations">
+          {WORKFLOW_STAGES.map((stg) => {
+            const isActive = activeTab === stg.id || (activeTab === "system" && stg.num <= 3);
+            return (
+              <button
+                key={stg.id}
+                type="button"
+                role="tab"
+                id={`tab-btn-${stg.id}`}
+                aria-controls={`tab-panel-${stg.id}`}
+                aria-selected={isActive}
+                className={`studio-sheet-tab-pill ${isActive ? "is-active" : ""}`}
+                onClick={() => selectTab(stg.id)}
+              >
+                <span className="studio-sheet-tab-dot" data-status={stg.status} />
+                <span className="studio-sheet-tab-text">
+                  <strong>{stg.title}</strong>
+                  <small>{stg.desc}</small>
+                </span>
+              </button>
+            );
+          })}
 
           <button
             type="button"
@@ -244,34 +259,41 @@ export function SizingSheet({
           </button>
         </div>
 
-        {showSystem && (
-          <div id="tab-panel-system" role="tabpanel" aria-labelledby="tab-btn-system" className="studio-sheet-tab-content">
-            <div className="studio-sheet-top-pair">
-              <SitePowerPanel
-                site={site}
-                onSiteChange={setSite}
-                county={county}
-                view={view}
-                onViewChange={setView}
-                capacity={capacity}
-                panelWatts={panelWatts}
-                load={load}
-                onLoadChange={setLoad}
-                ev={ev}
-                onEvChange={setEv}
-                dailyKwh={dailyKwh}
-                peakKw={peakKw}
-                draft={draft}
-                onDraftChange={patchDraftAndSize}
-              />
-              <SunshinePanel
-                draft={draft}
-                site={centroid}
-                onSunshineChange={patchSunshine}
-                countyStatus={sunshineStatus}
-              />
-            </div>
+        {showSiteDemand && (
+          <div id="tab-panel-site-demand" role="tabpanel" aria-labelledby="tab-btn-site-demand" className="studio-sheet-tab-content">
+            <SitePowerPanel
+              site={site}
+              onSiteChange={setSite}
+              county={county}
+              view={view}
+              onViewChange={setView}
+              capacity={capacity}
+              panelWatts={panelWatts}
+              load={load}
+              onLoadChange={setLoad}
+              ev={ev}
+              onEvChange={setEv}
+              dailyKwh={dailyKwh}
+              peakKw={peakKw}
+              draft={draft}
+              onDraftChange={patchDraftAndSize}
+            />
+          </div>
+        )}
 
+        {showSolarResource && (
+          <div id="tab-panel-solar-resource" role="tabpanel" aria-labelledby="tab-btn-solar-resource" className="studio-sheet-tab-content">
+            <SunshinePanel
+              draft={draft}
+              site={centroid}
+              onSunshineChange={patchSunshine}
+              countyStatus={sunshineStatus}
+            />
+          </div>
+        )}
+
+        {showSystemDesign && (
+          <div id="tab-panel-system-design" role="tabpanel" aria-labelledby="tab-btn-system-design" className="studio-sheet-tab-content">
             <SystemOverridesPanel
               draft={draft}
               onDraftChange={patchDraftAndSize}
@@ -283,8 +305,8 @@ export function SizingSheet({
           </div>
         )}
 
-        {showFinancials && (
-          <div id="tab-panel-financials" role="tabpanel" aria-labelledby="tab-btn-financials" className="studio-sheet-tab-content">
+        {showTariffsQuotation && (
+          <div id="tab-panel-tariffs-quotation" role="tabpanel" aria-labelledby="tab-btn-tariffs-quotation" className="studio-sheet-tab-content">
             <PricesMoneyPanel
               draft={draft}
               onDraftChange={patchDraftAndSize}
@@ -303,8 +325,8 @@ export function SizingSheet({
           </div>
         )}
 
-        {showSimulation && (
-          <div id="tab-panel-simulation" role="tabpanel" aria-labelledby="tab-btn-simulation" className="studio-sheet-tab-content">
+        {showSimulationSld && (
+          <div id="tab-panel-simulation-sld" role="tabpanel" aria-labelledby="tab-btn-simulation-sld" className="studio-sheet-tab-content">
             <SimulationEvidencePanel run={run} money={money} />
 
             <ScenarioNotebookPanel
@@ -339,6 +361,57 @@ export function SizingSheet({
             )}
           </div>
         )}
+
+        <footer className="studio-stage-footer">
+          <div className="studio-progress">
+            <span>{currentStageIndex >= 0 ? `Stage ${currentStageIndex + 1} of 5` : "All Stages"}</span>
+            <span className="studio-autosave" title="All changes saved to your browser">Autosaved</span>
+          </div>
+          <div className="studio-hud">
+            {live.sizing && (
+              <>
+                <div className="studio-hud-item">
+                  <span>Solar</span>
+                  <strong>{live.sizing.pv.actualKwp.toFixed(1)} kWp</strong>
+                </div>
+                <div className="studio-hud-item">
+                  <span>Battery</span>
+                  <strong>{live.sizing.battery.product ? `${live.sizing.battery.nameplateKwh} kWh` : "None"}</strong>
+                </div>
+                <div className="studio-hud-item">
+                  <span>Total w/ VAT</span>
+                  <strong>{formatCurrencyAmount(Math.round(live.sizing.cost.total), currency, "KE", 0)}</strong>
+                </div>
+                {run?.preview.financial.simplePaybackYears !== null && run?.preview.financial.simplePaybackYears !== undefined && (
+                  <div className="studio-hud-item">
+                    <span>Payback</span>
+                    <strong>{run.preview.financial.simplePaybackYears.toFixed(1)} yrs</strong>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+          <div className="studio-actions">
+            {prevStage && (
+              <button
+                type="button"
+                className="studio-button-quiet"
+                onClick={() => selectTab(prevStage.id)}
+              >
+                ← Back: {prevStage.title}
+              </button>
+            )}
+            {nextStage && (
+              <button
+                type="button"
+                className="studio-button"
+                onClick={() => selectTab(nextStage.id)}
+              >
+                Next: {nextStage.title} →
+              </button>
+            )}
+          </div>
+        </footer>
       </div>
 
       <LiveResultColumn
@@ -358,12 +431,8 @@ export function SizingSheet({
         existingScenarioId={loadedScenarioId}
         existingSiteId={effectiveSiteId}
         money={money}
-        onSwitchToSteps={() => {
-          setStep(sheetTabToStep(activeTab, step));
-          setLayout("steps");
-        }}
         onOpenDrawingStep={() => {
-          selectTab("simulation");
+          selectTab("simulation-sld");
           setStep("results");
           window.setTimeout(() => {
             document.getElementById("sheet-panel-h")?.scrollIntoView({ behavior: "smooth", block: "start" });

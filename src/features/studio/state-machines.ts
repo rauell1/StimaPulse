@@ -12,26 +12,40 @@ import {
 import type { StudioRun } from "./simulation";
 import type { StudioStepId } from "./types";
 
-export type SizingSheetTab = "system" | "financials" | "simulation" | "all";
+export type WorkflowStageId =
+  | "site-demand"
+  | "solar-resource"
+  | "system-design"
+  | "tariffs-quotation"
+  | "simulation-sld";
+
+export type SizingSheetTab =
+  | WorkflowStageId
+  | "all"
+  | "system"
+  | "financials"
+  | "simulation";
 
 export function stepToSheetTab(step: StudioStepId): SizingSheetTab {
-  if (step === "financial-model") return "financials";
-  if (step === "simulation" || step === "results") return "simulation";
-  return "system";
+  if (step === "project-setup" || step === "load-profile") return "site-demand";
+  if (step === "solar-resource") return "solar-resource";
+  if (step === "system-design") return "system-design";
+  if (step === "financial-model") return "tariffs-quotation";
+  if (step === "simulation" || step === "results") return "simulation-sld";
+  return "site-demand";
 }
 
 export function sheetTabToStep(tab: SizingSheetTab, currentStep: StudioStepId): StudioStepId {
-  if (tab === "financials") return "financial-model";
-  if (tab === "simulation") {
-    return currentStep === "results" ? "results" : "simulation";
-  }
-  if (tab === "system") {
-    return currentStep === "project-setup" ||
-      currentStep === "load-profile" ||
-      currentStep === "solar-resource" ||
-      currentStep === "system-design"
+  if (tab === "site-demand") {
+    return currentStep === "project-setup" || currentStep === "load-profile"
       ? currentStep
-      : "system-design";
+      : "project-setup";
+  }
+  if (tab === "solar-resource") return "solar-resource";
+  if (tab === "system-design" || tab === "system") return "system-design";
+  if (tab === "tariffs-quotation" || tab === "financials") return "financial-model";
+  if (tab === "simulation-sld" || tab === "simulation") {
+    return currentStep === "results" ? "results" : "simulation";
   }
   return currentStep;
 }

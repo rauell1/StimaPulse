@@ -13,6 +13,7 @@ import {
 import type { StudioLoad, StudioSite } from "../../types";
 import type { PlanDraft } from "@/features/workspace/plan-draft";
 import type { EvSettings } from "../load-profile-editor";
+import { LoadProfileEditor } from "../load-profile-editor";
 import { SiteMap } from "../site-map";
 import { latestFuelPrices } from "@/domain/fuel-prices";
 
@@ -397,6 +398,13 @@ export function SitePowerPanel({
               />
             </label>
           </div>
+        </div>
+      </details>
+
+      <details className="studio-details" open={load.presetId === "custom"}>
+        <summary>24-hour demand shape (drag hourly bars to reshape)</summary>
+        <div className="studio-stack studio-details-body">
+          <LoadProfileEditor load={load} onLoadChange={onLoadChange} ev={ev} onEvChange={onEvChange} />
         </div>
       </details>
     </section>

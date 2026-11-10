@@ -150,19 +150,26 @@ describe("SizingSheet panels", () => {
     expect(renderedText).toContain("Load");
   });
 
-  it("synchronizes StudioStepId and SizingSheetTab bidirectionally", () => {
-    expect(stepToSheetTab("project-setup")).toBe("system");
-    expect(stepToSheetTab("load-profile")).toBe("system");
-    expect(stepToSheetTab("solar-resource")).toBe("system");
-    expect(stepToSheetTab("system-design")).toBe("system");
-    expect(stepToSheetTab("financial-model")).toBe("financials");
-    expect(stepToSheetTab("simulation")).toBe("simulation");
-    expect(stepToSheetTab("results")).toBe("simulation");
+  it("synchronizes StudioStepId and SizingSheetTab bidirectionally across 5 stages", () => {
+    expect(stepToSheetTab("project-setup")).toBe("site-demand");
+    expect(stepToSheetTab("load-profile")).toBe("site-demand");
+    expect(stepToSheetTab("solar-resource")).toBe("solar-resource");
+    expect(stepToSheetTab("system-design")).toBe("system-design");
+    expect(stepToSheetTab("financial-model")).toBe("tariffs-quotation");
+    expect(stepToSheetTab("simulation")).toBe("simulation-sld");
+    expect(stepToSheetTab("results")).toBe("simulation-sld");
 
+    expect(sheetTabToStep("site-demand", "financial-model")).toBe("project-setup");
+    expect(sheetTabToStep("site-demand", "load-profile")).toBe("load-profile");
+    expect(sheetTabToStep("solar-resource", "project-setup")).toBe("solar-resource");
+    expect(sheetTabToStep("system-design", "project-setup")).toBe("system-design");
+    expect(sheetTabToStep("tariffs-quotation", "project-setup")).toBe("financial-model");
+    expect(sheetTabToStep("simulation-sld", "project-setup")).toBe("simulation");
+    expect(sheetTabToStep("simulation-sld", "results")).toBe("results");
+
+    // Legacy tab aliases remain backward compatible
     expect(sheetTabToStep("system", "financial-model")).toBe("system-design");
-    expect(sheetTabToStep("system", "load-profile")).toBe("load-profile");
     expect(sheetTabToStep("financials", "project-setup")).toBe("financial-model");
-    expect(sheetTabToStep("simulation", "project-setup")).toBe("simulation");
     expect(sheetTabToStep("simulation", "results")).toBe("results");
     expect(sheetTabToStep("all", "solar-resource")).toBe("solar-resource");
   });

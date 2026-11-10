@@ -32,7 +32,7 @@ interface Props {
   existingScenarioId?: string;
   existingSiteId?: string;
   money: (minor: number) => string;
-  onSwitchToSteps: () => void;
+  onSwitchToSteps?: () => void;
   onOpenDrawingStep: () => void;
   onPinScenario?: () => void;
   pinnedCount?: number;
@@ -433,9 +433,11 @@ export function LiveResultColumn({
             + Pin to compare ({pinnedCount}/4)
           </button>
         )}
-        <button type="button" className="studio-button-quiet" onClick={onSwitchToSteps}>
-          Steps view
-        </button>
+        {onSwitchToSteps && (
+          <button type="button" className="studio-button-quiet" onClick={onSwitchToSteps}>
+            Steps view
+          </button>
+        )}
       </div>
     </aside>
   );
