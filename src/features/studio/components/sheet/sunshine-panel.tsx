@@ -1,9 +1,10 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { SHADE_PRESETS, shadeGridFor, shadingLossFrac } from "@/domain/shading";
 import { MONTH_NAMES, solarResourceFor } from "@/domain/solar-resource";
 import { lookupSolarResourceAction } from "@/features/workspace/run-actions";
-import type { PlanDraft } from "@/features/workspace/plan-draft";
+import { seasonalProfileFor, type PlanDraft } from "@/features/workspace/plan-draft";
 import type { LngLat } from "../../geo";
 import { KENYA_AVERAGE_SOURCE } from "../../sheet-helpers";
 import { resolveStudioSunshineState } from "../../state-machines";
@@ -31,6 +32,11 @@ export function SunshinePanel({ draft, site, onSunshineChange, countyStatus }: P
   const best = monthly.indexOf(Math.max(...monthly));
   const worst = monthly.indexOf(Math.min(...monthly));
   const meanTemp = temps.reduce((a, b) => a + b, 0) / temps.length;
+
+  const shadeGrid = shadeGridFor(draft.shadePreset ?? "none");
+  const shadeLossPct = shadeGrid
+    ? Math.round(shadingLossFrac(shadeGrid, seasonalProfileFor(draft).monthlyPeakSunHours) * 100)
+    : 0;
 
   const lookupSiteSatellite = () => {
     if (!site) return;
@@ -144,6 +150,76 @@ export function SunshinePanel({ draft, site, onSunshineChange, countyStatus }: P
                 />
               </label>
             ))}
+          </div>
+        </div>
+      </details>
+
+      <details className="studio-details">
+        <summary>Edit monthly daytime ambient temperature (Jan to Dec)</summary>
+        <div className="studio-details-body">
+          <div className="studio-hour-grid">
+            {temps.map((temp, month) => (
+              <label key={month}>
+                <span>{MONTH_NAMES[month]?.slice(0, 3)} (°C)</span>
+                <input
+                  type="number"
+                  min={-20}
+                  max={55}
+                  step={0.5}
+                  value={temp}
+                  onChange={event => {
+                    const next = [...temps];
+                    next[month] = Number(event.target.value) || 0;
+                    onSunshineChange({
+                      monthlyAmbientTempC: next,
+                      solarSource: "user-input",
+                      solarDatasetVersion: "manual",
+                      solarStudy: null,
+                    });
+                  }}
+                />
+              </label>
+            ))}
+          </div>
+        </div>
+      </details>
+
+      <details className="studio-details">
+        <summary>Rooftop shading and array geometry</summary>
+        <div className="studio-stack studio-details-body">
+          <div className="studio-field-grid">
+            <label className="studio-field">
+              <span>Rooftop shading preset</span>
+              <select
+                value={draft.shadePreset ?? "none"}
+                onChange={event => onSunshineChange({ shadePreset: event.target.value as PlanDraft["shadePreset"] })}
+              >
+                {Object.values(SHADE_PRESETS).map(preset => (
+                  <option key={preset.id} value={preset.id}>
+                    {preset.label}
+                  </option>
+                ))}
+              </select>
+              <span className="studio-subtext">
+                {SHADE_PRESETS[draft.shadePreset ?? "none"]?.description ?? ""}
+                {draft.shadePreset && draft.shadePreset !== "none"
+                  ? ` Reduces annual solar yield by approx. ${shadeLossPct}%.`
+                  : ""}
+              </span>
+            </label>
+            <label className="studio-field">
+              <span>Irradiance basis</span>
+              <select
+                value={draft.solarIrradianceBasis}
+                onChange={event => onSunshineChange({ solarIrradianceBasis: event.target.value as PlanDraft["solarIrradianceBasis"] })}
+              >
+                <option value="panel-plane">Plane of array (tilted surface)</option>
+                <option value="horizontal">Global horizontal (flat)</option>
+              </select>
+              <span className="studio-subtext">
+                NASA satellite records are calibrated against horizontal insolation; rooftop plane includes tilt gains.
+              </span>
+            </label>
           </div>
         </div>
       </details>

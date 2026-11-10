@@ -152,22 +152,34 @@ export function PricesMoneyPanel({
         )}
 
         {draft.exportAllowed && (
-          <label className="studio-field">
-            <span>Paid for power sold (KES per kWh)</span>
-            <input
-              type="number"
-              min={0}
-              max={1000}
-              step={0.5}
-              value={draft.exportPricePerKwhMajor ?? 0}
-              onChange={event => {
-                const next = Number(event.target.value);
-                if (Number.isFinite(next) && next >= 0) {
-                  onDraftChange({ exportPricePerKwhMajor: next });
-                }
-              }}
-            />
-          </label>
+          <>
+            <label className="studio-field">
+              <span>Paid for power sold (KES per kWh)</span>
+              <input
+                type="number"
+                min={0}
+                max={1000}
+                step={0.5}
+                value={draft.exportPricePerKwhMajor ?? 0}
+                onChange={event => {
+                  const next = Number(event.target.value);
+                  if (Number.isFinite(next) && next >= 0) {
+                    onDraftChange({ exportPricePerKwhMajor: next });
+                  }
+                }}
+              />
+            </label>
+            <label className="studio-field">
+              <span>Grid export compensation method</span>
+              <select
+                value={draft.netting ?? "feed-in"}
+                onChange={event => onDraftChange({ netting: event.target.value as PlanDraft["netting"] })}
+              >
+                <option value="feed-in">Feed-in tariff (each exported kWh credited)</option>
+                <option value="net-metering">Net metering (exports offset billed imports)</option>
+              </select>
+            </label>
+          </>
         )}
 
         <label className="studio-field">
@@ -297,6 +309,62 @@ export function PricesMoneyPanel({
                 onChange={event => {
                   const next = Number(event.target.value);
                   if (Number.isFinite(next)) onDraftChange({ analysisYears: Math.min(40, Math.max(1, Math.round(next))) });
+                }}
+              />
+            </label>
+            <label className="studio-field">
+              <span>Demand charge (KES per kW per month)</span>
+              <input
+                type="number"
+                min={0}
+                max={100_000}
+                step={10}
+                value={draft.demandChargePerKwMajor ?? 0}
+                onChange={event => {
+                  const next = Number(event.target.value);
+                  if (Number.isFinite(next)) onDraftChange({ demandChargePerKwMajor: next > 0 ? next : null });
+                }}
+              />
+            </label>
+            <label className="studio-field">
+              <span>Yearly maintenance cost increase (%/yr)</span>
+              <input
+                type="number"
+                min={0}
+                max={30}
+                step={0.5}
+                value={draft.omEscalationPct ?? 0}
+                onChange={event => {
+                  const next = Number(event.target.value);
+                  if (Number.isFinite(next)) onDraftChange({ omEscalationPct: Math.min(30, Math.max(0, next)) });
+                }}
+              />
+            </label>
+            <label className="studio-field">
+              <span>Battery replacement year</span>
+              <input
+                type="number"
+                min={0}
+                max={40}
+                step={1}
+                value={draft.batteryReplacementYear ?? 10}
+                onChange={event => {
+                  const next = Number(event.target.value);
+                  if (Number.isFinite(next)) onDraftChange({ batteryReplacementYear: Math.min(40, Math.max(0, Math.round(next))) });
+                }}
+              />
+            </label>
+            <label className="studio-field">
+              <span>Battery replacement cost override (KES)</span>
+              <input
+                type="number"
+                min={0}
+                max={1e10}
+                step={1000}
+                value={draft.batteryReplacementCostMajor ?? 0}
+                onChange={event => {
+                  const next = Number(event.target.value);
+                  if (Number.isFinite(next) && next >= 0) onDraftChange({ batteryReplacementCostMajor: next });
                 }}
               />
             </label>

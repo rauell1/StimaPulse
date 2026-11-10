@@ -324,6 +324,22 @@ export function SitePowerPanel({
           />
           <span>The site has a backup generator</span>
         </label>
+        {draft.hasGenerator && (
+          <label className="studio-field">
+            <span>Generator capacity (kW)</span>
+            <input
+              type="number"
+              min={1}
+              max={100_000}
+              step={0.5}
+              value={draft.generatorKw}
+              onChange={event => {
+                const next = Number(event.target.value);
+                if (Number.isFinite(next) && next >= 0) onDraftChange({ generatorKw: next });
+              }}
+            />
+          </label>
+        )}
       </div>
 
       <details className="studio-details">
@@ -397,6 +413,39 @@ export function SitePowerPanel({
                 }
               />
             </label>
+          </div>
+
+          <div className="studio-field-grid">
+            <label className="studio-field">
+              <span>Expected power outage length per cut (hours)</span>
+              <input
+                type="number"
+                min={0}
+                max={24}
+                step={0.5}
+                value={draft.outageDurationHours}
+                onChange={event => {
+                  const next = Number(event.target.value);
+                  if (Number.isFinite(next) && next >= 0) onDraftChange({ outageDurationHours: Math.min(24, next) });
+                }}
+              />
+            </label>
+            {draft.outageDurationHours > 0 && (
+              <label className="studio-field">
+                <span>Typical outage start time (hour of day)</span>
+                <input
+                  type="number"
+                  min={0}
+                  max={23}
+                  step={1}
+                  value={draft.outageStartHour}
+                  onChange={event => {
+                    const next = Number(event.target.value);
+                    if (Number.isFinite(next)) onDraftChange({ outageStartHour: Math.min(23, Math.max(0, Math.round(next))) });
+                  }}
+                />
+              </label>
+            )}
           </div>
         </div>
       </details>

@@ -502,6 +502,45 @@ export function SystemOverridesPanel({
                 }}
               />
             </label>
+            <label className="studio-field">
+              <span>Lowest site ambient temperature (°C)</span>
+              <input
+                type="number"
+                min={-20}
+                max={40}
+                step={1}
+                value={draft.minimumAmbientC ?? 15}
+                onChange={event => {
+                  const next = Number(event.target.value);
+                  if (Number.isFinite(next)) onDraftChange({ minimumAmbientC: Math.min(40, Math.max(-20, Math.round(next))) });
+                }}
+              />
+            </label>
+            <label className="studio-field">
+              <span>Cable installation method</span>
+              <select
+                value={draft.installationMethod ?? "free-air"}
+                onChange={event => onDraftChange({ installationMethod: event.target.value as PlanDraft["installationMethod"] })}
+              >
+                <option value="free-air">Free air (trays, brackets)</option>
+                <option value="conduit">Enclosed in conduit / trunking</option>
+                <option value="bundled">Bundled with other circuits</option>
+              </select>
+            </label>
+            <label className="studio-field">
+              <span>Ambient temperature around cables (°C)</span>
+              <input
+                type="number"
+                min={-20}
+                max={70}
+                step={1}
+                value={draft.cableAmbientC ?? 30}
+                onChange={event => {
+                  const next = Number(event.target.value);
+                  if (Number.isFinite(next)) onDraftChange({ cableAmbientC: Math.min(70, Math.max(-20, Math.round(next))) });
+                }}
+              />
+            </label>
           </div>
           <fieldset className="studio-fieldset">
             <legend>Cable lengths, one way (metres)</legend>
