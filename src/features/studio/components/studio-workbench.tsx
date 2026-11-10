@@ -177,6 +177,24 @@ export function StudioWorkbench({
                 </li>
               );
             })}
+            <li>
+              <a
+                href="#tab-panel-all"
+                aria-current={sheetTab === "all" ? "step" : undefined}
+                onClick={(e) => {
+                  e.preventDefault();
+                  selectStage("all");
+                }}
+              >
+                <span className="studio-step-number" aria-hidden="true">
+                  *
+                </span>
+                <span>
+                  <strong>Show All</strong>
+                  <small>Continuous sheet</small>
+                </span>
+              </a>
+            </li>
           </ul>
 
           {parameterStatus.actionRequired && (

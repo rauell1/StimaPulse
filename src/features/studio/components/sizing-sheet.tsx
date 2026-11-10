@@ -219,48 +219,8 @@ export function SizingSheet({
           </div>
         </div>
 
-        <div className="studio-sheet-tab-bar" role="tablist" aria-label="Sizing Workstations">
-          {WORKFLOW_STAGES.map((stg) => {
-            const isActive = activeTab === stg.id || (activeTab === "system" && stg.num <= 3);
-            return (
-              <button
-                key={stg.id}
-                type="button"
-                role="tab"
-                id={`tab-btn-${stg.id}`}
-                aria-controls={`tab-panel-${stg.id}`}
-                aria-selected={isActive}
-                className={`studio-sheet-tab-pill ${isActive ? "is-active" : ""}`}
-                onClick={() => selectTab(stg.id)}
-              >
-                <span className="studio-sheet-tab-dot" data-status={stg.status} />
-                <span className="studio-sheet-tab-text">
-                  <strong>{stg.title}</strong>
-                  <small>{stg.desc}</small>
-                </span>
-              </button>
-            );
-          })}
-
-          <button
-            type="button"
-            role="tab"
-            id="tab-btn-all"
-            aria-controls="tab-panel-all"
-            aria-selected={activeTab === "all"}
-            className={`studio-sheet-tab-pill studio-sheet-tab-all ${activeTab === "all" ? "is-active" : ""}`}
-            onClick={() => selectTab("all")}
-            title="Show all sections in a continuous view"
-          >
-            <span className="studio-sheet-tab-text">
-              <strong>Show All</strong>
-              <small>Continuous sheet</small>
-            </span>
-          </button>
-        </div>
-
         {showSiteDemand && (
-          <div id="tab-panel-site-demand" role="tabpanel" aria-labelledby="tab-btn-site-demand" className="studio-sheet-tab-content">
+          <div id="tab-panel-site-demand" role="region" aria-label="1. Site & Demand" className="studio-sheet-tab-content">
             <SitePowerPanel
               site={site}
               onSiteChange={setSite}
@@ -282,7 +242,7 @@ export function SizingSheet({
         )}
 
         {showSolarResource && (
-          <div id="tab-panel-solar-resource" role="tabpanel" aria-labelledby="tab-btn-solar-resource" className="studio-sheet-tab-content">
+          <div id="tab-panel-solar-resource" role="region" aria-label="2. Solar Resource" className="studio-sheet-tab-content">
             <SunshinePanel
               draft={draft}
               site={centroid}
@@ -293,7 +253,7 @@ export function SizingSheet({
         )}
 
         {showSystemDesign && (
-          <div id="tab-panel-system-design" role="tabpanel" aria-labelledby="tab-btn-system-design" className="studio-sheet-tab-content">
+          <div id="tab-panel-system-design" role="region" aria-label="3. System & Equipment" className="studio-sheet-tab-content">
             <SystemOverridesPanel
               draft={draft}
               onDraftChange={patchDraftAndSize}
@@ -306,7 +266,7 @@ export function SizingSheet({
         )}
 
         {showTariffsQuotation && (
-          <div id="tab-panel-tariffs-quotation" role="tabpanel" aria-labelledby="tab-btn-tariffs-quotation" className="studio-sheet-tab-content">
+          <div id="tab-panel-tariffs-quotation" role="region" aria-label="4. Tariffs & Quotation" className="studio-sheet-tab-content">
             <PricesMoneyPanel
               draft={draft}
               onDraftChange={patchDraftAndSize}
@@ -326,7 +286,7 @@ export function SizingSheet({
         )}
 
         {showSimulationSld && (
-          <div id="tab-panel-simulation-sld" role="tabpanel" aria-labelledby="tab-btn-simulation-sld" className="studio-sheet-tab-content">
+          <div id="tab-panel-simulation-sld" role="region" aria-label="5. Simulation & SLD" className="studio-sheet-tab-content">
             <SimulationEvidencePanel run={run} money={money} />
 
             <ScenarioNotebookPanel
