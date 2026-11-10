@@ -462,6 +462,10 @@ body:has(.studio-page) .assistant-trigger{bottom:96px}
 .studio-sheet-hero-big small{font-size:14px;font-weight:600;color:var(--ink)}
 .studio-sheet-hero-cost{display:block;margin:4px 0 2px;font:700 20px/1.2 var(--font-display);color:var(--ink);font-variant-numeric:tabular-nums}
 .studio-sheet-hero-sub{display:block;color:var(--muted);font-size:11px;line-height:1.4}
+.studio-sheet-dc-ac-badge{display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:2px 8px;border-radius:var(--radius-sm);font-size:11px;font-weight:700;border:1px solid var(--line);background:var(--soft);color:var(--muted)}
+.studio-sheet-dc-ac-badge[data-tone="good"]{background:var(--success-surface);color:var(--success);border-color:light-dark(#b7dec9,#275d4a)}
+.studio-sheet-dc-ac-badge[data-tone="warn"]{background:var(--warning-surface);color:var(--warning);border-color:light-dark(#f2d680,#664d14)}
+.studio-sheet-dc-ac-badge[data-tone="info"]{background:var(--soft);color:var(--moss)}
 
 .studio-sheet-mini-chart{display:grid;gap:6px;padding-top:10px;border-top:1px solid var(--line)}
 .studio-sheet-mini-bars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;height:52px;padding:0 2px}

@@ -42,6 +42,8 @@ export interface WaterPumpingInputs {
   capexMinor?: number;
   /** Project lifespan in years (defaults to 20) */
   projectYears?: number;
+  /** Seasonal groundwater drop during dry season (m, optional, e.g. 5-15m in ASAL counties) */
+  seasonalWaterTableDropM?: number;
 }
 
 export interface WaterPumpingResult {
@@ -86,6 +88,15 @@ export interface WaterPumpingResult {
   lcowMinorPerM3: number | null;
   /** Solar fraction (always 100% for direct solar-to-water systems) */
   solarFraction: number;
+  /** Seasonal groundwater variation assessment when seasonal drop is provided */
+  seasonalVariance?: {
+    drySeasonTotalHeadM: number;
+    drySeasonHydraulicPowerKw: number;
+    drySeasonElectricalPowerKw: number;
+    drySeasonPvKwp: number;
+    deltaPvKwp: number;
+    advisory: string;
+  };
 }
 
 const WATER_DENSITY_KG_M3 = 1000;
@@ -174,6 +185,30 @@ export function sizeWaterPumpingSystem(inputs: WaterPumpingInputs): WaterPumping
     lcowMinorPerM3 = Math.round(lifetimeCostMinor / lifetimeWaterM3);
   }
 
+  // 9. Seasonal Groundwater Variance (Dry Season Drawdown Risk)
+  let seasonalVariance: WaterPumpingResult["seasonalVariance"];
+  if (inputs.seasonalWaterTableDropM && inputs.seasonalWaterTableDropM > 0) {
+    const seasonalDropM = inputs.seasonalWaterTableDropM;
+    const drySeasonPumpingWaterLevelM = pumpingWaterLevelM + seasonalDropM;
+    const drySeasonTdhM = drySeasonPumpingWaterLevelM + dischargeElevationM + pressureHeadM + frictionLossM;
+    const drySeasonHydraulicKw = (WATER_DENSITY_KG_M3 * GRAVITY_M_S2 * flowM3S * drySeasonTdhM) / 1000;
+    const drySeasonElectricalKw = combinedEff > 0 ? drySeasonHydraulicKw / combinedEff : 0;
+    const drySeasonPvKwp = Math.ceil((drySeasonElectricalKw / pvDerate) * 10) / 10;
+    const deltaPvKwp = Math.max(0, Math.round((drySeasonPvKwp - recommendedPvKwp) * 10) / 10);
+    const advisory = deltaPvKwp > 0
+      ? `Dry season water table drop (${seasonalDropM} m) increases head to ${Math.round(drySeasonTdhM)} m. Recommend ${drySeasonPvKwp} kWp PV (+${deltaPvKwp} kWp) to avoid discharge reduction during drought.`
+      : `Installed PV array (${recommendedPvKwp} kWp) is sufficient to maintain design discharge even during seasonal drawdown drop of ${seasonalDropM} m.`;
+
+    seasonalVariance = {
+      drySeasonTotalHeadM: Math.round(drySeasonTdhM * 10) / 10,
+      drySeasonHydraulicPowerKw: Math.round(drySeasonHydraulicKw * 100) / 100,
+      drySeasonElectricalPowerKw: Math.round(drySeasonElectricalKw * 100) / 100,
+      drySeasonPvKwp,
+      deltaPvKwp,
+      advisory,
+    };
+  }
+
   return {
     totalDynamicHeadM: Math.round(totalDynamicHeadM * 10) / 10,
     headBreakdown: {
@@ -198,5 +233,6 @@ export function sizeWaterPumpingSystem(inputs: WaterPumpingInputs): WaterPumping
     co2AvoidedKgYear,
     lcowMinorPerM3,
     solarFraction: 1.0,
+    ...(seasonalVariance ? { seasonalVariance } : {}),
   };
 }

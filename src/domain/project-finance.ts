@@ -196,3 +196,34 @@ export function loanCoverage(input: {
     tone: minimumDscr >= COMFORTABLE_DSCR ? "comfortable" : minimumDscr >= 1 ? "tight" : "short",
   };
 }
+
+/**
+ * Kenya Income Tax Act Section 15 & Second Schedule Investment Allowance:
+ * 100% first-year capital deduction for commercial and industrial clean energy equipment.
+ * Corporate income tax rate in Kenya: 30%.
+ */
+export interface KenyaTaxShieldSummary {
+  eligibleCapexMinor: number;
+  deductionRateFrac: number;
+  taxRateFrac: number;
+  year1TaxSavingsMinor: number;
+  effectiveNetCapexMinor: number;
+}
+
+export function computeKenyaTaxShield(
+  capexMinor: number,
+  deductionRateFrac = 1.0,
+  taxRateFrac = 0.30,
+): KenyaTaxShieldSummary {
+  const eligibleCapexMinor = Math.max(0, capexMinor);
+  const year1TaxSavingsMinor = Math.round(eligibleCapexMinor * deductionRateFrac * taxRateFrac);
+  const effectiveNetCapexMinor = Math.max(0, eligibleCapexMinor - year1TaxSavingsMinor);
+  return {
+    eligibleCapexMinor,
+    deductionRateFrac,
+    taxRateFrac,
+    year1TaxSavingsMinor,
+    effectiveNetCapexMinor,
+  };
+}
+

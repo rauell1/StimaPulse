@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { irrFrac, npvMinor } from "./financial";
+import { computeEpraSurchargeSensitivity, irrFrac, npvMinor } from "./financial";
 import { runPreview } from "./index";
 import { baseFixture } from "./fixtures";
 
@@ -84,6 +84,22 @@ describe("financial summary consistency", () => {
     expect(withGen.financial.dieselDisplacedLitersYear).toBeGreaterThan(0);
     expect(withGen.financial.co2AvoidedKgYear).toBeGreaterThan(0);
   });
+
+  it("evaluates EPRA monthly fuel and forex surcharge sensitivity", () => {
+    const capex = 10_000_000;
+    const baseSavingsYear1 = 2_500_000;
+    const cases = computeEpraSurchargeSensitivity(baseSavingsYear1, capex);
+    expect(cases).toHaveLength(3);
+    const low = cases.find(c => c.scenario === "conservative")!;
+    const base = cases.find(c => c.scenario === "baseline")!;
+    const high = cases.find(c => c.scenario === "elevated")!;
+    expect(low.savingsYear1Minor).toBe(2_250_000);
+    expect(base.savingsYear1Minor).toBe(2_500_000);
+    expect(high.savingsYear1Minor).toBe(2_875_000);
+    expect(high.simplePaybackYears).toBeLessThan(base.simplePaybackYears!);
+    expect(base.simplePaybackYears).toBeLessThan(low.simplePaybackYears!);
+  });
 });
+
 
 

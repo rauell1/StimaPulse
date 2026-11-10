@@ -1,6 +1,7 @@
 "use client";
 
 import { assistantErrorText } from "./error-text";
+import { generateDeterministicAssistantReply } from "./deterministic-audit";
 
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useChat } from "@ai-sdk/react";
@@ -82,6 +83,7 @@ export interface PreviewAssistantContext {
 
 export function AssistantChat({ runId, preview, compact = false, suggestions = [], focusOnMount = false }: { runId?: string; preview?: PreviewAssistantContext; compact?: boolean; suggestions?: string[]; focusOnMount?: boolean }) {
   const [input, setInput] = useState("");
+  const [localFallbacks, setLocalFallbacks] = useState<Array<{ id: string; text: string }>>([]);
   const questionRef = useRef<HTMLTextAreaElement>(null);
   // The drawer loads this chat on first open; put the cursor in the question box then.
   useEffect(() => { if (focusOnMount) questionRef.current?.focus(); }, [focusOnMount]);
@@ -123,8 +125,42 @@ export function AssistantChat({ runId, preview, compact = false, suggestions = [
             </article>
           );
         })}
+        {localFallbacks.map((fb) => (
+          <article key={fb.id} className="assistant-message assistant">
+            <div className="assistant-message-head">
+              <strong>StimaPulse Engine (Offline/Local)</strong>
+              <CopyMessageButton text={fb.text} />
+            </div>
+            <div style={{ whiteSpace: "pre-wrap", fontSize: "var(--text-sm)", lineHeight: 1.6 }}>
+              {renderWithBold(fb.text)}
+            </div>
+            <div className="assistant-message-foot">
+              <CopyMessageButton text={fb.text} />
+              <FeedbackButtons />
+            </div>
+          </article>
+        ))}
         {busy && <p className="ws-muted" role="status">Reviewing the available information...</p>}
-        {error && <p className="auth-error" role="alert">{assistantErrorText(error.message)}</p>}
+        {error && (
+          <div className="assistant-fallback-block" style={{ display: "grid", gap: 8 }}>
+            <p className="auth-error" role="alert">{assistantErrorText(error.message)}</p>
+            {preview && (
+              <button
+                type="button"
+                className="secondary-button"
+                style={{ justifySelf: "start", fontSize: "var(--text-xs)", minHeight: 36, padding: "6px 14px" }}
+                onClick={() => {
+                  const lastUserMsg = [...messages].reverse().find(m => m.role === "user");
+                  const userQuestion = lastUserMsg?.parts.find(p => p.type === "text")?.text ?? "overview";
+                  const replyText = generateDeterministicAssistantReply(userQuestion, preview);
+                  setLocalFallbacks((prev) => [...prev, { id: crypto.randomUUID(), text: replyText }]);
+                }}
+              >
+                View Local Engineering Analysis
+              </button>
+            )}
+          </div>
+        )}
       </div>
       <form className="assistant-form" onSubmit={submit}>
         <label htmlFor={questionId}>Your question</label>

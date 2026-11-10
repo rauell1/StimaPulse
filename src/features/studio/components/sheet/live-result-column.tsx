@@ -78,6 +78,16 @@ export function LiveResultColumn({
     canRun: Boolean(liveDraft),
   });
 
+  const dcAcRatio = sizing
+    ? sizing.pv.dcAcRatio || (sizing.inverter.acKw > 0 ? sizing.pv.actualKwp / sizing.inverter.acKw : 1)
+    : 1;
+  const dcAcStatus =
+    dcAcRatio > 1.40
+      ? { tone: "warn", label: `DC/AC ${dcAcRatio.toFixed(2)}x (High clipping risk)` }
+      : dcAcRatio >= 1.20 && dcAcRatio <= 1.40
+        ? { tone: "good", label: `DC/AC ${dcAcRatio.toFixed(2)}x (Optimal sizing)` }
+        : { tone: "info", label: `DC/AC ${dcAcRatio.toFixed(2)}x (Conservative load)` };
+
   return (
     <aside
       className="studio-sheet-results"
@@ -122,6 +132,14 @@ export function LiveResultColumn({
                   <span className="studio-sheet-hero-sub">
                     {sizing.pv.panelCount} x {sizing.pv.panel.watts} W panels · ~{Math.ceil(sizing.pv.panelCount * 2.6)} m²
                   </span>
+                  <div
+                    className="studio-sheet-dc-ac-badge"
+                    data-tone={dcAcStatus.tone}
+                    title={`Inverter AC: ${sizing.inverter.acKw} kW · Array DC: ${sizing.pv.actualKwp.toFixed(1)} kWp`}
+                  >
+                    <span aria-hidden="true">⚡</span>
+                    <span>{dcAcStatus.label}</span>
+                  </div>
                 </div>
                 <div className="studio-sheet-hero-right">
                   <span className="studio-sheet-hero-kicker">Turnkey cost (inc. VAT)</span>

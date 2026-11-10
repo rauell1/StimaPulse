@@ -64,6 +64,22 @@ describe("Solar Water Pumping & Borehole Sizing Engine", () => {
       expect(result.recommendedPvKwp).toBeGreaterThan(0);
       expect(result.annualWaterVolumeM3).toBe(3650);
     });
+
+    it("evaluates seasonal groundwater drawdown and warns if PV needs expansion", () => {
+      const result = sizeWaterPumpingSystem({
+        staticWaterLevelM: 50,
+        drawdownM: 10,
+        dischargeElevationM: 10,
+        dailyWaterDemandM3: 40,
+        seasonalWaterTableDropM: 15, // 15m drop in dry season (ASAL county)
+      });
+
+      expect(result.seasonalVariance).toBeDefined();
+      expect(result.seasonalVariance?.drySeasonTotalHeadM).toBeGreaterThan(result.totalDynamicHeadM);
+      expect(result.seasonalVariance?.drySeasonPvKwp).toBeGreaterThan(result.recommendedPvKwp);
+      expect(result.seasonalVariance?.deltaPvKwp).toBeGreaterThan(0);
+      expect(result.seasonalVariance?.advisory).toContain("Dry season water table drop");
+    });
   });
 });
 

@@ -223,6 +223,21 @@ describe("commercial-scale battery selection", () => {
     expect(result.battery.product?.id).toBe(compatible[0]?.id);
   });
 
+  it("selects cost-effective high-capacity racks for commercial scale BESS (>100 kWh)", () => {
+    const commercialBess = {
+      ...DEFAULT_SIZING_REQUEST,
+      gridAvailable: false,
+      dailyLoadKwh: 600,
+      peakLoadKw: 60,
+      essentialLoadKw: 40,
+      backupHours: 4,
+    };
+    const result = sizeSystem(commercialBess);
+    expect(result.battery.product).not.toBeNull();
+    // High-capacity 280Ah rack is significantly more cost-effective per kWh than stacking 30+ 5.12 kWh modules
+    expect(result.battery.product?.id).toMatch(/280|stack280/);
+  });
+
   it("respects the inverter battery voltage window", () => {
     const result = sizeSystem(commercial);
     const inverter = result.inverter.product;

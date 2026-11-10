@@ -4,15 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Offline | StimaPulse</title>
-  <meta name="theme-color" content="#13241F">
+  <meta name="theme-color" content="#2d6a54">
   <style>
     :root {
-      --bg: #F5F4ED;
-      --card-bg: #FFFFFF;
-      --ink: #13241F;
-      --ink-muted: #4F5E58;
-      --accent: #D4F464;
-      --border: #D8D6C8;
+      --bg: #f8faf9;
+      --card-bg: #ffffff;
+      --ink: #13241f;
+      --ink-muted: #596a63;
+      --moss: #2d6a54;
+      --soft: #f0f3f1;
+      --border: #dce3de;
     }
     * {
       box-sizing: border-box;
@@ -36,7 +37,7 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 36px 28px;
-      max-width: 480px;
+      max-width: 520px;
       width: 100%;
       box-shadow: 0 4px 20px rgba(19, 36, 31, 0.06);
     }
@@ -44,14 +45,15 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: #FFF3CD;
-      color: #856404;
+      background: var(--soft);
+      color: var(--moss);
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      padding: 4px 10px;
+      padding: 4px 12px;
       border-radius: 9999px;
+      border: 1px solid var(--border);
       margin-bottom: 20px;
     }
     .badge::before {
@@ -60,7 +62,7 @@
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: #E0A800;
+      background: #e0a800;
     }
     h1 {
       font-size: 22px;
@@ -73,7 +75,7 @@
       font-size: 14px;
       line-height: 1.55;
       color: var(--ink-muted);
-      margin-bottom: 24px;
+      margin-bottom: 20px;
     }
     .btn-row {
       display: flex;
@@ -81,19 +83,19 @@
       gap: 10px;
     }
     button {
-      background: var(--accent);
-      color: var(--ink);
-      border: 1px solid rgba(19, 36, 31, 0.2);
+      background: var(--moss);
+      color: #ffffff;
+      border: 1px solid var(--moss);
       border-radius: 6px;
       padding: 12px 20px;
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       transition: opacity 0.15s ease;
       width: 100%;
     }
     button:hover {
-      opacity: 0.9;
+      opacity: 0.92;
     }
     .secondary-link {
       background: transparent;
@@ -104,13 +106,42 @@
       padding: 11px 20px;
       border-radius: 6px;
       font-size: 14px;
-      font-weight: 500;
+      font-weight: 600;
     }
     .secondary-link:hover {
-      background: rgba(19, 36, 31, 0.04);
+      background: var(--soft);
+    }
+    .field-ref {
+      margin-top: 24px;
+      text-align: left;
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+    }
+    .field-ref summary {
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--moss);
+      margin-bottom: 8px;
+    }
+    .field-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-top: 8px;
+    }
+    .field-table th, .field-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    .field-table th {
+      color: var(--ink-muted);
+      font-weight: 700;
+      background: var(--soft);
     }
     .hint {
-      margin-top: 20px;
+      margin-top: 18px;
       font-size: 12px;
       color: var(--ink-muted);
     }
@@ -128,6 +159,45 @@
       <button onclick="window.location.reload()">Retry Connection</button>
       <a href="/workspace" class="secondary-link">Return to Workspace</a>
     </div>
+
+    <details class="field-ref">
+      <summary>Field Engineering Quick Reference</summary>
+      <table class="field-table">
+        <thead>
+          <tr>
+            <th>Region (Kenya)</th>
+            <th>Avg PSH</th>
+            <th>Daily Yield</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Northern / ASAL (Turkana, Wajir, Garissa)</td>
+            <td>6.0 - 6.5</td>
+            <td>~1.6 kWh/kWp</td>
+          </tr>
+          <tr>
+            <td>Rift Valley (Nakuru, Baringo, Naivasha)</td>
+            <td>5.8 - 6.2</td>
+            <td>~1.5 kWh/kWp</td>
+          </tr>
+          <tr>
+            <td>Central / Nairobi / Mt Kenya</td>
+            <td>5.2 - 5.6</td>
+            <td>~1.4 kWh/kWp</td>
+          </tr>
+          <tr>
+            <td>Coast (Mombasa, Kilifi, Kwale)</td>
+            <td>5.5 - 6.0</td>
+            <td>~1.5 kWh/kWp</td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="margin-top: 10px; font-size: 11px; color: var(--ink-muted);">
+        Solar Water Pumping: P(kW) = [Q(m3/h) x Head(m)] / 367. Sizing recommended at 1.25x DC/AC ratio.
+      </p>
+    </details>
+
     <p class="hint">When your connection restores, pending calculations and sync will resume automatically.</p>
   </main>
 </body>

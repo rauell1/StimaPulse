@@ -442,27 +442,51 @@ function configureBattery(
     return { banks, modulesPerBank };
   };
 
-  // When a preferred brand is requested, try matching candidates first.
-  // Otherwise catalog order is the preference order, preserving calibrated
-  // reference products for standard designs and falling through to higher-capacity
-  // commercial products when the energy target exceeds what earlier products can carry.
-  const orderedCandidates = request.preferredBrand !== "auto"
-    ? [
-        ...compatible.filter((c) => c.brand.toLowerCase() === request.preferredBrand.toLowerCase()),
-        ...compatible.filter((c) => c.brand.toLowerCase() !== request.preferredBrand.toLowerCase()),
-      ]
-    : compatible;
+  // When a preferred brand is requested, match that brand first.
+  // For residential / small sites (<= 30 kWh), preserve the calibrated
+  // reference product (first in catalog) when it can serve the site.
+  // For commercial scale (> 30 kWh), evaluate all compatible candidates to
+  // select the most cost-effective BESS rack (modules + BDUs).
+  const isCommercialScale = requestedNameplateKwh > 30;
+  const feasibleCandidates: Array<{
+    product: BatteryProduct;
+    layout: { banks: number; modulesPerBank: number };
+    score: number;
+    brandMatch: boolean;
+    isFirst: boolean;
+  }> = [];
 
-  let product: BatteryProduct | undefined;
-  let layout: { banks: number; modulesPerBank: number } | undefined;
-  for (const candidate of orderedCandidates) {
+  for (let i = 0; i < compatible.length; i++) {
+    const candidate = compatible[i]!;
     const candidateLayout = layoutFor(candidate);
     if (candidateLayout) {
-      product = candidate;
-      layout = candidateLayout;
-      break;
+      const totalModules = candidateLayout.banks * candidateLayout.modulesPerBank;
+      const totalNameplateKwh = totalModules * candidate.moduleKwh;
+      const capex = candidate.price * totalModules + (candidate.bduPrice ?? 0) * candidateLayout.banks;
+      const oversizeKwh = Math.max(0, totalNameplateKwh - requestedNameplateKwh);
+      const score = capex + oversizeKwh * 500;
+      const brandMatch =
+        request.preferredBrand !== "auto" &&
+        candidate.brand.toLowerCase() === request.preferredBrand.toLowerCase();
+      feasibleCandidates.push({
+        product: candidate,
+        layout: candidateLayout,
+        score,
+        brandMatch,
+        isFirst: i === 0,
+      });
     }
   }
+
+  feasibleCandidates.sort((a, b) => {
+    if (a.brandMatch !== b.brandMatch) return a.brandMatch ? -1 : 1;
+    if (!isCommercialScale && a.isFirst !== b.isFirst) return a.isFirst ? -1 : 1;
+    return a.score - b.score;
+  });
+
+  const bestMatch = feasibleCandidates[0];
+  const product = bestMatch?.product;
+  const layout = bestMatch?.layout;
 
   if (!product || !layout) {
     throw new Error(

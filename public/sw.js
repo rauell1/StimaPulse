@@ -1,7 +1,7 @@
 // StimaPulse Service Worker
 // Enables offline resilience, asset caching, and standalone PWA functionality.
 
-const CACHE_VERSION = "stimapulse-public-v2.1.1";
+const CACHE_VERSION = "stimapulse-public-v2.1.2";
 const OFFLINE_URL = "/offline.html";
 
 const PRECACHE_ASSETS = [

@@ -259,3 +259,50 @@ export function computeFinancialSummary(
   };
 }
 
+/**
+ * EPRA (Energy and Petroleum Regulatory Authority) Kenya monthly surcharge scenarios.
+ * Fuel energy cost (FEC) and foreign exchange fluctuation adjustment (FERFA)
+ * vary monthly in Kenya gazettes, shifting effective electricity savings.
+ */
+export type EpraSurchargeScenario = "conservative" | "baseline" | "elevated";
+
+export interface EpraSensitivityCase {
+  scenario: EpraSurchargeScenario;
+  label: string;
+  surchargeMultiplier: number;
+  savingsYear1Minor: number;
+  simplePaybackYears: number | null;
+  tenYearSavingsMinor: number;
+}
+
+export function computeEpraSurchargeSensitivity(
+  baseSavingsYear1Minor: number,
+  capexMinor: number,
+  analysisYears = 10,
+): EpraSensitivityCase[] {
+  const scenarios: Array<{ scenario: EpraSurchargeScenario; label: string; mult: number }> = [
+    { scenario: "conservative", label: "Low Surcharges (-10% FEC/FERFA)", mult: 0.90 },
+    { scenario: "baseline", label: "Current EPRA Gazetted Surcharges", mult: 1.0 },
+    { scenario: "elevated", label: "High Surcharges (+15% Fuel & Forex Escalation)", mult: 1.15 },
+  ];
+
+  return scenarios.map(({ scenario, label, mult }) => {
+    const savingsYear1Minor = Math.round(baseSavingsYear1Minor * mult);
+    const simplePaybackYears =
+      savingsYear1Minor > 0 ? Math.round((capexMinor / savingsYear1Minor) * 10) / 10 : null;
+    let tenYearSavingsMinor = 0;
+    for (let y = 1; y <= analysisYears; y++) {
+      tenYearSavingsMinor += Math.round(savingsYear1Minor * (1 + 0.05) ** (y - 1));
+    }
+    return {
+      scenario,
+      label,
+      surchargeMultiplier: mult,
+      savingsYear1Minor,
+      simplePaybackYears,
+      tenYearSavingsMinor,
+    };
+  });
+}
+
+

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { evaluateFinancingCase, formatFinanceCaseForDisplay, loanCoverage } from "./project-finance";
+import { computeKenyaTaxShield, evaluateFinancingCase, formatFinanceCaseForDisplay, loanCoverage } from "./project-finance";
 
 describe("formatFinanceCaseForDisplay", () => {
   const money = (minor: number) => `${(minor / 100).toFixed(2)} KES`;
@@ -110,5 +110,17 @@ describe("loanCoverage", () => {
     expect(loanCoverage({ ...base, annualSavingsMinor: 300_000_00 })!.tone).toBe("comfortable");
     expect(loanCoverage({ ...base, annualSavingsMinor: 175_000_00 })!.tone).toBe("tight");
     expect(loanCoverage({ ...base, annualSavingsMinor: 120_000_00 })!.tone).toBe("short");
+  });
+
+  it("calculates Kenya Section 15 capital deduction tax shield (30% corporate rate)", () => {
+    const capexMinor = 10_000_000_00; // 10,000,000 KES
+    const taxShield = computeKenyaTaxShield(capexMinor);
+    expect(taxShield.eligibleCapexMinor).toBe(capexMinor);
+    expect(taxShield.deductionRateFrac).toBe(1.0);
+    expect(taxShield.taxRateFrac).toBe(0.30);
+    // 30% of 10M = 3M KES tax savings in Year 1
+    expect(taxShield.year1TaxSavingsMinor).toBe(3_000_000_00);
+    // Effective net capex reduced to 7M KES
+    expect(taxShield.effectiveNetCapexMinor).toBe(7_000_000_00);
   });
 });
