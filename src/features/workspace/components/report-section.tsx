@@ -11,13 +11,24 @@ export function ReportSection({
   title,
   className,
   defaultOpen = true,
+  collapsible,
   children,
 }: {
   title: string;
   className?: string;
   defaultOpen?: boolean;
+  collapsible?: boolean;
   children: React.ReactNode;
 }) {
+  const isCollapsible = collapsible ?? !defaultOpen;
+  if (!isCollapsible) {
+    return (
+      <section className={`report-section${className ? ` ${className}` : ""}`}>
+        <h2>{title}</h2>
+        <div className="report-section-body">{children}</div>
+      </section>
+    );
+  }
   return (
     <details className={`report-section${className ? ` ${className}` : ""}`} open={defaultOpen}>
       <summary><h2>{title}</h2></summary>

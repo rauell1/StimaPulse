@@ -121,6 +121,10 @@ body:has(.studio-page) .assistant-trigger{bottom:96px}
 .studio-details summary{cursor:pointer;font-weight:700;font-size:var(--text-sm)}
 .studio-hour-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-top:12px}
 .studio-hour-grid label{display:grid;gap:3px;font-size:var(--text-xs);color:var(--muted)}
+.studio-month-cell{display:flex;flex-direction:column;gap:5px;padding:8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-sm);font-size:var(--text-xs)}
+.studio-month-cell strong{color:var(--moss);font-weight:700;text-align:center}
+.studio-month-cell label{display:grid;gap:2px;font-size:11px;color:var(--muted)}
+.studio-month-cell input{min-height:32px;padding:4px 6px;font-size:var(--text-sm)}
 
 .studio-button,.studio-button-quiet{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 16px;border-radius:var(--radius-pill);font:800 var(--text-sm) var(--font-body);cursor:pointer;text-decoration:none}
 .studio-button{border:1px solid var(--moss);background:var(--moss);color:#fff}

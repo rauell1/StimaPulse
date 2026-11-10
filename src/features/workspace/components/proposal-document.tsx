@@ -68,8 +68,6 @@ export function ProposalDocument({ model, hero, figureSrc }: {
       <h2>Inside this proposal</h2>
       <ol>{model.sections.map((section, n) => <li key={section.title}><a href={`#chapter-${n + 1}`}>{section.title}</a></li>)}</ol>
     </section>
-    {model.sections.map((section, n) => n < 4 ? chapter(section, n) : <details id={`chapter-${n + 1}`} className="proposal-document-details" key={section.title}>
-      <summary>{section.title}</summary>{chapter(section, n)}
-    </details>)}
+    {model.sections.map((section, n) => chapter(section, n))}
   </article>;
 }

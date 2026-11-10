@@ -11,7 +11,6 @@ import { listRuns, getRunRecord } from "@/features/workspace/run-queries";
 import { ScenarioActions } from "@/features/workspace/components/scenario-row-actions";
 import { RequestRunButton, CancelRunButton, DeleteRunButton } from "@/features/workspace/components/run-controls";
 import { ProjectJourney } from "@/features/workspace/components/project-journey";
-import { WorkflowStagesGuide } from "@/features/workspace/components/workflow-stages-guide";
 import { draftWithSavedEquipment, resolveWorkspaceEquipment } from "@/features/workspace/equipment-context";
 import { marketFor } from "@/features/workspace/plan-draft";
 import { nextStepFor } from "@/features/workspace/next-step";
@@ -193,8 +192,8 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
     : inFlight
       ? "Calculating the final results. This usually takes about two minutes."
       : canCalculate
-        ? "The design is saved. Confirm the electricity price to calculate the final results."
-        : "Finish the assessment so StimaPulse can recommend a system.";
+        ? "The design is saved. Calculate your system to generate the final simulation and proposal."
+        : "Finish the assessment in Studio so StimaPulse can recommend a system.";
 
   return (
     <main className="project-page">
@@ -244,7 +243,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
         ) : canCalculate ? (
           <>
             <h2 id="project-next-title">Calculate the final results</h2>
-            <p className="ws-muted">We simulate a full year with the confirmed electricity price. It uses one calculation from your plan and takes about two minutes.</p>
+            <p className="ws-muted">Simulate a full year of 8,760-hour hourly energy dispatch and lifetime financial returns.</p>
             <RequestRunButton scenarioId={scenario.id} tariffPreset={tariffPreset} />
           </>
         ) : (
@@ -259,21 +258,6 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
         <ResultProgress active={followed ? ["queued", "running"].includes(followed.status) : hasInFlightRun} resultHref={followed?.status === "succeeded" && followed.outputs ? `/workspace/projects/${scenario.id}/report/${followed.id}` : undefined} />
         {followed && ["failed", "cancelled"].includes(followed.status) && <p role="alert">{followed.status === "failed" ? "This calculation could not finish. Your inputs are saved. Review them and calculate again." : "Calculation stopped. Your inputs remain saved."} <Link href={`/workspace/studio?scenario=${scenario.id}`}>Review in Studio</Link></p>}
       </section>
-
-      <details className="project-details project-workflow-disclosure">
-        <summary>How Design Studio, Full Assessment, Proposal, and Supplier Quotes fit together</summary>
-        <div className="project-details-body">
-          <WorkflowStagesGuide
-            scenarioId={scenario.id}
-            hasDraft={Boolean(scenario.draft)}
-            hasAuthoritativeRun={Boolean(outputs && run?.authority === "authoritative")}
-            hasEstimate={Boolean(latestEstimate)}
-            inFlight={inFlight}
-            proposalHref={hasRecommendation && nextStep.kind === "review-recommendation" ? nextStep.proposal.href : null}
-            canCalculate={canCalculate}
-          />
-        </div>
-      </details>
 
       <section className="project-panel" id="recommendation" aria-labelledby="project-glance-title">
         <div className="project-panel-head">
@@ -300,10 +284,9 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
         )}
 
         {shown && (
-          <details className="advanced-disclosure project-section-actions">
-            <summary>Energy and savings details</summary>
-            <div className="recommendation-group">
-              <h3 className="recommendation-group-title">Daily energy</h3>
+          <div className="project-energy-metrics">
+            <div className="project-energy-metrics-group">
+              <h3>Daily energy</h3>
               <dl className="client-summary">
                 <div><dt>Daily demand served</dt><dd>{(shown.outputs.dispatch.loadKwhDay + shown.outputs.dispatch.evKwhDay).toFixed(1)} kWh</dd></div>
                 <div><dt>Renewable contribution</dt><dd>{shown.outputs.dispatch.renewableFrac === null ? "Not available" : `${(shown.outputs.dispatch.renewableFrac * 100).toFixed(0)}%`}</dd></div>
@@ -312,8 +295,8 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
               </dl>
             </div>
             {shown.outputs.financial.baselineCostDayMinor > 0 && (
-              <div className="recommendation-group">
-                <h3 className="recommendation-group-title">Savings over time (estimate)</h3>
+              <div className="project-energy-metrics-group">
+                <h3>Savings over time (estimate)</h3>
                 <dl className="client-summary">
                   <div><dt>Estimated daily saving</dt><dd>{money(shown.outputs.financial.savingsDayMinor)}</dd></div>
                   <div><dt>Estimated annual saving</dt><dd>{money(shown.outputs.financial.savingsDayMinor * 365)}</dd></div>
@@ -322,7 +305,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
                 </dl>
               </div>
             )}
-          </details>
+          </div>
         )}
 
         {shown && shown.outputs.warnings.length > 0 && (
@@ -367,7 +350,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
         {hasRecommendation && (
           <details className="calculate-again">
             <summary className="secondary-button">Calculate again</summary>
-            <p className="ws-muted">Confirm the electricity price, then start a new final calculation. Your current results stay in the history.</p>
+            <p className="ws-muted">Start a new final calculation using your latest Studio inputs. Your current results stay in the history.</p>
             <RequestRunButton scenarioId={scenario.id} tariffPreset={tariffPreset} />
           </details>
         )}

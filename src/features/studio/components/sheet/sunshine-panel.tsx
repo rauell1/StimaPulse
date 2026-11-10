@@ -134,51 +134,44 @@ export function SunshinePanel({ draft, site, onSunshineChange, countyStatus }: P
       </div>
 
       <details className="studio-details">
-        <summary>Edit monthly sunshine hours (Jan to Dec)</summary>
+        <summary>Monthly satellite solar hours and daytime temperatures (12-month record)</summary>
         <div className="studio-details-body">
           <div className="studio-hour-grid">
             {monthly.map((psh, month) => (
-              <label key={month}>
-                <span>{MONTH_NAMES[month]?.slice(0, 3)}</span>
-                <input
-                  type="number"
-                  min={0}
-                  max={14}
-                  step={0.05}
-                  value={psh}
-                  onChange={event => setMonth(month, Number(event.target.value) || 0)}
-                />
-              </label>
-            ))}
-          </div>
-        </div>
-      </details>
-
-      <details className="studio-details">
-        <summary>Edit monthly daytime ambient temperature (Jan to Dec)</summary>
-        <div className="studio-details-body">
-          <div className="studio-hour-grid">
-            {temps.map((temp, month) => (
-              <label key={month}>
-                <span>{MONTH_NAMES[month]?.slice(0, 3)} (°C)</span>
-                <input
-                  type="number"
-                  min={-20}
-                  max={55}
-                  step={0.5}
-                  value={temp}
-                  onChange={event => {
-                    const next = [...temps];
-                    next[month] = Number(event.target.value) || 0;
-                    onSunshineChange({
-                      monthlyAmbientTempC: next,
-                      solarSource: "user-input",
-                      solarDatasetVersion: "manual",
-                      solarStudy: null,
-                    });
-                  }}
-                />
-              </label>
+              <div key={month} className="studio-month-cell">
+                <strong>{MONTH_NAMES[month]?.slice(0, 3)}</strong>
+                <label>
+                  <span>Sun (h)</span>
+                  <input
+                    type="number"
+                    min={0}
+                    max={14}
+                    step={0.05}
+                    value={psh}
+                    onChange={event => setMonth(month, Number(event.target.value) || 0)}
+                  />
+                </label>
+                <label>
+                  <span>Temp (°C)</span>
+                  <input
+                    type="number"
+                    min={-20}
+                    max={55}
+                    step={0.5}
+                    value={temps[month] ?? 25}
+                    onChange={event => {
+                      const next = [...temps];
+                      next[month] = Number(event.target.value) || 0;
+                      onSunshineChange({
+                        monthlyAmbientTempC: next,
+                        solarSource: "user-input",
+                        solarDatasetVersion: "manual",
+                        solarStudy: null,
+                      });
+                    }}
+                  />
+                </label>
+              </div>
             ))}
           </div>
         </div>
