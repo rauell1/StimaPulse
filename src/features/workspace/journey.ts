@@ -4,15 +4,13 @@ import { nextStepFor, type ScenarioNextStep } from "./next-step";
  * The one path every project follows, named the same way on every page:
  * Home, the project cards, the project pages and the Design studio.
  *
- *   1 Design    draw the site and shape the system (Design studio)
- *   2 Details   optional: fine-tune every input (full assessment)
- *   3 Results   the final calculation with confirmed prices
- *   4 Proposal  the document for the client, board or lender
- *   5 Quotes    supplier quotes on the same equipment list
+ *   1 Design    draw the site, size equipment and run live simulation in Studio
+ *   2 Results   the final calculation with confirmed prices
+ *   3 Proposal  the document for the client, board or lender
+ *   4 Quotes    supplier quotes on the same equipment list
  */
 export const JOURNEY_STAGES = [
-  { id: "design", label: "Design", hint: "Site, power use and system" },
-  { id: "details", label: "Details", hint: "Fine-tune engineering inputs" },
+  { id: "design", label: "Design", hint: "Site, power use and system in Studio" },
   { id: "results", label: "Results", hint: "The final calculation" },
   { id: "proposal", label: "Proposal", hint: "For the client" },
   { id: "quotes", label: "Quotes", hint: "From suppliers" },
@@ -31,10 +29,10 @@ export interface JourneyPosition {
   status: string;
 }
 
-export function journeyHrefs(scenarioId: string, proposalRunId: string | null): Record<JourneyStageId, string | null> {
+export function journeyHrefs(scenarioId: string, proposalRunId: string | null): Record<JourneyStageId | "details", string | null> {
   return {
     design: `/workspace/studio?scenario=${scenarioId}`,
-    details: `/workspace/projects/${scenarioId}/assessment`,
+    details: `/workspace/studio?scenario=${scenarioId}`,
     results: proposalRunId ? `/workspace/projects/${scenarioId}/report/${proposalRunId}` : `/workspace/projects/${scenarioId}#calculate`,
     proposal: proposalRunId ? `/workspace/projects/${scenarioId}/proposal/${proposalRunId}` : null,
     quotes: `/workspace/decisions?section=procurement&scenario=${scenarioId}`,
@@ -51,21 +49,21 @@ export function positionFor(scenarioId: string, step: ScenarioNextStep): Journey
     case "review-recommendation":
       return {
         current: "proposal",
-        states: { design: "done", details: "optional", results: "done", proposal: "current", quotes: "todo" },
+        states: { design: "done", results: "done", proposal: "current", quotes: "todo" },
         next: { label: "Open the proposal", href: step.proposal.href },
         status: "Results ready",
       };
     case "calculation-in-progress":
       return {
         current: "results",
-        states: { design: "done", details: "optional", results: "current", proposal: "todo", quotes: "todo" },
+        states: { design: "done", results: "current", proposal: "todo", quotes: "todo" },
         next: { label: "See the progress", href: `/workspace/projects/${scenarioId}` },
         status: "Calculating the results",
       };
     case "continue-assessment":
       return {
         current: "results",
-        states: { design: "done", details: "optional", results: "current", proposal: "todo", quotes: "todo" },
+        states: { design: "done", results: "current", proposal: "todo", quotes: "todo" },
         next: { label: "Calculate the results", href: `/workspace/projects/${scenarioId}#calculate` },
         status: "Designed, not calculated yet",
       };

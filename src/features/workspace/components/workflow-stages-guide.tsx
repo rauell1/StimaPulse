@@ -25,20 +25,20 @@ export function WorkflowStagesGuide({
     <section className="workflow-stages-card" aria-labelledby="workflow-guide-heading">
       <div className="workflow-stages-header">
         <div>
-          <span className="workflow-stages-eyebrow">One 5-Step Journey: Design to Quotes</span>
+          <span className="workflow-stages-eyebrow">Project Journey: Design to Quotes</span>
           <h2 id="workflow-guide-heading" className="workflow-stages-title">
-            From Visual Design to Bankable Proposal
+            From Sizing Studio to Bankable Proposal
           </h2>
         </div>
         <details className="workflow-why-details">
-          <summary className="workflow-why-toggle text-link">How the 5 steps fit together</summary>
+          <summary className="workflow-why-toggle text-link">How the project stages fit together</summary>
           <div className="workflow-why-callout" role="note">
             <strong>One continuous project journey:</strong>
             <p>
-              <strong>Steps 1 and 2 (Design &amp; Details)</strong> provide immediate visual roof sizing, equipment catalog pricing, and full-assessment engineering refinements.
+              <strong>Step 1 (Design)</strong> provides calibrated roof sizing, equipment catalog selection, KPLC tariffs, and full 8,760h hourly simulation in the Studio.
             </p>
             <p>
-              <strong>Steps 3, 4 and 5 (Results, Proposal &amp; Quotes)</strong> run the authoritative 8,760-hour simulation across all 365 days of local weather and gazetted KPLC tariffs, then unlock the client proposal and supplier RFQ tender.
+              <strong>Steps 2, 3 and 4 (Results, Proposal &amp; Quotes)</strong> deliver the final authoritative report, client proposal document, and supplier RFQ tender.
             </p>
           </div>
         </details>
@@ -119,10 +119,10 @@ export function WorkflowStagesGuide({
               </a>
             ) : (
               <Link
-                href={`/workspace/projects/${scenarioId}/assessment`}
+                href={`/workspace/studio?scenario=${scenarioId}`}
                 className="secondary-button"
               >
-                Complete Assessment Inputs
+                Refine Inputs in Studio
               </Link>
             )}
           </div>

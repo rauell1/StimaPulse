@@ -217,9 +217,6 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
           <Link className="secondary-button" href={`/workspace/studio?scenario=${scenario.id}`}>
             Open in Studio
           </Link>
-          <Link className="secondary-button" href={`/workspace/projects/${scenario.id}/assessment`}>
-            Edit inputs
-          </Link>
           <ScenarioActions scenarioId={scenario.id} canDelete={canDelete} />
         </div>
       </header>
@@ -255,12 +252,12 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
             <h2 id="project-next-title">{nextStepCopy.heading}</h2>
             <p className="ws-muted">{nextStepCopy.body}</p>
             <div className="scenario-toolbar">
-              <Link className="primary-button" href={`/workspace/projects/${scenario.id}/assessment`}>Continue assessment →</Link>
+              <Link className="primary-button" href={`/workspace/studio?scenario=${scenario.id}`}>Open in Studio →</Link>
             </div>
           </>
         )}
         <ResultProgress active={followed ? ["queued", "running"].includes(followed.status) : hasInFlightRun} resultHref={followed?.status === "succeeded" && followed.outputs ? `/workspace/projects/${scenario.id}/report/${followed.id}` : undefined} />
-        {followed && ["failed", "cancelled"].includes(followed.status) && <p role="alert">{followed.status === "failed" ? "This calculation could not finish. Your inputs are saved. Review them and calculate again." : "Calculation stopped. Your inputs remain saved."} <Link href={`/workspace/projects/${scenario.id}/assessment`}>Review and retry</Link></p>}
+        {followed && ["failed", "cancelled"].includes(followed.status) && <p role="alert">{followed.status === "failed" ? "This calculation could not finish. Your inputs are saved. Review them and calculate again." : "Calculation stopped. Your inputs remain saved."} <Link href={`/workspace/studio?scenario=${scenario.id}`}>Review in Studio</Link></p>}
       </section>
 
       <details className="project-details project-workflow-disclosure">

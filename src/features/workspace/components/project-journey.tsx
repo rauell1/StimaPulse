@@ -70,28 +70,29 @@ export function ProjectJourney({
     };
   }, [tracksScroll, scenarioId]);
 
-  // The same five stages as Home, the project cards and the Design studio
+  // The same four stages as Home, the project cards and the Design studio
   // (features/workspace/journey.ts). The project page is the Results stage.
   const stages = [
     { id: "studio", label: "1. Design", href: `/workspace/studio?scenario=${scenarioId}` },
-    { id: "assessment", label: "2. Details", href: `/workspace/projects/${scenarioId}/assessment` },
     {
       id: "recommendation",
-      label: "3. Results",
+      label: "2. Results",
       // The latest final (authoritative) report; before one exists, the
       // project page, where the results are calculated.
       href: proposalRunId ? `/workspace/projects/${scenarioId}/report/${proposalRunId}` : `/workspace/projects/${scenarioId}`,
     },
     {
       id: "proposal",
-      label: "4. Proposal",
+      label: "3. Proposal",
       // Without a calculated run there is no proposal yet; the step is shown
       // as unavailable rather than silently linking back to site inputs.
       href: proposalRunId ? `/workspace/projects/${scenarioId}/proposal/${proposalRunId}` : null,
     },
-    { id: "delivery", label: "5. Quotes", href: `/workspace/decisions?section=procurement&scenario=${scenarioId}` },
+    { id: "delivery", label: "4. Quotes", href: `/workspace/decisions?section=procurement&scenario=${scenarioId}` },
   ] as const;
-  const currentStage = stages.find((item) => item.id === activeStage)?.label.replace(/^\d+\.\s*/, "") ?? "Results";
+  const currentStage = (activeStage === "studio" || activeStage === "assessment")
+    ? "Design"
+    : stages.find((item) => item.id === activeStage)?.label.replace(/^\d+\.\s*/, "") ?? "Results";
 
   return (
     <div className="project-navigation">

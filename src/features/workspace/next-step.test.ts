@@ -11,8 +11,8 @@ describe("nextStepFor", () => {
   it("returns continue-assessment when the scenario has no finished run", () => {
     expect(nextStepFor({ id: "scenario-1", latestRun: null })).toEqual({
       kind: "continue-assessment",
-      label: "Continue assessment",
-      href: "/workspace/projects/scenario-1/assessment",
+      label: "Continue in Studio",
+      href: "/workspace/studio?scenario=scenario-1",
     });
   });
 
@@ -24,8 +24,8 @@ describe("nextStepFor", () => {
       }),
     ).toEqual({
       kind: "continue-assessment",
-      label: "Continue assessment",
-      href: "/workspace/projects/scenario-1/assessment",
+      label: "Continue in Studio",
+      href: "/workspace/studio?scenario=scenario-1",
     });
   });
 
@@ -134,7 +134,7 @@ describe("presentNextStep", () => {
     const step = nextStepFor({ id: "s1", latestRun: null });
     expect(presentNextStep(step)).toEqual({
       status: "Not calculated yet",
-      primary: { label: "Continue assessment", href: "/workspace/projects/s1/assessment" },
+      primary: { label: "Continue in Studio", href: "/workspace/studio?scenario=s1" },
       secondary: null,
     });
   });

@@ -13,6 +13,6 @@ export default async function PlanPage({
   searchParams: Promise<{ scenario?: string; site?: string }>;
 }) {
   const params = await searchParams;
-  if (params.scenario) permanentRedirect(`/workspace/projects/${encodeURIComponent(params.scenario)}/assessment`);
+  if (params.scenario) permanentRedirect(`/workspace/studio?scenario=${encodeURIComponent(params.scenario)}`);
   redirect(params.site ? `/workspace/studio?site=${encodeURIComponent(params.site)}` : "/workspace/studio");
 }

@@ -17,7 +17,7 @@ export function RequestRunButton({ scenarioId, tariffPreset }: { scenarioId: str
   return (
     <form action={action} className="run-request">
       <input type="hidden" name="scenarioId" value={scenarioId} />
-      <TariffEvidenceFields preset={tariffPreset} changeTariffHref={`/workspace/projects/${scenarioId}/assessment`} />
+      <TariffEvidenceFields preset={tariffPreset} changeTariffHref={`/workspace/studio?scenario=${scenarioId}`} />
       <button className="primary-button" disabled={pending} aria-busy={pending}>
         {pending ? "Preparing your results…" : "Calculate my system"}
       </button>

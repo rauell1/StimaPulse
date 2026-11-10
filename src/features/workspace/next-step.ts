@@ -10,8 +10,8 @@
 export type ScenarioNextStep =
   | {
       kind: "continue-assessment";
-      label: "Continue assessment";
-      /** Resume the guided assessment for this scenario. */
+      label: "Continue in Studio" | "Continue assessment";
+      /** Resume the guided sizing for this scenario. */
       href: string;
     }
   | {
@@ -50,8 +50,8 @@ export function nextStepFor(scenario: {
   if (!run || !run.hasOutputs) {
     return {
       kind: "continue-assessment",
-      label: "Continue assessment",
-      href: `/workspace/projects/${scenario.id}/assessment`,
+      label: "Continue in Studio",
+      href: `/workspace/studio?scenario=${scenario.id}`,
     };
   }
   return {
