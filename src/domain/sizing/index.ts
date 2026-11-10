@@ -239,9 +239,21 @@ function selectArchitecture(request: SizingRequest): Architecture {
 }
 
 function selectPanel(panels: PanelProduct[], watts: number): PanelProduct {
-  return panels.reduce((best, panel) =>
-    Math.abs(panel.watts - watts) < Math.abs(best.watts - watts) ? panel : best,
-  );
+  if (panels.length === 0) throw new Error("No solar panels are available in the catalog.");
+  if (watts <= 0) {
+    return panels.reduce((best, panel) =>
+      panel.price / panel.watts < best.price / best.watts ? panel : best,
+    );
+  }
+  return panels.reduce((best, panel) => {
+    const diff = Math.abs(panel.watts - watts);
+    const bestDiff = Math.abs(best.watts - watts);
+    if (diff < bestDiff) return panel;
+    if (diff === bestDiff) {
+      return panel.price / panel.watts < best.price / best.watts ? panel : best;
+    }
+    return best;
+  });
 }
 
 function selectInverter(
@@ -250,10 +262,11 @@ function selectInverter(
   architecture: Architecture,
   batteryClass?: BatteryClass,
 ): { product: InverterProduct; units: number } {
-  const requiredAcKw = Math.max(
-    1,
-    request.peakLoadKw * 1.25 + request.evConcurrentKw,
-  );
+  const pvAcKwNeeded = request.targetPvKwp && request.targetPvKwp > 0
+    ? request.targetPvKwp / (request.dcAcRatio || 1.25)
+    : 0;
+  const loadAcKwNeeded = request.peakLoadKw * 1.25 + request.evConcurrentKw;
+  const requiredAcKw = Math.max(1, loadAcKwNeeded, pvAcKwNeeded);
   const preferredPhase: Phase =
     request.phase === "auto" ? (requiredAcKw > 12 ? "3P" : "1P") : request.phase;
   if (request.selectedInverterId) {
@@ -311,7 +324,7 @@ function selectInverter(
     combinations = buildCombinations(hybridCandidates);
   }
 
-  combinations.sort((a, b) => a.score - b.score || a.product.ratedAcKw - b.product.ratedAcKw);
+  combinations.sort((a, b) => a.score - b.score || a.units - b.units || b.product.ratedAcKw - a.product.ratedAcKw);
   const selected = combinations[0];
   if (!selected) throw new Error("No compatible inverter configuration is available.");
   return selected;
@@ -418,19 +431,31 @@ function configureBattery(
     if (requiredModules > candidate.maxModulesPerBank * candidate.maxBanks) {
       return null;
     }
-    return {
-      modulesPerBank: Math.min(requiredModules, candidate.maxModulesPerBank),
-      banks: Math.ceil(requiredModules / candidate.maxModulesPerBank),
-    };
+    const banks = Math.max(1, Math.ceil(requiredModules / candidate.maxModulesPerBank));
+    const modulesPerBank = Math.max(
+      candidate.minModulesPerBank,
+      Math.ceil(requiredModules / banks),
+    );
+    if (banks > candidate.maxBanks || modulesPerBank > candidate.maxModulesPerBank) {
+      return null;
+    }
+    return { banks, modulesPerBank };
   };
 
-  // Catalog order is the preference order, so a small system keeps picking
-  // the same product it always has. Falling through to later products only
-  // happens where the earlier ones physically cannot carry the energy
-  // target, which previously failed the whole sizing run.
+  // When a preferred brand is requested, try matching candidates first.
+  // Otherwise catalog order is the preference order, preserving calibrated
+  // reference products for standard designs and falling through to higher-capacity
+  // commercial products when the energy target exceeds what earlier products can carry.
+  const orderedCandidates = request.preferredBrand !== "auto"
+    ? [
+        ...compatible.filter((c) => c.brand.toLowerCase() === request.preferredBrand.toLowerCase()),
+        ...compatible.filter((c) => c.brand.toLowerCase() !== request.preferredBrand.toLowerCase()),
+      ]
+    : compatible;
+
   let product: BatteryProduct | undefined;
   let layout: { banks: number; modulesPerBank: number } | undefined;
-  for (const candidate of compatible) {
+  for (const candidate of orderedCandidates) {
     const candidateLayout = layoutFor(candidate);
     if (candidateLayout) {
       product = candidate;

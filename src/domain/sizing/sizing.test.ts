@@ -304,4 +304,37 @@ describe("system lots scale with the site", () => {
     expect(result.pv.panelCount).toBe(20);
     expect(result.equipmentCompatibility?.some(c => c.status === "fail" && /site area limit/i.test(c.message))).toBe(true);
   });
+
+  it("selects lowest price-per-watt panel when no target wattage is provided", () => {
+    const result = sizeSystem({
+      ...DEFAULT_SIZING_REQUEST,
+      panelWatts: 0,
+    });
+    expect(result.pv.panel.id).toBe("jinko-580");
+  });
+
+  it("sizes inverter AC capacity to accommodate large PV arrays without throttling", () => {
+    const result = sizeSystem({
+      ...DEFAULT_SIZING_REQUEST,
+      peakLoadKw: 5,
+      targetPvKwp: 80,
+      dcAcRatio: 1.25,
+      phase: "3P",
+    });
+    expect(result.inverter.acKw).toBeGreaterThanOrEqual(80 / 1.25);
+    expect(result.pv.actualKwp).toBeGreaterThanOrEqual(75);
+  });
+
+  it("prioritizes user preferred brand when sizing battery storage", () => {
+    const result = sizeSystem({
+      ...DEFAULT_SIZING_REQUEST,
+      preferredBrand: "Maqbul",
+      phase: "1P",
+      essentialLoadKw: 3,
+      backupHours: 3,
+    });
+    if (result.battery.product) {
+      expect(result.battery.product.brand).toBe("Maqbul");
+    }
+  });
 });

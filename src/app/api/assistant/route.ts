@@ -96,7 +96,13 @@ export async function POST(request: Request): Promise<Response> {
   let streamFailed = false;
   const reportFailure = (error: unknown) => {
     const failure = assistantFailure(error);
-    logger.error("assistant generation failed", { reference, phase, model: modelName, code: failure.code, providerStatus: failure.providerStatus });
+    logger.error("assistant generation failed", {
+      reference,
+      phase,
+      model: modelName,
+      code: failure.code,
+      providerStatus: failure.providerStatus,
+    });
     return { ...failure, error: `${failure.error} Reference: ${reference}` };
   };
 
