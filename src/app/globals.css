@@ -18,15 +18,15 @@
   --soft:#f0f3f1;
   --wash:var(--soft);
   --acid:#48a97c;
-  --acid-deep:#275d4a;
+  --acid-deep:#2d6a54;
   --lime:var(--acid);
-  --moss:#275d4a;
-  --moss-tint:#275d4a14;
-  --moss-ring:#275d4a33;
+  --moss:#2d6a54;
+  --moss-tint:#2d6a5414;
+  --moss-ring:#2d6a5433;
   /* Dark green blocks (panels, active states, dark buttons): dark in both themes. */
   --panel:#13241f;
   /* Moss behind white text; --moss itself lightens in dark mode for text and lines. */
-  --moss-fill:#275d4a;
+  --moss-fill:#2d6a54;
   /* Text on lime (acid) buttons and badges, in both themes. */
   --on-acid:#ffffff;
   /* Chart series (src/domain/chart-palette.ts); a data palette, not brand colours. */
@@ -153,13 +153,13 @@
   --soft:#f0f3f1;
   --wash:var(--soft);
   --acid:#48a97c;
-  --acid-deep:#275d4a;
+  --acid-deep:#2d6a54;
   --lime:var(--acid);
-  --moss:#275d4a;
-  --moss-tint:#275d4a14;
-  --moss-ring:#275d4a33;
+  --moss:#2d6a54;
+  --moss-tint:#2d6a5414;
+  --moss-ring:#2d6a5433;
   --panel:#13241f;
-  --moss-fill:#275d4a;
+  --moss-fill:#2d6a54;
   --on-acid:#ffffff;
   --series-solar:#eda100;
   --series-battery:#1baf7a;
@@ -234,7 +234,7 @@ body > main { flex:1 0 auto; }
 .eyebrow { display:flex; align-items:center; gap:9px; margin:0 0 20px; text-transform:uppercase; letter-spacing:.13em; font-size:var(--text-3xs); font-weight:800; color:var(--moss); }
 .eyebrow span { width:7px; height:7px; border-radius:50%; background:var(--acid); box-shadow:0 0 0 4px color-mix(in srgb,var(--acid) 25%,transparent); }
 .primary-button { display:inline-flex; min-height:44px; align-items:center; justify-content:center; text-align:center; padding:12px 22px; border:1px solid var(--moss-fill); border-radius:var(--radius-sm); background:var(--moss-fill); font-size:var(--text-sm); font-weight:700; box-shadow:0 1px 4px rgba(39,93,74,0.18); color:#ffffff; text-decoration:none; cursor:pointer; transition:background .15s ease,border-color .15s ease,transform .15s ease; box-sizing:border-box; max-width:100%; }
-.primary-button:hover { background:#1e4738; border-color:#1e4738; transform:translateY(-1px); box-shadow:0 4px 12px rgba(39,93,74,0.24); }
+.primary-button:hover { background:#235543; border-color:#235543; transform:translateY(-1px); box-shadow:0 4px 12px rgba(45,106,84,0.22); }
 .primary-button:disabled,.secondary-button:disabled{opacity:.58;cursor:not-allowed;transform:none;box-shadow:none}
 .primary-button:focus-visible,.nav-cta:focus-visible{outline-color:var(--acid)}
 .primary-button span,.text-link span { margin-left:14px; }
