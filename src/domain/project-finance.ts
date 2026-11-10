@@ -198,9 +198,15 @@ export function loanCoverage(input: {
 }
 
 /**
- * Kenya Income Tax Act Section 15 & Second Schedule Investment Allowance:
- * 100% first-year capital deduction for commercial and industrial clean energy equipment.
- * Corporate income tax rate in Kenya: 30%.
+ * First-year tax saving from an investment allowance on the capital cost.
+ *
+ * NOT YET VERIFIED FOR CUSTOMER USE. The defaults assume a 100% first-year
+ * deduction at a 30% corporate rate. The Second Schedule rate for machinery
+ * has changed across recent Finance Acts (50% in the first year has applied
+ * to most taxpayers, with 100% reserved for qualifying large investments),
+ * and whether a solar plant qualifies depends on the taxpayer. Pass the rate
+ * a tax adviser has confirmed for the customer, and do not show the default
+ * figure in a proposal.
  */
 export interface KenyaTaxShieldSummary {
   eligibleCapexMinor: number;
