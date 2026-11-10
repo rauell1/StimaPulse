@@ -42,6 +42,16 @@ it("asks for another name when the project name is taken", async () => {
   expect(mocks.save).not.toHaveBeenCalled();
 });
 
+it("asks for another name when Neon throws a direct NeonDbError on batch call", async () => {
+  mocks.batch.mockRejectedValue(Object.assign(
+    new Error('duplicate key value violates unique constraint "sites_org_name_unique"'),
+    { code: "23505", constraint: "sites_org_name_unique" },
+  ));
+  const result = await saveStudioProjectAction({ projectName: "Taken Direct", draft });
+  expect(result.nameError).toContain("already exists");
+  expect(mocks.save).not.toHaveBeenCalled();
+});
+
 it("removes the new project when the assessment cannot be saved", async () => {
   mocks.save.mockResolvedValue({ error: "Review the energy inputs before calculating." });
   const result = await saveStudioProjectAction({ projectName: "Kisumu clinic", draft });

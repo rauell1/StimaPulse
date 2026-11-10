@@ -86,6 +86,7 @@ export async function saveStudioProjectAction(input: unknown): Promise<StudioSav
   const siteId = existingSiteId ?? crypto.randomUUID();
   if (!existingSiteId) {
     try {
+      const isWater = Boolean(draft.measuredLoadSource?.toLowerCase().includes("pump"));
       await db().batch([
         db().insert(sites).values({
           id: siteId,
@@ -97,18 +98,21 @@ export async function saveStudioProjectAction(input: unknown): Promise<StudioSav
           gridEnabled: draft.gridAvailable,
           solarEnabled: true,
           evChargingEnabled: draft.evChargerCount > 0,
-          waterPumpingEnabled: false,
-          waterSourceType: null,
+          waterPumpingEnabled: isWater,
+          waterSourceType: isWater ? "borehole" : null,
         }),
         db().insert(auditEvents).values({ organizationId, authUserId: session.user.id, action: "site.create", subjectType: "site", subjectId: siteId, metadata: { source: "design-studio" } }),
       ]);
     } catch (error) {
-      if (isUniqueViolation(error, "sites_org_name_unique")) {
+      if (isUniqueViolation(error, "sites_org_name_unique") || isUniqueViolation(error)) {
         const message = "A project with that name already exists. Choose another name.";
         return { error: message, nameError: message };
       }
       logger.error("studio: project create failed", { reason: error instanceof Error ? error.message : "unknown" });
-      return { error: "We couldn't save the project. Please try again." };
+      const userMessage = error instanceof Error && error.message && !error.message.includes("\n")
+        ? error.message
+        : "We couldn't save the project. Please try again.";
+      return { error: userMessage };
     }
   }
 

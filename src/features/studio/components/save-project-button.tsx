@@ -70,7 +70,7 @@ export function SaveProjectButton({
             </button>
             <button type="button" className="studio-button-quiet" onClick={() => { setOpen(false); setError(null); }}>Cancel</button>
           </div>
-          <p className="studio-note">Saved to your organization&apos;s projects. You confirm the electricity price and calculate the final results from there.</p>
+          <p className="studio-note">Saved to your organization&apos;s projects. You can run the 8,760h calculation and create client proposals from there.</p>
         </form>
       )}
     </div>

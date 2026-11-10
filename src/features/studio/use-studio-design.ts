@@ -96,13 +96,6 @@ export function useStudioDesign({
   initialMode,
 }: UseStudioDesignOptions) {
   const isExplicitNew = Boolean(isNewSession || initialArchitecture || initialMode);
-  const defaultModeName = initialArchitecture === "grid-tied"
-    ? "New Grid-Tied Solar Project"
-    : initialArchitecture === "hybrid"
-      ? "New Hybrid Solar Project"
-      : initialMode === "water-pumping"
-        ? "New Solar Water Pumping Project"
-        : "";
 
   const initialBaseDraft: PlanDraft = useMemo(() => {
     if (!isExplicitNew) return initialDraft;
@@ -147,8 +140,8 @@ export function useStudioDesign({
   const effectiveSiteId = loadedProject?.siteId ?? initialSite?.id;
   const effectiveCustomer = customer ?? initialSite?.customer ?? loadedProject?.customer ?? null;
   const [site, setSite] = useState<StudioSite>({
-    projectName: loadedProject?.name ?? initialSite?.name ?? defaultModeName,
-    siteName: loadedProject?.siteName ?? initialSite?.name ?? defaultModeName,
+    projectName: loadedProject?.name ?? initialSite?.name ?? "",
+    siteName: loadedProject?.siteName ?? initialSite?.name ?? "",
     countySlug: loadedProject?.draft?.countySlug ?? null,
     surface: loadedProject?.draft?.siteSurface ?? (initialMode === "water-pumping" ? "ground" : "rooftop"),
     ring: loadedProject?.draft?.siteRing ?? [],
