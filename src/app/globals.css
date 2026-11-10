@@ -12,13 +12,13 @@
   --line:#dce3de;
   --line-strong:#cfd8d3;
   --line-input:#b8c4be;
-  --paper:#f5f4ed;
+  --paper:#f8faf9;
   --surface:#fff;
-  --surface-muted:#fafbf8;
-  --soft:#eef2ed;
+  --surface-muted:#f7f9f8;
+  --soft:#f0f3f1;
   --wash:var(--soft);
-  --acid:#d9f95f;
-  --acid-deep:#a8bf2a;
+  --acid:#34d399;
+  --acid-deep:#059669;
   --lime:var(--acid);
   --moss:#275d4a;
   --moss-tint:#275d4a14;
@@ -112,7 +112,7 @@
     --surface:#16201c;
     --surface-muted:#131c18;
     --soft:#1d2a25;
-    --acid-deep:#c3df4a;
+    --acid-deep:#34d399;
     --moss:#8fd3b2;
     --moss-tint:#8fd3b21f;
     --moss-ring:#8fd3b247;
@@ -147,13 +147,13 @@
   --line:#dce3de;
   --line-strong:#cfd8d3;
   --line-input:#b8c4be;
-  --paper:#f5f4ed;
+  --paper:#f8faf9;
   --surface:#fff;
-  --surface-muted:#fafbf8;
-  --soft:#eef2ed;
+  --surface-muted:#f7f9f8;
+  --soft:#f0f3f1;
   --wash:var(--soft);
-  --acid:#d9f95f;
-  --acid-deep:#a8bf2a;
+  --acid:#34d399;
+  --acid-deep:#059669;
   --lime:var(--acid);
   --moss:#275d4a;
   --moss-tint:#275d4a14;
@@ -232,9 +232,9 @@ body > main { flex:1 0 auto; }
    the marketing pages moved to public.module.css and none of those rules
    matched an element any more. */
 .eyebrow { display:flex; align-items:center; gap:9px; margin:0 0 20px; text-transform:uppercase; letter-spacing:.13em; font-size:var(--text-3xs); font-weight:800; color:var(--moss); }
-.eyebrow span { width:7px; height:7px; border-radius:50%; background:var(--acid); box-shadow:0 0 0 4px #84a61a21; }
-.primary-button { display:inline-flex; min-height:44px; align-items:center; justify-content:center; text-align:center; padding:12px 21px; border:0; border-radius:var(--radius-sm); background:var(--acid); font-size:var(--text-sm); font-weight:800; box-shadow:0 8px 24px #4e631624; color:#000; text-decoration:none; cursor:pointer; transition:transform .2s cubic-bezier(.16,1,.3,1),box-shadow .2s cubic-bezier(.16,1,.3,1),filter .2s ease; box-sizing:border-box; max-width:100%; }
-.primary-button:hover { transform: translateY(-1px); box-shadow: 0 12px 32px #4e631633; filter: brightness(1.03); }
+.eyebrow span { width:7px; height:7px; border-radius:50%; background:var(--acid); box-shadow:0 0 0 4px color-mix(in srgb,var(--acid) 25%,transparent); }
+.primary-button { display:inline-flex; min-height:44px; align-items:center; justify-content:center; text-align:center; padding:12px 21px; border:0; border-radius:var(--radius-sm); background:var(--acid); font-size:var(--text-sm); font-weight:800; box-shadow:0 4px 14px rgba(39,93,74,0.16); color:var(--on-acid); text-decoration:none; cursor:pointer; transition:transform .2s cubic-bezier(.16,1,.3,1),box-shadow .2s cubic-bezier(.16,1,.3,1),filter .2s ease; box-sizing:border-box; max-width:100%; }
+.primary-button:hover { transform: translateY(-1px); box-shadow: 0 8px 22px rgba(39,93,74,0.24); filter: brightness(1.03); }
 .primary-button:disabled,.secondary-button:disabled{opacity:.58;cursor:not-allowed;transform:none;box-shadow:none}
 .primary-button:focus-visible,.nav-cta:focus-visible{outline-color:var(--acid)}
 .primary-button span,.text-link span { margin-left:14px; }
