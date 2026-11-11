@@ -87,8 +87,13 @@ describe("sizing reference case (vs. source workbook)", () => {
     );
     // round(preVat+vat) can differ from round(preVat)+round(vat) by 1.
     expect(Math.abs(s.cost.total - (s.cost.preVat + s.cost.vat))).toBeLessThanOrEqual(1);
-    // Regression pin on the fully-derived budgetary total (KES).
-    expect(s.cost.total).toBe(8887816);
+    // Fully derived budgetary total (KES), recomputed outside the engine:
+    // equipment 105 x 11,900 + 708,000 + 24 x 132,500 + 2 x 95,000 = 5,327,500;
+    // BOS 1,627,233 (line items, incl. 16 m of 35 mm² DC cable at 843/m);
+    // installation 10% = 695,473; pre-VAT 7,650,206; VAT 16% = 1,224,033.
+    expect(s.cost.equipment).toBe(5327500);
+    expect(s.cost.bos).toBe(1627233);
+    expect(s.cost.total).toBe(8874239);
   });
 
   it("is deterministic", () => {

@@ -37,6 +37,8 @@ export function extractScheduleRates(profile: ReviewedTariffProfile, allIn: bool
       profile.structure.demandChargeMinorPerKwMonth > 0
         ? profile.structure.demandChargeMinorPerKwMonth / 100
         : null,
+    // Kenya Power schedules bill demand per kVA of maximum demand.
+    demandChargeUnit: "kVA" as const,
   };
 }
 

@@ -113,3 +113,19 @@ def test_rejects_invalid_power_and_grid_arbitrage_tariffs():
             ),
             grid=Grid(import_limit_kw=100, export_limit_kw=100),
         )
+
+
+def test_opening_charge_is_not_a_free_saving():
+    # Hand derivation: 5 kWh opening charge (50% of 10 kWh), lossless battery.
+    # Serving the 5 kWh load at 50/kWh from the battery is only allowed if the
+    # battery is refilled before the end of the horizon, at 10/kWh, so the
+    # least cost is 5 x 10 = 50. Draining the opening charge would cost 0.
+    request = request_for(solar_kw=[0, 0], load_kw=[5, 0], import_price=[50, 10])
+    request.battery.initial_soc_frac = 0.5
+
+    response = optimize_dispatch(request)
+
+    assert response.status == "success"
+    assert response.total_cost == pytest.approx(50)
+    assert response.dispatch[-1].battery_soc_kwh >= 5 - 1e-6
+

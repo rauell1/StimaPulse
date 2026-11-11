@@ -377,3 +377,16 @@ describe("system lots scale with the site", () => {
     }
   });
 });
+
+describe("cable reference data", () => {
+  it("prices thicker copper cable no lower than thinner cable", () => {
+    // Copper content rises with cross-section, so price per metre must not
+    // fall as size rises. The source's 35 mm² figure (1,508) broke this.
+    const cables = DEFAULT_SIZING_CATALOG.cables;
+    for (let i = 1; i < cables.length; i++) {
+      expect(cables[i].dcPricePerMeter).toBeGreaterThanOrEqual(cables[i - 1].dcPricePerMeter);
+    }
+    // 35 mm² interpolated by cross-section: 754 + (977 - 754) x 10/25 = 843.
+    expect(cables.find(c => c.sizeMm2 === 35)?.dcPricePerMeter).toBe(843);
+  });
+});

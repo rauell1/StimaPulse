@@ -13,7 +13,7 @@ import { logger } from "@/lib/observability/logger";
  * solar-resource cases) so the base case and the bars agree. Neither is
  * allowed to fail the run: a problem here only leaves them unsaved.
  */
-export function runEngineeringReview(inputs: PreviewInputs, preview: PreviewResult, annual: AnnualSimulationResult, solarOverride?: SolarHour[]): Pick<PreviewResult, "designAssessment" | "sensitivity"> {
+export function runEngineeringReview(inputs: PreviewInputs, preview: PreviewResult, annual: AnnualSimulationResult, solarOverride?: SolarHour[], monthlySolar?: SolarHour[][]): Pick<PreviewResult, "designAssessment" | "sensitivity"> {
   const review: Pick<PreviewResult, "designAssessment" | "sensitivity"> = {};
   try {
     const generator = generatorStats(annual.intervals, inputs.generator?.ratedKw ?? 0, annual.metadata.intervalCount);
@@ -24,7 +24,12 @@ export function runEngineeringReview(inputs: PreviewInputs, preview: PreviewResu
   if (inputs.engineeringSizing) {
     try {
       review.sensitivity = runSensitivity(inputs, inputs.engineeringSizing, preview.financial, (perturbed, solarScale) =>
-        runAuthoritativeServer(perturbed, undefined, solarOverride && scaleSolar(solarOverride, solarScale, perturbed.inverter.acKw)).financial);
+        runAuthoritativeServer(
+          perturbed,
+          undefined,
+          solarOverride && scaleSolar(solarOverride, solarScale, perturbed.inverter.acKw),
+          monthlySolar?.map(month => scaleSolar(month, solarScale, perturbed.inverter.acKw)),
+        ).financial);
     } catch (error) {
       logger.warn("run.sensitivity.skipped", { error: error instanceof Error ? error.message : "unknown" });
     }

@@ -6,7 +6,7 @@
  * 2. Hydraulic energy & motor electrical power matching.
  * 3. Solar PV array sizing with peak sun hours and regional thermal/soiling derating.
  * 4. Elevated tank storage vs. battery trade-off with autonomy sizing.
- * 5. Levelized Cost of Water (LCOW per m³) and diesel genset fuel displacement.
+ * 5. Levelized Cost of Water (discounted LCOW per m³) and diesel genset fuel displacement.
  */
 
 export interface WaterPumpingInputs {
@@ -42,6 +42,12 @@ export interface WaterPumpingInputs {
   capexMinor?: number;
   /** Project lifespan in years (defaults to 20) */
   projectYears?: number;
+  /** Real discount rate for the levelized cost of water (fraction, defaults to 0.10) */
+  discountRateFrac?: number;
+  /** Annual O&M as a fraction of CAPEX (defaults to 0.02) */
+  annualOmFracOfCapex?: number;
+  /** Diesel a genset burns per kWh delivered (L/kWh, defaults to 0.3, the platform's generator figure) */
+  dieselLitersPerKwh?: number;
   /** Seasonal groundwater drop during dry season (m, optional, e.g. 5-15m in ASAL counties) */
   seasonalWaterTableDropM?: number;
 }
@@ -84,7 +90,10 @@ export interface WaterPumpingResult {
   dieselDisplacedLitersYear: number;
   /** Annual avoided CO2 emissions vs diesel genset baseline (kg CO2e/year) */
   co2AvoidedKgYear: number;
-  /** Levelized Cost of Water (minor units per m³) */
+  /**
+   * Levelized Cost of Water (minor units per m³): discounted lifetime cost
+   * (CAPEX plus O&M) divided by discounted lifetime water volume.
+   */
   lcowMinorPerM3: number | null;
   /** Solar fraction (always 100% for direct solar-to-water systems) */
   solarFraction: number;
@@ -133,7 +142,10 @@ export function sizeWaterPumpingSystem(inputs: WaterPumpingInputs): WaterPumping
   const pumpEff = Math.max(0.3, Math.min(0.95, inputs.pumpEfficiency ?? 0.70));
   const motorEff = Math.max(0.5, Math.min(0.98, inputs.motorEfficiency ?? 0.90));
   const pvDerate = Math.max(0.5, Math.min(0.95, inputs.pvDerateFrac ?? 0.80));
-  const projectYears = inputs.projectYears ?? 20;
+  const projectYears = Math.max(1, Math.round(inputs.projectYears ?? 20));
+  const discountRateFrac = Math.max(0, Math.min(0.5, inputs.discountRateFrac ?? 0.1));
+  const annualOmFrac = Math.max(0, Math.min(0.5, inputs.annualOmFracOfCapex ?? 0.02));
+  const dieselLitersPerKwh = Math.max(0.1, Math.min(2, inputs.dieselLitersPerKwh ?? 0.3));
 
   // 1. Operating window & design flow
   // Direct solar pumps run during effective sun hours (peak sun hours)
@@ -170,8 +182,8 @@ export function sizeWaterPumpingSystem(inputs: WaterPumpingInputs): WaterPumping
   const annualEnergyKwh = dailyEnergyKwh * 365;
   const specificEnergyKwhPerM3 = dailyDemandM3 > 0 ? dailyEnergyKwh / dailyDemandM3 : 0;
 
-  // 7. Diesel Displacement (typical small genset consumes 0.45 liters per kWh generated)
-  const dieselDisplacedLitersYear = Math.round(annualEnergyKwh * 0.45);
+  // 7. Diesel Displacement (genset litres per kWh delivered; same default as the main engine)
+  const dieselDisplacedLitersYear = Math.round(annualEnergyKwh * dieselLitersPerKwh);
   // 1 liter diesel = ~2.68 kg CO2
   const co2AvoidedKgYear = Math.round(dieselDisplacedLitersYear * 2.68);
 
@@ -179,10 +191,13 @@ export function sizeWaterPumpingSystem(inputs: WaterPumpingInputs): WaterPumping
   let lcowMinorPerM3: number | null = null;
   const capexMinor = inputs.capexMinor ?? 0;
   if (capexMinor > 0 && annualWaterVolumeM3 > 0) {
-    const lifetimeWaterM3 = annualWaterVolumeM3 * projectYears;
-    // Assume 2% annual O&M over 20 years
-    const lifetimeCostMinor = capexMinor + capexMinor * 0.02 * projectYears;
-    lcowMinorPerM3 = Math.round(lifetimeCostMinor / lifetimeWaterM3);
+    // Present value of a level annual amount over the project life.
+    const annuityFactor = discountRateFrac === 0
+      ? projectYears
+      : (1 - (1 + discountRateFrac) ** -projectYears) / discountRateFrac;
+    const discountedCostMinor = capexMinor + capexMinor * annualOmFrac * annuityFactor;
+    const discountedWaterM3 = annualWaterVolumeM3 * annuityFactor;
+    lcowMinorPerM3 = Math.round(discountedCostMinor / discountedWaterM3);
   }
 
   // 9. Seasonal Groundwater Variance (Dry Season Drawdown Risk)

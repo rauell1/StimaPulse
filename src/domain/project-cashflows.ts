@@ -8,7 +8,7 @@ export interface CashflowYear {
   cumulativeMinor: number;
   discountedMinor: number;
 }
-/** Same representative-day annualisation used by the financial engine. */
+/** Yearly ledger from the average day of the priced year (the financial engine's basis). */
 export function projectCashflows(
   savingsDayMinor: number,
   fin: PreviewInputs["financial"],

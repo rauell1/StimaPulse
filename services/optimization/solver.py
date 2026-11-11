@@ -74,6 +74,10 @@ def optimize_dispatch(request: OptimizationRequest) -> OptimizationResponse:
                 f"SOC_Tracking_{t}"
             )
 
+    # 3. The horizon closes with at least the charge it opened with. Without
+    # this the optimiser would sell the opening charge as a free saving.
+    prob += (SOC[N - 1] >= initial_soc_kwh, "Terminal_SOC")
+
     # Objective Function
     # Minimize total import cost minus export revenue
     # Export revenue is straightforward for feed-in tariffs.

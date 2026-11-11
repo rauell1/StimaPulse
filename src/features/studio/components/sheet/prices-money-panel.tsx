@@ -313,7 +313,7 @@ export function PricesMoneyPanel({
               />
             </label>
             <label className="studio-field">
-              <span>Demand charge (KES per kW per month)</span>
+              <span>Demand charge (KES per {draft.demandChargeUnit} per month)</span>
               <input
                 type="number"
                 min={0}
@@ -326,6 +326,22 @@ export function PricesMoneyPanel({
                 }}
               />
             </label>
+            {draft.demandChargeUnit === "kVA" && draft.demandChargePerKwMajor !== null && (
+              <label className="studio-field">
+                <span>Power factor (kW per kVA)</span>
+                <input
+                  type="number"
+                  min={0.5}
+                  max={1}
+                  step={0.01}
+                  value={draft.powerFactor}
+                  onChange={event => {
+                    const next = Number(event.target.value);
+                    if (Number.isFinite(next) && next >= 0.5 && next <= 1) onDraftChange({ powerFactor: next });
+                  }}
+                />
+              </label>
+            )}
             <label className="studio-field">
               <span>Yearly maintenance cost increase (%/yr)</span>
               <input

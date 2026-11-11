@@ -11,15 +11,21 @@ import type {
  * financial.test.ts - the V1 correction: no mixing of daily, annual,
  * nominal, and discounted values):
  *
+ * - Periods: the year is priced as a set of periodic days, normally one per
+ *   calendar month weighted by its day count (`FinancialPeriod`). Daily
+ *   figures in the summary are the average day of that year.
  * - Baseline cost: the same demand served entirely by grid (or generator
- *   during outages / off-grid), priced on the same tariff.
- * - Savings year y: (baseline − system) daily cost × 365, escalated by the
- *   tariff escalation rate, with the solar-attributable share degraded by
- *   the PV degradation rate (documented simplification: savings scale with
- *   solar output).
+ *   during outages / off-grid), priced on the same tariff, plus the demand
+ *   charge on the month's peak import without the system.
+ * - System cost: settled imports less export credits, generator fuel, plus
+ *   the demand charge on the system's peak import.
+ * - Savings year y: (baseline − system) average daily cost × 365, escalated
+ *   by the tariff escalation rate and degraded by the PV degradation rate
+ *   (documented simplification: savings scale with solar output).
  * - NPV: −capex + Σ_y (savings_y − O&M − replacements_y) / (1+r)^y.
  * - IRR: rate where NPV = 0, found by bisection; null when no sign change.
- * - LCOE: discounted lifecycle system costs ÷ discounted PV energy.
+ * - LCOE: discounted lifecycle system costs ÷ discounted useful PV energy
+ *   (generation less curtailment, and less exports that earn no credit).
  * - Simple payback: first interpolated cumulative cash-flow crossing; null if absent.
  * - CO₂ avoided: energy shifted off grid/generator × supplied emission
  *   factors; null when the regional factor is not provided (never invented).
@@ -28,6 +34,16 @@ import type {
 export interface EmissionContext {
   gridKgCo2PerKwh: number | null;
 }
+
+/** One periodic day standing for `days` days of the year. */
+export interface FinancialPeriod {
+  days: number;
+  hours: HourFlow[];
+  dispatch: DispatchSummary;
+}
+
+/** Average days per month, for converting a monthly demand charge to a day. */
+const DAYS_PER_MONTH = 365 / 12;
 
 function round(value: number): number {
   return Math.round(value);
@@ -166,22 +182,78 @@ function paybackYears(cashflows: number[], discountRateFrac = 0): number | null 
   return null;
 }
 
+/** Peak import the site would draw with no solar and no battery. */
+function baselinePeakImportKw(inputs: PreviewInputs, hours: HourFlow[]): number {
+  let peak = 0;
+  for (const h of hours) {
+    const gridUp = inputs.grid.available && !inputs.grid.outageHours.includes(h.hour);
+    if (!gridUp) continue;
+    const demand = h.loadKw + h.evKw;
+    peak = Math.max(peak, Math.min(demand, inputs.grid.importLimitKw ?? demand));
+  }
+  return peak;
+}
+
+/** Solar energy that does useful work: used on site or exported for a credit. */
+function usefulSolarKwh(inputs: PreviewInputs, dispatch: DispatchSummary): number {
+  const uncreditedExport = inputs.tariff.exportPricePerKwhMinor === null ? dispatch.gridExportKwhDay : 0;
+  return Math.max(0, dispatch.solarKwhDay - dispatch.curtailedKwhDay - uncreditedExport);
+}
+
 export function computeFinancialSummary(
   inputs: PreviewInputs,
-  hours: HourFlow[],
-  dispatch: DispatchSummary,
+  periods: FinancialPeriod | FinancialPeriod[],
   emissions: EmissionContext,
 ): FinancialSummary {
   const fin = inputs.financial;
-  const baselineDay = computeBaselineCostDayMinor(inputs, hours);
-  const systemDay = computeSystemCostDayMinor(inputs, hours);
-  const savingsDay = baselineDay - systemDay;
+  const list = Array.isArray(periods) ? periods : [periods];
+  const totalDays = list.reduce((sum, period) => sum + period.days, 0);
+  if (!(totalDays > 0)) throw new Error("Financial periods must cover at least one day.");
+  const demandRate = inputs.tariff.demandChargePerKwMinor ?? 0;
+
+  // Average-day figures across the periods, weighted by their day counts.
+  let baselineSum = 0;
+  let systemSum = 0;
+  let usefulSolarSum = 0;
+  let generatorSavedSum = 0;
+  let displacedGridSum = 0;
+  for (const period of list) {
+    // A monthly demand charge spread over the month's days.
+    const demandPerDay = demandRate / DAYS_PER_MONTH;
+    const baselineDemand = baselinePeakImportKw(inputs, period.hours) * demandPerDay;
+    const systemDemand = period.dispatch.peakImportKw * demandPerDay;
+    baselineSum += period.days * (computeBaselineCostDayMinor(inputs, period.hours) + baselineDemand);
+    systemSum += period.days * (computeSystemCostDayMinor(inputs, period.hours) + systemDemand);
+    usefulSolarSum += period.days * usefulSolarKwh(inputs, period.dispatch);
+
+    if (inputs.generator) {
+      let baselineGeneratorKwhDay = 0;
+      for (const h of period.hours) {
+        const gridUp = inputs.grid.available && !inputs.grid.outageHours.includes(h.hour);
+        if (!gridUp) baselineGeneratorKwhDay += h.loadKw + h.evKw;
+      }
+      generatorSavedSum += period.days * Math.max(0, baselineGeneratorKwhDay - period.dispatch.generatorKwhDay);
+    }
+    // Grid energy displaced: the baseline's grid purchases less the system's.
+    // Solar used during outages displaces the generator instead, which is
+    // already counted through the fuel saved, so it is not counted twice.
+    let baselineGridKwh = 0;
+    for (const h of period.hours) {
+      const gridUp = inputs.grid.available && !inputs.grid.outageHours.includes(h.hour);
+      if (gridUp) baselineGridKwh += h.loadKw + h.evKw;
+    }
+    displacedGridSum += period.days * Math.max(0, baselineGridKwh - period.dispatch.gridImportKwhDay);
+  }
+  const baselineDay = round(baselineSum / totalDays);
+  const systemDay = round(systemSum / totalDays);
+  const savingsDay = baselineSum / totalDays - systemSum / totalDays;
+  const usefulSolarKwhDay = usefulSolarSum / totalDays;
 
   const ledger = projectCashflows(savingsDay, fin, inputs.pv.degradationFracPerYear);
   const cashflows = ledger.map(row => row.netMinor);
   const year1Savings = ledger[1]?.grossSavingMinor ?? 0;
 
-  // LCOE over discounted PV production.
+  // LCOE over discounted useful PV energy.
   let discountedCosts = fin.capexMinor;
   let discountedPvKwh = 0;
   for (let y = 1; y <= fin.analysisYears; y++) {
@@ -193,24 +265,13 @@ export function computeFinancialSummary(
       fin.omPerYearMinor * (1 + fin.omEscalationFracPerYear) ** (y - 1);
     discountedCosts += (om + replacement) / disc;
     discountedPvKwh +=
-      (dispatch.solarKwhDay *
+      (usefulSolarKwhDay *
         365 *
         (1 - inputs.pv.degradationFracPerYear) ** (y - 1)) /
       disc;
   }
 
-  // Calculate generator baseline energy and diesel fuel displaced.
-  let baselineGeneratorKwhDay = 0;
-  if (inputs.generator) {
-    for (const h of hours) {
-      const demandKwh = h.loadKw + h.evKw;
-      const gridUp = inputs.grid.available && !inputs.grid.outageHours.includes(h.hour);
-      if (!gridUp) {
-        baselineGeneratorKwhDay += demandKwh;
-      }
-    }
-  }
-  const generatorKwhSavedDay = Math.max(0, baselineGeneratorKwhDay - dispatch.generatorKwhDay);
+  const generatorKwhSavedDay = generatorSavedSum / totalDays;
   const dieselDisplacedLitersYear = inputs.generator && generatorKwhSavedDay > 0
     ? round(generatorKwhSavedDay * inputs.generator.litersPerKwh * 365)
     : null;
@@ -220,15 +281,10 @@ export function computeFinancialSummary(
     ? dieselDisplacedLitersYear * generatorCo2Factor
     : 0;
 
-
-  const displacedGridKwhDay = Math.max(
-    0,
-    dispatch.solarKwhDay - dispatch.gridExportKwhDay - dispatch.curtailedKwhDay,
-  );
   const gridCo2AvoidedKgYear =
     emissions.gridKgCo2PerKwh === null
       ? null
-      : displacedGridKwhDay * 365 * emissions.gridKgCo2PerKwh;
+      : (displacedGridSum / totalDays) * 365 * emissions.gridKgCo2PerKwh;
 
   const co2AvoidedKgYear =
     gridCo2AvoidedKgYear === null && dieselCo2AvoidedKgYear === 0
@@ -258,51 +314,3 @@ export function computeFinancialSummary(
     dieselDisplacedLitersYear,
   };
 }
-
-/**
- * EPRA (Energy and Petroleum Regulatory Authority) Kenya monthly surcharge scenarios.
- * Fuel energy cost (FEC) and foreign exchange fluctuation adjustment (FERFA)
- * vary monthly in Kenya gazettes, shifting effective electricity savings.
- */
-export type EpraSurchargeScenario = "conservative" | "baseline" | "elevated";
-
-export interface EpraSensitivityCase {
-  scenario: EpraSurchargeScenario;
-  label: string;
-  surchargeMultiplier: number;
-  savingsYear1Minor: number;
-  simplePaybackYears: number | null;
-  tenYearSavingsMinor: number;
-}
-
-export function computeEpraSurchargeSensitivity(
-  baseSavingsYear1Minor: number,
-  capexMinor: number,
-  analysisYears = 10,
-): EpraSensitivityCase[] {
-  const scenarios: Array<{ scenario: EpraSurchargeScenario; label: string; mult: number }> = [
-    { scenario: "conservative", label: "Low Surcharges (-10% FEC/FERFA)", mult: 0.90 },
-    { scenario: "baseline", label: "Current EPRA Gazetted Surcharges", mult: 1.0 },
-    { scenario: "elevated", label: "High Surcharges (+15% Fuel & Forex Escalation)", mult: 1.15 },
-  ];
-
-  return scenarios.map(({ scenario, label, mult }) => {
-    const savingsYear1Minor = Math.round(baseSavingsYear1Minor * mult);
-    const simplePaybackYears =
-      savingsYear1Minor > 0 ? Math.round((capexMinor / savingsYear1Minor) * 10) / 10 : null;
-    let tenYearSavingsMinor = 0;
-    for (let y = 1; y <= analysisYears; y++) {
-      tenYearSavingsMinor += Math.round(savingsYear1Minor * (1 + 0.05) ** (y - 1));
-    }
-    return {
-      scenario,
-      label,
-      surchargeMultiplier: mult,
-      savingsYear1Minor,
-      simplePaybackYears,
-      tenYearSavingsMinor,
-    };
-  });
-}
-
-

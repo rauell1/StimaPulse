@@ -11,6 +11,9 @@ Status labels: **Verified** (by executable test in this repo) · **Externally ch
 | Energy conservation | Per-hour AC-bus accounting; engine throws above 0.1% of daily throughput; residual reported in every result | `fixtures.test.ts` across F1–F12 |
 | Determinism | Identical inputs ⇒ identical outputs (byte-equal, metadata timestamp excluded); no randomness anywhere in calculated values | per-fixture determinism tests |
 | Single SOC state path | Each hour's reported SOC replayed from the previous hour's state and flows to 1e-6 kWh | `fixtures.test.ts` "threads battery state" |
+| Periodic representative day | The day closes at the battery charge it opened with (opening charge solved by bisection), so no stored energy is counted as a free daily saving; hand-derived import totals for lossless and 81% round-trip cases | `fixtures.test.ts`, `audit-corrections.test.ts` |
+| Whole-year money | Savings, NPV, payback and LCOE are priced from one periodic day per calendar month weighted by its day count; independent of the illustrated month and of its cloud factor; demand charges included; LCOE divided by useful solar energy | `audit-corrections.test.ts` |
+| Scheduled outages | Battery holds the energy the next outage needs; only the essential load stays connected during an outage without a generator (hand-derived day and 8,760-hour checks) | `audit-corrections.test.ts`, `annual-engine.test.ts` |
 | Reserve enforcement | SOC never below configured reserve, including outage and off-grid fixtures (F4, F5, F8 at 40%) | fixture assertions |
 | Tariff-aware dispatch | Battery discharge is withheld in cheap hours when top-tier deficits remain (F2); peak hours receive discharge | fixture assertions |
 | EV window honesty | Evening sessions charge in the evening (F3 ≥ 65 kWh after 18:00); unfittable energy surfaces as `ev-window-too-small` | fixture assertions |

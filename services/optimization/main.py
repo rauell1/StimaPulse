@@ -21,7 +21,7 @@ def optimize(request: OptimizationRequest):
 
 @app.get("/health")
 async def health():
-    return {"status": "ok", "version": "0.2.0", "model": "dispatch-lp-0.2.0"}
+    return {"status": "ok", "version": "0.3.0", "model": "dispatch-lp-0.3.0"}
 
 @app.post("/api/v1/decision-optimize")
 def decision_optimize():

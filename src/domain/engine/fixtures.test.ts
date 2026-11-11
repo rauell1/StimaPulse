@@ -50,12 +50,16 @@ describe("engine invariants across all fixtures", () => {
         const eta = Math.sqrt(fixture.inputs.battery.roundTripEffFrac);
         const cap = fixture.inputs.battery.usableKwh;
         if (cap === 0) return;
-        let stored = cap * fixture.inputs.battery.initialSocFrac;
+        const flow = (kw: number) => (kw >= 0 ? kw * eta : kw / eta);
+        // The opening charge is the charge before hour 0's flow.
+        const opening = result.hours[0].socFrac * cap - flow(result.hours[0].batteryKw);
+        let stored = opening;
         for (const h of result.hours) {
-          if (h.batteryKw >= 0) stored += h.batteryKw * eta;
-          else stored -= -h.batteryKw / eta;
+          stored += flow(h.batteryKw);
           expect(h.socFrac * cap).toBeCloseTo(stored, 6);
         }
+        // The representative day repeats: it closes at the charge it opened with.
+        expect(stored).toBeCloseTo(opening, 6);
       });
     });
   }

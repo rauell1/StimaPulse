@@ -185,6 +185,7 @@ export function PlanInputsStep({ s }: { s: PlanStepperState }) {
                         ? chosen.structure.demandChargeMinorPerKwMonth / 100
                         : null,
                     );
+                    update("demandChargeUnit", "kVA");
                   }}
                 >
                   <option value="">Custom or enter from bill</option>
@@ -255,12 +256,22 @@ export function PlanInputsStep({ s }: { s: PlanStepperState }) {
                     />
                     <NumberField
                       label="Demand charge"
-                      suffix={`${market.currency}/kW/mo`}
+                      suffix={`${market.currency}/${draft.demandChargeUnit}/mo`}
                       value={draft.demandChargePerKwMajor ?? 0}
                       step={10}
                       onChange={(v) => update("demandChargePerKwMajor", v === 0 ? null : v)}
-                      hint="Only if your bill charges per kW each month. Otherwise leave 0."
+                      hint={`Only if your bill charges per ${draft.demandChargeUnit} of maximum demand each month. Otherwise leave 0.`}
                     />
+                    {draft.demandChargeUnit === "kVA" && draft.demandChargePerKwMajor !== null && (
+                      <NumberField
+                        label="Power factor"
+                        suffix="kW per kVA"
+                        value={draft.powerFactor}
+                        step={0.01}
+                        onChange={(v) => update("powerFactor", Math.min(1, Math.max(0.5, v)))}
+                        hint="Converts the site's kW peak to the kVA the utility bills. Use the value on your bill or meter."
+                      />
+                    )}
                   </div>
                   <div className="calc-grid-2col">
                     <NumberField
@@ -305,6 +316,7 @@ export function PlanInputsStep({ s }: { s: PlanStepperState }) {
                           update("offPeakPriceMajor", tariff.offPeakPriceMajor);
                           update("peakPriceMajor", tariff.peakPriceMajor);
                           update("demandChargePerKwMajor", tariff.demandChargePerKwMajor);
+                          update("demandChargeUnit", "kVA");
                           update("peakStartHour", tariff.peakStartHour);
                           update("peakEndHour", tariff.peakEndHour);
                         }}

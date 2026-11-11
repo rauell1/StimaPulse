@@ -247,3 +247,28 @@ describe("withMarket", () => {
     expect(withMarket(draft, "ZZ", 800)).toBe(draft);
   });
 });
+
+describe("audit corrections in the draft-to-engine path", () => {
+  it("applies the battery depth of discharge once", () => {
+    // Sized usable energy is nameplate x DoD (90%), so the engine must be able
+    // to use all of it: reserve 0 and usable x (1 - reserve) = nameplate x 0.9.
+    const inputs = draftToPreviewInputs({ ...defaultDraft(), offPeakPriceMajor: 25, backupHours: 4, essentialLoadKw: 2.5 });
+    const sizing = inputs.engineeringSizing!;
+    expect(sizing.battery.nameplateKwh).toBeGreaterThan(0);
+    expect(inputs.battery.reserveFrac).toBe(0);
+    expect(inputs.battery.usableKwh * (1 - inputs.battery.reserveFrac)).toBeCloseTo(sizing.battery.nameplateKwh * 0.9, 1);
+  });
+
+  it("converts a per-kVA demand charge to the engine's per-kW rate with the power factor", () => {
+    // Kenya Power CI1: 1,100 KES per kVA. At power factor 0.9 a 1 kW peak is
+    // 1/0.9 kVA, so the per-kW rate is 1,100 / 0.9 = 1,222.22 KES = 122,222 minor.
+    const base = { ...defaultDraft(), offPeakPriceMajor: 25, demandChargePerKwMajor: 1100 };
+    expect(draftToPreviewInputs({ ...base, demandChargeUnit: "kVA", powerFactor: 0.9 }).tariff.demandChargePerKwMinor).toBe(122_222);
+    expect(draftToPreviewInputs({ ...base, demandChargeUnit: "kW" }).tariff.demandChargePerKwMinor).toBe(110_000);
+  });
+
+  it("passes the essential load to the engine for outages", () => {
+    const inputs = draftToPreviewInputs({ ...defaultDraft(), offPeakPriceMajor: 25, essentialLoadKw: 2.5, outageDurationHours: 4 });
+    expect(inputs.grid.outageEssentialLoadKw).toBe(2.5);
+  });
+});

@@ -104,8 +104,30 @@ describe("independent pumping references", () => {
     expect(result).toMatchObject({
       designFlowM3H: 5.5, totalDynamicHeadM: 71.3, hydraulicPowerKw: 1.06, electricalPowerKw: 1.68,
       recommendedPvKwp: 2.2, recommendedInverterKw: 2.2, dailyEnergyKwh: 9.3, annualEnergyKwh: 3377,
-      specificEnergyKwhPerM3: 0.308, dieselDisplacedLitersYear: 1520, co2AvoidedKgYear: 4074, lcowMinorPerM3: 1151,
+      specificEnergyKwhPerM3: 0.308, dieselDisplacedLitersYear: 1013, co2AvoidedKgYear: 2715, lcowMinorPerM3: 2260,
     });
     expect(result.headBreakdown.frictionLossM).toBeCloseTo(1.3, 1);
+  });
+
+  it("levelizes the cost of water with discounting", () => {
+    // Independent derivation (not from the engine): 20 years at 10%,
+    // annuity factor A = (1 - 1.1^-20) / 0.1 = 8.513564.
+    // Discounted cost = 180,000,000 x (1 + 0.02 x A) = 210,648,830 minor.
+    // Discounted water = 30 m3 x 365 x A = 93,223.5 m3.
+    // LCOW = 2,259.6 -> 2,260 minor per m3. The undiscounted ratio
+    // (1,151) understated the cost by about half.
+    const base = { staticWaterLevelM: 45, drawdownM: 10, dischargeElevationM: 15, dailyWaterDemandM3: 30, peakSunHours: 5.5, capexMinor: 180_000_000 };
+    expect(sizeWaterPumpingSystem(base).lcowMinorPerM3).toBe(2260);
+    // At 8%: A = 9.818147, LCOW = 180e6 x (1/(10950 x A) + 0.02/10950) = 2,003.
+    expect(sizeWaterPumpingSystem({ ...base, discountRateFrac: 0.08 }).lcowMinorPerM3).toBe(2003);
+    // A zero discount rate reduces to lifetime cost over lifetime water.
+    expect(sizeWaterPumpingSystem({ ...base, discountRateFrac: 0 }).lcowMinorPerM3).toBe(1151);
+  });
+
+  it("uses the platform's 0.3 L/kWh generator figure for displaced diesel", () => {
+    // 3,377 kWh/yr x 0.3 L/kWh = 1,013 L; x 2.68 kg CO2/L = 2,715 kg.
+    const result = sizeWaterPumpingSystem({ staticWaterLevelM: 45, drawdownM: 10, dischargeElevationM: 15, dailyWaterDemandM3: 30, peakSunHours: 5.5 });
+    expect(result.dieselDisplacedLitersYear).toBe(1013);
+    expect(sizeWaterPumpingSystem({ staticWaterLevelM: 45, drawdownM: 10, dischargeElevationM: 15, dailyWaterDemandM3: 30, peakSunHours: 5.5, dieselLitersPerKwh: 0.45 }).dieselDisplacedLitersYear).toBe(1520);
   });
 });

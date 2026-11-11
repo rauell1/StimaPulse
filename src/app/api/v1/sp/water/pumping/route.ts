@@ -20,6 +20,10 @@ const waterPumpingRequestSchema = z.object({
   pvDerateFrac: z.coerce.number().min(0.4).max(1.0).optional().default(0.80),
   capexMinor: z.coerce.number().int().min(0).optional(),
   fuelCostPerLMinor: z.coerce.number().int().min(0).optional(),
+  projectYears: z.coerce.number().int().min(1).max(40).optional(),
+  discountRateFrac: z.coerce.number().min(0).max(0.5).optional(),
+  annualOmFracOfCapex: z.coerce.number().min(0).max(0.5).optional(),
+  dieselLitersPerKwh: z.coerce.number().min(0.1).max(2).optional(),
   currency: z.string().optional().default("KES"),
 });
 

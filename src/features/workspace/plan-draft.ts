@@ -91,6 +91,13 @@ export const planDraftSchema = z.object({
   peakPriceMajor: z.number().min(0).max(1_000_000),
   /** Demand charge per kW of monthly peak import; null = no demand charge. */
   demandChargePerKwMajor: z.number().min(0).max(1_000_000_000).nullable().default(null),
+  /**
+   * What the demand charge is billed on. Kenya Power bills per kVA of maximum
+   * demand, so a per-kVA rate is converted to per kW with the power factor.
+   */
+  demandChargeUnit: z.enum(["kW", "kVA"]).default("kW"),
+  /** Site power factor used to convert kW peaks to billed kVA (0.9 is Kenya Power's surcharge threshold). */
+  powerFactor: z.number().min(0.5).max(1).default(0.9),
   /** Export compensation per kWh (feed-in / net-billing rate); null = none. */
   exportPricePerKwhMajor: z.number().min(0).max(1_000_000).nullable().default(null),
   /** How exports settle: per-kWh feed-in credit, or monthly time-aware net metering. */
@@ -202,6 +209,8 @@ export interface PlanDraft {
   offPeakPriceMajor: number;
   peakPriceMajor: number;
   demandChargePerKwMajor: number | null;
+  demandChargeUnit: "kW" | "kVA";
+  powerFactor: number;
   exportPricePerKwhMajor: number | null;
   netting: "feed-in" | "net-metering";
   peakStartHour: number;
@@ -303,6 +312,8 @@ export function defaultDraft(): PlanDraft {
     offPeakPriceMajor: 0,
     peakPriceMajor: 0,
     demandChargePerKwMajor: null,
+    demandChargeUnit: "kW",
+    powerFactor: 0.9,
     exportPricePerKwhMajor: null,
     netting: "feed-in",
     peakStartHour: 18,
@@ -468,7 +479,9 @@ export function resolveAutomaticDraft(
       inverterAcKw: sizing.inverter.acKw,
       batteryKwh: sizing.battery.usableKwh,
       batteryPowerKw: sizing.battery.maxPowerKw,
-      reservePct: 100 - draft.batteryDodPct,
+      // Sized usable energy already excludes the depth-of-discharge margin
+      // (usable = nameplate x DoD), so no further reserve is held back.
+      reservePct: 0,
       capexMajor,
       omPerYearMajor: draft.autoCost && draft.countryCode === "KE"
         ? Math.round(capexMajor * 0.015)
@@ -630,6 +643,8 @@ export function draftToPreviewInputs(
         { length: draft.outageDurationHours },
         (_, index) => (draft.outageStartHour + index) % 24,
       ),
+      // During an outage only the backed-up circuits stay on.
+      outageEssentialLoadKw: draft.essentialLoadKw > 0 ? draft.essentialLoadKw : undefined,
     },
     tariff: {
       currency: market.currency,
@@ -639,9 +654,11 @@ export function draftToPreviewInputs(
           ? minor(draft.exportPricePerKwhMajor)
           : null,
       netting: draft.netting,
+      // Engine rate is per kW of peak import; a per-kVA rate costs
+      // rate x kW / power factor.
       demandChargePerKwMinor:
         draft.demandChargePerKwMajor !== null
-          ? minor(draft.demandChargePerKwMajor)
+          ? minor(draft.demandChargeUnit === "kVA" ? draft.demandChargePerKwMajor / draft.powerFactor : draft.demandChargePerKwMajor)
           : undefined,
       source: "user-input",
       version: "draft",

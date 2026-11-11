@@ -485,10 +485,13 @@ export const SEED_BATTERIES: BatteryProduct[] = [
   },
 ];
 
+// The 35 mm² DC price was 1,508 per metre in the source, above the 50 mm²
+// price (977) and so not a usable figure. It is interpolated by cross-section
+// between 25 mm² (754) and 50 mm² (977) until a supplier quote replaces it.
 export const SEED_CABLES: CableReference[] = [
   [1.5, 19.5, 29, 58], [2.5, 27, 18, 88], [4, 36, 11, 95],
   [6, 46, 7.3, 140], [10, 63, 4.4, 268], [16, 85, 2.8, 391],
-  [25, 112, 1.75, 754], [35, 138, 1.25, 1508], [50, 168, 0.93, 977],
+  [25, 112, 1.75, 754], [35, 138, 1.25, 843], [50, 168, 0.93, 977],
   [70, 213, 0.63, 1281], [95, 258, 0.46, 1637], [120, 299, 0.37, 1975],
   [150, 344, 0.3, 2363], [185, 392, 0.24, 2797], [240, 461, 0.18, 3448],
   [300, 530, 0.15, 4125],

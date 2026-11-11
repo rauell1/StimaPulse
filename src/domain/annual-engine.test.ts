@@ -80,7 +80,7 @@ describe("annual simulation engine", () => {
     expect(result.annual.solarKwh).toBeGreaterThan(0);
     expect(result.annual.gridImportKwh).toBeGreaterThan(0);
     expect(Math.abs(result.annual.conservationResidualKwh)).toBeLessThan(1e-6);
-    expect(result.metadata.engineVersion).toBe("2.1.0");
+    expect(result.metadata.engineVersion).toBe("2.2.0");
   });
 
   it("preserves energy conservation at 15-minute resolution", () => {
@@ -103,4 +103,27 @@ describe("annual simulation engine", () => {
     fixture.series.loadKw.pop();
     expect(() => runAnnualSimulation(fixture)).toThrow(/identical lengths/);
   });
+
+  it("holds charge for scheduled outages and serves only the essential load", () => {
+    // Every day: load 2 kW, essential 1 kW, outage 20:00-22:00, solar 12 kW
+    // AC in hours 10-11 (given directly), lossless 10 kWh battery, no reserve,
+    // no degradation or fade. Per repeating day the battery fills at hour 10,
+    // keeps 2 kWh for the outage, serves 8 kWh in hours 12-15 and the
+    // essential 1 kW through the outage: nothing unserved, 2 kWh shed per day.
+    const base = annualFixture(60);
+    const hourOf = (index: number) => (index + 3) % 24; // Nairobi local hour (UTC+3)
+    const count = base.series.loadKw.length;
+    const solarAcKw = Array.from({ length: count }, (_, index) => (hourOf(index) === 10 || hourOf(index) === 11 ? 12 : 0));
+    const result = runAnnualSimulation({
+      ...base,
+      series: { ...base.series, loadKw: new Array(count).fill(2), solarAcKw },
+      pv: { ...base.pv, degradationFracPerYear: 0 },
+      inverter: { acKw: 20, efficiencyFrac: 1 },
+      battery: { ...base.battery, usableKwh: 10, maxChargeKw: 10, maxDischargeKw: 10, roundTripEffFrac: 1, reserveFrac: 0, calendarFadeFracPerYear: 0, initialSocFrac: 0 },
+      grid: { ...base.grid, outageIndices: Array.from({ length: count }, (_, i) => i).filter(i => hourOf(i) === 20 || hourOf(i) === 21), outageEssentialLoadKw: 1 },
+    });
+    expect(result.annual.unservedKwh).toBeCloseTo(0, 6);
+    expect(result.annual.shedKwh).toBeCloseTo(2 * 365, 6);
+  });
 });
+

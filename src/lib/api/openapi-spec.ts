@@ -65,7 +65,7 @@ export const StimaPulse_OPENAPI_SPEC = {
         tags: ["Simulation"],
         summary: "Execute deterministic energy dispatch simulation",
         description:
-          "Computes hourly energy balance, battery state-of-charge, grid interaction, EV charging, and financial metrics across a representative 24-hour cycle.",
+          "Computes hourly energy balance, battery state-of-charge, grid interaction, EV charging, and financial metrics: an illustrated 24-hour cycle, with money priced from one repeating day per calendar month.",
         operationId: "simulateEnergyDispatch",
         requestBody: {
           required: true,
@@ -308,6 +308,10 @@ export const StimaPulse_OPENAPI_SPEC = {
                   dailyWaterDemandM3: { type: "number", example: 30 },
                   peakSunHours: { type: "number", default: 5.5, example: 5.5 },
                   capexMinor: { type: "integer", example: 180000000 },
+                  projectYears: { type: "integer", default: 20 },
+                  discountRateFrac: { type: "number", default: 0.1, description: "Discount rate for the levelized cost of water" },
+                  annualOmFracOfCapex: { type: "number", default: 0.02 },
+                  dieselLitersPerKwh: { type: "number", default: 0.3 },
                 },
               },
             },
