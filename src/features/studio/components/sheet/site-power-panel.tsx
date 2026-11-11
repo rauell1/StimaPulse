@@ -331,6 +331,18 @@ export function SitePowerPanel({
           />
           <span>Extra solar can be sold to the grid</span>
         </label>
+        {draft.gridAvailable && !draft.exportAllowed && (
+          <label className="studio-field">
+            <span>Solar array size aims to</span>
+            <select
+              value={draft.pvSizingGoal}
+              onChange={event => onDraftChange({ pvSizingGoal: event.target.value as PlanDraft["pvSizingGoal"] })}
+            >
+              <option value="daily-energy">Cover the power used while the sun is up</option>
+              <option value="least-waste">Waste as little solar as possible (at most 10%)</option>
+            </select>
+          </label>
+        )}
         <label className="studio-check">
           <input
             type="checkbox"

@@ -123,6 +123,8 @@ export const planDraftSchema = z.object({
   selectedBatteryId: z.string().max(120).nullable().default(null),
   phase: z.enum(["auto", "1P", "3P"]).default("auto"),
   dcAcRatio: z.number().min(0.8).max(2).default(1.3),
+  /** Array goal when export is not allowed: cover daily energy, or keep wasted solar within 10%. */
+  pvSizingGoal: z.enum(["daily-energy", "least-waste"]).default("daily-energy"),
   panelWatts: z.number().min(100).max(1000).default(620),
   batteryDodPct: z.number().min(10).max(100).default(90),
   batteryEndOfLifePct: z.number().min(50).max(100).default(80),
@@ -234,6 +236,7 @@ export interface PlanDraft {
   selectedBatteryId: string | null;
   phase: Phase | "auto";
   dcAcRatio: number;
+  pvSizingGoal: "daily-energy" | "least-waste";
   panelWatts: number;
   batteryDodPct: number;
   batteryEndOfLifePct: number;
@@ -330,6 +333,7 @@ export function defaultDraft(): PlanDraft {
     selectedInverterId: null, selectedPanelId: null, selectedBatteryId: null,
     phase: "auto",
     dcAcRatio: 1.3,
+    pvSizingGoal: "daily-energy",
     panelWatts: 620,
     batteryDodPct: 90,
     batteryEndOfLifePct: 80,
@@ -405,11 +409,12 @@ const MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
  * model: the draft's monthly sunshine, temperatures, shading and snow, the
  * engine's default soiling, other losses and NOCT, a typical TOPCon
  * temperature coefficient and a 97% inverter. `annual` is the day-weighted
- * year average; `design` is the least sunny month.
+ * year average; `design` is the least sunny month; `kwPerKwpByMonthHour` is
+ * each month's average-day hourly output, used by the least-waste goal.
  */
-export function pvYieldPerKwp(draft: PlanDraft): { annual: number; design: number } {
+export function pvYieldPerKwp(draft: PlanDraft): { annual: number; design: number; kwPerKwpByMonthHour: number[][] } {
   const seasonal = seasonalProfileFor(draft);
-  const daily = MONTH_DAYS.map((_, month) => solarProfile({
+  const profiles = MONTH_DAYS.map((_, month) => solarProfile({
     solarResource: {
       peakSunHours: seasonal.monthlyPeakSunHours[month],
       ambientTempC: seasonal.monthlyAmbientTempC[month],
@@ -422,9 +427,10 @@ export function pvYieldPerKwp(draft: PlanDraft): { annual: number; design: numbe
     pv: { dcKwp: 1, gammaFracPerC: -0.0029, noctC: 45, soilingLossFrac: 0.03, otherLossFrac: 0.08, degradationFracPerYear: 0, snowLossFrac: seasonal.snowLossFrac, snowLossMonths: seasonal.snowMonths },
     inverter: { acKw: 1_000, efficiencyFrac: 0.97 },
     cloudFactorByHour: new Array<number>(24).fill(1),
-  }, month).reduce((sum, hour) => sum + hour.acKw, 0));
+  }, month).map(hour => hour.acKw));
+  const daily = profiles.map(profile => profile.reduce((sum, kw) => sum + kw, 0));
   const annual = daily.reduce((sum, kwh, month) => sum + kwh * MONTH_DAYS[month], 0) / 365;
-  return { annual, design: Math.min(...daily) };
+  return { annual, design: Math.min(...daily), kwPerKwpByMonthHour: profiles };
 }
 
 export function draftToSizingRequest(draft: PlanDraft): SizingRequest {
@@ -470,6 +476,8 @@ export function draftToSizingRequest(draft: PlanDraft): SizingRequest {
     loadKwByHour: draft.measuredLoadKwByHour ?? loadProfileFromDaily(draft.dailyLoadKwh, draft.loadShape),
     evDaytimeKwh: draft.evDaytimeFlexibleKwh,
     evNightKwh: draft.evEveningKwh,
+    pvSizingGoal: draft.pvSizingGoal,
+    solarKwPerKwpByMonthHour: yieldPerKwp.kwPerKwpByMonthHour,
     daytimeLoadKw: draft.daytimeLoadKw ?? undefined,
     batteryCyclesPerDay: draft.batteryCyclesPerDay,
     batteryRatedCycles: draft.batteryRatedCycles,

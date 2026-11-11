@@ -295,3 +295,17 @@ describe("energy-based array sizing from the draft", () => {
   });
 });
 
+describe("least-waste goal on the audit's grid-tied home", () => {
+  it("finds a 0.877 kWp array and says the shortest string is larger", () => {
+    // Independent model: with the residential shape, waste stays within 10%
+    // only up to 0.877 kWp (1.86 kWp wastes 45%). That is under one panel,
+    // and the 5 kW inverter's 80 V minimum needs ceil(80 / 45.79) = 2 panels
+    // per string, so 2 panels are built and the sizing warns.
+    const draft = { ...defaultDraft(), dailyLoadKwh: 15, peakLoadKw: 3, essentialLoadKw: 0, backupHours: 0, architecture: "grid-tied" as const, offPeakPriceMajor: 32, pvSizingGoal: "least-waste" as const };
+    const sizing = draftToPreviewInputs(draft).engineeringSizing!;
+    expect(sizing.pv.energyBasis?.targetKwp).toBeCloseTo(0.877, 2);
+    expect(sizing.pv.panelCount).toBe(2);
+    expect(sizing.warnings.some(w => /shortest string/.test(w))).toBe(true);
+  });
+});
+

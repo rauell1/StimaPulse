@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analyzeSizingSensitivity, analyzeSizingSensitivityReport, DEFAULT_SIZING_REQUEST, energyPvTarget, FIXED_LOT_MIN_SCALE, FIXED_LOT_REFERENCE_AC_KW, sizeSystem } from ".";
+import { analyzeSizingSensitivity, analyzeSizingSensitivityReport, DEFAULT_SIZING_REQUEST, energyPvTarget, expectedWastedFrac, FIXED_LOT_MIN_SCALE, FIXED_LOT_REFERENCE_AC_KW, sizeSystem } from ".";
 import { DEFAULT_SIZING_CATALOG } from "./catalog";
 
 describe("sizeSystem", () => {
@@ -456,6 +456,51 @@ describe("array sized from daily energy", () => {
     expect(result.pv.actualKwp).toBeGreaterThanOrEqual(150);
     expect(result.pv.actualKwp).toBeLessThan(150.62);
     expect(result.inverter.acKw).toBeGreaterThanOrEqual(150 / 1.3);
+  });
+});
+
+describe("least-waste array goal (export not allowed)", () => {
+  // Every month: one kWp gives 0.25 kW in each of hours 10-13 (1 kWh/day) and
+  // nothing else. Load is a flat 1 kW (24 kWh/day, 12 in sun hours).
+  const profile = Array.from({ length: 24 }, (_, h) => (h >= 10 && h < 14 ? 0.25 : 0));
+  const profiles = Array.from({ length: 12 }, () => profile);
+  const request = {
+    ...DEFAULT_SIZING_REQUEST,
+    dailyLoadKwh: 24,
+    peakLoadKw: 1,
+    essentialLoadKw: 0,
+    backupHours: 0,
+    architecture: "grid-tied" as const,
+    loadKwByHour: new Array(24).fill(1),
+    specificYieldKwhPerKwpDay: 1,
+    solarKwPerKwpByMonthHour: profiles,
+    pvSizingGoal: "least-waste" as const,
+  };
+
+  it("expected waste: above 4 kWp each sun hour wastes 0.25K - 1, so waste = 1 - 4/K", () => {
+    const options = { evDaytimeKwh: 0, nightKwh: 12, batteryUsableKwh: 0, batteryChargeKw: 0, roundTripEffFrac: 1 };
+    expect(expectedWastedFrac(4, profiles, new Array(24).fill(1), options)).toBeCloseTo(0, 12);
+    expect(expectedWastedFrac(8, profiles, new Array(24).fill(1), options)).toBeCloseTo(0.5, 12);
+  });
+
+  it("no storage: 1 - 4/K = 0.1 gives K = 4 / 0.9 = 4.444 kWp (daily-energy would give 12 kWp)", () => {
+    expect(energyPvTarget(request, "grid-tied", 0, 1)?.targetKwp).toBeCloseTo(4 / 0.9, 6);
+    expect(energyPvTarget({ ...request, pvSizingGoal: "daily-energy" }, "grid-tied", 0, 1)?.targetKwp).toBeCloseTo(12, 9);
+  });
+
+  it("a lossless 2 kWh battery absorbs 2 kWh/day: waste = (K - 4 - 2) / K = 0.1 gives K = 6 / 0.9 = 6.667 kWp", () => {
+    expect(energyPvTarget(request, "hybrid", 2, 1, 100)?.targetKwp).toBeCloseTo(6 / 0.9, 6);
+  });
+
+  it("rounds panels down so the limit holds: floor(4,444 / 620) = 7 panels = 4.34 kWp, waste 1 - 4/4.34 = 7.8%", () => {
+    const result = sizeSystem(request);
+    expect(result.pv.panelCount).toBe(7);
+    expect(result.pv.actualKwp).toBeCloseTo(4.34, 9);
+    expect(result.pv.energyBasis?.goal).toBe("least-waste");
+  });
+
+  it("is ignored when export is allowed (nothing is wasted): 24 kWh / 1 = 24 kWp", () => {
+    expect(energyPvTarget({ ...request, exportAllowed: true }, "grid-tied", 0, 1)?.targetKwp).toBeCloseTo(24, 9);
   });
 });
 

@@ -342,6 +342,15 @@ export function PlanInputsStep({ s }: { s: PlanStepperState }) {
                   })()}
 
                   <Toggle label="Can sell extra solar to the grid" checked={draft.exportAllowed} onChange={(v) => update("exportAllowed", v)} />
+                  {!draft.exportAllowed && (
+                    <label>
+                      <span className="field-name">Solar array size aims to</span>
+                      <select value={draft.pvSizingGoal} onChange={(e) => update("pvSizingGoal", e.target.value as PlanDraft["pvSizingGoal"])}>
+                        <option value="daily-energy">Cover the power used while the sun is up</option>
+                        <option value="least-waste">Waste as little solar as possible (at most 10%)</option>
+                      </select>
+                    </label>
+                  )}
                   {draft.exportAllowed && (
                     <div className="calc-export-fields is-boxed">
                       <div className="calc-grid-2col">

@@ -66,6 +66,20 @@ export interface SizingRequest {
   specificYieldKwhPerKwpDay?: number;
   /** The same for the least sunny month; off-grid arrays are sized to it. */
   designSpecificYieldKwhPerKwpDay?: number;
+  /**
+   * What the array size aims for when export is not allowed:
+   * - "daily-energy" (default): cover the energy used in sun hours plus what
+   *   the battery can carry into the evening.
+   * - "least-waste": the largest array whose expected wasted (curtailed) solar
+   *   stays within `maxWastedFrac` of its generation. Needs
+   *   `solarKwPerKwpByMonthHour`. Ignored when export is allowed (nothing is
+   *   wasted) and off-grid (the array must meet the demand).
+   */
+  pvSizingGoal?: "daily-energy" | "least-waste";
+  /** Most wasted solar the least-waste goal accepts, fraction of generation (default 0.1). */
+  maxWastedFrac?: number;
+  /** AC output of one kWp, kW, for an average day of each month (12 rows x 24 hours). */
+  solarKwPerKwpByMonthHour?: number[][];
   pvOutputFrac?: number;
   batteryCyclesPerDay?: number;
   batteryRatedCycles?: number;
@@ -253,6 +267,8 @@ export interface PvEnergyBasis {
   basis: string;
   /** True when no hourly load profile was supplied and a flat day was assumed. */
   assumedFlatProfile: boolean;
+  /** Which sizing goal set the target. */
+  goal: "daily-energy" | "least-waste";
 }
 
 /**
@@ -265,11 +281,53 @@ export interface PvEnergyBasis {
  *   Solar beyond that would be curtailed, so it is not built.
  * Returns null when no solar yield was supplied.
  */
+const MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+/**
+ * Expected share of an array's generation that is wasted when export is not
+ * allowed, over the twelve average days. Each hour's solar above the load is
+ * surplus; flexible daytime EV charging absorbs surplus first, then the
+ * battery up to the least of its charge power, its capacity (AC side,
+ * capacity / sqrt(RTE)) and what it can deliver back that evening (night
+ * energy / RTE). The rest is curtailed.
+ */
+export function expectedWastedFrac(
+  kwp: number,
+  solarKwPerKwpByMonthHour: number[][],
+  loadKwByHour: number[],
+  options: { evDaytimeKwh: number; nightKwh: number; batteryUsableKwh: number; batteryChargeKw: number; roundTripEffFrac: number },
+): number {
+  let generated = 0;
+  let wasted = 0;
+  solarKwPerKwpByMonthHour.forEach((profile, month) => {
+    let surplus = 0;
+    let chargeable = 0;
+    let day = 0;
+    for (let hour = 0; hour < 24; hour++) {
+      const solar = kwp * profile[hour];
+      day += solar;
+      const hourSurplus = Math.max(0, solar - loadKwByHour[hour]);
+      surplus += hourSurplus;
+      chargeable += Math.min(hourSurplus, options.batteryChargeKw);
+    }
+    const afterEv = Math.max(0, surplus - options.evDaytimeKwh);
+    const batteryAbsorbs = Math.min(
+      Math.min(chargeable, afterEv),
+      options.batteryUsableKwh / Math.sqrt(options.roundTripEffFrac),
+      options.nightKwh / options.roundTripEffFrac,
+    );
+    generated += MONTH_DAYS[month] * day;
+    wasted += MONTH_DAYS[month] * Math.max(0, afterEv - batteryAbsorbs);
+  });
+  return generated > 0 ? wasted / generated : 0;
+}
+
 export function energyPvTarget(
   request: SizingRequest,
   architecture: Architecture,
   batteryUsableKwh: number,
   roundTripEffFrac: number,
+  batteryChargeKw = Number.POSITIVE_INFINITY,
 ): PvEnergyBasis | null {
   const annualYield = request.specificYieldKwhPerKwpDay;
   if (!annualYield || annualYield <= 0) return null;
@@ -299,12 +357,51 @@ export function energyPvTarget(
       ? "energy used while the sun is up, plus the evening energy the battery can carry"
       : "energy used while the sun is up (export is not allowed, so more would be wasted)";
   }
+  let targetKwp = dailyKwhToSupply / yieldKwhPerKwpDay;
+  let goal: PvEnergyBasis["goal"] = "daily-energy";
+  const profiles = request.solarKwPerKwpByMonthHour;
+  if (
+    request.pvSizingGoal === "least-waste" &&
+    architecture !== "off-grid" &&
+    !request.exportAllowed &&
+    profiles?.length === 12 && profiles.every(row => row.length === 24)
+  ) {
+    // The largest array (never above the daily-energy target) whose expected
+    // waste stays within the limit. Waste never falls as the array grows, so
+    // bisection finds it.
+    const limit = request.maxWastedFrac ?? 0.1;
+    const scale = curve && curveTotal > 0 ? request.dailyLoadKwh / curveTotal : request.dailyLoadKwh / 24;
+    const load = curve ? curve.map(kw => kw * scale) : new Array<number>(24).fill(scale);
+    const waste = (kwp: number) => expectedWastedFrac(kwp, profiles, load, {
+      evDaytimeKwh: request.evDaytimeKwh ?? 0,
+      nightKwh,
+      batteryUsableKwh: Math.max(0, batteryUsableKwh),
+      batteryChargeKw,
+      roundTripEffFrac,
+    });
+    if (waste(targetKwp) > limit) {
+      let lo = 0;
+      let hi = targetKwp;
+      for (let i = 0; i < 60; i++) {
+        const mid = (lo + hi) / 2;
+        if (waste(mid) > limit) hi = mid;
+        else lo = mid;
+      }
+      targetKwp = lo;
+    }
+    const wastedFrac = waste(targetKwp);
+    dailyKwhToSupply = targetKwp * annualYield * (1 - wastedFrac);
+    yieldKwhPerKwpDay = annualYield;
+    goal = "least-waste";
+    basis = `the largest array whose expected wasted solar stays within ${round(limit * 100, 0)}% of its output (export is not allowed); about ${round(wastedFrac * 100, 0)}% is expected to be wasted`;
+  }
   return {
     dailyKwhToSupply: round(dailyKwhToSupply, 3),
     yieldKwhPerKwpDay: round(yieldKwhPerKwpDay, 4),
-    targetKwp: dailyKwhToSupply / yieldKwhPerKwpDay,
+    targetKwp,
     basis,
     assumedFlatProfile: curve === null,
+    goal,
   };
 }
 
@@ -762,9 +859,11 @@ export function sizeSystem(
     ["designSpecificYieldKwhPerKwpDay", request.designSpecificYieldKwhPerKwpDay, 0.01, 12],
     ["evDaytimeKwh", request.evDaytimeKwh, 0, 10_000_000],
     ["evNightKwh", request.evNightKwh, 0, 10_000_000],
+    ["maxWastedFrac", request.maxWastedFrac, 0, 0.9],
   ] as const) {
     if (value !== undefined && (!Number.isFinite(value) || value < min || value > max)) throw new Error(`Invalid ${name}.`);
   }
+  if (request.solarKwPerKwpByMonthHour && (request.solarKwPerKwpByMonthHour.length !== 12 || request.solarKwPerKwpByMonthHour.some(row => row.length !== 24 || row.some(value => !Number.isFinite(value) || value < 0)))) throw new Error("Invalid solarKwPerKwpByMonthHour.");
   if (request.loadKwByHour && (request.loadKwByHour.length !== 24 || request.loadKwByHour.some(value => !Number.isFinite(value) || value < 0))) throw new Error("Invalid loadKwByHour.");
   const extras = request.quotationExtras ?? [];
   if (extras.length > 30 || new Set(extras.map(e => e.id)).size !== extras.length) throw new Error("Quotation items must have unique IDs, up to 30 items.");
@@ -799,6 +898,7 @@ export function sizeSystem(
       architecture,
       preliminaryBattery.usableKwh,
       preliminaryBattery.product?.roundTripEfficiencyFrac ?? SIZING_ROUND_TRIP_EFF,
+      preliminaryBattery.product ? preliminaryBattery.maxChargePowerKw ?? preliminaryBattery.maxPowerKw : 0,
     );
     if (energyBasis) {
       selected = selectInverter(catalog.inverters, { ...request, targetPvKwp: energyBasis.targetKwp }, architecture, targetBattery?.batteryClass);
@@ -816,7 +916,14 @@ export function sizeSystem(
       : acKw * request.dcAcRatio;
   const siteLimitKwp = request.siteMaxPvKwp ?? Number.POSITIVE_INFINITY;
   const targetPvKwp = Math.min(requestedPvKwp, maxPvKwp, siteLimitKwp);
-  const desiredPanelCount = Math.max(1, Math.ceil((targetPvKwp * 1000) / panel.watts));
+  const leastWaste = energyBasis?.goal === "least-waste";
+  // The least-waste goal rounds down, since one more panel would exceed the
+  // waste limit; it cannot go below the shortest string the inverter accepts.
+  const shortestStringPanels = Math.max(1, Math.ceil(pvWindow(inverter).min / panel.vmpV));
+  const desiredPanelCount = leastWaste
+    ? Math.max(shortestStringPanels, Math.floor((targetPvKwp * 1000) / panel.watts + 1e-9))
+    : Math.max(1, Math.ceil((targetPvKwp * 1000) / panel.watts));
+  const leastWasteBelowString = leastWaste && Math.floor((targetPvKwp * 1000) / panel.watts + 1e-9) < shortestStringPanels;
   const maximumPanelCount = Math.max(1, Math.floor((Math.min(maxPvKwp, siteLimitKwp) * 1000) / panel.watts));
   const panelCount = request.installedPanelCount ?? Math.min(desiredPanelCount, maximumPanelCount);
   const actualKwp = (panelCount * panel.watts) / 1000;
@@ -1011,6 +1118,9 @@ export function sizeSystem(
   if (extras.length) warnings.push("Additional quotation scope must be checked against existing BOS allowances to avoid double-counting.");
   if (!(request.targetPvKwp && request.targetPvKwp > 0) && !energyBasis) {
     warnings.push("Not assessed: the array follows the inverter rating and DC/AC ratio because no solar yield was supplied, so it is not sized from the site's daily energy.");
+  }
+  if (leastWasteBelowString && !request.installedPanelCount) {
+    warnings.push(`The least-waste array (${round(targetPvKwp, 2)} kWp) is smaller than the shortest string this inverter accepts (${shortestStringPanels} panels), so the array built will waste more than the limit. Allowing export or adding storage would use the surplus.`);
   }
   if (energyBasis?.assumedFlatProfile) {
     warnings.push("Not assessed: no hourly load profile was supplied, so half of the daily energy was assumed to fall in sun hours when sizing the array.");
