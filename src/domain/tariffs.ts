@@ -63,25 +63,32 @@ export function validateReviewedTariffImport(value: unknown): ReviewedTariffProf
 }
 
 /**
- * Verified Kenya Power monthly pass-through surcharges and statutory levies
- * from August 2026 commercial e-mobility utility invoices and StimaTracker:
- * - Fuel Cost Charge (FCC): 3.51 KES/kWh (351 minor units)
- * - Forex Adjustment (FERFA): 1.1777 KES/kWh (118 minor units)
+ * Built-in fallback for Kenya Power's pass-through charges, used only when the
+ * live StimaTracker sync has never published a snapshot. Monthly values are
+ * for October 2026 (StimaTracker /historic table of EPRA gazette figures,
+ * matching People Daily's report of EPRA's October notice: FCC 322 and FERFA
+ * 87 cents per kWh); the sync replaces them twice a month.
+ * - Fuel Cost Charge (FCC): 3.22 KES/kWh (322 minor units)
+ * - Forex Adjustment (FERFA): 0.87 KES/kWh (87 minor units)
  * - Inflation Adjustment (INFA): 0.48 KES/kWh (48 minor units)
  * - ERC Levy: 0.08 KES/kWh (8 minor units)
  * - Rural Electrification Programme (REP) Levy: 5% of base energy charge
- * - Water Resources Authority (WARMA/WRA) Levy: 0.015 KES/kWh (~1.5 minor units)
- * - VAT: 16% on electrical energy and FCC
+ * - Water Resources Authority (WARMA/WRA) Levy: 0.01 KES/kWh (1 minor unit)
+ * - VAT: 16% on the energy charge, FCC and FERFA (Kenya Power's bill
+ *   explanation); the inflation adjustment and the levies are outside VAT.
  */
 export const KPLC_STANDARD_SURCHARGES: TariffSurcharges = {
-  fccPerKwhMinor: 351,
-  ferfaPerKwhMinor: 118,
+  fccPerKwhMinor: 322,
+  ferfaPerKwhMinor: 87,
   infaPerKwhMinor: 48,
   ercPerKwhMinor: 8,
-  warmaPerKwhMinor: 1.5,
+  warmaPerKwhMinor: 1,
   repPercent: 5,
   vatPercent: 16,
 };
+
+/** Month the built-in KPLC_STANDARD_SURCHARGES apply to. */
+export const KPLC_STANDARD_SURCHARGES_EFFECTIVE_FROM = "2026-10-01";
 
 export interface AllInRateLine {
   id: "base" | "fcc" | "ferfa" | "infa" | "erc" | "warma" | "rep" | "vat";
@@ -94,7 +101,7 @@ export interface AllInRateLine {
  * The parts of a KPLC billed unit, in the order a bill lists them: the base
  * energy rate, Fuel Cost Charge, forex and inflation adjustments, the ERC and
  * water levies, the REP levy (a share of the base rate) and VAT (on energy
- * plus fuel cost).
+ * plus fuel cost and forex adjustment).
  */
 export function allInRateBreakdown(
   baseRateMinor: number,
@@ -110,7 +117,9 @@ export function allInRateBreakdown(
     { id: "erc", label: "ERC levy", perKwhMajor: surcharges.ercPerKwhMinor / 100 },
     { id: "warma", label: "Water levy (WARMA)", perKwhMajor: surcharges.warmaPerKwhMinor / 100 },
     { id: "rep", label: `Rural electrification levy (${surcharges.repPercent}% of energy)`, perKwhMajor: baseMajor * (surcharges.repPercent / 100) },
-    { id: "vat", label: `VAT (${surcharges.vatPercent}% of energy and fuel)`, perKwhMajor: (baseMajor + fccMajor) * (surcharges.vatPercent / 100) },
+    // Kenya Power bills VAT on consumption, the fuel cost charge and the
+    // forex adjustment; the inflation adjustment and levies are outside VAT.
+    { id: "vat", label: `VAT (${surcharges.vatPercent}% of energy, fuel and forex charges)`, perKwhMajor: (baseMajor + fccMajor + surcharges.ferfaPerKwhMinor / 100) * (surcharges.vatPercent / 100) },
   ];
 }
 

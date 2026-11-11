@@ -1,4 +1,5 @@
 import { reserveAiBudget,settleAiBudget } from "@/lib/security/ai-budget";
+import { calculationOutdated, outdatedCalculationNotice } from "@/domain/calculation-currency";
 import { quotaFailure, QuotaExceeded } from "@/lib/security/reservations";
 import { convertToModelMessages, streamText, type UIMessage } from "ai";
 import { z } from "zod";
@@ -70,6 +71,9 @@ function runContext(run: NonNullable<Awaited<ReturnType<typeof getRunRecord>>>, 
     financial: run.outputs.financial,
     warnings: run.outputs.warnings,
     engine: `${run.engineName} ${run.engineVersion}`,
+    // Tell the assistant when the saved figures predate the audited engine,
+    // so it does not repeat them as current.
+    calculationNotice: calculationOutdated(run.engineVersion) ? outdatedCalculationNotice(run.engineVersion) : null,
     priorDeepAnalysis: analysis,
   });
 }

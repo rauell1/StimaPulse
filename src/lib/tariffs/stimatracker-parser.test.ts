@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { parseStimaTracker } from "./stimatracker-parser";
-import { tariffFixture } from "./stimatracker-fixture";
+import { parseStimaTracker, parseStimaTrackerMonthly } from "./stimatracker-parser";
+import { historicFixture, tariffFixture } from "./stimatracker-fixture";
 
 const now = new Date("2026-10-08T06:00:00Z");
 describe("complete trusted tariff import", () => {
@@ -11,7 +11,7 @@ describe("complete trusted tariff import", () => {
     expect(snapshot.profiles[6].structure.energyWindows[0].pricePerKwhMinor).toBe(672);
     expect(snapshot.profiles[0].approvalStatus).toBe("trusted_source");
     expect(snapshot.baseEffectiveFrom).toBe("2025-07-01");
-    expect(snapshot.surchargesEffectiveFrom).toBe("2026-08-01");
+    expect(snapshot.surchargesEffectiveFrom).toBe("2026-10-01");
     expect(snapshot.monthlyUpdated).toBe(false);
   });
   it("updates complete dated monthly charges and preserves fractional WRA precision", () => {
@@ -46,3 +46,22 @@ describe("complete trusted tariff import", () => {
     expect(() => parseStimaTracker(tariffFixture(true).replace("<td>WARMA</td>", "<td>Unknown</td>"), now)).toThrow();
   });
 });
+
+describe("StimaTracker /historic monthly charges", () => {
+  const now = new Date("2026-11-11T06:00:00Z");
+  it("reads the newest month, even with unclosed cells", () => {
+    expect(parseStimaTrackerMonthly(historicFixture(), now)).toEqual({
+      period: "2026-10-01", fccPerKwhMinor: 322, ferfaPerKwhMinor: 87, infaPerKwhMinor: 48, warmaPerKwhMinor: 1,
+    });
+  });
+  it("picks the newest row wherever it sits", () => {
+    const rows: Array<[string, string, string, string, string]> = [["2026-09", "3.00", "1.14", "0.48", "0.01"], ["2026-10", "3.22", "0.87", "0.48", "0.01"]];
+    expect(parseStimaTrackerMonthly(historicFixture(rows), now).period).toBe("2026-10-01");
+  });
+  it("fails closed on a missing table, a future month or an implausible value", () => {
+    expect(() => parseStimaTrackerMonthly("<html>no table</html>", now)).toThrow();
+    expect(() => parseStimaTrackerMonthly(historicFixture([["2026-12", "3.22", "0.87", "0.48", "0.01"]]), now)).toThrow(/future/);
+    expect(() => parseStimaTrackerMonthly(historicFixture([["2026-10", "52.00", "0.87", "0.48", "0.01"]]), now)).toThrow();
+  });
+});
+

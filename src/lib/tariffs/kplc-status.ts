@@ -1,4 +1,5 @@
 import type { HeartbeatRow } from "@/lib/operations/heartbeat";
+import { KPLC_STANDARD_SURCHARGES_EFFECTIVE_FROM } from "@/domain/tariffs";
 import { KPLC_SCAN_COMPONENT, type KplcSnapshot } from "./stimatracker-parser";
 
 const OVERDUE_MS = 18 * 86_400_000;
@@ -18,7 +19,7 @@ export function kplcStatus(heartbeat: HeartbeatRow | undefined, current: { versi
     pricesChanged: heartbeat?.details.pricesChanged === true,
     version: current?.version ?? null, tariffCount: current?.data.profiles.length ?? 0,
     baseEffectiveFrom: current?.data.baseEffectiveFrom ?? null,
-    surchargesEffectiveFrom: current?.data.surchargesEffectiveFrom ?? "2026-08-01",
+    surchargesEffectiveFrom: current?.data.surchargesEffectiveFrom ?? KPLC_STANDARD_SURCHARGES_EFFECTIVE_FROM,
     monthlyChargesUpdated: heartbeat?.details.monthlyChargesUpdated === true,
     schedule: "1st and 16th each month, 06:00 Africa/Nairobi", scheduler: "cron-job.org",
     scheduleVerified: false,

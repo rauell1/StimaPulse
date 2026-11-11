@@ -44,14 +44,17 @@ describe("validateReviewedTariffImport", () => {
 describe("computeAllInRate", () => {
   it("calculates accurate all-in rate for KPLC e-mobility high rate (16 KES/kWh)", () => {
     const allInPeak = computeAllInRate(1600, KPLC_STANDARD_SURCHARGES);
-    // 16.00 base + 3.51 FCC + 3.12 VAT + 0.80 REP + 1.75 levies = 25.19 KES
-    expect(allInPeak).toBe(2519);
+    // October 2026: 16.00 base + 3.22 FCC + 0.87 FERFA + 0.48 INFA + 0.08 ERC
+    // + 0.01 WARMA + 0.80 REP (5% of base) + VAT 16% x (16.00 + 3.22 + 0.87)
+    // = 3.2144 -> 24.6744 KES
+    expect(allInPeak).toBe(2467);
   });
 
   it("calculates accurate all-in rate for KPLC e-mobility low rate (8 KES/kWh)", () => {
     const allInOffPeak = computeAllInRate(800, KPLC_STANDARD_SURCHARGES);
-    // 8.00 base + 3.51 FCC + 1.84 VAT + 0.40 REP + 1.75 levies = 15.51 KES
-    expect(allInOffPeak).toBe(1551);
+    // 8.00 + 3.22 + 0.87 + 0.48 + 0.08 + 0.01 + 0.40 REP
+    // + VAT 16% x (8.00 + 3.22 + 0.87) = 1.9344 -> 14.9944 KES
+    expect(allInOffPeak).toBe(1499);
   });
 });
 
@@ -132,7 +135,8 @@ describe("allInRateBreakdown", () => {
     expect(lines.map(line => line.id)).toEqual(["base", "fcc", "ferfa", "infa", "erc", "warma", "rep", "vat"]);
     const total = lines.reduce((sum, line) => sum + line.perKwhMajor, 0);
     expect(Math.round(total * 100)).toBe(computeAllInRate(1600, KPLC_STANDARD_SURCHARGES));
-    expect(lines.find(line => line.id === "vat")!.perKwhMajor).toBeCloseTo((16 + 3.51) * 0.16, 6);
+    // VAT applies to the energy charge, FCC and FERFA (Kenya Power bill explanation).
+    expect(lines.find(line => line.id === "vat")!.perKwhMajor).toBeCloseTo((16 + 3.22 + 0.87) * 0.16, 6);
     expect(lines.find(line => line.id === "rep")!.perKwhMajor).toBeCloseTo(16 * 0.05, 6);
   });
 });

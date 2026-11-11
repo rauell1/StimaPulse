@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   MARKET_SOLAR_RESOURCE,
   MONTH_NAMES,
+  SOLAR_RESOURCE_V1_DEFAULTS,
   SOLAR_RESOURCE_VERSION,
   solarProvenance,
   solarResourceFor,
@@ -36,8 +37,9 @@ describe("solar-resource market data", () => {
     const winter = Math.min(de.monthlyPeakSunHours[0], de.monthlyPeakSunHours[11]);
     const summer = Math.max(de.monthlyPeakSunHours[5], de.monthlyPeakSunHours[6]);
     expect(winter).toBeLessThan(summer * 0.25);
+    // PVGIS London at 35 degrees: December 1.37 vs June 5.20 kWh/m²/day (26%).
     const gb = MARKET_SOLAR_RESOURCE.GB;
-    expect(gb.monthlyPeakSunHours[11]).toBeLessThan(gb.monthlyPeakSunHours[5] * 0.25);
+    expect(gb.monthlyPeakSunHours[11]).toBeLessThan(gb.monthlyPeakSunHours[5] * 0.3);
     // Spain's winter is milder - still a clear seasonal swing.
     const es = MARKET_SOLAR_RESOURCE.ES;
     expect(es.monthlyPeakSunHours[11]).toBeLessThan(es.monthlyPeakSunHours[6] * 0.6);
@@ -95,5 +97,22 @@ describe("solarProvenance", () => {
     expect(solarProvenance(undefined).kind).toBe("legacy");
     expect(solarProvenance("").kind).toBe("legacy");
     expect(solarProvenance("unrecognized-thing").kind).toBe("legacy");
+  });
+});
+
+describe("market sunshine profiles against PVGIS", () => {
+  it("Kenya carries the PVGIS 5.3 SARAH3 Nairobi values (15 degrees, facing north)", () => {
+    // PVGIS PVcalc H(i)_d for -1.2921, 36.8219, slope 15, azimuth 180,
+    // retrieved 2026-11-11; annual H(i)_y = 1,921.86 kWh/m².
+    const ke = MARKET_SOLAR_RESOURCE.KE;
+    expect(ke.monthlyPeakSunHours).toEqual([5.84, 6.36, 6.47, 5.82, 4.93, 4.32, 4.06, 4.28, 5.19, 5.53, 5.11, 5.37]);
+    const days = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    const annual = ke.monthlyPeakSunHours.reduce((sum, value, month) => sum + value * days[month], 0);
+    expect(annual).toBeCloseTo(1921.86, -1);
+  });
+
+  it("recognises unedited v1 defaults so saved drafts can move to v2", () => {
+    expect(SOLAR_RESOURCE_V1_DEFAULTS.KE.monthlyPeakSunHours[0]).toBe(5.32);
+    expect(Object.keys(SOLAR_RESOURCE_V1_DEFAULTS).sort()).toEqual(Object.keys(MARKET_SOLAR_RESOURCE).sort());
   });
 });

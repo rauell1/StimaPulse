@@ -199,8 +199,8 @@ describe("draftToPreviewInputs", () => {
 
   it("records the market default provenance when no source is set", () => {
     const inputs = draftToPreviewInputs(defaultDraft());
-    expect(inputs.solarResource.source).toBe("StimaPulse-solar-v1");
-    expect(inputs.solarResource.datasetVersion).toBe("StimaPulse-solar-v1");
+    expect(inputs.solarResource.source).toBe("StimaPulse-solar-v2");
+    expect(inputs.solarResource.datasetVersion).toBe("StimaPulse-solar-v2");
   });
 
   it("carries a measured source and dataset version onto the inputs", () => {
@@ -276,16 +276,17 @@ describe("audit corrections in the draft-to-engine path", () => {
 describe("energy-based array sizing from the draft", () => {
   it("computes the yield per kWp with the engine's PV model", () => {
     // Independent model (sin² sun arc, NOCT 45, -0.29%/°C, 3% soiling, 8%
-    // other losses, 97% inverter) on the Kenya monthly profile gives
-    // 4.0700 kWh/kWp/day over the year and 2.9553 in July.
+    // other losses, 3% reflection, 97% inverter) on the PVGIS Kenya profile
+    // gives 4.1966 kWh/kWp/day over the year (1,532 kWh/kWp/yr) and 3.3145 in
+    // July.
     const yields = pvYieldPerKwp(defaultDraft());
-    expect(yields.annual).toBeCloseTo(4.07, 3);
-    expect(yields.design).toBeCloseTo(2.9553, 3);
+    expect(yields.annual).toBeCloseTo(4.1966, 3);
+    expect(yields.design).toBeCloseTo(3.3145, 3);
   });
 
   it("sizes a grid-tied home without export to its sun-hours energy", () => {
     // 15 kWh/day residential shape: 47.449% falls in 06:00-18:00 -> 7.117 kWh.
-    // 7.117 / 4.0700 = 1.749 kWp -> ceil(1749 / 620) = 3 panels = 1.86 kWp.
+    // 7.117 / 4.1966 = 1.696 kWp -> ceil(1696 / 620) = 3 panels = 1.86 kWp.
     // The audit's old rule built 6.2 kWp and wasted 76% of the output.
     const draft = { ...defaultDraft(), dailyLoadKwh: 15, peakLoadKw: 3, essentialLoadKw: 0, backupHours: 0, architecture: "grid-tied" as const, offPeakPriceMajor: 32 };
     const inputs = draftToPreviewInputs(draft);
@@ -296,16 +297,36 @@ describe("energy-based array sizing from the draft", () => {
 });
 
 describe("least-waste goal on the audit's grid-tied home", () => {
-  it("finds a 0.877 kWp array and says the shortest string is larger", () => {
-    // Independent model: with the residential shape, waste stays within 10%
-    // only up to 0.877 kWp (1.86 kWp wastes 45%). That is under one panel,
+  it("finds a 0.860 kWp array and says the shortest string is larger", () => {
+    // Independent model on the PVGIS Kenya profile: with the residential
+    // shape, waste stays within 10% only up to 0.860 kWp. That is under one panel,
     // and the 5 kW inverter's 80 V minimum needs ceil(80 / 45.79) = 2 panels
     // per string, so 2 panels are built and the sizing warns.
     const draft = { ...defaultDraft(), dailyLoadKwh: 15, peakLoadKw: 3, essentialLoadKw: 0, backupHours: 0, architecture: "grid-tied" as const, offPeakPriceMajor: 32, pvSizingGoal: "least-waste" as const };
     const sizing = draftToPreviewInputs(draft).engineeringSizing!;
-    expect(sizing.pv.energyBasis?.targetKwp).toBeCloseTo(0.877, 2);
+    expect(sizing.pv.energyBasis?.targetKwp).toBeCloseTo(0.8595, 3);
     expect(sizing.pv.panelCount).toBe(2);
     expect(sizing.warnings.some(w => /shortest string/.test(w))).toBe(true);
+  });
+});
+
+describe("saved drafts with the v1 sunshine default", () => {
+  it("move to the PVGIS v2 profile when the values were never edited", () => {
+    const v1 = [5.32, 6.07, 5.96, 5.02, 4.32, 3.73, 3.47, 4.39, 5.2, 5.15, 4.71, 5.54];
+    const upgraded = normalizePlanDraft({ ...defaultDraft(), monthlyPeakSunHours: v1, monthlyAmbientTempC: [19, 21, 21, 20, 19, 18, 17, 18, 19, 20, 19, 19] })!;
+    expect(upgraded.monthlyPeakSunHours![0]).toBe(5.84);
+    expect(upgraded.monthlyAmbientTempC![0]).toBe(21.4);
+  });
+
+  it("keep values the user edited", () => {
+    const edited = [5.4, 6.07, 5.96, 5.02, 4.32, 3.73, 3.47, 4.39, 5.2, 5.15, 4.71, 5.54];
+    expect(normalizePlanDraft({ ...defaultDraft(), monthlyPeakSunHours: edited, monthlyAmbientTempC: new Array(12).fill(20) })!.monthlyPeakSunHours).toEqual(edited);
+  });
+
+  it("warn when a market has no profile of its own", () => {
+    const inputs = draftToPreviewInputs({ ...defaultDraft(), countryCode: "DZ", offPeakPriceMajor: 20 });
+    expect(inputs.solarResource.source).toMatch(/Kenya reference profile/);
+    expect(runPreview(inputs).warnings.some(w => w.code === "reference-solar-profile")).toBe(true);
   });
 });
 

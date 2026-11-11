@@ -26,6 +26,7 @@ function annualFixture(resolutionMinutes: 15 | 30 | 60 = 60): AnnualSimulationIn
       noctC: 45,
       soilingLossFrac: 0.03,
       otherLossFrac: 0.08,
+      incidenceAngleLossFrac: 0,
       availabilityFrac: 0.99,
       degradationFracPerYear: 0.005,
     },
@@ -80,7 +81,7 @@ describe("annual simulation engine", () => {
     expect(result.annual.solarKwh).toBeGreaterThan(0);
     expect(result.annual.gridImportKwh).toBeGreaterThan(0);
     expect(Math.abs(result.annual.conservationResidualKwh)).toBeLessThan(1e-6);
-    expect(result.metadata.engineVersion).toBe("2.2.0");
+    expect(result.metadata.engineVersion).toBe("2.3.0");
   });
 
   it("preserves energy conservation at 15-minute resolution", () => {

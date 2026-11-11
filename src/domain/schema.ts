@@ -80,6 +80,12 @@ export const pvSystemSchema = z.object({
   noctC: z.number().min(30).max(60).default(45),
   soilingLossFrac: fraction.default(0.03),
   otherLossFrac: fraction.default(0.08),
+  /**
+   * Light reflected off the module glass at oblique sun angles. PVGIS reports
+   * about 3% for 15-35 degree fixed arrays in the supported markets. Absent on
+   * legacy inputs (treated as 0).
+   */
+  incidenceAngleLossFrac: fraction.default(0),
   degradationFracPerYear: fraction.default(0.005),
   /** Output fraction lost to snow cover in `snowLossMonths` (0 = never). */
   snowLossFrac: fraction.default(0),

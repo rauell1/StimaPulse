@@ -16,6 +16,7 @@ import { ReportMultiDayOutlook } from "@/features/workspace/components/report-mu
 import { ProjectJourney } from "@/features/workspace/components/project-journey";
 import { energyInsights } from "@/domain/energy-insights";
 import { MONTH_NAMES } from "@/domain/solar-resource";
+import { calculationOutdated, outdatedCalculationNotice } from "@/domain/calculation-currency";
 import { shadingLossFrac } from "@/domain/shading";
 import { SolarProvenanceBadge } from "@/features/workspace/components/solar-provenance-badge";
 import { formatMoneyMinor } from "@/lib/format";
@@ -135,6 +136,10 @@ export default async function ReportPage({
         <p className="report-preview-banner" role="note">
           Quick estimate. This report comes from a preview made in your browser. Calculate the saved option before making a purchasing decision.
         </p>
+      )}
+
+      {calculationOutdated(run.engineVersion) && (
+        <p className="report-preview-banner" role="alert">{outdatedCalculationNotice(run.engineVersion)}</p>
       )}
 
       {catalogFreshness.unavailable && <p className="report-preview-banner" role="note">Current equipment pricing could not be checked. This report still uses its saved equipment and price snapshot.</p>}

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
-import { APPROVED_REGIONAL_TARIFFS, reviewedTariffProfileSchema, tariffSurchargesSchema } from "@/domain/tariffs";
+import { APPROVED_REGIONAL_TARIFFS, KPLC_STANDARD_SURCHARGES_EFFECTIVE_FROM, reviewedTariffProfileSchema, tariffSurchargesSchema } from "@/domain/tariffs";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const CODES = ["DC", "DC1", "DC2", "SC1", "SC2", "SC3", "CI1", "CI2", "CI3"];
@@ -78,8 +78,49 @@ export const kplcSnapshotSchema = z.object({
 });
 export type KplcSnapshot = z.infer<typeof kplcSnapshotSchema>;
 
+/** One month of KPLC pass-through charges, minor units (KES cents) per kWh. */
+export interface MonthlySurcharges {
+  /** First day of the month the charges apply to, YYYY-MM-01. */
+  period: string;
+  fccPerKwhMinor: number;
+  ferfaPerKwhMinor: number;
+  infaPerKwhMinor: number;
+  warmaPerKwhMinor: number;
+}
+
+/**
+ * Newest row of StimaTracker's /historic table "Values of FCC, FERFA, IA and
+ * WARMA surcharges" (Period, Fuel Cost Charge, Foreign Exchange Fluctuation
+ * Adjustment, Inflation Adjustment, WARMA Levy, all KES per kWh). The site
+ * moved the monthly charges here from its home page. Fails closed when the
+ * table, its headings or the newest row are not as expected.
+ */
+export function parseStimaTrackerMonthly(html: string, now = new Date()): MonthlySurcharges {
+  const clean = html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, " ");
+  const tables = Array.from(clean.matchAll(/<table\b[^>]*>[\s\S]*?<\/table\s*>/gi), match => match[0]).filter(table => {
+    const headings = Array.from(table.matchAll(/<th\b[^>]*>([\s\S]*?)(?=<th\b|<\/th\s*>|<\/tr\s*>)/gi), match => htmlText(match[1])).join(" | ");
+    return /Fuel Cost Charge/i.test(headings) && /Foreign Exchange/i.test(headings) && /Inflation/i.test(headings) && /WARMA/i.test(headings);
+  });
+  if (tables.length !== 1) throw new TariffSourceError("monthly_table_missing_or_ambiguous");
+  const body = tables[0].replace(/<thead\b[\s\S]*?<\/thead\s*>/i, "");
+  // Cells are not always closed (<td>3.22 <td>0.87 ...), so split on <td>.
+  const rows = Array.from(body.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr\s*>/gi), row =>
+    row[1].split(/<td\b[^>]*>/i).slice(1).map(cell => htmlText(cell)));
+  const dated = rows.filter(row => /^20\d{2}-(0[1-9]|1[0-2])$/.test(row[0] ?? ""));
+  if (dated.length === 0) throw new TariffSourceError("monthly_date_missing");
+  const newest = dated.reduce((a, b) => (b[0] > a[0] ? b : a));
+  if (newest.length !== 5) throw new TariffSourceError("monthly_charge_missing_or_invalid");
+  const period = `${newest[0]}-01`;
+  if (period > now.toISOString().slice(0, 10)) throw new TariffSourceError("source_date_in_future");
+  const [fcc, ferfa, infa, warma] = newest.slice(1).map(cell => amount(cell, true));
+  if (fcc <= 0 || fcc > 2_000 || ferfa < 0 || ferfa > 1_000 || infa < 0 || infa > 500 || warma < 0 || warma > 100) {
+    throw new TariffSourceError("monthly_charge_missing_or_invalid");
+  }
+  return { period, fccPerKwhMinor: Math.round(fcc), ferfaPerKwhMinor: Math.round(ferfa), infaPerKwhMinor: Math.round(infa), warmaPerKwhMinor: warma };
+}
+
 /** Adapter for the schedule shown in the supplied StimaTracker PDF. Fail closed on layout changes. */
-export function parseStimaTracker(html: string, now = new Date(), previous?: KplcSnapshot): KplcSnapshot {
+export function parseStimaTracker(html: string, now = new Date(), previous?: KplcSnapshot, monthly?: MonthlySurcharges | null): KplcSnapshot {
   const clean = html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, " ");
   const text = htmlText(clean);
   if (!/Kenya|KPLC/i.test(text)) throw new TariffSourceError("source_identity_missing");
@@ -110,7 +151,7 @@ export function parseStimaTracker(html: string, now = new Date(), previous?: Kpl
 
   // Base updates do not imply new monthly charges. Preserve their actual dated provenance.
   let surcharges = previous?.profiles[0].structure.surcharges ?? APPROVED_REGIONAL_TARIFFS[0].structure.surcharges!;
-  let surchargesEffectiveFrom = previous?.surchargesEffectiveFrom ?? "2026-08-01";
+  let surchargesEffectiveFrom = previous?.surchargesEffectiveFrom ?? KPLC_STANDARD_SURCHARGES_EFFECTIVE_FROM;
   let monthlyUpdated = false;
   const monthlyTables = tables.filter(table => /monthly (?:bill adjustments|surcharges)/i.test(htmlText(table.match(/<caption\b[^>]*>([\s\S]*?)<\/caption>/i)?.[1] ?? "")));
   if (monthlyTables.length > 1) throw new TariffSourceError("monthly_table_ambiguous");
@@ -135,6 +176,19 @@ export function parseStimaTracker(html: string, now = new Date(), previous?: Kpl
       repPercent: get("REP", /^%$/) / 100, vatPercent: get("VAT", /^%$/) / 100,
     });
     surchargesEffectiveFrom = period;
+    monthlyUpdated = true;
+  } else if (monthly) {
+    // Monthly charges now live on the /historic page. ERC, REP and VAT are
+    // statutory and stay as they were; the four monthly charges move.
+    if (monthly.period < surchargesEffectiveFrom) throw new TariffSourceError("monthly_date_regression");
+    surcharges = tariffSurchargesSchema.parse({
+      ...surcharges,
+      fccPerKwhMinor: monthly.fccPerKwhMinor,
+      ferfaPerKwhMinor: monthly.ferfaPerKwhMinor,
+      infaPerKwhMinor: monthly.infaPerKwhMinor,
+      warmaPerKwhMinor: monthly.warmaPerKwhMinor,
+    });
+    surchargesEffectiveFrom = monthly.period;
     monthlyUpdated = true;
   }
   const profiles = APPROVED_REGIONAL_TARIFFS.map((profile, index) => {

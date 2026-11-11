@@ -47,5 +47,12 @@ export async function GET() {
   if (!ready) {
     return apiError(503, "not_ready", "A required dependency is unavailable.");
   }
-  return apiOk({ status: "ready", checks });
+  // Optional dependency, reported but never failing readiness: without the
+  // hourly solar service, saved runs use the seasonal estimate instead of
+  // site weather. Configuration only (a name, never the URL or token).
+  const env = process.env;
+  const optional = {
+    solarScience: env.SOLAR_SCIENCE_SERVICE_URL && env.DECISION_SERVICE_TOKEN ? "configured" : "not_configured",
+  } as const;
+  return apiOk({ status: "ready", checks, optional });
 }

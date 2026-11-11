@@ -93,6 +93,7 @@ export function solarProfile(
       tempDerate *
       (1 - pv.soilingLossFrac) *
       (1 - pv.otherLossFrac) *
+      (1 - (pv.incidenceAngleLossFrac ?? 0)) *
       (1 - snowLoss);
     const acBeforeClip = dcKw * inverter.efficiencyFrac;
     const acKw = Math.min(acBeforeClip, inverter.acKw);

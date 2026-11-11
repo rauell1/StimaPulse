@@ -15,7 +15,7 @@ import {
   type SizingRequest,
 } from "@/domain/sizing";
 import { SUPPORTED_MARKETS, type SupportedMarket } from "./schemas";
-import { solarResourceFor, SOLAR_RESOURCE_VERSION } from "@/domain/solar-resource";
+import { hasMarketSolarProfile, solarResourceFor, SOLAR_RESOURCE_V1_DEFAULTS, SOLAR_RESOURCE_VERSION } from "@/domain/solar-resource";
 import { shadeGridFor, type ShadePresetId } from "@/domain/shading";
 import { solarStudySchema, type SolarStudy } from "@/domain/solar-science";
 
@@ -51,7 +51,7 @@ export const planDraftSchema = z.object({
   monthlyAmbientTempC: z.array(z.number().min(-30).max(55)).length(12).nullable().default(null),
   /**
    * Provenance of the seasonal profile. null = the market default
-   * (StimaPulse-solar-v1); a lookup sets the measured dataset's source and
+   * (StimaPulse-solar-v2); a lookup sets the measured dataset's source and
    * version; manual edits record "user-input". Recorded so every result can
    * state what its solar data is based on.
    */
@@ -97,7 +97,12 @@ export const planDraftSchema = z.object({
    * demand, so a per-kVA rate is converted to per kW with the power factor.
    */
   demandChargeUnit: z.enum(["kW", "kVA"]).default("kW"),
-  /** Site power factor used to convert kW peaks to billed kVA (0.9 is Kenya Power's surcharge threshold). */
+  /**
+   * Site power factor used to convert kW peaks to billed kVA. Kenya Power
+   * surcharges 2% of the energy and demand bill per 1% below 0.90 (Energy Act
+   * 2019, as reported by MECS "Understanding the Kenyan Grid", 2026), so 0.9
+   * is the level a compliant site is held to; use the bill's value when known.
+   */
   powerFactor: z.number().min(0.5).max(1).default(0.9),
   /** Export compensation per kWh (feed-in / net-billing rate); null = none. */
   exportPricePerKwhMajor: z.number().min(0).max(1_000_000).nullable().default(null),
@@ -377,6 +382,15 @@ export function normalizePlanDraft(value: unknown): PlanDraft | null {
     draft.monthlyPeakSunHours = seasonal.monthlyPeakSunHours;
     draft.monthlyAmbientTempC = seasonal.monthlyAmbientTempC;
   }
+  // A draft still carrying an unedited v1 approximate default moves to the
+  // PVGIS-verified v2 profile; values the user changed are kept.
+  const v1 = SOLAR_RESOURCE_V1_DEFAULTS[draft.countryCode];
+  const same = (a: number[] | null, b: number[]) => a !== null && a.length === b.length && a.every((value, i) => value === b[i]);
+  if (v1 && draft.solarSource === null && same(draft.monthlyPeakSunHours, v1.monthlyPeakSunHours)) {
+    const seasonal = solarResourceFor(draft.countryCode);
+    draft.monthlyPeakSunHours = seasonal.monthlyPeakSunHours;
+    if (same(draft.monthlyAmbientTempC, v1.monthlyAmbientTempC)) draft.monthlyAmbientTempC = seasonal.monthlyAmbientTempC;
+  }
   return draft;
 }
 
@@ -407,7 +421,7 @@ const MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 /**
  * AC energy one kWp delivers per day (kWh/kWp/day), from the engine's own PV
  * model: the draft's monthly sunshine, temperatures, shading and snow, the
- * engine's default soiling, other losses and NOCT, a typical TOPCon
+ * engine's default soiling, other and reflection losses and NOCT, a typical TOPCon
  * temperature coefficient and a 97% inverter. `annual` is the day-weighted
  * year average; `design` is the least sunny month; `kwPerKwpByMonthHour` is
  * each month's average-day hourly output, used by the least-waste goal.
@@ -424,7 +438,7 @@ export function pvYieldPerKwp(draft: PlanDraft): { annual: number; design: numbe
       source: "sizing-yield",
       datasetVersion: "sizing-yield",
     },
-    pv: { dcKwp: 1, gammaFracPerC: -0.0029, noctC: 45, soilingLossFrac: 0.03, otherLossFrac: 0.08, degradationFracPerYear: 0, snowLossFrac: seasonal.snowLossFrac, snowLossMonths: seasonal.snowMonths },
+    pv: { dcKwp: 1, gammaFracPerC: -0.0029, noctC: 45, soilingLossFrac: 0.03, otherLossFrac: 0.08, incidenceAngleLossFrac: 0.03, degradationFracPerYear: 0, snowLossFrac: seasonal.snowLossFrac, snowLossMonths: seasonal.snowMonths },
     inverter: { acKw: 1_000, efficiencyFrac: 0.97 },
     cloudFactorByHour: new Array<number>(24).fill(1),
   }, month).map(hour => hour.acKw));
@@ -636,7 +650,9 @@ export function draftToPreviewInputs(
       irradianceBasis: draft.solarIrradianceBasis ?? "panel-plane",
       study: draft.solarStudy ?? undefined,
       shadeFactorByMonthHour: shadeGridFor(draft.shadePreset),
-      source: draft.solarSource ?? "StimaPulse-solar-v1",
+      source: draft.solarSource ?? (hasMarketSolarProfile(draft.countryCode)
+        ? SOLAR_RESOURCE_VERSION
+        : `${SOLAR_RESOURCE_VERSION} Kenya reference profile (no ${draft.countryCode} profile)`),
       datasetVersion: draft.solarDatasetVersion ?? SOLAR_RESOURCE_VERSION,
     },
     pv: {
@@ -645,6 +661,8 @@ export function draftToPreviewInputs(
       noctC: 45,
       soilingLossFrac: 0.03,
       otherLossFrac: 0.08,
+      // PVGIS 5.3 reports 3.0% reflection loss for a 15 degree array in Nairobi.
+      incidenceAngleLossFrac: 0.03,
       degradationFracPerYear: 0.005,
       snowLossFrac: seasonal.snowLossFrac,
       snowLossMonths: seasonal.snowMonths,

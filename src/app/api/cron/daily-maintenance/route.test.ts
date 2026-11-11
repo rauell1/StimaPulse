@@ -53,7 +53,7 @@ describe("/api/cron/daily-maintenance (all 5 maintenance crons)", () => {
     process.env.CRON_SECRET = TEST_SECRET;
     // The tariff task refuses surcharge evidence older than 90 days, so pin the
     // clock inside the bundled catalog's window instead of using today's date.
-    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-08-15T06:00:00Z") });
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-10-15T06:00:00Z") });
     vi.stubGlobal("fetch",vi.fn().mockResolvedValue(Response.json({time_last_update_unix:Math.floor(Date.now()/1000),rates:{USD:1,KES:130,TZS:2600,UGX:3750,RWF:1300,EUR:0.92,GBP:0.79,ZAR:18.5}})));
   });
 

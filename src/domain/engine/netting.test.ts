@@ -85,6 +85,7 @@ function annualExporterFixture(netting: "feed-in" | "net-metering"): AnnualSimul
       noctC: 45,
       soilingLossFrac: 0.03,
       otherLossFrac: 0.08,
+      incidenceAngleLossFrac: 0,
       availabilityFrac: 0.99,
       degradationFracPerYear: 0.005,
     },

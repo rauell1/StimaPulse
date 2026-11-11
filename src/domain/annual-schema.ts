@@ -33,6 +33,7 @@ export const annualSimulationInputsSchema = z
       soilingLossFrac: fraction,
       otherLossFrac: fraction,
       availabilityFrac: fraction,
+      incidenceAngleLossFrac: fraction.default(0),
       degradationFracPerYear: fraction,
     }),
     inverter: z.object({

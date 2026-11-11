@@ -41,6 +41,7 @@ export function baseFixture(): PreviewInputs {
       noctC: 45,
       soilingLossFrac: 0.03,
       otherLossFrac: 0.08,
+      incidenceAngleLossFrac: 0,
       degradationFracPerYear: 0.005,
       snowLossFrac: 0,
       snowLossMonths: [],
