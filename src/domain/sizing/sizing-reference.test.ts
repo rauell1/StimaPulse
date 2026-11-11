@@ -11,6 +11,7 @@ import { sizeSystem, DEFAULT_SIZING_REQUEST } from ".";
  * formulas, not merely captured from the current output.
  *
  * Case: 40 kW peak / 20 kW essential / 4 h backup, HV hybrid, 620 W panels,
+ * no solar yield supplied (so the array follows the workbook's DC/AC rule),
  * 10 degC min ambient, DC/AC 1.30.
  */
 const REQUEST = {
@@ -50,24 +51,33 @@ describe("sizing reference case (vs. source workbook)", () => {
     expect(s.pv.stringCount).toBe(7);
   });
 
-  it("HV battery follows the Stack100 tower architecture", () => {
-    // Workbook D: Stack100 = 5.12 kWh/module, 3-15 modules/tower, 51.2 V each;
-    // tower voltage = modules x 51.2, checked against the inverter window.
-    expect(s.battery.product?.id).toBe("dyness-stack100");
-    expect(s.battery.modules).toBe(24);
-    expect(s.battery.banks).toBe(2);
-    expect(s.battery.modulesPerBank).toBe(12);
-    expect(s.battery.bankVoltageV).toBeCloseTo(12 * 51.2, 2);
+  it("HV battery is the cheapest layout that meets energy, voltage and power", () => {
+    // Requirement: 20 kW x 4 h / (0.9 DoD x 0.8 EoL x sqrt(0.92)) = 115.84 kWh
+    // nameplate. Installed cost of the procurable HV candidates that fit the
+    // Solis 150-850 V window (modules x price + banks x BDU):
+    //   Stack100 (5.12 kWh): 24 modules in 2 towers = 3,180,000 + 190,000 = 3,370,000
+    //   STACK280 1C (14.3 kWh): 9 modules in 1 bank = 2,437,560 + 95,000 = 2,532,560
+    //   STACK280 0.7C: 9 x 288,877 + 95,000 = 2,694,893
+    //   STACK280 0.5C: 9 x 292,878 + 95,000 = 2,730,902
+    // STACK280 1C is cheapest, so it is chosen (the old rule kept Stack100 below
+    // 150 kWh, costing 837,440 more before installation and VAT).
+    expect(s.battery.product?.id).toBe("dyness-stack280-1c");
+    expect(s.battery.modules).toBe(9);
+    expect(s.battery.banks).toBe(1);
+    expect(s.battery.bankVoltageV).toBeCloseTo(9 * 51.2, 2);
     const inv = s.inverter.product;
     expect(s.battery.bankVoltageV).toBeGreaterThanOrEqual(inv.batteryVoltageMinV!);
     expect(s.battery.bankVoltageV).toBeLessThanOrEqual(inv.batteryVoltageMaxV!);
+    // Discharge power: min(128.7 kWh x 1C x sqrt(0.92) = 123.4,
+    // 460.8 V x 70 A x sqrt(0.92) = 30.94, 50 kW AC) = 30.94 kW >= 20 kW essential.
+    expect(s.battery.maxPowerKw).toBeCloseTo(30.94, 2);
   });
 
   it("battery energy is derated for DoD and end-of-life (improves on the workbook)", () => {
     // The workbook sizes nameplate = peak x hours with NO derating; this
     // engine deliberately applies DoD (90%), end-of-life (80%) and discharge
     // efficiency so the DELIVERED backup meets the target at end of life.
-    expect(s.battery.nameplateKwh).toBe(24 * 5.12);
+    expect(s.battery.nameplateKwh).toBeCloseTo(9 * 14.3, 6);
     expect(s.battery.usableKwh).toBeCloseTo(s.battery.nameplateKwh * 0.9, 2);
     expect(s.battery.designUsableKwh).toBeCloseTo(s.battery.usableKwh * 0.8, 2);
     // Usable is well below nameplate; the constraint text states this.
@@ -88,12 +98,13 @@ describe("sizing reference case (vs. source workbook)", () => {
     // round(preVat+vat) can differ from round(preVat)+round(vat) by 1.
     expect(Math.abs(s.cost.total - (s.cost.preVat + s.cost.vat))).toBeLessThanOrEqual(1);
     // Fully derived budgetary total (KES), recomputed outside the engine:
-    // equipment 105 x 11,900 + 708,000 + 24 x 132,500 + 2 x 95,000 = 5,327,500;
-    // BOS 1,627,233 (line items, incl. 16 m of 35 mm² DC cable at 843/m);
-    // installation 10% = 695,473; pre-VAT 7,650,206; VAT 16% = 1,224,033.
-    expect(s.cost.equipment).toBe(5327500);
-    expect(s.cost.bos).toBe(1627233);
-    expect(s.cost.total).toBe(8874239);
+    // equipment 105 x 11,900 + 708,000 + 9 x 270,840 + 95,000 = 4,490,060;
+    // BOS 1,571,010 (line items, incl. 16 m of 35 mm² DC cable at 843/m and
+    // one battery rack, fuse and connector set); installation 10% = 606,107;
+    // pre-VAT 6,667,177; VAT 16% = 1,066,748; total 7,733,925.
+    expect(s.cost.equipment).toBe(4490060);
+    expect(s.cost.bos).toBe(1571010);
+    expect(s.cost.total).toBe(7733925);
   });
 
   it("is deterministic", () => {

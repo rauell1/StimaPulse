@@ -85,7 +85,7 @@ exports[`report numbers > stay identical for a saved run 1`] = `
         ],
         [
           "Indicative turnkey cost including VAT",
-          "KES 1,630,973.00",
+          "KES 1,617,713.00",
         ],
       ],
       "tables": [],
@@ -552,7 +552,7 @@ exports[`report numbers > stay identical for a saved run 1`] = `
         ],
         [
           "Battery model",
-          "Dyness DL5.0C / B51100",
+          "Maqbul LV 5.12 kWh",
         ],
       ],
       "tables": [
@@ -570,9 +570,9 @@ exports[`report numbers > stay identical for a saved run 1`] = `
             "Catalog snapshot",
           ],
           [
-            "Dyness DL5.0C / B51100",
+            "Maqbul LV 5.12 kWh",
             "Catalog confidence: confirmed",
-            "https://www.dyness-battery.com/products/",
+            "No datasheet source recorded",
             "Catalog snapshot",
           ],
         ],
@@ -601,7 +601,7 @@ exports[`report numbers > stay identical for a saved run 1`] = `
       "rows": [
         [
           "Equipment",
-          "KES 710,992.00",
+          "KES 700,600.00",
         ],
         [
           "Balance of system",
@@ -609,19 +609,19 @@ exports[`report numbers > stay identical for a saved run 1`] = `
         ],
         [
           "Installation and commissioning",
-          "KES 127,819.00",
+          "KES 126,780.00",
         ],
         [
           "Subtotal before VAT",
-          "KES 1,406,011.00",
+          "KES 1,394,580.00",
         ],
         [
           "VAT",
-          "KES 224,962.00",
+          "KES 223,133.00",
         ],
         [
           "Total turnkey estimate",
-          "KES 1,630,973.00",
+          "KES 1,617,713.00",
         ],
       ],
       "tables": [
@@ -642,10 +642,10 @@ Deye SUN-8K-SG01LP1-EU (8 kW AC, 1P)",
           ],
           [
             "Battery module
-Dyness DL5.0C / B51100 (5.12 kWh)",
+Maqbul LV 5.12 kWh (5.12 kWh)",
             "3 module",
-            "KES 115,263.90",
-            "KES 345,791.70",
+            "KES 111,800.00",
+            "KES 335,400.00",
           ],
           [
             "PV string cable
@@ -784,8 +784,8 @@ Project allowance",
             "Installation and labour
 10% of equipment and BOS",
             "1 lot",
-            "KES 127,819.17",
-            "KES 127,819.17",
+            "KES 126,780.00",
+            "KES 126,780.00",
           ],
         ],
       ],

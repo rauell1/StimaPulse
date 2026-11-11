@@ -54,6 +54,18 @@ export interface SizingRequest {
   batteryRunM: number;
   solarHours?: number;
   daytimeLoadKw?: number;
+  /** Hourly site load (kW, 24 values), used to split daily energy into sun-hours and night energy. */
+  loadKwByHour?: number[];
+  /** EV energy charged while the sun is up and after dark (kWh/day). */
+  evDaytimeKwh?: number;
+  evNightKwh?: number;
+  /**
+   * AC energy one kWp of PV delivers per day, averaged over the year
+   * (kWh/kWp/day). When given, the array is sized from daily energy.
+   */
+  specificYieldKwhPerKwpDay?: number;
+  /** The same for the least sunny month; off-grid arrays are sized to it. */
+  designSpecificYieldKwhPerKwpDay?: number;
   pvOutputFrac?: number;
   batteryCyclesPerDay?: number;
   batteryRatedCycles?: number;
@@ -139,6 +151,8 @@ export interface BuildableSystem {
     panelsPerString: number;
     stringCount: number;
     dcAcRatio: number;
+    /** How the array target was set from daily energy (absent when sized from the inverter rating or a manual target). */
+    energyBasis?: PvEnergyBasis;
   };
   battery: {
     product: BatteryProduct | null;
@@ -220,18 +234,101 @@ export interface SizingSensitivityReport {
 // Battery round-trip efficiency assumed by the sizing derating, matched to
 // the dispatch engine's default so sized capacity and simulated capacity agree.
 const SIZING_ROUND_TRIP_EFF = 0.92;
-/**
- * Requested battery nameplate above which storage is treated as a commercial
- * BESS and candidates are compared on installed cost. Below it the calibrated
- * reference product is kept: the source workbook's largest hand-verified
- * modular design is two Stack100 towers (about 123 kWh).
- */
-const COMMERCIAL_BESS_NAMEPLATE_KWH = 150;
-
 const round = (value: number, digits = 2) => {
   const scale = 10 ** digits;
   return Math.round(value * scale) / scale;
 };
+
+/** Hours of the engine's daily sun arc (06:00 to 18:00). */
+const SUN_START_HOUR = 6;
+const SUN_END_HOUR = 18;
+
+export interface PvEnergyBasis {
+  /** Energy the array is sized to supply, kWh/day (including battery losses). */
+  dailyKwhToSupply: number;
+  /** AC yield per kWp used for the target, kWh/kWp/day. */
+  yieldKwhPerKwpDay: number;
+  targetKwp: number;
+  /** Plain description of which energy the array is sized to cover. */
+  basis: string;
+  /** True when no hourly load profile was supplied and a flat day was assumed. */
+  assumedFlatProfile: boolean;
+}
+
+/**
+ * PV target from daily energy rather than from the inverter rating.
+ * - Off-grid: all daily energy, night energy carried through the battery
+ *   (round-trip loss), at the least sunny month's yield.
+ * - Grid with export allowed: all daily energy at the annual average yield.
+ * - Grid without export: energy used while the sun is up, plus the night
+ *   energy the battery can carry (round-trip loss), at the annual yield.
+ *   Solar beyond that would be curtailed, so it is not built.
+ * Returns null when no solar yield was supplied.
+ */
+export function energyPvTarget(
+  request: SizingRequest,
+  architecture: Architecture,
+  batteryUsableKwh: number,
+  roundTripEffFrac: number,
+): PvEnergyBasis | null {
+  const annualYield = request.specificYieldKwhPerKwpDay;
+  if (!annualYield || annualYield <= 0) return null;
+  const curve = request.loadKwByHour?.length === 24 ? request.loadKwByHour : null;
+  const curveTotal = curve ? curve.reduce((a, b) => a + b, 0) : 0;
+  const daytimeShare = curve && curveTotal > 0
+    ? curve.slice(SUN_START_HOUR, SUN_END_HOUR).reduce((a, b) => a + b, 0) / curveTotal
+    : (SUN_END_HOUR - SUN_START_HOUR) / 24;
+  const dayKwh = request.dailyLoadKwh * daytimeShare + (request.evDaytimeKwh ?? 0);
+  const nightKwh = request.dailyLoadKwh * (1 - daytimeShare) + (request.evNightKwh ?? 0);
+  let dailyKwhToSupply: number;
+  let yieldKwhPerKwpDay = annualYield;
+  let basis: string;
+  if (architecture === "off-grid") {
+    dailyKwhToSupply = dayKwh + nightKwh / roundTripEffFrac;
+    yieldKwhPerKwpDay = request.designSpecificYieldKwhPerKwpDay && request.designSpecificYieldKwhPerKwpDay > 0
+      ? request.designSpecificYieldKwhPerKwpDay
+      : annualYield;
+    basis = "all daily energy in the least sunny month, with night energy stored in the battery";
+  } else if (request.exportAllowed) {
+    dailyKwhToSupply = dayKwh + nightKwh;
+    basis = "all daily energy over the year, with surplus exported";
+  } else {
+    const shiftedKwh = Math.min(nightKwh, Math.max(0, batteryUsableKwh));
+    dailyKwhToSupply = dayKwh + shiftedKwh / roundTripEffFrac;
+    basis = shiftedKwh > 0
+      ? "energy used while the sun is up, plus the evening energy the battery can carry"
+      : "energy used while the sun is up (export is not allowed, so more would be wasted)";
+  }
+  return {
+    dailyKwhToSupply: round(dailyKwhToSupply, 3),
+    yieldKwhPerKwpDay: round(yieldKwhPerKwpDay, 4),
+    targetKwp: dailyKwhToSupply / yieldKwhPerKwpDay,
+    basis,
+    assumedFlatProfile: curve === null,
+  };
+}
+
+/**
+ * Continuous AC discharge power of one battery layout on an inverter: the
+ * lowest of the cells' C-rate, the inverter's battery current, the inverter
+ * AC rating and the battery's own current limit, with discharge losses.
+ */
+function batteryMaxPowerKw(
+  product: BatteryProduct,
+  layout: { banks: number; modulesPerBank: number },
+  inverter: InverterProduct,
+  inverterUnits: number,
+): number {
+  const dischargeEfficiency = Math.sqrt(product.roundTripEfficiencyFrac ?? SIZING_ROUND_TRIP_EFF);
+  const nameplateKwh = layout.banks * layout.modulesPerBank * product.moduleKwh;
+  const bankVoltageV = product.batteryClass === "HV" ? layout.modulesPerBank * product.moduleVoltageV : product.moduleVoltageV;
+  return Math.min(
+    nameplateKwh * product.maxContinuousC * dischargeEfficiency,
+    (bankVoltageV * inverter.maxBatteryCurrentA * inverterUnits) / 1000 * dischargeEfficiency,
+    inverter.ratedAcKw * inverterUnits,
+    product.maxDischargeCurrentA ? bankVoltageV * product.maxDischargeCurrentA * layout.banks / 1000 * dischargeEfficiency : Infinity,
+  );
+}
 
 function selectArchitecture(request: SizingRequest): Architecture {
   if (request.architecture !== "auto") {
@@ -272,7 +369,10 @@ function selectInverter(
   const pvAcKwNeeded = request.targetPvKwp && request.targetPvKwp > 0
     ? request.targetPvKwp / (request.dcAcRatio || 1.25)
     : 0;
-  const loadAcKwNeeded = request.peakLoadKw * 1.25 + request.evConcurrentKw;
+  // A grid-tied inverter only converts the array's output; the grid carries
+  // the site's peak. Once the array size is known it sets the inverter.
+  const arraySetsInverter = architecture === "grid-tied" && pvAcKwNeeded > 0;
+  const loadAcKwNeeded = arraySetsInverter ? 0 : request.peakLoadKw * 1.25 + request.evConcurrentKw;
   const requiredAcKw = Math.max(1, loadAcKwNeeded, pvAcKwNeeded);
   const preferredPhase: Phase =
     request.phase === "auto" ? (requiredAcKw > 12 ? "3P" : "1P") : request.phase;
@@ -455,23 +555,21 @@ function configureBattery(
   //    "quote-required" placeholders. A placeholder carries an estimated
   //    price, so it must never undercut a confirmed product on cost alone; it
   //    is only used when no confirmed product fits.
-  // 3. Up to COMMERCIAL_BESS_NAMEPLATE_KWH the calibrated reference product
-  //    (first compatible in the catalog) is kept, so standard designs match
-  //    the engineer's source workbook.
-  // 4. Above that, every remaining candidate is compared on installed cost
-  //    (modules plus BDUs) with a small penalty for oversizing.
-  const isCommercialScale = requestedNameplateKwh > COMMERCIAL_BESS_NAMEPLATE_KWH;
+  // 3. Layouts whose continuous discharge power (C-rate, inverter battery
+  //    current, inverter AC rating, battery current limit) carries the
+  //    essential load come before layouts that cannot.
+  // 4. Then the lowest installed cost (modules plus BDUs), with a small
+  //    penalty for energy beyond the requirement, at every system size.
   const feasibleCandidates: Array<{
     product: BatteryProduct;
     layout: { banks: number; modulesPerBank: number };
     score: number;
     brandMatch: boolean;
     procurable: boolean;
-    isFirst: boolean;
+    powerSufficient: boolean;
   }> = [];
 
-  for (let i = 0; i < compatible.length; i++) {
-    const candidate = compatible[i]!;
+  for (const candidate of compatible) {
     const candidateLayout = layoutFor(candidate);
     if (candidateLayout) {
       const totalModules = candidateLayout.banks * candidateLayout.modulesPerBank;
@@ -488,7 +586,7 @@ function configureBattery(
         score,
         brandMatch,
         procurable: candidate.governance?.lifecycleStatus !== "quote-required",
-        isFirst: i === 0,
+        powerSufficient: request.essentialLoadKw <= 0 || batteryMaxPowerKw(candidate, candidateLayout, inverter, inverterUnits) + 0.001 >= request.essentialLoadKw,
       });
     }
   }
@@ -496,7 +594,7 @@ function configureBattery(
   feasibleCandidates.sort((a, b) => {
     if (a.brandMatch !== b.brandMatch) return a.brandMatch ? -1 : 1;
     if (a.procurable !== b.procurable) return a.procurable ? -1 : 1;
-    if (!isCommercialScale && a.isFirst !== b.isFirst) return a.isFirst ? -1 : 1;
+    if (a.powerSufficient !== b.powerSufficient) return a.powerSufficient ? -1 : 1;
     return a.score - b.score;
   });
 
@@ -523,14 +621,7 @@ function configureBattery(
   const bankVoltageV = product.batteryClass === "HV"
     ? modulesPerBank * product.moduleVoltageV
     : product.moduleVoltageV;
-  const inverterBatteryPowerKw =
-    (bankVoltageV * inverter.maxBatteryCurrentA * inverterUnits) / 1000;
-  const maxPowerKw = Math.min(
-    nameplateKwh * product.maxContinuousC * dischargeEfficiency,
-    inverterBatteryPowerKw * dischargeEfficiency,
-    inverter.ratedAcKw * inverterUnits,
-    product.maxDischargeCurrentA ? bankVoltageV * product.maxDischargeCurrentA * banks / 1000 * dischargeEfficiency : Infinity,
-  );
+  const maxPowerKw = batteryMaxPowerKw(product, layout, inverter, inverterUnits);
   const maxChargePowerKw = Math.min(inverter.ratedAcKw * inverterUnits, bankVoltageV * (inverter.maxChargeCurrentA ?? inverter.maxBatteryCurrentA) * inverterUnits / 1000, product.maxChargeCurrentA ? bankVoltageV * product.maxChargeCurrentA * banks / 1000 : maxPowerKw);
   const backupHoursAtEndOfLife = request.essentialLoadKw > 0
     ? (designUsableKwh * dischargeEfficiency) / request.essentialLoadKw
@@ -667,9 +758,14 @@ export function sizeSystem(
     ["batteryCalendarYears", request.batteryCalendarYears, 1, 50],
     ["quotationVatFrac", request.quotationVatFrac, 0, 1],
     ["siteMaxPvKwp", request.siteMaxPvKwp, 0.01, 1_000_000],
+    ["specificYieldKwhPerKwpDay", request.specificYieldKwhPerKwpDay, 0.01, 12],
+    ["designSpecificYieldKwhPerKwpDay", request.designSpecificYieldKwhPerKwpDay, 0.01, 12],
+    ["evDaytimeKwh", request.evDaytimeKwh, 0, 10_000_000],
+    ["evNightKwh", request.evNightKwh, 0, 10_000_000],
   ] as const) {
     if (value !== undefined && (!Number.isFinite(value) || value < min || value > max)) throw new Error(`Invalid ${name}.`);
   }
+  if (request.loadKwByHour && (request.loadKwByHour.length !== 24 || request.loadKwByHour.some(value => !Number.isFinite(value) || value < 0))) throw new Error("Invalid loadKwByHour.");
   const extras = request.quotationExtras ?? [];
   if (extras.length > 30 || new Set(extras.map(e => e.id)).size !== extras.length) throw new Error("Quotation items must have unique IDs, up to 30 items.");
   for (const extra of extras) {
@@ -690,7 +786,24 @@ export function sizeSystem(
   const explicitInverter = request.selectedInverterId ? catalog.inverters.find(item => item.id === request.selectedInverterId) : undefined;
   const architecture = request.architecture === "auto" && explicitInverter ? explicitInverter.architecture : selectArchitecture(request);
   const targetBattery = request.selectedBatteryId ? catalog.batteries.find(item => item.id === request.selectedBatteryId) : undefined;
-  const selected = selectInverter(catalog.inverters, request, architecture, targetBattery?.batteryClass);
+  let selected = selectInverter(catalog.inverters, request, architecture, targetBattery?.batteryClass);
+  // Size the array from daily energy when the solar yield is known and no
+  // array size was entered. The battery that can carry evening energy
+  // depends on the inverter, so a first pass finds it; the inverter is then
+  // re-selected so it can take the energy-sized array at the DC/AC ratio.
+  let energyBasis: PvEnergyBasis | null = null;
+  if (!(request.targetPvKwp && request.targetPvKwp > 0) && request.specificYieldKwhPerKwpDay) {
+    const preliminaryBattery = configureBattery(catalog.batteries, request, selected.product, selected.units, architecture);
+    energyBasis = energyPvTarget(
+      request,
+      architecture,
+      preliminaryBattery.usableKwh,
+      preliminaryBattery.product?.roundTripEfficiencyFrac ?? SIZING_ROUND_TRIP_EFF,
+    );
+    if (energyBasis) {
+      selected = selectInverter(catalog.inverters, { ...request, targetPvKwp: energyBasis.targetKwp }, architecture, targetBattery?.batteryClass);
+    }
+  }
   const { product: inverter, units } = selected;
   const acKw = inverter.ratedAcKw * units;
   const maxPvKwp = inverter.maxPvKwp * units;
@@ -698,7 +811,9 @@ export function sizeSystem(
   if (!panel) throw new Error("The selected panel revision is unavailable in this workspace. Select equipment again.");
   const requestedPvKwp = request.targetPvKwp && request.targetPvKwp > 0
     ? request.targetPvKwp
-    : acKw * request.dcAcRatio;
+    : energyBasis
+      ? energyBasis.targetKwp
+      : acKw * request.dcAcRatio;
   const siteLimitKwp = request.siteMaxPvKwp ?? Number.POSITIVE_INFINITY;
   const targetPvKwp = Math.min(requestedPvKwp, maxPvKwp, siteLimitKwp);
   const desiredPanelCount = Math.max(1, Math.ceil((targetPvKwp * 1000) / panel.watts));
@@ -856,7 +971,9 @@ export function sizeSystem(
   })));
   const batteryPerformance = assessBatteryPerformance(request, battery, actualKwp);
   const constraints = [
-    `Inverter capacity includes a 25% margin above ${round(request.peakLoadKw + request.evConcurrentKw)} kW peak demand.`,
+    architecture === "grid-tied" && requestedPvKwp > 0 && (energyBasis || (request.targetPvKwp ?? 0) > 0)
+      ? `Grid-tied inverter sized to the ${round(requestedPvKwp)} kWp array at up to a ${round(request.dcAcRatio)} DC/AC ratio; the grid supplies the ${round(request.peakLoadKw + request.evConcurrentKw)} kW peak demand.`
+      : `Inverter capacity includes a 25% margin above ${round(request.peakLoadKw + request.evConcurrentKw)} kW peak demand.`,
     request.backupHours > 0 && battery.product
       ? `Battery evaluated against ${round(request.backupHours)} h of ${round(request.essentialLoadKw)} kW essential load at end of life: ${round(Math.min(request.batteryDodFrac, battery.product.usableFraction ?? 1) * 100, 0)}% depth of discharge, ${round(request.batteryEndOfLifeFrac * 100, 0)}% end-of-life capacity and ${round((battery.product.roundTripEfficiencyFrac ?? SIZING_ROUND_TRIP_EFF) * 100, 0)}% round-trip efficiency applied, so usable ${round(battery.designUsableKwh)} kWh is below the ${round(battery.nameplateKwh)} kWh nameplate.`
       : "No outage autonomy target was requested.",
@@ -885,13 +1002,19 @@ export function sizeSystem(
   const warnings: string[] = equipmentCompatibility.filter(item => item.status !== "pass").map(item => `${item.status === "fail" ? "Compatibility failed" : "Not assessed"}: ${item.message}`);
   for (const product of [panel, inverter, battery.product]) if (product?.profile) warnings.push(`${product.brand} ${product.model}: user-supplied specifications, revision ${product.profile.revision}, effective ${product.profile.effectiveFrom}. Datasheet: ${product.profile.datasheetUrl ?? "private scanned attachment"}. Monitoring integration must be configured separately.`);
 
-  if (acKw < request.peakLoadKw + request.evConcurrentKw) warnings.push("Installed inverter AC power is below peak demand; review grid support and load shedding.");
+  if (architecture !== "grid-tied" && acKw < request.peakLoadKw + request.evConcurrentKw) warnings.push("Installed inverter AC power is below peak demand; review grid support and load shedding.");
   if (!batteryPerformance.powerSufficient) warnings.push("Battery/inverter discharge power cannot meet the essential load. Add compatible battery power, change equipment or reduce the backup load.");
   if (!batteryPerformance.autonomySufficient) warnings.push("Installed battery cannot meet the requested backup duration at design end of life.");
   if (["no-surplus", "insufficient"].includes(batteryPerformance.rechargeStatus)) warnings.push("Solar remaining after daytime loads cannot refill the usable battery within the assessed sun hours. Review PV capacity, load timing or grid/generator charging.");
   if (battery.product && battery.modules > 0 && batteryPerformance.rechargeStatus === "not-assessed") warnings.push("Battery solar recharge has not been assessed; supply site sun hours and daytime load.");
   if (request.siteEnvironment === "coastal") warnings.push("Coastal site: confirm corrosion-rated mounting, marine-grade fasteners and suitable enclosures. No corrosion premium is included without a supplier quote.");
   if (extras.length) warnings.push("Additional quotation scope must be checked against existing BOS allowances to avoid double-counting.");
+  if (!(request.targetPvKwp && request.targetPvKwp > 0) && !energyBasis) {
+    warnings.push("Not assessed: the array follows the inverter rating and DC/AC ratio because no solar yield was supplied, so it is not sized from the site's daily energy.");
+  }
+  if (energyBasis?.assumedFlatProfile) {
+    warnings.push("Not assessed: no hourly load profile was supplied, so half of the daily energy was assumed to fall in sun hours when sizing the array.");
+  }
   if (requestedPvKwp > maxPvKwp) {
     warnings.push(`PV was limited to ${round(maxPvKwp)} kWp by the selected inverter input rating.`);
   }
@@ -943,6 +1066,7 @@ export function sizeSystem(
       panelsPerString,
       stringCount,
       dcAcRatio: round(actualKwp / acKw),
+      ...(energyBasis ? { energyBasis } : {}),
     },
     battery,
     cables,
@@ -979,7 +1103,11 @@ export function sizeSystem(
       },
       {
         title: `${round(actualKwp)} kWp PV array`,
-        why: `${panelCount} × ${panel.watts} W modules at a ${round(actualKwp / acKw)} DC/AC ratio are sized to offset a ${request.dailyLoadKwh} kWh/day site load. Actual daily yield depends on the site's solar resource and shading.`,
+        why: energyBasis
+          ? `${panelCount} × ${panel.watts} W modules are sized to supply ${round(energyBasis.dailyKwhToSupply, 1)} kWh/day at ${round(energyBasis.yieldKwhPerKwpDay, 2)} kWh per kWp per day: ${energyBasis.basis}. The site uses ${round(request.dailyLoadKwh + (request.evDaytimeKwh ?? 0) + (request.evNightKwh ?? 0), 1)} kWh/day.`
+          : request.targetPvKwp && request.targetPvKwp > 0
+            ? `${panelCount} × ${panel.watts} W modules meet the requested ${round(request.targetPvKwp)} kWp array.`
+            : `${panelCount} × ${panel.watts} W modules follow the inverter rating at a ${round(actualKwp / acKw)} DC/AC ratio. No solar yield was supplied, so the array is not sized from the site's daily energy.`,
         bindingConstraint: siteLimitKwp < Math.min(requestedPvKwp, maxPvKwp) ? `${round(siteLimitKwp)} kWp usable site area limit` : requestedPvKwp > maxPvKwp ? `${round(maxPvKwp)} kWp inverter PV input limit` : `${round(targetPvKwp)} kWp design target`,
         confirmation: "Confirm roof or ground area, shading, orientation, and final string layout on site.",
       },

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defaultDraft, draftToPreviewInputs, normalizePlanDraft, toMinor, withMarket } from "./plan-draft";
+import { defaultDraft, draftToPreviewInputs, normalizePlanDraft, pvYieldPerKwp, toMinor, withMarket } from "./plan-draft";
 import { previewInputsSchema } from "@/domain/schema";
 import { runPreview } from "@/domain/engine";
 import { MARKET_SOLAR_RESOURCE } from "@/domain/solar-resource";
@@ -272,3 +272,26 @@ describe("audit corrections in the draft-to-engine path", () => {
     expect(inputs.grid.outageEssentialLoadKw).toBe(2.5);
   });
 });
+
+describe("energy-based array sizing from the draft", () => {
+  it("computes the yield per kWp with the engine's PV model", () => {
+    // Independent model (sin² sun arc, NOCT 45, -0.29%/°C, 3% soiling, 8%
+    // other losses, 97% inverter) on the Kenya monthly profile gives
+    // 4.0700 kWh/kWp/day over the year and 2.9553 in July.
+    const yields = pvYieldPerKwp(defaultDraft());
+    expect(yields.annual).toBeCloseTo(4.07, 3);
+    expect(yields.design).toBeCloseTo(2.9553, 3);
+  });
+
+  it("sizes a grid-tied home without export to its sun-hours energy", () => {
+    // 15 kWh/day residential shape: 47.449% falls in 06:00-18:00 -> 7.117 kWh.
+    // 7.117 / 4.0700 = 1.749 kWp -> ceil(1749 / 620) = 3 panels = 1.86 kWp.
+    // The audit's old rule built 6.2 kWp and wasted 76% of the output.
+    const draft = { ...defaultDraft(), dailyLoadKwh: 15, peakLoadKw: 3, essentialLoadKw: 0, backupHours: 0, architecture: "grid-tied" as const, offPeakPriceMajor: 32 };
+    const inputs = draftToPreviewInputs(draft);
+    expect(inputs.engineeringSizing!.pv.panelCount).toBe(3);
+    expect(inputs.pv.dcKwp).toBeCloseTo(1.86, 9);
+    expect(inputs.engineeringSizing!.pv.energyBasis?.dailyKwhToSupply).toBeCloseTo(7.117, 3);
+  });
+});
+

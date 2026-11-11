@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { SCHEMA_VERSION, type PreviewInputs } from "@/domain/schema";
-import { variedLoadProfile, type LoadShapeId } from "@/domain/load-profiles";
+import { loadProfileFromDaily, variedLoadProfile, type LoadShapeId } from "@/domain/load-profiles";
+import { solarProfile } from "@/domain/engine/solar";
 import { cloudFactorProfile } from "@/domain/solar-clouds";
 import { variedEvSessions } from "@/domain/ev-variation";
 import {
@@ -396,7 +397,38 @@ export function seasonalProfileFor(draft: PlanDraft): {
   };
 }
 
+/** Days per calendar month in the non-leap reference year. */
+const MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+/**
+ * AC energy one kWp delivers per day (kWh/kWp/day), from the engine's own PV
+ * model: the draft's monthly sunshine, temperatures, shading and snow, the
+ * engine's default soiling, other losses and NOCT, a typical TOPCon
+ * temperature coefficient and a 97% inverter. `annual` is the day-weighted
+ * year average; `design` is the least sunny month.
+ */
+export function pvYieldPerKwp(draft: PlanDraft): { annual: number; design: number } {
+  const seasonal = seasonalProfileFor(draft);
+  const daily = MONTH_DAYS.map((_, month) => solarProfile({
+    solarResource: {
+      peakSunHours: seasonal.monthlyPeakSunHours[month],
+      ambientTempC: seasonal.monthlyAmbientTempC[month],
+      monthlyPeakSunHours: seasonal.monthlyPeakSunHours,
+      monthlyAmbientTempC: seasonal.monthlyAmbientTempC,
+      shadeFactorByMonthHour: shadeGridFor(draft.shadePreset),
+      source: "sizing-yield",
+      datasetVersion: "sizing-yield",
+    },
+    pv: { dcKwp: 1, gammaFracPerC: -0.0029, noctC: 45, soilingLossFrac: 0.03, otherLossFrac: 0.08, degradationFracPerYear: 0, snowLossFrac: seasonal.snowLossFrac, snowLossMonths: seasonal.snowMonths },
+    inverter: { acKw: 1_000, efficiencyFrac: 0.97 },
+    cloudFactorByHour: new Array<number>(24).fill(1),
+  }, month).reduce((sum, hour) => sum + hour.acKw, 0));
+  const annual = daily.reduce((sum, kwh, month) => sum + kwh * MONTH_DAYS[month], 0) / 365;
+  return { annual, design: Math.min(...daily) };
+}
+
 export function draftToSizingRequest(draft: PlanDraft): SizingRequest {
+  const yieldPerKwp = pvYieldPerKwp(draft);
   return {
     ...DEFAULT_SIZING_REQUEST,
     dailyLoadKwh: draft.dailyLoadKwh,
@@ -433,6 +465,11 @@ export function draftToSizingRequest(draft: PlanDraft): SizingRequest {
     acRunM: draft.acRunM,
     batteryRunM: draft.batteryRunM,
     solarHours: Math.min(...seasonalProfileFor(draft).monthlyPeakSunHours),
+    specificYieldKwhPerKwpDay: yieldPerKwp.annual > 0 ? yieldPerKwp.annual : undefined,
+    designSpecificYieldKwhPerKwpDay: yieldPerKwp.design > 0 ? yieldPerKwp.design : undefined,
+    loadKwByHour: draft.measuredLoadKwByHour ?? loadProfileFromDaily(draft.dailyLoadKwh, draft.loadShape),
+    evDaytimeKwh: draft.evDaytimeFlexibleKwh,
+    evNightKwh: draft.evEveningKwh,
     daytimeLoadKw: draft.daytimeLoadKw ?? undefined,
     batteryCyclesPerDay: draft.batteryCyclesPerDay,
     batteryRatedCycles: draft.batteryRatedCycles,
