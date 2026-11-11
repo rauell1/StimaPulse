@@ -115,6 +115,12 @@ export const gridConnectionSchema = z.object({
   exportLimitKw: positive.optional(),
   /** Hours of the representative day with a grid outage. */
   outageHours: z.array(hour).default([]),
+  /**
+   * Backed-up (essential) load during a grid outage, kW. When set and no
+   * generator is present, load above it is shed during outage hours rather
+   * than counted as unserved. Absent = the whole load stays connected.
+   */
+  outageEssentialLoadKw: nonNegative.optional(),
 });
 
 export const tariffWindowSchema = z.object({
@@ -245,6 +251,8 @@ export interface HourFlow {
   generatorKw: number;
   curtailedKw: number;
   unservedKw: number;
+  /** Non-essential load disconnected during a grid outage (absent on legacy runs). */
+  shedKw?: number;
   priceMinorPerKwh: number;
 }
 
@@ -258,6 +266,8 @@ export interface DispatchSummary {
   generatorKwhDay: number;
   curtailedKwhDay: number;
   unservedKwhDay: number;
+  /** Non-essential load shed during grid outages (absent on legacy runs). */
+  shedKwhDay?: number;
   batteryThroughputKwhDay: number;
   selfConsumptionFrac: number | null;
   renewableFrac: number | null;

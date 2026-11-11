@@ -12,6 +12,10 @@ import type { SolarHour } from "./solar";
  * rises on surplus and falls on deficit, subject to reserve and power
  * limits - and the same array renders in the UI).
  *
+ * Opening charge: by default the day is periodic (it closes at the charge
+ * it opened with, see `SocMode`), because the representative day stands for
+ * every day of its period.
+ *
  * Tariff awareness ("hold for peak"): during deficit hours priced below
  * the day's top tier, the battery only discharges energy it will not need
  * to cover the remaining top-tier deficits - so a morning discharge cannot
@@ -47,11 +51,31 @@ export function priceByHour(tariff: Tariff): number[] {
   return prices;
 }
 
+/**
+ * How the battery's opening charge is chosen.
+ * - "periodic" (default): the representative day stands for every day of the
+ *   period, so it must close at the charge it opened with. The opening charge
+ *   is solved so the day repeats exactly; otherwise energy drained from the
+ *   opening charge would be counted as a free daily saving.
+ * - "chronological": the day starts at `battery.initialSocFrac` and may end
+ *   anywhere (multi-day playback threads the closing charge into the next day).
+ */
+export type SocMode = "periodic" | "chronological";
+
+interface DayRun {
+  hours: HourFlow[];
+  throughput: number;
+  residual: number;
+  clipped: number;
+  endStoredKwh: number;
+}
+
 export function runDispatch(
   inputs: PreviewInputs,
   solar: SolarHour[],
   evKwByHour: number[],
   evUnservedKwh: number,
+  socMode: SocMode = "periodic",
 ): { hours: HourFlow[]; summary: DispatchSummary } {
   const { battery, grid, generator } = inputs;
   const prices = priceByHour(inputs.tariff);
@@ -59,7 +83,21 @@ export function runDispatch(
 
   const etaHalf = Math.sqrt(battery.roundTripEffFrac);
   const reserveKwh = battery.usableKwh * battery.reserveFrac;
-  let storedKwh = battery.usableKwh * battery.initialSocFrac;
+  const essentialKw = grid.outageEssentialLoadKw;
+  const isOutage = (h: number) => !grid.available || grid.outageHours.includes(h);
+  const gridUpAt = (h: number) => grid.available && !grid.outageHours.includes(h);
+
+  /**
+   * Demand the system must serve in hour h. During a grid outage without a
+   * generator, only the essential (backed-up) load stays connected when an
+   * essential load is given; the rest is shed, not "unserved".
+   */
+  const servedDemandKw = (h: number) => {
+    const demand = inputs.loadKwByHour[h] + evKwByHour[h];
+    return grid.available && !gridUpAt(h) && !generator && essentialKw !== undefined
+      ? Math.min(demand, essentialKw)
+      : demand;
+  };
 
   // Pre-battery net position per hour, for the hold-for-peak projection.
   const deficitKw = new Float64Array(24);
@@ -73,95 +111,133 @@ export function runDispatch(
     for (let h = afterHour + 1; h < 24; h++) {
       if (prices[h] === topPrice) need += deficitKw[h] / etaHalf;
     }
-    return Math.min(need, battery.usableKwh - reserveKwh);
+    return need;
   }
 
-  const hours: HourFlow[] = [];
-  let throughput = 0;
-  let residual = 0;
-  let clipped = 0;
-
-  for (let h = 0; h < 24; h++) {
-    const solarAcKw = solar[h].acKw;
-    clipped += solar[h].clippedKw;
-    const loadKw = inputs.loadKwByHour[h];
-    const evKw = evKwByHour[h];
-    const gridUp = grid.available && !grid.outageHours.includes(h);
-    const demandKw = loadKw + evKw;
-
-    let batteryKw = 0;
-    let gridImportKw = 0;
-    let gridExportKw = 0;
-    let generatorKw = 0;
-    let curtailedKw = 0;
-    let unservedKw = 0;
-
-    const net = solarAcKw - demandKw;
-    if (net >= 0) {
-      // Surplus: battery first, then export, then curtail.
-      const headroomKwh = Math.max(0, battery.usableKwh - storedKwh);
-      const chargeKw = Math.min(net, battery.maxChargeKw, headroomKwh / etaHalf);
-      storedKwh += chargeKw * etaHalf;
-      batteryKw = chargeKw;
-      let leftover = net - chargeKw;
-      if (leftover > 0 && gridUp && grid.exportAllowed) {
-        gridExportKw = Math.min(leftover, grid.exportLimitKw ?? leftover);
-        leftover -= gridExportKw;
+  /**
+   * Cell energy needed to carry the next scheduled grid outage after hour h
+   * (looking ahead cyclically through the repeating day). Outage hours are
+   * known in advance, so the battery keeps that energy instead of spending
+   * it on ordinary self-consumption beforehand.
+   */
+  const outageNeedAfter = new Float64Array(24);
+  if (grid.available && grid.outageHours.length > 0) {
+    for (let h = 0; h < 24; h++) {
+      let need = 0;
+      let inBlock = false;
+      for (let step = 1; step < 24; step++) {
+        const j = (h + step) % 24;
+        if (isOutage(j)) {
+          inBlock = true;
+          need += Math.min(battery.maxDischargeKw, Math.max(0, servedDemandKw(j) - solar[j].acKw)) / etaHalf;
+        } else if (inBlock) {
+          break;
+        }
       }
-      curtailedKw = leftover;
-      throughput += chargeKw;
-    } else {
-      let deficit = -net;
-      // Hold-for-peak: below the top tier, keep enough stored energy for
-      // the remaining top-tier deficits (only where the grid can substitute).
-      const isPeak = prices[h] === topPrice;
-      const holdKwh = !isPeak && gridUp ? remainingPeakNeedKwh(h) : 0;
-      const availableKwh = Math.max(0, storedKwh - reserveKwh - holdKwh);
-      const dischargeKw = Math.min(
-        deficit,
-        battery.maxDischargeKw,
-        availableKwh * etaHalf,
-      );
-      storedKwh -= dischargeKw / etaHalf;
-      batteryKw = dischargeKw === 0 ? 0 : -dischargeKw; // avoid -0
-      deficit -= dischargeKw;
-      throughput += dischargeKw;
-
-      if (deficit > 0 && gridUp) {
-        gridImportKw = Math.min(deficit, grid.importLimitKw ?? deficit);
-        deficit -= gridImportKw;
-      }
-      if (deficit > 0 && generator) {
-        generatorKw = Math.min(deficit, generator.ratedKw);
-        deficit -= generatorKw;
-      }
-      unservedKw = deficit;
+      outageNeedAfter[h] = need;
     }
-
-    const socFrac =
-      battery.usableKwh > 0 ? storedKwh / battery.usableKwh : 0;
-
-    // Per-hour AC-bus balance (charge/discharge as bus flows).
-    const sources = solarAcKw + gridImportKw + generatorKw + Math.max(0, -batteryKw);
-    const sinks =
-      (demandKw - unservedKw) + gridExportKw + curtailedKw + Math.max(0, batteryKw);
-    residual += sources - sinks;
-
-    hours.push({
-      hour: h,
-      solarAcKw,
-      loadKw,
-      evKw,
-      batteryKw,
-      socFrac,
-      gridImportKw,
-      gridExportKw,
-      generatorKw,
-      curtailedKw,
-      unservedKw,
-      priceMinorPerKwh: prices[h],
-    });
   }
+
+  function simulate(startStoredKwh: number): DayRun {
+    let storedKwh = startStoredKwh;
+    const hours: HourFlow[] = [];
+    let throughput = 0;
+    let residual = 0;
+    let clipped = 0;
+
+    for (let h = 0; h < 24; h++) {
+      const solarAcKw = solar[h].acKw;
+      clipped += solar[h].clippedKw;
+      const loadKw = inputs.loadKwByHour[h];
+      const evKw = evKwByHour[h];
+      const gridUp = gridUpAt(h);
+      const demandKw = servedDemandKw(h);
+      const shedKw = loadKw + evKw - demandKw;
+
+      let batteryKw = 0;
+      let gridImportKw = 0;
+      let gridExportKw = 0;
+      let generatorKw = 0;
+      let curtailedKw = 0;
+      let unservedKw = 0;
+
+      const net = solarAcKw - demandKw;
+      if (net >= 0) {
+        // Surplus: battery first, then export, then curtail.
+        const headroomKwh = Math.max(0, battery.usableKwh - storedKwh);
+        const chargeKw = Math.min(net, battery.maxChargeKw, headroomKwh / etaHalf);
+        storedKwh += chargeKw * etaHalf;
+        batteryKw = chargeKw;
+        let leftover = net - chargeKw;
+        if (leftover > 0 && gridUp && grid.exportAllowed) {
+          gridExportKw = Math.min(leftover, grid.exportLimitKw ?? leftover);
+          leftover -= gridExportKw;
+        }
+        curtailedKw = leftover;
+        throughput += chargeKw;
+      } else {
+        let deficit = -net;
+        // While the grid can substitute, keep enough stored energy for the
+        // remaining top-tier deficits (below the top tier) and for the next
+        // scheduled outage.
+        const peakHold = !gridUp || prices[h] === topPrice ? 0 : remainingPeakNeedKwh(h);
+        const outageHold = gridUp ? outageNeedAfter[h] : 0;
+        const holdKwh = Math.min(peakHold + outageHold, Math.max(0, battery.usableKwh - reserveKwh));
+        const availableKwh = Math.max(0, storedKwh - reserveKwh - holdKwh);
+        const dischargeKw = Math.min(
+          deficit,
+          battery.maxDischargeKw,
+          availableKwh * etaHalf,
+        );
+        storedKwh -= dischargeKw / etaHalf;
+        batteryKw = dischargeKw === 0 ? 0 : -dischargeKw; // avoid -0
+        deficit -= dischargeKw;
+        throughput += dischargeKw;
+
+        if (deficit > 0 && gridUp) {
+          gridImportKw = Math.min(deficit, grid.importLimitKw ?? deficit);
+          deficit -= gridImportKw;
+        }
+        if (deficit > 0 && generator) {
+          generatorKw = Math.min(deficit, generator.ratedKw);
+          deficit -= generatorKw;
+        }
+        unservedKw = deficit;
+      }
+
+      const socFrac =
+        battery.usableKwh > 0 ? storedKwh / battery.usableKwh : 0;
+
+      // Per-hour AC-bus balance (charge/discharge as bus flows).
+      const sources = solarAcKw + gridImportKw + generatorKw + Math.max(0, -batteryKw);
+      const sinks =
+        (demandKw - unservedKw) + gridExportKw + curtailedKw + Math.max(0, batteryKw);
+      residual += sources - sinks;
+
+      hours.push({
+        hour: h,
+        solarAcKw,
+        loadKw,
+        evKw,
+        batteryKw,
+        socFrac,
+        gridImportKw,
+        gridExportKw,
+        generatorKw,
+        curtailedKw,
+        unservedKw,
+        shedKw,
+        priceMinorPerKwh: prices[h],
+      });
+    }
+    return { hours, throughput, residual, clipped, endStoredKwh: storedKwh };
+  }
+
+  const initialStoredKwh = battery.usableKwh * battery.initialSocFrac;
+  const day = socMode === "periodic" && battery.usableKwh > 0
+    ? simulate(periodicOpeningCharge(simulate, initialStoredKwh, battery.usableKwh))
+    : simulate(initialStoredKwh);
+  const { hours, throughput, residual, clipped } = day;
 
   const sum = (f: (x: HourFlow) => number) =>
     hours.reduce((acc, x) => acc + f(x), 0);
@@ -173,7 +249,8 @@ export function runDispatch(
   const generatorKwhDay = sum((x) => x.generatorKw);
   const curtailedKwhDay = sum((x) => x.curtailedKw);
   const unservedKwhDay = sum((x) => x.unservedKw);
-  const servedKwh = loadKwhDay + evKwhDay - unservedKwhDay;
+  const shedKwhDay = sum((x) => x.shedKw ?? 0);
+  const servedKwh = loadKwhDay + evKwhDay - unservedKwhDay - shedKwhDay;
 
   // Demand-charge peak tracking. The baseline is the import peak the site
   // would see without battery discharge (solar present, battery disabled) -
@@ -207,6 +284,7 @@ export function runDispatch(
     generatorKwhDay,
     curtailedKwhDay,
     unservedKwhDay,
+    shedKwhDay,
     batteryThroughputKwhDay: throughput,
     selfConsumptionFrac:
       solarKwhDay > 0
@@ -227,4 +305,30 @@ export function runDispatch(
   };
 
   return { hours, summary };
+}
+
+/**
+ * Opening stored energy (kWh) at which the day closes where it opened.
+ * g(s) = end(s) - s is continuous, g(0) >= 0 and g(capacity) <= 0, so a root
+ * exists and bisection finds it deterministically. When the requested
+ * opening charge already repeats (for example a battery that never cycles)
+ * it is kept unchanged.
+ */
+export function periodicOpeningCharge(
+  simulate: (startStoredKwh: number) => { endStoredKwh: number },
+  initialStoredKwh: number,
+  capacityKwh: number,
+): number {
+  const tolerance = 1e-9 * Math.max(1, capacityKwh);
+  const gap = (start: number) => simulate(start).endStoredKwh - start;
+  const g0 = gap(initialStoredKwh);
+  if (Math.abs(g0) <= tolerance) return initialStoredKwh;
+  let lo = g0 > 0 ? initialStoredKwh : 0;
+  let hi = g0 > 0 ? capacityKwh : initialStoredKwh;
+  for (let i = 0; i < 80 && hi - lo > tolerance; i++) {
+    const mid = (lo + hi) / 2;
+    if (gap(mid) > 0) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2;
 }

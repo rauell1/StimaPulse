@@ -7,7 +7,7 @@ import {
   type AnnualSimulationResult,
 } from "./annual-schema";
 
-export const ANNUAL_ENGINE_VERSION = "2.1.0";
+export const ANNUAL_ENGINE_VERSION = "2.2.0";
 const CONSERVATION_TOLERANCE_FRAC = 0.001;
 const STC_CELL_TEMP_C = 25;
 const STC_IRRADIANCE_W_M2 = 1000;
@@ -22,6 +22,7 @@ function emptySummary(): AnnualPeriodSummary {
     generatorKwh: 0,
     curtailedKwh: 0,
     unservedKwh: 0,
+    shedKwh: 0,
     batteryThroughputKwh: 0,
     importEnergyCostMinor: 0,
     exportCreditMinor: 0,
@@ -43,6 +44,7 @@ function addInterval(
   summary.generatorKwh += flow.generatorKw * durationHours;
   summary.curtailedKwh += flow.curtailedKw * durationHours;
   summary.unservedKwh += flow.unservedKw * durationHours;
+  summary.shedKwh = (summary.shedKwh ?? 0) + (flow.shedKw ?? 0) * durationHours;
   summary.batteryThroughputKwh += Math.abs(flow.batteryKw) * durationHours;
   // Import cost and export credit are settled per (month, price band) below
   // so feed-in and net-metering settlement share one code path.
@@ -86,34 +88,13 @@ export function runAnnualSimulation(rawInputs: unknown): AnnualSimulationResult 
   let sourceThroughputKwh = 0;
   let outageHours = 0;
 
-  const months = Array.from({ length: 12 }, (_, month) => ({
-    month: month + 1,
-    peakImportKw: 0,
-    ...emptySummary(),
-  }));
-  const annual = emptySummary();
-  const intervals: AnnualIntervalFlow[] = [];
-  // Import/export energy per calendar month, bucketed by import price band,
-  // so monthly netting can settle exports against imports within a window.
-  const monthlyWindows: Array<Map<number, { importKwh: number; exportKwh: number }>> =
-    Array.from({ length: 12 }, () => new Map());
-
-  for (let index = 0; index < inputs.series.loadKw.length; index++) {
-    const timestampMs = startMs + index * inputs.resolutionMinutes * 60_000;
-    const timestamp = new Date(timestampMs).toISOString();
-    const monthIndex = localMonth ? Number(localMonth.format(new Date(timestampMs)))-1 : new Date(timestampMs).getUTCMonth();
+  /** AC solar output for interval `index`, after degradation and the inverter limit. */
+  const solarAcAt = (index: number): number => {
     const elapsedYears = index / ((365 * 24 * 60) / inputs.resolutionMinutes);
     const pvCapacityFactor = Math.max(
       0,
       1 - inputs.pv.degradationFracPerYear * elapsedYears,
     );
-    const batteryCapacityKwh = Math.max(
-      reserveKwh,
-      inputs.battery.usableKwh *
-        (1 - inputs.battery.calendarFadeFracPerYear * elapsedYears),
-    );
-    storedKwh = Math.min(storedKwh, batteryCapacityKwh);
-
     const irradiance = inputs.series.poaIrradianceWm2[index];
     const cellTempC =
       inputs.series.ambientTempC[index] +
@@ -133,9 +114,70 @@ export function runAnnualSimulation(rawInputs: unknown): AnnualSimulationResult 
     const solarAcKw = Math.min(inputs.inverter.acKw, inputs.series.solarAcKw
       ? inputs.series.solarAcKw[index] * pvCapacityFactor
       : dcKw * inputs.inverter.efficiencyFrac);
+    return solarAcKw;
+  };
+
+  // Outages are scheduled in the inputs, so the battery keeps the energy the
+  // next outage block (within one day ahead) needs instead of spending it
+  // beforehand. Precomputed backward: holdKwh[i] is the cell energy for the
+  // outage block that starts after interval i.
+  const count = inputs.series.loadKw.length;
+  const essentialKw = inputs.grid.outageEssentialLoadKw;
+  const shedApplies = inputs.grid.available && !inputs.generator && essentialKw !== undefined;
+  const servedDemandAt = (index: number) => {
+    const demand = inputs.series.loadKw[index] + inputs.series.evKw[index];
+    return shedApplies && outageIndices.has(index) ? Math.min(demand, essentialKw!) : demand;
+  };
+  const holdKwh = new Float64Array(count);
+  if (inputs.grid.available && outageIndices.size > 0 && inputs.battery.usableKwh > 0) {
+    const lookahead = (24 * 60) / inputs.resolutionMinutes;
+    let blockNeed = 0; // need from index onward to the end of its outage block
+    let nextBlockNeed = 0;
+    let distance = Number.POSITIVE_INFINITY;
+    for (let index = count - 1; index >= 0; index--) {
+      if (outageIndices.has(index)) {
+        const solarEstimate = solarAcAt(index);
+        const deficitKw = Math.max(0, servedDemandAt(index) - solarEstimate);
+        blockNeed = (outageIndices.has(index + 1) ? blockNeed : 0) +
+          Math.min(inputs.battery.maxDischargeKw, deficitKw) * durationHours / etaHalf;
+        nextBlockNeed = blockNeed;
+        distance = 0;
+      } else {
+        distance += 1;
+        holdKwh[index] = distance <= lookahead ? nextBlockNeed : 0;
+      }
+    }
+  }
+
+  const months = Array.from({ length: 12 }, (_, month) => ({
+    month: month + 1,
+    peakImportKw: 0,
+    ...emptySummary(),
+  }));
+  const annual = emptySummary();
+  const intervals: AnnualIntervalFlow[] = [];
+  // Import/export energy per calendar month, bucketed by import price band,
+  // so monthly netting can settle exports against imports within a window.
+  const monthlyWindows: Array<Map<number, { importKwh: number; exportKwh: number }>> =
+    Array.from({ length: 12 }, () => new Map());
+
+  for (let index = 0; index < inputs.series.loadKw.length; index++) {
+    const timestampMs = startMs + index * inputs.resolutionMinutes * 60_000;
+    const timestamp = new Date(timestampMs).toISOString();
+    const monthIndex = localMonth ? Number(localMonth.format(new Date(timestampMs)))-1 : new Date(timestampMs).getUTCMonth();
+    const elapsedYears = index / ((365 * 24 * 60) / inputs.resolutionMinutes);
+    const batteryCapacityKwh = Math.max(
+      reserveKwh,
+      inputs.battery.usableKwh *
+        (1 - inputs.battery.calendarFadeFracPerYear * elapsedYears),
+    );
+    storedKwh = Math.min(storedKwh, batteryCapacityKwh);
+
+    const solarAcKw = solarAcAt(index);
     const loadKw = inputs.series.loadKw[index];
     const evKw = inputs.series.evKw[index];
-    const demandKw = loadKw + evKw;
+    const demandKw = servedDemandAt(index);
+    const shedKw = loadKw + evKw - demandKw;
     const gridUp = inputs.grid.available && !outageIndices.has(index);
     if (inputs.grid.available && !gridUp) outageHours += durationHours;
 
@@ -167,7 +209,7 @@ export function runAnnualSimulation(rawInputs: unknown): AnnualSimulationResult 
       const dischargeKw = Math.min(
         deficitKw,
         inputs.battery.maxDischargeKw,
-        Math.max(0, storedKwh - reserveKwh) * etaHalf / durationHours,
+        Math.max(0, storedKwh - reserveKwh - (gridUp ? Math.min(holdKwh[index], Math.max(0, batteryCapacityKwh - reserveKwh)) : 0)) * etaHalf / durationHours,
       );
       batteryKw = dischargeKw === 0 ? 0 : -dischargeKw;
       storedKwh -= dischargeKw * durationHours / etaHalf;
@@ -202,6 +244,7 @@ export function runAnnualSimulation(rawInputs: unknown): AnnualSimulationResult 
       generatorKw,
       curtailedKw,
       unservedKw,
+      shedKw,
       priceMinorPerKwh: inputs.tariff.importPriceMinorPerKwh[index],
     };
     intervals.push(flow);
@@ -258,7 +301,7 @@ export function runAnnualSimulation(rawInputs: unknown): AnnualSimulationResult 
     throw new Error(`Annual energy conservation violated: residual ${residualKwh} kWh.`);
   }
 
-  const servedKwh = annual.loadKwh + annual.evKwh - annual.unservedKwh;
+  const servedKwh = annual.loadKwh + annual.evKwh - annual.unservedKwh - (annual.shedKwh ?? 0);
   const gridCo2Kg =
     inputs.grid.emissionsKgPerKwh === null
       ? null

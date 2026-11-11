@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { SCHEMA_VERSION, type PreviewInputs } from "@/domain/schema";
-import { variedLoadProfile, type LoadShapeId } from "@/domain/load-profiles";
+import { loadProfileFromDaily, variedLoadProfile, type LoadShapeId } from "@/domain/load-profiles";
+import { solarProfile } from "@/domain/engine/solar";
 import { cloudFactorProfile } from "@/domain/solar-clouds";
 import { variedEvSessions } from "@/domain/ev-variation";
 import {
@@ -91,6 +92,13 @@ export const planDraftSchema = z.object({
   peakPriceMajor: z.number().min(0).max(1_000_000),
   /** Demand charge per kW of monthly peak import; null = no demand charge. */
   demandChargePerKwMajor: z.number().min(0).max(1_000_000_000).nullable().default(null),
+  /**
+   * What the demand charge is billed on. Kenya Power bills per kVA of maximum
+   * demand, so a per-kVA rate is converted to per kW with the power factor.
+   */
+  demandChargeUnit: z.enum(["kW", "kVA"]).default("kW"),
+  /** Site power factor used to convert kW peaks to billed kVA (0.9 is Kenya Power's surcharge threshold). */
+  powerFactor: z.number().min(0.5).max(1).default(0.9),
   /** Export compensation per kWh (feed-in / net-billing rate); null = none. */
   exportPricePerKwhMajor: z.number().min(0).max(1_000_000).nullable().default(null),
   /** How exports settle: per-kWh feed-in credit, or monthly time-aware net metering. */
@@ -115,6 +123,8 @@ export const planDraftSchema = z.object({
   selectedBatteryId: z.string().max(120).nullable().default(null),
   phase: z.enum(["auto", "1P", "3P"]).default("auto"),
   dcAcRatio: z.number().min(0.8).max(2).default(1.3),
+  /** Array goal when export is not allowed: cover daily energy, or keep wasted solar within 10%. */
+  pvSizingGoal: z.enum(["daily-energy", "least-waste"]).default("daily-energy"),
   panelWatts: z.number().min(100).max(1000).default(620),
   batteryDodPct: z.number().min(10).max(100).default(90),
   batteryEndOfLifePct: z.number().min(50).max(100).default(80),
@@ -202,6 +212,8 @@ export interface PlanDraft {
   offPeakPriceMajor: number;
   peakPriceMajor: number;
   demandChargePerKwMajor: number | null;
+  demandChargeUnit: "kW" | "kVA";
+  powerFactor: number;
   exportPricePerKwhMajor: number | null;
   netting: "feed-in" | "net-metering";
   peakStartHour: number;
@@ -224,6 +236,7 @@ export interface PlanDraft {
   selectedBatteryId: string | null;
   phase: Phase | "auto";
   dcAcRatio: number;
+  pvSizingGoal: "daily-energy" | "least-waste";
   panelWatts: number;
   batteryDodPct: number;
   batteryEndOfLifePct: number;
@@ -303,6 +316,8 @@ export function defaultDraft(): PlanDraft {
     offPeakPriceMajor: 0,
     peakPriceMajor: 0,
     demandChargePerKwMajor: null,
+    demandChargeUnit: "kW",
+    powerFactor: 0.9,
     exportPricePerKwhMajor: null,
     netting: "feed-in",
     peakStartHour: 18,
@@ -318,6 +333,7 @@ export function defaultDraft(): PlanDraft {
     selectedInverterId: null, selectedPanelId: null, selectedBatteryId: null,
     phase: "auto",
     dcAcRatio: 1.3,
+    pvSizingGoal: "daily-energy",
     panelWatts: 620,
     batteryDodPct: 90,
     batteryEndOfLifePct: 80,
@@ -385,7 +401,40 @@ export function seasonalProfileFor(draft: PlanDraft): {
   };
 }
 
+/** Days per calendar month in the non-leap reference year. */
+const MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+/**
+ * AC energy one kWp delivers per day (kWh/kWp/day), from the engine's own PV
+ * model: the draft's monthly sunshine, temperatures, shading and snow, the
+ * engine's default soiling, other losses and NOCT, a typical TOPCon
+ * temperature coefficient and a 97% inverter. `annual` is the day-weighted
+ * year average; `design` is the least sunny month; `kwPerKwpByMonthHour` is
+ * each month's average-day hourly output, used by the least-waste goal.
+ */
+export function pvYieldPerKwp(draft: PlanDraft): { annual: number; design: number; kwPerKwpByMonthHour: number[][] } {
+  const seasonal = seasonalProfileFor(draft);
+  const profiles = MONTH_DAYS.map((_, month) => solarProfile({
+    solarResource: {
+      peakSunHours: seasonal.monthlyPeakSunHours[month],
+      ambientTempC: seasonal.monthlyAmbientTempC[month],
+      monthlyPeakSunHours: seasonal.monthlyPeakSunHours,
+      monthlyAmbientTempC: seasonal.monthlyAmbientTempC,
+      shadeFactorByMonthHour: shadeGridFor(draft.shadePreset),
+      source: "sizing-yield",
+      datasetVersion: "sizing-yield",
+    },
+    pv: { dcKwp: 1, gammaFracPerC: -0.0029, noctC: 45, soilingLossFrac: 0.03, otherLossFrac: 0.08, degradationFracPerYear: 0, snowLossFrac: seasonal.snowLossFrac, snowLossMonths: seasonal.snowMonths },
+    inverter: { acKw: 1_000, efficiencyFrac: 0.97 },
+    cloudFactorByHour: new Array<number>(24).fill(1),
+  }, month).map(hour => hour.acKw));
+  const daily = profiles.map(profile => profile.reduce((sum, kw) => sum + kw, 0));
+  const annual = daily.reduce((sum, kwh, month) => sum + kwh * MONTH_DAYS[month], 0) / 365;
+  return { annual, design: Math.min(...daily), kwPerKwpByMonthHour: profiles };
+}
+
 export function draftToSizingRequest(draft: PlanDraft): SizingRequest {
+  const yieldPerKwp = pvYieldPerKwp(draft);
   return {
     ...DEFAULT_SIZING_REQUEST,
     dailyLoadKwh: draft.dailyLoadKwh,
@@ -422,6 +471,13 @@ export function draftToSizingRequest(draft: PlanDraft): SizingRequest {
     acRunM: draft.acRunM,
     batteryRunM: draft.batteryRunM,
     solarHours: Math.min(...seasonalProfileFor(draft).monthlyPeakSunHours),
+    specificYieldKwhPerKwpDay: yieldPerKwp.annual > 0 ? yieldPerKwp.annual : undefined,
+    designSpecificYieldKwhPerKwpDay: yieldPerKwp.design > 0 ? yieldPerKwp.design : undefined,
+    loadKwByHour: draft.measuredLoadKwByHour ?? loadProfileFromDaily(draft.dailyLoadKwh, draft.loadShape),
+    evDaytimeKwh: draft.evDaytimeFlexibleKwh,
+    evNightKwh: draft.evEveningKwh,
+    pvSizingGoal: draft.pvSizingGoal,
+    solarKwPerKwpByMonthHour: yieldPerKwp.kwPerKwpByMonthHour,
     daytimeLoadKw: draft.daytimeLoadKw ?? undefined,
     batteryCyclesPerDay: draft.batteryCyclesPerDay,
     batteryRatedCycles: draft.batteryRatedCycles,
@@ -468,7 +524,9 @@ export function resolveAutomaticDraft(
       inverterAcKw: sizing.inverter.acKw,
       batteryKwh: sizing.battery.usableKwh,
       batteryPowerKw: sizing.battery.maxPowerKw,
-      reservePct: 100 - draft.batteryDodPct,
+      // Sized usable energy already excludes the depth-of-discharge margin
+      // (usable = nameplate x DoD), so no further reserve is held back.
+      reservePct: 0,
       capexMajor,
       omPerYearMajor: draft.autoCost && draft.countryCode === "KE"
         ? Math.round(capexMajor * 0.015)
@@ -630,6 +688,8 @@ export function draftToPreviewInputs(
         { length: draft.outageDurationHours },
         (_, index) => (draft.outageStartHour + index) % 24,
       ),
+      // During an outage only the backed-up circuits stay on.
+      outageEssentialLoadKw: draft.essentialLoadKw > 0 ? draft.essentialLoadKw : undefined,
     },
     tariff: {
       currency: market.currency,
@@ -639,9 +699,11 @@ export function draftToPreviewInputs(
           ? minor(draft.exportPricePerKwhMajor)
           : null,
       netting: draft.netting,
+      // Engine rate is per kW of peak import; a per-kVA rate costs
+      // rate x kW / power factor.
       demandChargePerKwMinor:
         draft.demandChargePerKwMajor !== null
-          ? minor(draft.demandChargePerKwMajor)
+          ? minor(draft.demandChargeUnit === "kVA" ? draft.demandChargePerKwMajor / draft.powerFactor : draft.demandChargePerKwMajor)
           : undefined,
       source: "user-input",
       version: "draft",

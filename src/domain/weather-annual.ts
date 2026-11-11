@@ -5,17 +5,26 @@ import type { SolarScience } from "./solar-science";
 import { priceByHour } from "./engine/dispatch";
 import { scheduleEv } from "./engine/ev";
 
-/** Monthly average local-hour profile for the representative-day illustration. */
-export function weatherRepresentativeSolar(inputs: PreviewInputs, science: Extract<SolarScience, { status: "available" }>) {
+/**
+ * Average local-hour solar day for every calendar month (Jan to Dec) of the
+ * saved weather-modelled year. These price the year in the financial engine.
+ */
+export function weatherMonthlySolar(inputs: PreviewInputs, science: Extract<SolarScience, { status: "available" }>) {
   const formatter = new Intl.DateTimeFormat("en-GB", { timeZone: inputs.site.timezone, hour:"numeric",month:"numeric",hourCycle:"h23" });
-  const totals = Array.from({length:24},()=>({ acKw:0, irradianceWm2:0, clippedKw:0, count:0 }));
+  const totals = Array.from({length:12},()=>Array.from({length:24},()=>({ acKw:0, irradianceWm2:0, clippedKw:0, count:0 })));
   science.weather.solarAcKw.forEach((value,index)=>{
     const parts = formatter.formatToParts(new Date(Date.parse(science.weather.startAt)+index*3_600_000));
-    if (Number(parts.find(p=>p.type==="month")?.value) !== (inputs.solarResource.month ?? 6)) return;
+    const month = Number(parts.find(p=>p.type==="month")?.value) - 1;
     const hour = Number(parts.find(p=>p.type==="hour")?.value);
-    totals[hour].acKw += value; totals[hour].irradianceWm2 += science.weather.poaWm2[index]; totals[hour].clippedKw += science.weather.clippedKw[index]; totals[hour].count++;
+    const slot = totals[month][hour];
+    slot.acKw += value; slot.irradianceWm2 += science.weather.poaWm2[index]; slot.clippedKw += science.weather.clippedKw[index]; slot.count++;
   });
-  return totals.map(t=>({ acKw:t.count?t.acKw/t.count:0,irradianceWm2:t.count?t.irradianceWm2/t.count:0,clippedKw:t.count?t.clippedKw/t.count:0 }));
+  return totals.map(month => month.map(t=>({ acKw:t.count?t.acKw/t.count:0,irradianceWm2:t.count?t.irradianceWm2/t.count:0,clippedKw:t.count?t.clippedKw/t.count:0 })));
+}
+
+/** Monthly average local-hour profile for the representative-day illustration. */
+export function weatherRepresentativeSolar(inputs: PreviewInputs, science: Extract<SolarScience, { status: "available" }>) {
+  return weatherMonthlySolar(inputs, science)[(inputs.solarResource.month ?? 6) - 1];
 }
 
 /** Feed saved weather-modelled AC directly into dispatch, applying no losses twice.

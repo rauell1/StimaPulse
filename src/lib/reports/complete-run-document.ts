@@ -76,7 +76,7 @@ export function completeRunDocument(model: RunDocument, run: RunRecord, exponent
     ], "Stored chronological monthly totals. The source labels below distinguish representative-day-derived weather and load from measured data.", "bars")], tables: [
       { title: "Monthly energy balance (kWh)", columns: ["Month", "Solar", "Load + EV", "Import", "Export", "Generator", "Curtailed", "Unserved"], rows: a.months.map(m => [MONTH_NAMES[m.month - 1], m.solarKwh.toFixed(1), (m.loadKwh + m.evKwh).toFixed(1), m.gridImportKwh.toFixed(1), m.gridExportKwh.toFixed(1), m.generatorKwh.toFixed(1), m.curtailedKwh.toFixed(1), m.unservedKwh.toFixed(1)]) },
       { title: "Monthly peak import and demand charges", columns: ["Month", "Peak import (kW)", `Demand charge (${i.site.currency})`], rows: a.months.map(m => [MONTH_NAMES[m.month - 1], m.peakImportKw.toFixed(1), money(m.demandChargeMinor)]) },
-    ], note: "This chronological assessment is distinct from the representative-day financial projection. Annual figures are taken directly from the saved annual result." });
+    ], note: "Annual figures are taken directly from the saved annual result. The financial projection prices the year from one repeating day per calendar month, so its energy basis can differ slightly from this chronological run." });
   }
   if (o.outlook) {
     const outlook = o.outlook;

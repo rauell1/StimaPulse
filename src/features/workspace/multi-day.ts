@@ -89,7 +89,8 @@ export function runMultiDay(
     inputs.cloudFactorByHour = weather[d].factors;
     if (carrySoc !== undefined) inputs.battery.initialSocFrac = carrySoc;
 
-    const result = runPreview(inputs);
+    // Chronological: each day opens with the previous day's closing charge.
+    const result = runPreview(inputs, undefined, { socMode: "chronological" });
     latest = {
       hours: result.hours,
       dispatch: result.dispatch,

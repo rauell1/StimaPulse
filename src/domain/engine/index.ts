@@ -11,8 +11,9 @@ import {
   runDispatch,
   CONSERVATION_TOLERANCE_FRAC,
   priceByHour,
+  type SocMode,
 } from "./dispatch";
-import { computeFinancialSummary, type EmissionContext } from "./financial";
+import { computeFinancialSummary, type EmissionContext, type FinancialPeriod } from "./financial";
 
 /**
  * Deterministic browser preview engine.
@@ -25,7 +26,10 @@ import { computeFinancialSummary, type EmissionContext } from "./financial";
 
 export const ENGINE_NAME = "StimaPulse-preview-ts";
 export const SERVER_ENGINE_NAME = "StimaPulse-server-ts";
-export const ENGINE_VERSION = "1.1.0";
+export const ENGINE_VERSION = "1.2.0";
+
+/** Days per calendar month in the non-leap reference year used for annual money. */
+export const MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31] as const;
 
 function collectWarnings(
   inputs: PreviewInputs,
@@ -92,11 +96,21 @@ function collectWarnings(
   return warnings;
 }
 
+export interface EngineOptions {
+  /**
+   * "periodic" (default) solves the opening battery charge so the
+   * representative day repeats; "chronological" starts from
+   * `battery.initialSocFrac` (multi-day playback threads charge across days).
+   */
+  socMode?: SocMode;
+}
+
 export function runPreview(
   rawInputs: unknown,
   emissions: EmissionContext = { gridKgCo2PerKwh: null },
+  options: EngineOptions = {},
 ): PreviewResult {
-  return runEngine(rawInputs, emissions, "preview", ENGINE_NAME);
+  return runEngine(rawInputs, emissions, "preview", ENGINE_NAME, undefined, undefined, options);
 }
 
 /**
@@ -104,31 +118,28 @@ export function runPreview(
  * (cross-engine parity is asserted by test), stamped with the server engine
  * name and authority. When Python engines arrive (ADR-0002), they slot in
  * behind this same signature and the parity suite gates their acceptance.
+ *
+ * `solarOverride` replaces the representative day's solar profile;
+ * `monthlySolarOverride` (12 average days, Jan to Dec) replaces the solar
+ * used to price the year. Both come from the saved weather-modelled study.
  */
 export function runAuthoritativeServer(
   rawInputs: unknown,
   emissions: EmissionContext = { gridKgCo2PerKwh: null },
   solarOverride?: SolarHour[],
+  monthlySolarOverride?: SolarHour[][],
 ): PreviewResult {
-  return runEngine(rawInputs, emissions, "authoritative", SERVER_ENGINE_NAME, solarOverride);
+  return runEngine(rawInputs, emissions, "authoritative", SERVER_ENGINE_NAME, solarOverride, monthlySolarOverride);
 }
 
-function runEngine(
-  rawInputs: unknown,
-  emissions: EmissionContext,
-  authority: "preview" | "authoritative",
-  engineName: string,
-  solarOverride?: SolarHour[],
-): PreviewResult {
-  const inputs = previewInputsSchema.parse(rawInputs);
-  priceByHour(inputs.tariff); // fail fast on gappy tariffs
+function assertSolarProfile(profile: SolarHour[], inverterAcKw: number): void {
+  if (profile.length !== 24 || profile.some(h => !Number.isFinite(h.acKw) || h.acKw < 0 || h.acKw > inverterAcKw + 1e-6 || !Number.isFinite(h.irradianceWm2) || h.irradianceWm2 < 0 || !Number.isFinite(h.clippedKw) || h.clippedKw < 0)) throw new Error("Invalid saved solar profile.");
+}
 
-  if (solarOverride && (solarOverride.length !== 24 || solarOverride.some(h => !Number.isFinite(h.acKw) || h.acKw < 0 || h.acKw > inputs.inverter.acKw + 1e-6 || !Number.isFinite(h.irradianceWm2) || h.irradianceWm2 < 0 || !Number.isFinite(h.clippedKw) || h.clippedKw < 0))) throw new Error("Invalid saved solar profile.");
-  const solar = solarOverride ?? solarProfile(inputs);
+function dispatchDay(inputs: PreviewInputs, solar: SolarHour[], socMode: SocMode) {
   const surplus = solar.map((s, h) => s.acKw - inputs.loadKwByHour[h]);
   const ev = scheduleEv(inputs.ev, surplus);
-  const { hours, summary } = runDispatch(inputs, solar, ev.evKwByHour, ev.unservedKwh);
-
+  const { hours, summary } = runDispatch(inputs, solar, ev.evKwByHour, ev.unservedKwh, socMode);
   const throughput =
     summary.solarKwhDay +
     summary.gridImportKwhDay +
@@ -143,8 +154,62 @@ function runEngine(
       `Energy conservation violated: residual ${summary.conservationResidualKwh} kWh.`,
     );
   }
+  return { hours, dispatch: summary };
+}
 
-  const financial = computeFinancialSummary(inputs, hours, summary, emissions);
+/**
+ * The periodic days that price the year. With a seasonal profile, each
+ * calendar month gets its own day weighted by its day count, so money uses
+ * the whole year rather than the illustrated month. Cloud factors are an
+ * illustration of one day's weather and are not applied: monthly sunshine
+ * values are all-sky averages that already include cloud.
+ */
+const CLEAR_SKY: number[] = new Array(24).fill(1);
+
+function financialPeriods(
+  inputs: PreviewInputs,
+  socMode: SocMode,
+  solarOverride: SolarHour[] | undefined,
+  monthlySolarOverride: SolarHour[][] | undefined,
+): FinancialPeriod[] {
+  const clearInputs = { ...inputs, cloudFactorByHour: CLEAR_SKY };
+  if (monthlySolarOverride) {
+    return monthlySolarOverride.map((solar, month) => ({ days: MONTH_DAYS[month], ...dispatchDay(inputs, solar, socMode) }));
+  }
+  if (solarOverride) return [{ days: 365, ...dispatchDay(inputs, solarOverride, socMode) }];
+  if (inputs.solarResource.monthlyPeakSunHours) {
+    return MONTH_DAYS.map((days, month) => ({ days, ...dispatchDay(inputs, solarProfile(clearInputs, month), socMode) }));
+  }
+  return [{ days: 365, ...dispatchDay(inputs, solarProfile(clearInputs), socMode) }];
+}
+
+function runEngine(
+  rawInputs: unknown,
+  emissions: EmissionContext,
+  authority: "preview" | "authoritative",
+  engineName: string,
+  solarOverride?: SolarHour[],
+  monthlySolarOverride?: SolarHour[][],
+  options: EngineOptions = {},
+): PreviewResult {
+  const inputs = previewInputsSchema.parse(rawInputs);
+  priceByHour(inputs.tariff); // fail fast on gappy tariffs
+  const socMode = options.socMode ?? "periodic";
+
+  if (solarOverride) assertSolarProfile(solarOverride, inputs.inverter.acKw);
+  if (monthlySolarOverride) {
+    if (monthlySolarOverride.length !== 12) throw new Error("Invalid saved solar profile.");
+    monthlySolarOverride.forEach(profile => assertSolarProfile(profile, inputs.inverter.acKw));
+  }
+  // The representative (illustrated) day, including its cloud factors.
+  const solar = solarOverride ?? solarProfile(inputs);
+  const { hours, dispatch: summary } = dispatchDay(inputs, solar, socMode);
+
+  const financial = computeFinancialSummary(
+    inputs,
+    socMode === "chronological" ? [{ days: 365, hours, dispatch: summary }] : financialPeriods(inputs, socMode, solarOverride, monthlySolarOverride),
+    emissions,
+  );
   const warnings = collectWarnings(inputs, { dispatch: summary }).filter(warning => !solarOverride || warning.code !== "horizontal-sunlight");
 
   return {

@@ -70,7 +70,7 @@ class OptimizationResponse(BaseModel):
     status: Literal["success", "error"]
     message: str
     total_cost: float
-    model_version: str = "dispatch-lp-0.2.0"
+    model_version: str = "dispatch-lp-0.3.0"
     input_hash: str = ""
     interval_minutes: IntervalMinutes = 60
     dispatch: list[DispatchInterval] = Field(default_factory=list)

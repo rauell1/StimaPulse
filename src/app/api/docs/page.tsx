@@ -71,7 +71,7 @@ print("Health Score:", data["data"]["healthScore"])`,
     path: "/api/v1/sp/simulate",
     title: "Deterministic Energy Simulation & Dispatch",
     description:
-      "Calculates hourly energy balances, solar generation, battery SOC, grid import/export, and financial returns for a representative day.",
+      "Calculates hourly energy balances, solar generation, battery SOC, grid import/export, and financial returns priced from one repeating day per calendar month.",
     defaultPayload: JSON.stringify(
       {
         pv: { dcKwp: 20.0 },

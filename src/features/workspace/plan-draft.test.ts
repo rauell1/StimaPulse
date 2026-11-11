@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defaultDraft, draftToPreviewInputs, normalizePlanDraft, toMinor, withMarket } from "./plan-draft";
+import { defaultDraft, draftToPreviewInputs, normalizePlanDraft, pvYieldPerKwp, toMinor, withMarket } from "./plan-draft";
 import { previewInputsSchema } from "@/domain/schema";
 import { runPreview } from "@/domain/engine";
 import { MARKET_SOLAR_RESOURCE } from "@/domain/solar-resource";
@@ -247,3 +247,65 @@ describe("withMarket", () => {
     expect(withMarket(draft, "ZZ", 800)).toBe(draft);
   });
 });
+
+describe("audit corrections in the draft-to-engine path", () => {
+  it("applies the battery depth of discharge once", () => {
+    // Sized usable energy is nameplate x DoD (90%), so the engine must be able
+    // to use all of it: reserve 0 and usable x (1 - reserve) = nameplate x 0.9.
+    const inputs = draftToPreviewInputs({ ...defaultDraft(), offPeakPriceMajor: 25, backupHours: 4, essentialLoadKw: 2.5 });
+    const sizing = inputs.engineeringSizing!;
+    expect(sizing.battery.nameplateKwh).toBeGreaterThan(0);
+    expect(inputs.battery.reserveFrac).toBe(0);
+    expect(inputs.battery.usableKwh * (1 - inputs.battery.reserveFrac)).toBeCloseTo(sizing.battery.nameplateKwh * 0.9, 1);
+  });
+
+  it("converts a per-kVA demand charge to the engine's per-kW rate with the power factor", () => {
+    // Kenya Power CI1: 1,100 KES per kVA. At power factor 0.9 a 1 kW peak is
+    // 1/0.9 kVA, so the per-kW rate is 1,100 / 0.9 = 1,222.22 KES = 122,222 minor.
+    const base = { ...defaultDraft(), offPeakPriceMajor: 25, demandChargePerKwMajor: 1100 };
+    expect(draftToPreviewInputs({ ...base, demandChargeUnit: "kVA", powerFactor: 0.9 }).tariff.demandChargePerKwMinor).toBe(122_222);
+    expect(draftToPreviewInputs({ ...base, demandChargeUnit: "kW" }).tariff.demandChargePerKwMinor).toBe(110_000);
+  });
+
+  it("passes the essential load to the engine for outages", () => {
+    const inputs = draftToPreviewInputs({ ...defaultDraft(), offPeakPriceMajor: 25, essentialLoadKw: 2.5, outageDurationHours: 4 });
+    expect(inputs.grid.outageEssentialLoadKw).toBe(2.5);
+  });
+});
+
+describe("energy-based array sizing from the draft", () => {
+  it("computes the yield per kWp with the engine's PV model", () => {
+    // Independent model (sin² sun arc, NOCT 45, -0.29%/°C, 3% soiling, 8%
+    // other losses, 97% inverter) on the Kenya monthly profile gives
+    // 4.0700 kWh/kWp/day over the year and 2.9553 in July.
+    const yields = pvYieldPerKwp(defaultDraft());
+    expect(yields.annual).toBeCloseTo(4.07, 3);
+    expect(yields.design).toBeCloseTo(2.9553, 3);
+  });
+
+  it("sizes a grid-tied home without export to its sun-hours energy", () => {
+    // 15 kWh/day residential shape: 47.449% falls in 06:00-18:00 -> 7.117 kWh.
+    // 7.117 / 4.0700 = 1.749 kWp -> ceil(1749 / 620) = 3 panels = 1.86 kWp.
+    // The audit's old rule built 6.2 kWp and wasted 76% of the output.
+    const draft = { ...defaultDraft(), dailyLoadKwh: 15, peakLoadKw: 3, essentialLoadKw: 0, backupHours: 0, architecture: "grid-tied" as const, offPeakPriceMajor: 32 };
+    const inputs = draftToPreviewInputs(draft);
+    expect(inputs.engineeringSizing!.pv.panelCount).toBe(3);
+    expect(inputs.pv.dcKwp).toBeCloseTo(1.86, 9);
+    expect(inputs.engineeringSizing!.pv.energyBasis?.dailyKwhToSupply).toBeCloseTo(7.117, 3);
+  });
+});
+
+describe("least-waste goal on the audit's grid-tied home", () => {
+  it("finds a 0.877 kWp array and says the shortest string is larger", () => {
+    // Independent model: with the residential shape, waste stays within 10%
+    // only up to 0.877 kWp (1.86 kWp wastes 45%). That is under one panel,
+    // and the 5 kW inverter's 80 V minimum needs ceil(80 / 45.79) = 2 panels
+    // per string, so 2 panels are built and the sizing warns.
+    const draft = { ...defaultDraft(), dailyLoadKwh: 15, peakLoadKw: 3, essentialLoadKw: 0, backupHours: 0, architecture: "grid-tied" as const, offPeakPriceMajor: 32, pvSizingGoal: "least-waste" as const };
+    const sizing = draftToPreviewInputs(draft).engineeringSizing!;
+    expect(sizing.pv.energyBasis?.targetKwp).toBeCloseTo(0.877, 2);
+    expect(sizing.pv.panelCount).toBe(2);
+    expect(sizing.warnings.some(w => /shortest string/.test(w))).toBe(true);
+  });
+});
+

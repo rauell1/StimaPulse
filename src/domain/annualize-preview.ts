@@ -44,7 +44,9 @@ export function annualizePreviewInputs(rawInputs: unknown): AnnualSimulationInpu
   const evKw: number[] = [];
 
   for (let month = 0; month < 12; month++) {
-    const solar = solarProfile(inputs, month);
+    // Monthly sunshine values are all-sky averages that already include
+    // cloud, so the illustrated day's cloud factors are not applied here.
+    const solar = solarProfile({ ...inputs, cloudFactorByHour: new Array<number>(24).fill(1) }, month);
     const surplus = solar.map((hour, index) => hour.acKw - inputs.loadKwByHour[index]);
     const ev = scheduleEv(inputs.ev, surplus);
     const snowLoss = inputs.pv.snowLossMonths.includes(month + 1)
@@ -99,6 +101,7 @@ export function annualizePreviewInputs(rawInputs: unknown): AnnualSimulationInpu
       exportAllowed: inputs.grid.exportAllowed,
       exportLimitKw: inputs.grid.exportLimitKw,
       outageIndices: Array.from({ length: 365 }, (_, day) => inputs.grid.outageHours.map((hour) => day * 24 + hour)).flat(),
+      outageEssentialLoadKw: inputs.grid.outageEssentialLoadKw,
       emissionsKgPerKwh: null,
     },
     tariff: {

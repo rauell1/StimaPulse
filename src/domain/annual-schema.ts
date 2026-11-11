@@ -64,6 +64,8 @@ export const annualSimulationInputsSchema = z
       exportAllowed: z.boolean(),
       exportLimitKw: z.number().finite().positive().optional(),
       outageIndices: z.array(z.number().int().min(0)).default([]),
+      /** Backed-up load during outages; above it, load is shed when no generator is present. */
+      outageEssentialLoadKw: finiteNonNegative.optional(),
       emissionsKgPerKwh: finiteNonNegative.nullable(),
     }),
     tariff: z.object({
@@ -142,6 +144,8 @@ export interface AnnualIntervalFlow {
   generatorKw: number;
   curtailedKw: number;
   unservedKw: number;
+  /** Non-essential load disconnected during a grid outage. */
+  shedKw?: number;
   priceMinorPerKwh: number;
 }
 
@@ -154,6 +158,8 @@ export interface AnnualPeriodSummary {
   generatorKwh: number;
   curtailedKwh: number;
   unservedKwh: number;
+  /** Non-essential load shed during grid outages. */
+  shedKwh?: number;
   batteryThroughputKwh: number;
   importEnergyCostMinor: number;
   exportCreditMinor: number;
