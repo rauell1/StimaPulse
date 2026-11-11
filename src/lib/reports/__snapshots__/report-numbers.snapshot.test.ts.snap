@@ -559,19 +559,19 @@ exports[`report numbers > stay identical for a saved run 1`] = `
         [
           [
             "Deye SUN-8K-SG01LP1-EU",
-            "Catalog confidence: confirmed",
+            "Catalog price confirmed by an operator (not a supplier quotation)",
             "https://www.deyeinverter.com/product/hybrid-inverter-1phase/",
             "Catalog snapshot",
           ],
           [
             "Jinko 620W Bifacial TOPCon",
-            "Catalog confidence: confirmed",
+            "Catalog price confirmed by an operator (not a supplier quotation)",
             "No datasheet source recorded",
             "Catalog snapshot",
           ],
           [
             "Maqbul LV 5.12 kWh",
-            "Catalog confidence: confirmed",
+            "Catalog price confirmed by an operator (not a supplier quotation)",
             "No datasheet source recorded",
             "Catalog snapshot",
           ],

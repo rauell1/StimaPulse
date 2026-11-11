@@ -189,7 +189,8 @@ export function runDispatch(
           battery.maxDischargeKw,
           availableKwh * etaHalf,
         );
-        storedKwh -= dischargeKw / etaHalf;
+        // Clear floating-point dust so an emptied battery reads exactly 0.
+        storedKwh = Math.max(0, storedKwh - dischargeKw / etaHalf);
         batteryKw = dischargeKw === 0 ? 0 : -dischargeKw; // avoid -0
         deficit -= dischargeKw;
         throughput += dischargeKw;

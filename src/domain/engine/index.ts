@@ -26,7 +26,7 @@ import { computeFinancialSummary, type EmissionContext, type FinancialPeriod } f
 
 export const ENGINE_NAME = "StimaPulse-preview-ts";
 export const SERVER_ENGINE_NAME = "StimaPulse-server-ts";
-export const ENGINE_VERSION = "1.2.0";
+export const ENGINE_VERSION = "1.3.0";
 
 /** Days per calendar month in the non-leap reference year used for annual money. */
 export const MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31] as const;
@@ -38,6 +38,7 @@ function collectWarnings(
   const warnings: ValidationWarning[] = [];
   const d = result.dispatch;
 
+  if (/reference profile/i.test(inputs.solarResource.source)) warnings.push({ code: "reference-solar-profile", severity: "warning", message: "This market has no sunshine profile of its own, so Kenya's reference profile is used. Confirm the site location to run the hourly study, or enter the site's monthly sunshine." });
   if (inputs.solarResource.irradianceBasis === "horizontal") warnings.push({ code: "horizontal-sunlight", severity: "info", message: "This planning preview uses sunlight on a flat surface. The hourly assessment adjusts for panel direction when available." });
 
   if (d.unservedKwhDay > 1e-9) {

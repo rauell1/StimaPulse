@@ -7,7 +7,7 @@ import {
   type AnnualSimulationResult,
 } from "./annual-schema";
 
-export const ANNUAL_ENGINE_VERSION = "2.2.0";
+export const ANNUAL_ENGINE_VERSION = "2.3.0";
 const CONSERVATION_TOLERANCE_FRAC = 0.001;
 const STC_CELL_TEMP_C = 25;
 const STC_IRRADIANCE_W_M2 = 1000;
@@ -110,6 +110,7 @@ export function runAnnualSimulation(rawInputs: unknown): AnnualSimulationResult 
       temperatureFactor *
       (1 - inputs.pv.soilingLossFrac) *
       (1 - inputs.pv.otherLossFrac) *
+      (1 - inputs.pv.incidenceAngleLossFrac) *
       inputs.pv.availabilityFrac;
     const solarAcKw = Math.min(inputs.inverter.acKw, inputs.series.solarAcKw
       ? inputs.series.solarAcKw[index] * pvCapacityFactor
@@ -212,7 +213,7 @@ export function runAnnualSimulation(rawInputs: unknown): AnnualSimulationResult 
         Math.max(0, storedKwh - reserveKwh - (gridUp ? Math.min(holdKwh[index], Math.max(0, batteryCapacityKwh - reserveKwh)) : 0)) * etaHalf / durationHours,
       );
       batteryKw = dischargeKw === 0 ? 0 : -dischargeKw;
-      storedKwh -= dischargeKw * durationHours / etaHalf;
+      storedKwh = Math.max(0, storedKwh - dischargeKw * durationHours / etaHalf);
       batteryThroughputKwh += dischargeKw * durationHours;
       deficitKw -= dischargeKw;
       if (gridUp) {

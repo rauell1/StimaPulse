@@ -2,7 +2,7 @@ import "server-only";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { regionalPresets } from "@/db/schema";
-import { APPROVED_REGIONAL_TARIFFS } from "@/domain/tariffs";
+import { APPROVED_REGIONAL_TARIFFS, KPLC_STANDARD_SURCHARGES_EFFECTIVE_FROM } from "@/domain/tariffs";
 import { logger } from "@/lib/observability/logger";
 import { KPLC_SCAN_COMPONENT, KPLC_SNAPSHOT_SLUG, kplcSnapshotSchema } from "./stimatracker-parser";
 import type { KplcSyncStore } from "./kplc-sync";
@@ -71,10 +71,10 @@ export async function loadKplcCatalog() {
       source: "stimatracker" as const, updatedAt: current.data.capturedAt,
       surchargesEffectiveFrom: current.data.surchargesEffectiveFrom };
     return { profiles: [...APPROVED_REGIONAL_TARIFFS], source: "built_in" as const, updatedAt: null,
-      surchargesEffectiveFrom: "2026-08-01" };
+      surchargesEffectiveFrom: KPLC_STANDARD_SURCHARGES_EFFECTIVE_FROM };
   } catch {
     logger.warn("KPLC tariff catalog unavailable; using bundled dated prices");
     return { profiles: [...APPROVED_REGIONAL_TARIFFS], source: "unavailable" as const, updatedAt: null,
-      surchargesEffectiveFrom: "2026-08-01" };
+      surchargesEffectiveFrom: KPLC_STANDARD_SURCHARGES_EFFECTIVE_FROM };
   }
 }

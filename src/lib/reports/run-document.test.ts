@@ -27,7 +27,7 @@ export function documentFixture(): RunRecord {
   outputs.financial.npvMinor = -9876543;
   outputs.financial.irrFrac = 0;
   outputs.financial.simplePaybackYears = 0;
-  return { id: "11111111-1111-4111-8111-111111111111", scenarioId: "22222222-2222-4222-8222-222222222222", scenarioName: "Option A", siteName: "Aga Khan", countryCode: "KE", timezone: "Africa/Nairobi", organizationName: "Rauell Systems", assumptionVersion: 5, regionalDataVersions: {}, engineName: "Saved engine", engineVersion: "1", schemaVersion: inputs.schemaVersion, authority: "preview", status: "succeeded", inputs, outputs, requestedBy: "fixture", createdAt: new Date("2026-10-07T18:00:00Z"), completedAt: new Date("2026-10-07T18:01:00Z"), aiAnalysis: null };
+  return { id: "11111111-1111-4111-8111-111111111111", scenarioId: "22222222-2222-4222-8222-222222222222", scenarioName: "Option A", siteName: "Aga Khan", countryCode: "KE", timezone: "Africa/Nairobi", organizationName: "Rauell Systems", assumptionVersion: 5, regionalDataVersions: {}, engineName: "Saved engine", engineVersion: "1.3.0", schemaVersion: inputs.schemaVersion, authority: "preview", status: "succeeded", inputs, outputs, requestedBy: "fixture", createdAt: new Date("2026-10-07T18:00:00Z"), completedAt: new Date("2026-10-07T18:01:00Z"), aiAnalysis: null };
 }
 
 describe("saved run document exports", () => {
@@ -297,3 +297,16 @@ describe("web proposal figures", () => {
     expect(ids.every((id) => /^[A-Za-z0-9_.-]{1,80}$/.test(id))).toBe(true);
   });
 });
+
+describe("documents from runs calculated before the audited engine", () => {
+  it("lead with a recalculation notice in the status and the assessment section", () => {
+    const run = { ...documentFixture(), engineVersion: "1.1.0" };
+    const model = buildRunDocument(run, { name: "Rauell Systems" });
+    expect(model.statusMessage).toMatch(/^RECALCULATION NEEDED\. .*earlier engine \(1\.1\.0\)/);
+    expect(model.sections.find(section => section.title.startsWith("Assessment"))?.note).toMatch(/Recalculate this option/);
+  });
+  it("carry the normal status for current runs", () => {
+    expect(buildRunDocument(documentFixture(), { name: "Rauell Systems" }).statusMessage).toMatch(/^QUICK ESTIMATE/);
+  });
+});
+

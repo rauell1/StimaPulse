@@ -17,3 +17,19 @@ export function tariffFixture(monthly = false) {
     <tbody>${rowHtml(rows)}</tbody></table>
     ${monthly ? `<table><caption>Monthly surcharges October 2026</caption><tr><th>Charge</th><th>Rate</th><th>Unit</th></tr>${rowHtml(monthlyRows)}</table>` : ""}`;
 }
+
+/**
+ * The /historic monthly table as StimaTracker serves it (November 2026): two
+ * heading rows and body cells that are not closed. Values for October and
+ * September 2026 are the published ones.
+ */
+export function historicFixture(rows: Array<[string, string, string, string, string]> = [
+  ["2026-10", "3.22", "0.87", "0.48", "0.01"],
+  ["2026-09", "3.00", "1.14", "0.48", "0.01"],
+]): string {
+  const body = rows.map(row => `<tr>${row.map(cell => `\n<td>${cell}`).join("")}\n</tr>`).join("\n");
+  return `<html><body><h2 id="monthly-surcharges">Values of FCC, FERFA, IA and WARMA surcharges</h2>
+  <table class="table"><thead><tr><th>Period</th><th colspan="4">Surcharge (KES)</th></tr>
+  <tr><th></th><th>Fuel Cost Charge</th><th>Foreign Exchange Fluctuation Adjustment</th><th>Inflation Adjustment</th><th>WARMA Levy</th></tr></thead>
+  <tbody id="elec-data">${body}</tbody></table></body></html>`;
+}

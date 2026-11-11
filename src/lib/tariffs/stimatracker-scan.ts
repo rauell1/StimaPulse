@@ -1,10 +1,12 @@
 import { TariffSourceError } from "./stimatracker-parser";
 
 export const STIMATRACKER_URL = "https://www.stimatracker.com/";
+/** Page that carries the monthly FCC, FERFA, IA and WARMA table. */
+export const STIMATRACKER_HISTORIC_URL = "https://www.stimatracker.com/historic";
 const MAX_BYTES = 1_000_000;
 
-export async function fetchStimaTracker(fetcher: typeof fetch = fetch) {
-  const response = await fetcher(STIMATRACKER_URL, {
+export async function fetchStimaTracker(fetcher: typeof fetch = fetch, url = STIMATRACKER_URL) {
+  const response = await fetcher(url, {
     redirect: "error", cache: "no-store", signal: AbortSignal.timeout(20_000),
     headers: { Accept: "text/html", "User-Agent": "StimaPulse-TariffMonitor/1.0" },
   });
@@ -26,4 +28,8 @@ export async function fetchStimaTracker(fetcher: typeof fetch = fetch) {
     await reader.cancel();
   }
   return Buffer.concat(chunks).toString("utf8");
+}
+
+export function fetchStimaTrackerHistoric(fetcher: typeof fetch = fetch) {
+  return fetchStimaTracker(fetcher, STIMATRACKER_HISTORIC_URL);
 }

@@ -134,7 +134,7 @@ export function runMultiDay(
       minSocFrac: dayMinSoc,
       maxSocFrac: dayMaxSoc,
     });
-    carrySoc = result.hours[result.hours.length - 1].socFrac;
+    carrySoc = Math.min(1, Math.max(0, result.hours[result.hours.length - 1].socFrac));
   }
 
   return {

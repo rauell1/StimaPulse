@@ -1128,6 +1128,14 @@ export function sizeSystem(
   if (requestedPvKwp > maxPvKwp) {
     warnings.push(`PV was limited to ${round(maxPvKwp)} kWp by the selected inverter input rating.`);
   }
+  for (const product of [panel, inverter, battery.product]) {
+    if (product && !product.profile && !product.governance?.referenceUrl) {
+      warnings.push(`Not assessed: no manufacturer datasheet is recorded for the ${product.brand} ${product.model}. Obtain the official datasheet and confirm ratings before procurement.`);
+    }
+  }
+  if (bos.currency === "KES" && request.quotationVatFrac === undefined) {
+    warnings.push("Not assessed: the quote applies 16% VAT to every item. Kenya's VAT treatment of solar panels and lithium batteries has changed in recent Finance Acts; confirm the current treatment with the supplier or KRA and set the quotation VAT if it differs.");
+  }
   if (inverter.confidence !== "confirmed") {
     warnings.push(`The ${inverter.model} price is ${inverter.confidence} and needs a supplier quote.`);
   }

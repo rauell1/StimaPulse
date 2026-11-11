@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { fetchStimaTracker } from "./stimatracker-scan";
-import { parseStimaTracker, TariffSourceError, type KplcSnapshot } from "./stimatracker-parser";
+import { fetchStimaTracker, fetchStimaTrackerHistoric } from "./stimatracker-scan";
+import { parseStimaTracker, parseStimaTrackerMonthly, TariffSourceError, type KplcSnapshot, type MonthlySurcharges } from "./stimatracker-parser";
 
 export interface KplcSyncStore {
   begin(runId: string, startedAt: Date): Promise<boolean>;
@@ -9,12 +9,28 @@ export interface KplcSyncStore {
   fail(runId: string, code: string): Promise<void>;
 }
 
-export async function syncKplcTariffs(store: KplcSyncStore, fetcher = fetchStimaTracker, now = new Date()) {
+export async function syncKplcTariffs(
+  store: KplcSyncStore,
+  fetcher: () => Promise<string> = () => fetchStimaTracker(),
+  now = new Date(),
+  historicFetcher: (() => Promise<string>) | null = () => fetchStimaTrackerHistoric(),
+) {
   const runId = randomUUID();
   if (!await store.begin(runId, now)) throw new TariffSourceError("scan_already_running");
   try {
     const [html, previous] = await Promise.all([fetcher(), store.latest()]);
-    const snapshot = parseStimaTracker(html, now, previous?.data);
+    // The monthly charges come from a second page. If it cannot be read or
+    // parsed, base prices still update and the monthly charges keep their
+    // previous dated values (reported as not updated).
+    let monthly: MonthlySurcharges | null = null;
+    if (historicFetcher) {
+      try {
+        monthly = parseStimaTrackerMonthly(await historicFetcher(), now);
+      } catch {
+        monthly = null;
+      }
+    }
+    const snapshot = parseStimaTracker(html, now, previous?.data, monthly);
     const changed = previous?.data.ratesHash !== snapshot.ratesHash;
     const version = changed ? (previous?.version ?? 0) + 1 : previous!.version;
     if (!await store.finish(runId, snapshot, changed, version)) throw new TariffSourceError("scan_superseded");

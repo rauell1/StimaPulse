@@ -27,6 +27,9 @@ Status labels: **Verified** (by executable test in this repo) · **Externally ch
 
 ## Externally checked
 
+- **PVGIS 5.3 (EU JRC), 2026-11-11**: market sunshine profiles for all 12 markets with a profile now carry PVGIS PVcalc monthly panel-plane irradiation (SARAH3, ERA5 for Japan) for each reference city at the profile tilt facing the equator, with typical-year daytime temperatures. The previous approximate profiles were 4 to 12% low (Tanzania 4% high). For Nairobi (15 degrees, facing north), the engine's PV model with PVGIS's generic crystalline module and reflection loss gives 1,493 kWh/kWp/yr against PVGIS's 1,463.86 (+2.0%); with the catalogue's TOPCon panel it gives about 1,534. Evidence: `solar-validation.test.ts`, `solar-resource.test.ts`.
+- **Kenya Power pass-through charges, 2026-11-11**: StimaTracker's /historic table (October 2026: FCC 3.22, FERFA 0.87, IA 0.48, WARMA 0.01 KES/kWh) matches People Daily's report of EPRA's October notice. VAT is applied to the energy charge, FCC and FERFA per Kenya Power's bill explanation. The live sync now reads the /historic page (`stimatracker-parser.test.ts`, `kplc-sync.test.ts`).
+
 - **NASA POWER integration**: live climatology request for Nairobi (−1.2921, 36.8219) returned 5.82 kWh/m²/day annual — consistent with published East-African insolation; parser rejects NASA −999 fill values (unit-tested).
 - **Engine throughput** (local benchmark, Node 24, 2 000 mixed-fixture runs after warmup): **0.083 ms/run (~12 000 runs/s)** — supporting ADR-0002's in-invocation execution model with ~5 orders of magnitude of headroom against the 300 s function cap.
 
@@ -40,7 +43,7 @@ This is an independent optimization implementation, but it is not a pvlib or SAM
 
 | Item | Why deferred | Planned gate |
 |---|---|---|
-| pvlib/SAM numeric comparison | Requires the Python validation harness (no Python service hosting decision; V1's `validation/harness` is the porting source) | Phase 6 continuation with Python milestone; fixtures F9/F10 carry the pvlib comparison slots |
+| pvlib/SAM numeric comparison | Annual yield is now checked against PVGIS (above). A direct pvlib or SAM run on the same hourly weather is still not part of CI; the hosted solar service uses pvlib for saved runs when configured | Python validation harness milestone |
 | Number-for-number V1 output parity | V1 runs persist only summaries, and V1 contains documented bugs the V2 engine deliberately corrects; agreed-difference records replace blind parity | validation harness milestone |
 | Measured-data load profiles | Only template shapes exist; `basis` field reserves the contract slot | when demand-data upload lands |
 | Sub-hourly resolution, multi-day/seasonal simulation | Representative-day model is a documented v1 simplification | authoritative Python engine milestone |
