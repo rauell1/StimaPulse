@@ -52,7 +52,7 @@ exports[`report numbers > stay identical for a saved run 1`] = `
     ],
     [
       "warning",
-      "The panel count does not form equal full strings. Confirm the actual wiring and each MPPT layout with an installer. Exact PV voltage compatibility needs inverter limits and the panel Voc temperature coefficient. MPPT current compatibility needs panel Imp and both inverter current limits. Battery communications compatibility needs the exact BMS protocol and approved inverter protocols.",
+      "Exact PV voltage compatibility needs inverter limits and the panel Voc temperature coefficient. MPPT current compatibility needs panel Imp and both inverter current limits. Battery communications compatibility needs the exact BMS protocol and approved inverter protocols.",
     ],
     [
       "warning",
@@ -85,7 +85,7 @@ exports[`report numbers > stay identical for a saved run 1`] = `
         ],
         [
           "Indicative turnkey cost including VAT",
-          "KES 1,617,713.00",
+          "KES 1,646,784.00",
         ],
       ],
       "tables": [],
@@ -442,7 +442,7 @@ exports[`report numbers > stay identical for a saved run 1`] = `
           [
             "warning",
             "Equipment compatibility is not assessed",
-            "The panel count does not form equal full strings. Confirm the actual wiring and each MPPT layout with an installer. Exact PV voltage compatibility needs inverter limits and the panel Voc temperature coefficient. MPPT current compatibility needs panel Imp and both inverter current limits. Battery communications compatibility needs the exact BMS protocol and approved inverter protocols.",
+            "Exact PV voltage compatibility needs inverter limits and the panel Voc temperature coefficient. MPPT current compatibility needs panel Imp and both inverter current limits. Battery communications compatibility needs the exact BMS protocol and approved inverter protocols.",
             "Confirm the exact datasheets, firmware, BMS pairing, wiring and protection with the installer.",
           ],
           [
@@ -467,15 +467,15 @@ exports[`report numbers > stay identical for a saved run 1`] = `
         ],
         [
           "PV modules",
-          "17 × 620 W",
+          "18 × 620 W",
         ],
         [
           "PV strings",
-          "3 strings; 7 panels per string",
+          "3 strings; 6 panels per string",
         ],
         [
           "DC/AC ratio",
-          "1.32",
+          "1.40",
         ],
         [
           "Inverter units",
@@ -509,15 +509,15 @@ exports[`report numbers > stay identical for a saved run 1`] = `
             "10",
             "1",
             "17.8",
-            "0.61",
+            "0.71",
             "Pass",
           ],
           [
             "dcMain",
-            "6",
+            "10",
             "1",
-            "41.1",
-            "0.75",
+            "50.8",
+            "0.65",
             "Pass",
           ],
           [
@@ -579,10 +579,6 @@ exports[`report numbers > stay identical for a saved run 1`] = `
         [
           [
             "not-assessed",
-            "The panel count does not form equal full strings. Confirm the actual wiring and each MPPT layout with an installer.",
-          ],
-          [
-            "not-assessed",
             "Exact PV voltage compatibility needs inverter limits and the panel Voc temperature coefficient.",
           ],
           [
@@ -601,27 +597,27 @@ exports[`report numbers > stay identical for a saved run 1`] = `
       "rows": [
         [
           "Equipment",
-          "KES 700,600.00",
+          "KES 712,500.00",
         ],
         [
           "Balance of system",
-          "KES 567,200.00",
+          "KES 578,083.00",
         ],
         [
           "Installation and commissioning",
-          "KES 126,780.00",
+          "KES 129,058.00",
         ],
         [
           "Subtotal before VAT",
-          "KES 1,394,580.00",
+          "KES 1,419,641.00",
         ],
         [
           "VAT",
-          "KES 223,133.00",
+          "KES 227,143.00",
         ],
         [
           "Total turnkey estimate",
-          "KES 1,617,713.00",
+          "KES 1,646,784.00",
         ],
       ],
       "tables": [
@@ -629,9 +625,9 @@ exports[`report numbers > stay identical for a saved run 1`] = `
           [
             "Solar module
 Jinko 620W Bifacial TOPCon (620 W)",
-            "17 module",
+            "18 module",
             "KES 11,900.00",
-            "KES 202,300.00",
+            "KES 214,200.00",
           ],
           [
             "Inverter
@@ -656,10 +652,10 @@ Maqbul LV 5.12 kWh (5.12 kWh)",
           ],
           [
             "DC main cable
-6 mm² copper, 1 parallel run(s)",
+10 mm² copper, 1 parallel run(s)",
             "16 m",
-            "KES 140.00",
-            "KES 2,240.00",
+            "KES 268.00",
+            "KES 4,288.00",
           ],
           [
             "AC output cable
@@ -678,16 +674,16 @@ Maqbul LV 5.12 kWh (5.12 kWh)",
           [
             "PV mounting structure
 Regional cost-book allowance",
-            "10.54 kWp",
+            "11.16 kWp",
             "KES 14,000.00",
-            "KES 147,560.00",
+            "KES 156,240.00",
           ],
           [
             "PV connectors
 MC4 connector allowance",
-            "10.54 kWp",
+            "11.16 kWp",
             "KES 250.00",
-            "KES 2,635.00",
+            "KES 2,790.00",
           ],
           [
             "DC combiner
@@ -784,8 +780,8 @@ Project allowance",
             "Installation and labour
 10% of equipment and BOS",
             "1 lot",
-            "KES 126,780.00",
-            "KES 126,780.00",
+            "KES 129,058.30",
+            "KES 129,058.30",
           ],
         ],
       ],
