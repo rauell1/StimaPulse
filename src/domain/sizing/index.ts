@@ -248,6 +248,15 @@ export interface SizingSensitivityReport {
 // Battery round-trip efficiency assumed by the sizing derating, matched to
 // the dispatch engine's default so sized capacity and simulated capacity agree.
 const SIZING_ROUND_TRIP_EFF = 0.92;
+/**
+ * Lithium iron phosphate swings about 12.5% either side of its nominal
+ * voltage between the discharge cut-off (2.8 V per cell) and full charge
+ * (3.6 V per cell) against 3.2 V nominal. A series bank is checked against the
+ * inverter's battery window at both ends, so it does not drop out of the
+ * window when nearly empty or exceed it at the end of charge.
+ */
+const HV_BANK_EMPTY_VOLTAGE_FRAC = 0.875;
+const HV_BANK_FULL_VOLTAGE_FRAC = 1.125;
 const round = (value: number, digits = 2) => {
   const scale = 10 ** digits;
   return Math.round(value * scale) / scale;
@@ -615,8 +624,10 @@ function configureBattery(
       let best: { banks: number; modulesPerBank: number; total: number } | null = null;
       for (let candidateBanks = 1; candidateBanks <= candidate.maxBanks; candidateBanks += 1) {
         const minForEnergy = Math.ceil(requiredModules / candidateBanks);
-        const minForVoltage = Math.ceil(inverterMin / candidate.moduleVoltageV);
-        const maxForVoltage = Math.floor(inverterMax / candidate.moduleVoltageV);
+        // The bank must stay inside the inverter's battery window when
+        // nearly empty and when fully charged, not only at nominal voltage.
+        const minForVoltage = Math.ceil(inverterMin / (candidate.moduleVoltageV * HV_BANK_EMPTY_VOLTAGE_FRAC));
+        const maxForVoltage = Math.floor(inverterMax / (candidate.moduleVoltageV * HV_BANK_FULL_VOLTAGE_FRAC));
         const candidateModules = Math.max(
           candidate.minModulesPerBank,
           minForEnergy,
@@ -925,17 +936,45 @@ export function sizeSystem(
     : Math.max(1, Math.ceil((targetPvKwp * 1000) / panel.watts));
   const leastWasteBelowString = leastWaste && Math.floor((targetPvKwp * 1000) / panel.watts + 1e-9) < shortestStringPanels;
   const maximumPanelCount = Math.max(1, Math.floor((Math.min(maxPvKwp, siteLimitKwp) * 1000) / panel.watts));
-  const panelCount = request.installedPanelCount ?? Math.min(desiredPanelCount, maximumPanelCount);
-  const actualKwp = (panelCount * panel.watts) / 1000;
+  const requestedPanelCount = request.installedPanelCount ?? Math.min(desiredPanelCount, maximumPanelCount);
 
   const window = pvWindow(inverter);
   const coldVoc = panel.vocV * (1 + Math.max(0, 25 - request.minimumAmbientC) * -(panel.vocTemperatureCoeffFracPerC ?? -0.0029));
   const maxPanelsPerString = Math.max(1, Math.min(Math.floor((window.absoluteMax ?? window.max) / coldVoc), Math.floor(window.max / panel.vmpV)));
   const minPanelsPerString = Math.max(1, Math.ceil(window.min / panel.vmpV));
-  const panelsPerString = request.installedPanelsPerString ?? Math.max(
+  const mpptInputs = units * inverter.mpptCount;
+  const defaultPanelsPerString = request.installedPanelsPerString ?? Math.max(
     minPanelsPerString,
-    Math.min(maxPanelsPerString, Math.ceil(panelCount / (units * inverter.mpptCount))),
+    Math.min(maxPanelsPerString, Math.ceil(requestedPanelCount / mpptInputs)),
   );
+  // Strings that share an MPPT must be the same length. A shorter last
+  // string is sound only when every string has an MPPT to itself and the short
+  // one still reaches the MPPT voltage window.
+  const unevenLayoutIsSound = (count: number, perString: number) => {
+    const strings = Math.ceil(count / perString);
+    const shortString = count - (strings - 1) * perString;
+    return shortString === perString || (strings <= mpptInputs && shortString >= minPanelsPerString);
+  };
+  // An automatic array that would need unequal strings on a shared MPPT is
+  // rebuilt from equal, full strings. Every string length the inverter accepts
+  // is tried and the one needing the fewest extra panels wins (longer strings
+  // on a tie, for fewer cable runs), so the energy target is still met. Where
+  // the inverter, the site area or the least-waste goal leaves no room, the
+  // count rounds down instead. Anything the user typed is kept and checked.
+  const { panelsPerString, panelCount } = (() => {
+    const asRequested = { panelsPerString: defaultPanelsPerString, panelCount: requestedPanelCount };
+    if (request.installedPanelCount || request.installedPanelsPerString || unevenLayoutIsSound(requestedPanelCount, defaultPanelsPerString)) return asRequested;
+    let best: { panelsPerString: number; panelCount: number } | null = null;
+    for (let perString = maxPanelsPerString; perString >= minPanelsPerString; perString -= 1) {
+      const roundedUp = Math.ceil(requestedPanelCount / perString) * perString;
+      const roundedDown = Math.floor(requestedPanelCount / perString) * perString;
+      const count = !leastWaste && roundedUp <= maximumPanelCount ? roundedUp : roundedDown;
+      if (count <= 0) continue;
+      if (!best || Math.abs(count - requestedPanelCount) < Math.abs(best.panelCount - requestedPanelCount)) best = { panelsPerString: perString, panelCount: count };
+    }
+    return best ?? asRequested;
+  })();
+  const actualKwp = (panelCount * panel.watts) / 1000;
   const stringCount = Math.ceil(panelCount / panelsPerString);
   const stringVoltageV = panelsPerString * panel.vmpV;
 
@@ -1093,16 +1132,22 @@ export function sizeSystem(
   const check = (status: "pass" | "fail" | "not-assessed", message: string) => equipmentCompatibility.push({ status, message });
   if (actualKwp > maxPvKwp) check("fail", "Installed PV capacity exceeds the selected inverter PV rating.");
   if (actualKwp > siteLimitKwp + 1e-6) check("fail", `Installed PV capacity (${round(actualKwp, 1)} kWp) exceeds the outlined site area limit (${round(siteLimitKwp, 1)} kWp).`);
-  if (panelsPerString > panelCount || panelCount % panelsPerString !== 0) check(request.installedPanelsPerString ? "fail" : "not-assessed", "The panel count does not form equal full strings. Confirm the actual wiring and each MPPT layout with an installer.");
+  if (panelsPerString > panelCount || !unevenLayoutIsSound(panelCount, panelsPerString)) check(request.installedPanelsPerString ? "fail" : "not-assessed", "The panel count does not form equal full strings, and the strings cannot each have their own MPPT. Confirm the actual wiring and each MPPT layout with an installer.");
   if (inverter.pvElectricalSpecs && panel.vocTemperatureCoeffFracPerC !== undefined) {
     check(panelsPerString * coldVoc <= inverter.pvElectricalSpecs.maxDcVoltageV && stringVoltageV >= window.min && stringVoltageV <= window.max && panelsPerString <= panelCount ? "pass" : "fail", "Full PV string voltage at STC and cold open-circuit voltage against exact inverter limits. Hot operating voltage still needs installer confirmation.");
   } else check("not-assessed", "Exact PV voltage compatibility needs inverter limits and the panel Voc temperature coefficient.");
-  const parallelStringsPerMppt = Math.ceil(stringCount / (units * inverter.mpptCount));
+  const parallelStringsPerMppt = Math.ceil(stringCount / mpptInputs);
   if (inverter.maxMpptInputCurrentA && inverter.maxMpptShortCircuitCurrentA && panel.impA) {
     check(parallelStringsPerMppt * panel.impA <= inverter.maxMpptInputCurrentA && parallelStringsPerMppt * panel.iscA * 1.25 <= inverter.maxMpptShortCircuitCurrentA ? "pass" : "fail", "PV current per MPPT against operating and short-circuit limits (1.25 × Isc); assumes even string distribution.");
   } else check("not-assessed", "MPPT current compatibility needs panel Imp and both inverter current limits.");
   if (battery.product && battery.modules > 0) {
-    check(inverter.batteryVoltageMinV !== null && inverter.batteryVoltageMaxV !== null ? "pass" : "not-assessed", "Nominal battery bank voltage against the declared inverter voltage window. Confirm charge/discharge voltage extremes during commissioning.");
+    if (inverter.batteryVoltageMinV === null || inverter.batteryVoltageMaxV === null) {
+      check("not-assessed", "Battery bank voltage needs the inverter's declared battery voltage window.");
+    } else if (battery.product.batteryClass === "HV" && (battery.bankVoltageV * HV_BANK_EMPTY_VOLTAGE_FRAC < inverter.batteryVoltageMinV || battery.bankVoltageV * HV_BANK_FULL_VOLTAGE_FRAC > inverter.batteryVoltageMaxV)) {
+      check("not-assessed", `The ${battery.bankVoltageV} V battery bank is inside the inverter's ${inverter.batteryVoltageMinV} to ${inverter.batteryVoltageMaxV} V window at nominal voltage, but may leave it when nearly empty or fully charged. Confirm the bank's operating voltage range on the datasheet, or change the modules per bank.`);
+    } else {
+      check("pass", "Battery bank voltage against the declared inverter voltage window, at nominal voltage and across the charge range. Confirm charge and discharge voltage limits during commissioning.");
+    }
     if (inverter.supportedBmsProtocols && battery.product.bmsProtocol) check(inverter.supportedBmsProtocols.includes(battery.product.bmsProtocol) ? "pass" : "fail", "Battery BMS protocol against the declared inverter protocols; confirm the manufacturer's approved model list and firmware.");
     else check("not-assessed", "Battery communications compatibility needs the exact BMS protocol and approved inverter protocols.");
   }

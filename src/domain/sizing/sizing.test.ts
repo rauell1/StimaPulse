@@ -504,3 +504,60 @@ describe("least-waste array goal (export not allowed)", () => {
   });
 });
 
+describe("string and battery bank design rules", () => {
+  const stringsOf = (result: ReturnType<typeof sizeSystem>) => {
+    const { panelCount, panelsPerString, stringCount } = result.pv;
+    return { panelCount, panelsPerString, stringCount, shortString: panelCount - (stringCount - 1) * panelsPerString };
+  };
+
+  it("builds the default array from equal full strings when strings must share an MPPT", () => {
+    // 8 kW inverter with 2 MPPTs: 17 panels were laid out as 7 + 7 + 3, three
+    // strings on two inputs. 18 panels form 3 equal strings of 6.
+    const result = sizeSystem(DEFAULT_SIZING_REQUEST);
+    const layout = stringsOf(result);
+    expect(layout.panelCount % layout.panelsPerString).toBe(0);
+    expect(layout).toMatchObject({ panelCount: 18, panelsPerString: 6, stringCount: 3 });
+    expect(result.warnings.some((warning) => /equal full strings/.test(warning))).toBe(false);
+  });
+
+  it("keeps a shorter last string when every string has its own MPPT", () => {
+    // 12 kW peak, three phase: a 4-MPPT inverter. An uneven array is sound
+    // there as long as the short string still reaches the MPPT window.
+    const result = sizeSystem({ ...DEFAULT_SIZING_REQUEST, peakLoadKw: 12, essentialLoadKw: 5.7, backupHours: 12, phase: "3P", targetPvKwp: 19.2 });
+    const layout = stringsOf(result);
+    expect(result.inverter.product.mpptCount * result.inverter.units).toBeGreaterThanOrEqual(layout.stringCount);
+    expect(layout.panelCount).toBe(31);
+    expect(layout.shortString).toBe(7);
+    expect(result.warnings.some((warning) => /equal full strings/.test(warning))).toBe(false);
+  });
+
+  it("never sizes an automatic array that leaves unequal strings on a shared MPPT", () => {
+    for (let peakLoadKw = 2; peakLoadKw <= 120; peakLoadKw += 3.5) {
+      const result = sizeSystem({ ...DEFAULT_SIZING_REQUEST, peakLoadKw, essentialLoadKw: Math.min(2.5, peakLoadKw) });
+      const layout = stringsOf(result);
+      const inputs = result.inverter.product.mpptCount * result.inverter.units;
+      const sound = layout.shortString === layout.panelsPerString || layout.stringCount <= inputs;
+      expect(sound, `${peakLoadKw} kW: ${JSON.stringify(layout)} on ${inputs} MPPT inputs`).toBe(true);
+    }
+  });
+
+  it("pairs a high-voltage battery only with a high-voltage inverter, inside its window across the charge range", () => {
+    for (const backupHours of [2, 4, 8, 12]) {
+      const result = sizeSystem({ ...DEFAULT_SIZING_REQUEST, peakLoadKw: 12, essentialLoadKw: 5.7, backupHours, phase: "3P" });
+      const inverter = result.inverter.product;
+      expect(result.battery.product?.batteryClass).toBe(inverter.batteryClass);
+      expect(inverter.batteryClass).toBe("HV");
+      // Nearly empty (2.8 V per cell) and fully charged (3.6 V per cell) against 3.2 V nominal.
+      expect(result.battery.bankVoltageV * 0.875).toBeGreaterThanOrEqual(inverter.batteryVoltageMinV!);
+      expect(result.battery.bankVoltageV * 1.125).toBeLessThanOrEqual(inverter.batteryVoltageMaxV!);
+    }
+  });
+
+  it("adds a module rather than sit at the bottom of the inverter's battery window", () => {
+    // 3 x 51.2 V = 153.6 V is above the 150 V minimum at nominal voltage but
+    // falls to 134 V when nearly empty; 4 modules stay above it (179 V).
+    const result = sizeSystem({ ...DEFAULT_SIZING_REQUEST, peakLoadKw: 12, essentialLoadKw: 5.7, backupHours: 4, phase: "3P" });
+    expect(result.battery.modulesPerBank).toBeGreaterThanOrEqual(4);
+  });
+});
+

@@ -3,6 +3,7 @@
 import type { BuildableSystem, SizingCatalog } from "@/domain/sizing";
 import type { PlanDraft } from "@/features/workspace/plan-draft";
 import { formatCurrencyAmount } from "@/lib/format";
+import { batteryBankFit, inverterBatteryPort, stringLayout } from "../../equipment-summary";
 import type { AreaCapacity } from "../../geo";
 import {
   overrideBatteryLayout,
@@ -100,7 +101,7 @@ export function SystemOverridesPanel({
               <strong>Inverter</strong>
               {sizing && (
                 <span className="studio-sheet-override-summary">
-                  {sizing.inverter.units} x {sizing.inverter.product.brand} {sizing.inverter.product.model} ({sizing.inverter.acKw} kW AC, {sizing.inverter.product.phase})
+                  {sizing.inverter.units} x {sizing.inverter.product.brand} {sizing.inverter.product.model} ({sizing.inverter.acKw} kW AC, {sizing.inverter.product.phase}{inverterBatteryPort(sizing) ? `, ${inverterBatteryPort(sizing)}` : ""})
                 </span>
               )}
             </div>
@@ -196,7 +197,7 @@ export function SystemOverridesPanel({
               <strong>Solar panels</strong>
               {sizing && (
                 <span className="studio-sheet-override-summary">
-                  {sizing.pv.panelCount} x {sizing.pv.panel.brand} {sizing.pv.panel.model} ({sizing.pv.actualKwp.toFixed(1)} kWp, {sizing.pv.stringCount} strings of {sizing.pv.panelsPerString})
+                  {sizing.pv.panelCount} x {sizing.pv.panel.brand} {sizing.pv.panel.model} ({sizing.pv.actualKwp.toFixed(1)} kWp, {stringLayout(sizing)})
                   {capacity ? ` · Roof/land limit: ${capacity.maxKwp.toFixed(1)} kWp` : ""}
                 </span>
               )}
@@ -325,6 +326,11 @@ export function SystemOverridesPanel({
                       {hasBattery
                         ? `${sizing.battery.modules} x ${sizing.battery.product?.brand} ${sizing.battery.product?.model} (${sizing.battery.nameplateKwh.toFixed(1)} kWh nameplate, ${sizing.battery.usableKwh.toFixed(1)} kWh usable, ${sizing.battery.banks} bank${sizing.battery.banks === 1 ? "" : "s"} x ${sizing.battery.modulesPerBank} modules)`
                         : "No battery storage (pure grid-tied without storage)"}
+                    </span>
+                  )}
+                  {sizing && hasBattery && batteryBankFit(sizing) && (
+                    <span className="studio-sheet-override-fit" data-ok={batteryBankFit(sizing)!.ok}>
+                      {batteryBankFit(sizing)!.text}
                     </span>
                   )}
                 </div>
