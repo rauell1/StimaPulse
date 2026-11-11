@@ -428,8 +428,9 @@ body:has(.studio-page) .assistant-trigger{bottom:96px}
 .studio-sheet-main{display:grid;gap:18px;min-width:0}
 .studio-sheet-top-pair{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px;align-items:start}
 .studio-sheet-panel{display:grid;gap:14px;min-width:0;padding:18px 20px;border:1px solid var(--line);border-radius:var(--radius-md);background:#ffffff;box-shadow:0 1px 4px rgba(0,0,0,0.03)}
-.studio-sheet-panel-head{display:flex;align-items:flex-start;gap:12px}
-.studio-sheet-panel-title-wrap{flex:1;min-width:0}
+/* Head controls (such as chart tabs) drop under the title on a narrow screen instead of squeezing it to nothing. */
+.studio-sheet-panel-head{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px}
+.studio-sheet-panel-title-wrap{flex:1 1 220px;min-width:0}
 .studio-sheet-panel-head h3{margin:0 0 2px;font-size:var(--text-lg);font-weight:800}
 .studio-sheet-letter{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:8px;background:var(--moss-tint);color:var(--moss);border:1px solid rgba(39,93,74,0.18);font-size:var(--text-xs);font-weight:800}
 .studio-sheet-input-basis{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface-muted)}
