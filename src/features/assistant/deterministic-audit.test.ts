@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { generateDeterministicAssistantReply } from "./deterministic-audit";
-import type { PreviewAssistantContext } from "./assistant-chat";
+import type { PreviewAssistantContext } from "./preview-context";
 
 describe("generateDeterministicAssistantReply", () => {
   const preview: PreviewAssistantContext = {
@@ -36,6 +36,49 @@ describe("generateDeterministicAssistantReply", () => {
     expect(reply).toContain("25.0 kW");
     expect(reply).toContain("45,000 kWh/yr");
     expect(reply).toContain("76.0% of total consumption");
+  });
+
+  it("answers money questions from the calculated financial results", () => {
+    const reply = generateDeterministicAssistantReply("What is the payback?", {
+      ...preview,
+      currency: "KES",
+      capexMajor: 4_200_000,
+      savingsYear1Major: 900_000,
+      simplePaybackYears: 4.7,
+      npvMajor: 3_100_000,
+      irrPct: 19.4,
+      lcoePerKwhMajor: 8.25,
+    });
+    expect(reply).toContain("Cost, savings and payback");
+    expect(reply).toContain("KES 4,200,000");
+    expect(reply).toContain("4.7 years");
+    expect(reply).toContain("19.4%");
+    expect(reply).toContain("recovers its cost in about 4.7 years");
+  });
+
+  it("says so plainly when the design does not pay for itself", () => {
+    const reply = generateDeterministicAssistantReply("Is it worth it?", {
+      ...preview,
+      currency: "KES",
+      capexMajor: 4_200_000,
+      savingsYear1Major: 0,
+      simplePaybackYears: null,
+      npvMajor: -2_000_000,
+    });
+    expect(reply).toContain("does not pay for itself");
+    expect(reply).toContain("not reached within the analysis period");
+  });
+
+  it("does not claim money figures the preview does not carry", () => {
+    const reply = generateDeterministicAssistantReply("What does it cost?", preview);
+    expect(reply).toContain("financial results are not part of this preview");
+    expect(reply).not.toContain("KES");
+  });
+
+  it("emits only markup the chat can render", () => {
+    const reply = generateDeterministicAssistantReply("Why import at night?", preview);
+    expect(reply).not.toMatch(/^#+\s/m);
+    expect(reply).not.toMatch(/(^|[^*])\*[^*\n]+\*([^*]|$)/m);
   });
 
   it("handles null preview gracefully", () => {

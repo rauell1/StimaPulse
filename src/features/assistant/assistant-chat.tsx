@@ -2,6 +2,9 @@
 
 import { assistantErrorText } from "./error-text";
 import { generateDeterministicAssistantReply } from "./deterministic-audit";
+import { previewHeadline, type PreviewAssistantContext } from "./preview-context";
+
+export type { PreviewAssistantContext };
 
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useChat } from "@ai-sdk/react";
@@ -65,22 +68,6 @@ function FeedbackButtons() {
   );
 }
 
-export interface PreviewAssistantContext {
-  authority: "preview";
-  solarKwh: number;
-  demandKwh: number;
-  gridImportKwh: number;
-  batteryThroughputKwh: number;
-  renewablePct: number | null;
-  selfConsumptionPct: number | null;
-  curtailedKwh: number;
-  unservedKwh: number;
-  pvKwp: number;
-  batteryKwh: number;
-  inverterKw: number;
-  warnings: string[];
-}
-
 export function AssistantChat({ runId, preview, compact = false, suggestions = [], focusOnMount = false }: { runId?: string; preview?: PreviewAssistantContext; compact?: boolean; suggestions?: string[]; focusOnMount?: boolean }) {
   const [input, setInput] = useState("");
   const [localFallbacks, setLocalFallbacks] = useState<Array<{ id: string; text: string }>>([]);
@@ -94,6 +81,15 @@ export function AssistantChat({ runId, preview, compact = false, suggestions = [
   });
   const busy = status === "submitted" || status === "streaming";
 
+  /** When the AI service fails, answer the last question from the calculated design. */
+  function answerFromCalculation() {
+    const lastQuestion = [...messages].reverse().find((message) => message.role === "user");
+    const question = lastQuestion?.parts.find((part) => part.type === "text")?.text ?? "overview";
+    // Asking twice gives the same answer, so keep one per question.
+    const id = `local-${lastQuestion?.id ?? "overview"}`;
+    setLocalFallbacks((current) => current.some((item) => item.id === id) ? current : [...current, { id, text: generateDeterministicAssistantReply(question, preview) }]);
+  }
+
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const text = input.trim();
@@ -105,7 +101,7 @@ export function AssistantChat({ runId, preview, compact = false, suggestions = [
   return (
     <section className={`assistant-panel${compact ? " compact" : ""}`} aria-label="StimaPulse assistant">
       <div className="assistant-messages" role="log" aria-live="polite" aria-busy={busy}>
-        {messages.length === 0 && <div className="assistant-welcome">{!compact && <p className="assistant-kicker">StimaPulse AI</p>}<h2>{compact ? "What would you like to understand?" : "How can I help?"}</h2><p>{preview ? "Ask about this planning preview. I will use the calculated values shown above and label them as non-authoritative." : "Ask about solar systems, battery behavior, EV charging or the selected calculation. Numerical answers come only from saved StimaPulse results."}</p>{suggestions.length > 0 && <div className="assistant-suggestions" aria-label="Suggested questions">{suggestions.map((suggestion) => <button key={suggestion} type="button" disabled={busy} onClick={() => void sendMessage({ text: suggestion })}>{suggestion}</button>)}</div>}</div>}
+        {messages.length === 0 && <div className="assistant-welcome">{!compact && <p className="assistant-kicker">StimaPulse AI</p>}<h2>{compact ? "What would you like to understand?" : "How can I help?"}</h2><p>{preview ? "Ask about the design on screen. I answer from its calculated results, which stay an estimate until the project is saved and calculated." : "Ask about solar systems, battery behavior, EV charging or the selected calculation. Numerical answers come only from saved StimaPulse results."}</p>{suggestions.length > 0 && <div className="assistant-suggestions" aria-label="Suggested questions">{suggestions.map((suggestion) => <button key={suggestion} type="button" disabled={busy} onClick={() => void sendMessage({ text: suggestion })}>{suggestion}</button>)}</div>}</div>}
         {messages.map((message) => {
           const text = message.parts.filter((part) => part.type === "text").map((part) => part.text).join("\n\n");
           const isAssistant = message.role === "assistant";
@@ -125,43 +121,36 @@ export function AssistantChat({ runId, preview, compact = false, suggestions = [
             </article>
           );
         })}
-        {localFallbacks.map((fb) => (
-          <article key={fb.id} className="assistant-message assistant">
+        {localFallbacks.map((fallback) => (
+          <article key={fallback.id} className="assistant-message assistant assistant-message-local">
             <div className="assistant-message-head">
-              <strong>StimaPulse Engine (Offline/Local)</strong>
-              <CopyMessageButton text={fb.text} />
+              <strong>StimaPulse calculation</strong>
+              <span className="assistant-local-tag">No AI used</span>
             </div>
-            <div style={{ whiteSpace: "pre-wrap", fontSize: "var(--text-sm)", lineHeight: 1.6 }}>
-              {renderWithBold(fb.text)}
-            </div>
+            <p>{renderWithBold(fallback.text)}</p>
             <div className="assistant-message-foot">
-              <CopyMessageButton text={fb.text} />
-              <FeedbackButtons />
+              <CopyMessageButton text={fallback.text} />
             </div>
           </article>
         ))}
         {busy && <p className="ws-muted" role="status">Reviewing the available information...</p>}
         {error && (
-          <div className="assistant-fallback-block" style={{ display: "grid", gap: 8 }}>
+          <div className="assistant-fallback">
             <p className="auth-error" role="alert">{assistantErrorText(error.message)}</p>
             {preview && (
-              <button
-                type="button"
-                className="secondary-button"
-                style={{ justifySelf: "start", fontSize: "var(--text-xs)", minHeight: 36, padding: "6px 14px" }}
-                onClick={() => {
-                  const lastUserMsg = [...messages].reverse().find(m => m.role === "user");
-                  const userQuestion = lastUserMsg?.parts.find(p => p.type === "text")?.text ?? "overview";
-                  const replyText = generateDeterministicAssistantReply(userQuestion, preview);
-                  setLocalFallbacks((prev) => [...prev, { id: crypto.randomUUID(), text: replyText }]);
-                }}
-              >
-                View Local Engineering Analysis
+              <button type="button" className="secondary-button assistant-fallback-button" onClick={answerFromCalculation}>
+                Answer from the calculated results instead
               </button>
             )}
           </div>
         )}
       </div>
+      {preview && (
+        <p className="assistant-context" role="note">
+          <span className="assistant-context-dot" aria-hidden="true" />
+          <span>Answering from the design on screen: <strong>{previewHeadline(preview)}</strong></span>
+        </p>
+      )}
       <form className="assistant-form" onSubmit={submit}>
         <label htmlFor={questionId}>Your question</label>
         <textarea 

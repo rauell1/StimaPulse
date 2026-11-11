@@ -238,6 +238,30 @@ describe("commercial-scale battery selection", () => {
     expect(result.battery.product?.id).toMatch(/280|stack280/);
   });
 
+  it("never picks an indicative quote-required placeholder while a confirmed product fits", () => {
+    for (const essentialLoadKw of [20, 40, 80]) {
+      const result = sizeSystem({
+        ...DEFAULT_SIZING_REQUEST,
+        gridAvailable: false,
+        dailyLoadKwh: 600,
+        peakLoadKw: Math.max(60, essentialLoadKw),
+        essentialLoadKw,
+        backupHours: 4,
+      });
+      const compatible = DEFAULT_SIZING_CATALOG.batteries.filter(
+        (item) => item.batteryClass === result.inverter.product.batteryClass,
+      );
+      const confirmedFits = compatible.some(
+        (item) =>
+          item.governance?.lifecycleStatus !== "quote-required" &&
+          item.maxBanks * item.maxModulesPerBank * item.moduleKwh >= result.battery.nameplateKwh,
+      );
+      if (confirmedFits) {
+        expect(result.battery.product?.governance?.lifecycleStatus).not.toBe("quote-required");
+      }
+    }
+  });
+
   it("respects the inverter battery voltage window", () => {
     const result = sizeSystem(commercial);
     const inverter = result.inverter.product;

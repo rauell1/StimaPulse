@@ -10,7 +10,6 @@ import type { StudioRun } from "../../simulation";
 import { resolveStudioCalculationState } from "../../state-machines";
 import { DesignAssessmentCard } from "../design-assessment";
 import { LoanCheck } from "../finance-checks";
-import { Kpi } from "../kpi";
 import { ScoreGauge } from "../results-visuals";
 import { SaveProjectButton } from "../save-project-button";
 
@@ -21,6 +20,8 @@ interface Props {
   run: StudioRun | null;
   runError: string | null;
   running: boolean;
+  /** True while the money and energy figures belong to older inputs. */
+  stale?: boolean;
   draft: PlanDraft;
   liveDraft: PlanDraft | null;
   dailyKwh: number;
@@ -43,6 +44,7 @@ export function LiveResultColumn({
   run,
   runError,
   running,
+  stale = false,
   draft,
   liveDraft,
   dailyKwh,
@@ -74,19 +76,44 @@ export function LiveResultColumn({
     run,
     runError,
     running,
-    stale: false,
+    stale,
     canRun: Boolean(liveDraft),
   });
+  // Sizing updates instantly; the year's simulation follows a moment later.
+  // Until it does, the money and energy figures describe the previous inputs.
+  const figuresPending = running || stale;
 
   const dcAcRatio = sizing
     ? sizing.pv.dcAcRatio || (sizing.inverter.acKw > 0 ? sizing.pv.actualKwp / sizing.inverter.acKw : 1)
     : 1;
-  const dcAcStatus =
-    dcAcRatio > 1.40
-      ? { tone: "warn", label: `DC/AC ${dcAcRatio.toFixed(2)}x (High clipping risk)` }
-      : dcAcRatio >= 1.20 && dcAcRatio <= 1.40
-        ? { tone: "good", label: `DC/AC ${dcAcRatio.toFixed(2)}x (Optimal sizing)` }
-        : { tone: "info", label: `DC/AC ${dcAcRatio.toFixed(2)}x (Conservative load)` };
+  // A rule of thumb from the ratio alone; the hourly simulation is the evidence.
+  const dcAc: { tone?: "warn"; note: string } =
+    dcAcRatio > 1.4
+      ? { tone: "warn", note: "high, expect midday clipping" }
+      : dcAcRatio >= 1.2
+        ? { note: "typical" }
+        : { note: "inverter has headroom" };
+
+  // Checks the catalogue could not assess are routine installer confirmations,
+  // not problems with this design, so they stay out of the way of real cautions.
+  const isRoutine = (message: string) => /^Not assessed:/i.test(message) || /datasheet/i.test(message);
+  const cautions = sizingWarnings.filter(message => !isRoutine(message));
+  const confirmations = sizingWarnings.filter(isRoutine);
+  const scored = run?.assessment.dimensions.filter(d => d.score !== null) ?? [];
+  const weakDimensions = scored.filter(d => d.score! < 70);
+  const strongDimensions = scored.filter(d => d.score! >= 70);
+  const auditItem = (d: (typeof scored)[number]) => {
+    const tone = d.score! >= 70 ? "good" : d.score! >= 40 ? "warn" : "bad";
+    return (
+      <div key={d.id} className="studio-sheet-audit-item" data-tone={tone}>
+        <div className="studio-sheet-audit-top">
+          <span className="studio-sheet-audit-label">{d.label}</span>
+          <span className="studio-sheet-audit-badge">{d.score}/100</span>
+        </div>
+        <small className="studio-sheet-audit-evidence">{d.evidence}</small>
+      </div>
+    );
+  };
 
   return (
     <aside
@@ -121,6 +148,19 @@ export function LiveResultColumn({
             </p>
           )}
 
+          {verdict && (
+            <section
+              className="studio-verdict studio-sheet-verdict"
+              data-tone={verdict.tone}
+              data-pending={figuresPending || undefined}
+              aria-label="Investment verdict"
+            >
+              <p className="studio-eyebrow">Estimate</p>
+              <h4>{verdict.headline}</h4>
+              <p>{verdict.detail}</p>
+            </section>
+          )}
+
           {sizing && (
             <div className="studio-sheet-hero-card">
               <div className="studio-sheet-hero-main">
@@ -132,23 +172,11 @@ export function LiveResultColumn({
                   <span className="studio-sheet-hero-sub">
                     {sizing.pv.panelCount} x {sizing.pv.panel.watts} W panels · ~{Math.ceil(sizing.pv.panelCount * 2.6)} m²
                   </span>
-                  <div
-                    className="studio-sheet-dc-ac-badge"
-                    data-tone={dcAcStatus.tone}
-                    title={`Inverter AC: ${sizing.inverter.acKw} kW · Array DC: ${sizing.pv.actualKwp.toFixed(1)} kWp`}
-                  >
-                    <span aria-hidden="true">⚡</span>
-                    <span>{dcAcStatus.label}</span>
-                  </div>
                 </div>
                 <div className="studio-sheet-hero-right">
                   <span className="studio-sheet-hero-kicker">Turnkey cost (inc. VAT)</span>
                   <strong className="studio-sheet-hero-cost">{moneyMajor(sizing.cost.total)}</strong>
-                  <span className="studio-sheet-hero-sub">
-                    {f
-                      ? `${money(f.savingsYear1Minor)}/yr saved${f.simplePaybackYears !== null ? ` · ${f.simplePaybackYears.toFixed(1)} yr payback` : ""}`
-                      : "Calculating annual savings..."}
-                  </span>
+                  <span className="studio-sheet-hero-sub">Equipment, installation and VAT</span>
                 </div>
               </div>
               {months.length === 12 && (
@@ -180,63 +208,83 @@ export function LiveResultColumn({
           )}
 
           {sizing && (
-            <div className="studio-kpis studio-sheet-kpi-grid">
-              <Kpi label="Solar array" value={`${sizing.pv.actualKwp.toFixed(1)} kWp (${sizing.pv.panelCount} panels)`} />
-              <Kpi
-                label="Battery storage"
-                value={
-                  sizing.battery.product
-                    ? `${sizing.battery.nameplateKwh.toFixed(1)} kWh (${sizing.battery.usableKwh.toFixed(1)} kWh usable)`
-                    : "None"
-                }
-              />
-              <Kpi label="Inverter AC" value={`${sizing.inverter.acKw.toFixed(1)} kW (${sizing.inverter.units} x ${sizing.inverter.product.ratedAcKw} kW)`} />
-              <Kpi label="Estimated cost" value={moneyMajor(sizing.cost.total)} />
-              <Kpi
-                label="Saving in year one"
-                value={f ? money(f.savingsYear1Minor) : "Updating..."}
-                tone={f ? (f.savingsYear1Minor > 0 ? "good" : "bad") : undefined}
-              />
-              <Kpi
-                label="Pays back in"
-                value={
-                  !f
-                    ? "Updating..."
-                    : f.simplePaybackYears === null
-                      ? "Over period"
-                      : `${f.simplePaybackYears.toFixed(1)} years`
-                }
-              />
-              <Kpi
-                label="Lifetime value (NPV)"
-                value={f ? money(f.npvMinor) : "Updating..."}
-                tone={f ? (f.npvMinor >= 0 ? "good" : "bad") : undefined}
-              />
-              <Kpi
-                label="Return (IRR)"
-                value={!f || f.irrFrac === null ? "n/a" : `${(f.irrFrac * 100).toFixed(1)}%`}
-              />
-              <Kpi
-                label="Cost per solar kWh (LCOE)"
-                value={!f || f.lcoeMinorPerKwh === null ? "n/a" : money(f.lcoeMinorPerKwh)}
-              />
-              <Kpi
-                label="Power from solar"
-                value={
-                  run?.annual.annual.renewableFrac != null
-                    ? `${Math.round(run.annual.annual.renewableFrac * 100)}%`
-                    : "n/a"
-                }
-              />
+            <div className="studio-sheet-facts">
+              <section aria-labelledby="sheet-facts-money" data-pending={figuresPending || undefined}>
+                <h4 id="sheet-facts-money">Money</h4>
+                <dl>
+                  <Fact
+                    label="Saving in year one"
+                    value={f ? money(f.savingsYear1Minor) : "Updating..."}
+                    tone={f ? (f.savingsYear1Minor > 0 ? "good" : "bad") : undefined}
+                  />
+                  <Fact
+                    label="Pays back in"
+                    value={!f ? "Updating..." : f.simplePaybackYears === null ? "Not within the period" : `${f.simplePaybackYears.toFixed(1)} years`}
+                    tone={f && f.simplePaybackYears === null ? "bad" : undefined}
+                  />
+                  <Fact
+                    label="Lifetime value (NPV)"
+                    value={f ? money(f.npvMinor) : "Updating..."}
+                    tone={f ? (f.npvMinor >= 0 ? "good" : "bad") : undefined}
+                  />
+                  <Fact label="Return (IRR)" value={!f || f.irrFrac === null ? "n/a" : `${(f.irrFrac * 100).toFixed(1)}%`} />
+                  <Fact label="Cost per solar kWh (LCOE)" value={!f || f.lcoeMinorPerKwh === null ? "n/a" : money(f.lcoeMinorPerKwh)} />
+                </dl>
+              </section>
+              <section aria-labelledby="sheet-facts-system">
+                <h4 id="sheet-facts-system">System</h4>
+                <dl>
+                  <Fact
+                    label="Battery"
+                    value={sizing.battery.product ? `${sizing.battery.nameplateKwh.toFixed(1)} kWh` : "None"}
+                    note={sizing.battery.product ? `${sizing.battery.usableKwh.toFixed(1)} kWh usable` : undefined}
+                  />
+                  <Fact
+                    label="Inverter"
+                    value={`${sizing.inverter.acKw.toFixed(1)} kW`}
+                    note={`${sizing.inverter.units} x ${sizing.inverter.product.ratedAcKw} kW`}
+                  />
+                  <Fact label="Panels to inverter (DC/AC)" value={dcAcRatio.toFixed(2)} note={dcAc.note} tone={dcAc.tone} />
+                  <Fact
+                    label="Power from solar"
+                    value={run?.annual.annual.renewableFrac != null ? `${Math.round(run.annual.annual.renewableFrac * 100)}%` : "n/a"}
+                    pending={figuresPending}
+                  />
+                  {sizing.battery.product && sizing.batteryPerformance && (
+                    <>
+                      <Fact
+                        label="Backup at end of battery life"
+                        value={sizing.battery.backupHoursAtEndOfLife !== null ? `${sizing.battery.backupHoursAtEndOfLife.toFixed(1)} h` : "n/a"}
+                        tone={sizing.batteryPerformance.autonomySufficient ? "good" : "bad"}
+                      />
+                      <Fact
+                        label="Battery discharge power"
+                        value={`${sizing.battery.maxPowerKw.toFixed(1)} kW`}
+                        tone={sizing.batteryPerformance.powerSufficient ? "good" : "bad"}
+                      />
+                      <Fact
+                        label="Solar recharge time"
+                        value={
+                          sizing.batteryPerformance.rechargeHours !== null
+                            ? `${sizing.batteryPerformance.rechargeHours.toFixed(1)} h`
+                            : sizing.batteryPerformance.rechargeStatus === "no-surplus"
+                              ? "No daytime surplus"
+                              : "n/a"
+                        }
+                        tone={
+                          sizing.batteryPerformance.rechargeStatus === "sufficient"
+                            ? "good"
+                            : sizing.batteryPerformance.rechargeStatus === "insufficient" ||
+                                sizing.batteryPerformance.rechargeStatus === "no-surplus"
+                              ? "warn"
+                              : undefined
+                        }
+                      />
+                    </>
+                  )}
+                </dl>
+              </section>
             </div>
-          )}
-
-          {verdict && (
-            <section className="studio-verdict studio-sheet-verdict" data-tone={verdict.tone} aria-label="Investment verdict">
-              <p className="studio-eyebrow">Estimate</p>
-              <h4>{verdict.headline}</h4>
-              <p>{verdict.detail}</p>
-            </section>
           )}
 
           {run && draft.debtFractionPct > 0 && f && (
@@ -251,90 +299,11 @@ export function LiveResultColumn({
             />
           )}
 
-          {run && (
-            <section className="studio-sheet-grade" aria-label="Design grade">
-              <div className="studio-sheet-grade-header">
-                <ScoreGauge score={run.assessment.score} grade={run.assessment.grade} />
-                <div className="studio-sheet-grade-meta">
-                  <span className="studio-eyebrow">Engineering Audit</span>
-                  <h4>Design grade {run.assessment.grade}</h4>
-                  <span className="studio-sheet-grade-score">{run.assessment.score} / 100</span>
-                </div>
-              </div>
-
-              <p className="studio-sheet-grade-summary">{assessmentSummary(run.assessment)}</p>
-
-              <div className="studio-sheet-audit-list" aria-label="8,760-hour engineering audit scores">
-                {run.assessment.dimensions
-                  .filter(d => d.score !== null)
-                  .map(d => {
-                    const tone = d.score! >= 70 ? "good" : d.score! >= 40 ? "warn" : "bad";
-                    return (
-                      <div key={d.id} className="studio-sheet-audit-item" data-tone={tone}>
-                        <div className="studio-sheet-audit-top">
-                          <span className="studio-sheet-audit-label">{d.label}</span>
-                          <span className="studio-sheet-audit-badge">{d.score}/100</span>
-                        </div>
-                        <small className="studio-sheet-audit-evidence">{d.evidence}</small>
-                      </div>
-                    );
-                  })}
-              </div>
-
-              <details className="studio-details">
-                <summary>See calculation formulas and scales</summary>
-                <div className="studio-details-body">
-                  <DesignAssessmentCard assessment={run.assessment} />
-                </div>
-              </details>
-            </section>
-          )}
-
-          {sizing?.battery.product && sizing.batteryPerformance && (
-            <div className="studio-sheet-battery-checks">
-              <h4>Battery autonomy and recharge</h4>
-              <div className="studio-kpis">
-                <Kpi
-                  label="End-of-life autonomy"
-                  value={
-                    sizing.battery.backupHoursAtEndOfLife !== null
-                      ? `${sizing.battery.backupHoursAtEndOfLife.toFixed(1)} h`
-                      : "n/a"
-                  }
-                  tone={sizing.batteryPerformance.autonomySufficient ? "good" : "bad"}
-                />
-                <Kpi
-                  label="Discharge power"
-                  value={`${sizing.battery.maxPowerKw.toFixed(1)} kW`}
-                  tone={sizing.batteryPerformance.powerSufficient ? "good" : "bad"}
-                />
-                <Kpi
-                  label="Solar recharge time"
-                  value={
-                    sizing.batteryPerformance.rechargeHours !== null
-                      ? `${sizing.batteryPerformance.rechargeHours.toFixed(1)} h`
-                      : sizing.batteryPerformance.rechargeStatus === "no-surplus"
-                        ? "No daytime surplus"
-                        : "n/a"
-                  }
-                  tone={
-                    sizing.batteryPerformance.rechargeStatus === "sufficient"
-                      ? "good"
-                      : sizing.batteryPerformance.rechargeStatus === "insufficient" ||
-                          sizing.batteryPerformance.rechargeStatus === "no-surplus"
-                        ? "warn"
-                        : undefined
-                  }
-                />
-              </div>
-            </div>
-          )}
-
-          {(sizingWarnings.length > 0 || simWarnings.length > 0) && (
+          {(cautions.length > 0 || simWarnings.length > 0) && (
             <div className="studio-sheet-warnings">
               <h4>Checks and cautions</h4>
               <ul className="studio-checks">
-                {sizingWarnings.map((msg, idx) => (
+                {cautions.map((msg, idx) => (
                   <li key={`sz-${idx}`} data-status={msg.startsWith("Compatibility failed") ? "fail" : "warn"}>
                     <span className="studio-check-badge">
                       {msg.startsWith("Compatibility failed") ? "Fix" : "Check"}
@@ -354,6 +323,56 @@ export function LiveResultColumn({
                 ))}
               </ul>
             </div>
+          )}
+
+          {run && (
+            <section className="studio-sheet-grade" aria-label="Design grade" data-pending={figuresPending || undefined}>
+              <div className="studio-sheet-grade-header">
+                <ScoreGauge score={run.assessment.score} grade={run.assessment.grade} />
+                <div className="studio-sheet-grade-meta">
+                  <span className="studio-eyebrow">Engineering audit</span>
+                  <h4>Design grade {run.assessment.grade}</h4>
+                  <span className="studio-sheet-grade-score">{run.assessment.score} / 100</span>
+                </div>
+              </div>
+
+              <p className="studio-sheet-grade-summary">{assessmentSummary(run.assessment)}</p>
+
+              {weakDimensions.length > 0 && (
+                <div className="studio-sheet-audit-list" aria-label="Scores that pull the grade down">
+                  {weakDimensions.map(auditItem)}
+                </div>
+              )}
+
+              <details className="studio-details">
+                <summary>
+                  {strongDimensions.length > 0
+                    ? `${strongDimensions.length} strong ${strongDimensions.length === 1 ? "score" : "scores"}, and how each is calculated`
+                    : "How each score is calculated"}
+                </summary>
+                <div className="studio-details-body">
+                  {strongDimensions.length > 0 && (
+                    <div className="studio-sheet-audit-list" aria-label="Strong scores">
+                      {strongDimensions.map(auditItem)}
+                    </div>
+                  )}
+                  <DesignAssessmentCard assessment={run.assessment} />
+                </div>
+              </details>
+            </section>
+          )}
+
+          {confirmations.length > 0 && (
+            <details className="studio-details studio-sheet-confirmations">
+              <summary>
+                {confirmations.length} {confirmations.length === 1 ? "item" : "items"} to confirm with the installer
+              </summary>
+              <ul className="studio-details-body">
+                {confirmations.map((msg, idx) => (
+                  <li key={idx}>{msg.replace(/^Not assessed:\s*/i, "")}</li>
+                ))}
+              </ul>
+            </details>
           )}
 
           {trace.length > 0 && (
@@ -387,17 +406,53 @@ export function LiveResultColumn({
           existingScenarioId={existingScenarioId}
           existingSiteId={existingSiteId}
         />
-        {onPinScenario && sizing && (
-          <button type="button" className="studio-button-quiet" onClick={onPinScenario}>
-            + Pin to compare ({pinnedCount}/4)
-          </button>
-        )}
+        <div className="studio-sheet-result-secondary">
+          {onPinScenario && sizing && (
+            <button type="button" className="studio-button-quiet" onClick={onPinScenario}>
+              Pin to compare ({pinnedCount}/4)
+            </button>
+          )}
+          {run && (
+            <button
+              type="button"
+              className="studio-button-quiet"
+              onClick={() => window.dispatchEvent(new CustomEvent("safari-ai-ask"))}
+            >
+              Ask the AI
+            </button>
+          )}
+        </div>
         {run && (
-          <button type="button" className="studio-button-quiet" onClick={onOpenDrawingStep}>
-            Open simulation & SLD →
+          <button type="button" className="studio-sheet-result-link" onClick={onOpenDrawingStep}>
+            Open the hourly simulation and wiring diagram
           </button>
         )}
       </div>
     </aside>
+  );
+}
+
+/** One labelled figure in a compact row: the label on the left, the value on the right. */
+function Fact({
+  label,
+  value,
+  note,
+  tone,
+  pending,
+}: {
+  label: string;
+  value: string;
+  note?: string;
+  tone?: "good" | "warn" | "bad";
+  pending?: boolean;
+}) {
+  return (
+    <div className="studio-sheet-fact" data-tone={tone} data-pending={pending || undefined}>
+      <dt>{label}</dt>
+      <dd>
+        <strong>{value}</strong>
+        {note && <small>{note}</small>}
+      </dd>
+    </div>
   );
 }

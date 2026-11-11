@@ -220,6 +220,13 @@ export interface SizingSensitivityReport {
 // Battery round-trip efficiency assumed by the sizing derating, matched to
 // the dispatch engine's default so sized capacity and simulated capacity agree.
 const SIZING_ROUND_TRIP_EFF = 0.92;
+/**
+ * Requested battery nameplate above which storage is treated as a commercial
+ * BESS and candidates are compared on installed cost. Below it the calibrated
+ * reference product is kept: the source workbook's largest hand-verified
+ * modular design is two Stack100 towers (about 123 kWh).
+ */
+const COMMERCIAL_BESS_NAMEPLATE_KWH = 150;
 
 const round = (value: number, digits = 2) => {
   const scale = 10 ** digits;
@@ -442,17 +449,24 @@ function configureBattery(
     return { banks, modulesPerBank };
   };
 
-  // When a preferred brand is requested, match that brand first.
-  // For residential / small sites (<= 30 kWh), preserve the calibrated
-  // reference product (first in catalog) when it can serve the site.
-  // For commercial scale (> 30 kWh), evaluate all compatible candidates to
-  // select the most cost-effective BESS rack (modules + BDUs).
-  const isCommercialScale = requestedNameplateKwh > 30;
+  // Selection order:
+  // 1. A requested brand wins when it can serve the site.
+  // 2. Products that can actually be ordered come before indicative
+  //    "quote-required" placeholders. A placeholder carries an estimated
+  //    price, so it must never undercut a confirmed product on cost alone; it
+  //    is only used when no confirmed product fits.
+  // 3. Up to COMMERCIAL_BESS_NAMEPLATE_KWH the calibrated reference product
+  //    (first compatible in the catalog) is kept, so standard designs match
+  //    the engineer's source workbook.
+  // 4. Above that, every remaining candidate is compared on installed cost
+  //    (modules plus BDUs) with a small penalty for oversizing.
+  const isCommercialScale = requestedNameplateKwh > COMMERCIAL_BESS_NAMEPLATE_KWH;
   const feasibleCandidates: Array<{
     product: BatteryProduct;
     layout: { banks: number; modulesPerBank: number };
     score: number;
     brandMatch: boolean;
+    procurable: boolean;
     isFirst: boolean;
   }> = [];
 
@@ -473,6 +487,7 @@ function configureBattery(
         layout: candidateLayout,
         score,
         brandMatch,
+        procurable: candidate.governance?.lifecycleStatus !== "quote-required",
         isFirst: i === 0,
       });
     }
@@ -480,6 +495,7 @@ function configureBattery(
 
   feasibleCandidates.sort((a, b) => {
     if (a.brandMatch !== b.brandMatch) return a.brandMatch ? -1 : 1;
+    if (a.procurable !== b.procurable) return a.procurable ? -1 : 1;
     if (!isCommercialScale && a.isFirst !== b.isFirst) return a.isFirst ? -1 : 1;
     return a.score - b.score;
   });

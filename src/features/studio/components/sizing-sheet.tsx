@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import type { SizingCatalog } from "@/domain/sizing";
-import { formatCurrencyAmount } from "@/lib/format";
 import {
   sheetTabToStep,
   stepToSheetTab,
@@ -70,8 +69,6 @@ export function SizingSheet({
     patchSunshine,
     centroid,
     sunshineStatus,
-    activeTemplateId,
-    handleApplyTemplate,
     live,
     selectedTariffId,
     setSelectedTariffId,
@@ -86,7 +83,6 @@ export function SizingSheet({
     effectiveSiteId,
     currency,
     money,
-    setLayout,
     setStep,
     setUserSized,
     pinnedScenarios,
@@ -447,6 +443,7 @@ export function SizingSheet({
         run={run}
         runError={runError}
         running={running}
+        stale={!calculationMachine.isUpToDate && Boolean(run)}
         draft={draft}
         liveDraft={live.draft}
         dailyKwh={dailyKwh}

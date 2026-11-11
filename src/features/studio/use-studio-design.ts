@@ -9,6 +9,8 @@ import { formatCurrencyAmount, formatMoneyMinor } from "@/lib/format";
 import { ringCentroid, type LngLat } from "./geo";
 import { LOAD_PRESETS, presetCurve } from "./load-presets";
 import { runStudioSimulation, siteAreaCapacity, studioDraft, type StudioRun } from "./simulation";
+import { publishAssistantPreview } from "@/features/assistant/live-context";
+import { studioAssistantPreview } from "./assistant-context";
 import type { SldContext } from "./sld";
 import { STUDIO_STEPS, type StudioLoad, type StudioSite, type StudioStepId } from "./types";
 import type { EvSettings } from "./components/load-profile-editor";
@@ -611,6 +613,14 @@ export function useStudioDesign({
       if (frameTimer !== null) window.clearTimeout(frameTimer);
     };
   }, [restored, hudSized, live.draft, catalog, capacity, runKey, runFor, runError]);
+
+  // Share the latest calculated design with the assistant drawer, so it can
+  // answer about what is on screen. A result for older inputs is withheld
+  // rather than explained as if it were current.
+  useEffect(() => {
+    publishAssistantPreview(run && !stale ? studioAssistantPreview(run) : null);
+  }, [run, stale]);
+  useEffect(() => () => publishAssistantPreview(null), []);
 
   const calculationMachine = resolveStudioCalculationState({
     hudSized,

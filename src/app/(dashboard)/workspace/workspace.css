@@ -417,7 +417,7 @@ html:has(.workspace-page),body:has(.workspace-page){overflow-x:clip}
 .assistant-message { max-width:78%; padding:14px 16px; border-radius:var(--radius-md)}
 .assistant-message.user { justify-self:end; background:#173d31; color:var(--on-ink) }
 .assistant-message.assistant { justify-self:start; background:light-dark(#f1f3ee, #21211f) }
-.assistant-message strong { font-size:var(--text-2xs); text-transform:uppercase; letter-spacing:.08em }
+.assistant-message-head strong { font-size:var(--text-2xs); text-transform:uppercase; letter-spacing:.08em }
 .assistant-message p { white-space:pre-wrap; line-height:1.6; margin:6px 0 0 }
 .assistant-message-head { display:flex; align-items:center; justify-content:space-between; gap:8px }
 .assistant-message-foot { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:10px; padding-top:8px; border-top:1px solid var(--on-ink-line) }
@@ -430,6 +430,15 @@ html:has(.workspace-page),body:has(.workspace-page){overflow-x:clip}
 .assistant-feedback-button:hover { opacity:1; background:var(--on-ink-line) }
 .assistant-message.assistant .assistant-feedback-button:hover { background:light-dark(#00000012, #f5f5f512) }
 .assistant-feedback-button[aria-pressed="true"] { opacity:1 }
+.assistant-message-local { border:1px dashed var(--line-strong) }
+.assistant-local-tag { padding:2px 8px; border-radius:var(--radius-pill); background:var(--soft); color:var(--muted); font-size:var(--text-3xs); font-weight:800; white-space:nowrap }
+.assistant-fallback { display:grid; gap:8px; justify-items:start }
+.assistant-fallback-button { min-height:36px; padding:6px 14px; font-size:var(--text-xs) }
+.assistant-context { display:flex; align-items:baseline; gap:8px; margin:0; padding:10px 24px; border-top:1px solid var(--line); background:var(--success-surface); color:var(--ink); font-size:var(--text-2xs); line-height:1.45 }
+.assistant-context strong { font-weight:700 }
+.assistant-context-dot { flex:none; width:7px; height:7px; border-radius:50%; background:var(--success); transform:translateY(-1px) }
+.assistant-panel.compact .assistant-context { padding:8px 16px }
+.assistant-context + .assistant-form { border-top:none }
 .assistant-form { border-top:1px solid var(--line); padding:18px 24px; display:grid; grid-template-columns:1fr auto; gap:10px; align-items:end }
 .assistant-form label { grid-column:1/-1; font-size:var(--text-xs); font-weight:700 }
 .assistant-form textarea { width:100%; border:1px solid var(--line-strong); border-radius:var(--radius-sm); padding:10px; font:var(--text-sm) var(--font-body); color:var(--ink); outline:none; resize:vertical; min-height:68px; transition:border-color .15s,box-shadow .15s }
@@ -1548,6 +1557,8 @@ details.engineering-details {
 .assistant-trigger:hover{transform:translateY(-1px);box-shadow:0 16px 42px #00000047}
 .assistant-drawer{position:fixed;inset:auto 24px 84px auto;width:min(420px,calc(100vw - 32px));height:min(620px,calc(100vh - 110px));max-width:none;max-height:none;margin:0;padding:0;border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--surface);color:var(--ink);box-shadow:0 24px 64px #00000038;overflow:hidden;transition:width .18s ease,height .18s ease}
 .assistant-drawer.expanded{width:min(920px,calc(100vw - 32px));height:min(88vh,calc(100vh - 48px))}
+/* The enlarged drawer has the room, so let the conversation use it. */
+.assistant-drawer.expanded .assistant-panel.compact .assistant-messages{max-height:min(52vh,560px)}
 .assistant-drawer::backdrop{background:light-dark(#07120e66, #d1e0da66);backdrop-filter:blur(1px)}
 .assistant-drawer[open]{display:flex;flex-direction:column}
 .assistant-drawer-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 18px;background:var(--panel);color:var(--on-ink)}

@@ -7,7 +7,7 @@ test.describe("public launch experience", () => {
     await expect(page.getByRole("main").getByRole("link", { name: /try the free calculator/i }).first()).toBeVisible();
     await expect(page.getByRole("main").getByRole("link", { name: /start a design/i }).first()).toBeVisible();
     await expect(page.getByRole("heading", { name: /from your bill to the right supplier/i })).toBeVisible();
-    await expect(page.getByRole("heading", { name: /start from a site like yours/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /three specialized engineering modes/i })).toBeVisible();
   });
 
   test("primary navigation reaches the institutional solution page", async ({ page }) => {

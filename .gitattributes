@@ -3,3 +3,9 @@
 # be stored and checked out as LF on every platform.
 drizzle/*.sql text eol=lf
 drizzle/meta/*.json text eol=lf
+
+# Source is stored as LF. A CRLF checkout once rewrote every line of the
+# financial engine in a single commit and hid the real 47-line change.
+src/**/*.ts text eol=lf
+src/**/*.tsx text eol=lf
+src/**/*.css text eol=lf

@@ -40,6 +40,20 @@ const requestSchema = z.object({
     batteryKwh: z.number().nonnegative(),
     inverterKw: z.number().nonnegative(),
     warnings: z.array(z.string().max(500)).max(20),
+    // Money and design fields are optional: the Studio sends them, older callers do not.
+    currency: z.string().regex(/^[A-Z]{3}$/).optional(),
+    capexMajor: z.number().nonnegative().max(1e13).optional(),
+    savingsYear1Major: z.number().min(-1e13).max(1e13).optional(),
+    simplePaybackYears: z.number().nonnegative().max(200).nullable().optional(),
+    npvMajor: z.number().min(-1e13).max(1e13).optional(),
+    irrPct: z.number().min(-100).max(10_000).nullable().optional(),
+    lcoePerKwhMajor: z.number().nonnegative().max(1e9).nullable().optional(),
+    architecture: z.enum(["grid-tied", "hybrid", "off-grid"]).optional(),
+    designGrade: z.string().max(4).optional(),
+    designScore: z.number().min(0).max(100).optional(),
+    dailyLoadKwh: z.number().nonnegative().optional(),
+    peakLoadKw: z.number().nonnegative().optional(),
+    panelCount: z.number().int().nonnegative().optional(),
   }).optional(),
 }).refine((value) => !(value.runId && value.preview), { message: "Choose a run or preview context" });
 
@@ -80,7 +94,7 @@ export async function POST(request: Request): Promise<Response> {
   if (!parsed.success) return Response.json({ error: "Invalid assistant request" }, { status: 400 });
 
   let selectedRun = parsed.data.preview
-    ? `Non-authoritative planning preview. Explain it as an estimate and never call it measured, forecast or decision-grade data: ${JSON.stringify(parsed.data.preview)}`
+    ? `Non-authoritative planning preview of the design currently on the user's screen. Energy figures are per year. Money fields ending in Major are whole units of the stated currency. Use these figures to answer directly, including whether the design pays back, and never invent a figure that is not here. Explain it as an estimate and never call it measured, forecast or decision-grade data: ${JSON.stringify(parsed.data.preview)}`
     : "No calculation run was selected. Do not provide numerical sizing or performance claims.";
   if (parsed.data.runId) {
     const run = await getRunRecord(context.organization.id, parsed.data.runId);
