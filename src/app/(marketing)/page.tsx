@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { solarResourceFor } from "@/domain/solar-resource";
-import { HeroShowcase } from "@/features/marketing/components/hero-showcase";
 import { PublicShell } from "@/features/marketing/components/public-shell";
-import { SolarCalculator } from "@/features/marketing/components/solar-calculator";
+import { estimateSolar, kwhFromBill } from "@/features/marketing/solar-estimate";
 import { pageMetadata } from "@/features/marketing/metadata";
 import { publicCalculatorTariffs } from "@/features/marketing/solar-estimate-rates";
 import { JsonLd, softwareLd } from "@/features/marketing/structured-data";
 import { PLANS } from "@/lib/billing/plans";
-import styles from "@/features/marketing/home.module.css";
+import styles from "@/features/marketing/home-calm.module.css";
 
 export const metadata: Metadata = pageMetadata({
   title: "StimaPulse | Solar, backup and water pumping decisions for Kenyan businesses",
@@ -17,258 +16,186 @@ export const metadata: Metadata = pageMetadata({
   path: "/",
 });
 
-/** A typical small-to-medium business starting point: a commercial time-of-use bill used mostly in daylight. */
-const BUSINESS_START = { bill: "60000", daytimeShare: 70, essentialKw: "3", backupHours: "2" };
-const BUSINESS_TARIFF = "kplc-sc3-tou";
+/**
+ * The example in the hero: a small business on the commercial time-of-use
+ * tariff, used mostly in daylight, keeping 3 kW on for 2 hours in a blackout.
+ * The figures are calculated by the same estimate the free calculator runs,
+ * never typed in, so the example cannot drift from the product.
+ */
+const EXAMPLE = { billKes: 60_000, daytimeSharePct: 70, essentialKw: 3, backupHours: 2 };
+const EXAMPLE_TARIFF = "kplc-sc3-tou";
+const CALCULATOR = "/tools/solar-calculator";
 
 /** The journey in four plain steps, from a first number to supplier quotes. */
 const steps = [
+  { title: "Estimate from your bill", text: "Enter your monthly KPLC bill and see the solar size, backup battery and monthly saving in about a minute.", cost: "Free, no account." },
+  { title: "Design your site", text: "Mark your roof or land on the map and choose how the site uses power. You get the equipment, a budget price in KES and a wiring diagram.", cost: "Free account." },
+  { title: "Share a proposal", text: "We work out a full year for your site and turn it into a PDF or Word proposal your board or lender can read.", cost: "Free account." },
+  { title: "Compare supplier quotes", text: "Send suppliers one request built from your design, then compare their quotes side by side on the same basis.", cost: "Pro plan." },
+] as const;
+
+/**
+ * The three kinds of system, in the words a business owner would use. Each
+ * offers typical sites to start from, which open the Design studio prefilled.
+ */
+const sites = [
   {
-    title: "Estimate from your bill",
-    tag: "Free, no account",
-    text: "Enter your monthly KPLC bill. See the solar size, battery for backup, monthly savings and payback in about a minute.",
-    points: ["Answer in about a minute", "Uses reviewed KPLC tariffs", "No sign up needed"],
-    href: "#estimate",
-    link: "Try the calculator",
+    title: "Solar on grid power",
+    text: "For sites with a KPLC connection that use most of their power in the day: factories, schools, offices and shops.",
+    href: "/workspace/studio?new=1&architecture=grid-tied",
+    link: "Plan grid solar",
+    typical: [{ label: "factory", template: "tea-factory-100kw" }, { label: "school", template: "school-20kw" }],
   },
   {
-    title: "Design your site",
-    tag: "Free account",
-    text: "Draw the roof or land on the map, pick how the site uses power, and see the system, savings and wiring diagram step by step.",
-    points: ["Satellite map of your site", "Sunshine for all 47 counties", "Exact equipment and budget price in KES"],
-    href: "/workspace/studio",
-    link: "Start a design",
+    title: "Solar with battery backup",
+    text: "For sites that must stay on in a blackout, or have no grid at all: clinics, petrol stations, lodges and farms.",
+    href: "/workspace/studio?new=1&architecture=hybrid",
+    link: "Plan solar and backup",
+    typical: [{ label: "clinic", template: "hospital-50kw" }, { label: "petrol station", template: "petrol-station-15kw" }],
   },
   {
-    title: "Final results and proposal",
-    tag: "Free account",
-    text: "Confirm your electricity price and we work out a full year for your site. Share the result as a proposal your board or lender can read.",
-    points: ["A full year worked out for your site", "PDF and Word proposal in your brand", "Every version saved"],
-    href: "/workspace/projects",
-    link: "See your projects",
-  },
-  {
-    title: "Compare supplier quotes",
-    tag: "Pro",
-    text: "Send suppliers one secure request built from your design, then compare their quotes side by side on the same basis.",
-    points: ["One equipment list for every supplier", "Quotes compared on cost per kWh", "Send suppliers a secure link and compare quotes (Pro)"],
-    href: "/pricing",
-    link: "See plans",
+    title: "Solar water pumping",
+    text: "For boreholes and irrigation: the pump, the panels and the water you can expect each day.",
+    href: "/workspace/studio?new=1&mode=water-pumping",
+    link: "Plan water pumping",
+    typical: [{ label: "borehole", template: "water-pumping-15kw" }],
   },
 ] as const;
 
-/** The 3 specialized engineering systems with embedded industry quick-starts. */
-const engineeringModes = [
-  {
-    id: "grid",
-    badge: "Grid-Tied C&I",
-    title: "Grid-Connected Solar",
-    subtitle: "Commercial & Industrial (C&I)",
-    desc: "Optimized for facilities on KPLC tariffs (CI1 to CI5). Shave expensive peak-hour demand and self-consume daytime solar without batteries.",
-    bullets: [
-      "KPLC EPRA TOU tariffs (CI1 to CI5)",
-      "Zero export & reverse-power compliance",
-      "Peak demand shaving & tariff matching",
-    ],
-    presets: [
-      { label: "Factories and processing (100 kW)", template: "tea-factory-100kw" },
-      { label: "Schools and campuses (20 kW)", template: "school-20kw" },
-    ],
-    ctaHref: "/workspace/studio?new=1&architecture=grid-tied",
-    ctaLabel: "Launch Grid-Tied Sizing",
-  },
-  {
-    id: "hybrid",
-    badge: "Microgrid & BESS",
-    title: "Standalone & Hybrid",
-    subtitle: "Microgrid with Battery BESS",
-    desc: "Full off-grid or grid-interactive microgrids. Size LFP battery storage with ASTM Rainflow life and synchronize diesel generators with zero wet-stacking.",
-    bullets: [
-      "LFP battery bank sizing with ASTM Rainflow",
-      "Diesel generator sync (zero wet-stacking)",
-      "Blackout protection & critical circuit backup",
-    ],
-    presets: [
-      { label: "Clinics and hospitals (50 kW)", template: "hospital-50kw" },
-      { label: "Petrol stations and shops (15 kW)", template: "petrol-station-15kw" },
-    ],
-    ctaHref: "/workspace/studio?new=1&architecture=hybrid",
-    ctaLabel: "Launch Hybrid Sizing",
-  },
-  {
-    id: "pumping",
-    badge: "Hydrogeology",
-    title: "Solar Water Pumping",
-    subtitle: "Boreholes & Irrigation",
-    desc: "Borehole hydrogeology, step-drawdown field tests (SWL, PWL, yield), total dynamic head (TDH), and pump sizing for irrigation, community water and commercial sites.",
-    bullets: [
-      "Step-drawdown tests (SWL, PWL, yield)",
-      "Total dynamic head (TDH) & friction pipe losses",
-      "Daily water volume (m³/day) & pump curve matching",
-    ],
-    presets: [
-      { label: "Commercial borehole (15 kW)", template: "water-pumping-15kw" },
-    ],
-    ctaHref: "/workspace/studio?new=1&mode=water-pumping&template=water-pumping-15kw",
-    ctaLabel: "Plan Water Pumping",
-  },
-] as const;
+const whole = (value: number) => Math.round(value).toLocaleString("en-KE");
 
 export default function Home() {
   const { tariffs } = publicCalculatorTariffs();
   const { monthlyPeakSunHours } = solarResourceFor("KE");
+  const rates = tariffs.find((tariff) => tariff.slug === EXAMPLE_TARIFF) ?? tariffs[0];
+  const example = estimateSolar(
+    {
+      monthlyKwh: kwhFromBill(EXAMPLE.billKes, rates),
+      daytimeSharePct: EXAMPLE.daytimeSharePct,
+      essentialKw: EXAMPLE.essentialKw,
+      backupHours: EXAMPLE.backupHours,
+      evType: "car",
+      evCount: 0,
+      evDailyKm: 0,
+      evChargesInDaytime: true,
+      coveragePct: 100,
+    },
+    rates,
+    monthlyPeakSunHours,
+  );
 
   return (
-    <PublicShell>
-      {/* ── Scroll 1: High-Impact Hero ─────────────────────────────────────────── */}
-      <section className={`${styles.hero} shell`}>
-        <div>
-          <p className="eyebrow"><span /> Solar, backup power and water pumping for Kenyan businesses</p>
-          <h1>Energy decisions, <em>made simple.</em></h1>
-          <p className={styles.lede}>
-            Find out what solar, batteries and water pumping cost your business, what you save, and how to compare supplier quotes fairly. Start with your electricity bill: no engineering knowledge needed.
-          </p>
-          <div className={styles.actions}>
-            <Link className="primary-button" href="#estimate">Try the free calculator <span aria-hidden="true">→</span></Link>
-            <Link className={styles.secondary} href="/workspace/studio">Start a design</Link>
-          </div>
-          <ul className={styles.reassure}>
-            <li>Free, no sign-up</li>
-            <li>Reviewed KPLC tariffs</li>
-            <li>Kenya equipment catalogue</li>
-            <li>Results in a minute</li>
-          </ul>
-        </div>
-        <HeroShowcase />
-      </section>
-
-      {/* ── Scroll 2: Three Specialized Engineering Systems ────────────────────── */}
-      <section className={`${styles.section} shell`} aria-labelledby="systems-heading">
-        <div className={styles.head}>
-          <p className="eyebrow"><span /> Built for your kind of site</p>
-          <h2 id="systems-heading">Three specialized engineering modes.</h2>
-          <p>Start from a site like yours with typical power use, backup hours and tariff. Adjust anything to match your site in the Design studio.</p>
-        </div>
-        <div className={styles.engineeringModes}>
-          {engineeringModes.map((mode) => (
-            <div key={mode.id} className={styles.engineeringCard} data-mode={mode.id}>
-              <div>
-                <div className={styles.engineeringTop}>
-                  <span className={styles.engineeringIcon} aria-hidden="true">
-                    {mode.id === "grid" && (
-                      <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M12 2v20M5 7h14M3 14h18M7 21l5-19 5 19" />
-                      </svg>
-                    )}
-                    {mode.id === "hybrid" && (
-                      <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <rect x="2" y="7" width="16" height="12" rx="2" />
-                        <path d="M6 11v4M12 11v4M18 10h2a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-2" />
-                      </svg>
-                    )}
-                    {mode.id === "pumping" && (
-                      <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M12 2a5 5 0 0 0-5 5c0 3.5 5 9 5 9s5-5.5 5-9a5 5 0 0 0-5-5z" />
-                        <circle cx="12" cy="7" r="2" />
-                        <path d="M5 18h14M3 22h18" />
-                      </svg>
-                    )}
-                  </span>
-                  <span className={styles.engineeringBadge}>{mode.badge}</span>
-                </div>
-                <h3 className={styles.engineeringTitle}>{mode.title}</h3>
-                <p className={styles.engineeringSubtitle}>{mode.subtitle}</p>
-                <p className={styles.engineeringDesc}>{mode.desc}</p>
-                <ul className={styles.engineeringBullets}>
-                  {mode.bullets.map((bullet) => (
-                    <li key={bullet}>{bullet}</li>
-                  ))}
-                </ul>
-              </div>
-
-              <div>
-                <div className={styles.engineeringPresets}>
-                  <span className={styles.engineeringPresetsLabel}>Start with this site:</span>
-                  {mode.presets.map((preset) => (
-                    <Link
-                      key={preset.template}
-                      className={styles.engineeringPresetLink}
-                      href={`/workspace/studio?template=${preset.template}`}
-                    >
-                      {preset.label}
-                    </Link>
-                  ))}
-                </div>
-                <Link className={styles.engineeringCta} href={mode.ctaHref}>
-                  {mode.ctaLabel} <span aria-hidden="true">→</span>
-                </Link>
-              </div>
+    <PublicShell tone="calm">
+      <div className={styles.page}>
+        <section className={styles.hero} aria-labelledby="hero-heading">
+          <div>
+            <h1 id="hero-heading">What would solar save your business?</h1>
+            <p className={styles.lede}>
+              Enter your monthly electricity bill. In about a minute you see the system you need, what it saves each month and how long it takes to pay back.
+            </p>
+            <div className={styles.actions}>
+              <Link className={styles.primary} href={CALCULATOR}>Try the free calculator</Link>
+              <Link className={styles.quiet} href="/workspace/studio">Start a design</Link>
             </div>
-          ))}
-        </div>
-      </section>
+            <p className={styles.note}>Free, with no account. Built for Kenyan businesses, schools, clinics and farms.</p>
+          </div>
 
-      {/* ── Scroll 3: 4-Step Journey + Free Calculator + Bankable CTA ───────────── */}
-      <section className={`${styles.section} shell`} aria-labelledby="steps-heading">
-        <div className={styles.head}>
-          <p className="eyebrow"><span /> How it works</p>
-          <h2 id="steps-heading">From your bill to the right supplier, in four steps.</h2>
-          <p>Start with a free estimate. Each step builds on the last, so nothing you enter is lost on the way.</p>
-        </div>
-        <ol className={`${styles.steps} ${styles.journey}`}>
-          {steps.map((step, index) => (
-            <li key={step.title}>
-              <span className={styles.stepNum} aria-hidden="true">{index + 1}</span>
-              <span className={styles.tag}>{step.tag}</span>
-              <h3>{step.title}</h3>
-              <p>{step.text}</p>
-              <ul>
-                {step.points.map((point) => (
-                  <li key={point}>{point}</li>
-                ))}
-              </ul>
-              <Link className={styles.stepLink} href={step.href}>
-                {step.link} <span aria-hidden="true">→</span>
-              </Link>
-            </li>
-          ))}
-        </ol>
-      </section>
+          <figure className={styles.example}>
+            <figcaption>
+              Example: <strong>a shop paying KES {whole(EXAMPLE.billKes)} a month</strong>
+            </figcaption>
+            <dl>
+              <div>
+                <dt>Solar system</dt>
+                <dd>{example.pvKwp.toFixed(1)} kWp<small>{example.panelCount} panels, about {whole(example.roofAreaM2)} m² of roof</small></dd>
+              </div>
+              <div>
+                <dt>Battery backup</dt>
+                <dd>{example.batteryUsableKwh.toFixed(0)} kWh<small>{EXAMPLE.essentialKw} kW kept on for {EXAMPLE.backupHours} hours</small></dd>
+              </div>
+              <div data-key="saving">
+                <dt>Saves about</dt>
+                <dd>KES {whole(example.annualSavingsKes / 12)}<small>a month, on energy charges</small></dd>
+              </div>
+            </dl>
+            <p className={styles.exampleNote}>An estimate from reviewed KPLC tariffs and Kenya&apos;s average sunshine. Yours will differ.</p>
+          </figure>
+        </section>
 
-      <div id="estimate" className={`${styles.estimateHead} shell`}>
-        <div className={styles.head}>
-          <p className="eyebrow"><span /> Step 1: free calculator</p>
-          <h2>Try it with your own bill.</h2>
-          <p>It starts with a typical business on the small commercial tariff. Change the bill, tariff and daytime use to match yours.</p>
-        </div>
+        <section className={styles.section} aria-labelledby="steps-heading">
+          <h2 id="steps-heading">From your bill to the right supplier</h2>
+          <p className={styles.intro}>Four steps. Each builds on the last, so nothing you enter is lost on the way.</p>
+          <ol className={styles.steps}>
+            {steps.map((step) => (
+              <li key={step.title}>
+                <div>
+                  <h3>{step.title}</h3>
+                  <p>{step.text} <span>{step.cost}</span></p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className={styles.section} aria-labelledby="sites-heading">
+          <h2 id="sites-heading">Built for your kind of site</h2>
+          <ul className={styles.sites}>
+            {sites.map((site) => (
+              <li key={site.title}>
+                <h3>{site.title}</h3>
+                <div>
+                  <p>{site.text}</p>
+                  <p className={styles.typical}>
+                    Or start from a typical{" "}
+                    {site.typical.map((item, index) => (
+                      <span key={item.template}>
+                        {index > 0 ? " or " : ""}
+                        <Link href={`/workspace/studio?template=${item.template}`}>{item.label}</Link>
+                      </span>
+                    ))}
+                    .
+                  </p>
+                </div>
+                <Link className={styles.siteLink} href={site.href}>{site.link}</Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className={styles.section} aria-labelledby="film-heading">
+          <div className={styles.filmWrap}>
+            <div>
+              <h2 id="film-heading">See it in 37 seconds</h2>
+              <p className={styles.intro}>A short film that follows one electricity bill from the first estimate to comparing supplier quotes.</p>
+            </div>
+            <video
+              className={styles.film}
+              controls
+              preload="none"
+              playsInline
+              poster="/visuals/video/stimapulse-film-poster.jpg"
+              aria-label="StimaPulse in 37 seconds: from an electricity bill to supplier quotes"
+            >
+              <source src="/visuals/video/stimapulse-film.webm" type="video/webm" />
+              <source src="/visuals/video/stimapulse-film.mp4" type="video/mp4" />
+              <track kind="captions" src="/visuals/video/stimapulse-film.en.vtt" srcLang="en" label="English" default />
+            </video>
+          </div>
+        </section>
+
+        <section className={styles.closing} aria-labelledby="final-heading">
+          <div>
+            <h2 id="final-heading">Start with this month&apos;s bill</h2>
+            <p>
+              One minute and no account. The Free plan saves {PLANS.free.calculationsPerMonth} calculations a month; Pro adds supplier quote comparison and bankable reports.
+            </p>
+          </div>
+          <div className={styles.actions}>
+            <Link className={styles.primary} href={CALCULATOR}>Try the free calculator</Link>
+            <Link className={styles.quiet} href="/pricing">See pricing</Link>
+          </div>
+        </section>
       </div>
-      <SolarCalculator
-        tariffs={tariffs}
-        defaultTariff={BUSINESS_TARIFF}
-        monthlyPeakSunHours={monthlyPeakSunHours}
-        heading="Your business estimate"
-        start={BUSINESS_START}
-      />
-
-      <section className={`${styles.final} shell`} aria-labelledby="final-heading">
-        <div>
-          <h2 id="final-heading">Start with this month&apos;s bill.</h2>
-          <p>
-            One minute, no account, and you will know whether solar and backup are worth a closer look. The Free plan includes {PLANS.free.calculationsPerMonth} saved calculations a month; Pro adds supplier quote comparison and bankable reports.
-          </p>
-        </div>
-        <div className={styles.finalActions}>
-          <Link className={styles.darkButton} href="#estimate">
-            Try the free calculator <span aria-hidden="true">→</span>
-          </Link>
-          <Link className={styles.secondary} href="/workspace/studio">
-            Start a design
-          </Link>
-          <Link className={styles.secondary} href="/pricing">
-            Pricing
-          </Link>
-        </div>
-      </section>
 
       <JsonLd data={softwareLd()} />
     </PublicShell>

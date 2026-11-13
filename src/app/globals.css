@@ -732,3 +732,49 @@ body:has(.cookie-banner-panel) { padding-bottom:var(--cookie-banner-space, 240px
 .subscription-page:not(.admin-page) > section:not(.subscription-card) > h2 { margin: 0; font: 600 var(--text-3xl)/1.2 var(--font-display); letter-spacing: -.02em; }
 .subscription-page > .ws-header { padding-bottom: 0; }
 .subscription-page > .ws-header p.ws-muted { margin: 0; }
+
+/* ── Calm public theme ──────────────────────────────────────────────────────
+   Opt-in per page with <PublicShell tone="calm">. One legible typeface for
+   headings and text, a neutral paper and ink with no green cast, hairline
+   rules instead of shadows, and the brand green kept for actions and links
+   only. The landing page uses it first; other public pages can opt in. */
+.public-shell{display:flex;flex-direction:column;flex:1;min-height:100%;background:var(--paper);color:var(--ink);font-family:var(--font-body)}
+.calm{
+  --font-body:var(--font-calm),"Segoe UI",system-ui,Arial,sans-serif;
+  --font-display:var(--font-body);
+  --paper:#fbfaf8;
+  --surface:#ffffff;
+  --surface-muted:#f6f4f0;
+  --soft:#f3f1ec;
+  --ink:#1f1f1c;
+  --fg:var(--ink);
+  --muted:#5e5d57;
+  --line:#e4e1da;
+  --line-strong:#d3cfc6;
+  --moss:#23533f;
+  --moss-fill:#23533f;
+  --panel:#23533f;
+}
+@media screen and (prefers-color-scheme:dark){
+  .calm{
+    --paper:#191917;
+    --surface:#201f1d;
+    --surface-muted:#1d1c1a;
+    --soft:#242321;
+    --ink:#ecebe6;
+    --muted:#aaa89f;
+    --line:#34332f;
+    --line-strong:#45433e;
+    --moss:#9bd0b6;
+    --moss-fill:#2f6b55;
+    --panel:#2f6b55;
+  }
+}
+.calm .shell{width:min(1080px,calc(100% - 48px))}
+.calm .brand{letter-spacing:-.01em}
+.calm .nav-links{font-weight:500}
+.calm .nav-cta{font-weight:600}
+.calm .nav-cta span{display:none}
+.calm .site-footer{background:var(--surface-muted)}
+.calm .site-footer-nav h2{letter-spacing:0;text-transform:none;font-size:var(--text-sm);font-weight:700;color:var(--ink)}
+.calm .site-footer-nav a{font-weight:400}

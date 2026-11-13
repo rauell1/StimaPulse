@@ -36,10 +36,15 @@ const legalLinks = [
   { href: "/cookie-policy", label: "Cookie policy" },
 ] as const;
 
-export function PublicShell({ children }: { children: ReactNode }) {
+/**
+ * `tone="calm"` opts a page in to the calm public theme (see `.calm` in
+ * globals.css): one legible typeface, neutral paper and ink, and green kept
+ * for actions only. The landing page uses it first.
+ */
+export function PublicShell({ children, tone = "standard" }: { children: ReactNode; tone?: "standard" | "calm" }) {
   const year = new Date().getFullYear();
   return (
-    <>
+    <div className={tone === "calm" ? "public-shell calm" : "public-shell"}>
       <header className="site-header">
         <SiteNav />
       </header>
@@ -105,6 +110,6 @@ export function PublicShell({ children }: { children: ReactNode }) {
           </div>
         </div>
       </footer>
-    </>
+    </div>
   );
 }
