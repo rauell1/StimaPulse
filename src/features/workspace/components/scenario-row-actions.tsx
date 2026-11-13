@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import {
   duplicateScenarioAction,
+  generateThreeOptionsAction,
   deleteScenarioAction,
 } from "@/features/workspace/scenario-actions";
 import type { ActionState } from "@/features/workspace/schemas";
@@ -18,6 +19,10 @@ export function ScenarioActions({
     duplicateScenarioAction,
     {},
   );
+  const [batchState, generateThree, batchPending] = useActionState<ActionState, FormData>(
+    generateThreeOptionsAction,
+    {},
+  );
   const [delState, remove, delPending] = useActionState<ActionState, FormData>(
     deleteScenarioAction,
     {},
@@ -25,6 +30,12 @@ export function ScenarioActions({
 
   return (
     <div className="scenario-actions">
+      <form action={generateThree}>
+        <input type="hidden" name="scenarioId" value={scenarioId} />
+        <button type="submit" className="secondary-button" disabled={batchPending} aria-busy={batchPending}>
+          {batchPending ? "Generating 3 options..." : "Compare 3 options"}
+        </button>
+      </form>
       <details className="doc-more scenario-more">
         <summary className="secondary-button">
           More
@@ -54,9 +65,9 @@ export function ScenarioActions({
           )}
         </div>
       </details>
-      {(dupState.error || delState.error) && (
+      {(batchState.error || dupState.error || delState.error) && (
         <p className="auth-error" role="alert" aria-live="polite">
-          {dupState.error ?? delState.error}
+          {batchState.error ?? dupState.error ?? delState.error}
         </p>
       )}
     </div>

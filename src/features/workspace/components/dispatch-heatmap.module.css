@@ -1,0 +1,144 @@
+.card {
+  margin: 1rem 0;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--border, #dce4df);
+  border-radius: 12px;
+  background: var(--surface, #ffffff);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
+}
+
+.title {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--ink, #14231d);
+}
+
+.subtitle {
+  margin: 0.25rem 0 0;
+  font-size: 0.825rem;
+  color: var(--ink-muted, #4f5f58);
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.tab {
+  border: 1px solid var(--border, #dce4df);
+  background: #f6f9f7;
+  color: var(--ink, #14231d);
+  border-radius: 999px;
+  padding: 0.3rem 0.7rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.tabActive {
+  background: #275d4a;
+  border-color: #275d4a;
+  color: #ffffff;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.grid {
+  width: 100%;
+  min-width: 660px;
+  border-collapse: separate;
+  border-spacing: 2px;
+  font-size: 0.72rem;
+}
+
+.hourHeader {
+  text-align: center;
+  font-weight: 500;
+  color: var(--ink-muted, #5c6c65);
+  padding-bottom: 0.2rem;
+}
+
+.monthLabel {
+  font-weight: 600;
+  color: var(--ink, #14231d);
+  text-align: left;
+  padding-right: 0.45rem;
+  white-space: nowrap;
+}
+
+.cell {
+  height: 22px;
+  min-width: 22px;
+  border-radius: 3px;
+  border: 1px solid rgba(20, 35, 29, 0.06);
+  cursor: default;
+}
+
+.solar0 { background-color: #f4f8f5; }
+.solar1 { background-color: #dbe9e0; }
+.solar2 { background-color: #b5d2c0; }
+.solar3 { background-color: #7eb092; }
+.solar4 { background-color: #4b876a; }
+.solar5 { background-color: #275d4a; }
+
+.import0 { background-color: #f6f8fb; }
+.import1 { background-color: #d9e7f3; }
+.import2 { background-color: #a9cbe6; }
+.import3 { background-color: #6ea9d6; }
+.import4 { background-color: #3f91c7; }
+.import5 { background-color: #287bb5; }
+
+.soc0 { background-color: #f9f6f0; }
+.soc1 { background-color: #efe3cc; }
+.soc2 { background-color: #e0c597; }
+.soc3 { background-color: #cfa767; }
+.soc4 { background-color: #c18f45; }
+.soc5 { background-color: #b57d2a; }
+
+.curtailed0 { background-color: #f9f4f4; }
+.curtailed1 { background-color: #efd4d1; }
+.curtailed2 { background-color: #dfaba6; }
+.curtailed3 { background-color: #cf827a; }
+.curtailed4 { background-color: #c16358; }
+.curtailed5 { background-color: #b34b3e; }
+
+.readout {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.65rem;
+  font-size: 0.8rem;
+  color: var(--ink-muted, #4f5f58);
+}
+
+.scale {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.swatchBar {
+  display: inline-block;
+  width: 96px;
+  height: 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border, #dce4df);
+}
+
+.barSolar { background: linear-gradient(90deg, #f4f8f5, #275d4a); }
+.barImport { background: linear-gradient(90deg, #f6f8fb, #287bb5); }
+.barSoc { background: linear-gradient(90deg, #f9f6f0, #b57d2a); }
+.barCurtailed { background: linear-gradient(90deg, #f9f4f4, #b34b3e); }

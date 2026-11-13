@@ -8,7 +8,12 @@ import { getWorkspaceContext } from "@/features/workspace/queries";
 import { getRunRecord } from "@/features/workspace/run-queries";
 import { getDocumentBrand } from "@/features/workspace/document-brand";
 import { safeQuery } from "@/features/workspace/safe-query";
-import { buildRunDocument } from "@/lib/reports/run-document";
+import {
+  buildRunDocument,
+  parseDocumentExportOptions,
+  serializeDocumentExportQuery,
+} from "@/lib/reports/run-document";
+import { DocumentExportControls } from "@/features/workspace/components/document-export-controls";
 import { DocumentToolbar } from "@/features/workspace/components/document-toolbar";
 import { ShareProposalButton, ShareToWhatsAppButton } from "@/features/workspace/components/share-proposal";
 import { SUPPORTED_MARKETS } from "@/features/workspace/schemas";
@@ -22,16 +27,24 @@ export const runtime = "nodejs";
 export const maxDuration = 60;
 export const metadata = { title: { absolute: "Client proposal" } };
 
-export default async function ProposalPage({ params }: { params: Promise<{ scenarioId: string; runId: string }> }) {
+export default async function ProposalPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ scenarioId: string; runId: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const context = await getWorkspaceContext();
   const organization = context?.organization;
   if (!context || !organization) redirect("/auth/sign-in");
-  const { scenarioId, runId } = await params;
+  const [{ scenarioId, runId }, resolvedSearch] = await Promise.all([params, searchParams]);
+  const options = parseDocumentExportOptions(resolvedSearch);
+  const querySuffix = serializeDocumentExportQuery(options);
   const query = await safeQuery("client proposal", async () => ({ run: await getRunRecord(organization.id, runId), brand: await getDocumentBrand(organization.id) }));
   if (!query.ok) return <DegradedNotice />;
   const { run, brand } = query.data;
   if (!run || !brand || run.scenarioId !== scenarioId || run.status !== "succeeded" || !run.outputs) notFound();
-  const model = buildRunDocument(run, brand);
+  const model = buildRunDocument(run, brand, options);
   const { inputs, outputs } = run;
   const market = SUPPORTED_MARKETS.find((item) => item.currency === inputs.site.currency);
   const money = (minor: number) => formatMoneyMinor(minor, inputs.site.currency, market?.minorUnitExponent ?? 2, market?.countryCode);
@@ -72,8 +85,8 @@ export default async function ProposalPage({ params }: { params: Promise<{ scena
               { label: "Request supplier quotes", href: `/workspace/decisions?section=procurement&scenario=${scenarioId}`, pro: true },
             ]
           : [
-              { label: "Download Word", href: `/api/runs/${run.id}/export/docx`, download: true },
-              { label: "Download PDF", href: `/api/runs/${run.id}/export/pdf`, download: true },
+              { label: "Download Word", href: `/api/runs/${run.id}/export/docx${querySuffix}`, download: true },
+              { label: "Download PDF", href: `/api/runs/${run.id}/export/pdf${querySuffix}`, download: true },
             ]),
         { label: "Your system report", href: `/workspace/projects/${scenarioId}/report/${run.id}` },
         { label: "Ask StimaPulse AI about this proposal", href: `?ai=true&run=${run.id}`, scroll: false },
@@ -81,6 +94,7 @@ export default async function ProposalPage({ params }: { params: Promise<{ scena
       ]}
       extra={<PrintReportButton />}
     />
+    <DocumentExportControls runId={run.id} initialOptions={options} syncUrl />
     <div className="no-print"><ProjectJourney scenarioId={scenarioId} projectName={run.scenarioName} siteName={run.siteName} stage="proposal" proposalRunId={run.id} /></div>
     {proposalVideosEnabled() ? <ProposalVideoPanel runId={run.id} free={free} blockedReason={readiness.ready ? null : readiness.reason} /> : null}
     <ProposalDocument model={model} hero={hero} figureSrc={(id) => `/api/runs/${run.id}/figures/${encodeURIComponent(id)}?c=${model.color}`} />

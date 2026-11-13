@@ -10,11 +10,22 @@ import { effectivePlan } from "@/lib/billing/plans";
 import { apiError } from "@/lib/api/responses";
 import { getWorkspaceContext } from "./queries";
 import { getRunRecord } from "./run-queries";
-import { buildRunDocument } from "@/lib/reports/run-document";
+import {
+  buildRunDocument,
+  parseDocumentExportOptions,
+  type DocumentExportOptions,
+} from "@/lib/reports/run-document";
 import { renderWordDocument } from "@/lib/reports/word-document";
 import { renderPdfDocument } from "@/lib/reports/pdf-document";
 
-export async function exportRunDocument(params: Promise<{ runId: string }>, format: "docx" | "pdf") {
+export async function exportRunDocument(
+  params: Promise<{ runId: string }>,
+  format: "docx" | "pdf",
+  request?: Request,
+) {
+  const options: DocumentExportOptions = request
+    ? parseDocumentExportOptions(new URL(request.url).searchParams)
+    : {};
   const { data: session } = await auth.getSession();
   if (!session?.user) return apiError(401, "unauthenticated", "Sign in first.");
   const context = await getWorkspaceContext();
@@ -31,7 +42,7 @@ export async function exportRunDocument(params: Promise<{ runId: string }>, form
   const brand = await getDocumentBrand(organizationId);
   if (!brand) return apiError(404, "not_found", "Not found.");
   try {
-    const model = buildRunDocument(run, brand);
+    const model = buildRunDocument(run, brand, options);
     const bytes = format === "docx" ? renderWordDocument(model) : await renderPdfDocument(model);
     await db().insert(auditEvents).values({ organizationId, authUserId: session.user.id, action: "report.generate", subjectType: "calculation_run", subjectId: run.id, metadata: { format, templateVersion: 3 } });
     return new Response(new Uint8Array(bytes), { headers: {

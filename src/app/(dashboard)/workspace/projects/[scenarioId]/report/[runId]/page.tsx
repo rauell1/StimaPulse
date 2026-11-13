@@ -22,6 +22,8 @@ import { SolarProvenanceBadge } from "@/features/workspace/components/solar-prov
 import { formatMoneyMinor } from "@/lib/format";
 import { reportEquipmentFreshness } from "@/features/workspace/equipment-context";
 import { ResultsDashboard } from "@/features/workspace/components/results-dashboard";
+import { DispatchHeatmap } from "@/features/workspace/components/dispatch-heatmap";
+import { DocumentExportControls } from "@/features/workspace/components/document-export-controls";
 import { SolarScienceSummary } from "@/features/workspace/components/solar-science-summary";
 import { SolarMonitoringUpload } from "@/features/workspace/components/solar-monitoring-upload";
 
@@ -120,6 +122,7 @@ export default async function ReportPage({
         ]}
         extra={<PrintReportButton />}
       />
+      <DocumentExportControls runId={run.id} />
       <FoldSectionsOnPhone />
 
       <div className="no-print">
@@ -176,6 +179,7 @@ export default async function ReportPage({
       </aside>
 
       <ResultsDashboard inputs={inputs} outputs={outputs} />
+      <DispatchHeatmap inputs={inputs} outputs={outputs} />
       <SolarScienceSummary outputs={outputs} />
       <SolarMonitoringUpload runId={runId} savedSummary={run.outputs?.measuredReadings} />
 

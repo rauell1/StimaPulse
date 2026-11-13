@@ -41,6 +41,7 @@ import { hasEnergySystems } from "./systems";
 import { persistMultiDayOutlook, runMultiDay } from "./multi-day";
 import { draftKeySchema } from "./assessment-draft";
 import { finishDraftQuery } from "./draft-persistence";
+import { buildThreeScenarioDrafts } from "./scenario-variants";
 
 /**
  * Scenario mutations. Assumption sets are APPEND-ONLY: saving an existing
@@ -416,6 +417,127 @@ export async function duplicateScenarioAction(
 
   revalidatePath("/workspace/projects");
   redirect(`/workspace/projects/${newScenarioId}`);
+}
+
+export async function generateThreeOptionsAction(
+  _previous: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const ctx = await authorize("scenario.create");
+  if ("error" in ctx) return ctx;
+
+  const scenarioId = String(formData.get("scenarioId") ?? "");
+  const source = await scenarioInOrg(scenarioId, ctx.organizationId);
+  if (!source) return { error: "That scenario was not found." };
+
+  const latest = await db()
+    .select({ data: assumptionSets.data })
+    .from(assumptionSets)
+    .where(eq(assumptionSets.scenarioId, scenarioId))
+    .orderBy(assumptionSets.version)
+    .then((rows) => rows[rows.length - 1]);
+  if (!latest) return { error: "That scenario has no saved assumptions." };
+
+  const draft = (latest.data as { draft?: PlanDraft }).draft;
+  if (!draft) return { error: "That scenario cannot be expanded into 3 options." };
+
+  const catalog = await loadSizingCatalog(ctx.organizationId, draft.countryCode);
+  const now = new Date();
+  const suffix = now.toISOString().slice(11, 19);
+  const variants = buildThreeScenarioDrafts(draft, source.name, suffix);
+  const database = db();
+
+  const generatedIds: string[] = [];
+  const scenarioRows: Array<{
+    id: string;
+    siteId: string;
+    name: string;
+    status: "draft" | "active" | "archived";
+    activeAssumptionSetId: string;
+  }> = [];
+  const assumptionRows: Array<{
+    id: string;
+    scenarioId: string;
+    version: number;
+    schemaVersion: string;
+    data: { draft: PlanDraft; previewInputs: PreviewInputs };
+    regionalDataVersions: Record<string, string>;
+    createdBy: string;
+  }> = [];
+  const runRows: Array<{
+    scenarioId: string;
+    assumptionSetId: string;
+    engineName: string;
+    engineVersion: string;
+    schemaVersion: "1.0.0" | "1.1.0" | "1.2.0" | "1.3.0" | "1.4.0" | "1.5.0";
+    authority: "preview" | "authoritative" | "illustrative";
+    status: "queued" | "running" | "succeeded" | "failed" | "cancelled";
+    inputs: PreviewInputs;
+    outputs: ReturnType<typeof runPreview> & { outlook?: ReturnType<typeof persistMultiDayOutlook> };
+    warnings: ReturnType<typeof runPreview>["warnings"];
+    requestedBy: string;
+    startedAt: Date;
+    completedAt: Date;
+  }> = [];
+
+  for (const variant of variants) {
+    const inputs = draftToPreviewInputs(variant.draft, { catalog });
+    const result = {
+      ...runPreview(inputs),
+      outlook: persistMultiDayOutlook(runMultiDay(variant.draft, catalog, 60)),
+    };
+    const newScenarioId = crypto.randomUUID();
+    const assumptionSetId = crypto.randomUUID();
+    generatedIds.push(newScenarioId);
+    scenarioRows.push({
+      id: newScenarioId,
+      siteId: source.siteId,
+      name: variant.name,
+      status: "draft",
+      activeAssumptionSetId: assumptionSetId,
+    });
+    assumptionRows.push({
+      id: assumptionSetId,
+      scenarioId: newScenarioId,
+      version: 1,
+      schemaVersion: SCHEMA_VERSION,
+      data: { draft: variant.draft, previewInputs: inputs },
+      regionalDataVersions: inputs.regionalDataVersions,
+      createdBy: ctx.authUserId,
+    });
+    runRows.push({
+      scenarioId: newScenarioId,
+      assumptionSetId,
+      engineName: ENGINE_NAME,
+      engineVersion: ENGINE_VERSION,
+      schemaVersion: SCHEMA_VERSION,
+      authority: "preview",
+      status: "succeeded",
+      inputs,
+      outputs: result,
+      warnings: result.warnings,
+      requestedBy: ctx.authUserId,
+      startedAt: now,
+      completedAt: now,
+    });
+  }
+
+  await database.batch([
+    database.insert(scenarios).values(scenarioRows),
+    database.insert(assumptionSets).values(assumptionRows),
+    database.insert(calculationRuns).values(runRows),
+    database.insert(auditEvents).values({
+      organizationId: ctx.organizationId,
+      authUserId: ctx.authUserId,
+      action: "scenario.batch_compare_created",
+      subjectType: "scenario",
+      subjectId: scenarioId,
+      metadata: { generatedIds },
+    }),
+  ]);
+
+  revalidatePath("/workspace/projects");
+  redirect(`/workspace/projects/compare?ids=${generatedIds.join(",")}`);
 }
 
 export async function deleteScenarioAction(

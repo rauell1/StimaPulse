@@ -24,34 +24,47 @@ function value(
   return outputs ? pick(outputs) : "-";
 }
 
+function resolveComparisonIds(query: {
+  ids?: string;
+  a?: string;
+  b?: string;
+  c?: string;
+}): string[] {
+  const rawList = query.ids
+    ? query.ids.split(",").map((part) => part.trim())
+    : [query.a ?? "", query.b ?? "", query.c ?? ""];
+  const unique: string[] = [];
+  for (const id of rawList) {
+    if (id && !unique.includes(id)) unique.push(id);
+  }
+  return unique.slice(0, 4);
+}
+
 export default async function ComparePage({
   searchParams,
 }: {
-  searchParams: Promise<{ a?: string; b?: string }>;
+  searchParams: Promise<{ ids?: string; a?: string; b?: string; c?: string }>;
 }) {
   const context = await getWorkspaceContext();
   const organization = context?.organization;
   if (!context || !organization) redirect("/auth/sign-in");
 
-  const { a, b } = await searchParams;
-  // Without a chosen pair, ask for two options instead of redirecting away.
-  if (!a || !b || a === b) {
+  const resolved = await searchParams;
+  const selectedIds = resolveComparisonIds(resolved);
+  // Without at least two distinct options, ask the user to pick them.
+  if (selectedIds.length < 2) {
     const options = await safeQuery("compare options", () => listScenarios(organization.id, null, 50));
     if (!options.ok) return <DegradedNotice />;
-    return <ChooseOptions options={options.data.items} first={a ?? b} />;
+    return <ChooseOptions options={options.data.items} first={selectedIds[0]} />;
   }
 
-  const pair = await safeQuery("compare scenarios", () =>
-    Promise.all([
-      getScenario(organization.id, a),
-      getScenario(organization.id, b),
-    ]),
+  const fetched = await safeQuery("compare scenarios", () =>
+    Promise.all(selectedIds.map((id) => getScenario(organization.id, id))),
   );
-  if (!pair.ok) return <DegradedNotice />;
-  const [left, right] = pair.data;
-  if (!left || !right) notFound();
+  if (!fetched.ok) return <DegradedNotice />;
+  const scenarios = fetched.data.filter((s): s is ScenarioDetail => Boolean(s));
+  if (scenarios.length < 2 || scenarios.length !== selectedIds.length) notFound();
 
-  const scenarios = [left, right];
   const money = (s: ScenarioDetail, minor: number) => {
     const market = s.draft ? marketFor(s.draft.countryCode) : null;
     return market
@@ -66,6 +79,14 @@ export default async function ComparePage({
       label: "Calculation",
       get: (s) =>
         s.latestRun ? (s.latestRun.authority === "authoritative" ? "Final calculation" : "Quick estimate") : "Not calculated yet",
+    },
+    {
+      label: "System size (PV / Inv / BESS)",
+      numeric: true,
+      get: (s) =>
+        s.draft
+          ? `${s.draft.pvKwp.toFixed(1)} kWp / ${s.draft.inverterAcKw.toFixed(1)} kW / ${s.draft.batteryKwh.toFixed(1)} kWh`
+          : "-",
     },
     { label: "Solar generation", hint: "kWh per day", numeric: true, get: (s) => value(s, (o) => o!.dispatch.solarKwhDay.toFixed(1)) },
     {
@@ -124,9 +145,9 @@ export default async function ComparePage({
         <p className="eyebrow">
           <span /> Compare
         </p>
-        <h1>Compare two options</h1>
+        <h1>{`Compare ${scenarios.length} options`}</h1>
         <p className="ws-muted">
-          Values come from each option&apos;s saved final calculation, so
+          Values come from each option&apos;s saved calculation, so
           what you compare is exactly what was calculated.
         </p>
       </header>
@@ -134,7 +155,7 @@ export default async function ComparePage({
       <div className="compare-table-wrap">
         <table className="compare-table">
           <caption className="visually-hidden">
-            {`Stored results for ${left.name} and ${right.name}, one metric per row.`}
+            {`Stored results for ${scenarios.map((s) => s.name).join(", ")}, one metric per row.`}
           </caption>
           <thead>
             <tr>
@@ -169,35 +190,47 @@ export default async function ComparePage({
 
 function ChooseOptions({ options, first }: { options: ScenarioListItem[]; first?: string }) {
   const label = (o: ScenarioListItem) => (o.name === o.siteName ? o.name : `${o.siteName} · ${o.name}`);
+  const firstId = first ?? options[0]?.id ?? "";
+  const secondId = options.find((o) => o.id !== firstId)?.id ?? "";
+  const thirdId = options.find((o) => o.id !== firstId && o.id !== secondId)?.id ?? "";
   return (
     <main>
       <header className="ws-header">
         <p className="eyebrow">
           <span /> Compare
         </p>
-        <h1>Compare two options</h1>
-        <p className="ws-muted">Choose two saved options to see their costs, savings and energy side by side.</p>
+        <h1>Compare options</h1>
+        <p className="ws-muted">Choose two or three saved options to see their costs, savings and energy side by side.</p>
       </header>
       {options.length < 2 ? (
         <section className="ws-card">
-          <h2>You need two options to compare</h2>
-          <p className="ws-muted">Save another option for a project, then come back here.</p>
+          <h2>You need at least two options to compare</h2>
+          <p className="ws-muted">Save another option or use Compare 3 options on a project first.</p>
           <Link className="primary-button" href="/workspace/studio">Start a new design</Link>
         </section>
       ) : (
         <form className="ws-card compare-picker" action="/workspace/projects/compare" method="get">
           <label>
             First option
-            <select name="a" defaultValue={first ?? options[0].id} required>
+            <select name="a" defaultValue={firstId} required>
               {options.map((o) => <option key={o.id} value={o.id}>{label(o)}</option>)}
             </select>
           </label>
           <label>
             Second option
-            <select name="b" defaultValue={options.find((o) => o.id !== (first ?? options[0].id))?.id} required>
+            <select name="b" defaultValue={secondId} required>
               {options.map((o) => <option key={o.id} value={o.id}>{label(o)}</option>)}
             </select>
           </label>
+          {options.length >= 3 && (
+            <label>
+              Third option (optional)
+              <select name="c" defaultValue={thirdId}>
+                <option value="">None (compare 2 options)</option>
+                {options.map((o) => <option key={o.id} value={o.id}>{label(o)}</option>)}
+              </select>
+            </label>
+          )}
           <button className="primary-button" type="submit">Compare</button>
         </form>
       )}

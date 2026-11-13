@@ -56,8 +56,50 @@ export interface RunDocument {
   sections: DocumentSection[];
 }
 
+export interface DocumentExportOptions {
+  hideUnitPrices?: boolean;
+  includeSld?: boolean;
+  includeSensitivity?: boolean;
+  includeEngineeringAppendices?: boolean;
+  includeAiCommentary?: boolean;
+}
+
+export function parseDocumentExportOptions(
+  input: URLSearchParams | Record<string, string | string[] | undefined>,
+): DocumentExportOptions {
+  const get = (key: string): string | undefined => {
+    if (input instanceof URLSearchParams) return input.get(key) ?? undefined;
+    const raw = input[key];
+    return Array.isArray(raw) ? raw[0] : raw;
+  };
+  const isTrue = (v: string | undefined) => v === "1" || v === "true";
+  const isFalse = (v: string | undefined) => v === "0" || v === "false";
+  return {
+    hideUnitPrices: isTrue(get("hideUnitPrices")),
+    includeSld: !isFalse(get("includeSld")),
+    includeSensitivity: !isFalse(get("includeSensitivity")),
+    includeEngineeringAppendices: !isFalse(get("includeAppendices")),
+    includeAiCommentary: !isFalse(get("includeAi")),
+  };
+}
+
+export function serializeDocumentExportQuery(options: DocumentExportOptions): string {
+  const params = new URLSearchParams();
+  if (options.hideUnitPrices) params.set("hideUnitPrices", "1");
+  if (options.includeSld === false) params.set("includeSld", "0");
+  if (options.includeSensitivity === false) params.set("includeSensitivity", "0");
+  if (options.includeEngineeringAppendices === false) params.set("includeAppendices", "0");
+  if (options.includeAiCommentary === false) params.set("includeAi", "0");
+  const qs = params.toString();
+  return qs ? `?${qs}` : "";
+}
+
 /** A presentation model only: never rerun simulation or substitute annual results. */
-export function buildRunDocument(run: RunRecord, brand: DocumentBrand): RunDocument {
+export function buildRunDocument(
+  run: RunRecord,
+  brand: DocumentBrand,
+  options: DocumentExportOptions = {},
+): RunDocument {
   if (run.status !== "succeeded" || !run.outputs) throw new Error("Run is incomplete");
   const { inputs: i, outputs: o } = run;
   const currency = i.site.currency;
@@ -119,5 +161,5 @@ export function buildRunDocument(run: RunRecord, brand: DocumentBrand): RunDocum
       ] }] : []),
     ],
   };
-  return completeRunDocument(model, run, exponent);
+  return completeRunDocument(model, run, exponent, options);
 }
