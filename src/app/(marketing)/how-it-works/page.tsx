@@ -78,12 +78,9 @@ export default function HowItWorksPage() {
       <div className={styles.head}>
         <p className="eyebrow"><span /> What to expect</p>
         <h2 id="limits-heading">Honest about what it does today.</h2>
-        <p>StimaPulse is planning software. It helps you decide and buy well; it does not replace the people who build the system.</p>
-      </div>
-      <div className={`${styles.whyGrid} ${styles.whyGridThree}`}>
-        <article><h3>Estimates, clearly labelled</h3><p>Results use reviewed KPLC tariffs and Kenyan solar data. They are planning figures, and the report says what still needs checking on site.</p></article>
-        <article><h3>A licensed professional still signs off</h3><p>A site survey, electrical protection design, installation and commissioning remain the job of qualified, licensed professionals.</p></article>
-        <article><h3>See how we calculate</h3><p>The methods, data sources and limits behind every number are published on the <Link href="/methodology">methodology page</Link>.</p></article>
+        <p>
+          StimaPulse is planning software. Results are estimates from reviewed KPLC tariffs and Kenyan solar data, and each report says what still needs checking on site. A licensed professional still surveys the site, designs the protection and installs the system. <Link href="/methodology">See how we calculate</Link>.
+        </p>
       </div>
     </section>
 

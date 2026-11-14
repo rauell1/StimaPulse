@@ -3,11 +3,11 @@ import { expect, test } from "@playwright/test";
 test.describe("public launch experience", () => {
   test("homepage explains the institutional offer and primary actions", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1, name: /energy decisions, made simple/i })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: /what would solar save your business/i })).toBeVisible();
     await expect(page.getByRole("main").getByRole("link", { name: /try the free calculator/i }).first()).toBeVisible();
     await expect(page.getByRole("main").getByRole("link", { name: /start a design/i }).first()).toBeVisible();
     await expect(page.getByRole("heading", { name: /from your bill to the right supplier/i })).toBeVisible();
-    await expect(page.getByRole("heading", { name: /three specialized engineering modes/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /built for your kind of site/i })).toBeVisible();
   });
 
   test("primary navigation reaches the institutional solution page", async ({ page }) => {

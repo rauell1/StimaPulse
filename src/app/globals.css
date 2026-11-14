@@ -732,3 +732,116 @@ body:has(.cookie-banner-panel) { padding-bottom:var(--cookie-banner-space, 240px
 .subscription-page:not(.admin-page) > section:not(.subscription-card) > h2 { margin: 0; font: 600 var(--text-3xl)/1.2 var(--font-display); letter-spacing: -.02em; }
 .subscription-page > .ws-header { padding-bottom: 0; }
 .subscription-page > .ws-header p.ws-muted { margin: 0; }
+
+/* ── Calm public theme ──────────────────────────────────────────────────────
+   The look of every page a visitor sees before signing in. The aim is a page
+   that is light and easy on the eyes:
+   - the device's own interface font for headings and text, so it reads like
+     any well made website and loads nothing;
+   - a white page, soft neutral greys and near-black text, with no green cast;
+   - one fresh green, used only for the logo, the main button and links;
+   - space and hairlines to separate things, instead of boxes, shadows,
+     badges and dark bands.
+   <PublicShell> applies it by default; tone="standard" opts a page out. */
+.public-shell{display:flex;flex-direction:column;flex:1;min-height:100%;background:var(--paper);color:var(--ink);font-family:var(--font-body)}
+.calm,.auth-page{
+  color-scheme:light dark;
+  --font-body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-display:var(--font-body);
+  --paper:#ffffff;
+  --surface:#ffffff;
+  --surface-muted:#f7f8f8;
+  --soft:#f3f5f4;
+  --wash:var(--soft);
+  --ink:#1f2328;
+  --fg:var(--ink);
+  --muted:#59636e;
+  --line:#e5e8eb;
+  --line-strong:#d0d5da;
+  --line-input:#b4bcc4;
+  --moss:#177a53;
+  --moss-fill:#1a8259;
+  --moss-tint:#1a82590f;
+  --moss-ring:#1a825940;
+  --acid:#1a8259;
+  --acid-deep:#177a53;
+  --on-acid:#ffffff;
+  /* What used to be dark green bands become light panels with dark text. */
+  --panel:var(--surface-muted);
+  --on-ink:var(--ink);
+  --on-ink-soft:var(--muted);
+  --on-ink-muted:var(--muted);
+  --on-ink-line:var(--line);
+  --on-ink-wash:var(--soft);
+  --shadow-card:none;
+  /* Reading sizes: nothing a visitor reads is smaller than 14px. */
+  --text-3xs:12px;
+  --text-2xs:13px;
+  --text-xs:14px;
+  --text-sm:15px;
+  --text-md:16px;
+  --text-base:16px;
+  --text-lg:17px;
+  --text-lead:18px;
+  --text-xl:18px;
+}
+@media screen and (prefers-color-scheme:dark){
+  .calm,.auth-page{
+    --paper:#16181b;
+    --surface:#1c1f23;
+    --surface-muted:#1a1d20;
+    --soft:#22262a;
+    --ink:#e8eaed;
+    --muted:#a2abb4;
+    --line:#2e3338;
+    --line-strong:#3d444b;
+    --line-input:#566069;
+    --moss:#6fd3a6;
+    --moss-fill:#1f7f5a;
+    --moss-tint:#6fd3a61a;
+    --moss-ring:#6fd3a647;
+    --acid:#6fd3a6;
+    --acid-deep:#6fd3a6;
+  }
+}
+.calm .shell{width:min(1080px,calc(100% - 48px))}
+.calm .brand{letter-spacing:-.01em}
+.calm .nav-links{font-weight:500}
+.calm .nav-cta{background:var(--moss-fill);color:#fff;font-weight:600}
+.calm .nav-cta span{display:none}
+.calm .nav-menu[open]>summary{background:var(--soft);color:var(--ink);border-color:var(--line-strong)}
+.calm .site-footer{background:var(--surface-muted)}
+.calm .site-footer-nav h2{letter-spacing:0;text-transform:none;font-size:var(--text-sm);font-weight:700;color:var(--ink)}
+.calm .site-footer-nav a{font-weight:400}
+
+/* One heading scale for every public page, whatever the page's own styles say. */
+.calm .public-main h1{font-family:var(--font-display);font-size:clamp(32px,4.4vw,48px);font-weight:700;line-height:1.12;letter-spacing:-.02em;text-wrap:balance}
+.calm .public-main h2{font-family:var(--font-display);font-size:clamp(24px,3vw,32px);font-weight:700;line-height:1.2;letter-spacing:-.01em;text-wrap:balance}
+.calm .public-main h3{font-family:var(--font-display);font-size:19px;font-weight:600;line-height:1.3;letter-spacing:0}
+.calm .public-main :is(h1,h2,h3) em{font-style:normal;font-weight:inherit;color:inherit}
+/* No shouting: small labels are sentence case at a readable size. */
+.calm .public-main :is(span,small,dt,dd,legend,th,p,strong,a,div,li,label,button,summary){text-transform:none;letter-spacing:normal}
+.calm .eyebrow,.auth-page .eyebrow{text-transform:none;letter-spacing:normal;margin:0 0 12px;color:var(--muted);font-size:var(--text-sm);font-weight:600}
+.calm .eyebrow span,.auth-page .eyebrow span{display:none}
+/* Flat, quiet controls. */
+.calm .primary-button,.auth-page .primary-button{box-shadow:none;font-weight:600;font-size:var(--text-md)}
+.calm .primary-button:hover,.auth-page .primary-button:hover{transform:none;box-shadow:none;background:color-mix(in srgb,var(--moss-fill) 86%,#000);border-color:transparent}
+.calm .primary-button span,.calm .text-link span{display:none}
+/* No shadows on public pages: depth comes from hairlines and space. */
+.calm .public-main :is(article,section,div,aside,figure,li,a,form,dl,table){box-shadow:none}
+
+/* Sign in, register and the other account screens wear the same theme. */
+.auth-page{font-family:var(--font-body);color:var(--ink);background:var(--paper)}
+.auth-page .auth-panel h1{font:700 clamp(28px,3.4vw,36px)/1.15 var(--font-display);letter-spacing:-.02em}
+.auth-page .auth-panel label{font-size:var(--text-xs);font-weight:600}
+.auth-page .auth-panel input{background:var(--surface);font-size:var(--text-md)}
+.auth-page .auth-divider{text-transform:none;letter-spacing:normal;font-size:var(--text-xs);color:var(--muted)}
+.auth-page .auth-aside{background:var(--surface-muted);color:var(--ink);border-left:1px solid var(--line)}
+.auth-page .auth-aside p{text-transform:none;letter-spacing:normal;color:var(--muted);font-size:var(--text-sm);font-weight:600}
+.auth-page .auth-aside blockquote{max-width:520px;margin:12px 0 40px;font:700 clamp(24px,2.8vw,34px)/1.25 var(--font-display);letter-spacing:-.01em}
+.auth-page .auth-aside div{color:var(--muted);font-size:var(--text-xs)}
+.auth-page .auth-aside div span{color:var(--moss);font-weight:700}
+.auth-page .auth-aside div i{color:var(--line-strong)}
+.auth-page .auth-panel-top{margin-bottom:56px}
+/* A button keeps its own text colour wherever a page styles its links. */
+.calm .public-main a.primary-button{color:#fff;text-decoration:none}

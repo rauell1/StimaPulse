@@ -10,30 +10,44 @@ const calculator = read("src/features/marketing/components/solar-calculator.tsx"
 
 describe("marketing depth levels", () => {
   it("walks the home page through the four-step journey", () => {
-    expect(home).toContain("How it works");
+    expect(home).toContain("From your bill to the right supplier");
     expect(home).toContain("Estimate from your bill");
-    expect(home).toContain("#estimate");
+    expect(home).toContain("/tools/solar-calculator");
     expect(home).toContain("Design your site");
     expect(home).toContain("/workspace/studio");
-    expect(home).toContain("Final results and proposal");
+    expect(home).toContain("Share a proposal");
     expect(home).toContain("Compare supplier quotes");
   });
 
   it("opens the Design studio from each industry starting point", () => {
-    for (const template of ["hospital-50kw", "tea-factory-100kw", "school-20kw", "petrol-station-15kw"]) {
+    for (const template of ["hospital-50kw", "tea-factory-100kw", "school-20kw", "petrol-station-15kw", "water-pumping-15kw"]) {
       expect(home).toContain(`template: "${template}"`);
     }
     expect(home).toContain("/workspace/studio?template=");
   });
 
   it("says which steps need an account", () => {
-    expect(home).toContain('tag: "Free, no account"');
-    expect(home).toContain('tag: "Free account"');
+    expect(home).toContain('cost: "Free, no account."');
+    expect(home).toContain('cost: "Free account."');
+    expect(home).toContain('cost: "Pro plan."');
     expect(calculator).toContain("It needs a free account.");
   });
 
   it("keeps supplier quote comparison on the home page", () => {
-    expect(home).toContain("compare quotes (Pro)");
+    expect(home).toContain("compare their quotes side by side");
+  });
+
+  it("calculates the hero example instead of typing its figures in", () => {
+    expect(home).toContain("estimateSolar(");
+    expect(home).not.toMatch(/15\.5 kWp|49,9\d\d/);
+  });
+
+  it("stays light: one typeface theme, no embedded calculator or tabbed showcase", () => {
+    // Public pages wear the calm theme by default; the home page must not opt out.
+    expect(home).not.toContain('tone="standard"');
+    expect(home).not.toContain("SolarCalculator");
+    expect(home).not.toContain("HeroShowcase");
+    expect(home).not.toContain("eyebrow");
   });
 
   it("keeps internal level numbers and engineering jargon off public pages", () => {
