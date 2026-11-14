@@ -204,3 +204,6 @@
 .engineeringPresetLink:hover{border-color:var(--moss);background:var(--surface);color:var(--moss)}
 .engineeringCta{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-size:var(--text-sm);font-weight:800;color:var(--moss);text-decoration:none}
 .engineeringCta:hover{text-decoration:underline;text-underline-offset:3px}
+
+/* A panel that holds only its heading and text needs no gap for a grid below it. */
+.why .head:last-child{margin-bottom:0}

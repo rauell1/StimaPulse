@@ -1,6 +1,6 @@
 import { publicAppOrigin } from "@/lib/config/public-origin";
 import type { Metadata, Viewport } from "next";
-import { Gelasio, Inter, Source_Sans_3 } from "next/font/google";
+import { Gelasio, Inter } from "next/font/google";
 import { connection } from "next/server";
 import { ConsentAnalytics } from "@/features/privacy-consent/components/ConsentAnalytics";
 import { AdvancedPrivacyConsent } from "@/features/privacy-consent/components/AdvancedPrivacyConsent";
@@ -12,11 +12,6 @@ import "./globals.css";
 // only downloads on devices without it (Android, Linux), so it is not preloaded.
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const gelasio = Gelasio({ subsets: ["latin"], variable: "--font-gelasio", display: "swap", preload: false, weight: ["400", "500", "600", "700"], style: ["normal", "italic"] });
-// The calm public theme's single typeface. Source Sans 3 is a humanist sans
-// drawn for long reading on screens: open shapes, generous spacing and plain
-// numerals, so text and money figures are easy on the eyes. Not preloaded,
-// because only pages that opt in to the calm theme use it.
-const sourceSans = Source_Sans_3({ subsets: ["latin"], variable: "--font-calm", display: "swap", preload: false });
 
 export const viewport: Viewport = {
   themeColor: "#13241F",
@@ -121,7 +116,7 @@ export default async function RootLayout({
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`h-full antialiased ${inter.variable} ${gelasio.variable} ${sourceSans.variable}`}
+      className={`h-full antialiased ${inter.variable} ${gelasio.variable}`}
     >
       <body className="min-h-full flex flex-col">
         <a href="#main-content" className="skip-link">Skip to main content</a>

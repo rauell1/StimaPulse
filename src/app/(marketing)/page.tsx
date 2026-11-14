@@ -85,7 +85,7 @@ export default function Home() {
   );
 
   return (
-    <PublicShell tone="calm">
+    <PublicShell>
       <div className={styles.page}>
         <section className={styles.hero} aria-labelledby="hero-heading">
           <div>

@@ -37,11 +37,10 @@ const legalLinks = [
 ] as const;
 
 /**
- * `tone="calm"` opts a page in to the calm public theme (see `.calm` in
- * globals.css): one legible typeface, neutral paper and ink, and green kept
- * for actions only. The landing page uses it first.
+ * Every public page wears the calm theme (see `.calm` in globals.css).
+ * `tone="standard"` opts a page out and keeps the workspace look.
  */
-export function PublicShell({ children, tone = "standard" }: { children: ReactNode; tone?: "standard" | "calm" }) {
+export function PublicShell({ children, tone = "calm" }: { children: ReactNode; tone?: "standard" | "calm" }) {
   const year = new Date().getFullYear();
   return (
     <div className={tone === "calm" ? "public-shell calm" : "public-shell"}>

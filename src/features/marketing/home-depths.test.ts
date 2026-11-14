@@ -43,7 +43,8 @@ describe("marketing depth levels", () => {
   });
 
   it("stays light: one typeface theme, no embedded calculator or tabbed showcase", () => {
-    expect(home).toContain('tone="calm"');
+    // Public pages wear the calm theme by default; the home page must not opt out.
+    expect(home).not.toContain('tone="standard"');
     expect(home).not.toContain("SolarCalculator");
     expect(home).not.toContain("HeroShowcase");
     expect(home).not.toContain("eyebrow");
