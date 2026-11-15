@@ -1,7 +1,7 @@
 import "server-only";
 import { claimJob, finishJob, jobFence } from "@/lib/jobs/outbox";
 
-import { put, del } from "@vercel/blob";
+import { put, del } from "@/lib/storage/blob-compat";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import {

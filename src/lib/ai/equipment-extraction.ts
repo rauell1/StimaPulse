@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { loadPdfParse } from "./pdf-runtime";
-import { get } from "@vercel/blob";
+import { get } from "@/lib/storage/blob-compat";
 import { generateText, tool } from "ai";
 import { reserveAiBudget, settleAiBudget } from "@/lib/security/ai-budget";
 import { equipmentFields } from "@/features/equipment/fields";

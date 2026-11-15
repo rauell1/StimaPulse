@@ -1,6 +1,6 @@
 import { resolveActor } from "@/lib/authz/membership";
 import { isVerifiedClean, scanMessage } from "@/lib/uploads/scan-policy";
-import { get } from "@vercel/blob";
+import { get } from "@/lib/storage/blob-compat";
 import { type NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/db";

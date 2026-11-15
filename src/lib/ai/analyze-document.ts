@@ -1,7 +1,7 @@
 import { reserveAiBudget,settleAiBudget } from "@/lib/security/ai-budget";
 import { loadPdfParse } from "./pdf-runtime";
 import { createHash } from "node:crypto";
-import { get } from "@vercel/blob";
+import { get } from "@/lib/storage/blob-compat";
 import { generateText, tool } from "ai";
 import { recordAiResponse } from "./usage-evidence";
 import { documentModelName, resolveDocumentModel } from "./nvidia";

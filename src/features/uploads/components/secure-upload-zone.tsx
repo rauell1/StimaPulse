@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef } from "react";
-import { createUploadPath } from "../actions";
+import { createUploadPath, getUploadMode } from "../actions";
 import { AI_DATA_USE_ATTESTATION, ALLOWED_MIME_TYPES, MAX_UPLOAD_SIZE } from "../schemas";
 
 export interface SecureUploadZoneProps {
@@ -49,45 +49,50 @@ export function SecureUploadZone({ onUploadSuccess, onUploadError, allowAiAnalys
     setProgress(0);
 
     try {
-      // Loaded on first upload so the blob client does not weigh down the assessment page.
-      const { upload } = await import("@vercel/blob/client");
-      const newBlob = await upload(await createUploadPath(), file, {
-        access: "private",
-        contentType: file.type,
-        handleUploadUrl: "/api/uploads",
-        clientPayload: JSON.stringify({
-          fileName: file.name,
+      const aiDataUse = allowAiAnalysis && nonConfidential ? AI_DATA_USE_ATTESTATION : undefined;
+      let stored: { url: string; pathname: string; assetId: string };
+      if ((await getUploadMode()) === "server") {
+        stored = await uploadThroughServer(file, aiDataUse, setProgress);
+      } else {
+        // Loaded on first upload so the blob client does not weigh down the assessment page.
+        const { upload } = await import("@vercel/blob/client");
+        const newBlob = await upload(await createUploadPath(), file, {
+          access: "private",
           contentType: file.type,
-          byteSize: file.size,
-        }),
-        // Multipart uploads retry individual chunks instead of restarting a
-        // large file when a connection briefly drops.
-        multipart: true,
-        onUploadProgress: (progressEvent) => {
-          setProgress(progressEvent.percentage);
-        },
-      });
-
-      const completion = await fetch("/api/uploads/complete", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          url: newBlob.url,
-          pathname: newBlob.pathname,
-          fileName: file.name,
-          contentType: file.type,
-          byteSize: file.size,
-          ...(allowAiAnalysis && nonConfidential ? { aiDataUse: AI_DATA_USE_ATTESTATION } : {}),
-        }),
-      });
-      if (!completion.ok) {
-        const result = await completion.json().catch(() => null) as { error?: string } | null;
-        throw new Error(result?.error ?? "The upload finished but could not be saved. Please try again.");
+          handleUploadUrl: "/api/uploads",
+          clientPayload: JSON.stringify({
+            fileName: file.name,
+            contentType: file.type,
+            byteSize: file.size,
+          }),
+          // Multipart uploads retry individual chunks instead of restarting a
+          // large file when a connection briefly drops.
+          multipart: true,
+          onUploadProgress: (progressEvent) => {
+            setProgress(progressEvent.percentage);
+          },
+        });
+        const completion = await fetch("/api/uploads/complete", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            url: newBlob.url,
+            pathname: newBlob.pathname,
+            fileName: file.name,
+            contentType: file.type,
+            byteSize: file.size,
+            ...(aiDataUse ? { aiDataUse } : {}),
+          }),
+        });
+        if (!completion.ok) {
+          const result = await completion.json().catch(() => null) as { error?: string } | null;
+          throw new Error(result?.error ?? "The upload finished but could not be saved. Please try again.");
+        }
+        const result = await completion.json() as { assetId: string };
+        stored = { url: newBlob.url, pathname: newBlob.pathname, assetId: result.assetId };
       }
-      const result = await completion.json() as { assetId: string };
-
       setUploadedFiles(prev => [...prev, file.name]);
-      onUploadSuccess?.({ ...newBlob, assetId: result.assetId, contentType: file.type });
+      onUploadSuccess?.({ ...stored, contentType: file.type });
     } catch (error) {
       setTimeout(() => {
         onUploadError?.(error instanceof Error ? error.message : "Upload failed");
@@ -161,4 +166,27 @@ export function SecureUploadZone({ onUploadSuccess, onUploadError, allowAiAnalys
       )}
     </div>
   );
+}
+
+/** Sends the file to /api/uploads/direct, reporting upload progress. */
+function uploadThroughServer(file: File, aiDataUse: string | undefined, onProgress: (percent: number) => void): Promise<{ url: string; pathname: string; assetId: string }> {
+  return new Promise((resolve, reject) => {
+    const form = new FormData();
+    form.append("file", file);
+    if (aiDataUse) form.append("aiDataUse", aiDataUse);
+    const request = new XMLHttpRequest();
+    request.open("POST", "/api/uploads/direct");
+    request.upload.onprogress = (event) => { if (event.lengthComputable) onProgress((event.loaded / event.total) * 100); };
+    request.onerror = () => reject(new Error("Upload failed. Check your connection and try again."));
+    request.onload = () => {
+      let body: { assetId?: string; pathname?: string; url?: string; error?: string } | null = null;
+      try { body = JSON.parse(request.responseText); } catch { /* not JSON */ }
+      if (request.status >= 200 && request.status < 300 && body?.assetId && body.pathname) {
+        resolve({ assetId: body.assetId, pathname: body.pathname, url: body.url ?? body.pathname });
+      } else {
+        reject(new Error(body?.error ?? "The upload could not be saved. Please try again."));
+      }
+    };
+    request.send(form);
+  });
 }

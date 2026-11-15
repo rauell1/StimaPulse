@@ -20,3 +20,13 @@ export async function createUploadPath() {
   if (!context?.organization || !context.authUserId || context.organization.role === "viewer") throw new Error("Upload not permitted");
   return uploadPrefix(context.organization.id, context.authUserId) + randomUUID();
 }
+
+/**
+ * Where the browser sends uploads: "server" streams the file through
+ * /api/uploads/direct into S3-compatible object storage (Neon, later R2);
+ * "blob" uses the Vercel Blob client upload.
+ */
+export async function getUploadMode(): Promise<"server" | "blob"> {
+  const { objectStorageConfigured } = await import("@/lib/storage/object-storage");
+  return objectStorageConfigured() ? "server" : "blob";
+}

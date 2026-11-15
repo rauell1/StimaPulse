@@ -27,7 +27,8 @@ The app is built with the OpenNext Cloudflare adapter (`npm run cf:build`; confi
 - PDF text extraction loads pdf-parse through `src/lib/ai/pdf-runtime.ts`.
 - Smart Placement runs the Worker near Neon rather than near each visitor; the CPU limit is raised to five minutes for uploads, extraction and exports.
 - The Worker is about 57 MiB uncompressed against Cloudflare's 64 MiB limit. Check `npx wrangler deploy --dry-run` when adding large dependencies.
-- Files still live in Vercel Blob (`BLOB_READ_WRITE_TOKEN`).
+- Files are stored in Neon object storage (S3-compatible), bucket `stimapulse-files` in the `rauell-file-storage` project, through `src/lib/storage/object-storage.ts`. Set `AWS_ENDPOINT_URL_S3`, `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` and `OBJECT_STORAGE_BUCKET`. The same code works with Cloudflare R2 later by changing those values.
+- `src/lib/storage/blob-compat.ts` keeps the Vercel Blob `get`/`put`/`del` interface. When object storage is configured, uploads go through `/api/uploads/direct` (same checks as before) instead of the Blob client upload, and reads fall back to Vercel Blob for files not copied yet while `BLOB_READ_WRITE_TOKEN` is set. Without the object storage variables the app uses Vercel Blob as before.
 
 Runtime configuration is set as Worker secrets (`npx wrangler secret put NAME` or the Cloudflare dashboard), using the variables in `.env.example`. Local check: `npm run cf:preview` with the variables in `.dev.vars`.
 

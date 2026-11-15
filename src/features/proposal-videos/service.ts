@@ -1,6 +1,6 @@
 import "server-only";
 import { readBundledFile } from "@/lib/runtime/bundled-file";
-import { del, put } from "@vercel/blob";
+import { del, put } from "@/lib/storage/blob-compat";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { auditEvents, calculationRuns, customers, proposalVideos, scenarios, sites } from "@/db/schema";
