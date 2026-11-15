@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { loadPdfParse } from "./pdf-runtime";
 import { get } from "@vercel/blob";
 import { generateText, tool } from "ai";
 import { reserveAiBudget, settleAiBudget } from "@/lib/security/ai-budget";
@@ -14,7 +15,7 @@ export async function extractEquipment(input: { objectKey: string; sha256: strin
   const buffer = Buffer.from(await new Response(blob.stream).arrayBuffer());
   if (buffer.length > 20 * 1024 * 1024) throw new Error("Document exceeds the upload limit");
   if (createHash("sha256").update(buffer).digest("hex") !== input.sha256) throw new Error("Document changed after security scanning");
-  const { PDFParse } = await import("pdf-parse");
+  const { PDFParse } = await loadPdfParse();
   const parser = new PDFParse({ data: buffer });
   const pdf = await parser.getText().finally(() => parser.destroy());
   if (!pdf.text.trim()) throw new Error("This PDF needs OCR before analysis. Upload a text-readable manufacturer PDF or enter specifications manually.");

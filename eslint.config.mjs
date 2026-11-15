@@ -28,6 +28,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Cloudflare (OpenNext) build output, Wrangler state and copied runtime files:
+    ".open-next/**",
+    ".wrangler/**",
+    "public/_bundled/**",
     // Agent skill scaffolding dropped in the repo; not project source.
     ".agents/**",
     "work/**",

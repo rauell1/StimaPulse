@@ -9,8 +9,8 @@ const xml = (s: string) => s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u0
 const paragraph = (text: string, style = "Normal") => `<w:p><w:pPr><w:pStyle w:val="${style}"/></w:pPr><w:r>${text.split("\n").map(line => `<w:t xml:space="preserve">${xml(line)}</w:t>`).join("<w:br/>")}</w:r></w:p>`;
 
 /** Editable editorial proposal with embedded figures, genuine tables and fixed metadata. */
-export function renderWordDocument(model: RunDocument): Uint8Array {
-  const images = renderDocumentFigures(model);
+export async function renderWordDocument(model: RunDocument): Promise<Uint8Array> {
+  const images = await renderDocumentFigures(model);
   const figureList = model.sections.flatMap(s => s.figures ?? []);
   const imageIndex = new Map(figureList.map((f, i) => [f.id, i + 10]));
   if (model.logo) {
@@ -21,12 +21,12 @@ export function renderWordDocument(model: RunDocument): Uint8Array {
   const vectors = new Map<string, { png: number; svg: number; height: number }>();
   const svgs = new Map<string, string>();
   let relationship = 10 + figureList.length;
-  model.sections.forEach((section, sectionIndex) => (section.diagrams ?? []).forEach((diagram, index) => {
+  for (const [sectionIndex, section] of model.sections.entries()) for (const [index, diagram] of (section.diagrams ?? []).entries()) {
     const id = `drawing-${sectionIndex + 1}-${index + 1}`;
-    images.set(id, renderLayoutPng(diagram.layout));
+    images.set(id, await renderLayoutPng(diagram.layout));
     svgs.set(id, sldToSvg(diagram.layout, diagram.title));
     vectors.set(id, { png: relationship++, svg: relationship++, height: Math.round(5668000 * diagram.layout.height / diagram.layout.width) });
-  }));
+  }
   let drawingId = 0;
   const vectorDrawing = (id: string, description: string) => {
     const vector = vectors.get(id)!; drawingId++;

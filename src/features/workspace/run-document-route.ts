@@ -43,7 +43,7 @@ export async function exportRunDocument(
   if (!brand) return apiError(404, "not_found", "Not found.");
   try {
     const model = buildRunDocument(run, brand, options);
-    const bytes = format === "docx" ? renderWordDocument(model) : await renderPdfDocument(model);
+    const bytes = format === "docx" ? await renderWordDocument(model) : await renderPdfDocument(model);
     await db().insert(auditEvents).values({ organizationId, authUserId: session.user.id, action: "report.generate", subjectType: "calculation_run", subjectId: run.id, metadata: { format, templateVersion: 3 } });
     return new Response(new Uint8Array(bytes), { headers: {
       "Content-Type": format === "docx" ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document" : "application/pdf",

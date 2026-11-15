@@ -1,6 +1,5 @@
 import "server-only";
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
+import { readBundledFile } from "@/lib/runtime/bundled-file";
 import { del, put } from "@vercel/blob";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { db } from "@/db";
@@ -18,7 +17,7 @@ export type VideoStatus = "queued" | "rendering" | "storing" | "ready" | "failed
 
 /** Bump when the template's scenes or variables change. */
 export const TEMPLATE_VERSION = "proposal-v1@3";
-const TEMPLATE_DIR = join("services", "video-templates", "proposal-v1", "dist");
+const TEMPLATE_DIR = "services/video-templates/proposal-v1/dist";
 const ASPECT: Record<VideoFormat, "16:9" | "9:16"> = { landscape: "16:9", vertical: "9:16" };
 const USAGE_RESOURCE = "proposal-video";
 const MAX_VIDEO_BYTES = 100 * 1024 * 1024;
@@ -43,7 +42,8 @@ const templates = new Map<VideoFormat, Promise<Uint8Array>>();
 function templateZip(format: VideoFormat): Promise<Uint8Array> {
   let zip = templates.get(format);
   if (!zip) {
-    zip = readFile(join(process.cwd(), TEMPLATE_DIR, `${format}.zip`)).then((buffer) => new Uint8Array(buffer));
+    zip = readBundledFile(`${TEMPLATE_DIR}/${format}.zip`);
+    zip.catch(() => templates.delete(format));
     templates.set(format, zip);
   }
   return zip;
