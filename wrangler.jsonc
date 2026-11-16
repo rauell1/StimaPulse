@@ -28,5 +28,7 @@
     { "pattern": "www.stimapulse.com", "custom_domain": true },
     { "pattern": "app.stimapulse.com", "custom_domain": true }
   ],
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Source maps are over Cloudflare's 60 MiB upload limit; Sentry keeps its own copy.
+  "upload_source_maps": false
 }
