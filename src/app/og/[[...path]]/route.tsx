@@ -1,12 +1,15 @@
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { countyBySlug } from "@/features/marketing/counties";
 import { shareCardFor } from "@/features/marketing/share-cards";
 import { fetchSolarResource } from "@/lib/solar/nasa-power";
+import { readBundledFile } from "@/lib/runtime/bundled-file";
 
-const FONT_DIR = join(process.cwd(), "src/features/marketing/og-fonts");
-const fonts = Promise.all([readFile(join(FONT_DIR, "Inter-Regular.otf")), readFile(join(FONT_DIR, "Inter-Bold.otf"))]);
+// Loaded on first use: on Cloudflare Workers the files come from the assets binding, which is only reachable during a request.
+let fonts: Promise<Buffer[]> | undefined;
+const loadFonts = () => (fonts ??= Promise.all([
+  readBundledFile("src/features/marketing/og-fonts/Inter-Regular.otf"),
+  readBundledFile("src/features/marketing/og-fonts/Inter-Bold.otf"),
+]).then((files) => files.map((file) => Buffer.from(file))).catch((error) => { fonts = undefined; throw error; }));
 
 const INK = "#13241f", MOSS = "#275d4a", MUTED = "#5c6b64", PAPER = "#f5f4ed", ACID = "#d9f95f";
 
@@ -25,7 +28,7 @@ export async function GET(_request: Request, ctx: RouteContext<"/og/[[...path]]"
   const path = `/${segments.join("/")}`;
   const card = shareCardFor(path);
   if (!card) return new Response("Not found", { status: 404 });
-  const [regular, bold] = await fonts;
+  const [regular, bold] = await loadFonts();
   const { county, stat } = await countyStat(path);
   // A county card rendered without its figure (lookup failed) is cached briefly so the full card replaces it soon.
   const cacheControl = county && !stat ? "public, max-age=600, s-maxage=3600" : "public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400";

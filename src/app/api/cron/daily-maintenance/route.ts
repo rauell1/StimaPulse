@@ -1,6 +1,6 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { expiredRfqWrite } from "@/features/suppliers/persistence";
-import { del } from "@vercel/blob";
+import { del } from "@/lib/storage/blob-compat";
 import { NextResponse } from "next/server";
 import { and, eq, gt, inArray, isNotNull, lt } from "drizzle-orm";
 import { db } from "@/db";

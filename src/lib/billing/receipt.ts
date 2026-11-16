@@ -10,8 +10,7 @@ export async function paymentReceiptForUser(userId: string, organizationId: stri
           AND NOT EXISTS (SELECT 1 FROM erasure_requests e WHERE e.auth_user_id=m.auth_user_id))`);
   return result.rows[0];
 }
-import { readFile } from "node:fs/promises";
-import path from "node:path";
+import { readBundledFile } from "@/lib/runtime/bundled-file";
 import fontkit from "@pdf-lib/fontkit";
 import { PDFDocument, rgb } from "pdf-lib";
 import { EMAIL_LOGO_PNG_BASE64 } from "@/lib/email/logo.generated";
@@ -21,7 +20,7 @@ export type Receipt = { id: string; organizationName: string; paymentReference: 
 /** Payment acknowledgement; tax invoicing requires the issuer's legal details. */
 export async function renderPaymentReceipt(receipt: Receipt) {
   const pdf = await PDFDocument.create({ updateMetadata: false }); pdf.registerFontkit(fontkit);
-  const font = await pdf.embedFont(await readFile(path.join(process.cwd(), "src/lib/reports/fonts/NotoSans-Regular.ttf")), { subset: true });
+  const font = await pdf.embedFont(await readBundledFile("src/lib/reports/fonts/NotoSans-Regular.ttf"), { subset: true });
   const at = new Date(receipt.confirmedAt); pdf.setTitle("StimaPulse payment confirmation"); pdf.setAuthor("StimaPulse"); pdf.setCreator("StimaPulse"); pdf.setProducer("StimaPulse"); pdf.setCreationDate(at); pdf.setModificationDate(at);
   const page = pdf.addPage([595,842]); const color = rgb(.08,.16,.13); let y=750;
   const logo = await pdf.embedPng(Buffer.from(EMAIL_LOGO_PNG_BASE64,"base64")); page.drawImage(logo,{x:48,y:772,width:32,height:32});

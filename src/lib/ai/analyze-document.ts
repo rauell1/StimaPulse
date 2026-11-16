@@ -1,6 +1,7 @@
 import { reserveAiBudget,settleAiBudget } from "@/lib/security/ai-budget";
+import { loadPdfParse } from "./pdf-runtime";
 import { createHash } from "node:crypto";
-import { get } from "@vercel/blob";
+import { get } from "@/lib/storage/blob-compat";
 import { generateText, tool } from "ai";
 import { recordAiResponse } from "./usage-evidence";
 import { documentModelName, resolveDocumentModel } from "./nvidia";
@@ -12,7 +13,7 @@ export async function analyzeDocument(objectKey: string, expectedSha256: string,
   if (!blob || blob.statusCode !== 200) throw new Error("Document storage unavailable");
   const buffer = Buffer.from(await new Response(blob.stream).arrayBuffer());
   if (createHash("sha256").update(buffer).digest("hex") !== expectedSha256) throw new Error("Document changed after security scanning");
-  const { PDFParse } = await import("pdf-parse");
+  const { PDFParse } = await loadPdfParse();
   const parser = new PDFParse({ data: buffer });
   const pdf = await parser.getText().finally(() => parser.destroy());
   if (!pdf.text.trim()) throw new Error("This PDF needs OCR before analysis");

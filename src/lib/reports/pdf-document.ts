@@ -1,12 +1,11 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import fontkit from "@pdf-lib/fontkit";
 import { PDFDocument, rgb, type PDFFont } from "pdf-lib";
 import type { RunDocument, DocumentTable } from "./run-document";
 import { renderDocumentFigures } from "./figures";
 import { drawSldOnPage } from "@/features/studio/sld-export";
+import { readBundledFile } from "@/lib/runtime/bundled-file";
 
-let fontBytes: Promise<Buffer> | undefined;
+let fontBytes: Promise<Uint8Array> | undefined;
 const W = 595.28, H = 841.89, M = 48, CW = W - 2 * M;
 const ink = rgb(.09, .16, .13), muted = rgb(.35, .43, .39), pale = rgb(.95, .97, .96), white = rgb(1, 1, 1);
 const clean = (text: string) => text.replace(/[\u0000-\u001F\u007F\u00AD]/g, " ");
@@ -28,13 +27,13 @@ function wrap(text: string, font: PDFFont, size: number, width: number): string[
 /** Branded, paginated proposal with charts, detailed appendices and deterministic metadata. */
 export async function renderPdfDocument(model: RunDocument): Promise<Uint8Array> {
   const pdf = await PDFDocument.create({ updateMetadata: false }); pdf.registerFontkit(fontkit);
-  fontBytes ??= readFile(path.join(process.cwd(), "src/lib/reports/fonts/NotoSans-Regular.ttf"));
+  fontBytes ??= readBundledFile("src/lib/reports/fonts/NotoSans-Regular.ttf");
   const font = await pdf.embedFont(await fontBytes, { subset: true, customName: "NotoSans" });
   const date = new Date(model.date);
   pdf.setTitle(model.title); pdf.setAuthor(model.issuer); pdf.setCreator(model.issuer);
   pdf.setProducer("Proposal export template v3"); pdf.setCreationDate(date); pdf.setModificationDate(date);
   const brand = rgb(...([0, 2, 4].map(i => parseInt(model.color.slice(i, i + 2), 16) / 255) as [number, number, number]));
-  const pngs = renderDocumentFigures(model), images = new Map<string, Awaited<ReturnType<typeof pdf.embedPng>>>();
+  const pngs = await renderDocumentFigures(model), images = new Map<string, Awaited<ReturnType<typeof pdf.embedPng>>>();
   for (const [id, bytes] of pngs) images.set(id, await pdf.embedPng(bytes));
   const organizationLogo = model.logo ? await pdf.embedPng(Buffer.from(model.logo.dataUrl.split(",")[1], "base64")) : null;
   const cover = pdf.addPage([W, H]);

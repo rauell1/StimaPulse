@@ -14,7 +14,7 @@ it("embeds the same organization PNG in Word and PDF covers", async () => {
   const logo = documentLogo(dataUrl)!;
   const model: RunDocument = { logo, issuer: "Rauell Systems", title: "Client proposal", date: "2026-10-10T00:00:00Z",
     color: "275D4A", filename: "proposal", statusMessage: "Planning preview", sections: [] };
-  const word = unzipSync(renderWordDocument(model));
+  const word = unzipSync(await renderWordDocument(model));
   expect(Buffer.from(word["word/media/organization-logo.png"]).equals(Buffer.from(dataUrl.split(",")[1], "base64"))).toBe(true);
   expect(strFromU8(word["word/document.xml"])).toContain('cx="1828800" cy="457200"');
   expect(strFromU8(word["word/_rels/document.xml.rels"])).toContain('Target="media/organization-logo.png"');

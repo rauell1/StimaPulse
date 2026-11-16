@@ -67,3 +67,14 @@ services/scientific-models/.venv/
 
 # Local launch-check evidence (may include internal test details)
 launch-results/
+
+# Cloudflare (OpenNext build output, Wrangler state, local secrets)
+/.open-next/
+/.wrangler/
+.dev.vars
+
+# Cloudflare (OpenNext build output, Wrangler state, local secrets, copied runtime files)
+/.open-next/
+/.wrangler/
+.dev.vars
+/public/_bundled/

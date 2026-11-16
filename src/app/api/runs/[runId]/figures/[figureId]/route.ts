@@ -33,7 +33,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ run
   const model = buildRunDocument(run, brand);
   const figure = model.sections.flatMap((section) => section.figures ?? []).find((item) => item.id === parsedFigure.data);
   if (!figure) return apiError(404, "not_found", "Not found.");
-  const png = renderFigure(figure, `#${model.color}`);
+  const png = await renderFigure(figure, `#${model.color}`);
   return new Response(new Uint8Array(png), {
     headers: {
       "Content-Type": "image/png",

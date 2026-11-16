@@ -1,0 +1,32 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "stimapulse",
+  // Wraps .open-next/worker.js; see the comment at the top of that file.
+  "main": "cloudflare-worker.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // Run the Worker near its database and APIs rather than near each visitor.
+  "placement": { "mode": "smart" },
+  // Long uploads, document extraction and exports (Vercel allowed up to 180 s).
+  "limits": { "cpu_ms": 300000 },
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS",
+    // Internal runtime files must reach the Worker, which refuses them.
+    "run_worker_first": ["/_bundled/*"],
+    // Required by OpenNext when run_worker_first is set: serve public files
+    // only at their exact path so nothing bypasses the Next.js middleware.
+    "html_handling": "none",
+    "not_found_handling": "none"
+  },
+  // Runtime secrets are set with `npx wrangler secret put NAME` or in the
+  // Cloudflare dashboard; see .env.example for the full list.
+  "keep_vars": true,
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "stimapulse.com", "custom_domain": true },
+    { "pattern": "www.stimapulse.com", "custom_domain": true },
+    { "pattern": "app.stimapulse.com", "custom_domain": true }
+  ],
+  "observability": { "enabled": true }
+}

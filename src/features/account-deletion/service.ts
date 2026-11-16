@@ -1,5 +1,5 @@
 import { customerWorkflowsAvailable } from "@/features/customer-success/availability";
-import { del } from "@vercel/blob";
+import { del } from "@/lib/storage/blob-compat";
 import { createHash } from "node:crypto";
 import { and, asc, eq, or, sql } from "drizzle-orm";
 import { db, type Database } from "@/db";

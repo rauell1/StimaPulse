@@ -1,5 +1,5 @@
 import { after } from "next/server";
-import { get } from "@vercel/blob";
+import { get } from "@/lib/storage/blob-compat";
 import { z } from "zod";
 import { serverEnv } from "@/lib/config/env";
 import { validWorkerToken, claimScan, ownedScan, finishScan } from "@/lib/jobs/malware-scan";

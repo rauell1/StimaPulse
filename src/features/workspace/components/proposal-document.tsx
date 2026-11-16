@@ -22,7 +22,7 @@ function DataTable({ table }: { table: DocumentTable }) {
 }
 
 /** The page presents exactly the same model, prose, tables and figures as exports. */
-export function ProposalDocument({ model, hero, figureSrc }: {
+export async function ProposalDocument({ model, hero, figureSrc }: {
   model: RunDocument;
   /**
    * Where the web page loads each figure from. Without it, figures are
@@ -33,7 +33,7 @@ export function ProposalDocument({ model, hero, figureSrc }: {
   /** Web-only plain summary for the cover: money first, then system size chips. */
   hero?: { figures: { label: string; value: string }[]; chips: string[] };
 }) {
-  const figures = figureSrc ? null : renderDocumentFigures(model);
+  const figures = figureSrc ? null : await renderDocumentFigures(model);
   const image = (id: string, alt: string) => <Image src={figureSrc ? figureSrc(id) : `data:image/png;base64,${Buffer.from(figures!.get(id)!).toString("base64")}`} alt={alt} width={1400} height={780} unoptimized loading="lazy" className="proposal-document-figure" />;
   const chapter = (section: DocumentSection, n: number) => <section id={n < 4 ? `chapter-${n + 1}` : undefined} className="proposal-document-chapter" key={section.title}>
     <p className="eyebrow">Chapter {String(n + 1).padStart(2, "0")}</p>

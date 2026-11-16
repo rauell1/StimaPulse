@@ -40,25 +40,22 @@ const nextConfig: NextConfig = {
   env: {
     APP_BUILD_SHA: process.env.VERCEL_GIT_COMMIT_SHA ?? process.env.GITHUB_SHA ?? "",
   },
-  // PDF.js needs its native canvas polyfills and worker in the serverless bundle.
-  serverExternalPackages: ["pdf-parse", "pdfjs-dist", "@napi-rs/canvas"],
+  // pdf-parse ships PDF.js and its worker as separate files; keep them out of
+  // the Next.js bundle (see src/lib/ai/pdf-runtime.ts for Cloudflare Workers).
+  serverExternalPackages: ["pdf-parse", "pdfjs-dist"],
+  // Files read at runtime on Node. On Cloudflare Workers the same files are
+  // served from the assets binding (src/lib/runtime/bundled-file.ts).
   outputFileTracingIncludes: {
     "/api/billing/receipts/*": ["./src/lib/reports/fonts/NotoSans-Regular.ttf"],
     "/og/**": ["./src/features/marketing/og-fonts/*.otf"],
-    "/workspace/projects/*/proposal/*": ["./src/lib/reports/fonts/NotoSans-Regular.ttf", "./node_modules/@napi-rs/canvas*/**/*"],
-    "/api/runs/*/export/*": ["./src/lib/reports/fonts/NotoSans-Regular.ttf", "./node_modules/@napi-rs/canvas*/**/*"],
+    "/workspace/projects/*/proposal/*": ["./src/lib/reports/fonts/NotoSans-Regular.ttf", "./node_modules/@resvg/resvg-wasm/index_bg.wasm"],
+    "/workspace/projects/*/report/*": ["./src/lib/reports/fonts/NotoSans-Regular.ttf", "./node_modules/@resvg/resvg-wasm/index_bg.wasm"],
+    "/workspace/organization": ["./src/lib/reports/fonts/NotoSans-Regular.ttf", "./node_modules/@resvg/resvg-wasm/index_bg.wasm"],
+    "/api/runs/*/export/*": ["./src/lib/reports/fonts/NotoSans-Regular.ttf", "./node_modules/@resvg/resvg-wasm/index_bg.wasm"],
     "/api/runs/*/videos": ["./services/video-templates/proposal-v1/dist/*.zip"],
-    "/api/runs/*/figures/*": ["./src/lib/reports/fonts/NotoSans-Regular.ttf", "./node_modules/@napi-rs/canvas*/**/*"],
-    "/api/scan-worker": [
-      "./node_modules/@napi-rs/canvas*/**/*",
-      "./node_modules/pdf-parse/dist/**/*",
-      "./node_modules/pdfjs-dist/legacy/build/**/*",
-    ],
-    "/api/uploads/**": [
-      "./node_modules/@napi-rs/canvas*/**/*",
-      "./node_modules/pdf-parse/dist/**/*",
-      "./node_modules/pdfjs-dist/legacy/build/**/*",
-    ],
+    "/api/runs/*/figures/*": ["./src/lib/reports/fonts/NotoSans-Regular.ttf", "./node_modules/@resvg/resvg-wasm/index_bg.wasm"],
+    "/api/scan-worker": ["./node_modules/pdf-parse/dist/**/*", "./node_modules/pdfjs-dist/legacy/build/**/*"],
+    "/api/uploads/**": ["./node_modules/pdf-parse/dist/**/*", "./node_modules/pdfjs-dist/legacy/build/**/*"],
   },
   reactStrictMode: true,
   compress: true,

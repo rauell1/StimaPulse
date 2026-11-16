@@ -1,4 +1,4 @@
-import { get } from "@vercel/blob";
+import { get } from "@/lib/storage/blob-compat";
 import { z } from "zod";
 import { db } from "@/db";
 import { auditEvents } from "@/db/schema";

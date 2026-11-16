@@ -51,8 +51,8 @@ describe("saved run document exports", () => {
       if (node.props.src?.startsWith("data:image/png;base64")) imageSources.push(node.props.src);
       return read(node.props.children);
     };
-    const web = read(ProposalDocument({ model })).join(" ");
-    const word = strFromU8(unzipSync(renderWordDocument(model))["word/document.xml"]);
+    const web = read(await ProposalDocument({ model })).join(" ");
+    const word = strFromU8(unzipSync(await renderWordDocument(model))["word/document.xml"]);
     const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;");
     const fragments = [model.statusMessage, model.issuer, ...model.sections.flatMap(s => [s.title, ...(s.paragraphs ?? []), ...(s.note ? [s.note] : []), ...s.rows.flat(), ...(s.tables ?? []).flatMap(t => [t.title, ...(t.rows.length ? t.columns : []), ...t.rows.flat()]), ...(s.figures ?? []).flatMap(f => [f.title, f.caption])])];
     for (const fragment of fragments) {
@@ -72,10 +72,10 @@ describe("saved run document exports", () => {
       expect(compact(text)).toContain("contact@example.test");
     } finally { await parser.destroy(); }
   }, 60_000);
-  it("renders empty energy charts and rejects invalid slice values", () => {
+  it("renders empty energy charts and rejects invalid slice values", async () => {
     const figure = { id: "empty", title: "No energy", caption: "", kind: "donut" as const, labels: [], unit: "kWh", series: [{ label: "Grid", color: "#275D4A", values: [0] }] };
-    expect(Array.from(renderFigure(figure, "275D4A").slice(0, 8))).toEqual([137, 80, 78, 71, 13, 10, 26, 10]);
-    expect(() => renderFigure({ ...figure, series: [{ ...figure.series[0], values: [NaN] }] }, "275D4A")).toThrow("Invalid saved chart values");
+    expect(Array.from((await renderFigure(figure, "275D4A")).slice(0, 8))).toEqual([137, 80, 78, 71, 13, 10, 26, 10]);
+    await expect(renderFigure({ ...figure, series: [{ ...figure.series[0], values: [NaN] }] }, "275D4A")).rejects.toThrow("Invalid saved chart values");
   });
   it("uses saved values, web currency formatting, zero metrics and preview status", () => {
     const run = documentFixture();
@@ -105,11 +105,11 @@ describe("saved run document exports", () => {
     const domestic = Object.fromEntries(buildRunDocument(run, { name: run.organizationName }).sections.flatMap(s => s.rows));
     expect(domestic["Indicative turnkey cost including VAT"]).toBe(formatCurrencyAmount(run.inputs.engineeringSizing.cost.total, "KES", "KE", 2));
   });
-  it("generates identical real OOXML packages with escaped content and page fields", () => {
+  it("generates identical real OOXML packages with escaped content and page fields", async () => {
     const run = documentFixture(); run.siteName = 'A & B <Client>';
     const model = buildRunDocument(run, { name: "Rauell Systems" });
-    const first = renderWordDocument(model);
-    expect(renderWordDocument(model)).toEqual(first);
+    const first = await renderWordDocument(model);
+    expect(await renderWordDocument(model)).toEqual(first);
     const parts = unzipSync(first);
     const document = strFromU8(parts["word/document.xml"]);
     expect(document).toContain("A &amp; B &lt;Client&gt;");
@@ -181,13 +181,13 @@ describe("saved run document exports", () => {
     expect(model.sections.find(s => s.title === "Assessment record and calculation provenance")!.paragraphs!.join(" ")).not.toContain("design assessment and sensitivity analysis were saved");
   }, 20_000);
 
-  it("embeds the SLD and tornado in Word as SVG with PNG fallbacks", () => {
+  it("embeds the SLD and tornado in Word as SVG with PNG fallbacks", async () => {
     const run = documentFixture();
     run.inputs.engineeringSizing = sizeSystem(DEFAULT_SIZING_REQUEST);
     Object.assign(run.outputs!, runEngineeringReview(run.inputs, run.outputs!, runAnnualSimulation(annualizePreviewInputs(run.inputs))));
     const model = buildRunDocument(run, { name: "Rauell Systems" });
-    const first = renderWordDocument(model);
-    expect(renderWordDocument(model)).toEqual(first);
+    const first = await renderWordDocument(model);
+    expect(await renderWordDocument(model)).toEqual(first);
     const parts = unzipSync(first);
     const document = strFromU8(parts["word/document.xml"]);
     const rels = strFromU8(parts["word/_rels/document.xml.rels"]);
@@ -278,7 +278,7 @@ it("includes shared decision explanations, equipment evidence and measured chann
 });
 
 describe("web proposal figures", () => {
-  it("references every figure by URL instead of embedding it when a source is given", () => {
+  it("references every figure by URL instead of embedding it when a source is given", async () => {
     const run = documentFixture();
     run.inputs.engineeringSizing = sizeSystem(DEFAULT_SIZING_REQUEST);
     const model = buildRunDocument(run, { name: "Issuing organization", contactEmail: "contact@example.test" });
@@ -290,7 +290,7 @@ describe("web proposal figures", () => {
       if (node.props.src) sources.push(node.props.src);
       walk(node.props.children);
     };
-    walk(ProposalDocument({ model, figureSrc: (id) => `/figures/${id}` }));
+    walk(await ProposalDocument({ model, figureSrc: (id) => `/figures/${id}` }));
     const ids = model.sections.flatMap((section) => section.figures ?? []).map((figure) => figure.id);
     expect(sources.some((src) => src.startsWith("data:image/png"))).toBe(false);
     for (const id of ids) expect(sources).toContain(`/figures/${id}`);
