@@ -43,6 +43,8 @@ const nextConfig: NextConfig = {
   // pdf-parse ships PDF.js and its worker as separate files; keep them out of
   // the Next.js bundle (see src/lib/ai/pdf-runtime.ts for Cloudflare Workers).
   serverExternalPackages: ["pdf-parse", "pdfjs-dist"],
+  // See src/lib/runtime/undici-fetch.ts: undici cannot run on Workers.
+  turbopack: { resolveAlias: { undici: "./src/lib/runtime/undici-fetch.ts" } },
   // Files read at runtime on Node. On Cloudflare Workers the same files are
   // served from the assets binding (src/lib/runtime/bundled-file.ts).
   outputFileTracingIncludes: {
