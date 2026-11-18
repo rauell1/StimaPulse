@@ -25,4 +25,10 @@ describe("proxy CSP choice", () => {
       expect(await policyFor(`https://stimapulse.com${path}`)).toMatch(/'nonce-[^']+' 'strict-dynamic'/);
     }
   });
+
+  it("keeps the per-request nonce on signed-in exchange pages", async () => {
+    for (const path of ["/exchange", "/exchange/rfq/abc123"]) {
+      expect(await policyFor(`https://stimapulse.com${path}`)).toMatch(/'nonce-[^']+' 'strict-dynamic'/);
+    }
+  });
 });

@@ -24,6 +24,9 @@ import { buildContentSecurityPolicy, buildPublicContentSecurityPolicy } from "@/
  */
 const authMiddleware = auth.middleware({ loginUrl: "/auth/sign-in" });
 
+/** Top-level paths of src/app/(dashboard), which are dynamic, signed-in pages. */
+const DASHBOARD_PREFIXES = ["/workspace", "/account", "/exchange"];
+
 export default async function proxy(request: NextRequest) {
   const nonce = btoa(crypto.randomUUID());
   const policy = buildContentSecurityPolicy(nonce, process.env.NODE_ENV === "development");
@@ -55,7 +58,10 @@ export default async function proxy(request: NextRequest) {
   // Public marketing pages are prerendered and cached, so they get the fixed
   // public policy and no per-request nonce. Sign-in, invitations, the
   // workspace, account pages and the app domain keep the nonce policy.
-  const usesPublicPolicy = !isAppDomain && !isProtectedRoute && !publicEntry && !pathname.startsWith("/api/");
+  // Every page under src/app/(dashboard) (for example the signed-in
+  // /exchange RFQ pages) renders per request, so it keeps the nonce policy.
+  const isDashboardPage = DASHBOARD_PREFIXES.some(prefix => pathname === prefix || pathname.startsWith(`${prefix}/`));
+  const usesPublicPolicy = !isAppDomain && !isProtectedRoute && !publicEntry && !isDashboardPage && !pathname.startsWith("/api/");
   if (usesPublicPolicy) {
     const publicHeaders = new Headers(request.headers);
     publicHeaders.set("x-current-path", fullPath);
