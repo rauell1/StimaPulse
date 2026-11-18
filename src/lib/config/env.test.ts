@@ -86,6 +86,35 @@ describe("parseServerEnv", () => {
     expect(env.UPSTASH_REDIS_REST_URL).toBe("https://redis.upstash.io");
   });
 
+  describe("REPORT_ARTIFACTS_MODE=blob", () => {
+    const QSTASH = {
+      BACKGROUND_JOBS_MODE: "qstash",
+      APP_BASE_URL: "https://stimapulse.com",
+      QSTASH_TOKEN: "t",
+      QSTASH_CURRENT_SIGNING_KEY: "c",
+      QSTASH_NEXT_SIGNING_KEY: "n",
+      REPORT_ARTIFACTS_MODE: "blob",
+    };
+    const STORAGE = {
+      AWS_ENDPOINT_URL_S3: "https://storage.example.com",
+      AWS_ACCESS_KEY_ID: "key",
+      AWS_SECRET_ACCESS_KEY: "secret",
+      OBJECT_STORAGE_BUCKET: "bucket",
+    };
+
+    it("accepts object storage in place of a Vercel Blob token", () => {
+      expect(parseServerEnv({ ...VALID, ...QSTASH, ...STORAGE }).REPORT_ARTIFACTS_MODE).toBe("blob");
+    });
+
+    it("rejects object storage without its access keys", () => {
+      expect(() => parseServerEnv({ ...VALID, ...QSTASH, ...STORAGE, AWS_SECRET_ACCESS_KEY: "" })).toThrow(/BLOB_READ_WRITE_TOKEN/);
+    });
+
+    it("accepts a Vercel Blob token without object storage", () => {
+      expect(parseServerEnv({ ...VALID, ...QSTASH, BLOB_READ_WRITE_TOKEN: "blob" }).REPORT_ARTIFACTS_MODE).toBe("blob");
+    });
+  });
+
   it("rejects a missing base URL and names the variable", () => {
     expect(() =>
       parseServerEnv({ ...VALID, NEON_AUTH_BASE_URL: undefined }),

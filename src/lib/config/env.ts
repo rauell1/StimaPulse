@@ -65,6 +65,12 @@ const serverEnvSchema = z.object({
   REPORT_ARTIFACTS_MODE: z.enum(["dynamic", "blob"]).default("dynamic"),
   MALWARE_SCAN_WORKER_TOKEN: z.string().min(64).optional(),
   BLOB_READ_WRITE_TOKEN: z.string().min(1).optional(),
+  // S3-compatible object storage (src/lib/storage/object-storage.ts). Declared
+  // here so the report rule below can see whether it is configured.
+  AWS_ENDPOINT_URL_S3: z.string().url().optional(),
+  AWS_ACCESS_KEY_ID: z.string().min(1).optional(),
+  AWS_SECRET_ACCESS_KEY: z.string().min(1).optional(),
+  OBJECT_STORAGE_BUCKET: z.string().min(1).optional(),
   // Proposal videos (docs/PROPOSAL_VIDEOS_MVP.md) render on HyperFrames Cloud
   // and are stored privately in Blob. Off unless explicitly enabled.
   PROPOSAL_VIDEOS_MODE: z.enum(["off", "hyperframes-cloud"]).default("off"),
@@ -170,11 +176,17 @@ const serverEnvSchema = z.object({
         message: "REPORT_ARTIFACTS_MODE=blob requires BACKGROUND_JOBS_MODE=qstash",
       });
     }
-    if (!value.BLOB_READ_WRITE_TOKEN) {
+    // Reports are stored in R2 or object storage when configured
+    // (src/lib/storage/blob-compat.ts); Vercel Blob is only needed without them.
+    // The same four values objectStorageConfigured() needs.
+    const objectStorageConfigured = Boolean(
+      value.AWS_ENDPOINT_URL_S3 && value.AWS_ACCESS_KEY_ID && value.AWS_SECRET_ACCESS_KEY && value.OBJECT_STORAGE_BUCKET,
+    );
+    if (!value.BLOB_READ_WRITE_TOKEN && !objectStorageConfigured) {
       context.addIssue({
         code: "custom",
         path: ["BLOB_READ_WRITE_TOKEN"],
-        message: "BLOB_READ_WRITE_TOKEN is required when REPORT_ARTIFACTS_MODE=blob",
+        message: "BLOB_READ_WRITE_TOKEN or object storage (AWS_ENDPOINT_URL_S3, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY and OBJECT_STORAGE_BUCKET) is required when REPORT_ARTIFACTS_MODE=blob",
       });
     }
   }

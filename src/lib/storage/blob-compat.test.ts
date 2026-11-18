@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const store = vi.hoisted(() => ({ configured: true, objects: new Map<string, string>() }));
 const blob = vi.hoisted(() => ({ get: vi.fn(), put: vi.fn(), del: vi.fn(), head: vi.fn() }));
@@ -67,4 +67,59 @@ describe("blob-compat", () => {
     await del("p");
     expect(blob.del).toHaveBeenCalledWith(["p"], {});
   });
+});
+
+describe("blob-compat with the REPORT_ARTIFACTS R2 bucket", () => {
+  const contextKey = Symbol.for("__cloudflare-context__");
+  const r2 = new Map<string, { value: string; contentType?: string }>();
+  const bucket = {
+    put: vi.fn(async (key: string, value: string | Uint8Array | ArrayBuffer, options?: { httpMetadata?: { contentType?: string } }) => {
+      const text = typeof value === "string" ? value : new TextDecoder().decode(value as Uint8Array);
+      r2.set(key, { value: text, contentType: options?.httpMetadata?.contentType });
+    }),
+    get: vi.fn(async (key: string) => {
+      const item = r2.get(key);
+      return item ? { body: new Response(item.value).body!, size: item.value.length, httpMetadata: { contentType: item.contentType } } : null;
+    }),
+    delete: vi.fn(async (keys: string | string[]) => { for (const key of [keys].flat()) r2.delete(key); }),
+  };
+
+  beforeEach(() => {
+    store.configured = true; store.objects.clear(); r2.clear();
+    Object.values(blob).forEach(fn => fn.mockReset());
+    Object.values(bucket).forEach(fn => fn.mockClear());
+    (globalThis as Record<symbol, unknown>)[contextKey] = { env: { REPORT_ARTIFACTS: bucket } };
+  });
+
+  it("stores and reads report files in R2, not object storage", async () => {
+    await put("reports/o/r/a.json", "{\"ok\":true}", { addRandomSuffix: false, contentType: "application/json" });
+    expect(bucket.put).toHaveBeenCalledWith("reports/o/r/a.json", "{\"ok\":true}", { httpMetadata: { contentType: "application/json" } });
+    expect(store.objects.size).toBe(0);
+    const read = await get("reports/o/r/a.json");
+    expect(read?.blob.contentType).toBe("application/json");
+    expect(await new Response(read!.stream).text()).toBe("{\"ok\":true}");
+  });
+
+  it("keeps other objects in object storage", async () => {
+    await put("uploads/o/u/file.pdf", "x", { contentType: "application/pdf" });
+    expect(bucket.put).not.toHaveBeenCalled();
+    expect(store.objects.has("uploads/o/u/file.pdf")).toBe(true);
+  });
+
+  it("reads reports written before the move from object storage", async () => {
+    store.objects.set("reports/o/r/old.json", "{\"old\":true}");
+    const read = await get("reports/o/r/old.json");
+    expect(await new Response(read!.stream).text()).toBe("{\"old\":true}");
+  });
+
+  it("deletes report files from R2 and the other stores", async () => {
+    await put("reports/o/r/a.json", "1");
+    store.objects.set("reports/o/r/a.json", "1");
+    blob.del.mockResolvedValue(undefined);
+    await del("reports/o/r/a.json");
+    expect(r2.size).toBe(0);
+    expect(store.objects.size).toBe(0);
+  });
+
+  afterAll(() => { delete (globalThis as Record<symbol, unknown>)[contextKey]; });
 });

@@ -1,6 +1,7 @@
 import "server-only";
 import * as vercelBlob from "@vercel/blob";
 import { deleteObject, getObject, objectStorageConfigured, putObject } from "./object-storage";
+import { isReportKey, reportBucket } from "./report-bucket";
 
 /**
  * Drop-in replacement for the parts of @vercel/blob this app uses (get, put,
@@ -12,6 +13,9 @@ import { deleteObject, getObject, objectStorageConfigured, putObject } from "./o
  *   that have not been copied yet (while BLOB_READ_WRITE_TOKEN is set).
  * - Deletes remove the object from both, so nothing is left behind.
  * - Without object storage it is a straight pass-through to @vercel/blob.
+ * - Report files (keys under reports/) go to the REPORT_ARTIFACTS R2 bucket
+ *   when it is bound (./report-bucket.ts); reads fall back to the stores
+ *   above for reports written before the move.
  *
  * Object keys are the same pathnames the app already stores in the database.
  */
@@ -28,6 +32,19 @@ export type StoredObject = {
 
 /** The object, or null when it does not exist. Range requests answer with statusCode 200 and a content-range header, as @vercel/blob does. */
 export async function get(pathname: string, options: GetOptions = {}): Promise<StoredObject | null> {
+  const bucket = isReportKey(pathname) ? reportBucket() : null;
+  if (bucket) {
+    const object = await bucket.get(pathname);
+    if (object) {
+      const contentType = object.httpMetadata?.contentType ?? "application/octet-stream";
+      return {
+        statusCode: 200,
+        stream: object.body,
+        headers: new Headers({ "content-type": contentType, "content-length": String(object.size) }),
+        blob: { pathname, url: pathname, contentType, size: object.size },
+      };
+    }
+  }
   if (objectStorageConfigured()) {
     const object = await getObject(pathname, options.headers);
     if (object) {
@@ -48,6 +65,13 @@ type PutOptions = { access?: "private" | "public"; addRandomSuffix?: boolean; al
 type PutBody = string | ArrayBuffer | Uint8Array | Blob;
 
 export async function put(pathname: string, body: PutBody, options: PutOptions = {}): Promise<{ pathname: string; url: string }> {
+  const bucket = isReportKey(pathname) ? reportBucket() : null;
+  if (bucket) {
+    const key = options.addRandomSuffix ? withRandomSuffix(pathname) : pathname;
+    const value = body instanceof Blob ? await body.arrayBuffer() : body;
+    await bucket.put(key, value, { httpMetadata: { contentType: options.contentType ?? "application/octet-stream" } });
+    return { pathname: key, url: key };
+  }
   if (objectStorageConfigured()) {
     const key = options.addRandomSuffix ? withRandomSuffix(pathname) : pathname;
     const bytes = typeof body === "string" ? new TextEncoder().encode(body) : body;
@@ -59,6 +83,11 @@ export async function put(pathname: string, body: PutBody, options: PutOptions =
 
 export async function del(target: string | string[], options: { token?: string } = {}): Promise<void> {
   const keys = Array.isArray(target) ? target : [target];
+  const bucket = reportBucket();
+  if (bucket) {
+    const reportKeys = keys.filter((key): key is string => typeof key === "string").map(pathnameOf).filter(isReportKey);
+    if (reportKeys.length) await bucket.delete(reportKeys);
+  }
   if (objectStorageConfigured()) {
     for (const key of keys) await deleteObject(pathnameOf(key));
     if (legacyBlobAvailable()) await vercelBlob.del(keys, options).catch(() => undefined);
