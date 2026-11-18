@@ -59,15 +59,25 @@ export function createInMemoryRateLimiter(
     const url = config.UPSTASH_REDIS_REST_URL;
     const token = config.UPSTASH_REDIS_REST_TOKEN;
     if (!url || !token) return undefined;
-    distributed ??= new Ratelimit({
-      redis: new Redis({ url, token }),
-      limiter: Ratelimit.slidingWindow(
-        policy.limit,
-        `${Math.ceil(policy.windowMs / 1000)} s` as Duration,
-      ),
-      prefix: `StimaPulse:ratelimit:${scope}`,
-      analytics: true,
-    });
+    try {
+      distributed ??= new Ratelimit({
+        redis: new Redis({ url, token }),
+        limiter: Ratelimit.slidingWindow(
+          policy.limit,
+          `${Math.ceil(policy.windowMs / 1000)} s` as Duration,
+        ),
+        prefix: `StimaPulse:ratelimit:${scope}`,
+        analytics: true,
+      });
+    } catch (error) {
+      // The client refuses bad settings in its constructor; report it the
+      // same way as a missing store rather than failing the request.
+      logger.error("distributed rate limit could not start", {
+        scope,
+        reason: error instanceof Error ? error.name : "unknown",
+      });
+      return undefined;
+    }
     return distributed;
   }
 

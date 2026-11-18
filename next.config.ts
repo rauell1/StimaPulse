@@ -100,4 +100,10 @@ export default withSentryConfig(nextConfig, {
   silent: !process.env.CI,
   widenClientFileUpload: true,
   tunnelRoute: "/monitoring",
+  // Build-time instrumentation wraps every server dependency so Sentry can
+  // trace it through diagnostics channels. Cloudflare Workers cannot register
+  // those channels ("Failed to register diagnostics-channel injection hooks"),
+  // so it recorded nothing, yet it made the Worker roughly three times larger
+  // and every cold start correspondingly slower. Errors are still reported.
+  buildTimeInstrumentation: false,
 });

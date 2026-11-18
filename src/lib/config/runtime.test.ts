@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { configuredAdminEmails, runtimeConfig } from "./runtime";
 
 describe("runtimeConfig", () => {
@@ -22,5 +22,27 @@ describe("runtimeConfig", () => {
   it("normalizes the server-side administrator allowlist", () => {
     expect(configuredAdminEmails({ ADMIN_EMAILS: " OWNER@EXAMPLE.COM, admin@example.com " }))
       .toEqual(["owner@example.com", "admin@example.com"]);
+  });
+
+  it("turns pasted Redis settings into the REST URL the client accepts", () => {
+    const config = runtimeConfig({
+      UPSTASH_REDIS_REST_URL: ' "https://eu1-example.upstash.io/" ',
+      UPSTASH_REDIS_REST_TOKEN: " 'token' ",
+    });
+    expect(config.UPSTASH_REDIS_REST_URL).toBe("https://eu1-example.upstash.io");
+    expect(config.UPSTASH_REDIS_REST_TOKEN).toBe("token");
+    expect(runtimeConfig({
+      UPSTASH_REDIS_REST_URL: "rediss://default:secret@eu1-example.upstash.io:6379",
+      UPSTASH_REDIS_REST_TOKEN: "token",
+    }).UPSTASH_REDIS_REST_URL).toBe("https://eu1-example.upstash.io");
+  });
+
+  it("disables Redis instead of crashing when the address is unusable", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const config = runtimeConfig({ UPSTASH_REDIS_REST_URL: "ftp://redis.example.com", UPSTASH_REDIS_REST_TOKEN: "token" });
+    expect(config.UPSTASH_REDIS_REST_URL).toBeUndefined();
+    expect(config.UPSTASH_REDIS_REST_TOKEN).toBeUndefined();
+    expect(error.mock.calls[0]?.[0]).not.toContain("redis.example.com");
+    error.mockRestore();
   });
 });
