@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { existsSync } from "node:fs";
 import { authenticatedStorageState, requireAuth } from "./auth-state";
+import { WATER_PUMPING_AVAILABLE } from "../src/features/workspace/systems";
 
 if (authenticatedStorageState) test.use({ storageState: authenticatedStorageState });
 test.beforeEach(() => {
@@ -11,10 +12,9 @@ test.beforeEach(() => {
 
 for (const [route, heading] of [
   ["/workspace/decisions", "Choose the option you want quotes or costs for"],
-  ["/workspace/simulate", "Try a change without saving"],
-  ["/workspace/water", "Plan borehole pumping"],
+  ...(WATER_PUMPING_AVAILABLE ? [["/workspace/water", "Plan borehole pumping"] as const] : []),
   ["/workspace/account", "Your account"],
-  ["/workspace/projects/compare", "Compare two options"],
+  ["/workspace/projects/compare", "Compare options"],
   ["/workspace/electricity-prices", "Electricity prices we use"],
 ] as const) {
   test(`${route} renders its authenticated surface without page errors`, async ({ page }) => {
@@ -33,11 +33,28 @@ for (const [route, heading] of [
   });
 }
 
+// The assessment wizard and the scenario sandbox were folded into the Studio:
+// their old addresses keep working by sending people there.
+for (const route of ["/workspace/plan", "/workspace/simulate"]) {
+  test(`${route} opens the Studio`, async ({ page }) => {
+    await page.goto(route);
+    await expect(page).toHaveURL(/\/workspace\/studio/);
+    await expect(page.getByRole("heading", { name: "Solar Sizing Studio", exact: true })).toBeVisible();
+  });
+}
+
+if (!WATER_PUMPING_AVAILABLE) {
+  test("hidden Water and pumping pages send people to their projects", async ({ page }) => {
+    await page.goto("/workspace/water");
+    await expect(page).toHaveURL(/\/workspace\/projects/);
+  });
+}
+
 test("authenticated planning and report surfaces remain navigable", async ({ page }) => {
   await page.goto("/workspace");
   await expect(page).not.toHaveURL(/\/auth\/sign-in/);
-  await page.goto("/workspace/plan");
-  await expect(page.getByRole("heading", { name: /your power needs|add a project first/i }).first()).toBeVisible();
+  await page.goto("/workspace/studio");
+  await expect(page.getByRole("heading", { name: "Solar Sizing Studio", exact: true })).toBeVisible();
   await page.goto("/workspace/projects");
   await expect(page.getByRole("heading", { name: /projects/i }).first()).toBeVisible();
 });
@@ -54,11 +71,7 @@ test("workspace shell exposes task navigation and skip link targets ws-main", as
     await expect(navigation.getByRole("link", { name: /^new design/i })).toBeVisible();
     await expect(navigation.getByRole("link", { name: /^projects/i })).toBeVisible();
     await expect(navigation.getByRole("link", { name: /^equipment/i })).toBeVisible();
-    // The older planning entry points are folded under "Other ways to plan".
-    await navigation.getByText("Other ways to plan").click();
-    await expect(navigation.getByRole("link", { name: /full assessment/i })).toBeVisible();
-    await expect(navigation.getByRole("link", { name: /quick quote/i })).toBeVisible();
-    await expect(navigation.getByRole("link", { name: /try an idea/i })).toBeVisible();
+    await expect(navigation.getByRole("link", { name: /^customers/i })).toBeVisible();
   }
 });
 
@@ -83,21 +96,17 @@ test("plan page loads scenario form with labeled controls", async ({ page }) => 
   await expect(controls).toBeVisible();
 });
 
-test("assessment steps keep answers and move keyboard focus", async ({ page }) => {
-  await page.goto("/workspace/plan");
-  const electricity = page.getByRole("spinbutton", { name: /daily electricity use/i });
-  await electricity.fill("42");
-  await page.getByRole("button", { name: "Continue to your system", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Your system", exact: true })).toBeFocused();
-  await expect(electricity).not.toBeVisible();
-  await page.getByRole("button", { name: "Review and calculate", exact: true }).last().click();
-  await expect(page.getByRole("heading", { name: "Review and calculate", exact: true })).toBeFocused();
-  await page.getByLabel("Assessment name", { exact: true }).fill("Backup plan");
-  await page.getByRole("button", { name: /your power needs/i }).click();
-  await expect(electricity).toHaveValue("42");
-  await page.getByRole("button", { name: /review and calculate/i }).first().click();
-  await expect(page.getByLabel("Assessment name", { exact: true })).toHaveValue("Backup plan");
-  await expect(page.getByRole("button", { name: "Calculate my system", exact: true })).toBeVisible();
+test("Studio stages move between engineering steps", async ({ page }) => {
+  await page.goto("/workspace/studio");
+  const stages = page.getByRole("navigation", { name: "Studio stages" });
+  const resource = stages.getByRole("button", { name: /solar resource/i });
+  await resource.click();
+  await expect(resource).toHaveAttribute("aria-current", "step");
+  await expect(page.getByText(/Stage 2 of 5/)).toBeVisible();
+  const design = stages.getByRole("button", { name: /system design/i });
+  await design.click();
+  await expect(design).toHaveAttribute("aria-current", "step");
+  await expect(resource).not.toHaveAttribute("aria-current", "step");
 });
 
 test("overview page renders without JS errors", async ({ page }) => {
@@ -122,7 +131,7 @@ for (const width of [320, 768]) {
   test(`workspace pages keep controls accessible at ${width}px`, async ({ page }) => {
     test.setTimeout(120000);
     await page.setViewportSize({ width, height: 800 });
-    for (const route of ["/workspace", "/workspace/projects", "/workspace/plan", "/workspace/water", "/workspace/account", "/workspace/organization", "/workspace/support", "/workspace/equipment"]) {
+    for (const route of ["/workspace", "/workspace/projects", "/workspace/studio", ...(WATER_PUMPING_AVAILABLE ? ["/workspace/water"] : []), "/workspace/account", "/workspace/organization", "/workspace/support", "/workspace/equipment"]) {
       await page.goto(route);
       await expect(page).not.toHaveURL(/\/auth\/sign-in/);
       await expect(page.locator("#ws-main")).toBeVisible();
@@ -135,7 +144,12 @@ for (const width of [320, 768]) {
           ancestor = ancestor.parentElement;
         }
         return r.width > 0 && r.height > 0 && (r.left < -1 || r.right > window.innerWidth + 1);
-      }).map(element => element.tagName));
+      }).map(element => {
+        // Name each control so a failure says which one to fix.
+        const label = element.getAttribute("aria-label") || element.getAttribute("placeholder") || element.textContent?.trim().slice(0, 40) || "";
+        const r = element.getBoundingClientRect();
+        return `${element.tagName}.${element.className || "-"} "${label}" ${Math.round(r.left)}..${Math.round(r.right)}`;
+      }));
       expect(clipped, route).toEqual([]);
     }
   });
