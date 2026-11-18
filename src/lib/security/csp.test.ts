@@ -40,3 +40,17 @@ it.each([false, true])("allows only the Blob upload API, Google Analytics and Me
   expect(policy).toContain("object-src 'none'");
 });
 
+
+describe("buildPublicContentSecurityPolicy", () => {
+  it("allows the site's inline bootstrap and the analytics hosts, with no nonce", async () => {
+    const { buildPublicContentSecurityPolicy } = await import("./csp");
+    const policy = buildPublicContentSecurityPolicy(false);
+    const script = policy.split("; ").find((directive) => directive.startsWith("script-src "));
+    expect(script).toBe("script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://connect.facebook.net https://static.cloudflareinsights.com");
+    expect(policy).not.toContain("nonce-");
+    expect(policy).toContain("https://cloudflareinsights.com");
+    expect(policy).toContain("frame-ancestors 'none'");
+    expect(policy).toContain("object-src 'none'");
+    expect(buildPublicContentSecurityPolicy(true)).toContain("unsafe-eval");
+  });
+});

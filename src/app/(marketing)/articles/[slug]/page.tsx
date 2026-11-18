@@ -11,6 +11,11 @@ import { JsonLd, absoluteUrl, breadcrumbLd } from "@/features/marketing/structur
 import { NextStep } from "@/features/marketing/components/next-step";
 import styles from "@/features/marketing/public.module.css";
 
+/** Every article is prerendered at build time and served from the page cache. */
+export function generateStaticParams() {
+  return ARTICLES.map((article) => ({ slug: article.slug }));
+}
+
 export async function generateMetadata({ params }: PageProps<"/articles/[slug]">): Promise<Metadata> {
   const article = articleBySlug((await params).slug);
   if (!article) return {};

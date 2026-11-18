@@ -1,4 +1,3 @@
-import { headers } from "next/headers";
 import { publicAppOrigin } from "@/lib/config/public-origin";
 import { PRO_CHECKOUT_URL, PRO_PRICE_KES } from "@/features/marketing/offer";
 
@@ -7,14 +6,13 @@ type Json = Record<string, unknown>;
 /**
  * Renders schema.org JSON-LD for search engines and AI crawlers.
  *
- * The payload escapes `<` so page data can never close the script element,
- * and the element carries the request nonce so it satisfies the nonce-based
- * Content Security Policy.
+ * The payload escapes `<` so page data can never close the script element.
+ * JSON-LD is a data block, not executed script, so it needs no CSP nonce and
+ * pages using it can be prerendered.
  */
-export async function JsonLd({ data }: { data: Json | Json[] }) {
-  const nonce = (await headers()).get("x-nonce") ?? undefined;
+export function JsonLd({ data }: { data: Json | Json[] }) {
   const graph = Array.isArray(data) ? { "@context": "https://schema.org", "@graph": data } : { "@context": "https://schema.org", ...data };
-  return <script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(graph).replace(/</g, "\\u003c") }} />;
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(graph).replace(/</g, "\\u003c") }} />;
 }
 
 export function absoluteUrl(path: string) {
