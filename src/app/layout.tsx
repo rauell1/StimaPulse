@@ -1,7 +1,6 @@
 import { publicAppOrigin } from "@/lib/config/public-origin";
 import type { Metadata, Viewport } from "next";
 import { Gelasio, Inter } from "next/font/google";
-import { connection } from "next/server";
 import { ConsentAnalytics } from "@/features/privacy-consent/components/ConsentAnalytics";
 import { AdvancedPrivacyConsent } from "@/features/privacy-consent/components/AdvancedPrivacyConsent";
 import { PwaRegister } from "@/features/pwa/pwa-register";
@@ -104,14 +103,14 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  // Nonce CSP is generated for each request. Static HTML cannot carry the
-  // matching nonce, so every page using this layout must render at request time.
-  await connection();
+  // Public pages are prerendered and cached (src/proxy.ts gives them the fixed
+  // public policy). Pages that use the per-request nonce opt in to request-time
+  // rendering in their own layouts (auth, team-invitation, account, dashboard).
   return (
     <html
       lang="en"

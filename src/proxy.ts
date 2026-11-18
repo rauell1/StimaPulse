@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { logger } from "@/lib/observability/logger";
 import { isRscOrActionRequest } from "@/lib/security/request-kind";
-import { buildContentSecurityPolicy } from "@/lib/security/csp";
+import { buildContentSecurityPolicy, buildPublicContentSecurityPolicy } from "@/lib/security/csp";
 
 /**
  * Route protection for /workspace.
@@ -23,6 +23,9 @@ import { buildContentSecurityPolicy } from "@/lib/security/csp";
  * workspace data query is org-scoped behind a resolved session.
  */
 const authMiddleware = auth.middleware({ loginUrl: "/auth/sign-in" });
+
+/** Top-level paths of src/app/(dashboard), which are dynamic, signed-in pages. */
+const DASHBOARD_PREFIXES = ["/workspace", "/account", "/exchange"];
 
 export default async function proxy(request: NextRequest) {
   const nonce = btoa(crypto.randomUUID());
@@ -52,6 +55,21 @@ export default async function proxy(request: NextRequest) {
   const publicEntry = pathname === "/team-invitation" || pathname.startsWith("/auth/");
   const isProtectedRoute = !publicEntry && (isAppDomain || pathname.startsWith("/workspace") || pathname.startsWith("/account"));
   
+  // Public marketing pages are prerendered and cached, so they get the fixed
+  // public policy and no per-request nonce. Sign-in, invitations, the
+  // workspace, account pages and the app domain keep the nonce policy.
+  // Every page under src/app/(dashboard) (for example the signed-in
+  // /exchange RFQ pages) renders per request, so it keeps the nonce policy.
+  const isDashboardPage = DASHBOARD_PREFIXES.some(prefix => pathname === prefix || pathname.startsWith(`${prefix}/`));
+  const usesPublicPolicy = !isAppDomain && !isProtectedRoute && !publicEntry && !isDashboardPage && !pathname.startsWith("/api/");
+  if (usesPublicPolicy) {
+    const publicHeaders = new Headers(request.headers);
+    publicHeaders.set("x-current-path", fullPath);
+    const response = NextResponse.next({ request: { headers: publicHeaders } });
+    response.headers.set("Content-Security-Policy", buildPublicContentSecurityPolicy(process.env.NODE_ENV === "development"));
+    return response;
+  }
+
   if (!isProtectedRoute) {
     const response = NextResponse.next({ request: { headers: requestHeaders } });
     response.headers.set("Content-Security-Policy", policy);

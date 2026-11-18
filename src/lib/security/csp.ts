@@ -18,3 +18,23 @@ export function buildContentSecurityPolicy(nonce: string, isDevelopment: boolean
     "upgrade-insecure-requests",
   ].join("; ");
 }
+
+/**
+ * Policy for the public marketing pages, which are prerendered and served
+ * from the page cache (open-next.config.ts). Cached HTML cannot carry a
+ * per-request nonce, so scripts are limited to this site, its inline
+ * bootstrap code and the analytics hosts instead. Sign-in, the workspace and
+ * account pages keep the nonce policy above (src/proxy.ts).
+ */
+export function buildPublicContentSecurityPolicy(isDevelopment: boolean): string {
+  return buildContentSecurityPolicy("", isDevelopment)
+    .split("; ")
+    .map((directive) => {
+      if (directive.startsWith("script-src ")) {
+        return `script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://connect.facebook.net https://static.cloudflareinsights.com${isDevelopment ? " 'unsafe-eval'" : ""}`;
+      }
+      if (directive.startsWith("connect-src ")) return `${directive} https://cloudflareinsights.com`;
+      return directive;
+    })
+    .join("; ");
+}

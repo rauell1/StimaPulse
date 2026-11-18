@@ -30,7 +30,9 @@
   ],
   // Generated report files (src/lib/storage/report-bucket.ts).
   "r2_buckets": [
-    { "binding": "REPORT_ARTIFACTS", "bucket_name": "stimapulse-report-artifacts" }
+    { "binding": "REPORT_ARTIFACTS", "bucket_name": "stimapulse-report-artifacts" },
+    // Page cache for open-next.config.ts.
+    { "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "stimapulse-next-cache" }
   ],
   "observability": { "enabled": true },
   // Source maps are over Cloudflare's 60 MiB upload limit; Sentry keeps its own copy.
