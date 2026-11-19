@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { solarResourceFor } from "@/domain/solar-resource";
+import { LogoMark } from "@/features/brand/logo";
 import { PublicShell } from "@/features/marketing/components/public-shell";
 import { estimateSolar, kwhFromBill } from "@/features/marketing/solar-estimate";
 import { pageMetadata } from "@/features/marketing/metadata";
-import { BUSINESS_TYPES } from "@/features/marketing/offer";
 import { publicCalculatorTariffs } from "@/features/marketing/solar-estimate-rates";
 import { JsonLd, faqLd, softwareLd, videoLd, webPageLd } from "@/features/marketing/structured-data";
 import { PLANS } from "@/lib/billing/plans";
@@ -35,28 +34,28 @@ const CALCULATOR = "/tools/solar-calculator";
 const steps = [
   {
     title: "Estimate from your bill",
-    text: "Enter your monthly KPLC bill and see the solar size, backup battery and monthly saving in about a minute.",
+    text: "Enter your monthly KPLC bill for solar size, backup and monthly savings.",
     cost: "Free, no account.",
     href: CALCULATOR,
     link: "Open calculator",
   },
   {
     title: "Design your site",
-    text: "Mark your roof or land on the map and choose how the site uses power. You get the equipment, a budget price in KES and a wiring diagram.",
+    text: "Mark your roof or land, pick loads and see equipment with a budget in KES.",
     cost: "Free account.",
     href: "/workspace/studio",
     link: "Open studio",
   },
   {
     title: "Share a proposal",
-    text: "We work out a full year for your site and turn it into a PDF or Word proposal your board or lender can read.",
+    text: "Turn a full-year assessment into a PDF or Word proposal for your board.",
     cost: "Free account.",
     href: "/deliverables",
     link: "See what you get",
   },
   {
     title: "Compare supplier quotes",
-    text: "Send suppliers one request built from your design, then compare their quotes side by side on the same basis.",
+    text: "Send one request from your design and compare their quotes side by side.",
     cost: "Pro plan.",
     href: "/pricing",
     link: "See Pro features",
@@ -71,7 +70,7 @@ const sites = [
   {
     id: "grid",
     title: "Solar on grid power",
-    text: "For sites with a KPLC connection that use most of their power in the day: factories, schools, offices and shops.",
+    text: "For daytime KPLC sites: factories, schools, offices and shops.",
     href: "/workspace/studio?new=1&architecture=grid-tied",
     link: "Plan grid solar",
     typical: [{ label: "factory", template: "tea-factory-100kw" }, { label: "school", template: "school-20kw" }],
@@ -79,7 +78,7 @@ const sites = [
   {
     id: "hybrid",
     title: "Solar with battery backup",
-    text: "For sites that must stay on in a blackout, or have no grid at all: clinics, petrol stations, lodges and farms.",
+    text: "For outage protection or off-grid power: clinics, stations, lodges and farms.",
     href: "/workspace/studio?new=1&architecture=hybrid",
     link: "Plan solar and backup",
     typical: [{ label: "clinic", template: "hospital-50kw" }, { label: "petrol station", template: "petrol-station-15kw" }],
@@ -87,7 +86,7 @@ const sites = [
   {
     id: "pumping",
     title: "Solar water pumping",
-    text: "For boreholes and irrigation: the pump, the panels and the water you can expect each day.",
+    text: "For boreholes and irrigation: pump sizing, panels and daily water output.",
     href: "/workspace/studio?new=1&mode=water-pumping",
     link: "Plan water pumping",
     typical: [{ label: "borehole", template: "water-pumping-15kw" }],
@@ -137,67 +136,66 @@ export default function Home() {
 
   return (
     <PublicShell>
-      <div className={styles.page}>
-        <section className={styles.hero} aria-labelledby="hero-heading">
+      <section className={styles.heroBand} aria-labelledby="hero-heading">
+        <div className={styles.hero}>
           <div>
-            <p className={styles.brandTag}>StimaPulse · Energy planning for Kenya</p>
+            <p className={styles.brandBadge}>
+              <LogoMark size={16} />
+              <span>StimaPulse · Kenya energy planning</span>
+            </p>
             <h1 id="hero-heading">What would solar save your business?</h1>
             <p id="hero-lede" className={styles.lede}>
-              Enter your monthly electricity bill in StimaPulse. In about a minute you see the system you need, what it saves each month and how long it takes to pay back.
+              Enter your monthly KPLC bill in StimaPulse. In about a minute you see the system you need, monthly savings and payback.
             </p>
             <div className={styles.actions}>
               <Link className={styles.primary} href={CALCULATOR}>Try the free calculator <span aria-hidden="true">→</span></Link>
               <Link className={styles.quiet} href="/workspace/studio">Start a design</Link>
             </div>
-            <ul className={styles.reassure}>
+            <ul className={styles.proof}>
               <li>Free, no account</li>
               <li>Reviewed KPLC tariffs</li>
               <li>All 47 Kenyan counties</li>
             </ul>
-            <p className={styles.note}>Built by StimaPulse for Kenyan businesses, schools, clinics, farms and fleets.</p>
           </div>
 
           <figure className={styles.example}>
-            <div className={styles.exampleTop}>
+            <div className={styles.exampleHead}>
               <span>Sample estimate</span>
               <strong>Reviewed KPLC SC3</strong>
             </div>
-            <figcaption>
-              Example: <strong>a shop paying KES {whole(EXAMPLE.billKes)} a month</strong>
-            </figcaption>
-            <dl>
-              <div>
-                <dt>Solar system</dt>
-                <dd>{example.pvKwp.toFixed(1)} kWp<small>{example.panelCount} panels, about {whole(example.roofAreaM2)} m² of roof</small></dd>
+            <div className={styles.exampleBody}>
+              <figcaption>
+                Example: <strong>a shop paying KES {whole(EXAMPLE.billKes)} a month</strong>
+              </figcaption>
+              <dl>
+                <div>
+                  <dt>Solar system</dt>
+                  <dd>{example.pvKwp.toFixed(1)} kWp<small>{example.panelCount} panels, about {whole(example.roofAreaM2)} m² of roof</small></dd>
+                </div>
+                <div>
+                  <dt>Battery backup</dt>
+                  <dd>{example.batteryUsableKwh.toFixed(0)} kWh<small>{EXAMPLE.essentialKw} kW kept on for {EXAMPLE.backupHours} hours</small></dd>
+                </div>
+                <div data-key="saving">
+                  <dt>Saves about</dt>
+                  <dd>KES {whole(example.annualSavingsKes / 12)}<small>a month, on energy charges</small></dd>
+                </div>
+              </dl>
+              <div className={styles.exampleFoot}>
+                <p className={styles.exampleNote}>Calculated with Kenya&apos;s average sunshine. Yours will differ.</p>
+                <Link className={styles.exampleLink} href={CALCULATOR}>Run your bill <span aria-hidden="true">→</span></Link>
               </div>
-              <div>
-                <dt>Battery backup</dt>
-                <dd>{example.batteryUsableKwh.toFixed(0)} kWh<small>{EXAMPLE.essentialKw} kW kept on for {EXAMPLE.backupHours} hours</small></dd>
-              </div>
-              <div data-key="saving">
-                <dt>Saves about</dt>
-                <dd>KES {whole(example.annualSavingsKes / 12)}<small>a month, on energy charges</small></dd>
-              </div>
-            </dl>
-            <div className={styles.exampleFoot}>
-              <p className={styles.exampleNote}>Calculated with Kenya&apos;s average sunshine. Yours will differ.</p>
-              <Link className={styles.exampleLink} href={CALCULATOR}>Run your bill <span aria-hidden="true">→</span></Link>
             </div>
           </figure>
-        </section>
+        </div>
+      </section>
 
-        <nav className={styles.audience} aria-label="Businesses StimaPulse supports">
-          <span>Built for</span>
-          {BUSINESS_TYPES.map((item) => (
-            <Link key={item.href} href={item.href}>{item.label}</Link>
-          ))}
-        </nav>
-
+      <div className={styles.page}>
         <section className={styles.section} aria-labelledby="steps-heading">
           <div className={styles.sectionHead}>
             <div>
-              <h2 id="steps-heading">From your bill to the right supplier</h2>
-              <p className={styles.intro}>Four steps in StimaPulse. Each builds on the last, so nothing you enter is lost on the way.</p>
+              <h2 id="steps-heading" className={styles.sectionHeading}>From your bill to the right supplier</h2>
+              <p className={styles.sectionSub}>Four clear steps in StimaPulse. Stop after any step, or carry everything forward.</p>
             </div>
             <Link className={styles.headLink} href="/how-it-works">How it works <span aria-hidden="true">→</span></Link>
           </div>
@@ -221,14 +219,14 @@ export default function Home() {
         <section className={styles.section} aria-labelledby="sites-heading">
           <div className={styles.sectionHead}>
             <div>
-              <h2 id="sites-heading">Built for your kind of site</h2>
-              <p className={styles.intro}>Pick the setup closest to how your site runs, or load a prefilled business template in the Studio.</p>
+              <h2 id="sites-heading" className={styles.sectionHeading}>Built for your kind of site</h2>
+              <p className={styles.sectionSub}>Start from how your site uses power, or open a prefilled Kenyan business template.</p>
             </div>
             <Link className={styles.headLink} href="/solutions">Explore solutions <span aria-hidden="true">→</span></Link>
           </div>
           <ul className={styles.sites}>
             {sites.map((site) => (
-              <li key={site.title}>
+              <li key={site.title} data-kind={site.id}>
                 <div>
                   <span className={styles.siteIcon} aria-hidden="true">
                     {site.id === "grid" && (
@@ -270,17 +268,10 @@ export default function Home() {
         </section>
 
         <section className={styles.section} aria-labelledby="film-heading">
-          <div className={styles.filmBand}>
-            <div className={styles.filmWrap}>
-              <div>
-                <h2 id="film-heading">See StimaPulse in 37 seconds</h2>
-                <p className={styles.intro}>A short StimaPulse walkthrough that follows one electricity bill from the first estimate to comparing supplier quotes.</p>
-                <ul className={styles.filmPoints}>
-                  <li>NASA POWER monthly solar data by county</li>
-                  <li>Reviewed KPLC tariffs, levies and VAT</li>
-                  <li>Clear assumptions and equipment checks</li>
-                </ul>
-              </div>
+          <div className={styles.mediaFaq}>
+            <div className={styles.filmCard}>
+              <h2 id="film-heading" className={styles.sectionHeading}>See StimaPulse in 37 seconds</h2>
+              <p>Follow one electricity bill from first estimate to comparing supplier quotes.</p>
               <video
                 className={styles.film}
                 controls
@@ -294,68 +285,31 @@ export default function Home() {
                 <track kind="captions" src="/visuals/video/stimapulse-film.en.vtt" srcLang="en" label="English" default />
               </video>
             </div>
-          </div>
 
-          <div className={styles.shotsGrid}>
-            <figure className={styles.shotCard}>
-              <div className={styles.shotFrame}>
-                <Image
-                  className={styles.shotImage}
-                  src="/visuals/shots/system.jpg"
-                  alt="StimaPulse Studio view showing recommended panels, inverter, battery and equipment compatibility checks"
-                  width={1440}
-                  height={900}
-                />
-              </div>
-              <figcaption>
-                <strong>Equipment &amp; compatibility checks</strong>
-                <span>See exact panel, inverter and battery pairings with Pass or Review checks before buying.</span>
-              </figcaption>
-            </figure>
-            <figure className={styles.shotCard}>
-              <div className={styles.shotFrame}>
-                <Image
-                  className={styles.shotImage}
-                  src="/visuals/shots/results.jpg"
-                  alt="StimaPulse results view showing upfront cost, yearly savings, payback period and visible assumptions"
-                  width={1440}
-                  height={900}
-                />
-              </div>
-              <figcaption>
-                <strong>Savings, payback &amp; limits in the open</strong>
-                <span>Every estimate shows upfront cost, yearly savings and what still needs checking on site.</span>
-              </figcaption>
-            </figure>
-          </div>
-        </section>
-
-        <section className={styles.section} aria-labelledby="home-faq-heading">
-          <div className={styles.faqGrid}>
             <div>
-              <h2 id="home-faq-heading">Questions about StimaPulse</h2>
-              <p className={styles.intro}>Plain answers on how StimaPulse works, what is free, and where the Kenyan data comes from.</p>
-              <div className={styles.faqLinks}>
-                <Link className={styles.headLink} href="/guides">Browse guides <span aria-hidden="true">→</span></Link>
-                <Link className={styles.headLink} href="/methodology">Methodology <span aria-hidden="true">→</span></Link>
+              <h2 id="home-faq-heading" className={styles.sectionHeading}>Questions about StimaPulse</h2>
+              <div className={styles.faqList}>
+                {homeFaqs.map((faq) => (
+                  <details key={faq.question}>
+                    <summary>{faq.question}</summary>
+                    <p>{faq.answer}</p>
+                  </details>
+                ))}
               </div>
-            </div>
-            <div className={styles.faqList}>
-              {homeFaqs.map((faq) => (
-                <details key={faq.question}>
-                  <summary>{faq.question}</summary>
-                  <p>{faq.answer}</p>
-                </details>
-              ))}
+              <div className={styles.faqLinks}>
+                <Link className={styles.headLink} href="/guides">Guides</Link>
+                <Link className={styles.headLink} href="/methodology">Methodology</Link>
+                <Link className={styles.headLink} href="/pricing">Pricing</Link>
+              </div>
             </div>
           </div>
         </section>
 
         <section className={styles.closing} aria-labelledby="final-heading">
           <div>
-            <h2 id="final-heading">Start with this month&apos;s bill on StimaPulse</h2>
+            <h2 id="final-heading" className={styles.sectionHeading}>Start with this month&apos;s bill on StimaPulse</h2>
             <p>
-              One minute and no account on StimaPulse. The Free plan saves {PLANS.free.calculationsPerMonth} calculations a month; Pro adds supplier quote comparison and bankable reports.
+              One minute and no account. Free saves {PLANS.free.calculationsPerMonth} calculations a month; Pro adds supplier quote comparisons and bankable reports.
             </p>
           </div>
           <div className={styles.actions}>
