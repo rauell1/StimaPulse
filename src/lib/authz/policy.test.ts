@@ -64,7 +64,6 @@ const EXPECTED: Record<OrganizationRole, Action[]> = {
     "optimization.request",
     "fleet.manage",
     "finance.manage",
-    "procurement.manage",
     "telemetry.manage",
   ],
   admin: [
@@ -95,7 +94,6 @@ const EXPECTED: Record<OrganizationRole, Action[]> = {
     "optimization.request",
     "fleet.manage",
     "finance.manage",
-    "procurement.manage",
     "telemetry.manage",
     "organization.update",
     "organization.members.manage",
@@ -134,7 +132,6 @@ const EXPECTED: Record<OrganizationRole, Action[]> = {
     "optimization.request",
     "fleet.manage",
     "finance.manage",
-    "procurement.manage",
     "telemetry.manage",
     "organization.update",
     "organization.members.manage",

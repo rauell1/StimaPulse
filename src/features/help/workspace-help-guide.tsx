@@ -19,10 +19,10 @@ const HELP_SECTIONS: HelpSection[] = [
   {
     id: "design-studio-journey",
     category: "Design Studio",
-    title: "5-Step Project Journey & Design Studio",
+    title: "3-Step Project Journey & Design Studio",
     badge: "Workflow",
     summary:
-      "Every project follows one five-step journey: 1. Design (Visual Studio), 2. Details (Full Assessment), 3. Results (8,760h Simulation), 4. Proposal (Client PDF/Word/Video), and 5. Quotes (Supplier RFQ).",
+      "Every project follows one three-step journey: 1. Design (site, power use and system in the Design Studio), 2. Results (8,760h simulation), and 3. Proposal (client PDF, Word or video).",
     definitions: [
       {
         term: "Roof & Land Polygon Sizing",
@@ -38,11 +38,6 @@ const HELP_SECTIONS: HelpSection[] = [
         term: "Single-Line Diagram (SLD)",
         meaning:
           "Generated in Step 7 of the Design Studio: an IEC 60364-7-712 electrical schematic with string Voc/MPPT checks, DC/AC cable sizing, breaker ratings, and downloadable SVG/PDF sheets.",
-      },
-      {
-        term: "One-Click Supplier RFQ",
-        meaning:
-          "Converts the sized Bill of Materials (panels, inverters, batteries, protection gear) into a blind Request for Quotation so suppliers can bid on exact quantities.",
       },
     ],
     proTip:
@@ -243,22 +238,17 @@ const HELP_SECTIONS: HelpSection[] = [
     suggestedPrompt: "Why does the battery prioritize discharging during peak commercial tariff hours instead of flat baseload?",
   },
   {
-    id: "proposals-rfqs",
-    category: "Proposals & RFQs",
-    title: "Client Proposals & Supplier RFQs",
+    id: "proposals",
+    category: "Proposals",
+    title: "Client Proposals",
     badge: "Commercial",
     summary:
-      "Generates commercial-grade customer proposals and transparent Bill of Materials (BOM) quotations ready for procurement on StimaPulse Exchange.",
+      "Generates commercial-grade customer proposals with a transparent Bill of Materials (BOM) quotation the client can review and take to suppliers.",
     definitions: [
       {
         term: "Itemized Breakdown",
         meaning:
           "Transparent equipment, engineering, balance of plant, logistics, and installation cost categories without hidden margins.",
-      },
-      {
-        term: "Supplier Request for Quote (RFQ)",
-        meaning:
-          "Standardized specification package dispatched to pre-qualified regional solar and battery suppliers for competitive bidding.",
       },
     ],
     proTip:

@@ -13,7 +13,6 @@ import {
   requestOptimizationStudyAction,
   createFleetAssetAction,
   createFinanceCaseAction,
-  createRfqAction,
   createTelemetryConnectionAction,
 } from "@/features/decision-platform/actions";
 
@@ -130,29 +129,6 @@ export function FinanceCaseForm({
           <label>Yearly income ({currency ?? "choose a project"})<input key={`${scenarioId}-income`} name="annualRevenue" type="number" inputMode="decimal" min="0" step={amountStep} required /><FieldError name="annualRevenue" /></label>
           <label>Yearly running costs ({currency ?? "choose a project"})<input key={`${scenarioId}-running`} name="annualOperatingCost" type="number" inputMode="decimal" min="0" step={amountStep} required /><FieldError name="annualOperatingCost" /></label>
           <button className="primary-button" disabled={!hasScenarios || !currency || pending} type="submit">{pending ? "Evaluating…" : "Check project costs"}</button>
-        </>
-      )}
-    </FormWithState>
-  );
-}
-
-export function RfqForm({
-  selectedScenarioId,
-  hasScenarios,
-  scenarioOptions,
-}: {
-  selectedScenarioId: string | undefined;
-  hasScenarios: boolean;
-  scenarioOptions: Array<{ id: string; name: string; siteName?: string; countryCode?: string }>;
-}) {
-  return (
-    <FormWithState action={createRfqAction} successMessage="Supplier request saved as a draft." className="settings-form">
-      {(pending) => (
-        <>
-          <label>Project option<select name="scenarioId" defaultValue={selectedScenarioId} required disabled={!hasScenarios}><SelectOptions options={scenarioOptions} /></select><FieldError name="scenarioId" /></label>
-          <label>Request title<input name="title" required placeholder="For example: 50 kW rooftop system" /><FieldError name="title" /></label>
-          <label>Quote currency<select name="currency" required defaultValue="KES"><CurrencyOptions /></select><FieldError name="currency" /></label>
-          <button className="primary-button" disabled={!hasScenarios || pending} type="submit">{pending ? "Creating…" : "Prepare supplier request"}</button>
         </>
       )}
     </FormWithState>

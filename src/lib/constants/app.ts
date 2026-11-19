@@ -38,7 +38,6 @@ export const ROUTES = {
   WORKSPACE: "/workspace",
   ACCOUNT: "/account",
   DELIVERABLES: "/deliverables",
-  EXCHANGE: "/exchange",
 } as const;
 
 /**

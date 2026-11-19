@@ -228,8 +228,6 @@ body:has(.studio-page) .assistant-trigger{bottom:96px}
 .studio-table td:last-child,.studio-table th:last-child{text-align:right;white-space:nowrap}
 .studio-table td small{display:block;color:var(--muted)}
 .studio-table tfoot th,.studio-table tfoot td{font-weight:800}
-.studio-tender-lines{display:grid;gap:6px;max-height:280px;margin:0;padding:0;overflow:auto;list-style:none}
-.studio-tender-lines .studio-check{font-size:var(--text-xs)}
 
 .studio-assessment{display:grid;gap:14px;padding:16px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface-muted)}
 .studio-assessment-header{display:flex;gap:16px;align-items:center}

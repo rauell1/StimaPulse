@@ -1,13 +1,12 @@
 /** The task sections of the quotes and costs page, one per tab. */
 
 import Link from "next/link";
-import { deleteFinanceCaseAction, deleteFleetAssetAction, deleteMarketDataAction, deleteRfqAction, deleteTelemetryConnectionAction } from "@/features/decision-platform/actions";
+import { deleteFinanceCaseAction, deleteFleetAssetAction, deleteMarketDataAction, deleteTelemetryConnectionAction } from "@/features/decision-platform/actions";
 import type { getDecisionPlatformSummary, listAuditHistory } from "@/features/decision-platform/queries";
-import { FinanceCaseForm, FleetAssetForm, MarketDataForm, OptimizationRequestForm, RfqForm, TelemetryConnectionForm } from "@/features/workspace/components/delivery-forms";
+import { FinanceCaseForm, FleetAssetForm, MarketDataForm, OptimizationRequestForm, TelemetryConnectionForm } from "@/features/workspace/components/delivery-forms";
 import { MarketDataResubmitForm } from "@/features/workspace/components/market-data-resubmit-form";
 import { MarketDataReviewControls } from "@/features/workspace/components/market-data-review-controls";
 import { RecordDeleteButton } from "@/features/workspace/components/record-delete-button";
-import { SupplierInviteControls } from "@/features/workspace/components/supplier-invite-controls";
 import { RecordDetails, StatusBadge, financePayload } from "./record-details";
 
 /** This option's records first; the rest of the organization's are folded under "Other options". */
@@ -171,65 +170,6 @@ export function FinanceSection({ summary, history, selectedScenarioId, hasScenar
                 <RecordDetails history={history[item.id] ?? []} payload={financePayload(item)} />
               </li>
             ))}
-          </ul>
-        );
-        return <>{mine.length > 0 && list(mine)}<OtherOptions count={others.length}>{list(others)}</OtherOptions></>;
-      })()}
-    </section>
-  );
-}
-
-export function ProcurementSection({ summary, history, selectedScenarioId, hasScenarios }: Pick<SectionProps, "summary" | "history" | "selectedScenarioId" | "hasScenarios">) {
-  return (
-    <section className="settings-card" id="procurement">
-      <p className="eyebrow">Procurement</p><h2>Request supplier quotes</h2>
-      <RfqForm
-        selectedScenarioId={selectedScenarioId}
-        hasScenarios={hasScenarios}
-        scenarioOptions={summary.scenarioOptions}
-      />
-      {(() => {
-        const [mine, others] = splitByOption(summary.recentRfqs, selectedScenarioId);
-        const list = (items: typeof mine) => (
-          <ul className="settings-records">
-          {items.map((rfq) => (
-            <li key={rfq.id}>
-              <div className="settings-record-row">
-                <span><strong>{rfq.title}</strong> · {rfq.scenarioName} · {rfq.evaluationCurrency}</span>
-                <span className="settings-record-side">
-                  <StatusBadge status={rfq.status} />
-                  <RecordDeleteButton action={deleteRfqAction} recordId={rfq.id} confirmMessage="Delete this supplier request? This cannot be undone." />
-                </span>
-              </div>
-              <RecordDetails history={history[rfq.id] ?? []} payload={{ status: rfq.status, lines: rfq.lines }} />
-              
-              {summary.recentSupplierQuotes.filter(q => q.rfqId === rfq.id).length > 0 && (
-                <div className="rfq-quotes">
-                  <h5>Submitted Quotations</h5>
-                  <table className="report-table">
-                    <thead>
-                      <tr>
-                        <th>Received At</th>
-                        <th>Currency</th>
-                        <th>Total Amount</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {summary.recentSupplierQuotes.filter(q => q.rfqId === rfq.id).map(quote => (
-                        <tr key={quote.id}>
-                          <td>{new Date(quote.submittedAt).toLocaleDateString()}</td>
-                          <td>{quote.currency}</td>
-                          <td>{/* Assumes quote has a totalPrice field */ ((quote.quote as Record<string, unknown>)?.totalPrice as number)?.toLocaleString() ?? "View details"}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-
-              {rfq.status !== 'closed' && rfq.status !== 'awarded' && <SupplierInviteControls rfqId={rfq.id} />}
-            </li>
-          ))}
           </ul>
         );
         return <>{mine.length > 0 && list(mine)}<OtherOptions count={others.length}>{list(others)}</OtherOptions></>;

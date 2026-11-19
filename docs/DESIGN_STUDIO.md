@@ -3,7 +3,7 @@
 `/workspace/studio` ("Design studio" in the workspace sidebar) lets a planner
 draw a site on a map, describe how power is used, and get a suggested solar,
 battery and inverter system with savings, a design grade, a sensitivity
-tornado, a single-line wiring diagram and a one-click supplier quote request.
+tornado and a single-line wiring diagram.
 
 It was built against the "StimaPulse Studio" handover brief, benchmarked on
 two Prosili mini-grid reports and one Prosili SLD export, on top of the
@@ -35,7 +35,6 @@ county-smart sunshine, a calmer stepper and a phone layout.
 | Design grade (six sub-scores, A to F) | `src/domain/design-assessment.ts` | Linear scales stated next to every score. |
 | Sensitivity tornado | `src/domain/sensitivity.ts`, `components/sensitivity-tornado.tsx` | One input at a time; NPV, payback and cost per solar kWh. |
 | Single-line diagram | `sld.ts`, `sld-export.ts`, `components/single-line-diagram.tsx` | One layout for screen, SVG, vector PDF, proposal PDF and Word. |
-| Supplier quote request from the equipment list | `bom-rfq.ts`, `src/features/suppliers/studio-tender.ts`, `components/tender-panel.tsx` | Creates a draft RFQ on an existing project; prices are never sent. |
 | Saved runs and proposals | `src/features/workspace/run-engineering-review.ts`, `src/lib/reports/engineering-review-sections.ts`, `word-document.ts`, `figures.ts` | Authoritative runs save the grade and sensitivity; PDF and Word show them with the SLD and tornado. |
 
 ## Not done yet
@@ -190,19 +189,14 @@ item says what is missing, why it matters, and where the work would go.
    tables and plain summaries but not the SLD or tornado drawings; PDF and
    Word do.
 
-### 6. Supplier quotes
+### 6. Supplier quotes (removed)
 
-1. **Invitations are still a second step.** The Studio saves a draft request;
-   suppliers are invited from Quotes and costs, Procurement. There is no
-   supplier directory or "verified East African distributors" picker in the
-   Studio, and no closing date is set.
-2. **Needs an existing project.** A request must be attached to a project
-   option; with no projects the panel links to Projects instead.
-3. **Pro only.** It follows the existing `procurement.manage` permission and
-   plan gate.
-4. **Generic lines for balance of system.** Mounting, protection and cabling
-   lines carry a scope description rather than full technical
-   specifications.
+The one-click supplier quote request, supplier invitations and the
+`/exchange` quote pages were removed on 2026-11-19, together with the
+`procurement.manage` permission. The `procurement_rfqs`,
+`supplier_invitations` and `supplier_quotes` tables are kept, unused, so
+existing records are not lost; dropping them needs a separate, reviewed
+migration.
 
 ### 7. Documentation and product copy
 

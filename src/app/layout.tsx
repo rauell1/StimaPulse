@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     default: "StimaPulse | Energy decisions for businesses",
     template: "%s",
   },
-  description: "Size solar PV, batteries and EV charging, compare options against KPLC tariffs, and prepare proposals and supplier comparisons for Kenya and Africa.",
+  description: "Size solar PV, batteries and EV charging, compare options against KPLC tariffs, and prepare client proposals for Kenya and Africa.",
   applicationName: "StimaPulse",
   keywords: [
     "solar planning software",
@@ -81,7 +81,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "StimaPulse | Energy decisions for businesses",
-    description: "Size solar PV, batteries and EV charging, compare options against KPLC tariffs, and prepare proposals and supplier comparisons for Kenya and Africa.",
+    description: "Size solar PV, batteries and EV charging, compare options against KPLC tariffs, and prepare client proposals for Kenya and Africa.",
     url: "/",
     siteName: "StimaPulse",
     images: [
@@ -98,7 +98,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "StimaPulse | Energy decisions for businesses",
-    description: "Size solar PV, batteries and EV charging, compare options against KPLC tariffs, and prepare proposals and supplier comparisons for Kenya and Africa.",
+    description: "Size solar PV, batteries and EV charging, compare options against KPLC tariffs, and prepare client proposals for Kenya and Africa.",
     images: ["/og-image.png"],
   },
 };

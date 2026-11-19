@@ -5,9 +5,8 @@ import { DegradedNotice } from "@/features/workspace/components/degraded-notice"
 import { defaultDraft } from "@/features/workspace/plan-draft";
 import { getWorkspaceContext, listSites } from "@/features/workspace/queries";
 import { safeQuery } from "@/features/workspace/safe-query";
-import { listScenarios, getScenario } from "@/features/workspace/scenario-queries";
+import { getScenario } from "@/features/workspace/scenario-queries";
 import { loadSizingCatalog } from "@/features/workspace/sizing-catalog-source";
-import { can } from "@/lib/authz/policy";
 import { getCustomer } from "@/features/customers/queries";
 import { studioPrefillFromQuery } from "@/features/studio/prefill";
 import { z } from "zod";
@@ -51,7 +50,6 @@ export default async function StudioPage({
     safeQuery("studio data", () =>
       Promise.all([
         loadSizingCatalog(organization.id, "KE"),
-        listScenarios(organization.id, null, 50),
         listApprovedTariffs(organization.id),
       ]),
     ),
@@ -68,7 +66,7 @@ export default async function StudioPage({
 
   if (!data.ok) return <DegradedNotice />;
 
-  const [catalog, scenarioPage, approvedTariffs] = data.data;
+  const [catalog, approvedTariffs] = data.data;
   const loadedProject = scenarioLookup?.ok && scenarioLookup.data
     ? {
         id: scenarioLookup.data.id,
@@ -102,27 +100,12 @@ export default async function StudioPage({
   const defaultBaseDraft = { ...defaultDraft(), offPeakPriceMajor: rate, peakPriceMajor: rate };
   const initialDraft = loadedProject?.draft ? { ...defaultBaseDraft, ...loadedProject.draft } : defaultBaseDraft;
 
-  const canTender = can(
-    {
-      authUserId: context.authUserId,
-      organizationId: organization.id,
-      role: organization.role,
-      planTier: organization.planTier,
-      planExpiresAt: organization.planExpiresAt,
-      permanentEnterpriseAccess: organization.permanentEnterpriseAccess,
-    },
-    "procurement.manage",
-    { organizationId: organization.id },
-  );
-
   return (
     <main className="studio-page">
       <h1 className="sr-only">Design a solar system</h1>
       <StudioWorkbench
         initialDraft={initialDraft}
         catalog={catalog}
-        scenarios={scenarioPage.items.map(item => ({ id: item.id, name: item.name, siteName: item.siteName }))}
-        canTender={canTender}
         organizationName={organization.name}
         customer={customer}
         loadedProject={loadedProject}
