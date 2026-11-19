@@ -34,7 +34,6 @@ export function organizationLd(): Json {
       height: 512,
     },
     description: "StimaPulse is planning and decision software for solar PV, battery storage, solar water pumping and EV charging infrastructure in Kenya and across Africa.",
-    sameAs: ["https://github.com/rauell1/stimapulse"],
     areaServed: [{ "@type": "Country", name: "Kenya" }, { "@type": "Place", name: "Africa" }],
     knowsAbout: ["Solar PV system sizing", "Battery energy storage", "EV charging infrastructure", "Electricity tariffs in Kenya", "Solar water pumping", "Commercial and industrial solar"],
     contactPoint: [
