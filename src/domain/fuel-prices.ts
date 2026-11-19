@@ -23,8 +23,18 @@ export interface FuelPriceCycle {
 
 export const EPRA_NAIROBI_PUMP_PRICES: readonly FuelPriceCycle[] = [
   {
-    effectiveFrom: "2026-10-15",
+    effectiveFrom: "2026-11-15",
     effectiveTo: null,
+    superPetrolMinor: 22696,
+    dieselMinor: 22776,
+    keroseneMinor: 21987,
+    sourceTitle: "EPRA pump price review, 15 November to 14 December 2026",
+    sourceUrl: "https://www.epra.go.ke/services/petroleum/petroleum-prices/",
+    lastReviewed: "2026-11-19",
+  },
+  {
+    effectiveFrom: "2026-10-15",
+    effectiveTo: "2026-11-14",
     superPetrolMinor: 22696,
     dieselMinor: 22776,
     keroseneMinor: 21987,

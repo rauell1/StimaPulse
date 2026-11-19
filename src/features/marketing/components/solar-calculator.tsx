@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { studioHrefWith } from "@/features/studio/prefill";
-import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { ESTIMATE_ASSUMPTIONS, EV_TYPES, estimateSolar, kwhFromBill, type EvTypeId, type TariffRates } from "../solar-estimate";
 import { COUNTIES } from "../counties";
 import styles from "../public.module.css";
@@ -12,6 +12,13 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 const kes = (value: number) => `KES ${Math.round(value).toLocaleString("en-KE")}`;
 const num = (value: number, digits = 0) => value.toLocaleString("en-KE", { minimumFractionDigits: digits, maximumFractionDigits: digits });
 const parse = (value: string) => { const n = Number(value.replace(/,/g, "")); return Number.isFinite(n) ? n : 0; };
+const subscribeNoop = () => () => {};
+const readUrlBill = () => {
+  const raw = new URLSearchParams(window.location.search).get("bill");
+  if (!raw) return null;
+  const value = Number(raw.replace(/[^0-9]/g, ""));
+  return Number.isFinite(value) && value >= 500 && value <= 50_000_000 ? String(Math.round(value)) : null;
+};
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: (id: string) => ReactNode }) {
   const id = useId();
@@ -51,8 +58,10 @@ export function SolarCalculator({ tariffs, defaultTariff, monthlyPeakSunHours, r
   /** Names the solar data behind the estimate in the footnote, e.g. a county's modelled resource. */
   resourceLabel?: string; heading?: string;
 }) {
+  const urlBill = useSyncExternalStore(subscribeNoop, readUrlBill, () => null);
   const [inputMode, setInputMode] = useState<"bill" | "kwh">("bill");
-  const [bill, setBill] = useState(start.bill ?? "15000");
+  const [billOverride, setBill] = useState<string | null>(null);
+  const bill = billOverride ?? urlBill ?? start.bill ?? "15000";
   const [kwh, setKwh] = useState("500");
   const [tariffSlug, setTariffSlug] = useState(defaultTariff);
   const [countySlug, setCountySlug] = useState(start.countySlug ?? "");

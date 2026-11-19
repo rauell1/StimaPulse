@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { latestFuelPrices } from "@/domain/fuel-prices";
 import { solarResourceFor } from "@/domain/solar-resource";
+import { APPROVED_REGIONAL_TARIFFS } from "@/domain/tariffs";
 import { LogoMark } from "@/features/brand/logo";
+import { formatArticleDate } from "@/features/marketing/articles";
+import { HomeFilmPlayer } from "@/features/marketing/components/home-film-player";
 import { PublicShell } from "@/features/marketing/components/public-shell";
 import { estimateSolar, kwhFromBill } from "@/features/marketing/solar-estimate";
 import { pageMetadata } from "@/features/marketing/metadata";
@@ -133,6 +137,9 @@ export default function Home() {
     rates,
     monthlyPeakSunHours,
   );
+  const tariffReviewed = APPROVED_REGIONAL_TARIFFS.map((profile) => profile.lastReviewed).sort().at(-1);
+  const fuelCycle = latestFuelPrices();
+  const monthlySavingLabel = `KES ${whole(example.annualSavingsKes / 12)}`;
 
   return (
     <PublicShell>
@@ -178,24 +185,65 @@ export default function Home() {
                 </div>
                 <div data-key="saving">
                   <dt>Saves about</dt>
-                  <dd>KES {whole(example.annualSavingsKes / 12)}<small>a month, on energy charges</small></dd>
+                  <dd>{monthlySavingLabel}<small>a month, on energy charges</small></dd>
                 </div>
               </dl>
-              <div className={styles.exampleFoot}>
-                <p className={styles.exampleNote}>Calculated with Kenya&apos;s average sunshine. Yours will differ.</p>
-                <Link className={styles.exampleLink} href={CALCULATOR}>Run your bill <span aria-hidden="true">→</span></Link>
-              </div>
+              <form action={CALCULATOR} method="get" className={styles.quickBill}>
+                <label htmlFor="hero-bill" className="sr-only">Your monthly KPLC bill in KES</label>
+                <input
+                  id="hero-bill"
+                  name="bill"
+                  type="number"
+                  min={500}
+                  max={50000000}
+                  step={500}
+                  inputMode="numeric"
+                  placeholder="Your monthly bill in KES (e.g. 60000)"
+                />
+                <button type="submit">Estimate <span aria-hidden="true">→</span></button>
+              </form>
+              <p className={styles.exampleNote}>Calculated with Kenya&apos;s average sunshine. Yours will differ.</p>
             </div>
           </figure>
         </div>
       </section>
+
+      <div className={styles.provenanceBar}>
+        <ul className={styles.provenance} aria-label="Verified Kenyan data sources">
+          <li>
+            <strong>KPLC tariffs</strong>
+            <span>
+              DC, SC, CI1 to CI5 &amp; EV{tariffReviewed ? ` · Reviewed ${formatArticleDate(tariffReviewed)}` : ""} ·{" "}
+              <Link href="/kenya-electricity-tariffs">Rates</Link>
+            </span>
+          </li>
+          <li>
+            <strong>NASA POWER irradiance</strong>
+            <span>
+              30-year monthly solar data · <Link href="/solar">All 47 counties</Link>
+            </span>
+          </li>
+          <li>
+            <strong>EPRA fuel cycle</strong>
+            <span>
+              Diesel KES {(fuelCycle.dieselMinor / 100).toFixed(2)}/L · From {formatArticleDate(fuelCycle.effectiveFrom)}
+            </span>
+          </li>
+          <li>
+            <strong>Transparent assumptions</strong>
+            <span>
+              Equipment checks &amp; limits shown · <Link href="/methodology">Methodology</Link>
+            </span>
+          </li>
+        </ul>
+      </div>
 
       <div className={styles.page}>
         <section className={styles.section} aria-labelledby="steps-heading">
           <div className={styles.sectionHead}>
             <div>
               <h2 id="steps-heading" className={styles.sectionHeading}>From your bill to the right supplier</h2>
-              <p className={styles.sectionSub}>Four clear steps in StimaPulse. Stop after any step, or carry everything forward.</p>
+              <p className={styles.sectionSub}>Four clear steps. Stop after any step, or carry everything forward.</p>
             </div>
             <Link className={styles.headLink} href="/how-it-works">How it works <span aria-hidden="true">→</span></Link>
           </div>
@@ -205,7 +253,7 @@ export default function Home() {
                 <div>
                   <div className={styles.stepTop}>
                     <span className={styles.stepNum} aria-hidden="true">{index + 1}</span>
-                    <span className={styles.stepCost}>{step.cost}</span>
+                    <span className={styles.stepCost}>{step.cost.replace(/\.$/, "")}</span>
                   </div>
                   <h3>{step.title}</h3>
                   <p>{step.text}</p>
@@ -261,7 +309,10 @@ export default function Home() {
                     .
                   </p>
                 </div>
-                <Link className={styles.siteLink} href={site.href}>{site.link} <span aria-hidden="true">→</span></Link>
+                <div className={styles.siteFoot}>
+                  <Link className={styles.siteLink} href={site.href}>{site.link} <span aria-hidden="true">→</span></Link>
+                  <span className={styles.accountCue}>Free account</span>
+                </div>
               </li>
             ))}
           </ul>
@@ -272,25 +323,19 @@ export default function Home() {
             <div className={styles.filmCard}>
               <h2 id="film-heading" className={styles.sectionHeading}>See StimaPulse in 37 seconds</h2>
               <p>Follow one electricity bill from first estimate to comparing supplier quotes.</p>
-              <video
-                className={styles.film}
-                controls
-                preload="none"
-                playsInline
-                poster="/visuals/video/stimapulse-film-poster.jpg"
-                aria-label="StimaPulse in 37 seconds: from an electricity bill to supplier quotes"
-              >
-                <source src="/visuals/video/stimapulse-film.webm" type="video/webm" />
-                <source src="/visuals/video/stimapulse-film.mp4" type="video/mp4" />
-                <track kind="captions" src="/visuals/video/stimapulse-film.en.vtt" srcLang="en" label="English" default />
-              </video>
+              <HomeFilmPlayer
+                billLabel={`Bill: KES ${whole(EXAMPLE.billKes)}/mo`}
+                pvLabel={`${example.pvKwp.toFixed(1)} kWp`}
+                batteryLabel={`${example.batteryUsableKwh.toFixed(0)} kWh`}
+                savingsLabel={monthlySavingLabel}
+              />
             </div>
 
             <div>
               <h2 id="home-faq-heading" className={styles.sectionHeading}>Questions about StimaPulse</h2>
               <div className={styles.faqList}>
-                {homeFaqs.map((faq) => (
-                  <details key={faq.question}>
+                {homeFaqs.map((faq, index) => (
+                  <details key={faq.question} open={index === 0}>
                     <summary>{faq.question}</summary>
                     <p>{faq.answer}</p>
                   </details>
