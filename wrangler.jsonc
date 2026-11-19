@@ -34,6 +34,16 @@
     // Page cache for open-next.config.ts.
     { "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "stimapulse-next-cache" }
   ],
+  // Preview deployments (`wrangler preview`, Cloudflare preview builds) use their own
+  // buckets so a preview can never read or overwrite live report files or the live page
+  // cache. Both expire objects automatically (cache after 7 days, artifacts after 14).
+  "previews": {
+    "r2_buckets": [
+      { "binding": "REPORT_ARTIFACTS", "bucket_name": "stimapulse-preview-report-artifacts" },
+      { "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "stimapulse-preview-next-cache" }
+    ],
+    "placement": { "mode": "smart" }
+  },
   "observability": { "enabled": true },
   // Source maps are over Cloudflare's 60 MiB upload limit; Sentry keeps its own copy.
   "upload_source_maps": false
