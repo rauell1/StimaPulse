@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Runs before `next build` (npm "prebuild"). On Cloudflare Workers Builds,
-// which deploys every push to main, this stops a deploy when lint, types or
-// unit tests fail, so production keeps the last good version. It does nothing
-// on local builds, where these checks are run by hand or by CI.
+// which deploys every push to main, this stops a deploy when lint or unit
+// tests fail (type errors are caught by `next build` itself), so production
+// keeps the last good version. It does nothing on local builds, where these
+// checks are run by hand or by CI.
 //
 // Escape hatch for an urgent fix: set SKIP_PREBUILD_CHECKS=1 as a build
 // variable in the Cloudflare dashboard, then remove it again afterwards.
@@ -20,14 +21,22 @@ if (!onCloudflareBuild && !forced) process.exit(0);
 
 // Unit tests must never reach a real database from the build machine, even if
 // a test database variable was added to the build environment by mistake.
-const testEnv = { ...process.env, CI: "1" };
+// CI is left unset on purpose: vitest.config.ts limits CI runs to 2 workers,
+// and the build machine is faster with every core.
+const testEnv = { ...process.env };
+delete testEnv.CI;
 for (const name of Object.keys(testEnv)) {
   if (/^(TEST_|LOCAL_POSTGRES|ACCESS_INVITES_TEST_)/.test(name) || /_TEST_DATABASE_URL$/.test(name)) delete testEnv[name];
 }
 
+// No separate typecheck: `next build`, which runs right after this, type-checks
+// the project and fails the build on any type error.
+// ESLint results are cached in .next/cache, which Workers Builds keeps between
+// builds, so only changed files are linted again. The content strategy is
+// needed because every build starts from a fresh clone with new timestamps.
 const steps = [
-  ["Lint", ["run", "lint"], process.env],
-  ["Typecheck", ["run", "typecheck"], process.env],
+  ["Lint", ["exec", "--", "eslint", "--max-warnings=0", "--cache", "--cache-strategy", "content", "--cache-location", ".next/cache/eslint/", "."], process.env],
+  ["Dash check", ["run", "check:dashes"], process.env],
   ["Unit tests", ["exec", "--", "vitest", "run"], testEnv],
 ];
 
