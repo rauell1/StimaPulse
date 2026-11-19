@@ -5,10 +5,7 @@ import { LogoMark } from "@/features/brand/logo";
 import styles from "@/features/marketing/home-calm.module.css";
 
 interface HomeFilmPlayerProps {
-  billLabel: string;
-  pvLabel: string;
-  batteryLabel: string;
-  savingsLabel: string;
+  summary: string;
 }
 
 function startPlayback(video: HTMLVideoElement | null) {
@@ -21,15 +18,10 @@ function startPlayback(video: HTMLVideoElement | null) {
 }
 
 /**
- * Light branded video preview that stays synced with the homepage's live
- * sample calculation and mounts the 37-second film only when clicked.
+ * Light video preview card matching the homepage palette and mounting the
+ * 37-second film only when clicked.
  */
-export function HomeFilmPlayer({
-  billLabel,
-  pvLabel,
-  batteryLabel,
-  savingsLabel,
-}: HomeFilmPlayerProps) {
+export function HomeFilmPlayer({ summary }: HomeFilmPlayerProps) {
   const [playing, setPlaying] = useState(false);
 
   if (playing) {
@@ -61,35 +53,22 @@ export function HomeFilmPlayer({
           <LogoMark size={16} />
           <span>StimaPulse</span>
         </span>
-        <span className={styles.filmBillChip}>{billLabel}</span>
+        <span>0:37 · Captioned</span>
       </span>
 
-      <span className={styles.filmPreviewBody}>
+      <span className={styles.filmCenter}>
         <span className={styles.filmPlayCircle} aria-hidden="true">
           <svg viewBox="0 0 24 24">
             <polygon points="8,5 20,12 8,19" />
           </svg>
         </span>
-        <span className={styles.filmMetrics}>
-          <span>
-            <small>Solar</small>
-            <strong>{pvLabel}</strong>
-          </span>
-          <span>
-            <small>Backup</small>
-            <strong>{batteryLabel}</strong>
-          </span>
-          <span data-accent="saving">
-            <small>Monthly saving</small>
-            <strong>{savingsLabel}</strong>
-          </span>
+        <span>
+          <span className={styles.filmTitle}>Watch the walkthrough</span>
+          <span className={styles.filmMeta}>{summary}</span>
         </span>
       </span>
 
-      <span className={styles.filmPreviewFoot}>
-        <span>Watch 37-second walkthrough</span>
-        <span>0:37 · Captioned</span>
-      </span>
+      <span className={styles.filmPreviewFoot}>Play video →</span>
     </button>
   );
 }

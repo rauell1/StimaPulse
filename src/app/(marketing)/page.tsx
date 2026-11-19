@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { latestFuelPrices } from "@/domain/fuel-prices";
 import { solarResourceFor } from "@/domain/solar-resource";
 import { LogoMark } from "@/features/brand/logo";
 import { HomeFilmPlayer } from "@/features/marketing/components/home-film-player";
@@ -71,6 +70,7 @@ const steps = [
 const sites = [
   {
     id: "grid",
+    label: "Grid-connected",
     title: "Solar on grid power",
     text: "For daytime KPLC sites: factories, schools, offices and shops.",
     href: "/workspace/studio?new=1&architecture=grid-tied",
@@ -79,6 +79,7 @@ const sites = [
   },
   {
     id: "hybrid",
+    label: "With backup",
     title: "Solar with battery backup",
     text: "For outage protection or off-grid power: clinics, stations, lodges and farms.",
     href: "/workspace/studio?new=1&architecture=hybrid",
@@ -87,6 +88,7 @@ const sites = [
   },
   {
     id: "pumping",
+    label: "Water supply",
     title: "Solar water pumping",
     text: "For boreholes and irrigation: pump sizing, panels and daily water output.",
     href: "/workspace/studio?new=1&mode=water-pumping",
@@ -135,12 +137,6 @@ export default function Home() {
     rates,
     monthlyPeakSunHours,
   );
-  const fuelCycle = latestFuelPrices();
-  const fuelCycleShort = new Date(`${fuelCycle.effectiveFrom}T00:00:00Z`).toLocaleDateString("en-KE", {
-    day: "numeric",
-    month: "short",
-    timeZone: "UTC",
-  });
   const monthlySavingLabel = `KES ${whole(example.annualSavingsKes / 12)}`;
 
   return (
@@ -148,9 +144,9 @@ export default function Home() {
       <section className={styles.heroBand} aria-labelledby="hero-heading">
         <div className={styles.hero}>
           <div>
-            <p className={styles.brandBadge}>
+            <p className={styles.brandLine}>
               <LogoMark size={16} />
-              <span>StimaPulse · Kenya energy planning</span>
+              <span>StimaPulse · Energy planning for Kenya</span>
             </p>
             <h1 id="hero-heading">What would solar save your business?</h1>
             <p id="hero-lede" className={styles.lede}>
@@ -160,11 +156,9 @@ export default function Home() {
               <Link className={styles.primary} href={CALCULATOR}>Try the free calculator <span aria-hidden="true">→</span></Link>
               <Link className={styles.quiet} href="/workspace/studio">Start a design</Link>
             </div>
-            <ul className={styles.proof}>
-              <li>Free, no account</li>
-              <li>Reviewed KPLC tariffs</li>
-              <li>All 47 Kenyan counties</li>
-            </ul>
+            <p className={styles.trustNote}>
+              Free, no account. Built on reviewed <Link href="/kenya-electricity-tariffs">KPLC tariffs</Link> and <Link href="/solar">solar data for all 47 counties</Link>.
+            </p>
           </div>
 
           <figure className={styles.example}>
@@ -172,72 +166,30 @@ export default function Home() {
               <span>Sample estimate</span>
               <strong>Reviewed KPLC SC3</strong>
             </div>
-            <div className={styles.exampleBody}>
-              <figcaption>
-                Example: <strong>a shop paying KES {whole(EXAMPLE.billKes)} a month</strong>
-              </figcaption>
-              <dl>
-                <div>
-                  <dt>Solar system</dt>
-                  <dd>{example.pvKwp.toFixed(1)} kWp<small>{example.panelCount} panels, about {whole(example.roofAreaM2)} m² of roof</small></dd>
-                </div>
-                <div>
-                  <dt>Battery backup</dt>
-                  <dd>{example.batteryUsableKwh.toFixed(0)} kWh<small>{EXAMPLE.essentialKw} kW kept on for {EXAMPLE.backupHours} hours</small></dd>
-                </div>
-                <div data-key="saving">
-                  <dt>Saves about</dt>
-                  <dd>{monthlySavingLabel}<small>a month, on energy charges</small></dd>
-                </div>
-              </dl>
-              <form action={CALCULATOR} method="get" className={styles.quickBill}>
-                <label htmlFor="hero-bill" className="sr-only">Your monthly KPLC bill in KES</label>
-                <input
-                  id="hero-bill"
-                  name="bill"
-                  type="number"
-                  min={500}
-                  max={50000000}
-                  step={500}
-                  inputMode="numeric"
-                  placeholder="Your monthly bill in KES (e.g. 60000)"
-                />
-                <button type="submit">Estimate <span aria-hidden="true">→</span></button>
-              </form>
+            <figcaption>
+              Example: <strong>a shop paying KES {whole(EXAMPLE.billKes)} a month</strong>
+            </figcaption>
+            <dl>
+              <div>
+                <dt>Solar system</dt>
+                <dd>{example.pvKwp.toFixed(1)} kWp<small>{example.panelCount} panels, about {whole(example.roofAreaM2)} m² of roof</small></dd>
+              </div>
+              <div>
+                <dt>Battery backup</dt>
+                <dd>{example.batteryUsableKwh.toFixed(0)} kWh<small>{EXAMPLE.essentialKw} kW kept on for {EXAMPLE.backupHours} hours</small></dd>
+              </div>
+              <div data-key="saving">
+                <dt>Saves about</dt>
+                <dd>{monthlySavingLabel}<small>a month, on energy charges</small></dd>
+              </div>
+            </dl>
+            <div className={styles.exampleFoot}>
               <p className={styles.exampleNote}>Calculated with Kenya&apos;s average sunshine. Yours will differ.</p>
+              <Link className={styles.exampleLink} href={CALCULATOR}>Run your bill <span aria-hidden="true">→</span></Link>
             </div>
           </figure>
         </div>
       </section>
-
-      <div className={styles.provenanceBar}>
-        <ul className={styles.provenance} aria-label="Verified Kenyan data sources">
-          <li>
-            <strong>KPLC tariffs</strong>
-            <span>
-              DC, SC, CI &amp; EV schedules · <Link href="/kenya-electricity-tariffs">View rates</Link>
-            </span>
-          </li>
-          <li>
-            <strong>NASA POWER irradiance</strong>
-            <span>
-              30-year monthly sun data · <Link href="/solar">47 counties</Link>
-            </span>
-          </li>
-          <li>
-            <strong>EPRA pump prices</strong>
-            <span>
-              Diesel KES {(fuelCycle.dieselMinor / 100).toFixed(2)}/L · {fuelCycleShort} cycle
-            </span>
-          </li>
-          <li>
-            <strong>Equipment &amp; limits</strong>
-            <span>
-              Compatibility &amp; site checks · <Link href="/methodology">Methodology</Link>
-            </span>
-          </li>
-        </ul>
-      </div>
 
       <div className={styles.page}>
         <section className={styles.section} aria-labelledby="steps-heading">
@@ -252,8 +204,8 @@ export default function Home() {
             {steps.map((step, index) => (
               <li key={step.title}>
                 <div>
-                  <div className={styles.stepTop}>
-                    <span className={styles.stepNum} aria-hidden="true">{index + 1}</span>
+                  <div className={styles.stepMeta}>
+                    <span className={styles.stepNum} aria-hidden="true">0{index + 1}</span>
                     <span className={styles.stepCost}>{step.cost.replace(/\.$/, "")}</span>
                   </div>
                   <h3>{step.title}</h3>
@@ -269,33 +221,34 @@ export default function Home() {
           <div className={styles.sectionHead}>
             <div>
               <h2 id="sites-heading" className={styles.sectionHeading}>Built for your kind of site</h2>
-              <p className={styles.sectionSub}>Start from how your site uses power, or open a prefilled Kenyan business template.</p>
+              <p className={styles.sectionSub}>Start from how your site uses power, or open a prefilled template with a free account.</p>
             </div>
             <Link className={styles.headLink} href="/solutions">Explore solutions <span aria-hidden="true">→</span></Link>
           </div>
           <ul className={styles.sites}>
             {sites.map((site) => (
-              <li key={site.title} data-kind={site.id}>
+              <li key={site.title}>
                 <div>
-                  <span className={styles.siteIcon} aria-hidden="true">
+                  <span className={styles.siteLabel}>
                     {site.id === "grid" && (
-                      <svg viewBox="0 0 24 24">
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
                         <circle cx="12" cy="12" r="4" />
                         <path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12" />
                       </svg>
                     )}
                     {site.id === "hybrid" && (
-                      <svg viewBox="0 0 24 24">
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
                         <rect x="2" y="7" width="16" height="10" rx="2" />
                         <path d="M22 10v4M7 10v4M13 10v4" />
                       </svg>
                     )}
                     {site.id === "pumping" && (
-                      <svg viewBox="0 0 24 24">
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M12 3s-5.5 6.2-5.5 10a5.5 5.5 0 0 0 11 0C17.5 9.2 12 3 12 3z" />
                         <path d="M5 21h14" />
                       </svg>
                     )}
+                    <span>{site.label}</span>
                   </span>
                   <h3>{site.title}</h3>
                   <p>{site.text}</p>
@@ -310,10 +263,7 @@ export default function Home() {
                     .
                   </p>
                 </div>
-                <div className={styles.siteFoot}>
-                  <Link className={styles.siteLink} href={site.href}>{site.link} <span aria-hidden="true">→</span></Link>
-                  <span className={styles.accountCue}>Free account</span>
-                </div>
+                <Link className={styles.siteLink} href={site.href}>{site.link} <span aria-hidden="true">→</span></Link>
               </li>
             ))}
           </ul>
@@ -321,22 +271,17 @@ export default function Home() {
 
         <section className={styles.section} aria-labelledby="film-heading">
           <div className={styles.mediaFaq}>
-            <div className={styles.filmCard}>
+            <div>
               <h2 id="film-heading" className={styles.sectionHeading}>See StimaPulse in 37 seconds</h2>
-              <p>Follow one electricity bill from first estimate to comparing supplier quotes.</p>
-              <HomeFilmPlayer
-                billLabel={`Bill: KES ${whole(EXAMPLE.billKes)}/mo`}
-                pvLabel={`${example.pvKwp.toFixed(1)} kWp`}
-                batteryLabel={`${example.batteryUsableKwh.toFixed(0)} kWh`}
-                savingsLabel={monthlySavingLabel}
-              />
+              <p className={styles.filmSub}>Follow one electricity bill from first estimate to comparing supplier quotes.</p>
+              <HomeFilmPlayer summary={`KES ${whole(EXAMPLE.billKes)}/mo bill -> ${example.pvKwp.toFixed(1)} kWp, saving ${monthlySavingLabel}/mo`} />
             </div>
 
             <div>
               <h2 id="home-faq-heading" className={styles.sectionHeading}>Questions about StimaPulse</h2>
               <div className={styles.faqList}>
-                {homeFaqs.map((faq, index) => (
-                  <details key={faq.question} open={index === 0}>
+                {homeFaqs.map((faq) => (
+                  <details key={faq.question}>
                     <summary>{faq.question}</summary>
                     <p>{faq.answer}</p>
                   </details>
