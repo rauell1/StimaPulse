@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
+import { authSdk } from "@/lib/auth-sdk";
 import { logger } from "@/lib/observability/logger";
 import { isRscOrActionRequest } from "@/lib/security/request-kind";
 import { buildContentSecurityPolicy, buildPublicContentSecurityPolicy } from "@/lib/security/csp";
@@ -22,7 +22,7 @@ import { buildContentSecurityPolicy, buildPublicContentSecurityPolicy } from "@/
  * depth; server-side session checks are the real enforcement, and every
  * workspace data query is org-scoped behind a resolved session.
  */
-const authMiddleware = auth.middleware({ loginUrl: "/auth/sign-in" });
+const authMiddleware = authSdk.middleware({ loginUrl: "/auth/sign-in" });
 
 /** Top-level paths of src/app/(dashboard), which are dynamic, signed-in pages. */
 const DASHBOARD_PREFIXES = ["/workspace", "/account", "/exchange"];

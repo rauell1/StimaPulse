@@ -10,7 +10,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build --webpack",
     "build:ci": "next build",
     "start": "next start",
     "lint": "eslint --max-warnings=0 . && npm run check:dashes",

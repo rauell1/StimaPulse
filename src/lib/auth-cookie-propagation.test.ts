@@ -2,8 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 
-vi.mock("@/lib/auth", () => ({
-  auth: {
+vi.mock("@/lib/auth-sdk", () => ({
+  authSdk: {
     middleware: () => vi.fn(),
     handler: () => ({}),
   },
@@ -21,7 +21,7 @@ describe("Authentication proxy and cookie propagation regression tests", () => {
   });
 
   it("auth instance is configured with sameSite lax for top-level navigation cookie propagation", () => {
-    const authFilePath = path.join(process.cwd(), "src/lib/auth.ts");
+    const authFilePath = path.join(process.cwd(), "src/lib/auth-sdk.ts");
     const content = fs.readFileSync(authFilePath, "utf8");
     expect(content).toContain('sameSite: "lax"');
   });
