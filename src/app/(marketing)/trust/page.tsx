@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { pageMetadata } from "@/features/marketing/metadata";
 import { InformationPage } from "@/features/marketing/components/information-page";
 export const metadata: Metadata = pageMetadata({ title: "Trust centre", description: "StimaPulse security, privacy, calculation transparency, data boundaries, and operational readiness.", path: "/trust" });
-export default function TrustPage(){return <InformationPage eyebrow="Trust centre" title="Trust is a record, not a slogan." intro="StimaPulse is designed so you can see what produced a result, who can see it, what changed, and which claims still need checking by someone independent." sections={[
+export default function TrustPage(){return <InformationPage path="/trust" seoTitle="Trust centre | StimaPulse" description="StimaPulse security, privacy, calculation transparency, data boundaries, and operational readiness." eyebrow="Trust centre" title="Trust is a record, not a slogan." intro="StimaPulse is designed so you can see what produced a result, who can see it, what changed, and which claims still need checking by someone independent." sections={[
   {kicker:"Security",title:"Protected by default",text:"Your account and data are protected by secure sign-in, access limited to your organization, and logs that hide personal details."},
   {kicker:"Privacy",title:"Collect only what the work needs",text:"Consent settings, privacy notices, account deletion and keeping each organization's information separate protect personal and project information."},
   {kicker:"Evidence",title:"Keep assumptions attached",text:"Inputs, calculation versions, warnings, approvals and a history of changes stay connected to the decision they support."},

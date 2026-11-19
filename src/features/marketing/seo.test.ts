@@ -8,7 +8,7 @@ import { COUNTIES, countySolarSummary, nearbyCounties } from "./counties";
 import { GUIDES } from "./guides";
 import { pageMetadata } from "./metadata";
 import { shareCardFor, shareCardPaths, shareImagePath } from "./share-cards";
-import { breadcrumbLd, faqLd, organizationLd, webPageLd } from "./structured-data";
+import { breadcrumbLd, faqLd, organizationLd, videoLd, webPageLd, websiteLd } from "./structured-data";
 
 vi.stubEnv("APP_BASE_URL", "https://stimapulse.com");
 
@@ -79,9 +79,11 @@ describe("public SEO surface", () => {
   });
 
   it("builds absolute, linked structured data", () => {
-    expect(organizationLd()).toMatchObject({ "@type": "Organization", url: "https://stimapulse.com" });
+    expect(organizationLd()).toMatchObject({ "@type": "Organization", url: "https://stimapulse.com", alternateName: "Stima Pulse" });
+    expect(websiteLd()).toMatchObject({ "@type": "WebSite", name: "StimaPulse", alternateName: ["Stima Pulse", "stimapulse.com"], url: "https://stimapulse.com" });
     expect(breadcrumbLd([{ name: "Guides", path: "/guides" }])).toMatchObject({ itemListElement: [{ position: 1, item: "https://stimapulse.com/" }, { position: 2, item: "https://stimapulse.com/guides" }] });
     expect(faqLd([{ question: "Q?", answer: "A." }])).toMatchObject({ "@type": "FAQPage", mainEntity: [{ name: "Q?", acceptedAnswer: { text: "A." } }] });
     expect(webPageLd({ title: "T", description: "D", path: "/solar-sizing" })).toMatchObject({ url: "https://stimapulse.com/solar-sizing" });
+    expect(videoLd({ name: "Film", description: "Desc", contentPath: "/visuals/video/stimapulse-film.mp4", thumbnailPath: "/visuals/video/stimapulse-film-poster.jpg", uploadDate: "2026-10-27", duration: "PT37S" })).toMatchObject({ "@type": "VideoObject", contentUrl: "https://stimapulse.com/visuals/video/stimapulse-film.mp4", duration: "PT37S" });
   });
 });

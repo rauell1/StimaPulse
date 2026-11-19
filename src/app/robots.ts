@@ -19,7 +19,7 @@ export default function robots(): MetadataRoute.Robots {
           "Applebot-Extended",
           "CCBot",
         ],
-        allow: ["/", "/llms.txt", "/llms-full.txt", "/articles/", "/guides/", "/solar/", "/tools/"],
+        allow: ["/", "/api/docs", "/llms.txt", "/llms-full.txt", "/articles/", "/guides/", "/solar/", "/tools/"],
         disallow: PRIVATE,
       },
     ],

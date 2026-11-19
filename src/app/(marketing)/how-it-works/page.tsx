@@ -3,6 +3,7 @@ import Link from "next/link";
 import { PublicShell } from "@/features/marketing/components/public-shell";
 import { NextStep } from "@/features/marketing/components/next-step";
 import { pageMetadata } from "@/features/marketing/metadata";
+import { JsonLd, breadcrumbLd, webPageLd } from "@/features/marketing/structured-data";
 import publicStyles from "@/features/marketing/public.module.css";
 import styles from "@/features/marketing/home.module.css";
 
@@ -100,5 +101,15 @@ export default function HowItWorksPage() {
     </section>
 
     <NextStep />
+    <JsonLd
+      data={[
+        webPageLd({
+          title: "How it works | StimaPulse",
+          description: "How StimaPulse takes a business from its electricity bill to a costed solar, battery or EV charging plan and a fair comparison of supplier quotes.",
+          path: "/how-it-works",
+        }),
+        breadcrumbLd([{ name: "How it works", path: "/how-it-works" }]),
+      ]}
+    />
   </PublicShell>;
 }

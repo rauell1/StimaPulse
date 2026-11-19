@@ -204,7 +204,7 @@ export default function ApiDocsPage() {
           <Link className={styles.linkBtn} href="/api/redoc">
             Open Redoc View →
           </Link>
-          <a className={styles.linkBtn} href="https://github.com/rauell1/StimaPulse-v2" target="_blank" rel="noopener noreferrer">
+          <a className={styles.linkBtn} href="https://github.com/rauell1/stimapulse" target="_blank" rel="noopener noreferrer">
             SDK &amp; GitHub Repo ↗
           </a>
         </div>

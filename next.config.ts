@@ -74,6 +74,17 @@ const nextConfig: NextConfig = {
         has: [
           {
             type: "host",
+            value: "www.stimapulse.com",
+          },
+        ],
+        destination: "https://stimapulse.com/:path*",
+        permanent: true,
+      },
+      {
+        source: "/:path*",
+        has: [
+          {
+            type: "host",
             value: "safaricharge.vercel.app",
           },
         ],

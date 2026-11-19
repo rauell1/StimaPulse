@@ -10,6 +10,9 @@ export const metadata: Metadata = pageMetadata({
 
 export default function DeliverablesPage() {
   return <InformationPage
+    path="/deliverables"
+    seoTitle="What you get | StimaPulse"
+    description="The estimates, plans, reports and supplier quote comparisons a business gets from StimaPulse, and which are free."
     eyebrow="What you get"
     title="Answers you can act on, and show to others."
     intro="Each step gives you something useful on its own. Stop when you have the answer you need, or carry on to a report and supplier quotes."

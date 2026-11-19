@@ -2,7 +2,7 @@ import { serverEnv } from "@/lib/config/env";
 import { Suspense } from "react";
 import { AuthForm } from "@/features/authentication/components/auth-form";
 
-export const metadata = { title: "Sign in" };
+export const metadata = { title: "Sign in", robots: { index: false, follow: false } };
 
 // AuthForm reads the ?next= search param, which requires a Suspense boundary
 // so the rest of the page can still be statically rendered.

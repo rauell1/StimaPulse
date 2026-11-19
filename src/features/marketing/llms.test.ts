@@ -1,10 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { GET as getLlmsTxt } from "@/app/llms.txt/route";
 import { GET as getLlmsFullTxt } from "@/app/llms-full.txt/route";
 import { buildLlmsFullText } from "./llms-full";
 import { ARTICLES } from "./articles";
 import { COUNTIES } from "./counties";
 import { GUIDES } from "./guides";
+
+vi.stubEnv("APP_BASE_URL", "https://stimapulse.com");
 
 describe("GEO surface (llms.txt and llms-full.txt)", () => {
   it("generates a rich full-text knowledge base for LLMs", () => {
@@ -47,12 +49,12 @@ describe("GEO surface (llms.txt and llms-full.txt)", () => {
     expect(res.headers.get("Cache-Control")).toBe("public, max-age=3600");
 
     const body = await res.text();
-    expect(body).toContain("[llms-full.txt](/llms-full.txt)");
-    expect(body).toContain("/tools/solar-calculator");
-    expect(body).toContain("/solar-water-pumping");
+    expect(body).toContain("[llms-full.txt](https://stimapulse.com/llms-full.txt)");
+    expect(body).toContain("https://stimapulse.com/tools/solar-calculator");
+    expect(body).toContain("https://stimapulse.com/solar-water-pumping");
 
     for (const article of ARTICLES) {
-      expect(body, `Missing article ${article.slug}`).toContain(`/articles/${article.slug}`);
+      expect(body, `Missing article ${article.slug}`).toContain(`https://stimapulse.com/articles/${article.slug}`);
     }
 
     expect(/[\u2013\u2014]/.test(body)).toBe(false);

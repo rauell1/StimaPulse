@@ -31,4 +31,12 @@ describe("proxy CSP choice", () => {
       expect(await policyFor(`https://stimapulse.com${path}`)).toMatch(/'nonce-[^']+' 'strict-dynamic'/);
     }
   });
+
+  it("marks non-canonical worker/preview hosts noindex without affecting stimapulse.com", async () => {
+    const canonicalRes = await proxy(new NextRequest("https://stimapulse.com/"));
+    expect(canonicalRes.headers.get("X-Robots-Tag")).toBeNull();
+
+    const workerRes = await proxy(new NextRequest("https://stimapulse.example.workers.dev/"));
+    expect(workerRes.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
+  });
 });

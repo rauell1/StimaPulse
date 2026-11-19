@@ -5,6 +5,7 @@ import "./exchange.css";
 export const metadata = {
   title: "Supplier Exchange",
   description: "Secure supplier quotation portal",
+  robots: { index: false, follow: false },
 };
 
 export default function ExchangeLayout({

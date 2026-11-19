@@ -12,6 +12,9 @@ export const metadata: Metadata = pageMetadata({
 export default function CompanyPage() {
   const operator = APPROVED_INDIVIDUAL_OPERATOR;
   return <InformationPage
+    path="/company"
+    seoTitle="About StimaPulse"
+    description="StimaPulse helps businesses in Kenya think clearly about solar, backup power and EV charging, and get the right system without the guesswork."
     eyebrow="About"
     title="Clear thinking about energy, for every business."
     intro="StimaPulse exists to make energy decisions simple. A business should be able to see what a system costs, what it saves and what it rests on, before money changes hands, and then get that system without the guesswork."

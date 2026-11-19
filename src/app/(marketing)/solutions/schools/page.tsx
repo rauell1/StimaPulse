@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PublicShell } from "@/features/marketing/components/public-shell";
 import { pageMetadata } from "@/features/marketing/metadata";
+import { JsonLd, breadcrumbLd, webPageLd } from "@/features/marketing/structured-data";
 import styles from "@/features/marketing/public.module.css";
 
 export const metadata: Metadata = pageMetadata({
@@ -152,6 +153,17 @@ export default function SchoolsAndCampusesPage() {
         </div>
         <Link className="primary-button" href="/contact">Request a school assessment <span aria-hidden="true">→</span></Link>
       </section>
+      <JsonLd
+        data={[
+          webPageLd({
+            title: "Energy and EV planning for schools | StimaPulse",
+            description: "Plan school solar, storage, and EV charging with a clear evidence pack for leadership, procurement, and qualified engineering review.",
+            path: "/solutions/schools",
+            speakableSelectors: ["h1", "section p"],
+          }),
+          breadcrumbLd([{ name: "Solutions", path: "/solutions" }, { name: "Schools", path: "/solutions/schools" }]),
+        ]}
+      />
     </PublicShell>
   );
 }

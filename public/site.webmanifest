@@ -2,7 +2,7 @@
   "name": "StimaPulse - Institutional energy decisions",
   "short_name": "StimaPulse",
   "description": "Plan, justify, procure, and monitor solar, storage, and EV charging infrastructure.",
-  "start_url": "/dashboard",
+  "start_url": "/workspace",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",

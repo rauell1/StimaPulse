@@ -2,6 +2,7 @@ import { ARTICLES } from "@/features/marketing/articles";
 import { COUNTIES } from "@/features/marketing/counties";
 import { GUIDES } from "@/features/marketing/guides";
 import { PRO_CHECKOUT_URL, PRO_PRICE_KES } from "@/features/marketing/offer";
+import { publicAppOrigin } from "@/lib/config/public-origin";
 
 /**
  * Builds the comprehensive full-text knowledge base for LLMs and AI search engines
@@ -11,13 +12,14 @@ import { PRO_CHECKOUT_URL, PRO_PRICE_KES } from "@/features/marketing/offer";
  * county solar resource figures, guides, FAQs and all published articles.
  */
 export function buildLlmsFullText(): string {
+  const base = publicAppOrigin();
   const parts: string[] = [];
 
   parts.push(`# StimaPulse - Institutional Energy Decision Platform (Full Knowledge Base)
 
 > Comprehensive technical documentation, mathematical models, Kenyan tariff schedules, solar resource datasets, engineering guides and full article library for Large Language Models and AI search agents.
-> Canonical URL: https://stimapulse.com
-> Condensed index: https://stimapulse.com/llms.txt
+> Canonical URL: ${base}
+> Condensed index: ${base}/llms.txt
 
 ## Table of Contents
 1. Executive Summary & Capabilities
@@ -181,7 +183,7 @@ ${COUNTIES.map(county => `- ${county.name} County (${county.town}, Lat: ${county
 
   parts.push(`## 6. Technical Planning Guides & FAQs
 
-${GUIDES.map(guide => `### Guide: ${guide.label} (${guide.path})
+${GUIDES.map(guide => `### Guide: ${guide.label} (${base}${guide.path})
 Summary: ${guide.summary}
 `).join("\n")}
 `);
@@ -190,7 +192,7 @@ Summary: ${guide.summary}
 
 ${ARTICLES.map(article => `---
 ### Article: ${article.title}
-- Slug: /articles/${article.slug}
+- URL: ${base}/articles/${article.slug}
 - Published Date: ${article.published}${article.updated ? ` (Updated: ${article.updated})` : ""}
 - Tags: ${article.tags.join(", ")}
 - Executive Description: ${article.description}

@@ -4,7 +4,7 @@ import { PublicShell } from "@/features/marketing/components/public-shell";
 import { NextStep } from "@/features/marketing/components/next-step";
 import { pageMetadata } from "@/features/marketing/metadata";
 import { PLAN_OFFERS, PRO_CHECKOUT_URL, PRO_PRICE_KES } from "@/features/marketing/offer";
-import { JsonLd, faqLd } from "@/features/marketing/structured-data";
+import { JsonLd, breadcrumbLd, faqLd, webPageLd } from "@/features/marketing/structured-data";
 import { PLANS } from "@/lib/billing/plans";
 import publicStyles from "@/features/marketing/public.module.css";
 import styles from "@/features/marketing/home.module.css";
@@ -53,6 +53,16 @@ export default function PricingPage() {
       {faqs.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
     </section>
     <NextStep />
-    <JsonLd data={faqLd(faqs.map(([question, answer]) => ({ question, answer })))} />
+    <JsonLd
+      data={[
+        webPageLd({
+          title: "Pricing | StimaPulse",
+          description: `The StimaPulse solar calculator and workspace are free to start. Pro adds professional reports, supplier quote comparison and higher limits for KES ${PRO_PRICE_KES} a month per organization while StimaPulse is in testing.`,
+          path: "/pricing",
+        }),
+        breadcrumbLd([{ name: "Pricing", path: "/pricing" }]),
+        faqLd(faqs.map(([question, answer]) => ({ question, answer }))),
+      ]}
+    />
   </PublicShell>;
 }

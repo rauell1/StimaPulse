@@ -5,14 +5,17 @@ import { PublicShell } from "@/features/marketing/components/public-shell";
 import { estimateSolar, kwhFromBill } from "@/features/marketing/solar-estimate";
 import { pageMetadata } from "@/features/marketing/metadata";
 import { publicCalculatorTariffs } from "@/features/marketing/solar-estimate-rates";
-import { JsonLd, softwareLd } from "@/features/marketing/structured-data";
+import { JsonLd, faqLd, softwareLd, videoLd, webPageLd } from "@/features/marketing/structured-data";
 import { PLANS } from "@/lib/billing/plans";
 import styles from "@/features/marketing/home-calm.module.css";
 
+const HOME_TITLE = "StimaPulse | Solar, Battery & EV Planning for Kenyan Businesses";
+const HOME_DESCRIPTION = "StimaPulse helps Kenyan businesses estimate solar PV, battery backup, water pumping and EV charging from their KPLC bill, with savings, payback and supplier quote comparisons.";
+
 export const metadata: Metadata = pageMetadata({
-  title: "StimaPulse | Solar, backup and water pumping decisions for Kenyan businesses",
-  description: "Find out what solar, batteries, microgrids and water pumping cost your business, what you save and how long it takes to pay back. Free calculator and full engineering studio using reviewed KPLC tariffs.",
-  keywords: ["solar for business Kenya", "commercial solar calculator", "solar payback Kenya", "battery backup for business", "KPLC tariffs", "compare solar quotes Kenya", "solar water pumping Kenya", "energy planning Kenya"],
+  title: HOME_TITLE,
+  description: HOME_DESCRIPTION,
+  keywords: ["StimaPulse", "StimaPulse Kenya", "Stima Pulse", "stimapulse.com", "solar for business Kenya", "commercial solar calculator", "solar payback Kenya", "battery backup for business", "KPLC tariffs", "compare solar quotes Kenya", "solar water pumping Kenya", "energy planning Kenya"],
   path: "/",
 });
 
@@ -62,6 +65,25 @@ const sites = [
   },
 ] as const;
 
+const homeFaqs = [
+  {
+    question: "What is StimaPulse?",
+    answer: "StimaPulse is solar, battery backup, water pumping and EV charging planning software built for businesses, schools, clinics and farms in Kenya. It turns your KPLC electricity bill into system sizing, savings and payback estimates, and lets you compare supplier quotes side by side.",
+  },
+  {
+    question: "Is StimaPulse free to use?",
+    answer: `Yes. The public StimaPulse solar calculator requires no account, and the Free workspace plan includes ${PLANS.free.calculationsPerMonth} full saved calculations a month. Pro adds Word and PDF proposals and supplier quote comparisons.`,
+  },
+  {
+    question: "Where does StimaPulse get its Kenya solar and tariff data?",
+    answer: "StimaPulse uses reviewed Kenya Power (KPLC) tariff schedules including fuel, forex, levies and VAT, EPRA fuel prices and NASA POWER satellite solar resource data for all 47 Kenyan counties.",
+  },
+  {
+    question: "Does StimaPulse install solar systems?",
+    answer: "No. StimaPulse is independent planning and procurement software. Site surveys, electrical protection designs, installation and commissioning are carried out by licensed engineers and installers whom you can compare through StimaPulse.",
+  },
+] as const;
+
 const whole = (value: number) => Math.round(value).toLocaleString("en-KE");
 
 export default function Home() {
@@ -89,15 +111,16 @@ export default function Home() {
       <div className={styles.page}>
         <section className={styles.hero} aria-labelledby="hero-heading">
           <div>
+            <p className={styles.brandTag}>StimaPulse · Energy planning for Kenya</p>
             <h1 id="hero-heading">What would solar save your business?</h1>
-            <p className={styles.lede}>
-              Enter your monthly electricity bill. In about a minute you see the system you need, what it saves each month and how long it takes to pay back.
+            <p id="hero-lede" className={styles.lede}>
+              Enter your monthly electricity bill in StimaPulse. In about a minute you see the system you need, what it saves each month and how long it takes to pay back.
             </p>
             <div className={styles.actions}>
               <Link className={styles.primary} href={CALCULATOR}>Try the free calculator</Link>
               <Link className={styles.quiet} href="/workspace/studio">Start a design</Link>
             </div>
-            <p className={styles.note}>Free, with no account. Built for Kenyan businesses, schools, clinics and farms.</p>
+            <p className={styles.note}>StimaPulse is free, with no account. Built for Kenyan businesses, schools, clinics and farms.</p>
           </div>
 
           <figure className={styles.example}>
@@ -124,7 +147,7 @@ export default function Home() {
 
         <section className={styles.section} aria-labelledby="steps-heading">
           <h2 id="steps-heading">From your bill to the right supplier</h2>
-          <p className={styles.intro}>Four steps. Each builds on the last, so nothing you enter is lost on the way.</p>
+          <p className={styles.intro}>Four steps in StimaPulse. Each builds on the last, so nothing you enter is lost on the way.</p>
           <ol className={styles.steps}>
             {steps.map((step) => (
               <li key={step.title}>
@@ -165,8 +188,8 @@ export default function Home() {
         <section className={styles.section} aria-labelledby="film-heading">
           <div className={styles.filmWrap}>
             <div>
-              <h2 id="film-heading">See it in 37 seconds</h2>
-              <p className={styles.intro}>A short film that follows one electricity bill from the first estimate to comparing supplier quotes.</p>
+              <h2 id="film-heading">See StimaPulse in 37 seconds</h2>
+              <p className={styles.intro}>A short StimaPulse walkthrough that follows one electricity bill from the first estimate to comparing supplier quotes.</p>
             </div>
             <video
               className={styles.film}
@@ -183,11 +206,23 @@ export default function Home() {
           </div>
         </section>
 
+        <section className={styles.section} aria-labelledby="home-faq-heading">
+          <h2 id="home-faq-heading">Questions about StimaPulse</h2>
+          <div className={styles.faqList}>
+            {homeFaqs.map((faq) => (
+              <details key={faq.question}>
+                <summary>{faq.question}</summary>
+                <p>{faq.answer}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+
         <section className={styles.closing} aria-labelledby="final-heading">
           <div>
-            <h2 id="final-heading">Start with this month&apos;s bill</h2>
+            <h2 id="final-heading">Start with this month&apos;s bill on StimaPulse</h2>
             <p>
-              One minute and no account. The Free plan saves {PLANS.free.calculationsPerMonth} calculations a month; Pro adds supplier quote comparison and bankable reports.
+              One minute and no account on StimaPulse. The Free plan saves {PLANS.free.calculationsPerMonth} calculations a month; Pro adds supplier quote comparison and bankable reports.
             </p>
           </div>
           <div className={styles.actions}>
@@ -197,7 +232,21 @@ export default function Home() {
         </section>
       </div>
 
-      <JsonLd data={softwareLd()} />
+      <JsonLd
+        data={[
+          webPageLd({ title: HOME_TITLE, description: HOME_DESCRIPTION, path: "/", speakableSelectors: ["h1", "#hero-lede"] }),
+          softwareLd(),
+          videoLd({
+            name: "StimaPulse in 37 seconds: from an electricity bill to supplier quotes",
+            description: "A short walkthrough showing how StimaPulse turns a KPLC electricity bill into a solar and battery estimate, a site design, a proposal and comparable supplier quotes.",
+            contentPath: "/visuals/video/stimapulse-film.mp4",
+            thumbnailPath: "/visuals/video/stimapulse-film-poster.jpg",
+            uploadDate: "2026-10-27",
+            duration: "PT37S",
+          }),
+          faqLd(homeFaqs),
+        ]}
+      />
     </PublicShell>
   );
 }

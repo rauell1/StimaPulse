@@ -34,8 +34,9 @@ export default async function proxy(request: NextRequest) {
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", policy);
 
-  const hostname = request.headers.get("host") || "";
+  const hostname = (request.headers.get("host") || request.nextUrl.hostname || "").split(":")[0].toLowerCase();
   const isAppDomain = hostname.startsWith("app.");
+  const isNonCanonicalHost = hostname.endsWith(".workers.dev") || hostname.endsWith(".vercel.app");
   const pathname = request.nextUrl.pathname;
   const fullPath = pathname + request.nextUrl.search;
   requestHeaders.set("x-current-path", fullPath);
@@ -67,12 +68,18 @@ export default async function proxy(request: NextRequest) {
     publicHeaders.set("x-current-path", fullPath);
     const response = NextResponse.next({ request: { headers: publicHeaders } });
     response.headers.set("Content-Security-Policy", buildPublicContentSecurityPolicy(process.env.NODE_ENV === "development"));
+    if (isNonCanonicalHost) {
+      response.headers.set("X-Robots-Tag", "noindex, nofollow");
+    }
     return response;
   }
 
   if (!isProtectedRoute) {
     const response = NextResponse.next({ request: { headers: requestHeaders } });
     response.headers.set("Content-Security-Policy", policy);
+    if (isNonCanonicalHost) {
+      response.headers.set("X-Robots-Tag", "noindex, nofollow");
+    }
     return response;
   }
 

@@ -25,10 +25,16 @@ export function organizationLd(): Json {
     "@type": "Organization",
     "@id": `${url}/#organization`,
     name: "StimaPulse",
+    alternateName: "Stima Pulse",
     url,
-    logo: `${url}/logo.png`,
-    description: "Planning and decision software for solar PV, battery storage and EV charging infrastructure in Kenya and across Africa.",
-    sameAs: ["https://github.com/rauell1/stimapulse", "https://stimapulse.com"],
+    logo: {
+      "@type": "ImageObject",
+      url: `${url}/logo.png`,
+      width: 512,
+      height: 512,
+    },
+    description: "StimaPulse is planning and decision software for solar PV, battery storage, solar water pumping and EV charging infrastructure in Kenya and across Africa.",
+    sameAs: ["https://github.com/rauell1/stimapulse"],
     areaServed: [{ "@type": "Country", name: "Kenya" }, { "@type": "Place", name: "Africa" }],
     knowsAbout: ["Solar PV system sizing", "Battery energy storage", "EV charging infrastructure", "Electricity tariffs in Kenya", "Solar water pumping", "Commercial and industrial solar"],
     contactPoint: [
@@ -40,7 +46,16 @@ export function organizationLd(): Json {
 
 export function websiteLd(): Json {
   const url = publicAppOrigin();
-  return { "@type": "WebSite", "@id": `${url}/#website`, name: "StimaPulse", url, inLanguage: "en", publisher: { "@id": `${url}/#organization` } };
+  return {
+    "@type": "WebSite",
+    "@id": `${url}/#website`,
+    name: "StimaPulse",
+    alternateName: ["Stima Pulse", "stimapulse.com"],
+    description: "Solar PV, battery backup, water pumping and EV charging planning software for Kenyan businesses.",
+    url,
+    inLanguage: "en",
+    publisher: { "@id": `${url}/#organization` },
+  };
 }
 
 export function softwareLd(): Json {
@@ -87,7 +102,17 @@ export function faqLd(faqs: readonly { question: string; answer: string }[]): Js
   };
 }
 
-export function webPageLd({ title, description, path }: { title: string; description: string; path: string }): Json {
+export function webPageLd({
+  title,
+  description,
+  path,
+  speakableSelectors = ["h1", "header p"],
+}: {
+  title: string;
+  description: string;
+  path: string;
+  speakableSelectors?: readonly string[];
+}): Json {
   const url = publicAppOrigin();
   return {
     "@type": "WebPage",
@@ -99,6 +124,36 @@ export function webPageLd({ title, description, path }: { title: string; descrip
     isPartOf: { "@id": `${url}/#website` },
     about: { "@id": `${url}/#software` },
     publisher: { "@id": `${url}/#organization` },
-    speakable: { "@type": "SpeakableSpecification", cssSelector: ["h1", "header p"] },
+    speakable: { "@type": "SpeakableSpecification", cssSelector: [...speakableSelectors] },
+  };
+}
+
+export function videoLd({
+  name,
+  description,
+  contentPath,
+  thumbnailPath,
+  uploadDate,
+  duration,
+}: {
+  name: string;
+  description: string;
+  contentPath: string;
+  thumbnailPath: string;
+  uploadDate: string;
+  duration: string;
+}): Json {
+  const url = publicAppOrigin();
+  return {
+    "@type": "VideoObject",
+    name,
+    description,
+    contentUrl: absoluteUrl(contentPath),
+    embedUrl: absoluteUrl("/"),
+    thumbnailUrl: [absoluteUrl(thumbnailPath)],
+    uploadDate,
+    duration,
+    inLanguage: "en",
+    publisher: { "@id": `${url}/#organization` },
   };
 }
