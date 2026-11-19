@@ -39,7 +39,8 @@ const staticCacheHeaders = [
 const nextConfig: NextConfig = {
   experimental: { serverActions: { bodySizeLimit: "3mb" } },
   env: {
-    APP_BUILD_SHA: process.env.VERCEL_GIT_COMMIT_SHA ?? process.env.GITHUB_SHA ?? "",
+    // Cloudflare Workers Builds sets WORKERS_CI_COMMIT_SHA, GitHub Actions GITHUB_SHA.
+    APP_BUILD_SHA: process.env.WORKERS_CI_COMMIT_SHA ?? process.env.GITHUB_SHA ?? "",
   },
   // pdf-parse ships PDF.js and its worker as separate files; keep them out of
   // the Next.js bundle (see src/lib/ai/pdf-runtime.ts for Cloudflare Workers).

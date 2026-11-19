@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   try {
     const report = await loadKplcStatus();
-    return Response.json({ ...report, commit: process.env.VERCEL_GIT_COMMIT_SHA ?? null },
+    return Response.json({ ...report, commit: process.env.APP_BUILD_SHA || null },
       { status: report.healthy ? 200 : 503, headers: { "Cache-Control": "no-store" } });
   } catch {
     return Response.json({ job: "kplc-tariff-sync", status: "unavailable", healthy: false,
