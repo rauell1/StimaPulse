@@ -5,9 +5,10 @@ name: Deploy to Cloudflare
 # this exact commit and checks the migration ledger. Database migrations are
 # never run here: use the protected Database release workflow first.
 
+# Production deploys run on Cloudflare Workers Builds, which builds every push to the
+# default branch. This workflow is a manual fallback only, to avoid double deploys.
 on:
-  push:
-    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
