@@ -32,7 +32,7 @@ export function HomeFilmPlayer({ summary }: HomeFilmPlayerProps) {
         controls
         playsInline
         poster="/visuals/video/stimapulse-film-poster.jpg"
-        aria-label="StimaPulse in 37 seconds: from an electricity bill to supplier quotes"
+        aria-label="StimaPulse in 37 seconds: from an electricity bill to a solar proposal"
       >
         <source src="/visuals/video/stimapulse-film.webm" type="video/webm" />
         <source src="/visuals/video/stimapulse-film.mp4" type="video/mp4" />

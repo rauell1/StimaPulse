@@ -11,7 +11,7 @@ test.beforeEach(() => {
 });
 
 for (const [route, heading] of [
-  ["/workspace/decisions", "Choose the option you want quotes or costs for"],
+  ["/workspace/decisions", "Choose the option you want costs for"],
   ...(WATER_PUMPING_AVAILABLE ? [["/workspace/water", "Plan borehole pumping"] as const] : []),
   ["/workspace/account", "Your account"],
   ["/workspace/projects/compare", "Compare options"],

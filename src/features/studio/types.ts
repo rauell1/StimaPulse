@@ -11,7 +11,7 @@ export const STUDIO_STEPS = [
   { id: "system-design", label: "Your system", hint: "Panels, battery, inverter", intro: "This is the system we suggest for the site. Change the basics here; engineering settings are under the details." },
   { id: "financial-model", label: "Prices", hint: "What power costs today", intro: "Enter what the site pays for electricity now, so we can work out the savings." },
   { id: "simulation", label: "Results", hint: "Savings and payback", intro: "We simulate every hour of a year to see what the system saves and how well it is designed." },
-  { id: "results", label: "Drawing and quotes", hint: "Wiring diagram, supplier quotes", intro: "The wiring diagram for your electrician, the equipment list, and one click to ask suppliers for prices." },
+  { id: "results", label: "Wiring and equipment", hint: "Wiring diagram and parts list", intro: "The wiring diagram for your electrician and the equipment list for your project." },
 ] as const;
 
 export type StudioStepId = (typeof STUDIO_STEPS)[number]["id"];

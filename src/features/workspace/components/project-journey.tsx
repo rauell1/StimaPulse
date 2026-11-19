@@ -70,7 +70,7 @@ export function ProjectJourney({
     };
   }, [tracksScroll, scenarioId]);
 
-  // The same four stages as Home, the project cards and the Design studio
+  // The same three stages as Home, the project cards and the Design studio
   // (features/workspace/journey.ts). The project page is the Results stage.
   const stages = [
     { id: "studio", label: "1. Design", href: `/workspace/studio?scenario=${scenarioId}` },
@@ -88,11 +88,12 @@ export function ProjectJourney({
       // as unavailable rather than silently linking back to site inputs.
       href: proposalRunId ? `/workspace/projects/${scenarioId}/proposal/${proposalRunId}` : null,
     },
-    { id: "delivery", label: "4. Quotes", href: `/workspace/decisions?section=procurement&scenario=${scenarioId}` },
   ] as const;
   const currentStage = (activeStage === "studio" || activeStage === "assessment")
     ? "Design"
-    : stages.find((item) => item.id === activeStage)?.label.replace(/^\d+\.\s*/, "") ?? "Results";
+    : activeStage === "delivery"
+      ? "Project costs"
+      : stages.find((item) => item.id === activeStage)?.label.replace(/^\d+\.\s*/, "") ?? "Results";
 
   return (
     <div className="project-navigation">

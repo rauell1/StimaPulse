@@ -57,8 +57,8 @@ export function PublicShell({ children, tone = "calm" }: { children: ReactNode; 
             </Link>
             <p>
               Clear, simple energy decisions for businesses: solar, backup
-              power and EV charging, from the first estimate to the right
-              supplier.
+              power and EV charging, from the first estimate to a shareable
+              proposal.
             </p>
           </div>
           <nav className="site-footer-nav" aria-label="Footer">

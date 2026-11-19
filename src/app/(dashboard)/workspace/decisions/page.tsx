@@ -6,10 +6,10 @@ import { effectivePlan } from "@/lib/billing/plans";
 import { getDecisionPlatformSummary, listAuditHistory } from "@/features/decision-platform/queries";
 import { ProjectJourney } from "@/features/workspace/components/project-journey";
 import { DegradedNotice } from "@/features/workspace/components/degraded-notice";
-import { FinanceSection, FleetSection, MarketDataSection, OperationsSection, OptimizeSection, ProcurementSection } from "@/features/decision-platform/components/decision-sections";
+import { FinanceSection, FleetSection, MarketDataSection, OperationsSection, OptimizeSection } from "@/features/decision-platform/components/decision-sections";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Quotes and costs" };
+export const metadata = { title: "Project costs and tools" };
 
 export default async function DecisionsPage({
   searchParams,
@@ -24,17 +24,15 @@ export default async function DecisionsPage({
   let marketHistory: Awaited<ReturnType<typeof listAuditHistory>> = {};
   let fleetHistory: Awaited<ReturnType<typeof listAuditHistory>> = {};
   let financeHistory: Awaited<ReturnType<typeof listAuditHistory>> = {};
-  let rfqHistory: Awaited<ReturnType<typeof listAuditHistory>> = {};
   let telemetryHistory: Awaited<ReturnType<typeof listAuditHistory>> = {};
   let studyHistory: Awaited<ReturnType<typeof listAuditHistory>> = {};
 
   try {
     summary = await getDecisionPlatformSummary(context.organization.id);
-    [marketHistory, fleetHistory, financeHistory, rfqHistory, telemetryHistory, studyHistory] = await Promise.all([
+    [marketHistory, fleetHistory, financeHistory, telemetryHistory, studyHistory] = await Promise.all([
       listAuditHistory(context.organization.id, "market_data_record", summary.recentMarketData.map((record) => record.id)),
       listAuditHistory(context.organization.id, "fleet_asset", summary.recentFleetAssets.map((asset) => asset.id)),
       listAuditHistory(context.organization.id, "finance_case", summary.recentFinanceCases.map((item) => item.id)),
-      listAuditHistory(context.organization.id, "procurement_rfq", summary.recentRfqs.map((rfq) => rfq.id)),
       listAuditHistory(context.organization.id, "telemetry_connection", summary.recentTelemetryConnections.map((connection) => connection.id)),
       listAuditHistory(context.organization.id, "optimization_study", summary.recentStudies.map((study) => study.id)),
     ]);
@@ -51,7 +49,6 @@ export default async function DecisionsPage({
   // The two jobs most people come for, then the less used tools, as a
   // Prosili style sub-menu beside one task at a time.
   const mainSections = [
-    { id: "procurement", label: "Supplier quotes", hint: "Ask suppliers to price this design" },
     { id: "finance", label: "Project costs", hint: "Check the costs and financing" },
   ];
   const moreSections = [
@@ -61,14 +58,13 @@ export default async function DecisionsPage({
     { id: "market-data", label: "Prices and sources", hint: "" },
   ];
   const sections = [...mainSections, ...moreSections];
-  const activeSection = sections.some(section => section.id === params.section) ? params.section : "procurement";
+  const activeSection = sections.some(section => section.id === params.section) ? params.section : "finance";
   // These tasks are Pro features (see PREMIUM_ACTIONS in lib/authz/policy.ts).
   // On Free, show why and how to upgrade instead of a form that would be refused.
-  const proSections = new Set(["procurement", "finance", "operations", "optimize", "fleet"]);
+  const proSections = new Set(["finance", "operations", "optimize", "fleet"]);
   const isFree = effectivePlan(context.organization) === "free";
   const proLocked = isFree && proSections.has(activeSection ?? "");
   const proHeadings: Record<string, string> = {
-    procurement: "Supplier quotes are part of Pro.",
     finance: "Project cost checks are part of Pro.",
     operations: "Equipment monitoring is part of Pro.",
     optimize: "Comparing system sizes is part of Pro.",
@@ -78,15 +74,15 @@ export default async function DecisionsPage({
   const selectedScenario = summary.scenarioOptions.find((item) => item.id === requestedScenarioId);
   const selectedScenarioId = selectedScenario?.id;
 
-  // Quotes and costs belong to one option. Without a valid option, ask which
+  // Project costs belong to one option. Without a valid option, ask which
   // one instead of showing forms that are not tied to anything.
   if (!selectedScenario) {
     return (
       <main>
         <header className="ws-header">
-          <p className="eyebrow"><span /> Quotes and costs</p>
-          <h1>Choose the option you want quotes or costs for</h1>
-          <p className="ws-muted">Supplier quotes and cost checks are made for one option of a project.</p>
+          <p className="eyebrow"><span /> Project costs and tools</p>
+          <h1>Choose the option you want costs for</h1>
+          <p className="ws-muted">Project cost checks, sizing comparisons and equipment monitoring are made for one option of a project.</p>
         </header>
         {hasScenarios ? (
           <ul className="settings-records" aria-label="Your options">
@@ -109,7 +105,7 @@ export default async function DecisionsPage({
                       className="secondary-button"
                       href={`/workspace/decisions?section=${activeSection}&scenario=${encodeURIComponent(option.id)}`}
                     >
-                      Open quotes &amp; costs
+                      Open costs &amp; tools
                     </Link>
                   </div>
                 </li>
@@ -119,7 +115,7 @@ export default async function DecisionsPage({
         ) : (
           <section className="ws-card">
             <h2>You have no designs yet.</h2>
-            <p className="ws-muted">Design a system and save it as a project first. You can then ask suppliers to quote for it.</p>
+            <p className="ws-muted">Design a system and save it as a project first. You can then check project costs and sizing options for it.</p>
             <p><Link className="primary-button" href="/workspace/studio">Start a new design</Link></p>
           </section>
         )}
@@ -127,7 +123,7 @@ export default async function DecisionsPage({
     );
   }
 
-  // The journey links "4. Proposal" to the option's latest calculated
+  // The journey links "3. Proposal" to the option's latest calculated
   // proposal, the same run the project pages use.
   let proposalRunId: string | null = null;
   try {
@@ -150,10 +146,10 @@ export default async function DecisionsPage({
 
       <header className="project-head">
         <div>
-          <p className="eyebrow">Quotes and costs</p>
+          <p className="eyebrow">Project costs</p>
           <h1>{selectedScenario.name}</h1>
           <p className="ws-muted">
-            Ask suppliers to quote for this design and check what it costs.
+            Check project costs, compare system sizes and configure equipment for this option.
           </p>
         </div>
         {summary.scenarioOptions.length > 1 && (
@@ -196,7 +192,7 @@ export default async function DecisionsPage({
         {proLocked ? (
         <section className="settings-card">
           <p className="eyebrow">Pro</p><h2>{proHeadings[activeSection ?? ""] ?? "This is part of Pro."}</h2>
-          <p className="ws-muted">On the Free plan you can plan projects, compare options and share web reports. Pro adds supplier quotes, cost checks, system size comparison and monitoring for your whole organization.</p>
+          <p className="ws-muted">On the Free plan you can plan projects, compare options and share web reports. Pro adds Word and PDF proposals, cost checks, system size comparison and monitoring for your whole organization.</p>
           <p><Link className="primary-button" href="/workspace/subscription">See Pro and request it</Link></p>
         </section>
         ) : <>
@@ -209,15 +205,13 @@ export default async function DecisionsPage({
 
         {activeSection === "finance" && <FinanceSection summary={summary} history={financeHistory} selectedScenarioId={selectedScenarioId} hasScenarios={hasScenarios} />}
 
-        {activeSection === "procurement" && <ProcurementSection summary={summary} history={rfqHistory} selectedScenarioId={selectedScenarioId} hasScenarios={hasScenarios} />}
-
         {activeSection === "operations" && <OperationsSection summary={summary} history={telemetryHistory} hasSites={hasSites} />}
         </>}
         </div>
       </div> : (
         <section className="ws-card">
           <h2>You can view project records.</h2>
-          <p className="ws-muted">Ask your project administrator to update costs, quotes, or equipment connections.</p>
+          <p className="ws-muted">Ask your project administrator to update project costs or equipment connections.</p>
         </section>
       )}
     </main>

@@ -11,7 +11,7 @@ import styles from "@/features/marketing/home.module.css";
 
 export const metadata: Metadata = pageMetadata({
   title: "Pricing",
-  description: `The StimaPulse solar calculator and workspace are free to start. Pro adds professional reports, supplier quote comparison and higher limits for KES ${PRO_PRICE_KES} a month per organization while StimaPulse is in testing.`,
+  description: `The StimaPulse solar calculator and workspace are free to start. Pro adds Word and PDF proposals, custom tariffs and higher limits for KES ${PRO_PRICE_KES} a month per organization while StimaPulse is in testing.`,
   path: "/pricing",
 });
 
@@ -57,7 +57,7 @@ export default function PricingPage() {
       data={[
         webPageLd({
           title: "Pricing | StimaPulse",
-          description: `The StimaPulse solar calculator and workspace are free to start. Pro adds professional reports, supplier quote comparison and higher limits for KES ${PRO_PRICE_KES} a month per organization while StimaPulse is in testing.`,
+          description: `The StimaPulse solar calculator and workspace are free to start. Pro adds Word and PDF proposals, custom tariffs and higher limits for KES ${PRO_PRICE_KES} a month per organization while StimaPulse is in testing.`,
           path: "/pricing",
         }),
         breadcrumbLd([{ name: "Pricing", path: "/pricing" }]),

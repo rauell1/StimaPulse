@@ -23,11 +23,11 @@ const ITEMS: readonly SearchItem[] = [
   },
   {
     id: "decisions",
-    title: "Quotes & Decisions",
-    subtitle: "Compare scenarios, invite suppliers, and rank equipment RFQ quotes",
+    title: "Project Costs & Tools",
+    subtitle: "Compare system sizes, check project costs and configure equipment",
     category: "Management",
     href: "/workspace/decisions",
-    keywords: ["quotes", "rfq", "suppliers", "tender", "compare", "decisions", "procurement"],
+    keywords: ["costs", "finance", "compare", "decisions", "monitoring", "sizing"],
   },
   {
     id: "tpl-hospital",

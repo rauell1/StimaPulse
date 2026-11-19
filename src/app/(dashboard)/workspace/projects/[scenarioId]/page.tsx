@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { effectivePlan } from "@/lib/billing/plans";
 import { tariffEvidencePreset } from "@/features/workspace/tariff-evidence-preset";
 import { ResultProgress } from "@/features/workspace/components/result-progress";
 import { ResultSummary } from "@/features/workspace/components/result-summary";
@@ -186,9 +185,8 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
       : null;
   const canCalculate = Boolean(scenario.draft);
   const inFlight = nextStep.kind === "calculation-in-progress" || (followed ? ["queued", "running"].includes(followed.status) : false);
-  const quotesHref = `/workspace/decisions?section=procurement&scenario=${scenario.id}`;
   const statusLine = hasRecommendation
-    ? "Final results are ready. Share the proposal, then ask suppliers to quote."
+    ? "Final results are ready. Open the proposal or view the full engineering report."
     : inFlight
       ? "Calculating the final results. This usually takes about two minutes."
       : canCalculate
@@ -229,9 +227,6 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
             <p className="ws-muted">{nextStepCopy.body}</p>
             <div className="scenario-toolbar">
               <Link className="primary-button" href={nextStep.proposal.href}>Open proposal →</Link>
-              <Link className="secondary-button" href={quotesHref}>
-                Request supplier quotes{effectivePlan(context.organization) === "free" ? <span className="pro-badge">Pro</span> : null}
-              </Link>
               {run && <Link className="text-link" href={`/workspace/projects/${scenario.id}/report/${run.id}`}>View the full report</Link>}
             </div>
           </>

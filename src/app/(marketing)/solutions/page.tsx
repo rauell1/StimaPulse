@@ -48,6 +48,6 @@ export default function SolutionsPage() {
         href: "/articles/solar-for-ev-charging-kenya", linkLabel: "Solar and EV charging",
       },
     ]}
-    disclosure={{ title: "A planning tool, not an installer", text: "StimaPulse helps you understand your options and compare suppliers. A qualified, licensed professional must still survey the site, design the electrical protection and install and commission the system." }}
+    disclosure={{ title: "A planning tool, not an installer", text: "StimaPulse helps you understand your options and build clear project proposals. A qualified, licensed professional must still survey the site, design the electrical protection and install and commission the system." }}
   />;
 }

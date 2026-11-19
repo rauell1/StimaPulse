@@ -42,7 +42,7 @@ describe("WorkflowStagesGuide", () => {
     expect(renderedText).toContain("Visual Design & Quick Quote");
     expect(renderedText).toContain("Bankable Assessment & Proposal");
     expect(renderedText).toContain("Steps 1-2: Design & Details");
-    expect(renderedText).toContain("Steps 3-5: Results, Proposal & Quotes");
+    expect(renderedText).toContain("Steps 2-3: Results & Proposal");
     expect(renderedText).toContain("Open in Studio");
     expect(renderedText).toContain("Calculate Bankable Results");
   });

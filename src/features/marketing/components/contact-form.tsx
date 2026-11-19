@@ -106,13 +106,13 @@ export function ContactForm() {
           <option value="">Choose one</option>
           <option value="exploratory">Just exploring or budgeting</option>
           <option value="planning">Planning a system</option>
-          <option value="rfq_ready">Comparing supplier quotes</option>
+          <option value="rfq_ready">Reviewing a proposal or quote</option>
         </select>
       </div>
 
       <div className={styles.formGroup}>
         <label htmlFor="mainDecision">What do you want to decide?</label>
-        <textarea id="mainDecision" name="mainDecision" rows={3} placeholder="e.g. Is solar worth it for our shop? Which of two supplier quotes is better? How much backup do we need?" required />
+        <textarea id="mainDecision" name="mainDecision" rows={3} placeholder="e.g. Is solar worth it for our shop? How much backup do we need? Which system size fits our bill?" required />
       </div>
 
       <div className={styles.formGroup}>
@@ -133,7 +133,7 @@ export function ContactForm() {
       </div>
 
       <p className={styles.formConsent}>
-        By submitting this form, you consent to StimaPulse processing this information to respond to your request. If you have supplier quotes or other documents, we will send a secure upload link after we reply. Please do not submit confidential documents via this form.
+        By submitting this form, you consent to StimaPulse processing this information to respond to your request. If you have electricity bills or other documents to share, we will send a secure upload link after we reply. Please do not submit confidential documents via this form.
       </p>
 
       <button

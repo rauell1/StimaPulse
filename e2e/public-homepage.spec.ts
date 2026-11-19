@@ -6,7 +6,7 @@ test.describe("public launch experience", () => {
     await expect(page.getByRole("heading", { level: 1, name: /what would solar save your business/i })).toBeVisible();
     await expect(page.getByRole("main").getByRole("link", { name: /try the free calculator/i }).first()).toBeVisible();
     await expect(page.getByRole("main").getByRole("link", { name: /start a design/i }).first()).toBeVisible();
-    await expect(page.getByRole("heading", { name: /from your bill to the right supplier/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /from your bill to a clear solar plan/i })).toBeVisible();
     await expect(page.getByRole("heading", { name: /built for your kind of site/i })).toBeVisible();
   });
 

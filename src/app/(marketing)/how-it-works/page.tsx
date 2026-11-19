@@ -9,7 +9,7 @@ import styles from "@/features/marketing/home.module.css";
 
 export const metadata: Metadata = pageMetadata({
   title: "How it works",
-  description: "How StimaPulse takes a business from its electricity bill to a costed solar, battery or EV charging plan and a fair comparison of supplier quotes.",
+  description: "How StimaPulse takes a business from its electricity bill to a costed solar, battery or EV charging plan and a board-ready proposal.",
   path: "/how-it-works",
 });
 
@@ -34,18 +34,6 @@ const businessSteps = [
     tag: "Web report free, Word and PDF on Pro",
     text: "Every saved result keeps its assumptions, charts and equipment checks together, so a director, board or lender can see what the numbers rest on.",
   },
-  {
-    title: "Get and compare supplier quotes",
-    tag: "Pro",
-    text: "Invite suppliers to quote against the same requirements through a private link. Compare their prices, equipment, lead times and warranties like for like.",
-  },
-] as const;
-
-const supplierSteps = [
-  ["Receive a private invitation", "The business sends you a link to its request. You do not need to join their workspace."],
-  ["See exactly what is needed", "The request shows the system size, battery, inverter and other requirements you are quoting for."],
-  ["Submit your quote", "Enter your price, equipment, lead time and warranty. Other suppliers cannot see your quote."],
-  ["Compete on value", "Because every quote answers the same requirements, the business can see what your equipment and warranty are worth, not only the bottom line."],
 ] as const;
 
 export default function HowItWorksPage() {
@@ -53,13 +41,13 @@ export default function HowItWorksPage() {
     <header className={`${publicStyles.pageHero} shell`}>
       <p className="eyebrow"><span /> How it works</p>
       <h1>From your electricity bill to the right system.</h1>
-      <p>StimaPulse breaks a big energy purchase into small, clear steps. Start with a free estimate, build a plan you can share, then compare supplier quotes on the same basis.</p>
+      <p>StimaPulse breaks a big energy purchase into small, clear steps. Start with a free estimate, design your site in the workspace, and share a proposal your team can act on.</p>
     </header>
 
     <section className={`${styles.section} ${styles.afterCalculator} shell`} aria-labelledby="business-heading">
       <div className={styles.head}>
         <p className="eyebrow"><span /> For businesses</p>
-        <h2 id="business-heading">Five steps, and you can stop after any of them.</h2>
+        <h2 id="business-heading">Four steps, and you can stop after any of them.</h2>
       </div>
       <ol className={styles.steps}>
         {businessSteps.map((step, index) => <li key={step.title}>
@@ -85,27 +73,12 @@ export default function HowItWorksPage() {
       </div>
     </section>
 
-    <section className={`${styles.section} shell`} aria-labelledby="supplier-heading">
-      <div className={styles.head}>
-        <p className="eyebrow"><span /> For suppliers and installers</p>
-        <h2 id="supplier-heading">Quote once, against a clear request.</h2>
-        <p>When a business invites you to quote, StimaPulse gives you the requirements in one place instead of a long email thread.</p>
-      </div>
-      <ol className={`${styles.steps} ${styles.stepsFour}`}>
-        {supplierSteps.map(([title, text], index) => <li key={title}>
-          <span className={styles.stepNum} aria-hidden="true">{index + 1}</span>
-          <h3>{title}</h3>
-          <p>{text}</p>
-        </li>)}
-      </ol>
-    </section>
-
     <NextStep />
     <JsonLd
       data={[
         webPageLd({
           title: "How it works | StimaPulse",
-          description: "How StimaPulse takes a business from its electricity bill to a costed solar, battery or EV charging plan and a fair comparison of supplier quotes.",
+          description: "How StimaPulse takes a business from its electricity bill to a costed solar, battery or EV charging plan and a board-ready proposal.",
           path: "/how-it-works",
         }),
         breadcrumbLd([{ name: "How it works", path: "/how-it-works" }]),

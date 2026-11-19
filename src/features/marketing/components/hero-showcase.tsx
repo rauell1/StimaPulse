@@ -5,13 +5,12 @@ import Image from "next/image";
 import Link from "next/link";
 import styles from "../home.module.css";
 
-type TabId = "video" | "studio" | "proposal" | "quotes" | "estimate";
+type TabId = "video" | "studio" | "proposal" | "estimate";
 
 const TABS: { id: TabId; label: string; badge: string }[] = [
   { id: "video", label: "Film", badge: "Live tour" },
   { id: "studio", label: "Studio", badge: "Interactive" },
   { id: "proposal", label: "Proposal", badge: "Deliverable" },
-  { id: "quotes", label: "Quotes", badge: "Decision tool" },
   { id: "estimate", label: "Estimate", badge: "First look" },
 ];
 
@@ -89,7 +88,7 @@ export function HeroShowcase() {
               </button>
             )}
             <div className={styles.videoMeta}>
-              <span>37-second film: from your bill to supplier quotes</span>
+              <span>37-second film: from your bill to a solar proposal</span>
               <a href={VIDEO_SRC} target="_blank" rel="noopener noreferrer" className={styles.videoFullLink}>
                 Watch full size
               </a>
@@ -166,33 +165,10 @@ export function HeroShowcase() {
           </div>
         )}
 
-        {activeTab === "quotes" && (
-          <div className={styles.screenshotFrame}>
-            <div className={styles.browserBar}>
-              <div className={styles.browserDots} aria-hidden="true">
-                <span />
-                <span />
-                <span />
-              </div>
-              <span className={styles.browserUrl}>stimapulse.com/workspace/decisions</span>
-            </div>
-            <Image
-              src="/visuals/shots/procurement.jpg"
-              alt="StimaPulse quotes and costs page with a draft supplier quote request and a secure supplier invite"
-              width={960}
-              height={540}
-            />
-            <div className={styles.screenshotMeta}>
-              <strong>Supplier quote requests</strong>
-              <span>A secure link for each supplier</span>
-            </div>
-          </div>
-        )}
-
         {activeTab === "estimate" && (
           <div className={styles.estimatePreview}>
             <div className={styles.estimatePreviewHead}>
-              <h3>Four answers before you speak to a supplier</h3>
+              <h3>Four answers before you choose a system</h3>
               <p>Enter your monthly KPLC bill and see your core numbers in seconds.</p>
             </div>
             <ul className={styles.previewList}>

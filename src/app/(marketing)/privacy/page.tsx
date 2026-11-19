@@ -43,7 +43,7 @@ export default function PrivacyPage() {
 
       <section>
         <h2>3. Why we use it</h2>
-        <p>We use this information to provide and secure accounts, group coworkers into workspaces, save and calculate projects, generate reports, manage B2B procurement workflows (like the Supplier Exchange), answer requested assistant questions, send requested emails, prevent abuse, diagnose faults, and improve the service.</p>
+        <p>We use this information to provide and secure accounts, group coworkers into workspaces, save and calculate projects, generate reports and proposals, answer requested assistant questions, send requested emails, prevent abuse, diagnose faults, and improve the service.</p>
         <p>Depending on where you live, our legal basis may be performance of a contract, our legitimate interests in operating a safe and reliable service, compliance with law, or your consent for optional analytics, advertising and email communications.</p>
       </section>
 

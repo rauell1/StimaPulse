@@ -25,7 +25,7 @@ export function WorkflowStagesGuide({
     <section className="workflow-stages-card" aria-labelledby="workflow-guide-heading">
       <div className="workflow-stages-header">
         <div>
-          <span className="workflow-stages-eyebrow">Project Journey: Design to Quotes</span>
+          <span className="workflow-stages-eyebrow">Project Journey: Design to Proposal</span>
           <h2 id="workflow-guide-heading" className="workflow-stages-title">
             From Sizing Studio to Bankable Proposal
           </h2>
@@ -38,7 +38,7 @@ export function WorkflowStagesGuide({
               <strong>Step 1 (Design)</strong> provides calibrated roof sizing, equipment catalog selection, KPLC tariffs, and full 8,760h hourly simulation in the Studio.
             </p>
             <p>
-              <strong>Steps 2, 3 and 4 (Results, Proposal &amp; Quotes)</strong> deliver the final authoritative report, client proposal document, and supplier RFQ tender.
+              <strong>Steps 2 and 3 (Results &amp; Proposal)</strong> deliver the final authoritative report and client proposal document.
             </p>
           </div>
         </details>
@@ -82,7 +82,7 @@ export function WorkflowStagesGuide({
           data-state={hasAuthoritativeRun ? "completed" : inFlight ? "active" : "pending"}
         >
           <div className="workflow-stage-top">
-            <span className="workflow-stage-pill">Steps 3-5: Results, Proposal &amp; Quotes</span>
+            <span className="workflow-stage-pill">Steps 2-3: Results &amp; Proposal</span>
             <span className="workflow-stage-status">
               {hasAuthoritativeRun
                 ? "Bankable Proposal Ready"
@@ -101,7 +101,7 @@ export function WorkflowStagesGuide({
             <li>8,760-hour annual grid dispatch and battery simulation</li>
             <li>Gazetted KPLC Time-of-Use tariffs and fuel surcharges</li>
             <li>Executive client proposal with PDF and video exports</li>
-            <li>Automated supplier RFQ for project procurement</li>
+            <li>Verified equipment compatibility and wiring schedule</li>
           </ul>
 
           <div className="workflow-stage-action">

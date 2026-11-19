@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { JOURNEY_STAGES, journeyHrefs, journeyPosition } from "./journey";
 
 describe("project journey", () => {
-  it("names the four unified stages everywhere", () => {
-    expect(JOURNEY_STAGES.map(stage => stage.label)).toEqual(["Design", "Results", "Proposal", "Quotes"]);
+  it("names the three unified stages everywhere", () => {
+    expect(JOURNEY_STAGES.map(stage => stage.label)).toEqual(["Design", "Results", "Proposal"]);
   });
 
   it("asks a designed option to calculate its results on the project page", () => {

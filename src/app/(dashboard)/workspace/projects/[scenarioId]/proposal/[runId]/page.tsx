@@ -67,9 +67,7 @@ export default async function ProposalPage({
   const readiness = videoReadiness(run);
   return <main className="report proposal-report">
     <DocumentToolbar
-      primary={free
-        ? <ShareProposalButton title={model.title} />
-        : { label: "Request supplier quotes", href: `/workspace/decisions?section=procurement&scenario=${scenarioId}` }}
+      primary={<ShareProposalButton title={model.title} />}
       secondary={
         <ShareToWhatsAppButton
           title={model.title}
@@ -82,7 +80,6 @@ export default async function ProposalPage({
           ? [
               { label: "Word document", href: "/workspace/subscription", pro: true },
               { label: "PDF document", href: "/workspace/subscription", pro: true },
-              { label: "Request supplier quotes", href: `/workspace/decisions?section=procurement&scenario=${scenarioId}`, pro: true },
             ]
           : [
               { label: "Download Word", href: `/api/runs/${run.id}/export/docx${querySuffix}`, download: true },

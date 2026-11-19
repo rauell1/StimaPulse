@@ -68,7 +68,7 @@ export function softwareLd(): Json {
     operatingSystem: "Web browser",
     url,
     image: `${url}/og-image.png`,
-    description: "Estimate and plan solar, battery backup and EV charging for a business from its electricity bill, see cost, savings and payback against reviewed Kenyan tariffs, and compare supplier quotes.",
+    description: "Estimate and plan solar, battery backup and EV charging for a business from its electricity bill, and build board-ready proposals against reviewed Kenyan tariffs.",
     featureList: ["Solar PV and battery sizing", "EV charging demand and tariff analysis", "KPLC tariff comparison", "Equipment compatibility checks", "Solar water pumping sizing", "Proposal and procurement records"],
     isAccessibleForFree: true,
     offers: [

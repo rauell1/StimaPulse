@@ -12,12 +12,12 @@ import { PLANS } from "@/lib/billing/plans";
 import styles from "@/features/marketing/home-calm.module.css";
 
 const HOME_TITLE = "StimaPulse | Solar, Battery & EV Planning for Kenyan Businesses";
-const HOME_DESCRIPTION = "StimaPulse helps Kenyan businesses estimate solar PV, battery backup, water pumping and EV charging from their KPLC bill, with savings, payback and supplier quote comparisons.";
+const HOME_DESCRIPTION = "StimaPulse helps Kenyan businesses estimate solar PV, battery backup, water pumping and EV charging from their KPLC bill, with savings, payback and board-ready proposals.";
 
 export const metadata: Metadata = pageMetadata({
   title: HOME_TITLE,
   description: HOME_DESCRIPTION,
-  keywords: ["StimaPulse", "StimaPulse Kenya", "Stima Pulse", "stimapulse.com", "solar for business Kenya", "commercial solar calculator", "solar payback Kenya", "battery backup for business", "KPLC tariffs", "compare solar quotes Kenya", "solar water pumping Kenya", "energy planning Kenya"],
+  keywords: ["StimaPulse", "StimaPulse Kenya", "Stima Pulse", "stimapulse.com", "solar for business Kenya", "commercial solar calculator", "solar payback Kenya", "battery backup for business", "KPLC tariffs", "solar proposal Kenya", "solar water pumping Kenya", "energy planning Kenya"],
   path: "/",
 });
 
@@ -31,7 +31,7 @@ const EXAMPLE = { billKes: 60_000, daytimeSharePct: 70, essentialKw: 3, backupHo
 const EXAMPLE_TARIFF = "kplc-sc3-tou";
 const CALCULATOR = "/tools/solar-calculator";
 
-/** The journey in four plain steps, from a first number to supplier quotes. */
+/** The journey in three plain steps, from a first number to a shareable proposal. */
 const steps = [
   {
     title: "Estimate from your bill",
@@ -49,17 +49,10 @@ const steps = [
   },
   {
     title: "Share a proposal",
-    text: "Turn a full-year assessment into a PDF or Word proposal for your board.",
-    cost: "Free account.",
+    text: "Turn a full-year assessment into a web report or a PDF and Word proposal for your board.",
+    cost: "Free web, Pro PDF.",
     href: "/deliverables",
     link: "See what you get",
-  },
-  {
-    title: "Compare supplier quotes",
-    text: "Send one request from your design and compare their quotes side by side.",
-    cost: "Pro plan.",
-    href: "/pricing",
-    link: "See Pro features",
   },
 ] as const;
 
@@ -100,11 +93,11 @@ const sites = [
 const homeFaqs = [
   {
     question: "What is StimaPulse?",
-    answer: "StimaPulse is solar, battery backup, water pumping and EV charging planning software built for businesses, schools, clinics and farms in Kenya. It turns your KPLC electricity bill into system sizing, savings and payback estimates, and lets you compare supplier quotes side by side.",
+    answer: "StimaPulse is solar, battery backup, water pumping and EV charging planning software built for businesses, schools, clinics and farms in Kenya. It turns your KPLC electricity bill into system sizing, savings, payback estimates and a shareable project proposal.",
   },
   {
     question: "Is StimaPulse free to use?",
-    answer: `Yes. The public StimaPulse solar calculator requires no account, and the Free workspace plan includes ${PLANS.free.calculationsPerMonth} full saved calculations a month. Pro adds Word and PDF proposals and supplier quote comparisons.`,
+    answer: `Yes. The public StimaPulse solar calculator requires no account, and the Free workspace plan includes ${PLANS.free.calculationsPerMonth} full saved calculations a month. Pro adds Word and PDF proposals, custom tariffs and finance checks.`,
   },
   {
     question: "Where does StimaPulse get its Kenya solar and tariff data?",
@@ -195,8 +188,8 @@ export default function Home() {
         <section className={styles.section} aria-labelledby="steps-heading">
           <div className={styles.sectionHead}>
             <div>
-              <h2 id="steps-heading" className={styles.sectionHeading}>From your bill to the right supplier</h2>
-              <p className={styles.sectionSub}>Four clear steps. Stop after any step, or carry everything forward.</p>
+              <h2 id="steps-heading" className={styles.sectionHeading}>From your bill to a clear solar plan</h2>
+              <p className={styles.sectionSub}>Three clear steps. Stop after any step, or carry everything forward.</p>
             </div>
             <Link className={styles.headLink} href="/how-it-works">How it works <span aria-hidden="true">→</span></Link>
           </div>
@@ -273,7 +266,7 @@ export default function Home() {
           <div className={styles.mediaFaq}>
             <div>
               <h2 id="film-heading" className={styles.sectionHeading}>See StimaPulse in 37 seconds</h2>
-              <p className={styles.filmSub}>Follow one electricity bill from first estimate to comparing supplier quotes.</p>
+              <p className={styles.filmSub}>Follow one electricity bill from first estimate to a shareable proposal.</p>
               <HomeFilmPlayer summary={`KES ${whole(EXAMPLE.billKes)}/mo bill -> ${example.pvKwp.toFixed(1)} kWp, saving ${monthlySavingLabel}/mo`} />
             </div>
 
@@ -300,7 +293,7 @@ export default function Home() {
           <div>
             <h2 id="final-heading" className={styles.sectionHeading}>Start with this month&apos;s bill on StimaPulse</h2>
             <p>
-              One minute and no account. Free saves {PLANS.free.calculationsPerMonth} calculations a month; Pro adds supplier quote comparisons and bankable reports.
+              One minute and no account. Free saves {PLANS.free.calculationsPerMonth} calculations a month; Pro adds Word and PDF proposals and bankable reports.
             </p>
           </div>
           <div className={styles.actions}>
@@ -315,8 +308,8 @@ export default function Home() {
           webPageLd({ title: HOME_TITLE, description: HOME_DESCRIPTION, path: "/", speakableSelectors: ["h1", "#hero-lede"] }),
           softwareLd(),
           videoLd({
-            name: "StimaPulse in 37 seconds: from an electricity bill to supplier quotes",
-            description: "A short walkthrough showing how StimaPulse turns a KPLC electricity bill into a solar and battery estimate, a site design, a proposal and comparable supplier quotes.",
+            name: "StimaPulse in 37 seconds: from an electricity bill to a solar proposal",
+            description: "A short walkthrough showing how StimaPulse turns a KPLC electricity bill into a solar and battery estimate, a site design and a shareable proposal.",
             contentPath: "/visuals/video/stimapulse-film.mp4",
             thumbnailPath: "/visuals/video/stimapulse-film-poster.jpg",
             uploadDate: "2026-10-27",

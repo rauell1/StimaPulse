@@ -25,7 +25,7 @@ export function AuthForm({ registrationsEnabled = false }: { registrationsEnable
 
   const introText = isDesignTarget
     ? "Sign in to see the equipment, a full year of savings and the payback for your site."
-    : "Plan solar, backup and EV charging, then compare supplier quotes.";
+    : "Plan solar, backup and EV charging, then share a clear proposal.";
 
   // Already signed in: go straight on. The auth client loads after first paint to keep this page light.
   useEffect(() => {
@@ -157,11 +157,11 @@ export function AuthForm({ registrationsEnabled = false }: { registrationsEnable
       <aside className="auth-aside">
         <p>Energy decisions, made simple</p>
         <blockquote>
-          From your electricity bill to the right system, and a fair comparison of supplier quotes.
+          From your electricity bill to the right system, and a proposal your team can act on.
         </blockquote>
         <div>
           <span>01</span> Your bill <i>→</i> <span>02</span> Your plan <i>→</i>{" "}
-          <span>03</span> The right supplier
+          <span>03</span> Your proposal
         </div>
       </aside>
     </main>

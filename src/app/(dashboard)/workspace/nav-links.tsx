@@ -15,12 +15,12 @@ type RailDestination = Destination & { icon?: Icon };
 /**
  * The few places most work happens, in the order a planner uses them. "New
  * design" (the Design studio) is the one way to start a system; the full
- * assessment is the "Details" stage of a saved project. Quotes and costs is
- * reached from inside each project, so it has no entry of its own.
+ * assessment is the "Details" stage of a saved project. Project costs are
+ * reached from inside each project, so they have no entry of their own.
  */
 const PRIMARY: readonly RailDestination[] = [
   { href: "/workspace", label: "Home", description: "Your next step and recent work", exact: true, icon: "home" },
-  { href: "/workspace/studio", label: "New design", description: "Draw the site, see the savings, get supplier quotes", emphasized: true, icon: "design" },
+  { href: "/workspace/studio", label: "New design", description: "Draw the site, see the savings, share a proposal", emphasized: true, icon: "design" },
   { href: "/workspace/projects", label: "Projects", description: "Save, reopen and compare", also: ["/workspace/decisions"], icon: "projects" },
   { href: "/workspace/customers", label: "Customers", description: "Everyone you plan for, with their projects", icon: "customers" },
   {

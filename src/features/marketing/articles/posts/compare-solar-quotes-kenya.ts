@@ -103,6 +103,6 @@ Between visits, watch the inverter app: if output on a clear day falls noticeabl
 
 - Size the system for your needs first with the free [solar calculator](/tools/solar-calculator), so every supplier quotes against the same target.
 - [Solar by county](/solar) gives the monthly sun hours for your area, which change the output per kW.
-- StimaPulse records structured requirements and supplier responses side by side; see [how sizing works](/solar-sizing) or [request an assessment](/contact). Our article on [solar payback](/articles/solar-payback-period-kenya) shows how to turn the winning quote into an honest payback figure.
+- Open a project in the [Design studio](/workspace/studio) to model equipment, savings and payback side by side; see [how sizing works](/solar-sizing) or [request an assessment](/contact). Our article on [solar payback](/articles/solar-payback-period-kenya) shows how to turn the winning quote into an honest payback figure.
 `,
 };

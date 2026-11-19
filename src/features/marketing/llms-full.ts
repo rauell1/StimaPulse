@@ -36,7 +36,7 @@ export function buildLlmsFullText(): string {
 
 StimaPulse is an institutional and commercial decision platform for solar PV, battery energy storage systems (BESS), and electric vehicle (EV) charging infrastructure in Kenya and East Africa.
 
-The platform transforms raw utility electricity bills (Kenya Power / KPLC) or metered 15-to-60-minute interval data into defensible, energy-conserving engineering designs. It calculates lifecycle cost, upfront capital expenditure (CAPEX), operating expenditure (OPEX), net present value (NPV), internal rate of return (IRR), and levelized cost of energy (LCOE), and enables procurement teams to evaluate supplier bids on an identical baseline.
+The platform transforms raw utility electricity bills (Kenya Power / KPLC) or metered 15-to-60-minute interval data into defensible, energy-conserving engineering designs. It calculates lifecycle cost, upfront capital expenditure (CAPEX), operating expenditure (OPEX), net present value (NPV), internal rate of return (IRR), and levelized cost of energy (LCOE), and compiles board-ready proposals.
 
 Core platform pillars:
 - Deterministic Hourly Simulation: 8,760-hour annual energy dispatch modeling solar generation, customer load, battery state of charge (SOC), generator backup, and grid interaction.
@@ -63,8 +63,7 @@ StimaPulse provides clear, transparent pricing designed for institutional buyers
   - Export of real Microsoft Word (.docx) proposals with editable Office Open XML tables and figures.
   - Export of fixed, byte-identical PDF proposals with embedded vector charts.
   - Custom electricity tariff modeling and time-of-use rate schedule customization.
-  - Supplier procurement exchange: generate cryptographic, single-use RFQ bid submission links for suppliers.
-  - Side-by-side supplier quotation comparison on an identical engineering baseline.
+  - Project cost checks, system size comparison, and equipment telemetry monitoring setup.
   - Financial cash flow modeling: full lifecycle financing (cash, loan, PPA), tax depreciation, and debt service coverage.
   - Payment is handled securely via M-Pesa at ${PRO_CHECKOUT_URL} on a non-renewing monthly invoice basis.
 `);

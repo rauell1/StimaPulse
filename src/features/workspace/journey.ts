@@ -7,13 +7,11 @@ import { nextStepFor, type ScenarioNextStep } from "./next-step";
  *   1 Design    draw the site, size equipment and run live simulation in Studio
  *   2 Results   the final calculation with confirmed prices
  *   3 Proposal  the document for the client, board or lender
- *   4 Quotes    supplier quotes on the same equipment list
  */
 export const JOURNEY_STAGES = [
   { id: "design", label: "Design", hint: "Site, power use and system in Studio" },
   { id: "results", label: "Results", hint: "The final calculation" },
   { id: "proposal", label: "Proposal", hint: "For the client" },
-  { id: "quotes", label: "Quotes", hint: "From suppliers" },
 ] as const;
 
 export type JourneyStageId = (typeof JOURNEY_STAGES)[number]["id"];
@@ -35,7 +33,6 @@ export function journeyHrefs(scenarioId: string, proposalRunId: string | null): 
     details: `/workspace/studio?scenario=${scenarioId}`,
     results: proposalRunId ? `/workspace/projects/${scenarioId}/report/${proposalRunId}` : `/workspace/projects/${scenarioId}#calculate`,
     proposal: proposalRunId ? `/workspace/projects/${scenarioId}/proposal/${proposalRunId}` : null,
-    quotes: `/workspace/decisions?section=procurement&scenario=${scenarioId}`,
   };
 }
 
@@ -49,21 +46,21 @@ export function positionFor(scenarioId: string, step: ScenarioNextStep): Journey
     case "review-recommendation":
       return {
         current: "proposal",
-        states: { design: "done", results: "done", proposal: "current", quotes: "todo" },
+        states: { design: "done", results: "done", proposal: "current" },
         next: { label: "Open the proposal", href: step.proposal.href },
         status: "Results ready",
       };
     case "calculation-in-progress":
       return {
         current: "results",
-        states: { design: "done", results: "current", proposal: "todo", quotes: "todo" },
+        states: { design: "done", results: "current", proposal: "todo" },
         next: { label: "See the progress", href: `/workspace/projects/${scenarioId}` },
         status: "Calculating the results",
       };
     case "continue-assessment":
       return {
         current: "results",
-        states: { design: "done", results: "current", proposal: "todo", quotes: "todo" },
+        states: { design: "done", results: "current", proposal: "todo" },
         next: { label: "Calculate the results", href: `/workspace/projects/${scenarioId}#calculate` },
         status: "Designed, not calculated yet",
       };

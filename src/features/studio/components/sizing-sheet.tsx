@@ -9,7 +9,6 @@ import {
 } from "../state-machines";
 import type { StudioDesignState } from "../use-studio-design";
 import { SingleLineDiagram } from "./single-line-diagram";
-import type { TenderScenario } from "./tender-panel";
 import { LiveResultColumn } from "./sheet/live-result-column";
 import { PricesMoneyPanel } from "./sheet/prices-money-panel";
 import { QuotationPanel } from "./sheet/quotation-panel";
@@ -26,7 +25,7 @@ interface Props {
   design: StudioDesignState;
   catalog: SizingCatalog;
   loadedScenarioId?: string;
-  scenarios?: TenderScenario[];
+  scenarios?: unknown[];
   canTender?: boolean;
   activeTab?: SizingSheetTab;
   onTabChange?: (tab: SizingSheetTab) => void;
@@ -44,8 +43,6 @@ export function SizingSheet({
   design,
   catalog,
   loadedScenarioId,
-  scenarios = [],
-  canTender = false,
   activeTab: controlledTab,
   onTabChange,
 }: Props) {
@@ -159,7 +156,7 @@ export function SizingSheet({
       id: "simulation-sld" as const,
       num: 5,
       title: "5. Simulation & SLD",
-      desc: "8,760h dispatch, 2D SLD & RFQ",
+      desc: "8,760h dispatch, 2D SLD & BOM",
       status: simulationSldStatus,
     },
   ] as const;
@@ -379,18 +376,15 @@ export function SizingSheet({
                 <header className="studio-sheet-panel-head">
                   <span className="studio-sheet-letter" aria-hidden="true">H</span>
                   <div className="studio-sheet-panel-title-wrap">
-                    <h3 id="sheet-panel-h-title">Single-line diagram and supplier RFQ</h3>
+                    <h3 id="sheet-panel-h-title">Single-line diagram and equipment list</h3>
                     <p className="studio-note">
-                      Live electrical single-line schematic (SVG/PDF) and supplier tender package synchronized with your design.
+                      Live electrical single-line schematic (SVG/PDF) and bill of materials synchronized with your design.
                     </p>
                   </div>
                 </header>
                 <SingleLineDiagram
                   sizing={run.sizing}
                   context={sldContext}
-                  scenarios={scenarios}
-                  canTender={canTender}
-                  defaultScenarioId={loadedScenarioId}
                 />
               </section>
             )}

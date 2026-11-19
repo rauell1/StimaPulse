@@ -9,14 +9,15 @@ const howItWorks = read("src/app/(marketing)/how-it-works/page.tsx");
 const calculator = read("src/features/marketing/components/solar-calculator.tsx");
 
 describe("marketing depth levels", () => {
-  it("walks the home page through the four-step journey", () => {
-    expect(home).toContain("From your bill to the right supplier");
+  it("walks the home page through the three-step journey", () => {
+    expect(home).toContain("From your bill to a clear solar plan");
     expect(home).toContain("Estimate from your bill");
     expect(home).toContain("/tools/solar-calculator");
     expect(home).toContain("Design your site");
     expect(home).toContain("/workspace/studio");
     expect(home).toContain("Share a proposal");
-    expect(home).toContain("Compare supplier quotes");
+    expect(home).toContain("/deliverables");
+    expect(home).not.toContain("Compare supplier quotes");
   });
 
   it("opens the Design studio from each industry starting point", () => {
@@ -29,12 +30,13 @@ describe("marketing depth levels", () => {
   it("says which steps need an account", () => {
     expect(home).toContain('cost: "Free, no account."');
     expect(home).toContain('cost: "Free account."');
-    expect(home).toContain('cost: "Pro plan."');
+    expect(home).toContain('cost: "Free web, Pro PDF."');
     expect(calculator).toContain("It needs a free account.");
   });
 
-  it("keeps supplier quote comparison on the home page", () => {
-    expect(home).toContain("compare their quotes side by side");
+  it("uses three clear workflow steps without supplier exchange", () => {
+    expect(home).toContain("Three clear steps");
+    expect(home).not.toContain("supplier quote comparisons");
   });
 
   it("calculates the hero example instead of typing its figures in", () => {

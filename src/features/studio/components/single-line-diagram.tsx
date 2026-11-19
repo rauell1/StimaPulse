@@ -5,7 +5,6 @@ import type { BuildableSystem } from "@/domain/sizing";
 import { formatCurrencyAmount } from "@/lib/format";
 import { layoutSld, sldChecks, SLD_COLORS, type SldContext, type SldFill, type SldPrimitive } from "../sld";
 import { sldToPdf, sldToSvg } from "../sld-export";
-import { TenderPanel, type TenderScenario } from "./tender-panel";
 
 const fill = (value: SldFill | undefined) => value === undefined ? "none" : SLD_COLORS[value];
 
@@ -33,23 +32,17 @@ function download(bytes: BlobPart, type: string, filename: string) {
 
 const slug = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "stimapulse-studio";
 
-/** Vector SLD with validation and bill-of-materials drawers, exports and the tender hand-off. */
+/** Vector SLD with validation and bill-of-materials drawers and exports. */
 export function SingleLineDiagram({
   sizing,
   context,
-  scenarios,
-  canTender,
-  defaultScenarioId,
 }: {
   sizing: BuildableSystem;
   context: SldContext;
-  scenarios: TenderScenario[];
-  canTender: boolean;
-  defaultScenarioId?: string;
 }) {
   const layout = useMemo(() => layoutSld(sizing, context), [sizing, context]);
   const checks = useMemo(() => sldChecks(sizing), [sizing]);
-  const [drawer, setDrawer] = useState<"checks" | "bom" | "tender" | null>("checks");
+  const [drawer, setDrawer] = useState<"checks" | "bom" | null>("checks");
   const [exporting, setExporting] = useState(false);
   const failing = checks.filter(check => check.status === "fail").length;
   const warnings = checks.filter(check => check.status === "warn").length;
@@ -64,7 +57,6 @@ export function SingleLineDiagram({
         <div className="studio-segmented" role="group" aria-label="Diagram panels">
           <button type="button" aria-pressed={drawer === "checks"} onClick={() => setDrawer(drawer === "checks" ? null : "checks")}>{problems.length ? `Wiring checks (${problems.length} to check)` : "Wiring checks (all passed)"}</button>
           <button type="button" aria-pressed={drawer === "bom"} onClick={() => setDrawer(drawer === "bom" ? null : "bom")}>Equipment list</button>
-          <button type="button" aria-pressed={drawer === "tender"} onClick={() => setDrawer(drawer === "tender" ? null : "tender")}>Get supplier quotes</button>
         </div>
         <div className="studio-actions">
           <button type="button" className="studio-button-quiet" onClick={() => download(sldToSvg(layout, title), "image/svg+xml", `${slug(context.projectName)}-sld.svg`)}>Download SVG</button>
@@ -149,14 +141,7 @@ export function SingleLineDiagram({
                 <tr><th scope="row" colSpan={2}>Total with VAT</th><td>{money(sizing.cost.total)}</td></tr>
               </tfoot>
             </table>
-            <p className="studio-note">Estimated prices from our catalog ({sizing.bom.version}). Suppliers confirm the final price.</p>
-            <button type="button" className="studio-button" onClick={() => setDrawer("tender")}>Ask suppliers to quote for this list</button>
-          </aside>
-        )}
-
-        {drawer === "tender" && (
-          <aside className="studio-drawer" aria-label="Supplier quotes">
-            <TenderPanel sizing={sizing} projectName={context.projectName} scenarios={scenarios} canTender={canTender} defaultScenarioId={defaultScenarioId} />
+            <p className="studio-note">Estimated prices from our catalog ({sizing.bom.version}). Confirm final pricing during site survey and procurement.</p>
           </aside>
         )}
       </div>

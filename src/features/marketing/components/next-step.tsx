@@ -8,7 +8,7 @@ import styles from "@/features/marketing/public.module.css";
  * point back at the same page; their default text then describes the full plan.
  */
 const CALCULATOR_TEXT = "The free calculator shows the solar size, backup, savings and payback for your business in about a minute. No account needed.";
-const PLAN_TEXT = "Ready for a full plan? Add your real load, equipment and supplier quotes in the workspace.";
+const PLAN_TEXT = "Ready for a full plan? Add your real load, equipment and tariff details in the workspace.";
 
 export function NextStep({
   title = "Start with your electricity bill.",

@@ -40,7 +40,6 @@ export const PLAN_OFFERS = [
       "Everything in Free",
       `Up to ${PLANS.pro.calculationsPerMonth.toLocaleString("en-KE")} full calculations a month`,
       "Professional Word and PDF reports to share with your team, board or bank",
-      "Supplier quote requests and side-by-side quote comparison",
       "Custom tariffs, finance tools and monitoring setup",
     ],
   },
