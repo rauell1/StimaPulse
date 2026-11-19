@@ -296,9 +296,9 @@ export default async function HomePage() {
   return (
     <main>
       <header className={styles.greeting}>
-        <p className="eyebrow"><span /> Planning workspace · {context.organization.name}</p>
+        <p className="eyebrow"><span /> {context.organization.name}</p>
         <h1>Good to see you, {context.displayName}.</h1>
-        <p className="ws-muted">PVsyst-calibrated solar engineering, microgrid dispatch and borehole water pumping in one workspace.</p>
+        <p className="ws-muted">Plan solar, battery backup and borehole water pumping for your sites, and compare supplier quotes in one place.</p>
       </header>
       <Suspense fallback={<HomeSkeleton />}>
         <HomeContent organization={context.organization} />
