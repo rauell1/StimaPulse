@@ -37,13 +37,13 @@ These checks share saved evidence with the proposal, Word, and PDF. They require
 - Label estimates clearly. Keep review requirements and important warnings visible.
 - Keep controls usable on small screens and with a keyboard. Do not claim a task is complete while it is still being processed.
 
-Product direction and engineering rules live in [V2_BLUEPRINT.md](./V2_BLUEPRINT.md) — read it before adding features or backend services.
+Product direction and engineering rules live in [V2_BLUEPRINT.md](./V2_BLUEPRINT.md) - read it before adding features or backend services.
 
 For the maintained operational snapshot and current priorities, see [docs/CURRENT_STATE.md](./docs/CURRENT_STATE.md). Migration plans and continuation briefs are historical records rather than active backlogs.
 
 ## Current implementation status
 
-**Implemented** (migration phases 0–7 complete; see [docs/MIGRATION_PLAN.md](./docs/MIGRATION_PLAN.md))
+**Implemented** (migration phases 0-7 complete; see [docs/MIGRATION_PLAN.md](./docs/MIGRATION_PLAN.md))
 - Marketing landing page with institutional buyer journeys (all figures on it are labeled illustrative demo data).
 - Extended RFQ/assessment request intake flow (file uploads gated).
 - Email/password and Google sign-in via Neon Auth, with schema-validated inputs and safe redirects.
@@ -94,7 +94,7 @@ changing organization branding intentionally changes the document. Metadata and
 filenames use the saved assessment timestamp, never the download time. Generation
 requires no external service or browser. Downloads are audited and never cached.
 - Organization-branded, editable Word (`.docx`) proposals with indicative quotations and system specifications. Exported names, colours and contact details are managed by organization administrators in **Workspace > Administration > Organization settings**.
-- V1 data-migration machinery (rehearsed; production cutover was a verified no-op — V1 held no user data).
+- V1 data-migration machinery (rehearsed; production cutover was a verified no-op - V1 held no user data).
 - Typed startup environment validation, structured JSON logging with redaction, security headers, error boundaries, `/api/health` + `/api/ready` (with DB check), CI (lint/typecheck/tests/audit/build/migration-drift).
 - A broad Vitest suite, env-gated database integration tests, and Playwright coverage for public and optional authenticated journeys.
 - Decision-platform expansion: chronological annual simulation, governed market data, explainable optimization, fleet/depot and seasonal pumping models, structured project finance, private procurement, and vendor-neutral telemetry reconciliation. See [docs/DECISION_PLATFORM.md](./docs/DECISION_PLATFORM.md).
@@ -128,10 +128,10 @@ npm run dev
 
 Documented in [.env.example](./.env.example). Required:
 
-- `NEON_AUTH_BASE_URL` — Neon Auth endpoint (https), from the Neon console.
-- `NEON_AUTH_COOKIE_SECRET` — ≥ 32 chars; `openssl rand -base64 32`.
-- `DATABASE_URL` — pooled Neon Postgres URL (application queries).
-- `DATABASE_URL_UNPOOLED` — direct URL (drizzle-kit migrations only).
+- `NEON_AUTH_BASE_URL` - Neon Auth endpoint (https), from the Neon console.
+- `NEON_AUTH_COOKIE_SECRET` - ≥ 32 chars; `openssl rand -base64 32`.
+- `DATABASE_URL` - pooled Neon Postgres URL (application queries).
+- `DATABASE_URL_UNPOOLED` - direct URL (drizzle-kit migrations only).
 
 Validation happens at startup (`src/lib/config/env.ts`); missing or malformed values fail the boot with a named error that never echoes the value.
 
@@ -186,10 +186,10 @@ docs/                 audit, threat model, architecture, designs
 ## Architecture principles
 
 - Next.js/TypeScript own the web app and orchestration; heavy science moves to Python services later; Rust/Go are deferred until measured need.
-- No country, tariff, currency, utility, or emissions assumption is hardcoded — such values arrive as versioned data.
+- No country, tariff, currency, utility, or emissions assumption is hardcoded - such values arrive as versioned data.
 - Every authoritative calculation will record its inputs and engine version; browser previews are always labeled non-authoritative.
 - The product must work without AI.
-- Single app until a real shared package or Python service exists — no premature monorepo.
+- Single app until a real shared package or Python service exists - no premature monorepo.
 
 ## Security
 
@@ -198,16 +198,16 @@ See [SECURITY.md](./SECURITY.md) and [docs/THREAT_MODEL.md](./docs/THREAT_MODEL.
 ## Operational status
 
 - **Database/migrations:** Drizzle ORM with committed migrations (`drizzle/`); 49 application tables through `0031_assessment_drafts`. `npm run db:generate` / `db:migrate` (uses `DATABASE_URL_UNPOOLED`) / `db:seed`. Central authorization policy lives in `src/lib/authz/`. Regional preset seeds are flagged `partial` pending tariff source review.
-- **Background jobs:** authoritative runs use signed, retrying QStash delivery when `BACKGROUND_JOBS_MODE=qstash`, with a post-response local fallback for the already-authorized run if delivery is unavailable. Project refreshes can resume interrupted active runs. The same atomic worker lease, tenant fence and cancellation checks apply to both paths. Local/test environments can execute inline. Successful runs can enqueue private JSON reproducibility artifacts in Vercel Blob.
-- **File storage:** private reproducibility artifacts can use Vercel Blob when queue mode and credentials are configured.
+- **Background jobs:** authoritative runs use signed, retrying QStash delivery when `BACKGROUND_JOBS_MODE=qstash`, with a post-response local fallback for the already-authorized run if delivery is unavailable. Project refreshes can resume interrupted active runs. The same atomic worker lease, tenant fence and cancellation checks apply to both paths. Local/test environments can execute inline. Successful runs can store private JSON reproducibility artifacts in Cloudflare R2.
+- **File storage:** private reproducibility artifacts go to the Cloudflare R2 bucket bound as `REPORT_ARTIFACTS` when `REPORT_ARTIFACTS_MODE` enables them.
 - **Health checks:** `GET /api/health` (liveness), `GET /api/ready` (readiness).
-- **Deployment:** CI verifies migrations and confirms that the expected commit reaches the configured Vercel production project. A protected manual redeploy workflow verifies the database, triggers Vercel, and waits for the exact commit. See [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md).
+- **Deployment:** Cloudflare Workers Builds builds and deploys every push to `main`, and `GET /api/health` reports the deployed commit. CI verifies migrations; the GitHub deploy workflow is a manual fallback. See [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md).
 
 ## Troubleshooting
 
-- **"Invalid server environment: …" at startup** — a required variable in `.env.local` is missing or malformed; the error names the variable and rule.
-- **Redirect loop on /workspace** — session cookie missing/expired; check `NEON_AUTH_BASE_URL` matches your Neon project and the cookie secret is stable across restarts.
-- **`/api/ready` returns 503** — required configuration failed validation; check server logs (values are never printed).
+- **"Invalid server environment: …" at startup** - a required variable in `.env.local` is missing or malformed; the error names the variable and rule.
+- **Redirect loop on /workspace** - session cookie missing/expired; check `NEON_AUTH_BASE_URL` matches your Neon project and the cookie secret is stable across restarts.
+- **`/api/ready` returns 503** - required configuration failed validation; check server logs (values are never printed).
 
 ## KPLC tariff monitoring
 
@@ -220,3 +220,35 @@ last successful run and current prices at `/workspace/electricity-prices`, or ru
 unless a complete dated source table is available; live monthly-source support
 is not verified yet. Saved reports keep their original prices. The external job
 must be activated separately after deployment.
+
+## Project information
+
+| | |
+|---|---|
+| Live site | https://stimapulse.com |
+| Hosting | Cloudflare Workers |
+| Default branch | `main` |
+| Repository | Private |
+
+### Stack
+
+- Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4
+- Drizzle ORM with Neon PostgreSQL
+- Neon Auth
+- Upstash Redis (rate limits) and QStash (background runs)
+- Cloudflare R2 for report artifacts and the page cache
+- Sentry, Vitest and Playwright
+
+### Deployment
+
+Production runs on Cloudflare Workers at https://stimapulse.com. Cloudflare Workers Builds builds and deploys every push to `main`; changes only under `.github/` do not start a build. The GitHub workflow `deploy-cloudflare.yml` is a manual fallback (Actions, Run workflow). Runtime secrets are Worker secrets (Settings, Variables and secrets); build-time values are under Settings, Build.
+
+### Contributing and security
+
+- How to set up, test and submit changes: [CONTRIBUTING.md](CONTRIBUTING.md)
+- How to report a vulnerability: [SECURITY.md](SECURITY.md)
+- Expected behaviour in project spaces: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
+
+### Licence
+
+No open-source licence has been granted. The code, content and brand assets belong to the project owner and all rights are reserved. Ask the owner before reusing any part of this repository.
