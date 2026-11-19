@@ -102,7 +102,7 @@ test("Studio stages move between engineering steps", async ({ page }) => {
   const resource = stages.getByRole("button", { name: /solar resource/i });
   await resource.click();
   await expect(resource).toHaveAttribute("aria-current", "step");
-  await expect(page.getByText(/Stage 2 of 5/)).toBeVisible();
+  await expect(page.locator(".studio-eyebrow")).toContainText("Stage 2 of 5");
   const design = stages.getByRole("button", { name: /system design/i });
   await design.click();
   await expect(design).toHaveAttribute("aria-current", "step");
@@ -150,7 +150,18 @@ for (const width of [320, 768]) {
         const r = element.getBoundingClientRect();
         return `${element.tagName}.${element.className || "-"} "${label}" ${Math.round(r.left)}..${Math.round(r.right)}`;
       }));
-      expect(clipped, route).toEqual([]);
+      // Describe the widest container around the first clipped control so a
+      // failure points at the element that is wider than the screen.
+      const chain = clipped.length === 0 ? "" : await page.locator("#ws-main").evaluate(main => {
+        const first = Array.from(main.querySelectorAll("input,select,textarea,button")).find(element => element.getBoundingClientRect().right > window.innerWidth + 1);
+        const parts: string[] = [];
+        for (let node = first?.parentElement; node && node !== main.parentElement; node = node.parentElement) {
+          const r = node.getBoundingClientRect();
+          parts.push(`${node.tagName.toLowerCase()}.${String(node.className).split(" ").filter(Boolean).slice(0, 2).join(".")} ${Math.round(r.width)}px`);
+        }
+        return parts.join(" < ");
+      });
+      expect(clipped, `${route} ${chain}`).toEqual([]);
     }
   });
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
-vi.mock("@/lib/auth", () => ({ auth: { middleware: () => async () => new Response(null, { status: 307 }) } }));
+vi.mock("@/lib/auth-sdk", () => ({ authSdk: { middleware: () => async () => new Response(null, { status: 307 }) } }));
 vi.mock("@/lib/observability/logger", () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
 
 import proxy from "@/proxy";

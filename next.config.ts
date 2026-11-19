@@ -1,3 +1,4 @@
+import path from "node:path";
 import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs/config";
 import { RETIRED_ARTICLES } from "./src/features/marketing/articles/retired";
@@ -45,6 +46,10 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["pdf-parse", "pdfjs-dist"],
   // See src/lib/runtime/undici-fetch.ts: undici cannot run on Workers.
   turbopack: { resolveAlias: { undici: "./src/lib/runtime/undici-fetch.ts" } },
+  webpack(config) {
+    config.resolve.alias = { ...config.resolve.alias, undici: path.resolve("src/lib/runtime/undici-fetch.ts") };
+    return config;
+  },
   // Files read at runtime on Node. On Cloudflare Workers the same files are
   // served from the assets binding (src/lib/runtime/bundled-file.ts).
   outputFileTracingIncludes: {
@@ -108,4 +113,9 @@ export default withSentryConfig(nextConfig, {
   // so it recorded nothing, yet it made the Worker roughly three times larger
   // and every cold start correspondingly slower. Errors are still reported.
   buildTimeInstrumentation: false,
+  // The proxy (middleware) runs on every request, so it should stay small.
+  // Wrapping it for Sentry tracing added about 3 MB to it; errors from pages,
+  // route handlers and actions are still reported (instrumentation.ts).
+  webpack: { autoInstrumentMiddleware: false },
+  bundleSizeOptimizations: { excludeDebugStatements: true },
 });
