@@ -10,6 +10,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/cloudflare/prebuild-checks.mjs",
     "build": "next build --webpack",
     "build:ci": "next build",
     "start": "next start",
