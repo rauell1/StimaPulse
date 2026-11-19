@@ -2,9 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { latestFuelPrices } from "@/domain/fuel-prices";
 import { solarResourceFor } from "@/domain/solar-resource";
-import { APPROVED_REGIONAL_TARIFFS } from "@/domain/tariffs";
 import { LogoMark } from "@/features/brand/logo";
-import { formatArticleDate } from "@/features/marketing/articles";
 import { HomeFilmPlayer } from "@/features/marketing/components/home-film-player";
 import { PublicShell } from "@/features/marketing/components/public-shell";
 import { estimateSolar, kwhFromBill } from "@/features/marketing/solar-estimate";
@@ -137,8 +135,12 @@ export default function Home() {
     rates,
     monthlyPeakSunHours,
   );
-  const tariffReviewed = APPROVED_REGIONAL_TARIFFS.map((profile) => profile.lastReviewed).sort().at(-1);
   const fuelCycle = latestFuelPrices();
+  const fuelCycleShort = new Date(`${fuelCycle.effectiveFrom}T00:00:00Z`).toLocaleDateString("en-KE", {
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  });
   const monthlySavingLabel = `KES ${whole(example.annualSavingsKes / 12)}`;
 
   return (
@@ -213,26 +215,25 @@ export default function Home() {
           <li>
             <strong>KPLC tariffs</strong>
             <span>
-              DC, SC, CI1 to CI5 &amp; EV{tariffReviewed ? ` · Reviewed ${formatArticleDate(tariffReviewed)}` : ""} ·{" "}
-              <Link href="/kenya-electricity-tariffs">Rates</Link>
+              DC, SC, CI &amp; EV schedules · <Link href="/kenya-electricity-tariffs">View rates</Link>
             </span>
           </li>
           <li>
             <strong>NASA POWER irradiance</strong>
             <span>
-              30-year monthly solar data · <Link href="/solar">All 47 counties</Link>
+              30-year monthly sun data · <Link href="/solar">47 counties</Link>
             </span>
           </li>
           <li>
-            <strong>EPRA fuel cycle</strong>
+            <strong>EPRA pump prices</strong>
             <span>
-              Diesel KES {(fuelCycle.dieselMinor / 100).toFixed(2)}/L · From {formatArticleDate(fuelCycle.effectiveFrom)}
+              Diesel KES {(fuelCycle.dieselMinor / 100).toFixed(2)}/L · {fuelCycleShort} cycle
             </span>
           </li>
           <li>
-            <strong>Transparent assumptions</strong>
+            <strong>Equipment &amp; limits</strong>
             <span>
-              Equipment checks &amp; limits shown · <Link href="/methodology">Methodology</Link>
+              Compatibility &amp; site checks · <Link href="/methodology">Methodology</Link>
             </span>
           </li>
         </ul>

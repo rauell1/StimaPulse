@@ -11,8 +11,8 @@
   --brand-sky: light-dark(#15688a, #69bfe0);
   --brand-sky-tint: light-dark(#eef7fb, #172730);
   --brand-wash: light-dark(
-    radial-gradient(ellipse 75% 60% at 82% 8%, #e9f6ef 0%, #fdf8ee 42%, #ffffff 78%),
-    radial-gradient(ellipse 75% 60% at 82% 8%, #182b23 0%, #201e17 42%, #16181b 78%)
+    linear-gradient(180deg, #f3f9f6 0%, #ffffff 100%),
+    linear-gradient(180deg, #17241f 0%, #16181b 100%)
   );
 }
 
@@ -98,19 +98,23 @@
 .quiet {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  justify-content: center;
+  min-height: 46px;
+  padding: 10px 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
   color: var(--ink);
   font-size: var(--text-md);
   font-weight: 600;
-  text-decoration: underline;
-  text-decoration-color: var(--line-strong);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 5px;
+  text-decoration: none;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
 }
 
 .quiet:hover {
+  border-color: var(--brand-emerald);
+  background: var(--brand-emerald-tint);
   color: var(--brand-emerald);
-  text-decoration-color: var(--brand-emerald);
 }
 
 .proof {
@@ -275,20 +279,22 @@
 .quickBill button {
   min-height: 40px;
   padding: 8px 14px;
-  border: 0;
+  border: 1px solid var(--brand-emerald-line);
   border-radius: var(--radius-sm);
-  background: var(--brand-emerald);
-  color: #ffffff;
+  background: var(--brand-emerald-tint);
+  color: var(--brand-emerald);
   font: inherit;
   font-size: var(--text-xs);
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
-  transition: background 0.15s ease;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .quickBill button:hover {
-  background: var(--brand-emerald-deep);
+  border-color: var(--brand-emerald);
+  background: var(--brand-emerald);
+  color: #ffffff;
 }
 
 .exampleNote {
@@ -301,7 +307,7 @@
 /* Verifiable data-provenance strip */
 .provenanceBar {
   width: 100%;
-  background: var(--surface-muted);
+  background: var(--surface);
   border-bottom: 1px solid var(--line);
 }
 
@@ -311,14 +317,14 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px 20px;
-  padding-block: 14px;
+  padding: 15px 0;
   list-style: none;
 }
 
 .provenance li {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
   min-width: 0;
 }
 

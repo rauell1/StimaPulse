@@ -742,7 +742,7 @@ body:has(.cookie-banner-panel) { padding-bottom:var(--cookie-banner-space, 240px
 .public-shell{display:flex;flex-direction:column;flex:1;min-height:100%;background:var(--paper);color:var(--ink);font-family:var(--font-body)}
 .calm,.auth-page,.workspace-page{
   color-scheme:light dark;
-  --font-body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-body:var(--font-inter),system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --font-display:var(--font-body);
   --paper:#ffffff;
   --surface:#ffffff;
@@ -804,7 +804,7 @@ body:has(.cookie-banner-panel) { padding-bottom:var(--cookie-banner-space, 240px
 .calm .brand{letter-spacing:-.01em}
 .calm .nav-links{font-weight:500}
 .calm .nav-cta{background:var(--moss-fill);color:#fff;font-weight:600}
-.calm .nav-cta span{display:none}
+.calm .nav-cta span{color:#ffffffcc;margin-left:6px}
 .calm .nav-menu[open]>summary{background:var(--soft);color:var(--ink);border-color:var(--line-strong)}
 .calm .site-footer{background:var(--surface-muted)}
 .calm .site-footer-nav h2{letter-spacing:0;text-transform:none;font-size:var(--text-sm);font-weight:700;color:var(--ink)}
@@ -822,7 +822,7 @@ body:has(.cookie-banner-panel) { padding-bottom:var(--cookie-banner-space, 240px
 /* Flat, quiet controls. */
 .calm .primary-button,.auth-page .primary-button,.workspace-page .primary-button{box-shadow:none;font-weight:600;font-size:var(--text-md)}
 .calm .primary-button:hover,.auth-page .primary-button:hover,.workspace-page .primary-button:hover{transform:none;box-shadow:none;background:color-mix(in srgb,var(--moss-fill) 86%,#000);border-color:transparent}
-.calm .primary-button span,.calm .text-link span{display:none}
+.calm .primary-button span,.calm .text-link span{margin-left:8px}
 /* No shadows on public pages: depth comes from hairlines and space. */
 .calm .public-main :is(article,section,div,aside,figure,li,a,form,dl,table){box-shadow:none}
 
