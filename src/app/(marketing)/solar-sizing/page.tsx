@@ -29,6 +29,6 @@ export default function SolarSizingPage() {
       { kicker: "Step 3", title: "Match inverter and PV strings", text: "The inverter must cover peak and surge loads and accept the array's voltage and current. Exact-model checks show Pass, Failed or Not assessed for PV voltage, current, battery voltage and BMS protocol.", href: "/battery-storage", linkLabel: "How battery checks work" },
       { kicker: "Step 4", title: "Size storage for the job", text: "Batteries are sized for usable capacity, charge and discharge power and the hours of backup you need, not just nameplate kWh. Recharge after cloudy days and seasonal variation are screened explicitly." },
       { kicker: "Step 5", title: "Price it against your tariff", text: "Savings depend on your KPLC tariff, time-of-use windows, demand charges and levies. StimaPulse compares scenarios against reviewed tariff data and shows payback with the assumptions visible.", href: "/kenya-electricity-tariffs", linkLabel: "See reviewed KPLC tariffs" },
-      { kicker: "Step 6", title: "Turn it into a decision", text: "Every saved calculation is versioned with its inputs, so the proposal, supplier comparison and later performance review all point to the same evidence." },
+      { kicker: "Step 6", title: "Turn it into a decision", text: "Every saved calculation is versioned with its inputs, so the proposal, quote checks and later performance review all point to the same evidence." },
     ]} />;
 }

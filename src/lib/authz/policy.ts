@@ -52,7 +52,6 @@ export const ACTIONS = [
   "optimization.request",
   "fleet.manage",
   "finance.manage",
-  "procurement.manage",
   "telemetry.read",
   "telemetry.manage",
   "report.generate",
@@ -107,7 +106,6 @@ const MEMBER_ACTIONS: ReadonlySet<Action> = new Set<Action>([
   "optimization.request",
   "fleet.manage",
   "finance.manage",
-  "procurement.manage",
   "telemetry.manage",
 ]);
 
@@ -153,7 +151,6 @@ export function can(
     "optimization.request",
     "fleet.manage",
     "finance.manage",
-    "procurement.manage",
     "telemetry.manage",
     "tariff.custom.write"
   ]);
@@ -178,6 +175,5 @@ export const AUDITED_ACTIONS: ReadonlySet<Action> = new Set<Action>([
   "export.data",
   "report.generate",
   "market-data.manage",
-  "procurement.manage",
   "telemetry.manage",
 ]);

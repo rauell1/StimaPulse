@@ -1,14 +1,12 @@
 import { createHash, timingSafeEqual } from "node:crypto";
-import { expiredRfqWrite } from "@/features/suppliers/persistence";
 import { del } from "@/lib/storage/blob-compat";
 import { NextResponse } from "next/server";
-import { and, eq, gt, inArray, isNotNull, lt } from "drizzle-orm";
+import { and, eq, isNotNull, lt } from "drizzle-orm";
 import { db } from "@/db";
 import {
   auditEvents,
   mpesaAuthTokens,
   scenarios,
-  supplierInvitations,
   uploadedAssets,
 } from "@/db/schema";
 import { cacheSet } from "@/lib/cache/redis";
@@ -99,54 +97,6 @@ async function handleMaintenance(req: Request) {
     tasks.fx = {
       status: "error",
       error: err instanceof Error ? err.message : "Unknown FX cache error",
-    };
-  }
-
-  // Task 2: Supplier RFQ Expiry & Reminder Alerts
-  try {
-    const database = db();
-    const now = new Date();
-    const in48Hours = new Date(now.getTime() + 48 * 60 * 60 * 1000);
-
-    const expiredInvites = await database
-      .select({ id: supplierInvitations.id, rfqId: supplierInvitations.rfqId })
-      .from(supplierInvitations)
-      .where(
-        and(
-          inArray(supplierInvitations.status, ["pending", "viewed"]),
-          lt(supplierInvitations.expiresAt, now),
-        ),
-      );
-
-    const expiringSoon = await database
-      .select({
-        id: supplierInvitations.id,
-        supplierEmail: supplierInvitations.supplierEmail,
-        rfqId: supplierInvitations.rfqId,
-      })
-      .from(supplierInvitations)
-      .where(
-        and(
-          inArray(supplierInvitations.status, ["pending", "viewed"]),
-          gt(supplierInvitations.expiresAt, now),
-          lt(supplierInvitations.expiresAt, in48Hours),
-        ),
-      );
-
-    // Auto-close issued RFQs where all deadlines have passed
-    const closed = await database.execute(expiredRfqWrite());
-    const closedRfqsCount = closed.rows.length;
-
-    tasks.rfqAlerts = {
-      status: "ok",
-      expiredInvitesDetected: expiredInvites.length,
-      remindersRequiredWithin48h: expiringSoon.length,
-      staleRfqsClosed: closedRfqsCount,
-    };
-  } catch (err) {
-    tasks.rfqAlerts = {
-      status: "error",
-      reason: err instanceof Error ? err.message : "Database unavailable or query failed",
     };
   }
 
@@ -274,7 +224,6 @@ async function handleMaintenance(req: Request) {
   logger.info("consolidated daily-maintenance run completed", {
     durationMs,
     fx: tasks.fx?.status,
-    rfqs: tasks.rfqAlerts?.status,
     solar: tasks.solarWeatherCache?.status,
     tariffs: tasks.epraTariffAdjustments?.status,
     hygiene: tasks.databaseHygiene?.status,

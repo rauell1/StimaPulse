@@ -25,8 +25,6 @@ interface Props {
   design: StudioDesignState;
   catalog: SizingCatalog;
   loadedScenarioId?: string;
-  scenarios?: unknown[];
-  canTender?: boolean;
   activeTab?: SizingSheetTab;
   onTabChange?: (tab: SizingSheetTab) => void;
 }

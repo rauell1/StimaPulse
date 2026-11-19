@@ -14,8 +14,6 @@ import {
   fleetAssets,
   marketDataRecords,
   optimizationStudies,
-  procurementRfqs,
-  supplierQuotes,
   telemetryConnections,
   scenarios,
   sites,
@@ -23,13 +21,11 @@ import {
 
 export async function getDecisionPlatformSummary(organizationId: string) {
   const database = db();
-  const [market, studies, fleet, finance, rfqs, quotes, telemetry, recentStudies, recentMarketData, recentFleetAssets, recentFinanceCases, recentRfqs, recentTelemetryConnections, recentSupplierQuotes, siteOptions, scenarioOptions] = await Promise.all([
+  const [market, studies, fleet, finance, telemetry, recentStudies, recentMarketData, recentFleetAssets, recentFinanceCases, recentTelemetryConnections, siteOptions, scenarioOptions] = await Promise.all([
     database.select({ value: count() }).from(marketDataRecords).where(eq(marketDataRecords.organizationId, organizationId)),
     database.select({ value: count() }).from(optimizationStudies).where(eq(optimizationStudies.organizationId, organizationId)),
     database.select({ value: count() }).from(fleetAssets).where(eq(fleetAssets.organizationId, organizationId)),
     database.select({ value: count() }).from(financeCases).where(eq(financeCases.organizationId, organizationId)),
-    database.select({ value: count() }).from(procurementRfqs).where(eq(procurementRfqs.organizationId, organizationId)),
-    database.select({ value: count() }).from(supplierQuotes).where(eq(supplierQuotes.organizationId, organizationId)),
     database.select({ value: count() }).from(telemetryConnections).where(eq(telemetryConnections.organizationId, organizationId)),
     database.select({ id: optimizationStudies.id, objective: optimizationStudies.objective, status: optimizationStudies.status, candidates: optimizationStudies.candidates, createdAt: optimizationStudies.createdAt })
       .from(optimizationStudies)
@@ -85,20 +81,6 @@ export async function getDecisionPlatformSummary(organizationId: string) {
       .orderBy(desc(financeCases.createdAt))
       .limit(5),
     database.select({
-      id: procurementRfqs.id,
-      title: procurementRfqs.title,
-      status: procurementRfqs.status,
-      evaluationCurrency: procurementRfqs.evaluationCurrency,
-      scenarioId: procurementRfqs.scenarioId,
-      scenarioName: scenarios.name,
-      lines: procurementRfqs.lines,
-    })
-      .from(procurementRfqs)
-      .innerJoin(scenarios, eq(procurementRfqs.scenarioId, scenarios.id))
-      .where(eq(procurementRfqs.organizationId, organizationId))
-      .orderBy(desc(procurementRfqs.createdAt))
-      .limit(5),
-    database.select({
       id: telemetryConnections.id,
       provider: telemetryConnections.provider,
       externalSiteId: telemetryConnections.externalSiteId,
@@ -111,17 +93,6 @@ export async function getDecisionPlatformSummary(organizationId: string) {
       .where(eq(telemetryConnections.organizationId, organizationId))
       .orderBy(desc(telemetryConnections.createdAt))
       .limit(5),
-    database.select({
-      id: supplierQuotes.id,
-      rfqId: supplierQuotes.rfqId,
-      currency: supplierQuotes.currency,
-      quote: supplierQuotes.quote,
-      submittedAt: supplierQuotes.submittedAt,
-    })
-      .from(supplierQuotes)
-      .where(eq(supplierQuotes.organizationId, organizationId))
-      .orderBy(desc(supplierQuotes.submittedAt))
-      .limit(20),
     database.select({ id: sites.id, name: sites.name }).from(sites).where(eq(sites.organizationId, organizationId)).orderBy(sites.name),
     database.select({ id: scenarios.id, name: scenarios.name, siteName: sites.name, countryCode: sites.countryCode }).from(scenarios)
       .innerJoin(sites, eq(scenarios.siteId, sites.id))
@@ -133,15 +104,11 @@ export async function getDecisionPlatformSummary(organizationId: string) {
     optimizationStudies: studies[0]?.value ?? 0,
     fleetAssets: fleet[0]?.value ?? 0,
     financeCases: finance[0]?.value ?? 0,
-    rfqs: rfqs[0]?.value ?? 0,
-    supplierQuotes: quotes[0]?.value ?? 0,
     telemetryConnections: telemetry[0]?.value ?? 0,
     recentStudies,
     recentMarketData,
     recentFleetAssets,
     recentFinanceCases,
-    recentRfqs,
-    recentSupplierQuotes,
     recentTelemetryConnections,
     siteOptions,
     scenarioOptions,

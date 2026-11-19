@@ -19,15 +19,12 @@ import {
   stepToSheetTab,
   type SizingSheetTab,
 } from "./sizing-sheet";
-import type { TenderScenario } from "./tender-panel";
 
 export type { LoadedStudioProject } from "../use-studio-design";
 
 interface Props {
   initialDraft: PlanDraft;
   catalog: SizingCatalog;
-  scenarios: TenderScenario[];
-  canTender: boolean;
   /** Shown at the top of the studio rail; the issuing organization of anything saved. */
   organizationName?: string;
   /** The customer the design is for, when started from their customer page. */
@@ -54,8 +51,6 @@ interface Props {
 export function StudioWorkbench({
   initialDraft,
   catalog,
-  scenarios,
-  canTender,
   organizationName,
   customer = null,
   loadedProject = null,
@@ -267,8 +262,6 @@ export function StudioWorkbench({
           design={design}
           catalog={catalog}
           loadedScenarioId={loadedProject?.id}
-          scenarios={scenarios}
-          canTender={canTender}
           activeTab={sheetTab}
           onTabChange={setSheetTab}
         />

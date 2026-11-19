@@ -30,7 +30,7 @@ function buildBody(): string {
 - [Solar PV & Battery Sizing](${u("/solar-sizing")}): Solar PV, inverter and battery sizing from real load and site solar data (Kenya)
 - [Battery Backup & Storage](${u("/battery-storage")}): Battery backup sizing, usable capacity, backup hours, recharge and generator integration
 - [EV Charging Infrastructure](${u("/ev-charging")}): EV charging planning for fleets, buses and motorcycles, charger types, OCPP, KPLC e-mobility tariff
-- [Commercial & Industrial Solar](${u("/commercial-solar")}): Commercial and industrial solar, demand charges, time-of-use, payback, supplier comparison
+- [Commercial & Industrial Solar](${u("/commercial-solar")}): Commercial and industrial solar, demand charges, time-of-use, payback, option comparison
 - [Solar Water Pumping](${u("/solar-water-pumping")}): Solar borehole pump sizing, total dynamic head, tank vs battery storage, cost per cubic metre
 - [Kenya Electricity Tariffs](${u("/kenya-electricity-tariffs")}): Reviewed Kenya Power (KPLC) tariff rates by customer class, with sources and review dates
 

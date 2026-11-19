@@ -3,7 +3,6 @@ import { approveMarketData, marketDataRecordSchema, rejectMarketData, submitMark
 import { scheduleFleetCharging } from "./mobility";
 import { planSeasonalSolarPumping } from "./productive-use";
 import { evaluateFinancingCase } from "./project-finance";
-import { normalizeQuote } from "./procurement";
 import { reconcileTelemetry } from "./telemetry";
 
 describe("phase 2 market data governance", () => {
@@ -187,23 +186,6 @@ describe("phase 5 finance", () => {
     });
     expect(result.cashflows[0].debtServiceMinor).toBeGreaterThan(0);
     expect(result.minimumDscr).toBeGreaterThan(0);
-  });
-});
-
-describe("phase 6 procurement", () => {
-  it("normalizes price and flags technical deviations", () => {
-    const result = normalizeQuote({
-      id: "00000000-0000-4000-8000-000000000002",
-      rfqId: "00000000-0000-4000-8000-000000000003",
-      supplierId: "supplier-1",
-      currency: "USD",
-      validUntil: "2026-09-01",
-      leadTimeDays: 30,
-      warrantyYears: 5,
-      lines: [{ rfqLineId: "inv", offeredModel: "X", quantity: 1, unitPriceMinor: 100_000, specifications: { phase: "1P" }, deviationNotes: "" }],
-    }, [{ id: "inv", category: "inverter", description: "Inverter", quantity: 1, unit: "unit", requiredSpecifications: { phase: "3P" }, approvedAlternatives: [] }], 130);
-    expect(result.totalMinor).toBe(13_000_000);
-    expect(result.technicallyCompliant).toBe(false);
   });
 });
 

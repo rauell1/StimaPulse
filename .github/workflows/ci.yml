@@ -302,7 +302,7 @@ jobs:
       - name: Upload, report, calculation and platform database isolation
         run: npx vitest run --no-file-parallelism src/db/launch-isolation.integration.test.ts src/db/customers.integration.test.ts
       - name: Supplier atomicity, deadline and tenant role regressions
-        run: npx vitest run --no-file-parallelism src/features/suppliers/persistence.integration.test.ts src/lib/jobs/reliability.integration.test.ts src/features/workspace/draft-persistence.integration.test.ts
+        run: npx vitest run --no-file-parallelism src/lib/jobs/reliability.integration.test.ts src/features/workspace/draft-persistence.integration.test.ts
       - name: Manual payment, plan allowance and notification concurrency regressions
         run: npx vitest run src/lib/billing/service.integration.test.ts
       - name: Proposal video claims, allowance and callback races

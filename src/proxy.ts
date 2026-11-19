@@ -24,7 +24,11 @@ import { buildContentSecurityPolicy, buildPublicContentSecurityPolicy } from "@/
  */
 const authMiddleware = authSdk.middleware({ loginUrl: "/auth/sign-in" });
 
-/** Top-level paths of src/app/(dashboard), which are dynamic, signed-in pages. */
+/**
+ * Top-level paths of src/app/(dashboard), which are dynamic, signed-in pages.
+ * /exchange (the retired supplier RFQ pages) stays listed so old invitation
+ * links, which carry a token, never get the cacheable public policy.
+ */
 const DASHBOARD_PREFIXES = ["/workspace", "/account", "/exchange"];
 
 export default async function proxy(request: NextRequest) {
@@ -59,8 +63,8 @@ export default async function proxy(request: NextRequest) {
   // Public marketing pages are prerendered and cached, so they get the fixed
   // public policy and no per-request nonce. Sign-in, invitations, the
   // workspace, account pages and the app domain keep the nonce policy.
-  // Every page under src/app/(dashboard) (for example the signed-in
-  // /exchange RFQ pages) renders per request, so it keeps the nonce policy.
+  // Every page under src/app/(dashboard) renders per request, so it keeps
+  // the nonce policy.
   const isDashboardPage = DASHBOARD_PREFIXES.some(prefix => pathname === prefix || pathname.startsWith(`${prefix}/`));
   const usesPublicPolicy = !isAppDomain && !isProtectedRoute && !publicEntry && !isDashboardPage && !pathname.startsWith("/api/");
   if (usesPublicPolicy) {

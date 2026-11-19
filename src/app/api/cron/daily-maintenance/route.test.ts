@@ -118,10 +118,8 @@ describe("/api/cron/daily-maintenance (all 5 maintenance crons)", () => {
     expect(json.tasks.fx.baseCurrency).toBe("USD");
     expect(json.tasks.fx.currenciesTracked).toBeGreaterThan(5);
 
-    // Task 2: Supplier RFQ Alerts & Expiries
-    expect(json.tasks.rfqAlerts.status).toBe("ok");
-    expect(typeof json.tasks.rfqAlerts.expiredInvitesDetected).toBe("number");
-    expect(typeof json.tasks.rfqAlerts.remindersRequiredWithin48h).toBe("number");
+    // Supplier RFQ alerts were removed with the supplier quote feature.
+    expect(json.tasks.rfqAlerts).toBeUndefined();
 
     // Task 3: Solar & Weather Warmup
     expect(json.tasks.solarWeatherCache.status).toBe("ok");

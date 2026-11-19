@@ -12,7 +12,6 @@ import {
   fleetAssets,
   marketDataRecords,
   optimizationStudies,
-  procurementRfqs,
   scenarios,
   sites,
   telemetryConnections,
@@ -418,49 +417,6 @@ export async function deleteFinanceCaseAction(
     await db().batch([
       db().delete(financeCases).where(eq(financeCases.id, id)),
       db().insert(auditEvents).values({ organizationId: actor.organizationId, authUserId: actor.authUserId, action: "finance.delete", subjectType: "finance_case", subjectId: id, metadata: { actorName: actor.displayName } }),
-    ]);
-    revalidatePath("/workspace/decisions");
-    return {};
-  } catch (error) {
-    return { error: quotaFailure(error) ? "You have reached today's usage limit. Try again tomorrow." : toActionError(error) };
-  }
-}
-
-export async function createRfqAction(
-  _previous: ActionState,
-  formData: FormData,
-): Promise<ActionState> {
-  try {
-    const actor = await authorize("procurement.manage");
-    const scenarioId = String(formData.get("scenarioId"));
-    if (!await ownedScenario(scenarioId, actor.organizationId)) {
-      throw new Error("That project option was not found.");
-    }
-    const rfqId = crypto.randomUUID();
-    await db().batch([
-      db().insert(procurementRfqs).values({ id: rfqId, organizationId: actor.organizationId, scenarioId, title: String(formData.get("title")), evaluationCurrency: String(formData.get("currency")).toUpperCase(), lines: [], createdBy: actor.authUserId }),
-      db().insert(auditEvents).values({ organizationId: actor.organizationId, authUserId: actor.authUserId, action: "procurement.create", subjectType: "procurement_rfq", subjectId: rfqId, metadata: { actorName: actor.displayName } }),
-    ]);
-    revalidatePath("/workspace/decisions");
-    return {};
-  } catch (error) {
-    return { error: quotaFailure(error) ? "You have reached today's usage limit. Try again tomorrow." : toActionError(error) };
-  }
-}
-
-export async function deleteRfqAction(
-  _previous: ActionState,
-  formData: FormData,
-): Promise<ActionState> {
-  try {
-    const actor = await authorize("procurement.manage");
-    const id = String(formData.get("id"));
-    const owned = await db().select({ id: procurementRfqs.id }).from(procurementRfqs)
-      .where(and(eq(procurementRfqs.id, id), eq(procurementRfqs.organizationId, actor.organizationId))).limit(1);
-    if (!owned[0]) return { error: "That RFQ was not found." };
-    await db().batch([
-      db().delete(procurementRfqs).where(eq(procurementRfqs.id, id)),
-      db().insert(auditEvents).values({ organizationId: actor.organizationId, authUserId: actor.authUserId, action: "procurement.delete", subjectType: "procurement_rfq", subjectId: id, metadata: { actorName: actor.displayName } }),
     ]);
     revalidatePath("/workspace/decisions");
     return {};

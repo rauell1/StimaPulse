@@ -14,7 +14,7 @@ describe("PWA Specification and Assets", () => {
 
     expect(manifest.name).toContain("StimaPulse");
     expect(manifest.short_name).toBe("StimaPulse");
-    expect(manifest.start_url).toBe("/dashboard");
+    expect(manifest.start_url).toBe("/workspace");
     expect(manifest.display).toBe("standalone");
     expect(manifest.orientation).toBe("portrait-primary");
     expect(manifest.theme_color).toBe("#13241F");

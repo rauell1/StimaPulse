@@ -9,7 +9,7 @@ describe("plan access and expiry", () => {
   it.each(["pro", "enterprise", "premium"])("recognizes paid %s access and expires at the boundary", tier => {
     vi.useFakeTimers(); vi.setSystemTime(now);
     const actor: Actor = { authUserId: "owner", organizationId: "org", role: "owner", planTier: tier, planExpiresAt: new Date(now.getTime() + 1) };
-    for (const action of ["optimization.request", "procurement.manage", "finance.manage", "fleet.manage", "telemetry.manage", "tariff.custom.write"] as const) {
+    for (const action of ["optimization.request", "finance.manage", "fleet.manage", "telemetry.manage", "tariff.custom.write"] as const) {
       expect(can(actor, action, { organizationId: "org" })).toBe(true);
       expect(can({ ...actor, planExpiresAt: now }, action, { organizationId: "org" })).toBe(false);
     }

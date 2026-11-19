@@ -111,7 +111,7 @@ test("design studio walks the five stages from site to drawing exports", async (
   await page.getByRole("tab", { name: "Risk Tornado" }).click();
   await expect(page.getByRole("img", { name: /sensitivity tornado/ })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Cable Sizing and Voltage Drop Schedule" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Single-line diagram and supplier RFQ" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Single-line diagram and equipment list" })).toBeVisible();
   await expect(page.getByRole("img", { name: /checks,.*failing/ })).toBeVisible();
   const [svg] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download SVG" }).click()]);
   expect(svg.suggestedFilename()).toMatch(/-sld\.svg$/);

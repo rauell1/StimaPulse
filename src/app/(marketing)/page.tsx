@@ -105,7 +105,7 @@ const homeFaqs = [
   },
   {
     question: "Does StimaPulse install solar systems?",
-    answer: "No. StimaPulse is independent planning and procurement software. Site surveys, electrical protection designs, installation and commissioning are carried out by licensed engineers and installers whom you can compare through StimaPulse.",
+    answer: "No. StimaPulse is independent planning software. Site surveys, electrical protection designs, installation and commissioning are carried out by licensed engineers and installers. StimaPulse gives you a sized design and equipment list to compare their quotes against.",
   },
 ] as const;
 
