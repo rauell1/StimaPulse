@@ -1,4 +1,20 @@
-# StimaPulse V2
+<!-- header:start -->
+<div align="center">
+
+# StimaPulse
+
+**StimaPulse: an AI-assisted planning and decision platform for solar, battery storage and EV charging infrastructure across Africa, from site documents to a defensible system decision.**
+
+[![Live: stimapulse.com](https://img.shields.io/badge/Live-stimapulse.com-0d9488?style=for-the-badge&logo=cloudflare&logoColor=white)](https://stimapulse.com) ![Status: live](https://img.shields.io/badge/Status-Live-2ea44f?style=for-the-badge) ![Private repository](https://img.shields.io/badge/Repo-Private-555555?style=for-the-badge&logo=github)
+
+![TypeScript](https://img.shields.io/badge/TypeScript-3178c6?style=flat-square&logo=typescript&logoColor=white) ![Next.js](https://img.shields.io/badge/Next.js-000000?style=flat-square&logo=nextdotjs&logoColor=white) ![Cloudflare Workers](https://img.shields.io/badge/Cloudflare_Workers-f38020?style=flat-square&logo=cloudflare&logoColor=white)
+
+[Live site](https://stimapulse.com) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Code of conduct](CODE_OF_CONDUCT.md)
+
+</div>
+
+---
+<!-- header:end -->
 
 StimaPulse helps teams plan solar, battery storage, and EV charging projects. Start with your location and electricity needs, compare an equipment option, and review estimated costs and savings before making a decision.
 
