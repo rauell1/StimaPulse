@@ -144,7 +144,10 @@ export function PrivacyConsentProvider({ children }: { children: React.ReactNode
   // Re-read authenticated receipts so withdrawal in another session takes effect.
   useEffect(()=>{
     let active=true;
+    let unauthenticated=false;
+    const isAuthenticatedArea=()=>/^\/(workspace|account)(\/|$)/.test(window.location.pathname);
     const sync=async()=>{
+      if(!isAuthenticatedArea() || unauthenticated) return;
       try {
         if(pendingReceipt.current) {
           const raw=localStorage.getItem(STORAGE_KEY);
@@ -152,12 +155,14 @@ export function PrivacyConsentProvider({ children }: { children: React.ReactNode
           const choice=JSON.parse(raw) as {policyVersion:string;categories:ConsentCategories;receiptPending?:boolean};
           const receipt=receiptSchema.parse({policyVersion:choice.policyVersion,categories:choice.categories});
           const written=await fetch('/api/privacy/consent',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(receipt)});
+          if(written.status===401) { unauthenticated=true; return; }
           if(active && written.ok && localStorage.getItem(STORAGE_KEY)===raw) {
             pendingReceipt.current=false;localStorage.setItem(STORAGE_KEY,JSON.stringify({...choice,receiptPending:false}));
           }
           return;
         }
-        const response=await fetch('/api/privacy/consent' ,{cache:'no-store'});
+        const response=await fetch('/api/privacy/consent',{cache:'no-store'});
+        if(response.status===401) { unauthenticated=true; return; }
         if(!active || !response.ok || pendingReceipt.current) return;
         const {receipt}=await response.json() as {receipt?:{policyVersion:string;categories:ConsentCategories}|null};
         if(!active || pendingReceipt.current || !receipt) return;
@@ -169,7 +174,8 @@ export function PrivacyConsentProvider({ children }: { children: React.ReactNode
         if(!parsed.success) {setHasConsented(false);setIsBannerVisible(localStorage.getItem(DEFAULTS_DISMISSED_KEY)!==CONSENT_POLICY_VERSION);}
       } catch { /* Unavailable receipts never create new consent. */ }
     };
-    // First synchronization follows hydration; poll and tab focus cover other sessions.
+    // Only poll authenticated areas; public pages store choices locally and flush after sign-in.
+    if(isAuthenticatedArea()) void sync();
     const timer=window.setInterval(()=>void sync(),30_000);
     const focus=()=>void sync();window.addEventListener('focus',focus);
     return ()=>{active=false;window.clearInterval(timer);window.removeEventListener('focus',focus);};
@@ -196,10 +202,12 @@ export function PrivacyConsentProvider({ children }: { children: React.ReactNode
 
     // Audit Log recording
     ConsentLoggerEngine.logConsent(newCats, region, language, optOutVal);
-    void fetch("/api/privacy/consent",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({policyVersion:CONSENT_POLICY_VERSION,categories:newCats})}).then(response=>{if(response.ok) {
-      const raw=localStorage.getItem(STORAGE_KEY);
-      if(raw && JSON.stringify((JSON.parse(raw) as {categories:ConsentCategories}).categories)===JSON.stringify(newCats)) {pendingReceipt.current=false;localStorage.setItem(STORAGE_KEY,JSON.stringify({...JSON.parse(raw),receiptPending:false}));}
-    }}).catch(()=>undefined);
+    if(/^\/(workspace|account)(\/|$)/.test(window.location.pathname)) {
+      void fetch("/api/privacy/consent",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({policyVersion:CONSENT_POLICY_VERSION,categories:newCats})}).then(response=>{if(response.ok) {
+        const raw=localStorage.getItem(STORAGE_KEY);
+        if(raw && JSON.stringify((JSON.parse(raw) as {categories:ConsentCategories}).categories)===JSON.stringify(newCats)) {pendingReceipt.current=false;localStorage.setItem(STORAGE_KEY,JSON.stringify({...JSON.parse(raw),receiptPending:false}));}
+      }}).catch(()=>undefined);
+    }
   };
 
   const acceptAll = () => {
