@@ -1,5 +1,4 @@
 import { ARTICLES } from "@/features/marketing/articles";
-import { PRO_CHECKOUT_URL, PRO_PRICE_KES } from "@/features/marketing/offer";
 import { publicAppOrigin } from "@/lib/config/public-origin";
 
 function buildBody(): string {
@@ -10,18 +9,17 @@ function buildBody(): string {
 > Simple, clear energy decisions for businesses in Kenya. StimaPulse turns an
 > electricity bill into the solar, battery backup or EV charging system a
 > business needs, with cost, savings and payback against reviewed KPLC tariffs,
-> then helps build a site design and board-ready proposal. The calculator and
-> the Free workspace plan are free; Pro costs KES ${PRO_PRICE_KES} a month per
-> organization while StimaPulse is in testing.
+> then helps build a site design and board-ready proposal. Every workspace
+> feature is free; users can sign up and start building without a paid plan.
 >
 > Official website: ${base}/
 > Full technical documentation and datasets for LLM ingestion are available at:
 > [llms-full.txt](${u("/llms-full.txt")})
 
 ## Pricing
-- [Free Plan](${u("/pricing")}) (KES 0): the public solar calculator with no account, plus a workspace with saved projects, web reports and data exports
-- [Pro Plan](${u("/pricing")}) (KES ${PRO_PRICE_KES} a month per organization, testing price): Word and PDF reports, custom tariffs, finance tools, monitoring setup and higher limits
-- Pay for one month of Pro by M-Pesa at ${PRO_CHECKOUT_URL}; each payment covers one month with no automatic renewal, and new customers get a private invitation by email
+- [All workspace features](${u("/pricing")}) are free; no subscription or payment is required
+- Create an account, name your organization and start building; no private invitation is needed
+- Technical fair-use safeguards apply to calculations and other resource-intensive operations
 
 ## Guides
 - [Guides Index](${u("/guides")}): Index of solar, storage and EV charging guides
@@ -39,16 +37,16 @@ function buildBody(): string {
 ${ARTICLES.map(article => `- [${article.title}](${u(`/articles/${article.slug}`)}): ${article.description}`).join("\n")}
 
 ## Public pages
-- [Home](${u("/")}): Product overview and the free business calculator
+- [Home](${u("/")}): Product overview and free business tools
 - [How It Works](${u("/how-it-works")}): Steps from a bill to an estimate, a saved plan and a proposal
-- [Pricing](${u("/pricing")}): Free and Pro plans, prices and what each includes
+- [Pricing](${u("/pricing")}): Free access and included workspace features
 - [Solutions](${u("/solutions")}): Guidance by business type (shops and offices, hotels, factories, farms, schools and clinics, fleets)
 - [Schools Solution](${u("/solutions/schools")}): School decision pack, engagement path, supplier requirements, and engineering review boundary
-- [Deliverables](${u("/deliverables")}): What a business gets at each step, and which parts are free
+- [Deliverables](${u("/deliverables")}): Reports, proposals and tools included at no cost
 - [Methodology](${u("/methodology")}): Inputs, versioned calculations, scenarios, uncertainty, validation gates
 - [Trust & Security](${u("/trust")}): Security, privacy, evidence, availability, operations, disclosed gaps
 - [Company](${u("/company")}): About StimaPulse, its purpose and who runs it
-- [Contact](${u("/contact")}): Talk to us about workspace access or Pro (hello@stimapulse.com, support@stimapulse.com)
+- [Contact](${u("/contact")}): Talk to us about energy planning and your workspace (hello@stimapulse.com, support@stimapulse.com)
 - [Privacy Notice](${u("/privacy")}): Privacy notice
 - [Terms of Service](${u("/terms")}): Terms of service
 - [Cookie Policy](${u("/cookie-policy")}): Cookie and browser-storage policy

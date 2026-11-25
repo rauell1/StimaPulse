@@ -1,4 +1,3 @@
-import { hasPermanentEnterpriseAccess } from "@/lib/billing/admin-entitlement";
 import "server-only";
 import { cache } from "react";
 import { cookies } from "next/headers";
@@ -30,8 +29,8 @@ export interface WorkspaceContext {
   displayName: string;
   /** Signed-in user details for the workspace chrome, so the layout needs no second session lookup. */
   user?: { email: string | null; emailVerified: boolean; name: string | null };
-  organization: { id: string; name: string; role: OrganizationRole; planTier: string; planExpiresAt: Date | null; permanentEnterpriseAccess?: boolean } | null;
-  organizations: { id: string; name: string; role: OrganizationRole; planTier: string; planExpiresAt: Date | null; permanentEnterpriseAccess?: boolean }[];
+  organization: { id: string; name: string; role: OrganizationRole; planTier: string; planExpiresAt: Date | null } | null;
+  organizations: { id: string; name: string; role: OrganizationRole; planTier: string; planExpiresAt: Date | null }[];
   /** True when the database was unreachable - UI must show a degraded state. */
   degraded: boolean;
 }
@@ -93,15 +92,14 @@ export const getWorkspaceContext = cache(
           ),
         )
         .orderBy(organizations.createdAt);
-      const entitledRows = rows.map(row => ({ ...row, permanentEnterpriseAccess: hasPermanentEnterpriseAccess(user) }));
       const selectedOrganizationId = (
         requestCookies.get("StimaPulse-org-v2") ?? requestCookies.get("StimaPulse-org")
       )?.value;
       const organization = selectWorkspaceOrganization(
-        entitledRows,
+        rows,
         selectedOrganizationId,
       );
-      return { ...base, organization, organizations: entitledRows, degraded: false };
+      return { ...base, organization, organizations: rows, degraded: false };
     } catch (error) {
       logger.error("workspace: context query failed", {
         reason: error instanceof Error ? error.stack || error.message : String(error),

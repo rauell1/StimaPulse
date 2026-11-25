@@ -1,5 +1,5 @@
 "use server";
-import { requireCurrentLegalAcceptance, LegalAcceptanceError } from "@/features/legal/service";
+import { LegalAcceptanceError } from "@/features/legal/service";
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -10,17 +10,14 @@ import { getWorkspaceContext } from "@/features/workspace/queries";
 import { resolveActor } from "@/lib/authz/membership";
 import { can } from "@/lib/authz/policy";
 import { assertPrivileged, auditPrivilegedFailure, PrivilegedAccessError } from "@/lib/privileged-access";
-import { requestUpgrade, reviewRequest, activatePlan } from "@/lib/billing/service";
+import { reviewRequest, activatePlan } from "@/lib/billing/service";
 import { PlanInputError, paymentInput } from "@/lib/billing/input";
 import { schedulePlanNotifications } from "@/lib/billing/notifications";
 import { logger } from "@/lib/observability/logger";
-import { quotaFailure } from "@/lib/security/reservations";
-import { PRO_CHECKOUT_URL, PRO_PRICE_KES } from "@/features/marketing/offer";
 
 export type PlanActionState = { error?: string; success?: string };
 function failure(error: unknown): PlanActionState {
   if (error instanceof LegalAcceptanceError) return { error: error.message };
-  if (quotaFailure(error)) return { error: "You can submit up to three plan requests per day. Please wait until tomorrow." };
   if (error instanceof PlanInputError || error instanceof PrivilegedAccessError) return { error: error.message };
   if (error instanceof z.ZodError) return { error: "Check the form and try again." };
   const value = error as { code?: string; cause?: { code?: string } };
@@ -42,13 +39,8 @@ async function requester() {
   return { principal: { id: data.user.id, email: data.user.email }, organization: context.organization };
 }
 export async function requestPlanAction(_previous: PlanActionState, form: FormData): Promise<PlanActionState> {
-  try {
-    const { principal, organization } = await requester();
-    await requireCurrentLegalAcceptance(principal.id);
-    await requestUpgrade(principal, organization.id, form.get("requestedPlan"));
-    refresh(); schedulePlanNotifications();
-    return { success: `Request saved. Pay KES ${PRO_PRICE_KES} by M-Pesa at ${PRO_CHECKOUT_URL} with your sign-in email. Your plan changes after payment is confirmed.` };
-  } catch (error) { return failure(error); }
+  void _previous; void form;
+  return { error: "All StimaPulse workspace features are free. Paid plan requests are no longer available." };
 }
 export async function cancelPlanRequestAction(_previous: PlanActionState, form: FormData): Promise<PlanActionState> {
   try {
@@ -56,7 +48,7 @@ export async function cancelPlanRequestAction(_previous: PlanActionState, form: 
     const actor = await resolveActor(principal.id, organization.id);
     if (!actor || !can(actor, "organization.update", { organizationId: organization.id })) throw new PlanInputError("Only an organization owner or administrator can cancel requests.");
     await reviewRequest(z.string().uuid().parse(form.get("requestId")), principal.id, "cancelled", organization.id);
-    refresh(); return { success: "Request cancelled. Your plan is unchanged." };
+    refresh(); return { success: "Request cancelled. Your free workspace access is unchanged." };
   } catch (error) { return failure(error); }
 }
 export async function confirmPlanPaymentAction(_previous: PlanActionState, form: FormData): Promise<PlanActionState> {
@@ -64,9 +56,10 @@ export async function confirmPlanPaymentAction(_previous: PlanActionState, form:
     const { data } = await auth.getSession();
     const session = await assertPrivileged(data, "admin.organization.plan");
     const input = paymentInput(form);
+    if (input.planTier !== "free") return { error: "Paid plan activations are retired. All workspace features are free." };
     await auditPrivilegedFailure(session, "admin.organization.plan", () => activatePlan(input, session.user.id));
     refresh(); schedulePlanNotifications();
-    return { success: "Plan saved. Access is updated and the organization confirmation is queued." };
+    return { success: "Free access saved and the organization confirmation is queued." };
   } catch (error) { return failure(error); }
 }
 export async function declinePlanRequestAction(_previous: PlanActionState, form: FormData): Promise<PlanActionState> {
@@ -74,7 +67,7 @@ export async function declinePlanRequestAction(_previous: PlanActionState, form:
     const { data } = await auth.getSession();
     const session = await assertPrivileged(data, "admin.plan-request.decline");
     await auditPrivilegedFailure(session, "admin.plan-request.decline", () => reviewRequest(z.string().uuid().parse(form.get("requestId")), session.user.id, "declined"));
-    refresh(); schedulePlanNotifications(); return { success: "Request declined. The requester will be notified." };
+    refresh(); schedulePlanNotifications(); return { success: "Historical request closed. Workspace access remains free." };
   } catch (error) { return failure(error); }
 }
 export async function retryPlanEmailAction(_previous: PlanActionState, form: FormData): Promise<PlanActionState> {

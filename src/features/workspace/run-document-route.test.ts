@@ -30,12 +30,16 @@ describe("organization-fenced document routes", () => {
     expect((await exportRunDocument(params, "docx")).status).toBe(403);
     expect(mocks.run).not.toHaveBeenCalled();
   });
-  it("blocks professional downloads for Free and expired paid plans before building files", async () => {
-    mocks.actor.mockResolvedValue({ planTier: "free", planExpiresAt: null });
-    expect((await exportRunDocument(params, "docx")).status).toBe(403);
-    mocks.actor.mockResolvedValue({ planTier: "enterprise", planExpiresAt: new Date(0) });
-    expect((await exportRunDocument(params, "pdf")).status).toBe(403);
-    expect(mocks.build).not.toHaveBeenCalled();
+  it("allows document exports regardless of historical plan tier or expiry", async () => {
+    for (const actor of [
+      { planTier: "free", planExpiresAt: null },
+      { planTier: "pro", planExpiresAt: new Date(0) },
+      { planTier: "enterprise", planExpiresAt: new Date(0) },
+    ]) {
+      mocks.actor.mockResolvedValueOnce(actor);
+      expect((await exportRunDocument(params, "pdf")).status).toBe(200);
+    }
+    expect(mocks.build).toHaveBeenCalledTimes(3);
   });
   it("validates IDs and conceals foreign or absent runs", async () => {
     expect((await exportRunDocument(Promise.resolve({ runId: "bad" }), "pdf")).status).toBe(400);

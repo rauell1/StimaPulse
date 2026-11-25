@@ -33,8 +33,8 @@ export async function POST(request: Request) {
   catch (error) { return failure(error instanceof LegalAcceptanceError ? error.message : "Legal documents could not be checked.", error instanceof LegalAcceptanceError ? error.status : 503); }
   try {
     if (!await consumeInvitation(payload.token, parsed.data.email)) return failure("This invitation is invalid, expired or already used. Ask for a new invitation.", 403);
-    // The regular Auth route stays closed. Only this email-bound, consumed
-    // invitation can reach the provider's email signup handler.
+    // Consume this email-bound invitation before forwarding the signup to the
+    // provider, so its token cannot be replayed.
     const forwarded = new Request(`${origin}/api/auth/sign-up/email`, {
       method: "POST", headers: { "Content-Type": "application/json", Origin: origin },
       body: JSON.stringify({ ...parsed.data, callbackURL: `${origin}/workspace` }),

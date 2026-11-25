@@ -276,7 +276,6 @@ export interface ProposalVideoEntry {
 }
 
 export type ProposalVideoPanelPhase =
-  | "upgrade-required"
   | "blocked"
   | "ready-to-create"
   | "starting"
@@ -293,29 +292,17 @@ export interface ProposalVideoPanelState {
 }
 
 export function resolveProposalVideoPanelState(input: {
-  free: boolean;
   blockedReason: string | null;
   videos: readonly ProposalVideoEntry[];
   chosen: Record<ProposalVideoFormat, boolean>;
   busy: boolean;
 }): ProposalVideoPanelState {
-  const { free, blockedReason, videos, chosen, busy } = input;
+  const { blockedReason, videos, chosen, busy } = input;
   const existing = new Set(videos.map(v => v.format));
   const allFormats: ProposalVideoFormat[] = ["vertical", "landscape"];
   const availableFormats = allFormats.filter(fmt => !existing.has(fmt));
   const selectedFormats = availableFormats.filter(fmt => chosen[fmt]);
   const shouldPoll = videos.some(v => v.status === "queued" || v.status === "rendering");
-
-  if (free) {
-    return {
-      phase: "upgrade-required",
-      availableFormats,
-      selectedFormats,
-      shouldPoll,
-      canCreate: false,
-      buttonLabel: "Create video",
-    };
-  }
 
   if (blockedReason) {
     return {

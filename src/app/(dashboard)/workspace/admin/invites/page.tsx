@@ -29,21 +29,21 @@ export default async function InvitesPage() {
       <header>
         <h1>Invitations and setup</h1>
         <p className="ws-muted">
-          Send confirmed users a private account invitation or a link to finish their organization and first system. Users with an organization are skipped. Public registration can stay closed.
+          Public registration is open. You can also send selected users a private account invitation or a link to finish their organization setup.
         </p>
       </header>
 
       <section className="ws-card admin-featured-card">
         <div className="admin-featured-head">
-          <h2>⚡ Invite someone directly (VIP Onboarding)</h2>
-          <span className="admin-badge">Tihada VIP / Early Access</span>
+          <h2>Invite someone directly</h2>
+          <span className="admin-badge">Optional onboarding</span>
         </div>
         <p className="admin-featured-intro">
-          Send a private invitation link to one email address. The recipient bypasses the public waitlist, creates their account, and names their organization. Links remain active for 7 days.
+          Send a private invitation link to one email address. The recipient creates their account and organization; links remain active for 7 days.
         </p>
         <NotificationForm direct />
         <p className="admin-next-step">
-          <strong>Next step after invite:</strong> Once the customer creates their workspace, go to <a href="/workspace/admin/plan-requests">Plan requests and payments</a> to record their M-Pesa reference and activate their Pro plan.
+          <strong>Next step after invite:</strong> The customer can start building as soon as their organization is created. No payment or plan activation is required.
         </p>
       </section>
 

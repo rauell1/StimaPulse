@@ -32,7 +32,6 @@ describe("parseServerEnv", () => {
       APP_BASE_URL: "",
       RESEND_API_KEY: "",
       EMAIL_FROM: "",
-      PUBLIC_REGISTRATIONS_ENABLED: "",
       BACKGROUND_JOBS_MODE: "",
       REPORT_ARTIFACTS_MODE: "",
       QSTASH_TOKEN: "",
@@ -41,7 +40,6 @@ describe("parseServerEnv", () => {
 
     expect(env.APP_BASE_URL).toBeUndefined();
     expect(env.RESEND_API_KEY).toBeUndefined();
-    expect(env.PUBLIC_REGISTRATIONS_ENABLED).toBe(false);
     expect(env.BACKGROUND_JOBS_MODE).toBe("inline");
     expect(env.REPORT_ARTIFACTS_MODE).toBe("dynamic");
   });
@@ -49,15 +47,6 @@ describe("parseServerEnv", () => {
   it("accepts a valid environment", () => {
     const env = parseServerEnv(VALID);
     expect(env.NEON_AUTH_BASE_URL).toBe(VALID.NEON_AUTH_BASE_URL);
-    expect(env.PUBLIC_REGISTRATIONS_ENABLED).toBe(false);
-  });
-
-  it("enables public registrations only when explicitly set", () => {
-    const env = parseServerEnv({
-      ...VALID,
-      PUBLIC_REGISTRATIONS_ENABLED: "true",
-    });
-    expect(env.PUBLIC_REGISTRATIONS_ENABLED).toBe(true);
   });
 
   it("requires complete QStash configuration when queue mode is enabled", () => {

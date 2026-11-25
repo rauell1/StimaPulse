@@ -7,11 +7,9 @@ import { LogoMark } from "@/features/brand/logo";
 import { parseSignIn, PASSWORD_MIN_LENGTH } from "@/features/authentication/schemas/credentials";
 import { authFailureMessage, readAuthFailure } from "@/features/authentication/lib/sign-in-response";
 import { resolveSafeInternalPath } from "@/lib/security/redirect";
-import { WaitlistForm } from "@/features/waitlist/components/waitlist-form";
 
 /** Minimal existing-member sign-in. Neon Auth remains the identity/session owner. */
-export function AuthForm({ registrationsEnabled = false }: { registrationsEnabled?: boolean }) {
-  const [view, setView] = useState<"signin" | "waitlist">("signin");
+export function AuthForm() {
   const [error, setError] = useState("");
   const [verificationRequired, setVerificationRequired] = useState(false);
   const [pending, setPending] = useState(false);
@@ -98,18 +96,7 @@ export function AuthForm({ registrationsEnabled = false }: { registrationsEnable
           {introText}
         </p>
 
-        {view === "waitlist" ? (
-          <div className="auth-waitlist">
-            <p className="auth-registration-note">
-              New accounts are paused while StimaPulse prepares for rollout.
-              Join the waitlist and we will email you when a place opens.
-            </p>
-            <WaitlistForm />
-            <button type="button" className="auth-switch" onClick={() => setView("signin")}>
-              <span aria-hidden="true">←</span> Back to sign in
-            </button>
-          </div>
-        ) : (<form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit}>
           <label>
             Email
             <input name="email" type="email" autoComplete="email" inputMode="email" required />
@@ -139,19 +126,15 @@ export function AuthForm({ registrationsEnabled = false }: { registrationsEnable
           </Link>
           <p className="auth-signup-line">
             No account?{" "}
-            {registrationsEnabled ? (
-              <Link href={destination !== "/workspace" ? `/auth/register?next=${encodeURIComponent(destination)}` : "/auth/register"}>
-                Create an account
-              </Link>
-            ) : <button type="button" className="link-button" onClick={() => setView("waitlist")}>
-              Join the waitlist
-            </button>}
+            <Link href={destination !== "/workspace" ? `/auth/register?next=${encodeURIComponent(destination)}` : "/auth/register"}>
+              Create an account
+            </Link>
           </p>
           <p className="auth-help-line">
             Need to verify your email?{" "}
             <Link href="/auth/verify-email">Verify email or enter code</Link>
           </p>
-        </form>)}
+        </form>
       </section>
 
       <aside className="auth-aside">
@@ -160,7 +143,7 @@ export function AuthForm({ registrationsEnabled = false }: { registrationsEnable
           From your electricity bill to the right system, and a proposal your team can act on.
         </blockquote>
         <div>
-          <span>01</span> Your bill <i>→</i> <span>02</span> Your plan <i>→</i>{" "}
+          <span>01</span> Your bill <i>→</i> <span>02</span> Your system <i>→</i>{" "}
           <span>03</span> Your proposal
         </div>
       </aside>

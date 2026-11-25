@@ -39,7 +39,7 @@ const PRIMARY: readonly RailDestination[] = [
 function accountDestinations(role: OrganizationRole, isSuperAdmin: boolean): Destination[] {
   const destinations: Destination[] = [
     { href: "/workspace/account", label: "Account settings", description: "Profile, sessions and privacy" },
-    { href: "/workspace/subscription", label: "Plan and usage", description: "Allowance, upgrades and renewal" },
+    { href: "/workspace/subscription", label: "Usage and access", description: "Free feature access and fair-use limits" },
     { href: "/workspace/support", label: "Support", description: "Report a problem and track requests" },
   ];
   // Team and organization pages re-check the role on the server; hiding the

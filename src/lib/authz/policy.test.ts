@@ -16,8 +16,8 @@ function actor(role: OrganizationRole): Actor {
     authUserId: "user-1", 
     organizationId: ORG, 
     role,
-    planTier: "premium",
-    planExpiresAt: new Date(Date.now() + 86400000)
+    planTier: "free",
+    planExpiresAt: new Date(0)
   };
 }
 

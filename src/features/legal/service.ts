@@ -12,7 +12,7 @@ export class LegalAcceptanceError extends Error {
 export const legalAcceptanceSchema = z.object({ manifestHash: z.string().regex(/^[a-f0-9]{64}$/), termsAccepted: z.literal(true), privacyAcknowledged: z.literal(true) }).strict();
 export function currentLegalManifest() {
   const { operator } = legalOperatorConfiguration(process.env);
-  if (!operator) throw new LegalAcceptanceError("Operator details are not configured. Contact StimaPulse support before registering or requesting a paid plan.", 503);
+  if (!operator) throw new LegalAcceptanceError("Operator details are not configured. Contact StimaPulse support before registering.", 503);
   return legalManifest(operator);
 }
 export function validateLegalAcceptance(input: unknown) {

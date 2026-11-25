@@ -8,7 +8,7 @@ import { assertPrivileged, auditPrivilegedFailure } from "@/lib/privileged-acces
 import { db } from "@/db";
 import { organizations, auditEvents } from "@/db/schema";
 import { activatePlan } from "@/lib/billing/service";
-import { paymentInput } from "@/lib/billing/input";
+import { paymentInput, PlanInputError } from "@/lib/billing/input";
 import { schedulePlanNotifications } from "@/lib/billing/notifications";
 
 const orgIdSchema = z.string().uuid();
@@ -30,6 +30,7 @@ export async function updatePlanAction(formData: FormData) {
   const { data } = await auth.getSession();
   const session = await assertPrivileged(data, "admin.organization.plan");
   const input = paymentInput(formData);
+  if (input.planTier !== "free") throw new PlanInputError("Paid plan activations are retired. All workspace features are free.");
   await auditPrivilegedFailure(session, "admin.organization.plan", () => activatePlan(input, session.user.id));
   revalidatePath("/workspace/admin/organizations");
   revalidatePath("/workspace/subscription");

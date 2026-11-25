@@ -5,7 +5,7 @@ import { getRunRecord } from "@/features/workspace/run-queries";
 import { getDocumentBrand } from "@/features/workspace/document-brand";
 import { resolveActor } from "@/lib/authz/membership";
 import { can } from "@/lib/authz/policy";
-import { effectivePlan, PLANS } from "@/lib/billing/plans";
+import { PLANS } from "@/lib/billing/plans";
 import { readBoundedText, RequestBodyError } from "@/lib/security/request-body";
 import { apiRateLimiter, rateLimitUnavailableResponse, tooManyRequestsResponse } from "@/lib/security/rate-limit";
 import { createRunVideos, listRunVideos, proposalVideosEnabled, runCustomerName, VIDEO_FORMATS } from "@/features/proposal-videos/service";
@@ -28,7 +28,7 @@ async function resolveRequest(params: Promise<{ runId: string }>, action: "repor
   if (!actor || !can(actor, action, { organizationId })) return { ok: false as const, response: reply({ error: "You do not have permission to use proposal videos." }, 403) };
   const { runId } = await params;
   if (!z.uuid().safeParse(runId).success) return { ok: false as const, response: reply({ error: "Assessment not found." }, 404) };
-  return { ok: true as const, session, organizationId, actor, runId };
+  return { ok: true as const, session, organizationId, runId };
 }
 
 export async function GET(_request: Request, { params }: { params: Promise<{ runId: string }> }) {
@@ -43,9 +43,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ run
   if (request.headers.get("origin") !== new URL(request.url).origin) return reply({ error: "Request rejected." }, 403);
   const resolved = await resolveRequest(params, "report.generate");
   if (!resolved.ok) return resolved.response;
-  const { session, organizationId, actor, runId } = resolved;
+  const { session, organizationId, runId } = resolved;
   if (!proposalVideosEnabled()) return reply({ error: "Proposal videos are not available yet." }, 503);
-  if (effectivePlan(actor) === "free") return reply({ error: "Proposal videos are included with Pro. Request an upgrade from Plan and usage." }, 403);
 
   let formats: (typeof VIDEO_FORMATS)[number][];
   try {
@@ -73,7 +72,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ run
   });
   const outcomes = await createRunVideos({
     organizationId, runId, authUserId: session.user.id, formats, variables,
-    monthlyLimit: PLANS[effectivePlan(actor)].proposalVideosPerMonth,
+    monthlyLimit: PLANS.free.proposalVideosPerMonth,
   });
   const videos = await listRunVideos(organizationId, runId);
   const problem = outcomes.find((outcome) => outcome.outcome === "quota" || outcome.outcome === "failed");

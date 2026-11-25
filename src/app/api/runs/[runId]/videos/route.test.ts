@@ -47,7 +47,7 @@ describe("proposal video API", () => {
     expect(mocks.auth).not.toHaveBeenCalled();
   });
 
-  it("requires a session, permission, the feature and Pro before rendering", async () => {
+  it("requires a session, permission and the feature while allowing free workspace access", async () => {
     mocks.auth.mockResolvedValueOnce({ data: null });
     expect((await POST(post(), params)).status).toBe(401);
     mocks.allowed = false;
@@ -58,9 +58,8 @@ describe("proposal video API", () => {
     mocks.enabled = true;
     mocks.actor = { planTier: "free", planExpiresAt: null };
     const free = await POST(post(), params);
-    expect(free.status).toBe(403);
-    expect((await free.json()).error).toContain("Pro");
-    expect(mocks.create).not.toHaveBeenCalled();
+    expect(free.status).toBe(202);
+    expect(mocks.create).toHaveBeenCalledOnce();
   });
 
   it("refuses quick estimates and unknown formats", async () => {
@@ -70,7 +69,7 @@ describe("proposal video API", () => {
     expect(mocks.create).not.toHaveBeenCalled();
   });
 
-  it("starts the requested formats with the sender's details and the Pro allowance", async () => {
+  it("starts the requested formats with the sender's details and free fair-use allowance", async () => {
     const response = await POST(post(), params);
     expect(response.status).toBe(202);
     expect(response.headers.get("cache-control")).toBe("private, no-store");

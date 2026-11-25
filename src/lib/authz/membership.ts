@@ -1,4 +1,3 @@
-import { configuredAdminEmails, configuredEnterpriseUserIds } from "@/lib/config/runtime";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { organizationMembers, organizations } from "@/db/schema";
@@ -17,15 +16,8 @@ export async function resolveActor(
   authUserId: string,
   organizationId: string,
 ): Promise<Actor | null> {
-  const entitledIds = configuredEnterpriseUserIds();
-  const adminEmails = configuredAdminEmails(process.env, "");
   const rows = await db()
-    .select({ role: organizationMembers.role, planTier: organizations.planTier, planExpiresAt: organizations.planExpiresAt,
-      permanentEnterpriseAccess: sql<boolean>`EXISTS (SELECT 1 FROM neon_auth."user" u
-        WHERE u.id::text=${authUserId}
-          AND u.id::text IN (${entitledIds.length ? sql.join(entitledIds.map(id => sql`${id}`), sql`,`) : sql`NULL`})
-          AND lower(u.email) IN (${adminEmails.length ? sql.join(adminEmails.map(email => sql`${email}`), sql`,`) : sql`NULL`})
-          AND coalesce(to_jsonb(u)->>'emailVerified',to_jsonb(u)->>'email_verified')='true')` })
+    .select({ role: organizationMembers.role, planTier: organizations.planTier, planExpiresAt: organizations.planExpiresAt })
     .from(organizationMembers)
     .innerJoin(organizations, eq(organizations.id, organizationMembers.organizationId))
     .where(
@@ -40,5 +32,5 @@ export async function resolveActor(
 
   const membership = rows[0];
   if (!membership) return null;
-  return { authUserId, organizationId, role: membership.role, planTier: membership.planTier, planExpiresAt: membership.planExpiresAt, permanentEnterpriseAccess: membership.permanentEnterpriseAccess === true };
+  return { authUserId, organizationId, role: membership.role, planTier: membership.planTier, planExpiresAt: membership.planExpiresAt };
 }

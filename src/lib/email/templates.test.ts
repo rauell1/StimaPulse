@@ -55,6 +55,12 @@ describe("email templates", () => {
     expect(() => renderAccessInvitation({ signInUrl: "javascript:alert(1)" })).toThrow();
   });
 
+  it("does not imply public registration is closed in private invitation emails", () => {
+    const email = renderAccessInvitation({ signInUrl: "https://energy.example/auth/sign-in" });
+    expect(email.text).toContain("create your account");
+    expect(email.text).not.toContain("public registration is closed");
+  });
+
   it("preserves the verified sender mailbox without legacy display names", () => {
     expect(brandedSender("Old V2 <hello@example.com>")).toBe("StimaPulse <hello@example.com>");
     expect(brandedSender("hello@example.com")).toBe("StimaPulse <hello@example.com>");
@@ -144,11 +150,12 @@ it("brands and escapes plan requests with a canonical administrator destination"
   expect(result.html).toContain("&lt;img");
   expect(result.html).not.toContain("<img src=x");
   expect(result.text).toContain("https://example.test/workspace/admin/plan-requests");
-  expect(result.text).toContain("does not activate paid access");
+  expect(result.text).toContain("All workspace features are free");
 });
-it("formats confirmation expiry as an inclusive Nairobi date", () => {
+it("keeps historical payment data from implying paid access", () => {
   const result = renderPlanNotification({ kind: "plan-confirmed", organizationName: "Rauell Systems", plan: "enterprise", expiresAt: "2026-10-11T21:00:00Z", baseUrl: "https://example.test" });
-  expect(result.text).toContain("11 October 2026");
-  expect(result.text).toContain("Free allowances apply");
+  expect(result.text).toContain("workspace features are free");
+  expect(result.text).toContain("Historical billing records do not affect your access");
+  expect(result.text).not.toContain("paid access");
   expect(result.text).toContain("/workspace/subscription");
 });

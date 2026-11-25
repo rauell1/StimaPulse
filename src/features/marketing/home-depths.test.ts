@@ -30,7 +30,7 @@ describe("marketing depth levels", () => {
   it("says which steps need an account", () => {
     expect(home).toContain('cost: "Free, no account."');
     expect(home).toContain('cost: "Free account."');
-    expect(home).toContain('cost: "Free web, Pro PDF."');
+    expect(home).toContain('cost: "Free account."');
     expect(calculator).toContain("It needs a free account.");
   });
 

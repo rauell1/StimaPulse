@@ -36,12 +36,6 @@ const serverEnvSchema = z.object({
   // `vercel dev`. Absent when running outside Vercel (local npm dev, CI).
   // Used to treat preview deployments like development for email (no throw).
   VERCEL_ENV: z.enum(["production", "preview", "development"]).optional(),
-  // Closed by default while StimaPulse is in private rollout. This controls
-  // both the public auth UI and the server-side auth gateway.
-  PUBLIC_REGISTRATIONS_ENABLED: z
-    .enum(["true", "false"])
-    .default("false")
-    .transform((value) => value === "true"),
   // Resend API key for outbound application email. Optional: when absent the
   // email layer no-ops in non-production and throws in production, so local
   // development and tests never require it.

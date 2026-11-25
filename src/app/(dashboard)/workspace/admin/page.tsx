@@ -50,22 +50,22 @@ export default async function AdminHubPage() {
         {/* Quick stats strip */}
         <AdminStats stats={[
           { label: "Workspaces", value: stats.orgs },
-          { label: "VIP & Invites", value: stats.invites },
+          { label: "Invitations", value: stats.invites },
           { label: "Waitlist", value: stats.waitlist },
           { label: "Subscribers", value: stats.subscribers },
           { label: "Audit events", value: stats.recentEvents },
         ]} />
 
-        {/* Priority Quick Actions for Onboarding & Revenue */}
+        {/* Quick actions for workspace onboarding */}
         <div className="admin-card-grid is-wide">
           <Link href="/workspace/admin/invites" className="admin-card-link">
             <div className="admin-card is-featured">
               <div className="admin-card-head">
-                <span className="admin-card-title">⚡ Send VIP Invitation</span>
-                <span className="admin-badge">Tihada / Early Access</span>
+                <span className="admin-card-title">Send an invitation</span>
+                <span className="admin-badge">Optional onboarding</span>
               </div>
               <p className="admin-card-text">
-                Generate and email a private onboarding link so a customer skips the waitlist and sets up their organization immediately.
+                Generate and email a private onboarding link. Public registration is also open.
               </p>
             </div>
           </Link>
@@ -73,11 +73,11 @@ export default async function AdminHubPage() {
           <Link href="/workspace/admin/plan-requests" className="admin-card-link">
             <div className="admin-card">
               <div className="admin-card-head">
-                <span className="admin-card-title">💳 Plan Requests & M-Pesa</span>
-                <span className="admin-card-meta">Billing</span>
+                <span className="admin-card-title">Legacy billing history</span>
+                <span className="admin-card-meta">Read-only records</span>
               </div>
               <p className="admin-card-text">
-                Confirm external M-Pesa transaction reference codes and activate Pro subscriptions and calculation quotas.
+                Review historical payment records. New paid plans and activations are retired.
               </p>
             </div>
           </Link>

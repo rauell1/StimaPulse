@@ -8,7 +8,6 @@ import { estimateSolar, kwhFromBill } from "@/features/marketing/solar-estimate"
 import { pageMetadata } from "@/features/marketing/metadata";
 import { publicCalculatorTariffs } from "@/features/marketing/solar-estimate-rates";
 import { JsonLd, faqLd, softwareLd, videoLd, webPageLd } from "@/features/marketing/structured-data";
-import { PLANS } from "@/lib/billing/plans";
 import styles from "@/features/marketing/home-calm.module.css";
 
 const HOME_TITLE = "StimaPulse | Solar, Battery & EV Planning for Kenyan Businesses";
@@ -50,7 +49,7 @@ const steps = [
   {
     title: "Share a proposal",
     text: "Turn a full-year assessment into a web report or a PDF and Word proposal for your board.",
-    cost: "Free web, Pro PDF.",
+    cost: "Free account.",
     href: "/deliverables",
     link: "See what you get",
   },
@@ -97,7 +96,7 @@ const homeFaqs = [
   },
   {
     question: "Is StimaPulse free to use?",
-    answer: `Yes. The public StimaPulse solar calculator requires no account, and the Free workspace plan includes ${PLANS.free.calculationsPerMonth} full saved calculations a month. Pro adds Word and PDF proposals, custom tariffs and finance checks.`,
+    answer: `Yes. Every workspace feature is free, including Word and PDF proposals, custom tariffs, project finance and monitoring. Create an account and start building.`,
   },
   {
     question: "Where does StimaPulse get its Kenya solar and tariff data?",
@@ -293,7 +292,7 @@ export default function Home() {
           <div>
             <h2 id="final-heading" className={styles.sectionHeading}>Start with this month&apos;s bill on StimaPulse</h2>
             <p>
-              One minute and no account. Free saves {PLANS.free.calculationsPerMonth} calculations a month; Pro adds Word and PDF proposals and bankable reports.
+              Start with a free estimate, then create an account to use every workspace tool and build a complete proposal.
             </p>
           </div>
           <div className={styles.actions}>

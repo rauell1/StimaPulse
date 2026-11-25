@@ -59,21 +59,15 @@ creation: the user must sign in and record agreement before onboarding.
 
 First workspace creation, V1 claiming and team-invitation acceptance require the
 signed-in user's current receipt. Public email registration is at `/auth/register`
-and remains controlled by `PUBLIC_REGISTRATIONS_ENABLED`; the private invitation
-route remains email-bound. Missing or invalid overridden operator details block signup and new purchases.
+and no longer depends on a registration feature flag; private invitations remain
+email-bound. Missing or invalid overridden operator details block signup.
 OAuth provider account creation is controlled by the provider: these changes do not
 claim to prevent creation of an identity directly at Neon. Social sign-in still
 uses the existing rollout policy; application onboarding must have a current receipt.
 
-Pro requests and renewals require current acceptance by the verified requesting
-owner/admin. Paid activation independently checks the organization's authorized
-owner/admin receipt inside the atomic billing statement, including the requester
-when a request is supplied; approval/payment/plan changes roll back together.
-Billing audit entries record the applicable manifest hash. Changed documents or
-operator details require re-review before new purchases. External bank/M-Pesa
-transfers cannot be prevented by this software; arrange those only after the
-validated request/order. A checkbox is not a substitute for an agreed price,
-refund policy or signed customer order.
+Paid plan requests and activations are retired. Existing payment and legal
+acceptance records remain available for historical audit. External payments are
+not part of the customer journey.
 
 Existing sign-in, request cancellation, Free downgrade and account deletion are
 not conditioned on agreeing to new terms. `/account` exposes account/privacy controls

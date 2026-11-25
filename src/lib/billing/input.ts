@@ -3,7 +3,6 @@ import { moneyInputToMinor } from "@/features/workspace/money-input";
 import { planExpiry } from "./plans";
 
 export class PlanInputError extends Error {}
-export const paidPlanSchema = z.enum(["pro"]);
 export const paymentCurrencies = ["KES", "USD", "EUR", "GBP", "UGX", "TZS", "RWF"] as const;
 export function paymentInput(form: FormData) {
   const schema = z.object({
@@ -18,7 +17,7 @@ export function paymentInput(form: FormData) {
   if (!result.success) throw new PlanInputError("Check the organization, plan, currency and expiry date.");
   const input = result.data;
   if (input.planTier === "free") {
-    if (input.requestId) throw new PlanInputError("Decline the request separately, or confirm its requested paid plan.");
+    if (input.requestId) throw new PlanInputError("Paid plan requests are retired. Close historical requests separately.");
     return { ...input, expiresAtDate: null, amountMinor: null };
   }
   if (form.get("paymentConfirmed") !== "on") throw new PlanInputError("Confirm that payment was received before activating this plan.");

@@ -1,5 +1,4 @@
 import { publicAppOrigin } from "@/lib/config/public-origin";
-import { PRO_CHECKOUT_URL, PRO_PRICE_KES } from "@/features/marketing/offer";
 
 type Json = Record<string, unknown>;
 
@@ -72,16 +71,7 @@ export function softwareLd(): Json {
     featureList: ["Solar PV and battery sizing", "EV charging demand and tariff analysis", "KPLC tariff comparison", "Equipment compatibility checks", "Solar water pumping sizing", "Client proposals and equipment lists"],
     isAccessibleForFree: true,
     offers: [
-      { "@type": "Offer", name: "Free", price: "0", priceCurrency: "KES", url: `${url}/pricing`, description: "Free solar calculator with no account, and a free workspace plan." },
-      {
-        "@type": "Offer",
-        name: "Pro",
-        price: String(PRO_PRICE_KES),
-        priceCurrency: "KES",
-        priceSpecification: { "@type": "UnitPriceSpecification", price: String(PRO_PRICE_KES), priceCurrency: "KES", referenceQuantity: { "@type": "QuantitativeValue", value: 1, unitCode: "MON" } },
-        url: PRO_CHECKOUT_URL,
-        description: "One month of Pro for a whole organization, paid once by M-Pesa while StimaPulse is in testing.",
-      },
+      { "@type": "Offer", name: "Full workspace access", price: "0", priceCurrency: "KES", url: `${url}/pricing`, description: "Every StimaPulse workspace feature is free to use." },
     ],
     publisher: { "@id": `${url}/#organization` },
   };

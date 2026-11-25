@@ -1,4 +1,3 @@
-import { effectivePlan } from "@/lib/billing/plans";
 import { notFound, redirect } from "next/navigation";
 import { ProposalDocument } from "@/features/workspace/components/proposal-document";
 import { PrintReportButton } from "@/features/workspace/components/print-report-button";
@@ -63,7 +62,6 @@ export default async function ProposalPage({
       ...(inputs.inverter.acKw > 0 ? [`${inputs.inverter.acKw.toFixed(1)} kW inverter`] : []),
     ],
   };
-  const free = effectivePlan(organization) === "free";
   const readiness = videoReadiness(run);
   return <main className="report proposal-report">
     <DocumentToolbar
@@ -76,15 +74,8 @@ export default async function ProposalPage({
         />
       }
       items={[
-        ...(free
-          ? [
-              { label: "Word document", href: "/workspace/subscription", pro: true },
-              { label: "PDF document", href: "/workspace/subscription", pro: true },
-            ]
-          : [
-              { label: "Download Word", href: `/api/runs/${run.id}/export/docx${querySuffix}`, download: true },
-              { label: "Download PDF", href: `/api/runs/${run.id}/export/pdf${querySuffix}`, download: true },
-            ]),
+        { label: "Download Word", href: `/api/runs/${run.id}/export/docx${querySuffix}`, download: true },
+        { label: "Download PDF", href: `/api/runs/${run.id}/export/pdf${querySuffix}`, download: true },
         { label: "Your system report", href: `/workspace/projects/${scenarioId}/report/${run.id}` },
         { label: "Ask StimaPulse AI about this proposal", href: `?ai=true&run=${run.id}`, scroll: false },
         { label: "Back to the project", href: `/workspace/projects/${scenarioId}` },
@@ -93,7 +84,7 @@ export default async function ProposalPage({
     />
     <DocumentExportControls runId={run.id} initialOptions={options} syncUrl />
     <div className="no-print"><ProjectJourney scenarioId={scenarioId} projectName={run.scenarioName} siteName={run.siteName} stage="proposal" proposalRunId={run.id} /></div>
-    {proposalVideosEnabled() ? <ProposalVideoPanel runId={run.id} free={free} blockedReason={readiness.ready ? null : readiness.reason} /> : null}
+    {proposalVideosEnabled() ? <ProposalVideoPanel runId={run.id} blockedReason={readiness.ready ? null : readiness.reason} /> : null}
     <ProposalDocument model={model} hero={hero} figureSrc={(id) => `/api/runs/${run.id}/figures/${encodeURIComponent(id)}?c=${model.color}`} />
   </main>;
 }

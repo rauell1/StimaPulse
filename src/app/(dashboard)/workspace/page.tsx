@@ -258,7 +258,7 @@ async function HomeContent({
               <span className="pvsyst-dock-icon" aria-hidden="true">🏢</span>
               <div>
                 <h3>Workspace & Compliance</h3>
-                <p className="ws-muted">{organization.name} · {organization.planTier.toUpperCase()} tier</p>
+                <p className="ws-muted">{organization.name} · Free access to every feature</p>
               </div>
             </div>
             <ul className="pvsyst-dock-list">
@@ -280,7 +280,7 @@ async function HomeContent({
       </div>
 
       <p className="ws-muted home-footer-links">
-        <Link className="text-link" href="/workspace/subscription">Your plan allowance</Link>
+        <Link className="text-link" href="/workspace/subscription">Usage and free access</Link>
         {" · "}
         <Link className="text-link" href="/workspace/support">Get help</Link>
         {" · "}

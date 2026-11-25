@@ -1,5 +1,4 @@
 import type { OrganizationRole } from "@/db/schema";
-import { effectivePlan } from "@/lib/billing/plans";
 
 /**
  * Central authorization policy.
@@ -70,8 +69,6 @@ export interface Actor {
   role: OrganizationRole;
   planTier: string;
   planExpiresAt: Date | null;
-  /** Server-resolved verified platform account entitlement, never client input. */
-  permanentEnterpriseAccess?: boolean;
 }
 
 const VIEWER_ACTIONS: ReadonlySet<Action> = new Set<Action>([
@@ -146,18 +143,6 @@ export function can(
 ): boolean {
   if (actor.organizationId !== resource.organizationId) return false;
   if (!(ROLE_ACTIONS[actor.role]?.has(action) ?? false)) return false;
-
-  const PREMIUM_ACTIONS = new Set<Action>([
-    "optimization.request",
-    "fleet.manage",
-    "finance.manage",
-    "telemetry.manage",
-    "tariff.custom.write"
-  ]);
-
-  if (PREMIUM_ACTIONS.has(action)) {
-    if (effectivePlan(actor) === "free") return false;
-  }
 
   return true;
 }

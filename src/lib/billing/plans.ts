@@ -1,15 +1,13 @@
-export type PlanTier = "free" | "pro";
+export type PlanTier = "free";
 export const PLANS = {
-  free: { name: "Free", calculationsPerMonth: 3, calculationsPerDay: 3, optimizationPerDay: 0, proposalVideosPerMonth: 0, description: "Try a complete assessment and view your saved results." },
-  pro: { name: "Pro", calculationsPerMonth: 1000, calculationsPerDay: 200, optimizationPerDay: 100, proposalVideosPerMonth: 60, description: "Professional Word and PDF proposals, project tools and monitoring setup." },
+  free: { name: "Free", calculationsPerMonth: 1000, calculationsPerDay: 200, optimizationPerDay: 100, proposalVideosPerMonth: 60, description: "Full access to every StimaPulse workspace feature at no subscription cost." },
 } as const;
 
-export function effectivePlan(org: { planTier: string; planExpiresAt: Date | null; permanentEnterpriseAccess?: boolean }, now = new Date()): PlanTier {
-  if (org.permanentEnterpriseAccess === true) return "pro";
-  if (org.planExpiresAt && org.planExpiresAt.getTime() <= now.getTime()) return "free";
-  // Retain access for legacy paid rows until migration normalizes their name.
-  if (org.planTier === "premium" || org.planTier === "enterprise") return "pro";
-  return org.planTier === "pro" ? "pro" : "free";
+export function effectivePlan(org: { planTier: string; planExpiresAt: Date | null }): PlanTier {
+  void org;
+  // Keep old plan records readable, but no longer use billing state to grant or
+  // remove product access. All organizations use the free feature set and limits.
+  return "free";
 }
 
 export function monthWindow(now = new Date()): string { return `${now.toISOString().slice(0, 7)}-01`; }
