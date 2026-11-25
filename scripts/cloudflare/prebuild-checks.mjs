@@ -21,13 +21,14 @@ if (!onCloudflareBuild && !forced) process.exit(0);
 
 // Unit tests must never reach a real database from the build machine, even if
 // a test database variable was added to the build environment by mistake.
-// CI is left unset on purpose: vitest.config.ts limits CI runs to 2 workers,
-// and the build machine is faster with every core.
+// Cap Vitest workers (default 2, override via VITEST_MAX_WORKERS) so shared
+// Cloudflare build containers do not thrash CPU/RAM by spawning workers for
+// every logical host core, and bail on first failure to keep failed deploys fast.
 const testEnv = { ...process.env };
-delete testEnv.CI;
 for (const name of Object.keys(testEnv)) {
   if (/^(TEST_|LOCAL_POSTGRES|ACCESS_INVITES_TEST_)/.test(name) || /_TEST_DATABASE_URL$/.test(name)) delete testEnv[name];
 }
+const maxWorkers = process.env.VITEST_MAX_WORKERS || "2";
 
 // No separate typecheck: `next build`, which runs right after this, type-checks
 // the project and fails the build on any type error.
@@ -37,7 +38,7 @@ for (const name of Object.keys(testEnv)) {
 const steps = [
   ["Lint", ["exec", "--", "eslint", "--max-warnings=0", "--cache", "--cache-strategy", "content", "--cache-location", ".next/cache/eslint/", "."], process.env],
   ["Dash check", ["run", "check:dashes"], process.env],
-  ["Unit tests", ["exec", "--", "vitest", "run"], testEnv],
+  ["Unit tests", ["exec", "--", "vitest", "run", `--maxWorkers=${maxWorkers}`, "--bail=1"], testEnv],
 ];
 
 for (const [label, args, env] of steps) {
