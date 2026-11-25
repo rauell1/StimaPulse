@@ -1,12 +1,13 @@
 import { resolveActor } from "@/lib/authz/membership";
 import { isVerifiedClean, scanMessage } from "@/lib/uploads/scan-policy";
 import { get } from "@/lib/storage/blob-compat";
-import { type NextRequest, NextResponse } from "next/server";
+import { type NextRequest, NextResponse, after } from "next/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/db";
 import { uploadedAssets } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { logger } from "@/lib/observability/logger";
+import { releaseWithoutScan, scanningEnabled } from "@/lib/uploads/release-unscanned";
 
 export const dynamic = "force-dynamic";
 
@@ -47,6 +48,8 @@ export async function GET(
   }
 
   if (!isVerifiedClean(asset)) {
+    // Uploads from before scanning was disabled are released on first use.
+    if (asset.scanStatus === "pending" && !scanningEnabled()) after(() => releaseWithoutScan(asset.id));
     return new NextResponse(scanMessage(asset.scanStatus), { status: 403 });
   }
 

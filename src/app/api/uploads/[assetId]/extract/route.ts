@@ -1,6 +1,7 @@
 import { createInMemoryRateLimiter } from "@/lib/security/rate-limit";
 import { resolveActor } from "@/lib/authz/membership";
 import { isVerifiedClean } from "@/lib/uploads/scan-policy";
+import { releaseWithoutScan, scanningEnabled } from "@/lib/uploads/release-unscanned";
 import { after, type NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/db";
@@ -40,7 +41,11 @@ async function handle(request: NextRequest, { params }: { params: Promise<{ asse
   if (!membership) return new NextResponse("Not Found", { status: 404 });
 
 
-  if (!isVerifiedClean(asset)) return NextResponse.json(analysisState(asset), { headers: { "Cache-Control": "private, no-store" } });
+  if (!isVerifiedClean(asset)) {
+    // Uploads from before scanning was disabled are released on first use.
+    if (asset.scanStatus === "pending" && !scanningEnabled()) after(() => releaseWithoutScan(asset.id));
+    return NextResponse.json(analysisState(asset), { headers: { "Cache-Control": "private, no-store" } });
+  }
 
   if (request.method === "POST" && analysisState(asset).status !== "completed") {
     if (membership.role === "viewer") return new NextResponse("Forbidden", { status: 403 });
