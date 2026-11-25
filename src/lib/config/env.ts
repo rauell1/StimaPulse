@@ -97,8 +97,6 @@ const serverEnvSchema = z.object({
   // back to NVIDIA_API_KEY when unset.
   NVIDIA_HEAVY_API_KEY: z.string().min(1).optional(),
   // Independent document extraction configuration; never borrows other AI keys.
-  NVIDIA_DOCUMENT_API_KEY: z.string().trim().min(1).optional(),
-  NVIDIA_DOCUMENT_BASE_URL: z.string().trim().url().default("https://integrate.api.nvidia.com/v1"),
   // Google Maps Platform Solar API key. Optional and key-gated: when absent the
   // solar lookup uses NASA POWER only and the provider selector is hidden.
   GOOGLE_SOLAR_API_KEY: z.string().min(1).optional(),

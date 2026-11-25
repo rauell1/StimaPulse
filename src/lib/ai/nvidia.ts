@@ -26,8 +26,10 @@ export function parseKeys(raw: string | undefined): string[] {
  *
  * Every workload starts on its own tier's model and retries once on the other
  * if the call fails, or (for non-streaming calls) if the reply is cut off by
- * the token budget. Credentials stay per workload: chat on NVIDIA_API_KEY,
- * run analysis on NVIDIA_HEAVY_API_KEY, documents only on NVIDIA_DOCUMENT_API_KEY.
+ * the token budget. Keys: chat uses NVIDIA_API_KEY; run analysis and document
+ * extraction use NVIDIA_HEAVY_API_KEY (falling back to NVIDIA_API_KEY). Every
+ * call goes to NVIDIA's hosted endpoint; there are no per-workload model or
+ * endpoint settings.
  */
 export const DEFAULT_HEAVY_MODEL = "nvidia/nemotron-3.5-super-vl-120b-a12b";
 export const DEFAULT_LIGHT_MODEL = "nvidia/nemotron-3.5-lightning-30b-a3b";
@@ -97,11 +99,6 @@ function modelPair(binding: { name: string; baseURL: string; apiKey: string }, f
  */
 export function resolveModel(): LanguageModel {
   const env = serverEnv();
-  // Preserve document-only installations without overriding a dedicated chat key.
-  const docKeys = parseKeys(env.NVIDIA_DOCUMENT_API_KEY);
-  if (parseKeys(env.NVIDIA_API_KEY).length === 0 && docKeys.length > 0 && env.NVIDIA_DOCUMENT_BASE_URL) {
-    return modelPair({ name: "nvidia-assistant", baseURL: env.NVIDIA_DOCUMENT_BASE_URL, apiKey: docKeys[0] }, "light");
-  }
   const keys = parseKeys(env.NVIDIA_API_KEY);
   if (keys.length === 0) {
     throw new Error("NVIDIA_API_KEY is required; paid gateway fallback is disabled.");
@@ -128,21 +125,19 @@ export function resolveHeavyModel(): LanguageModel {
   return modelPair({ name: "nvidia-heavy", baseURL: NVIDIA_BASE_URL, apiKey: keys[0] }, "heavy");
 }
 
-/** Document extraction: the heavy model, then the light one, only on the document workload's own key and endpoint. */
+/** Document extraction: the heavy model (it reads documents and images), then the light one, on the heavy key. */
 export function resolveDocumentModel(): LanguageModel {
   const env = serverEnv();
-  const apiKey = parseKeys(env.NVIDIA_DOCUMENT_API_KEY)[0];
-  if (!apiKey) throw new Error("NVIDIA_DOCUMENT_API_KEY is required for document extraction");
-  return modelPair({ name: "nvidia-document", baseURL: env.NVIDIA_DOCUMENT_BASE_URL, apiKey }, "heavy");
+  const apiKey = parseKeys(env.NVIDIA_HEAVY_API_KEY ?? env.NVIDIA_API_KEY)[0];
+  if (!apiKey) throw new Error("NVIDIA_API_KEY is required; paid gateway fallback is disabled.");
+  return modelPair({ name: "nvidia-document", baseURL: NVIDIA_BASE_URL, apiKey }, "heavy");
 }
 
 /** Bind health evidence to the current model, endpoint and credential without storing secrets. */
 export function assistantBindingSignature(): string {
   const env = serverEnv();
-  const chatKey = parseKeys(env.NVIDIA_API_KEY)[0];
-  const key = chatKey ?? parseKeys(env.NVIDIA_DOCUMENT_API_KEY)[0] ?? "";
-  const base = chatKey ? NVIDIA_BASE_URL : env.NVIDIA_DOCUMENT_BASE_URL;
-  return createHash("sha256").update(JSON.stringify([assistantModelName(), base, key])).digest("hex");
+  const key = parseKeys(env.NVIDIA_API_KEY)[0] ?? "";
+  return createHash("sha256").update(JSON.stringify([assistantModelName(), NVIDIA_BASE_URL, key])).digest("hex");
 }
 
 export function documentModelName(): string { return heavyModelName(); }

@@ -87,7 +87,7 @@ export default async function HealthPage() {
     { name: "App Base URL", status: env.APP_BASE_URL ? "ok" : "warning", details: env.APP_BASE_URL ? "Configured" : "NOT SET - email links may break" },
   );
   try {
-    checks.push(env.NVIDIA_DOCUMENT_API_KEY || env.NVIDIA_API_KEY
+    checks.push(env.NVIDIA_API_KEY
       ? assistantProviderHealth(await loadHeartbeats(), assistantBindingSignature(), assistantModelName())
       : { name: "NVIDIA AI assistant", status: "error", details: "NVIDIA credentials are not configured." });
   } catch { checks.push({ name: "NVIDIA AI assistant", status: "error", details: "Provider verification history is unavailable." }); }
