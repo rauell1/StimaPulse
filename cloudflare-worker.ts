@@ -34,7 +34,13 @@ type Context = { waitUntil(promise: Promise<unknown>): void };
 
 const worker = {
   async fetch(request: Request, env: unknown, ctx: Context): Promise<Response> {
-    if (new URL(request.url).pathname.startsWith("/_bundled/")) return new Response("Not found", { status: 404 });
+    const { pathname } = new URL(request.url);
+    if (pathname.startsWith("/_bundled/")) return new Response("Not found", { status: 404 });
+    // The PC malware scan worker is disabled (docs/MALWARE_SCAN_WORKER.md). Its polls are
+    // answered here, before Next.js starts, so a forgotten worker costs almost no CPU.
+    if (pathname === "/api/scan-worker") {
+      return new Response("Scan worker disabled", { status: 410, headers: { "Cache-Control": "no-store" } });
+    }
     return openNextWorker.fetch(request, env, ctx);
   },
 };
