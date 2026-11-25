@@ -46,7 +46,7 @@ describe("marketing depth levels", () => {
   });
 
   it("makes free account creation the primary landing-page action", () => {
-    expect(home).toContain("Start building free");
+    expect(home).toContain("Start planning free");
     expect(home).toContain('href="/auth/register"');
     expect(nav).toContain("Start free");
     expect(nav).toContain('href="/auth/register"');
