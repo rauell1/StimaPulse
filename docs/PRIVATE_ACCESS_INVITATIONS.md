@@ -1,9 +1,9 @@
 # Private account access and setup notifications
 
-Keep `PUBLIC_REGISTRATIONS_ENABLED=false`. A recently signed-in, verified
-platform administrator can send private invitations from **Admin hub →
-Invitations and setup**, either to one email address or to confirmed waitlist
-users. Ordinary email signup and social signup remain closed.
+Public email registration is enabled: anyone can create an account from
+**Create an account** and then set up a workspace. Private invitations remain
+available from **Admin hub → Invitations and setup** for direct onboarding of
+waitlist users; they are optional and are not required to access the product.
 
 **Notify confirmed users** sends an account invitation to people without an
 account and a workspace setup reminder to existing users without an active
@@ -61,9 +61,9 @@ if the account already exists. Provider errors do not expose internal details.
 3. Keep Neon Auth and `DATABASE_URL` on the same branch. Configure
    `NEON_AUTH_COOKIE_SECRET`, `RESEND_API_KEY`, verified `EMAIL_FROM`, and the
    actual reachable `APP_BASE_URL`. Neon Auth must permit its email signup API
-   for the app's private invitation flow; the application continues blocking
-   uninvited signup. Provider-level signup disabling cannot be bypassed by this
-   application. Do not point users directly at the provider endpoint.
+   for direct registrations and private invitations. Provider-level signup
+   disabling cannot be bypassed by this application. Do not point users directly
+   at the provider endpoint.
 4. In the dashboard choose **Notify confirmed users**. Review its sent/skipped/
    failed summary and notification dates; retry failed deliveries after fixing
    email configuration. Check a new email in a controlled inbox, then complete

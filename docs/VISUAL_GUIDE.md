@@ -6,6 +6,12 @@ marketing. Diagrams were made with the
 StimaPulse skin (paper `#f5f4ed`, ink `#13241f`, moss `#275d4a`). The promo video
 was made with [HyperFrames](https://github.com/heygen-com/hyperframes).
 
+**Historical note:** The screenshots and UX audit below predate public
+registration and universal free feature access. Treat old references to
+waitlists, Free/Pro tiers, or paid upgrades as historical observations, not the
+current product experience. The linked walkthrough and social-cut videos are
+archived unchanged and may still mention Pro.
+
 ## Customer journey
 
 ![From a first visit to a supplier-ready proposal](diagrams/customer-journey.png)
@@ -19,7 +25,7 @@ Source: [diagrams/customer-journey.html](diagrams/customer-journey.html)
    save. The draft saves as you work.
 5. **Calculate my system** runs on the server, so the customer can leave the page.
 6. Results show upfront cost, first-year savings and payback.
-7. The proposal downloads as Word or PDF (Pro plan) and feeds supplier quotes.
+7. The proposal downloads as Word or PDF for all workspaces and feeds supplier quotes.
 
 ## System architecture
 

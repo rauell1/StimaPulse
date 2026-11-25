@@ -11,6 +11,10 @@ import { logger } from "@/lib/observability/logger";
 const payloadSchema = z.object({ organizationName: z.string().min(1).max(200), plan: z.enum(["free", "pro", "enterprise"]), supportId: z.uuid().optional(), subject: z.string().min(3).max(160).optional(), requesterEmail: z.email().optional(), expiresAt: z.string().datetime({ offset: true }).optional() });
 
 export async function dispatchPlanNotifications() {
+  // Stop pending billing and renewal emails now that every workspace is free.
+  await db().execute(sql`DELETE FROM plan_email_outbox WHERE status<>'sent'
+    AND kind IN ('upgrade-request','plan-confirmed','request-declined','plan-renewal','plan-expired')
+    AND (lease_until IS NULL OR lease_until<=now())`);
   // Drop unsent personal notices when membership/address verification changes.
   // Previously sent records remain delivery history until account erasure.
   await db().execute(sql`DELETE FROM plan_email_outbox n WHERE n.status<>'sent' AND n.recipient_user_id IS NOT NULL

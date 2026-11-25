@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { resolveProposalVideoPanelState } from "../state-machines";
 import { ShareToWhatsAppButton } from "./share-proposal";
@@ -27,10 +26,10 @@ async function fetchVideos(endpoint: string): Promise<Video[] | null> {
 
 /**
  * Proposal video: a 45-second StimaPulse-branded summary of this proposal,
- * rendered in the background. Permission, plan and allowance are enforced by
+ * rendered in the background. Permission and fair-use limits are enforced by
  * the API; this panel only explains them.
  */
-export function ProposalVideoPanel({ runId, free, blockedReason }: { runId: string; free: boolean; blockedReason: string | null }) {
+export function ProposalVideoPanel({ runId, blockedReason }: { runId: string; blockedReason: string | null }) {
   const endpoint = `/api/runs/${runId}/videos`;
   const [videos, setVideos] = useState<Video[]>([]);
   const [chosen, setChosen] = useState<Record<Format, boolean>>({ vertical: true, landscape: true });
@@ -44,7 +43,6 @@ export function ProposalVideoPanel({ runId, free, blockedReason }: { runId: stri
     return () => { cancelled = true; };
   }, [endpoint]);
   const panelMachine = resolveProposalVideoPanelState({
-    free,
     blockedReason,
     videos,
     chosen,
@@ -90,11 +88,7 @@ export function ProposalVideoPanel({ runId, free, blockedReason }: { runId: stri
         <p>A 45-second video of this proposal&apos;s system, cost, savings and payback, in StimaPulse branding, ready to send.</p>
       </div>
 
-      {free ? (
-        <p className="proposal-video-note">
-          Proposal videos are included with Pro. <Link href="/workspace/subscription">See plans<span className="pro-badge">Pro</span></Link>
-        </p>
-      ) : blockedReason ? (
+      {blockedReason ? (
         <p className="proposal-video-note">{blockedReason}</p>
       ) : available.length ? (
         <div className="proposal-video-create">
@@ -136,7 +130,7 @@ export function ProposalVideoPanel({ runId, free, blockedReason }: { runId: stri
                 ) : video.status === "failed" ? (
                   <>
                     <p className="proposal-video-error">{video.message ?? "The video could not be created."}</p>
-                    {!free && !blockedReason ? <button type="button" className="secondary-button" disabled={busy} onClick={() => void create([format.id])}>Try again</button> : null}
+                    {!blockedReason ? <button type="button" className="secondary-button" disabled={busy} onClick={() => void create([format.id])}>Try again</button> : null}
                   </>
                 ) : (
                   <p className="proposal-video-progress">Rendering. This usually takes two to three minutes, and you can leave this page.</p>

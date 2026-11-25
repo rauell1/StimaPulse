@@ -35,10 +35,8 @@ const runtimeSchema = z.object({
   AI_OUTPUT_MICROUSD_PER_MILLION_TOKENS: positiveInteger,
   AI_DAILY_BUDGET_MICROUSD: positiveInteger,
   ADMIN_EMAILS: z.string().optional(),
-  ADMIN_ENTERPRISE_USER_IDS: z.string().optional(),
   CRON_SECRET: z.string().min(16).optional(),
   OPERATIONS_MONITOR_TOKEN: z.string().min(16).optional(),
-  NVIDIA_DOCUMENT_MODEL: z.string().trim().min(1).default("openai/gpt-oss-20b"),
 }).superRefine((value, context) => {
   if (Boolean(value.UPSTASH_REDIS_REST_URL) !== Boolean(value.UPSTASH_REDIS_REST_TOKEN)) {
     context.addIssue({ code: "custom", path: ["UPSTASH_REDIS_REST_URL"], message: "Redis URL and token must be configured together" });
@@ -80,11 +78,4 @@ export function configuredAdminEmails(
     .split(",")
     .map(value => value.trim().toLowerCase())
     .filter(Boolean);
-}
-
-
-/** Privileged entitlements require explicit private configuration; no defaults. */
-export function configuredEnterpriseUserIds(source: Record<string, string | undefined> = process.env): readonly string[] {
-  const entries = (runtimeConfig(source).ADMIN_ENTERPRISE_USER_IDS ?? "").split(",").map(value => value.trim()).filter(Boolean);
-  return entries.length > 0 && entries.every(value => z.uuid().safeParse(value).success) ? entries : [];
 }

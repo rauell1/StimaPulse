@@ -2,7 +2,6 @@ import "server-only";
 import { db } from "@/db";
 import { sql } from "drizzle-orm";
 import { reserveUsage } from "./reservations";
-import { serverEnv } from "@/lib/config/env";
 import { runtimeConfig } from "@/lib/config/runtime";
 export interface AiReservation {id:string;organizationId:string;inputPrice:number;outputPrice:number;maximum:number;resource?:"ai-microusd"|"ai-free-requests"|"unmetered"}
 export function aiCost(inputTokens:number,outputTokens:number,inputPrice:number,outputPrice:number) {
@@ -18,12 +17,8 @@ export async function reserveAiBudget(organizationId: string, maxInputBytes: num
     return { id: crypto.randomUUID(), organizationId, inputPrice: 0, outputPrice: 0, maximum: 0, resource: "unmetered" };
   }
   if (config.AI_BILLING_MODE === "nvidia-free") {
-    // Free mode is explicit and restricted to NVIDIA's hosted endpoint.
-    const env = serverEnv();
-    const base = new URL(env.NVIDIA_DOCUMENT_BASE_URL);
-    if (base.origin !== "https://integrate.api.nvidia.com" || !["/v1", "/v1/"].includes(base.pathname) || base.username || base.password || base.search || base.hash) {
-      throw new Error("Invalid runtime configuration: free AI requires NVIDIA hosted endpoints");
-    }
+    // Free mode is explicit. Every model call goes to NVIDIA's hosted endpoint
+    // (src/lib/ai/nvidia.ts has no configurable endpoint), so no check is needed.
     const id = crypto.randomUUID();
     await reserveUsage(organizationId, id, "ai-free-requests", 1, config.AI_DAILY_REQUEST_LIMIT);
     return { id, organizationId, inputPrice: 0, outputPrice: 0, maximum: 1, resource: "ai-free-requests" };

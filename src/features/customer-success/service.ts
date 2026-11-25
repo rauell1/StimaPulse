@@ -6,9 +6,9 @@ import { db } from "@/db";
 import { sendEmail } from "@/lib/email/client";
 import { renderTeamInvitation } from "@/lib/email/templates";
 import { publicAppOrigin } from "@/lib/config/public-origin";
-import { PLAN_ADMIN_RECIPIENTS } from "@/lib/billing/service";
 import { usageReservationQuery } from "@/lib/security/reservations";
 
+const SUPPORT_ADMIN_RECIPIENTS = ["info@rauell.systems", "royokola3@gmail.com"] as const;
 export class CustomerInputError extends Error {}
 export const inviteRole = z.enum(["admin", "member", "viewer"]);
 export const supportInput = z.object({ subject: z.string().trim().min(3).max(160), message: z.string().trim().min(10).max(4000), errorReference: z.string().trim().regex(/^[a-zA-Z0-9_-]{0,100}$/).default("") });
@@ -151,7 +151,7 @@ export async function createSupportTicket(userId: string, organizationId: string
     FROM ticket t JOIN organizations o ON o.id=t.organization_id
     UNION ALL
     SELECT t.organization_id,t.id,r.email,NULL,'support-request',jsonb_build_object('organizationName',o.name,'plan','free','supportId',t.id,'subject',t.subject)
-    FROM ticket t JOIN organizations o ON o.id=t.organization_id CROSS JOIN (VALUES (${PLAN_ADMIN_RECIPIENTS[0]}),(${PLAN_ADMIN_RECIPIENTS[1]})) r(email)
+    FROM ticket t JOIN organizations o ON o.id=t.organization_id CROSS JOIN (VALUES (${SUPPORT_ADMIN_RECIPIENTS[0]}),(${SUPPORT_ADMIN_RECIPIENTS[1]})) r(email)
     ON CONFLICT (event_id,recipient) DO NOTHING)
   SELECT id FROM ticket`, usageReservationQuery(organizationId, id, `support:${userId}`, 1, 5));
   if (!result.rows.length) throw new CustomerInputError("Sign in with a verified account in an active organization.");

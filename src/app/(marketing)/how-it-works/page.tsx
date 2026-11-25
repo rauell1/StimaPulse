@@ -31,7 +31,7 @@ const businessSteps = [
   },
   {
     title: "Share a clear proposal",
-    tag: "Web report free, Word and PDF on Pro",
+    tag: "Web, Word and PDF, free",
     text: "Every saved result keeps its assumptions, charts and equipment checks together, so a director, board or lender can see what the numbers rest on.",
   },
 ] as const;
@@ -59,7 +59,7 @@ export default function HowItWorksPage() {
       </ol>
       <div className={styles.actions}>
         <Link className="primary-button" href="/tools/solar-calculator">Start with the free calculator <span aria-hidden="true">→</span></Link>
-        <Link className={styles.secondary} href="/pricing">What is free and what is Pro</Link>
+        <Link className={styles.secondary} href="/pricing">See all free features</Link>
       </div>
     </section>
 

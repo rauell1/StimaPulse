@@ -173,7 +173,7 @@ export async function requestAuthoritativeRunAction(
         scheduleAuthoritativeRunRecovery(raced[0].id);
         redirect(`/workspace/projects/${scenarioId}?run=${raced[0].id}&calculating=1`);
       }
-      if (quotaFailure(error)) return { error: "Your calculation allowance has been reached. Check Plan and usage for your remaining allowance or request an upgrade." };
+      if (quotaFailure(error)) return { error: "Today's or this month's fair-use calculation limit has been reached. Check Usage for your remaining allowance." };
       return { error: "The assessment changed while calculating. Reload and try again." };
     }
     throw error;

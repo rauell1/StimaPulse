@@ -7,7 +7,7 @@ vi.mock("next/headers", () => ({ cookies: mocks.cookies }));
 vi.mock("next/navigation", () => ({ redirect: () => { throw new Error("redirect"); } }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/email/client", () => ({ sendEmail: mocks.email }));
-vi.mock("@/lib/config/env", () => ({ serverEnv: () => ({ PUBLIC_REGISTRATIONS_ENABLED: false, APP_BASE_URL: "https://app.example" }) }));
+vi.mock("@/lib/config/env", () => ({ serverEnv: () => ({ APP_BASE_URL: "https://app.example" }) }));
 vi.mock("@/features/access-invitations/service", () => ({ notifyRecipient: mocks.notify, notifyConfirmedUsers: vi.fn() }));
 import { updatePlanAction, suspendOrgAction, reinstateOrgAction } from "./organizations/actions";
 import { impersonateOrgAction, exitImpersonationAction } from "./directory/actions";
@@ -38,7 +38,7 @@ it("disables impersonation even for a recently signed-in verified superadmin and
   expect(values).toHaveBeenCalledWith({ authUserId: "admin", action: "admin.impersonation.failed", metadata: { reason: "failed" } });
 });
 
-it("permits an authorized private invitation while public registration stays closed", async () => {
+it("permits an authorized private invitation independently of public registration", async () => {
   const values = vi.fn();
   mocks.db.mockReturnValue({ insert: () => ({ values }) });
   mocks.session.mockResolvedValue({ data: { user: { id: "admin", email: "royokola3@gmail.com", emailVerified: true }, session: { createdAt: new Date() } } });

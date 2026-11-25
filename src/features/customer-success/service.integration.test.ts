@@ -112,16 +112,15 @@ describe.skipIf(!local)("customer workflows on disposable PostgreSQL",()=>{
   expect(await paymentReceiptForUser(member,org,id)).toBeUndefined();expect(await paymentReceiptForUser(outsider,org,id)).toBeUndefined();expect(await paymentReceiptForUser(owner,foreign,id)).toBeUndefined();
   await database`UPDATE neon_auth."user" SET "emailVerified"=false WHERE id=${owner}`;expect(await paymentReceiptForUser(owner,org,id)).toBeUndefined();
  });
- it("queues renewals once under concurrent cron calls and cancels obsolete notices",async()=>{
+ it("does not queue renewals for retired paid plans",async()=>{
   await database`UPDATE organizations SET plan_tier='pro',plan_expires_at=now()+interval '6 days' WHERE id=${org}`;
-  await Promise.all([queuePlanRenewals(),queuePlanRenewals()]);expect(await database`SELECT id FROM plan_email_outbox WHERE organization_id=${org} AND kind='plan-renewal'`).toHaveLength(2);
-  await database`UPDATE organizations SET plan_expires_at=now()+interval '1 year' WHERE id=${org}`;
+  await Promise.all([queuePlanRenewals(),queuePlanRenewals()]);
+  expect(await database`SELECT id FROM plan_email_outbox WHERE organization_id=${org} AND kind='plan-renewal'`).toHaveLength(0);
   await dispatchPlanNotifications();expect(mocks.send).not.toHaveBeenCalled();expect(await database`SELECT id FROM plan_email_outbox WHERE organization_id=${org}`).toHaveLength(0);
  });
- it("queues expiry notices and excludes permanent verified administrators",async()=>{
-  vi.stubEnv("ADMIN_ENTERPRISE_USER_IDS",owner);vi.stubEnv("ADMIN_EMAILS",email(owner));
+ it("does not queue expiry notices for retired paid plans",async()=>{
   await database`UPDATE organizations SET plan_tier='pro',plan_expires_at=now()-interval '1 day' WHERE id=${org}`;
-  await queuePlanRenewals();expect((await database`SELECT recipient,kind FROM plan_email_outbox WHERE organization_id=${org}`)).toEqual([expect.objectContaining({recipient:email(admin),kind:"plan-expired"})]);
-  await dispatchPlanNotifications();expect(mocks.send).toHaveBeenCalledTimes(1);expect(mocks.send.mock.calls[0][0].subject).toContain("StimaPulse");
+  await queuePlanRenewals();expect(await database`SELECT recipient,kind FROM plan_email_outbox WHERE organization_id=${org}`).toHaveLength(0);
+  await dispatchPlanNotifications();expect(mocks.send).not.toHaveBeenCalled();
  });
 });

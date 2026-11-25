@@ -45,7 +45,7 @@ system, savings and payback, ready to send.*
 
 | User | Need |
 |---|---|
-| Installer or supplier sales staff (Pro plan, permitted roles) | Get proposals seen and decided faster |
+| Installer or supplier sales staff (permitted workspace roles) | Get proposals seen and decided faster |
 | End customer receiving the video | Understand cost, savings and payback in under a minute |
 | Platform administrators | See render volume, failures, cost and quotas |
 
@@ -69,7 +69,7 @@ system, savings and payback, ready to send.*
 5. **Download** once ready. The MP4 is stored privately in Vercel Blob and
    served only to members of the organization. *Copy share link* (an expiring,
    revocable public link) is not built yet.
-6. **Pro plan gating**, a per-organization monthly video allowance alongside
+6. **Free fair-use allowance**, a per-organization monthly video allowance alongside
    the limits in `src/lib/billing/plans.ts`, and audit events.
 
 ### Later
@@ -106,7 +106,7 @@ saved results.
 
 ```
 Proposal page -- Create video --> POST /api/runs/:runId/videos
-   same-origin check, can(report.generate), Pro plan, final priced run,
+   same-origin check, can(report.generate), shared free fair-use allowance, final priced run,
    rate limit
    v
 proposal_videos row claimed per format (new, or a failed one reused)
@@ -185,9 +185,9 @@ New table `proposal_videos`, migration `drizzle/0040_proposal_videos.sql` (see
 | `requested_by`, `attempts`, `created_at`, `updated_at`, `completed_at` | |
 
 Usage is counted in `usage_counters` under `proposal-video`, per calendar
-month: 60 renders for Pro (30 runs in both formats), none for Free. Deleting a
-run deletes its video files first; erasing an organization deletes them with
-its other stored files.
+month: 60 renders for every workspace (30 runs in both formats). This is a
+technical fair-use safeguard, not a paid tier. Deleting a run deletes its video
+files first; erasing an organization deletes them with its other stored files.
 
 ### Quality gate
 
@@ -220,10 +220,10 @@ its other stored files.
 |---|---|
 | Render success rate | at least 98% |
 | Time from click to ready (95th percentile) | under 3 minutes |
-| Pro proposals with a video | at least 30% |
+| Proposals with a video | at least 30% |
 | Share links opened | baseline |
 | Proposal-to-quote rate, with and without video | the deciding measure |
-| Render cost per video | known and within the Pro plan margin |
+| Render cost per video | known and within service capacity |
 | New sign-ups attributed to shared videos | baseline |
 
 ## Delivery plan
@@ -232,7 +232,7 @@ its other stored files.
 |---|---|
 | 1 | Template: seven scenes in both formats, variable contract, fixtures. Branding exception in `AGENTS.md`. **Done.** |
 | 2 | Pipeline: `proposal_videos` migration, HyperFrames Cloud render, webhook, private Blob storage, retry and idempotency. **Done.** |
-| 3 | Product: Create video, format choice, status, download, Pro gating, allowance, audit events, error states. **Done.** Share links remain. |
+| 3 | Product: Create video, format choice, status, download, shared free fair-use allowance, audit events, error states. **Done.** Share links remain. |
 | 4 | Pilot with the confirmed installer organization; measure, collect feedback, choose what follows (voiceover, Kiswahili, captions). |
 
 ## Turning it on
@@ -246,7 +246,7 @@ its other stored files.
    variables in the storyboard leave StimaPulse, plus the sender's name and
    the organization's contact email (or the sender's email when the
    organization has none).
-5. Open a final, priced proposal on a Pro organization and create both
+5. Open a final, priced proposal on any organization and create both
    formats. The first render confirms the account, key and webhook URL.
 
 After a template change: edit `src/`, run `node build.mjs`, run `hyperframes
@@ -262,5 +262,5 @@ and zips.
 | The video overstates savings | Required caveat scene; values only from persisted runs |
 | Long text or large numbers break layouts | Fixture tests at the extremes in both formats; text fits its box |
 | Installers expect their own logo | Show the sender's name and contact clearly; revisit after the pilot |
-| Render cost or queue time spikes | Monthly allowance, Pro only, cost tracked per render |
+| Render cost or queue time spikes | Shared monthly fair-use allowance; cost tracked per render |
 | HyperFrames behaviour changes upstream | Pinned version, deliberate upgrades, snapshot tests |

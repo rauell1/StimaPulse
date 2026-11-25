@@ -33,15 +33,17 @@ export interface BrandedEmail {
 }
 
 export function renderPlanNotification(input: { kind: "upgrade-request" | "plan-confirmed" | "request-declined"; organizationName: string; plan: string; requesterEmail?: string; expiresAt?: string; baseUrl: string }): BrandedEmail {
-  const label = ["enterprise", "premium", "pro"].includes(input.plan) ? "Pro" : "Free";
   const admin = input.kind === "upgrade-request";
-  const heading = admin ? "A plan change needs your review" : input.kind === "request-declined" ? "Your plan request was declined" : "Your organization plan has been updated";
-  const expiry = input.expiresAt ? new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Nairobi", dateStyle: "long" }).format(new Date(new Date(input.expiresAt).getTime() - 1)) : null;
-  const lines = admin
-    ? [`${input.organizationName} requested ${label}.`, `Requested by ${input.requesterEmail ?? "an organization administrator"}.`, "Confirm payment externally, then record the reference, amount and expiry in the dashboard. Requesting a plan does not activate paid access."]
+  const heading = admin
+    ? "A historical paid-plan request is no longer actionable"
     : input.kind === "request-declined"
-      ? [`The ${label} request for ${input.organizationName} was declined. Your current plan remains unchanged. Contact the administrator if you need help.`]
-      : [`A ${label} plan update was recorded for ${input.organizationName}.`, ...(expiry ? [`This paid access is valid through ${expiry} (Nairobi time).`] : []), "On expiry, Free allowances apply. Your saved projects and results remain available. Open the dashboard to see your current plan."];
+      ? "Your historical plan request was closed"
+      : "Your StimaPulse workspace access is free";
+  const lines = admin
+    ? [`${input.organizationName} has a historical paid-plan request.`, `Originally requested by ${input.requesterEmail ?? "an organization administrator"}.`, "All workspace features are free. No payment or administrator action is needed."]
+    : input.kind === "request-declined"
+      ? [`The historical plan request for ${input.organizationName} was closed. Your workspace remains free with full feature access.`]
+      : [`All StimaPulse workspace features are free for ${input.organizationName}.`, "Historical billing records do not affect your access. Your saved projects and results remain available. Open the dashboard to start building."];
   const url = `${publicAppOrigin(input.baseUrl)}${admin ? "/workspace/admin/plan-requests" : "/workspace/subscription"}`;
   return {
     subject: `${admin ? "[Plan request]" : "[Plan update]"} ${input.organizationName}`,
@@ -278,7 +280,7 @@ export function renderWaitlistWelcome(input: {
 /** Access invitation: describe the sign-in destination without implying provisioning. */
 export function renderAccessInvitation(input: { signInUrl: string }): BrandedEmail {
   const heading = "You are invited to StimaPulse";
-  const copy = "Your early access has been approved. Use your private invitation to choose a password and create your account, even while public registration is closed. This link is for your email address only and expires in 7 days. After signing in, name your organization and start your first system assessment.";
+  const copy = "Use your private invitation to choose a password and create your account. This link is for your email address only and expires in 7 days. After signing in, name your organization and start your first system assessment.";
   return {
     subject: "Your invitation to StimaPulse",
     html: layout({ previewText: "Your StimaPulse early-access invitation", heading,
@@ -370,7 +372,7 @@ export function renderAdminUserAlert(input: {
   baseUrl: string;
 }): BrandedEmail {
   const isOrg = input.kind === "organization-created";
-  const heading = isOrg ? "New organization onboarded" : "New VIP account registered";
+  const heading = isOrg ? "New organization onboarded" : "New account registered";
   const subject = isOrg
     ? `[StimaPulse] New workspace: ${input.organizationName ?? "Organization"}`
     : `[StimaPulse] New user registered: ${input.userName} (${input.userEmail})`;
@@ -378,14 +380,14 @@ export function renderAdminUserAlert(input: {
     ? [
         `Organization: ${input.organizationName}.`,
         `Owner: ${input.userName} (${input.userEmail}).`,
-        "This organization was just set up. If this buyer purchased via Tihada M-Pesa, confirm their payment reference in Plan requests & payments to activate their Pro plan.",
+        "This organization is ready to build with full free access. No payment or plan activation is needed.",
       ]
     : [
         `Name: ${input.userName}.`,
         `Email: ${input.userEmail}.`,
-        "This user accepted their private invitation and created their account. They will now proceed to name their organization.",
+        "This user completed account setup through a private invitation and can now create an organization.",
       ];
-  const url = `${publicAppOrigin(input.baseUrl)}${isOrg ? "/workspace/admin/plan-requests" : "/workspace/admin/invites"}`;
+  const url = `${publicAppOrigin(input.baseUrl)}${isOrg ? "/workspace/admin/organizations" : "/workspace/admin"}`;
   return {
     subject,
     html: layout({
@@ -394,7 +396,7 @@ export function renderAdminUserAlert(input: {
       baseUrl: input.baseUrl,
       footerLinks: [],
       bodyHtml: lines.map((line) => `<tr><td style="padding-bottom:14px">${escapeHtml(line)}</td></tr>`).join(""),
-      cta: { label: isOrg ? "Review & Activate Pro" : "View Invitations", url },
+      cta: { label: isOrg ? "View organizations" : "Open admin dashboard", url },
     }),
     text: `${heading}\n\n${lines.join("\n\n")}\n\n${url}${textFooter([], input.baseUrl)}`,
   };

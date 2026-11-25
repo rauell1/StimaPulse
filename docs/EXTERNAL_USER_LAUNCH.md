@@ -4,18 +4,20 @@ Updated 11 October 2026. Code completion is separate from production acceptance.
 
 ## Customer journey
 
-1. A platform administrator sends a private account invitation from the waitlist or
-   access dashboard. Public registration can stay closed.
-2. The customer creates and verifies their account, then creates a workspace.
-3. Home shows a checklist until a saved calculation succeeds: create a project,
-   enter assessment inputs, calculate and review results. The existing Free/Pro
-   allowance and request-upgrade workflow remain available under Plan and usage.
+1. Anyone can create an account at `/auth/register`; no paid plan or private
+   invitation is required. Email verification and current legal acceptance still
+   apply.
+2. The customer creates an organization and can immediately use the complete
+   workspace.
+3. Every feature is free, including proposal exports, custom tariffs,
+   optimization, finance, fleet, monitoring and proposal videos. Shared
+   calculation and media limits remain as technical fair-use safeguards, not
+   payment-based feature restrictions.
 4. Workspace owners and administrators can invite existing verified accounts under
    Your team. Links expire after seven days and work once, only for the verified
    recipient email. Resend atomically replaces the previous link; a rejected replacement preserves it.
    Revoke prevents acceptance. Only owners can resend/revoke administrator invitations.
-   New accounts still require a private invitation from a platform administrator;
-   request one through Support. There is no public-registration bypass.
+   New teammates can create a free account before accepting their team invitation.
 5. Owners can manage owners/admins; admins can manage members/viewers. Self-demotion
    is refused, and organization locking preserves an owner during concurrent changes.
    Role changes take effect on the next server request. The shared workspace limit
@@ -28,10 +30,8 @@ Updated 11 October 2026. Code completion is separate from production acceptance.
    details stay in the dashboard rather than email. Account erasure removes tickets,
    associated unsent/history notifications and team invitations associated with that
    account; workspace deletion cascades these records.
-7. Owners/admins can download PDF payment acknowledgements under Plan and usage.
-   These show the recorded external payment, reference and coverage, using the
-   StimaPulse name and canonical S logo. They are not tax invoices. Legal invoice
-   details, prices, cancellation and refund terms still need the operator's decisions.
+7. Historical payment acknowledgements and records remain available to platform
+   administrators for audit. Customers are not asked to pay or upgrade.
 
 ## Migration and scheduled notifications
 
@@ -42,14 +42,9 @@ outbox constraint. Old migrations are unchanged. Before this migration, new team
 support pages show setup-in-progress; the existing notification cron continues working.
 Never change historical ledger hashes to bypass verification.
 
-The existing `/api/cron/plan-notifications` schedule (once per minute, exact bearer
-CRON_SECRET) now queues a renewal notice seven days before expiry and an expiry
-notice afterward. Notices go to verified owners/admins, excluding configured permanent
-administrator entitlements. Stable events prevent duplicates across overlapping jobs;
-changed plans/expiry cancel obsolete queued notices. Each invocation adds at most 100
-notices and sends at most two, using the existing finite retries and delivery leases.
-No payment is collected automatically. Review failed notifications in Plan Requests &
-Payments and verify real inbox receipt after rollout.
+The existing `/api/cron/plan-notifications` schedule remains available for support
+notices. Paid-plan request, confirmation, renewal and expiry notices are retired;
+pending unsent billing notices are discarded. No payment is collected by StimaPulse.
 
 ## Scanner hosting independent of a personal PC
 
@@ -87,10 +82,10 @@ Continue regular backups with the existing backup tool, retaining encrypted copi
 host and pruning erased data. Perform a fresh disposable Neon point-in-time drill and
 preview application rollback using RECOVERY_AND_OPERATIONS.md; measure actual RPO/RTO.
 
-## Required operator acceptance before broad paid launch
+## Production rollout checks
 
-- Verify the full private invite, email verification, assessment/calculation, upgrade,
-  payment acknowledgement, renewal and support journey on the production deployment.
+- Verify public registration, email verification, organization setup,
+  assessment/calculation, full feature access and support on the production deployment.
 - Enable provider-backed admin MFA when supported, or an approved identity/access layer.
   Existing verified allowlisting and recent sign-in checks are not MFA. Neon Auth SDK
   currently exposes no supported two-factor setup for this application.
@@ -99,5 +94,6 @@ preview application rollback using RECOVERY_AND_OPERATIONS.md; measure actual RP
   environment variables alone do not prove provider access or data-use permission.
 - Host and observe the scanner continuously, verify actual admin alert delivery, and
   witness the real Blob/Neon/rollback drills. Local tests cannot establish these.
-- Publish approved prices, refund/cancellation rules and support response expectations.
-  Do not advertise legal/tax certification or recovery guarantees from these changes.
+- Keep any third-party checkout product disabled; this repository cannot change
+  external payment-provider settings. Do not advertise legal/tax certification or
+  recovery guarantees from these changes.

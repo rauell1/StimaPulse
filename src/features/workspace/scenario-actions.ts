@@ -311,7 +311,7 @@ async function saveAssessment(_previous: ActionState, formData: FormData, calcul
       const reusedAfterConflict = await reuseSavedCalculation();
       if (reusedAfterConflict) return reusedAfterConflict;
     }
-    if (quotaFailure(error)) return { error: "Your calculation allowance has been reached. Check Plan and usage before calculating." };
+    if (quotaFailure(error)) return { error: "Today's or this month's fair-use calculation limit has been reached. Check Usage for your remaining allowance." };
     if (uniqueConflict && payload.scenarioId) return { error: "Another change was saved while calculating. Reload the latest assessment and try again." };
     if (uniqueConflict) return { error: "An assessment with this name already exists. Open it before changing its inputs.", fieldErrors: { name: "Choose a different name or open the existing assessment." } };
     const cause = (error as Error)?.cause as { constraint?: string } | undefined;

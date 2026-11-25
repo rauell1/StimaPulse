@@ -20,7 +20,7 @@ it('requires authentication and rejects forged ownership',async()=>{
 });
 it('persists the verified user and withdrawal choices and serves private reads',async()=>{
   expect((await POST(request())).status).toBe(200);expect(mocks.values).toHaveBeenCalledWith({...payload,authUserId:'verified-user'});
-  const response=await GET();expect(response.headers.get('cache-control')).toContain('no-store');expect(await response.json()).toEqual({receipt:null});
+  const response=await GET(new Request('https://stimapulse.com/api/privacy/consent',{headers:{cookie:'session=test'}}));expect(response.headers.get('cache-control')).toContain('no-store');expect(await response.json()).toEqual({receipt:null});
 });
 it('does not accept a receipt when shared rate protection is unavailable',async()=>{
   mocks.limit.mockResolvedValue({available:false});expect((await POST(request())).status).toBe(503);expect(mocks.values).not.toHaveBeenCalled();

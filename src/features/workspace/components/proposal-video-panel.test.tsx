@@ -18,27 +18,20 @@ function read(node: ReactNode): string[] {
   if (typeof node.type === "function") return read((node.type as (props: unknown) => ReactNode)(node.props));
   return [...(node.props.href ? [`href=${node.props.href}`] : []), ...read(node.props.children)];
 }
-const render = (props: { free: boolean; blockedReason: string | null }) =>
+const render = (props: { blockedReason: string | null }) =>
   read(ProposalVideoPanel({ runId: "22222222-2222-4222-8222-222222222222", ...props })).join(" ");
 
 describe("proposal video panel", () => {
-  it("offers both formats and one button to Pro organizations", () => {
-    const text = render({ free: false, blockedReason: null });
+  it("offers both formats and one button to every organization", () => {
+    const text = render({ blockedReason: null });
     expect(text).toContain("Proposal video");
     expect(text).toContain("Vertical");
     expect(text).toContain("Landscape");
     expect(text).toContain("Create video");
   });
 
-  it("points Free organizations to Pro instead of a button", () => {
-    const text = render({ free: true, blockedReason: null });
-    expect(text).toContain("included with Pro");
-    expect(text).toContain("href=/workspace/subscription");
-    expect(text).not.toContain("Create video");
-  });
-
   it("explains why a run cannot become a video", () => {
-    const text = render({ free: false, blockedReason: "Add electricity prices and calculate again before creating a video." });
+    const text = render({ blockedReason: "Add electricity prices and calculate again before creating a video." });
     expect(text).toContain("Add electricity prices");
     expect(text).not.toContain("Create video");
   });

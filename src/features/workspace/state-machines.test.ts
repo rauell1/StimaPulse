@@ -124,21 +124,19 @@ describe("workspace state machines", () => {
   it("resolves proposal video panel phases and polling flags", () => {
     expect(
       resolveProposalVideoPanelState({
-        free: true,
         blockedReason: null,
         videos: [],
         chosen: { vertical: true, landscape: true },
         busy: false,
       }),
     ).toMatchObject({
-      phase: "upgrade-required",
-      canCreate: false,
+      phase: "ready-to-create",
+      canCreate: true,
       shouldPoll: false,
     });
 
     expect(
       resolveProposalVideoPanelState({
-        free: false,
         blockedReason: null,
         videos: [{ format: "vertical", status: "rendering", message: null }],
         chosen: { vertical: true, landscape: true },

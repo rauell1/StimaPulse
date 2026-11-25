@@ -6,11 +6,7 @@ import { organizations, organizationMembers } from "@/db/schema";
 import { desc, eq, sql } from "drizzle-orm";
 import Link from "next/link";
 import { effectivePlan } from "@/lib/billing/plans";
-import { configuredAdminEmails, configuredEnterpriseUserIds } from "@/lib/config/runtime";
-import { hasPermanentEnterpriseAccess } from "@/lib/billing/admin-entitlement";
-import { PlanForm } from "@/features/billing/plan-form";
-import { PlanPaymentEditor, OrganizationPlanDialog } from "@/features/billing/organization-plan-dialog";
-import { confirmPlanPaymentAction } from "@/features/billing/actions";
+import { OrganizationPlanDialog } from "@/features/billing/organization-plan-dialog";
 import { ConfirmSubmitButton } from "@/features/operations/confirm-submit-button";
 import { suspendOrgAction, reinstateOrgAction } from "./actions";
 import { AdminPill, AdminStats } from "../admin-ui";
@@ -30,8 +26,6 @@ interface OrgRow {
   createdAt: Date | null;
   deletedAt: Date | null;
   members: number;
-  currentUserMember: boolean;
-  ownerHasPermanentProAccess: boolean;
 }
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -53,12 +47,6 @@ function formatDate(d: Date | null): string {
   return new Date(d).toLocaleDateString("en-KE", { year: "numeric", month: "short", day: "numeric" });
 }
 
-function toDateInputValue(d: Date | null): string {
-  if (!d) return "";
-  const date = new Date(d);
-  return date.toISOString().split("T")[0];
-}
-
 // ─── Page ────────────────────────────────────────────────────────────────────
 
 export default async function OrganizationsAdminPage() {
@@ -71,13 +59,8 @@ export default async function OrganizationsAdminPage() {
   let fetchError = false;
 
   try {
-    const entitledIds = configuredEnterpriseUserIds();
-    const entitledEmails = configuredAdminEmails(process.env, "");
     const ownerContacts = db().select({
       organizationId: organizationMembers.organizationId,
-      ownerHasPermanentProAccess: sql<boolean>`bool_or(u.id::text IN (${entitledIds.length ? sql.join(entitledIds.map(id => sql`${id}`), sql`,`) : sql`NULL`})
-        AND lower(u.email) IN (${entitledEmails.length ? sql.join(entitledEmails.map(email => sql`${email}`), sql`,`) : sql`NULL`})
-        AND coalesce(to_jsonb(u)->>'emailVerified',to_jsonb(u)->>'email_verified')='true')`.as("owner_pro_access"),
       ownerEmails: sql<string[]>`array_agg(DISTINCT lower(u.email) ORDER BY lower(u.email))`.as("owner_emails"),
     }).from(organizationMembers)
       .innerJoin(sql`neon_auth."user" u`, sql`u.id::text=${organizationMembers.authUserId}`)
@@ -89,18 +72,16 @@ export default async function OrganizationsAdminPage() {
         id: organizations.id,
         name: organizations.name,
         ownerEmails: sql<string[]>`coalesce(${ownerContacts.ownerEmails}, ARRAY[]::text[])`,
-        ownerHasPermanentProAccess: sql<boolean>`coalesce(${ownerContacts.ownerHasPermanentProAccess},false)`,
         planTier: organizations.planTier,
         planExpiresAt: organizations.planExpiresAt,
         createdAt: organizations.createdAt,
         deletedAt: organizations.deletedAt,
         members: sql<number>`count(${organizationMembers.authUserId})`,
-        currentUserMember: sql<boolean>`coalesce(bool_or(${organizationMembers.authUserId}=${session.user.id}),false)`,
       })
       .from(organizations)
       .leftJoin(organizationMembers, eq(organizations.id, organizationMembers.organizationId))
       .leftJoin(ownerContacts, eq(ownerContacts.organizationId, organizations.id))
-      .groupBy(organizations.id, ownerContacts.ownerEmails, ownerContacts.ownerHasPermanentProAccess)
+      .groupBy(organizations.id, ownerContacts.ownerEmails)
       .orderBy(desc(organizations.createdAt));
 
     orgs = rows as OrgRow[];
@@ -116,19 +97,16 @@ export default async function OrganizationsAdminPage() {
         <h1>
           Organizations
         </h1>
-        <p className="admin-lede">
-          Manage plans, confirmed external payments, expiry and workspace status for all organizations.
-        </p>
+        <p className="admin-lede">Every active organization has free access to all workspace features. Billing records are retained for history only.</p>
       </div>
 
-      {hasPermanentEnterpriseAccess(session.user) && <p className="field-hint">Your own account has permanent Pro access; plan badges show it for verified administrator owners.</p>}
-      <Link className="text-link" href="/workspace/admin/plan-requests">Review plan requests and payment history</Link>
+      <Link className="text-link" href="/workspace/admin/plan-requests">Review legacy billing history</Link>
       {/* Summary strip */}
       <AdminStats fill stats={[
           { label: "Organizations", value: orgs.length },
           { label: "Active", value: orgs.filter((o) => !o.deletedAt).length },
           { label: "Suspended", value: orgs.filter((o) => !!o.deletedAt).length },
-          { label: "Pro", value: orgs.filter((o) => effectivePlan({ ...o, permanentEnterpriseAccess: o.ownerHasPermanentProAccess || (o.currentUserMember && hasPermanentEnterpriseAccess(session.user)) }) !== "free" && !o.deletedAt).length },
+          { label: "Free access", value: orgs.filter((o) => !o.deletedAt).length },
       ]} />
 
       {/* Error state */}
@@ -145,7 +123,7 @@ export default async function OrganizationsAdminPage() {
             <table className="admin-table is-wide">
               <thead>
                 <tr>
-                  {["Workspace", "Owner emails", "Members", "Plan", "Expires", "Status", "Actions"].map((h) => (
+                  {["Workspace", "Owner emails", "Members", "Access", "Legacy expiry", "Status", "Actions"].map((h) => (
                     <th key={h}>{h}</th>
                   ))}
                 </tr>
@@ -180,13 +158,13 @@ export default async function OrganizationsAdminPage() {
 
                     {/* Plan */}
                     <td>
-                      <PlanBadge tier={effectivePlan({ ...org, permanentEnterpriseAccess: org.ownerHasPermanentProAccess || (org.currentUserMember && hasPermanentEnterpriseAccess(session.user)) })} />
-                      {org.ownerHasPermanentProAccess ? <div><small>Permanent administrator access</small></div> : org.planExpiresAt && org.planExpiresAt <= new Date() && <div><small>Paid access expired</small></div>}
+                      <PlanBadge tier={effectivePlan(org)} />
+                      <div><small>Legacy stored tier: {org.planTier}</small></div>
                     </td>
 
                     {/* Expires */}
                     <td className="is-muted is-nowrap">
-                      {org.ownerHasPermanentProAccess ? "No expiry" : org.planExpiresAt ? formatDate(new Date(org.planExpiresAt.getTime() - 1)) : "None"}
+                      {org.planExpiresAt ? formatDate(new Date(org.planExpiresAt.getTime() - 1)) : "None"}
                     </td>
 
                     {/* Status */}
@@ -198,10 +176,7 @@ export default async function OrganizationsAdminPage() {
                     <td>
                       <OrganizationPlanDialog organizationName={org.name}>
                         <div className="admin-subpanel">
-                          <PlanForm action={confirmPlanPaymentAction} label="Save plan" confirmMessage={`Change the plan for ${org.name}? A paid plan records the payment details you entered.`}>
-                            <input type="hidden" name="orgId" value={org.id} />
-                            <PlanPaymentEditor defaultTier={effectivePlan(org)} expiry={toDateInputValue(org.planExpiresAt)} />
-                          </PlanForm>
+                          <p className="field-hint">Paid plan changes are retired. This workspace has full access at no cost.</p>
 
                           <hr className="admin-rule" />
 

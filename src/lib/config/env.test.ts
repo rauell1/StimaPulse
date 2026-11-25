@@ -9,13 +9,28 @@ const VALID = {
 };
 
 describe("parseServerEnv", () => {
+  it("reads only the two-model settings, treating blank slots as unset", () => {
+    const env = parseServerEnv({
+      ...VALID,
+      AI_MODEL_HEAVY1: "live/heavy",
+      AI_MODEL_HEAVY2: "",
+      AI_MODEL_LIGHT1: "",
+      AI_MODEL_LIGHT2: "spare/light",
+    });
+    expect(env.AI_MODEL_HEAVY1).toBe("live/heavy");
+    expect(env.AI_MODEL_HEAVY2).toBeUndefined();
+    expect(env.AI_MODEL_LIGHT1).toBeUndefined();
+    expect(env.AI_MODEL_LIGHT2).toBe("spare/light");
+    expect(env).not.toHaveProperty("NVIDIA_CHAT_MODEL");
+    expect(env).not.toHaveProperty("NVIDIA_DOCUMENT_MODEL");
+  });
+
   it("treats blank optional values as unset and applies defaults", () => {
     const env = parseServerEnv({
       ...VALID,
       APP_BASE_URL: "",
       RESEND_API_KEY: "",
       EMAIL_FROM: "",
-      PUBLIC_REGISTRATIONS_ENABLED: "",
       BACKGROUND_JOBS_MODE: "",
       REPORT_ARTIFACTS_MODE: "",
       QSTASH_TOKEN: "",

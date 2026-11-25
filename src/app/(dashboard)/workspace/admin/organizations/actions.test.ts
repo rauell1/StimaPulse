@@ -14,6 +14,11 @@ it("batches the privileged update with its attributable audit event", async () =
   expect(m.batch).toHaveBeenCalledWith(["update", "audit"]);
   expect(m.values).toHaveBeenCalledWith(expect.objectContaining({ authUserId: "admin", organizationId: orgId, action: "admin.organization.suspend" }));
 });
+it("rejects paid plan activation before mutation", async () => {
+  await expect(updatePlanAction(form())).rejects.toThrow("Paid plan activations are retired");
+  expect(m.activate).not.toHaveBeenCalled();
+  expect(m.schedule).not.toHaveBeenCalled();
+});
 it("rejects unknown plans before mutation", async () => {
   await expect(updatePlanAction(form("unlimited"))).rejects.toThrow();
   expect(m.batch).not.toHaveBeenCalled();
@@ -25,7 +30,7 @@ it("requires verified privileged identity", async () => {
 });
 it("propagates transactional failures and records the failed attempt separately", async () => {
   m.activate.mockRejectedValue(new Error("audit unavailable"));
-  await expect(updatePlanAction(form())).rejects.toThrow("audit unavailable");
+  await expect(updatePlanAction(form("free"))).rejects.toThrow("audit unavailable");
   expect(m.values).toHaveBeenLastCalledWith({ authUserId: "admin", action: "admin.organization.plan.failed", metadata: { reason: "failed" } });
 });
 it("requires a recent sign-in and audits the refusal without mutating", async () => {
@@ -36,9 +41,9 @@ it("requires a recent sign-in and audits the refusal without mutating", async ()
   expect(m.values).toHaveBeenCalledWith({ authUserId: "admin", action: "admin.organization.suspend.denied", metadata: { reason: "reauthentication_required" } });
 });
 
-it("delegates paid activation to the atomic payment service with confirmed details", async () => {
-  await updatePlanAction(form());
-  expect(m.activate).toHaveBeenCalledWith(expect.objectContaining({ orgId, planTier: "pro", amountMinor: "500025", paymentReference: "M-PESA:ABC123" }), "admin");
+it("allows only a free-tier reset through the atomic service", async () => {
+  await updatePlanAction(form("free"));
+  expect(m.activate).toHaveBeenCalledWith(expect.objectContaining({ orgId, planTier: "free", amountMinor: null }), "admin");
   expect(m.schedule).toHaveBeenCalledOnce();
 });
 it("refuses unconfirmed payments before activation", async () => {

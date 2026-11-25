@@ -1,7 +1,7 @@
 import { ARTICLES } from "@/features/marketing/articles";
 import { COUNTIES } from "@/features/marketing/counties";
 import { GUIDES } from "@/features/marketing/guides";
-import { PRO_CHECKOUT_URL, PRO_PRICE_KES } from "@/features/marketing/offer";
+import { PLANS } from "@/lib/billing/plans";
 import { publicAppOrigin } from "@/lib/config/public-origin";
 
 /**
@@ -48,24 +48,17 @@ Core platform pillars:
 - Tenancy Isolation: Strict organization-scoped access control with verifiable audit trails.
 `);
 
-  parts.push(`## 2. Commercial Plans & Pricing
+  parts.push(`## 2. Free access
 
-StimaPulse provides clear, transparent pricing designed for institutional buyers, commercial enterprises, schools, hospitals, and engineering consultants.
+Every StimaPulse workspace feature is free. Users create an account, name an
+organization, and can begin building immediately. There are no paid plans,
+payments, or feature upgrades.
 
-- Free Plan (KES 0):
-  - Access to the interactive public solar, storage, and EV calculator without sign-up.
-  - Workspace with saved project locations and preliminary options.
-  - Web report views, equipment specifications, and CSV data exports.
-
-- Pro Plan (KES ${PRO_PRICE_KES} per month per organization, testing price):
-  - Full institutional workspace access for all team members.
-  - Production of fully branded, printable, numbered engineering reports.
-  - Export of real Microsoft Word (.docx) proposals with editable Office Open XML tables and figures.
-  - Export of fixed, byte-identical PDF proposals with embedded vector charts.
-  - Custom electricity tariff modeling and time-of-use rate schedule customization.
-  - Project cost checks, system size comparison, and equipment telemetry monitoring setup.
-  - Financial cash flow modeling: full lifecycle financing (cash, loan, PPA), tax depreciation, and debt service coverage.
-  - Payment is handled securely via M-Pesa at ${PRO_CHECKOUT_URL} on a non-renewing monthly invoice basis.
+The shared fair-use safeguards allow ${PLANS.free.calculationsPerMonth} saved
+calculations per month and ${PLANS.free.calculationsPerDay} per day. These
+operational limits protect service capacity; they do not depend on payment.
+All projects, proposal exports, custom tariffs, optimization, finance, fleet,
+monitoring, and proposal videos are included.
 `);
 
   parts.push(`## 3. Engineering Methodology & Mathematical Models

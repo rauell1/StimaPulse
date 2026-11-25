@@ -3,10 +3,10 @@ import { expect, it } from "vitest";
 
 const run = (extra: Record<string, string>) => spawnSync(process.execPath, ["scripts/check-assistant.mjs"], {
   cwd: process.cwd(), encoding: "utf8", timeout: 5000,
-  env: { ...process.env, NVIDIA_API_KEY: "", NVIDIA_DOCUMENT_API_KEY: "", AI_INPUT_MICROUSD_PER_MILLION_TOKENS: "", AI_OUTPUT_MICROUSD_PER_MILLION_TOKENS: "", AI_DAILY_BUDGET_MICROUSD: "", ...extra },
+  env: { ...process.env, NVIDIA_API_KEY: "", NVIDIA_HEAVY_API_KEY: "", AI_INPUT_MICROUSD_PER_MILLION_TOKENS: "", AI_OUTPUT_MICROUSD_PER_MILLION_TOKENS: "", AI_DAILY_BUDGET_MICROUSD: "", ...extra },
 });
 it("fails before contacting the provider when the budget is missing, without exposing the key", () => {
-  const result = run({ NVIDIA_DOCUMENT_API_KEY: "private-key" });
+  const result = run({ NVIDIA_API_KEY: "private-key" });
   expect(result.status).toBe(1);
   expect(result.stderr).toContain("blocked before contacting NVIDIA");
   expect(result.stderr).toContain("AI_DAILY_BUDGET_MICROUSD");

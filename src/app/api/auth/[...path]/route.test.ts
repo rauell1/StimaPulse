@@ -1,7 +1,6 @@
 import { beforeEach, it, expect, vi } from "vitest";
-const mocks = vi.hoisted(() => ({ post:vi.fn(), env:vi.fn(), legal:vi.fn(), record:vi.fn(), limit:vi.fn() }));
+const mocks = vi.hoisted(() => ({ post:vi.fn(), legal:vi.fn(), record:vi.fn(), limit:vi.fn() }));
 vi.mock("@/lib/auth",()=>({auth:{handler:()=>({POST:mocks.post,GET:vi.fn()})}}));
-vi.mock("@/lib/config/env",()=>({serverEnv:mocks.env}));
 vi.mock("@/features/legal/service",()=>({validateLegalAcceptance:mocks.legal,recordSignupAcceptance:mocks.record,LegalAcceptanceError:class extends Error { status=409; }}));
 vi.mock("@/lib/observability/logger",()=>({logger:{info:vi.fn()}}));
 vi.mock("@/lib/security/rate-limit",()=>({authRateLimiter:{check:mocks.limit},signUpRateLimiter:{check:mocks.limit},getClientIp:()=>"test",rateLimitKey:()=>"test",rateLimitUnavailableResponse:()=>new Response(null,{status:503}),tooManyRequestsResponse:()=>new Response(null,{status:429})}));
@@ -9,10 +8,9 @@ import {POST} from "./route";
 const payload={email:"new@example.test",name:"New User",password:"a-secure-password",legalAcceptance:{manifestHash:"b".repeat(64),termsAccepted:true,privacyAcknowledged:true},userId:"forged",emailVerified:true};
 const request=(body:unknown=payload,path="sign-up/email",origin="https://app.example")=>new Request(`https://app.example/api/auth/${path}`,{method:"POST",headers:{Origin:origin,"Content-Type":"application/json"},body:JSON.stringify(body)});
 const context={params:Promise.resolve({path:["sign-up","email"]})};
-beforeEach(()=>{vi.clearAllMocks();mocks.env.mockReturnValue({PUBLIC_REGISTRATIONS_ENABLED:true});mocks.limit.mockResolvedValue({allowed:true,available:true});mocks.legal.mockReturnValue({hash:"manifest"});mocks.post.mockResolvedValue(Response.json({user:{id:"provider-user"}},{headers:{"Set-Cookie":"session=value; HttpOnly"}}));mocks.record.mockResolvedValue(undefined);});
-it("rejects registration before reaching the provider if disabled, cross-origin or stale",async()=>{
- mocks.env.mockReturnValue({PUBLIC_REGISTRATIONS_ENABLED:false});expect((await POST(request(),context)).status).toBe(403);
- mocks.env.mockReturnValue({PUBLIC_REGISTRATIONS_ENABLED:true});expect((await POST(request(payload,"sign-up/email","https://attacker.test"),context)).status).toBe(403);
+beforeEach(()=>{vi.clearAllMocks();mocks.limit.mockResolvedValue({allowed:true,available:true});mocks.legal.mockReturnValue({hash:"manifest"});mocks.post.mockResolvedValue(Response.json({user:{id:"provider-user"}},{headers:{"Set-Cookie":"session=value; HttpOnly"}}));mocks.record.mockResolvedValue(undefined);});
+it("rejects cross-origin or stale registrations before reaching the provider",async()=>{
+ expect((await POST(request(payload,"sign-up/email","https://attacker.test"),context)).status).toBe(403);
  mocks.legal.mockImplementation(()=>{throw new Error("stale");});expect((await POST(request(),context)).status).toBe(400);expect(mocks.post).not.toHaveBeenCalled();
 });
 it("passes canonical credentials and binds acceptance after a successful provider response",async()=>{

@@ -4,6 +4,9 @@ import { NextRequest } from "next/server";
 const mocks = vi.hoisted(() => ({
   get: vi.fn(), session: vi.fn(), rows: vi.fn(), generate: vi.fn(), text: vi.fn(), claim: vi.fn(), execute: vi.fn(), after: vi.fn(),
 }));
+// These tests cover the scanner flow; the scanning-disabled release is tested in
+// src/lib/uploads/release-unscanned.test.ts.
+vi.mock("@/lib/uploads/release-unscanned", () => ({ scanningEnabled: () => true, releaseWithoutScan: async () => undefined }));
 vi.mock("@vercel/blob", () => ({ get: mocks.get }));
 vi.mock("@/lib/auth", () => ({ auth: { getSession: mocks.session } }));
 vi.mock("@/db", () => ({ db: () => {
