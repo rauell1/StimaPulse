@@ -321,7 +321,7 @@ export default async function HomePage() {
       <header className={styles.greeting}>
         <p className="eyebrow"><span /> {context.organization.name}</p>
         <h1>Good to see you, {context.displayName}.</h1>
-        <p className="ws-muted">Plan solar, battery backup and borehole water pumping for your sites, and build proposals in one place.</p>
+        <p className="ws-muted">Plan solar, battery backup and borehole water pumping for Kenyan sites with reviewed KPLC tariffs and KES budgets, and build proposals in one place.</p>
       </header>
       <Suspense fallback={<HomeSkeleton />}>
         <HomeContent organization={context.organization} />

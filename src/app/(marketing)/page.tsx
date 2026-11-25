@@ -12,8 +12,8 @@ import { publicCalculatorTariffs } from "@/features/marketing/solar-estimate-rat
 import { JsonLd, faqLd, softwareLd, videoLd, webPageLd } from "@/features/marketing/structured-data";
 import styles from "@/features/marketing/home-open.module.css";
 
-const HOME_TITLE = "StimaPulse | Open-Source Solar, Battery & Energy Engineering";
-const HOME_DESCRIPTION = "Open-source solar PV, battery backup, water pumping and EV charging engineering software for Kenya and Africa. Estimate from your KPLC bill, design in Studio, and export branded PDF and Word proposals for free.";
+const HOME_TITLE = "StimaPulse | Free Open-Source Solar, Battery & Energy Planning for Kenya";
+const HOME_DESCRIPTION = "Built for Kenya: free open-source solar PV, battery backup, water pumping and EV charging software. Size systems from your KPLC bill across all 47 counties and export KES proposals in Word, PDF and Excel.";
 
 export const metadata: Metadata = pageMetadata({
   title: HOME_TITLE,
@@ -130,27 +130,27 @@ export default function Home() {
             <p className={styles.heroKicker}>
               <span className={styles.heroKickerDot} aria-hidden="true" />
               <LogoMark size={15} />
-              <span>Open-Source Energy Engineering · Free Forever</span>
+              <span>Built for Kenya · All 47 Counties · Open Source</span>
             </p>
             <h1 id="hero-heading">
-              Solar, storage &amp; energy engineering <span className={styles.heroAccent}>without paywalls.</span>
+              Solar, battery &amp; energy engineering <span className={styles.heroAccent}>built for Kenya.</span>
             </h1>
             <p id="hero-lede" className={styles.lede}>
-              Turn any monthly electricity bill into a complete solar PV, battery backup, and financial design. Run full-year simulations, compare financing, and export branded PDF and Word proposals for free.
+              Turn your monthly KPLC electricity bill into a complete solar PV, battery backup, and financial plan. Grounded in gazetted EPRA/KPLC tariffs, 47-county solar data, and KES budgets, 100% free and open source.
             </p>
             <div className={styles.actions}>
               <Link className={styles.primary} href={CALCULATOR}>
-                Try the free calculator <span aria-hidden="true">→</span>
+                Try the free KPLC calculator <span aria-hidden="true">→</span>
               </Link>
               <Link className={styles.secondary} href="/workspace/studio">
                 Launch Design Studio
               </Link>
             </div>
             <ul className={styles.trustStrip}>
-              <li>100% open source</li>
-              <li>Built on reviewed <Link href="/kenya-electricity-tariffs">KPLC tariffs</Link></li>
+              <li>Reviewed <Link href="/kenya-electricity-tariffs">KPLC tariffs</Link></li>
               <li><Link href="/solar">All 47 Kenyan counties</Link></li>
-              <li>Laptop to cloud Postgres</li>
+              <li>EPRA fuel &amp; KES budgets</li>
+              <li>100% free &amp; open source</li>
             </ul>
           </div>
 
@@ -170,8 +170,8 @@ export default function Home() {
           <div className={styles.sectionHead}>
             <div>
               <p className={styles.sectionKicker}>Inside the platform</p>
-              <h2 id="showcase-heading" className={styles.sectionHeading}>Built for real EPC engineering workflows</h2>
-              <p className={styles.sectionSub}>One cohesive workspace from satellite rooftop mapping to board-ready financial proposals.</p>
+              <h2 id="showcase-heading" className={styles.sectionHeading}>Built for Kenyan EPC and business workflows</h2>
+              <p className={styles.sectionSub}>One cohesive workspace from satellite rooftop mapping in Nairobi, Mombasa or Kisumu to board-ready KES proposals.</p>
             </div>
             <Link className={styles.headLink} href="/workspace/studio">Open studio <span aria-hidden="true">→</span></Link>
           </div>
@@ -321,9 +321,9 @@ export default function Home() {
 
         <section className={styles.closing} aria-labelledby="final-heading">
           <div>
-            <h2 id="final-heading">Start with this month&apos;s bill on StimaPulse</h2>
+            <h2 id="final-heading">Start with this month&apos;s KPLC bill on StimaPulse</h2>
             <p>
-              Run a free estimate in 60 seconds, or launch the open-source workspace for full engineering reports, optimization, and branded Word and PDF proposals.
+              Run a free Kenya solar estimate in 60 seconds, or launch the open-source workspace for full engineering reports, optimization, and branded KES proposals in Word and PDF.
             </p>
           </div>
           <div className={styles.actions}>

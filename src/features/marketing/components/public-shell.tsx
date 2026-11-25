@@ -56,9 +56,9 @@ export function PublicShell({ children, tone = "calm" }: { children: ReactNode; 
               <span>StimaPulse</span>
             </Link>
             <p>
-              Open-source energy engineering for businesses and EPCs: solar,
-              battery backup, water pumping, and EV charging from first estimate
-              to client-ready proposal.
+              Open-source solar, battery backup, water pumping, and EV charging
+              engineering built for Kenya. Grounded in reviewed KPLC tariffs,
+              EPRA fuel prices, and all 47 counties.
             </p>
           </div>
           <nav className="site-footer-nav" aria-label="Footer">

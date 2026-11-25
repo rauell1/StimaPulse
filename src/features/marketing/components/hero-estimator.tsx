@@ -51,13 +51,13 @@ export function HeroEstimator({
   return (
     <figure className={styles.estimatorCard}>
       <div className={styles.estimatorHead}>
-        <span className={styles.estimatorBadge}>Live estimator</span>
-        <span className={styles.estimatorTariff}>Reviewed KPLC SC3</span>
+        <span className={styles.estimatorBadge}>Kenya live estimator</span>
+        <span className={styles.estimatorTariff}>KPLC SC3 · KES</span>
       </div>
 
       <div className={styles.sliderBlock}>
         <div className={styles.sliderTop}>
-          <label htmlFor="hero-bill-slider">Monthly electricity bill</label>
+          <label htmlFor="hero-bill-slider">Monthly KPLC bill</label>
           <output htmlFor="hero-bill-slider" className={styles.monoStrong}>
             KES {whole(billKes)}
           </output>

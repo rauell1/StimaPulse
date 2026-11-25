@@ -6,11 +6,11 @@ import { LogoMark } from "@/features/brand/logo";
 import { ThemeToggle } from "@/features/theme/theme-toggle";
 
 const destinations = [
-  { href: "/how-it-works", label: "How it works" },
+  { href: "/kenya-electricity-tariffs", label: "KPLC Tariffs" },
+  { href: "/solar", label: "47 Counties" },
   { href: "/solutions", label: "Solutions" },
+  { href: "/how-it-works", label: "How it works" },
   { href: "/pricing", label: "Open Source" },
-  { href: "/guides", label: "Guides" },
-  { href: "/company", label: "About" },
 ] as const;
 
 export function SiteNav() {

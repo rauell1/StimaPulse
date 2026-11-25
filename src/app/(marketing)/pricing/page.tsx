@@ -23,9 +23,9 @@ const faqs = [
 export default function PricingPage() {
   return <PublicShell>
     <header className={`${publicStyles.pageHero} shell`}>
-      <p className="eyebrow"><span /> Open Source</p>
-      <h1>100% open source. Free for every engineer and business.</h1>
-      <p>No paywalls, no per-seat taxes, and no locked exports. Use the full solar, storage, water pumping, and financial engineering suite freely, or self-host it from your laptop to cloud scale.</p>
+      <p className="eyebrow"><span /> Open Source for Kenya</p>
+      <h1>100% open source. Free for every Kenyan engineer and business.</h1>
+      <p>No paywalls, no per-seat fees, and no locked exports. Built on reviewed KPLC tariffs, EPRA fuel benchmarks, and all 47 Kenyan counties, scaling from your laptop to cloud Postgres.</p>
     </header>
     <section className="shell" aria-label="Deployment options">
       <div className={styles.plans}>
