@@ -9,21 +9,20 @@ const VALID = {
 };
 
 describe("parseServerEnv", () => {
-  it("lets the shared AI_MODEL_LIGHT and AI_MODEL_HEAVY settings choose the NVIDIA models", () => {
-    const defaults = parseServerEnv({ ...VALID });
-    expect(defaults.NVIDIA_CHAT_MODEL).toBe("meta/llama-3.2-11b-vision-instruct");
-    expect(defaults.NVIDIA_DOCUMENT_MODEL).toBe("openai/gpt-oss-20b");
-    const shared = parseServerEnv({
+  it("reads only the two-model settings, treating blank slots as unset", () => {
+    const env = parseServerEnv({
       ...VALID,
-      NVIDIA_CHAT_MODEL: "old/chat",
-      NVIDIA_HEAVY_MODEL: "old/heavy",
-      AI_MODEL_LIGHT: "shared/light",
-      AI_MODEL_HEAVY: "shared/heavy",
+      AI_MODEL_HEAVY1: "live/heavy",
+      AI_MODEL_HEAVY2: "",
+      AI_MODEL_LIGHT1: "",
+      AI_MODEL_LIGHT2: "spare/light",
     });
-    expect(shared.NVIDIA_CHAT_MODEL).toBe("shared/light");
-    expect(shared.NVIDIA_HEAVY_MODEL).toBe("shared/heavy");
-    expect(shared.NVIDIA_DOCUMENT_MODEL).toBe("shared/heavy");
-    expect(parseServerEnv({ ...VALID, AI_MODEL_LIGHT: "", NVIDIA_CHAT_MODEL: "old/chat" }).NVIDIA_CHAT_MODEL).toBe("old/chat");
+    expect(env.AI_MODEL_HEAVY1).toBe("live/heavy");
+    expect(env.AI_MODEL_HEAVY2).toBeUndefined();
+    expect(env.AI_MODEL_LIGHT1).toBeUndefined();
+    expect(env.AI_MODEL_LIGHT2).toBe("spare/light");
+    expect(env).not.toHaveProperty("NVIDIA_CHAT_MODEL");
+    expect(env).not.toHaveProperty("NVIDIA_DOCUMENT_MODEL");
   });
 
   it("treats blank optional values as unset and applies defaults", () => {

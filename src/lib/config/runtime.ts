@@ -37,7 +37,6 @@ const runtimeSchema = z.object({
   ADMIN_ENTERPRISE_USER_IDS: z.string().optional(),
   CRON_SECRET: z.string().min(16).optional(),
   OPERATIONS_MONITOR_TOKEN: z.string().min(16).optional(),
-  NVIDIA_DOCUMENT_MODEL: z.string().trim().min(1).default("openai/gpt-oss-20b"),
 }).superRefine((value, context) => {
   if (Boolean(value.UPSTASH_REDIS_REST_URL) !== Boolean(value.UPSTASH_REDIS_REST_TOKEN)) {
     context.addIssue({ code: "custom", path: ["UPSTASH_REDIS_REST_URL"], message: "Redis URL and token must be configured together" });

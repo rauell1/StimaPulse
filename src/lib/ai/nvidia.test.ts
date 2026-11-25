@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 vi.mock("@/lib/config/env", () => ({ serverEnv: () => ({ NVIDIA_API_KEY: "test-key" }) }));
-import { parseKeys, resolveModel } from "./nvidia";
+import { DEFAULT_LIGHT_MODEL, parseKeys, resolveModel } from "./nvidia";
 
 describe("parseKeys", () => {
   it("returns an empty list when unset", () => {
@@ -18,9 +18,9 @@ describe("parseKeys", () => {
 });
 
 describe("resolveModel", () => {
-  it("resolves to the pinned meta/llama-3.2-11b-vision-instruct model via NVIDIA", () => {
+  it("starts the chat on the light model", () => {
     const model = resolveModel();
     expect(typeof model).toBe("object");
-    expect((model as { modelId: string }).modelId).toBe("meta/llama-3.2-11b-vision-instruct");
+    expect((model as { modelId: string }).modelId).toBe(DEFAULT_LIGHT_MODEL);
   });
 });
