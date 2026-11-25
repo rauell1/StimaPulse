@@ -5,7 +5,7 @@ import { PgDialect } from "drizzle-orm/pg-core";
 import { sql, type SQL } from "drizzle-orm";
 const url=process.env.LOCAL_POSTGRES_URL;
 const local=Boolean(url && /@(127\.0\.0\.1|localhost)(:\d+)?\//.test(url));
-const mocks=vi.hoisted(()=>({execute:vi.fn(),insert:vi.fn(),select:vi.fn(),update:vi.fn(),publish:vi.fn(),session:vi.fn(),env:{NVIDIA_DOCUMENT_BASE_URL:'https://integrate.api.nvidia.com/v1',BACKGROUND_JOBS_MODE:'qstash',REPORT_ARTIFACTS_MODE:'off',QSTASH_TOKEN:'test',APP_BASE_URL:'https://example.test'}}));
+const mocks=vi.hoisted(()=>({execute:vi.fn(),insert:vi.fn(),select:vi.fn(),update:vi.fn(),publish:vi.fn(),session:vi.fn(),env:{BACKGROUND_JOBS_MODE:'qstash',REPORT_ARTIFACTS_MODE:'off',QSTASH_TOKEN:'test',APP_BASE_URL:'https://example.test'}}));
 vi.mock('@/db',()=>({db:()=>({execute:mocks.execute,insert:mocks.insert,select:mocks.select,update:mocks.update})}));
 vi.mock('@/lib/config/env',()=>({serverEnv:()=>mocks.env}));
 vi.mock('@upstash/qstash',()=>({Client:class {publishJSON=mocks.publish}}));

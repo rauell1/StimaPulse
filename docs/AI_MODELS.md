@@ -18,10 +18,10 @@ To rotate a model, change or clear slot 1 on the Worker.
 | --- | --- | --- | --- |
 | Assistant chat | Light | Heavy (if the stream fails to start) | `NVIDIA_API_KEY` |
 | Run analysis | Heavy | Light (on failure or a cut-off reply) | `NVIDIA_HEAVY_API_KEY` or chat key |
-| Document extraction | Heavy | Light (on failure or a cut-off reply) | `NVIDIA_DOCUMENT_API_KEY` only |
+| Document extraction | Heavy | Light (on failure or a cut-off reply) | `NVIDIA_HEAVY_API_KEY` or chat key |
 
-When no chat key exists, chat uses the document credential and endpoint if
-available. Only the first parsed key is used. No paid gateway fallback or key
+Every call goes to NVIDIA's hosted endpoint; there are no per-workload model,
+key or endpoint settings beyond the two keys above. Only the first parsed key is used. No paid gateway fallback or key
 rotation is enabled, and SDK retries are disabled for chat.
 
 Chat has bounded context/output and a 45-second timeout. Provider failures return

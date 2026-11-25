@@ -7,8 +7,7 @@ StimaPulse uses only two models: `AI_MODEL_LIGHT1` (default
 analysis uses `NVIDIA_HEAVY_API_KEY` (or the chat key if unset) and the heavy
 model. Each retries once on the other model. Both call
 `https://integrate.api.nvidia.com/v1`; no paid gateway fallback or automatic key
-rotation is enabled. Document extraction stays independently configured.
-Document-only installations retain document-model chat when no chat key exists.
+rotation is enabled. Document extraction uses the heavy model and key.
 
 ## Free NVIDIA endpoints
 

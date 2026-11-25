@@ -4,5 +4,5 @@ import { resolveModel, resolveHeavyModel, resolveDocumentModel } from "./nvidia"
 it("never falls back to a paid model when NVIDIA credentials are unavailable", () => {
   expect(() => resolveModel()).toThrow("paid gateway fallback is disabled");
   expect(() => resolveHeavyModel()).toThrow("paid gateway fallback is disabled");
-  expect(() => resolveDocumentModel()).toThrow("NVIDIA_DOCUMENT_API_KEY is required");
+  expect(() => resolveDocumentModel()).toThrow("paid gateway fallback is disabled");
 });
