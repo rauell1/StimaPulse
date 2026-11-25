@@ -85,7 +85,7 @@ export default async function ProposalPage({
     />
     <DocumentExportControls runId={run.id} initialOptions={options} syncUrl />
     <div className="no-print"><ProjectJourney scenarioId={scenarioId} projectName={run.scenarioName} siteName={run.siteName} stage="proposal" proposalRunId={run.id} /></div>
-    {proposalVideosEnabled() ? <ProposalVideoPanel runId={run.id} free={false} blockedReason={readiness.ready ? null : readiness.reason} /> : null}
+    {proposalVideosEnabled() ? <ProposalVideoPanel runId={run.id} blockedReason={readiness.ready ? null : readiness.reason} /> : null}
     <ProposalDocument model={model} hero={hero} figureSrc={(id) => `/api/runs/${run.id}/figures/${encodeURIComponent(id)}?c=${model.color}`} />
   </main>;
 }

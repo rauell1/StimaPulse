@@ -128,7 +128,7 @@ export function WorkspaceRail({
   organizationControl,
   userName,
   userEmail,
-  planName,
+  planName = "Open Source",
   signOut,
 }: {
   role: OrganizationRole;
@@ -137,7 +137,7 @@ export function WorkspaceRail({
   organizationControl?: ReactNode;
   userName: string;
   userEmail?: string;
-  planName: string;
+  planName?: string;
   signOut: ReactNode;
 }) {
   const { account, isActive, accountActive } = useNavigation(role, isSuperAdmin);
