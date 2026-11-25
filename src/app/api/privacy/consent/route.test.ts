@@ -25,3 +25,7 @@ it('persists the verified user and withdrawal choices and serves private reads',
 it('does not accept a receipt when shared rate protection is unavailable',async()=>{
   mocks.limit.mockResolvedValue({available:false});expect((await POST(request())).status).toBe(503);expect(mocks.values).not.toHaveBeenCalled();
 });
+it('short-circuits cookie-less GET requests without calling Neon Auth',async()=>{
+  const res=await GET(new Request('https://example.test/api/privacy/consent'));
+  expect(res.status).toBe(401);expect(mocks.session).not.toHaveBeenCalled();
+});

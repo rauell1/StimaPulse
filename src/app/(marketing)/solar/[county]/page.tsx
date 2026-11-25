@@ -16,6 +16,8 @@ const MONTHS = ["January", "February", "March", "April", "May", "June", "July", 
 const EXAMPLE_KWP = 5;
 const fmt = (value: number, digits = 0) => value.toLocaleString("en-KE", { minimumFractionDigits: digits, maximumFractionDigits: digits });
 
+export const revalidate = 86400;
+
 export async function generateMetadata({ params }: PageProps<"/solar/[county]">): Promise<Metadata> {
   const county = countyBySlug((await params).county);
   if (!county) return {};

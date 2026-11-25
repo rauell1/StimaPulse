@@ -39,4 +39,17 @@ describe("proxy CSP choice", () => {
     const workerRes = await proxy(new NextRequest("https://stimapulse.example.workers.dev/"));
     expect(workerRes.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
   });
+
+  it("fast-returns 404 for WordPress and script scanner probes without redirecting to sign-in", async () => {
+    for (const url of [
+      "https://app.stimapulse.com/wp-login.php",
+      "https://app.stimapulse.com/xmlrpc.php",
+      "https://stimapulse.com/wp-admin/install.php",
+      "https://app.stimapulse.com/.env",
+    ]) {
+      const res = await proxy(new NextRequest(url));
+      expect(res.status, url).toBe(404);
+      expect(res.headers.get("location")).toBeNull();
+    }
+  });
 });

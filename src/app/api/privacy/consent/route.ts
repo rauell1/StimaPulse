@@ -19,7 +19,8 @@ export async function POST(request:Request) {
   } catch {return Response.json({error:'Consent receipt could not be saved'},{status:400});}
 }
 
-export async function GET() {
+export async function GET(request?:Request) {
+  if(request && !request.headers.get('cookie')) return Response.json({error:'Unauthorized'},{status:401,headers:{'Cache-Control':'private, no-store'}});
   const {data:session}=await auth.getSession();
   if(!session?.user) return Response.json({error:'Unauthorized'},{status:401});
   try {

@@ -30,8 +30,15 @@ const authMiddleware = authSdk.middleware({ loginUrl: "/auth/sign-in" });
  * links, which carry a token, never get the cacheable public policy.
  */
 const DASHBOARD_PREFIXES = ["/workspace", "/account", "/exchange"];
+const SCANNER_PROBE_PATTERN = /\.(?:php|asp|aspx|jsp|cgi|env|git|sql|bak)$/i;
+const SCANNER_PREFIXES = ["/wp-admin", "/wp-content", "/wp-includes", "/wp-json"];
 
 export default async function proxy(request: NextRequest) {
+  const pathname = request.nextUrl.pathname;
+  if (SCANNER_PROBE_PATTERN.test(pathname) || SCANNER_PREFIXES.some(prefix => pathname === prefix || pathname.startsWith(`${prefix}/`))) {
+    return new NextResponse(null, { status: 404, headers: { "Cache-Control": "public, max-age=86400" } });
+  }
+
   const nonce = btoa(crypto.randomUUID());
   const policy = buildContentSecurityPolicy(nonce, process.env.NODE_ENV === "development");
   const requestHeaders = new Headers(request.headers);
@@ -41,7 +48,6 @@ export default async function proxy(request: NextRequest) {
   const hostname = (request.headers.get("host") || request.nextUrl.hostname || "").split(":")[0].toLowerCase();
   const isAppDomain = hostname.startsWith("app.");
   const isNonCanonicalHost = hostname.endsWith(".workers.dev") || hostname.endsWith(".vercel.app");
-  const pathname = request.nextUrl.pathname;
   const fullPath = pathname + request.nextUrl.search;
   requestHeaders.set("x-current-path", fullPath);
   const securedRequest = new NextRequest(request, { headers: requestHeaders });
