@@ -68,7 +68,7 @@ For the maintained operational snapshot and current priorities, see [docs/CURREN
 - PostgreSQL (Neon) via Drizzle with committed migrations; 49 application tables through migration `0031_assessment_drafts` including personal working drafts, append-only assumption sets and immutable calculation runs.
 - Calculation engine v1.0.0 (browser preview + authoritative server runs): energy-conserving, deterministic, tariff-aware dispatch with threaded battery SOC, tested financial definitions (NPV/IRR/LCOE), 12-fixture verification suite, zero hardcoded regional values. Per-org daily run quotas; job records with event trails and idempotency.
 - **AI Document Extraction**: Robust background extraction of PDF/document data using an isolated NVIDIA NIM model. Decoupled from Webhook timeouts via background processing (`after()`) and frontend polling (`<AutoFillButton />`) for a responsive UI.
-- **StimaPulse AI Assistant**: An inline floating chat widget inside the workspace, powered by `meta/llama-3.1-70b-instruct` (128k context window). Provides instant, context-aware answers about the active calculation run or preview without blocking or crashing on Vercel timeouts.
+- **StimaPulse AI Assistant**: An inline floating chat widget inside the workspace, powered by the light NVIDIA model, with the heavy model as its fallback (two models only, see `docs/AI_MODELS.md`). Provides instant, context-aware answers about the active calculation run or preview without blocking or crashing on Vercel timeouts.
 - Engineering reports rendered from persisted runs, JSON exports, and complete illustrated Word/PDF proposals; validation scope in [docs/VALIDATION.md](./docs/VALIDATION.md).
 
 ### Word and PDF proposal downloads
