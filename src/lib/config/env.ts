@@ -95,6 +95,11 @@ const serverEnvSchema = z.object({
   // NVIDIA API keys (build.nvidia.com); the first parsed key is used.
   // No automatic rotation, model fallback or paid gateway fallback is enabled.
   // Optional so the app can boot without AI configured.
+  // Shared NVIDIA model settings used across the Rauell projects. When set,
+  // AI_MODEL_LIGHT replaces NVIDIA_CHAT_MODEL and AI_MODEL_HEAVY replaces
+  // NVIDIA_HEAVY_MODEL and NVIDIA_DOCUMENT_MODEL (see parseServerEnv).
+  AI_MODEL_LIGHT: z.string().trim().min(1).optional(),
+  AI_MODEL_HEAVY: z.string().trim().min(1).optional(),
   NVIDIA_CHAT_MODEL: z.string().trim().min(1).default("meta/llama-3.2-11b-vision-instruct"),
   NVIDIA_HEAVY_MODEL: z.string().trim().min(1).default("meta/llama-3.2-90b-vision-instruct"),
   NVIDIA_API_KEY: z.string().min(1).optional(),
@@ -222,6 +227,17 @@ export function parseServerEnv(
       typeof value === "string" && value.trim() === "" ? undefined : value,
     ]),
   );
+  const shared = (name: string) => {
+    const value = normalized[name];
+    return typeof value === "string" && value.trim() ? value : undefined;
+  };
+  const light = shared("AI_MODEL_LIGHT");
+  const heavy = shared("AI_MODEL_HEAVY");
+  if (light) normalized.NVIDIA_CHAT_MODEL = light;
+  if (heavy) {
+    normalized.NVIDIA_HEAVY_MODEL = heavy;
+    normalized.NVIDIA_DOCUMENT_MODEL = heavy;
+  }
   const result = serverEnvSchema.safeParse(normalized);
   if (!result.success) {
     const problems = result.error.issues
