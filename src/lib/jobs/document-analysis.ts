@@ -1,4 +1,4 @@
-import { isVerifiedClean, scanMessage } from "@/lib/uploads/scan-policy";
+import { isVerifiedClean, scanMessage, UNSCANNED_STATUS } from "@/lib/uploads/scan-policy";
 import { randomUUID } from "node:crypto";
 import { and, eq, isNull, or, lt, inArray, isNotNull, sql } from "drizzle-orm";
 import { db } from "@/db";
@@ -29,7 +29,7 @@ export async function claimDocumentAnalysis(assetId: string) {
       sql`exists (select 1 from ${organizations} where ${organizations.id} = ${uploadedAssets.organizationId} and ${organizations.deletedAt} is null)`,
       lt(uploadedAssets.analysisAttempts, ANALYSIS_MAX_ATTEMPTS),
       eq(uploadedAssets.aiDataUse, AI_DATA_USE_ATTESTATION),
-      eq(uploadedAssets.scanStatus, "clean"), isNotNull(uploadedAssets.scanVerifiedAt), eq(uploadedAssets.id, assetId), isNull(uploadedAssets.deletedAt), eq(uploadedAssets.contentType, "application/pdf"),
+      inArray(uploadedAssets.scanStatus, ["clean", UNSCANNED_STATUS]), isNotNull(uploadedAssets.scanVerifiedAt), eq(uploadedAssets.id, assetId), isNull(uploadedAssets.deletedAt), eq(uploadedAssets.contentType, "application/pdf"),
       or(inArray(uploadedAssets.analysisStatus, ["idle", "failed"]), and(eq(uploadedAssets.analysisStatus, "processing"),
         or(isNull(uploadedAssets.analysisStartedAt), lt(uploadedAssets.analysisStartedAt, new Date(Date.now() - ANALYSIS_LEASE_MS)))))
     )).returning();
@@ -46,7 +46,7 @@ export async function claimStrandedAnalysis() {
   const result = await db().execute(sql`
     SELECT a.id FROM uploaded_assets a JOIN organizations o ON o.id = a.organization_id
     WHERE a.deleted_at IS NULL AND o.deleted_at IS NULL AND a.content_type = 'application/pdf'
-      AND a.scan_status = 'clean' AND a.scan_verified_at IS NOT NULL AND a.scan_verified_at < now() - interval '2 minutes'
+      AND a.scan_status IN ('clean', ${UNSCANNED_STATUS}) AND a.scan_verified_at IS NOT NULL AND a.scan_verified_at < now() - interval '2 minutes'
       AND a.ai_data_use = ${AI_DATA_USE_ATTESTATION} AND a.analysis_attempts < ${ANALYSIS_MAX_ATTEMPTS}
       AND (a.analysis_status = 'idle' OR (a.analysis_status = 'processing'
         AND (a.analysis_started_at IS NULL OR a.analysis_started_at < now() - make_interval(secs => ${ANALYSIS_LEASE_MS / 1000}))))

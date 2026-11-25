@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { randomUUID } from "node:crypto";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
@@ -11,6 +11,7 @@ import { createInMemoryRateLimiter } from "@/lib/security/rate-limit";
 import { QuotaExceeded, quotaFailure, reserveUsage } from "@/lib/security/reservations";
 import { objectStorageConfigured, putObject } from "@/lib/storage/object-storage";
 import { uploadPrefix } from "@/lib/uploads/ownership";
+import { releaseWithoutScan, scanningEnabled } from "@/lib/uploads/release-unscanned";
 
 /**
  * Server-side upload into S3-compatible object storage, replacing the Vercel
@@ -76,7 +77,9 @@ export async function POST(request: Request): Promise<NextResponse> {
     if (!assetId) throw new Error("Asset record was not created");
 
     logger.info("asset upload completed", { assetId, org: organizationId, storage: "object-storage" });
-    // Pending asset rows are claimed by the real scanner before analysis.
+    // Pending asset rows are claimed by the real scanner before analysis; while
+    // scanning is disabled they are released without a scan.
+    if (!scanningEnabled()) after(() => releaseWithoutScan(assetId));
     return NextResponse.json({ assetId, pathname: objectKey, url: objectKey });
   } catch (error) {
     logger.error("direct upload failed", { error: error instanceof Error ? error.message : "unknown" });
