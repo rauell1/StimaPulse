@@ -45,7 +45,6 @@ export async function POST(request: Request, { params }: { params: Promise<{ run
   if (!resolved.ok) return resolved.response;
   const { session, organizationId, actor, runId } = resolved;
   if (!proposalVideosEnabled()) return reply({ error: "Proposal videos are not available yet." }, 503);
-  if (effectivePlan(actor) === "free") return reply({ error: "Proposal videos are included with Pro. Request an upgrade from Plan and usage." }, 403);
 
   let formats: (typeof VIDEO_FORMATS)[number][];
   try {

@@ -9,37 +9,30 @@ import { CookieSettingsLink } from "@/features/privacy-consent/components/Cookie
 import { isDestinationActive, type NavDestination as Destination } from "./nav-active";
 import { WATER_PUMPING_AVAILABLE } from "@/features/workspace/systems";
 
-type Icon = "home" | "design" | "projects" | "customers" | "equipment" | "water" | "assistant";
-type RailDestination = Destination & { icon?: Icon };
+type Icon = "home" | "design" | "projects" | "decisions" | "customers" | "equipment" | "water" | "assistant";
+type RailDestination = Destination & { icon?: Icon; action?: "ai" };
 
-/**
- * The few places most work happens, in the order a planner uses them. "New
- * design" (the Design studio) is the one way to start a system; the full
- * assessment is the "Details" stage of a saved project. Project costs are
- * reached from inside each project, so they have no entry of their own.
- */
 const PRIMARY: readonly RailDestination[] = [
   { href: "/workspace", label: "Home", description: "Your next step and recent work", exact: true, icon: "home" },
   { href: "/workspace/studio", label: "New design", description: "Draw the site, see the savings, share a proposal", emphasized: true, icon: "design" },
-  { href: "/workspace/projects", label: "Projects", description: "Save, reopen and compare", also: ["/workspace/decisions"], icon: "projects" },
+  { href: "/workspace/projects", label: "Projects", description: "Save, reopen and compare", icon: "projects" },
+  { href: "/workspace/decisions", label: "Costs & tools", description: "Finance cases, optimization, fleet and monitoring", icon: "decisions" },
   { href: "/workspace/customers", label: "Customers", description: "Everyone you plan for, with their projects", icon: "customers" },
   {
     href: "/workspace/equipment",
     label: "Equipment",
     description: "Your models, catalog and calculators",
-    // The catalog and microinverter calculator are tabs of Equipment.
-    also: ["/workspace/admin/catalog", "/workspace/microinverters"],
+    also: ["/workspace/admin/catalog", "/workspace/microinverters", "/workspace/electricity-prices"],
     icon: "equipment",
   },
   ...(WATER_PUMPING_AVAILABLE ? [{ href: "/workspace/water", label: "Water and pumping", description: "Plan borehole energy demand", icon: "water" as const }] : []),
-  // Opens the StimaPulse AI drawer over Home; never shown as the current page.
-  { href: "/workspace?ai=true", label: "Ask StimaPulse AI", description: "Questions about your projects", icon: "assistant" },
+  { href: "/workspace?ai=true", label: "Ask StimaPulse AI", description: "Questions about your projects", icon: "assistant", action: "ai" },
 ];
 
 function accountDestinations(role: OrganizationRole, isSuperAdmin: boolean): Destination[] {
   const destinations: Destination[] = [
     { href: "/workspace/account", label: "Account settings", description: "Profile, sessions and privacy" },
-    { href: "/workspace/subscription", label: "Plan and usage", description: "Allowance, upgrades and renewal" },
+    { href: "/workspace/subscription", label: "Workspace usage", description: "Calculation activity and open-source edition" },
     { href: "/workspace/support", label: "Support", description: "Report a problem and track requests" },
   ];
   // Team and organization pages re-check the role on the server; hiding the
@@ -70,6 +63,7 @@ const ICON_PATHS: Record<Icon, string> = {
   home: "M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z",
   design: "M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z",
   projects: "M3 6h6l2 2h10v11H3z",
+  decisions: "M4 19V5m0 14h16M8 15v-4m4 4V8m4 7v-6",
   customers: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5M16 4.5a3.3 3.3 0 0 1 0 6.3M18 14.8c1.8.7 3 2.5 3.4 5.2",
   equipment: "M4 7.5 12 3l8 4.5v9L12 21l-8-4.5zM4 7.5l8 4.5 8-4.5M12 12v9",
   water: "M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z",
@@ -90,6 +84,23 @@ function initials(name: string) {
 }
 
 function DestinationLink({ destination, active, onNavigate }: { destination: RailDestination; active: boolean; onNavigate?: () => void }) {
+  if (destination.action === "ai") {
+    return (
+      <button
+        type="button"
+        className="workspace-rail-action"
+        data-nav={destination.label.toLowerCase().replace(/\s+/g, "-")}
+        title={destination.description}
+        onClick={() => {
+          onNavigate?.();
+          window.dispatchEvent(new Event("safari-ai-ask"));
+        }}
+      >
+        {destination.icon && <RailIcon icon={destination.icon} />}
+        <span>{destination.label}</span>
+      </button>
+    );
+  }
   return (
     <Link
       href={destination.href}
@@ -149,7 +160,7 @@ export function WorkspaceRail({
       <details className="workspace-rail-account" open={accountActive || undefined}>
         <summary>
           <span className="workspace-rail-avatar" aria-hidden="true">{initials(userName)}</span>
-          <span><strong>{userName}</strong><small>{planName} plan</small></span>
+          <span><strong>{userName}</strong><small>{planName}</small></span>
         </summary>
         <nav aria-label="Account and organization">
           {userEmail && userEmail !== userName && <p className="workspace-rail-email">{userEmail}</p>}
@@ -166,7 +177,15 @@ export function WorkspaceRail({
 }
 
 /** Small screens: the same places in one native disclosure menu in the top bar. */
-export function WorkspaceMobileMenu({ role, isSuperAdmin = false }: { role: OrganizationRole; isSuperAdmin?: boolean }) {
+export function WorkspaceMobileMenu({
+  role,
+  isSuperAdmin = false,
+  signOut,
+}: {
+  role: OrganizationRole;
+  isSuperAdmin?: boolean;
+  signOut?: ReactNode;
+}) {
   const { account, isActive, current } = useNavigation(role, isSuperAdmin);
   const menuRef = useRef<HTMLDetailsElement>(null);
   const close = () => menuRef.current?.removeAttribute("open");
@@ -189,6 +208,7 @@ export function WorkspaceMobileMenu({ role, isSuperAdmin = false }: { role: Orga
             </ul>
           </section>
         ))}
+        {signOut && <div className="workspace-mobile-signout">{signOut}</div>}
       </nav>
     </details>
   );

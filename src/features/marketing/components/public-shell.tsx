@@ -17,7 +17,7 @@ const siteLinks = [
   { href: "/tools/solar-calculator", label: "Free solar calculator" },
   { href: "/how-it-works", label: "How it works" },
   { href: "/solutions", label: "Solutions by business" },
-  { href: "/pricing", label: "Pricing" },
+  { href: "/pricing", label: "Open Source & Self-Hosting" },
   { href: "/deliverables", label: "What you get" },
   { href: "/methodology", label: "How we calculate" },
   { href: "/trust", label: "Trust and security" },
@@ -56,9 +56,9 @@ export function PublicShell({ children, tone = "calm" }: { children: ReactNode; 
               <span>StimaPulse</span>
             </Link>
             <p>
-              Clear, simple energy decisions for businesses: solar, backup
-              power and EV charging, from the first estimate to a shareable
-              proposal.
+              Open-source energy engineering for businesses and EPCs: solar,
+              battery backup, water pumping, and EV charging from first estimate
+              to client-ready proposal.
             </p>
           </div>
           <nav className="site-footer-nav" aria-label="Footer">

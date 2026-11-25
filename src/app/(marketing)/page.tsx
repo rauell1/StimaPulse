@@ -2,64 +2,54 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { solarResourceFor } from "@/domain/solar-resource";
 import { LogoMark } from "@/features/brand/logo";
+import { HeroEstimator } from "@/features/marketing/components/hero-estimator";
 import { HomeFilmPlayer } from "@/features/marketing/components/home-film-player";
+import { ProductShowcase } from "@/features/marketing/components/product-showcase";
 import { PublicShell } from "@/features/marketing/components/public-shell";
 import { estimateSolar, kwhFromBill } from "@/features/marketing/solar-estimate";
 import { pageMetadata } from "@/features/marketing/metadata";
 import { publicCalculatorTariffs } from "@/features/marketing/solar-estimate-rates";
 import { JsonLd, faqLd, softwareLd, videoLd, webPageLd } from "@/features/marketing/structured-data";
-import { PLANS } from "@/lib/billing/plans";
-import styles from "@/features/marketing/home-calm.module.css";
+import styles from "@/features/marketing/home-open.module.css";
 
-const HOME_TITLE = "StimaPulse | Solar, Battery & EV Planning for Kenyan Businesses";
-const HOME_DESCRIPTION = "StimaPulse helps Kenyan businesses estimate solar PV, battery backup, water pumping and EV charging from their KPLC bill, with savings, payback and board-ready proposals.";
+const HOME_TITLE = "StimaPulse | Open-Source Solar, Battery & Energy Engineering";
+const HOME_DESCRIPTION = "Open-source solar PV, battery backup, water pumping and EV charging engineering software for Kenya and Africa. Estimate from your KPLC bill, design in Studio, and export branded PDF and Word proposals for free.";
 
 export const metadata: Metadata = pageMetadata({
   title: HOME_TITLE,
   description: HOME_DESCRIPTION,
-  keywords: ["StimaPulse", "StimaPulse Kenya", "Stima Pulse", "stimapulse.com", "solar for business Kenya", "commercial solar calculator", "solar payback Kenya", "battery backup for business", "KPLC tariffs", "solar proposal Kenya", "solar water pumping Kenya", "energy planning Kenya"],
+  keywords: ["StimaPulse", "open source solar software", "solar for business Kenya", "commercial solar calculator", "solar payback Kenya", "battery backup for business", "KPLC tariffs", "solar proposal Kenya", "solar water pumping Kenya", "energy planning Kenya"],
   path: "/",
 });
 
-/**
- * The example in the hero: a small business on the commercial time-of-use
- * tariff, used mostly in daylight, keeping 3 kW on for 2 hours in a blackout.
- * The figures are calculated by the same estimate the free calculator runs,
- * never typed in, so the example cannot drift from the product.
- */
 const EXAMPLE = { billKes: 60_000, daytimeSharePct: 70, essentialKw: 3, backupHours: 2 };
 const EXAMPLE_TARIFF = "kplc-sc3-tou";
 const CALCULATOR = "/tools/solar-calculator";
 
-/** The journey in three plain steps, from a first number to a shareable proposal. */
 const steps = [
   {
     title: "Estimate from your bill",
-    text: "Enter your monthly KPLC bill for solar size, backup and monthly savings.",
+    text: "Enter your monthly KPLC bill for instant solar size, battery backup, and monthly savings.",
     cost: "Free, no account.",
     href: CALCULATOR,
     link: "Open calculator",
   },
   {
     title: "Design your site",
-    text: "Mark your roof or land, pick loads and see equipment with a budget in KES.",
-    cost: "Free account.",
+    text: "Trace your roof or land, shape daily loads, pick verified equipment, and review costs in KES.",
+    cost: "Free open workspace.",
     href: "/workspace/studio",
     link: "Open studio",
   },
   {
     title: "Share a proposal",
-    text: "Turn a full-year assessment into a web report or a PDF and Word proposal for your board.",
-    cost: "Free web, Pro PDF.",
+    text: "Export a live web report, branded PDF and Word proposal, Excel BoQ, and vector SLD.",
+    cost: "100% free exports.",
     href: "/deliverables",
     link: "See what you get",
   },
 ] as const;
 
-/**
- * The three kinds of system, in the words a business owner would use. Each
- * offers typical sites to start from, which open the Design studio prefilled.
- */
 const sites = [
   {
     id: "grid",
@@ -92,12 +82,12 @@ const sites = [
 
 const homeFaqs = [
   {
-    question: "What is StimaPulse?",
-    answer: "StimaPulse is solar, battery backup, water pumping and EV charging planning software built for businesses, schools, clinics and farms in Kenya. It turns your KPLC electricity bill into system sizing, savings, payback estimates and a shareable project proposal.",
+    question: "Is StimaPulse completely free and open source?",
+    answer: "Yes. Every engineering tool, full-year simulation, branded Word and PDF proposal export, financial model, and optimization study is 100% free with no paywalls or subscription tiers.",
   },
   {
-    question: "Is StimaPulse free to use?",
-    answer: `Yes. The public StimaPulse solar calculator requires no account, and the Free workspace plan includes ${PLANS.free.calculationsPerMonth} full saved calculations a month. Pro adds Word and PDF proposals, custom tariffs and finance checks.`,
+    question: "Can I run StimaPulse on my laptop or self-host it for my team?",
+    answer: "Yes. StimaPulse runs locally on a laptop with Docker and standard PostgreSQL (with zero external cloud accounts) and scales to Neon PostgreSQL, S3/R2 object storage, and multi-organization cloud deployments.",
   },
   {
     question: "Where does StimaPulse get its Kenya solar and tariff data?",
@@ -105,7 +95,7 @@ const homeFaqs = [
   },
   {
     question: "Does StimaPulse install solar systems?",
-    answer: "No. StimaPulse is independent planning software. Site surveys, electrical protection designs, installation and commissioning are carried out by licensed engineers and installers. StimaPulse gives you a sized design and equipment list to compare their quotes against.",
+    answer: "No. StimaPulse is independent open-source engineering software. Site surveys, electrical protection designs, installation and commissioning are carried out by licensed engineers and installers.",
   },
 ] as const;
 
@@ -137,59 +127,63 @@ export default function Home() {
       <section className={styles.heroBand} aria-labelledby="hero-heading">
         <div className={styles.hero}>
           <div>
-            <p className={styles.brandLine}>
-              <LogoMark size={16} />
-              <span>StimaPulse · Energy planning for Kenya</span>
+            <p className={styles.heroKicker}>
+              <span className={styles.heroKickerDot} aria-hidden="true" />
+              <LogoMark size={15} />
+              <span>Open-Source Energy Engineering · Free Forever</span>
             </p>
-            <h1 id="hero-heading">What would solar save your business?</h1>
+            <h1 id="hero-heading">
+              Solar, storage &amp; energy engineering <span className={styles.heroAccent}>without paywalls.</span>
+            </h1>
             <p id="hero-lede" className={styles.lede}>
-              Enter your monthly KPLC bill in StimaPulse. In about a minute you see the system you need, monthly savings and payback.
+              Turn any monthly electricity bill into a complete solar PV, battery backup, and financial design. Run full-year simulations, compare financing, and export branded PDF and Word proposals for free.
             </p>
             <div className={styles.actions}>
-              <Link className={styles.primary} href={CALCULATOR}>Try the free calculator <span aria-hidden="true">→</span></Link>
-              <Link className={styles.quiet} href="/workspace/studio">Start a design</Link>
+              <Link className={styles.primary} href={CALCULATOR}>
+                Try the free calculator <span aria-hidden="true">→</span>
+              </Link>
+              <Link className={styles.secondary} href="/workspace/studio">
+                Launch Design Studio
+              </Link>
             </div>
-            <p className={styles.trustNote}>
-              Free, no account. Built on reviewed <Link href="/kenya-electricity-tariffs">KPLC tariffs</Link> and <Link href="/solar">solar data for all 47 counties</Link>.
-            </p>
+            <ul className={styles.trustStrip}>
+              <li>100% open source</li>
+              <li>Built on reviewed <Link href="/kenya-electricity-tariffs">KPLC tariffs</Link></li>
+              <li><Link href="/solar">All 47 Kenyan counties</Link></li>
+              <li>Laptop to cloud Postgres</li>
+            </ul>
           </div>
 
-          <figure className={styles.example}>
-            <div className={styles.exampleHead}>
-              <span>Sample estimate</span>
-              <strong>Reviewed KPLC SC3</strong>
-            </div>
-            <figcaption>
-              Example: <strong>a shop paying KES {whole(EXAMPLE.billKes)} a month</strong>
-            </figcaption>
-            <dl>
-              <div>
-                <dt>Solar system</dt>
-                <dd>{example.pvKwp.toFixed(1)} kWp<small>{example.panelCount} panels, about {whole(example.roofAreaM2)} m² of roof</small></dd>
-              </div>
-              <div>
-                <dt>Battery backup</dt>
-                <dd>{example.batteryUsableKwh.toFixed(0)} kWh<small>{EXAMPLE.essentialKw} kW kept on for {EXAMPLE.backupHours} hours</small></dd>
-              </div>
-              <div data-key="saving">
-                <dt>Saves about</dt>
-                <dd>{monthlySavingLabel}<small>a month, on energy charges</small></dd>
-              </div>
-            </dl>
-            <div className={styles.exampleFoot}>
-              <p className={styles.exampleNote}>Calculated with Kenya&apos;s average sunshine. Yours will differ.</p>
-              <Link className={styles.exampleLink} href={CALCULATOR}>Run your bill <span aria-hidden="true">→</span></Link>
-            </div>
-          </figure>
+          <HeroEstimator
+            rates={rates}
+            monthlyPeakSunHours={monthlyPeakSunHours}
+            initialBillKes={EXAMPLE.billKes}
+            daytimeSharePct={EXAMPLE.daytimeSharePct}
+            essentialKw={EXAMPLE.essentialKw}
+            backupHours={EXAMPLE.backupHours}
+          />
         </div>
       </section>
 
       <div className={styles.page}>
+        <section className={styles.section} aria-labelledby="showcase-heading">
+          <div className={styles.sectionHead}>
+            <div>
+              <p className={styles.sectionKicker}>Inside the platform</p>
+              <h2 id="showcase-heading" className={styles.sectionHeading}>Built for real EPC engineering workflows</h2>
+              <p className={styles.sectionSub}>One cohesive workspace from satellite rooftop mapping to board-ready financial proposals.</p>
+            </div>
+            <Link className={styles.headLink} href="/workspace/studio">Open studio <span aria-hidden="true">→</span></Link>
+          </div>
+          <ProductShowcase />
+        </section>
+
         <section className={styles.section} aria-labelledby="steps-heading">
           <div className={styles.sectionHead}>
             <div>
+              <p className={styles.sectionKicker}>Workflow</p>
               <h2 id="steps-heading" className={styles.sectionHeading}>From your bill to a clear solar plan</h2>
-              <p className={styles.sectionSub}>Three clear steps. Stop after any step, or carry everything forward.</p>
+              <p className={styles.sectionSub}>Three clear steps. Every tool and export is unlocked from day one.</p>
             </div>
             <Link className={styles.headLink} href="/how-it-works">How it works <span aria-hidden="true">→</span></Link>
           </div>
@@ -213,8 +207,9 @@ export default function Home() {
         <section className={styles.section} aria-labelledby="sites-heading">
           <div className={styles.sectionHead}>
             <div>
+              <p className={styles.sectionKicker}>Templates</p>
               <h2 id="sites-heading" className={styles.sectionHeading}>Built for your kind of site</h2>
-              <p className={styles.sectionSub}>Start from how your site uses power, or open a prefilled template with a free account.</p>
+              <p className={styles.sectionSub}>Start from how your site uses power, or open a prefilled commercial template.</p>
             </div>
             <Link className={styles.headLink} href="/solutions">Explore solutions <span aria-hidden="true">→</span></Link>
           </div>
@@ -262,15 +257,50 @@ export default function Home() {
           </ul>
         </section>
 
+        <section className={styles.section} aria-labelledby="arch-heading">
+          <div className={styles.sectionHead}>
+            <div>
+              <p className={styles.sectionKicker}>Deployment</p>
+              <h2 id="arch-heading" className={styles.sectionHeading}>Starts on a laptop. Scales to cloud Postgres.</h2>
+              <p className={styles.sectionSub}>No vendor lock-in. Run StimaPulse locally with one Docker command, or deploy the exact same PostgreSQL schema for a multi-organization EPC team.</p>
+            </div>
+            <Link className={styles.headLink} href="/pricing">Open-source options <span aria-hidden="true">→</span></Link>
+          </div>
+          <div className={styles.archGrid}>
+            <article className={styles.archCard}>
+              <h3>Laptop / Single-User Mode</h3>
+              <p>Zero cloud accounts, zero billing keys. Runs directly against local PostgreSQL 16 with local filesystem storage and instant single-user access.</p>
+              <pre className={styles.codePill}>docker compose -f docker-compose.local.yml up -d &amp;&amp; npm run dev</pre>
+              <ul className={styles.archList}>
+                <li>Standard PostgreSQL driver with all 41 migrations</li>
+                <li>Optional local AI via Ollama or any OpenAI-compatible URL</li>
+                <li>In-memory rate limiting and inline background jobs</li>
+              </ul>
+            </article>
+            <article className={`${styles.archCard} ${styles.archCardDark}`}>
+              <h3>Scalable Cloud / Team Database</h3>
+              <p>Upgrade to a hosted multi-tenant EPC platform by pointing the same codebase at Neon PostgreSQL, S3/R2 object storage, and Redis.</p>
+              <pre className={styles.codePill}>DATABASE_DRIVER=neon-http · AUTH_MODE=neon · DEPLOYMENT_TOPOLOGY=distributed</pre>
+              <ul className={styles.archList}>
+                <li>Row-Level Security (RLS) multi-organization isolation</li>
+                <li>Cloudflare Workers, Vercel, or containerized Node deployment</li>
+                <li>S3 / Cloudflare R2 artifact storage and distributed queues</li>
+              </ul>
+            </article>
+          </div>
+        </section>
+
         <section className={styles.section} aria-labelledby="film-heading">
           <div className={styles.mediaFaq}>
             <div>
+              <p className={styles.sectionKicker}>Walkthrough</p>
               <h2 id="film-heading" className={styles.sectionHeading}>See StimaPulse in 37 seconds</h2>
               <p className={styles.filmSub}>Follow one electricity bill from first estimate to a shareable proposal.</p>
               <HomeFilmPlayer summary={`KES ${whole(EXAMPLE.billKes)}/mo bill -> ${example.pvKwp.toFixed(1)} kWp, saving ${monthlySavingLabel}/mo`} />
             </div>
 
             <div>
+              <p className={styles.sectionKicker}>FAQ</p>
               <h2 id="home-faq-heading" className={styles.sectionHeading}>Questions about StimaPulse</h2>
               <div className={styles.faqList}>
                 {homeFaqs.map((faq) => (
@@ -283,7 +313,7 @@ export default function Home() {
               <div className={styles.faqLinks}>
                 <Link className={styles.headLink} href="/guides">Guides</Link>
                 <Link className={styles.headLink} href="/methodology">Methodology</Link>
-                <Link className={styles.headLink} href="/pricing">Pricing</Link>
+                <Link className={styles.headLink} href="/pricing">Open Source</Link>
               </div>
             </div>
           </div>
@@ -291,14 +321,14 @@ export default function Home() {
 
         <section className={styles.closing} aria-labelledby="final-heading">
           <div>
-            <h2 id="final-heading" className={styles.sectionHeading}>Start with this month&apos;s bill on StimaPulse</h2>
+            <h2 id="final-heading">Start with this month&apos;s bill on StimaPulse</h2>
             <p>
-              One minute and no account. Free saves {PLANS.free.calculationsPerMonth} calculations a month; Pro adds Word and PDF proposals and bankable reports.
+              Run a free estimate in 60 seconds, or launch the open-source workspace for full engineering reports, optimization, and branded Word and PDF proposals.
             </p>
           </div>
           <div className={styles.actions}>
             <Link className={styles.primary} href={CALCULATOR}>Try the free calculator <span aria-hidden="true">→</span></Link>
-            <Link className={styles.quiet} href="/pricing">See pricing</Link>
+            <Link className={styles.closingSecondary} href="/workspace/studio">Launch Studio</Link>
           </div>
         </section>
       </div>

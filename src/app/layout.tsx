@@ -1,16 +1,15 @@
 import { publicAppOrigin } from "@/lib/config/public-origin";
 import type { Metadata, Viewport } from "next";
-import { Gelasio, Inter } from "next/font/google";
+import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { ConsentAnalytics } from "@/features/privacy-consent/components/ConsentAnalytics";
 import { AdvancedPrivacyConsent } from "@/features/privacy-consent/components/AdvancedPrivacyConsent";
 import { PwaRegister } from "@/features/pwa/pwa-register";
 import "./globals.css";
 
-// Self-hosted brand fonts. Inter matches the OG and share images. Headings keep
-// Georgia where it is installed; Gelasio is metric-compatible with Georgia and
-// only downloads on devices without it (Android, Linux), so it is not preloaded.
+// Self-hosted brand fonts via next/font (no external browser requests).
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-const gelasio = Gelasio({ subsets: ["latin"], variable: "--font-gelasio", display: "swap", preload: false, weight: ["400", "500", "600", "700"], style: ["normal", "italic"] });
+const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap", weight: ["500", "600", "700", "800"] });
+const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap", preload: false, weight: ["500", "600"] });
 
 export const viewport: Viewport = {
   themeColor: "#13241F",
@@ -115,7 +114,7 @@ export default function RootLayout({
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`h-full antialiased ${inter.variable} ${gelasio.variable}`}
+      className={`h-full antialiased ${inter.variable} ${jakarta.variable} ${jetbrainsMono.variable}`}
     >
       <body className="min-h-full flex flex-col">
         <a href="#main-content" className="skip-link">Skip to main content</a>

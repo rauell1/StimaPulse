@@ -2,7 +2,6 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getWorkspaceContext } from "@/features/workspace/queries";
 import { getScenario } from "@/features/workspace/scenario-queries";
-import { effectivePlan } from "@/lib/billing/plans";
 import { getDecisionPlatformSummary, listAuditHistory } from "@/features/decision-platform/queries";
 import { ProjectJourney } from "@/features/workspace/components/project-journey";
 import { DegradedNotice } from "@/features/workspace/components/degraded-notice";
@@ -59,17 +58,6 @@ export default async function DecisionsPage({
   ];
   const sections = [...mainSections, ...moreSections];
   const activeSection = sections.some(section => section.id === params.section) ? params.section : "finance";
-  // These tasks are Pro features (see PREMIUM_ACTIONS in lib/authz/policy.ts).
-  // On Free, show why and how to upgrade instead of a form that would be refused.
-  const proSections = new Set(["finance", "operations", "optimize", "fleet"]);
-  const isFree = effectivePlan(context.organization) === "free";
-  const proLocked = isFree && proSections.has(activeSection ?? "");
-  const proHeadings: Record<string, string> = {
-    finance: "Project cost checks are part of Pro.",
-    operations: "Equipment monitoring is part of Pro.",
-    optimize: "Comparing system sizes is part of Pro.",
-    fleet: "Vehicles and chargers are part of Pro.",
-  };
   const sectionHref = (section: string) => `/workspace/decisions?section=${section}${requestedScenarioId ? `&scenario=${encodeURIComponent(requestedScenarioId)}` : ""}`;
   const selectedScenario = summary.scenarioOptions.find((item) => item.id === requestedScenarioId);
   const selectedScenarioId = selectedScenario?.id;
@@ -135,7 +123,7 @@ export default async function DecisionsPage({
 
   const taskLink = (section: { id: string; label: string; hint: string }) => (
     <Link key={section.id} href={sectionHref(section.id)} aria-current={activeSection === section.id ? "page" : undefined}>
-      <span>{section.label}{isFree && proSections.has(section.id) ? <span className="pro-badge">Pro</span> : null}</span>
+      <span>{section.label}</span>
       {section.hint && <small>{section.hint}</small>}
     </Link>
   );
@@ -189,14 +177,6 @@ export default async function DecisionsPage({
             {moreSections.map(taskLink)}
           </nav>
           <div className="settings-grid simple-task-grid">
-        {proLocked ? (
-        <section className="settings-card">
-          <p className="eyebrow">Pro</p><h2>{proHeadings[activeSection ?? ""] ?? "This is part of Pro."}</h2>
-          <p className="ws-muted">On the Free plan you can plan projects, compare options and share web reports. Pro adds Word and PDF proposals, cost checks, system size comparison and monitoring for your whole organization.</p>
-          <p><Link className="primary-button" href="/workspace/subscription">See Pro and request it</Link></p>
-        </section>
-        ) : <>
-
         {activeSection === "market-data" && <MarketDataSection summary={summary} history={marketHistory} />}
 
         {activeSection === "optimize" && <OptimizeSection summary={summary} history={studyHistory} selectedScenarioId={selectedScenarioId} hasScenarios={hasScenarios} />}
@@ -206,7 +186,6 @@ export default async function DecisionsPage({
         {activeSection === "finance" && <FinanceSection summary={summary} history={financeHistory} selectedScenarioId={selectedScenarioId} hasScenarios={hasScenarios} />}
 
         {activeSection === "operations" && <OperationsSection summary={summary} history={telemetryHistory} hasSites={hasSites} />}
-        </>}
         </div>
       </div> : (
         <section className="ws-card">

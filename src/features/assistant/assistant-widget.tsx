@@ -66,8 +66,20 @@ export function AssistantWidget() {
   }, [isOpen]);
 
   useEffect(() => {
-    const handler = () => {
+    const handler = (event: Event) => {
       setUserToggled(true);
+      const query = (event as CustomEvent<{ query?: string }>).detail?.query;
+      if (query) {
+        window.setTimeout(() => {
+          const textarea = dialogRef.current?.querySelector<HTMLTextAreaElement>(".assistant-form textarea");
+          if (textarea) {
+            const setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, "value")?.set;
+            setter?.call(textarea, query);
+            textarea.dispatchEvent(new Event("input", { bubbles: true }));
+            textarea.focus();
+          }
+        }, 120);
+      }
     };
     window.addEventListener("safari-ai-ask", handler);
     return () => window.removeEventListener("safari-ai-ask", handler);

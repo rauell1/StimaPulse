@@ -1,10 +1,10 @@
 import { defineConfig } from "drizzle-kit";
 
-// Migrations always run over the direct (unpooled) connection; application
-// traffic uses the pooled DATABASE_URL via src/db/index.ts.
-const url = process.env.DATABASE_URL_UNPOOLED;
+// Migrations prefer DATABASE_URL_UNPOOLED (Neon direct connection) and fall
+// back to DATABASE_URL for standard local/self-hosted PostgreSQL setups.
+const url = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
 if (!url) {
-  throw new Error("DATABASE_URL_UNPOOLED is required for drizzle-kit.");
+  throw new Error("DATABASE_URL_UNPOOLED or DATABASE_URL is required for drizzle-kit.");
 }
 
 export default defineConfig({

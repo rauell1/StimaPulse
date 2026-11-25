@@ -70,29 +70,29 @@ export function ProjectJourney({
     };
   }, [tracksScroll, scenarioId]);
 
-  // The same three stages as Home, the project cards and the Design studio
-  // (features/workspace/journey.ts). The project page is the Results stage.
+  // Four clear stages: Design -> Results -> Costs & Tools -> Proposal.
   const stages = [
     { id: "studio", label: "1. Design", href: `/workspace/studio?scenario=${scenarioId}` },
     {
       id: "recommendation",
       label: "2. Results",
-      // The latest final (authoritative) report; before one exists, the
-      // project page, where the results are calculated.
       href: proposalRunId ? `/workspace/projects/${scenarioId}/report/${proposalRunId}` : `/workspace/projects/${scenarioId}`,
     },
     {
+      id: "delivery",
+      label: "3. Costs & Tools",
+      href: `/workspace/decisions?scenario=${encodeURIComponent(scenarioId)}`,
+    },
+    {
       id: "proposal",
-      label: "3. Proposal",
-      // Without a calculated run there is no proposal yet; the step is shown
-      // as unavailable rather than silently linking back to site inputs.
+      label: "4. Proposal",
       href: proposalRunId ? `/workspace/projects/${scenarioId}/proposal/${proposalRunId}` : null,
     },
   ] as const;
   const currentStage = (activeStage === "studio" || activeStage === "assessment")
     ? "Design"
     : activeStage === "delivery"
-      ? "Project costs"
+      ? "Costs & Tools"
       : stages.find((item) => item.id === activeStage)?.label.replace(/^\d+\.\s*/, "") ?? "Results";
 
   return (

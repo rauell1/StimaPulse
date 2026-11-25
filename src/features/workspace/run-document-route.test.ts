@@ -30,12 +30,12 @@ describe("organization-fenced document routes", () => {
     expect((await exportRunDocument(params, "docx")).status).toBe(403);
     expect(mocks.run).not.toHaveBeenCalled();
   });
-  it("blocks professional downloads for Free and expired paid plans before building files", async () => {
+  it("allows open-source Word and PDF downloads for all organizations regardless of planTier", async () => {
     mocks.actor.mockResolvedValue({ planTier: "free", planExpiresAt: null });
-    expect((await exportRunDocument(params, "docx")).status).toBe(403);
+    expect((await exportRunDocument(params, "docx")).status).toBe(200);
     mocks.actor.mockResolvedValue({ planTier: "enterprise", planExpiresAt: new Date(0) });
-    expect((await exportRunDocument(params, "pdf")).status).toBe(403);
-    expect(mocks.build).not.toHaveBeenCalled();
+    expect((await exportRunDocument(params, "pdf")).status).toBe(200);
+    expect(mocks.build).toHaveBeenCalledTimes(2);
   });
   it("validates IDs and conceals foreign or absent runs", async () => {
     expect((await exportRunDocument(Promise.resolve({ runId: "bad" }), "pdf")).status).toBe(400);

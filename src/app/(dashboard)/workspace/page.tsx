@@ -23,12 +23,12 @@ const RECENT_PROJECTS = 6;
 
 function resolveSystemKind(option: ScenarioListItem) {
   if (option.waterPumpingEnabled) {
-    return { label: "Solar Pumping", icon: "🚰", kind: "pumping" as const };
+    return { label: "Solar Pumping", kind: "pumping" as const };
   }
   if (!option.gridEnabled) {
-    return { label: "Standalone Microgrid", icon: "🔋", kind: "offgrid" as const };
+    return { label: "Standalone Microgrid", kind: "offgrid" as const };
   }
-  return { label: "Grid-Connected", icon: "井", kind: "grid" as const };
+  return { label: "Grid-Connected", kind: "grid" as const };
 }
 
 /**
@@ -170,7 +170,7 @@ async function HomeContent({
                   <li key={option.id}>
                     <div className="home-project-name">
                       <span className="home-project-kind-badge" data-kind={kind.kind}>
-                        {kind.icon} {kind.label}
+                        {kind.label}
                       </span>
                       <Link href={`/workspace/projects/${option.id}`}>
                         <strong>{optionLabel(option.siteName, option.name)}</strong>
@@ -188,36 +188,50 @@ async function HomeContent({
               })}
             </ul>
           ) : (
-            <p className="ws-muted">No projects yet. Select a mode above to start your first design.</p>
+            <div className="ws-card">
+              <h3>Start with a prefilled commercial template</h3>
+              <p className="ws-muted">No projects saved yet. Launch an engineering mode above, or explore a realistic site template in Design Studio right away:</p>
+              <div className="system-gate-actions">
+                <Link className="primary-button" href="/workspace/studio?template=hospital-50kw">50 kW Hospital Hybrid</Link>
+                <Link className="secondary-button" href="/workspace/studio?template=tea-factory-100kw">100 kW Tea Factory</Link>
+                <Link className="secondary-button" href="/workspace/studio?template=school-20kw">20 kW School</Link>
+              </div>
+            </div>
           )}
         </section>
 
         <aside className="pvsyst-utilities-dock" aria-label="Engineering utilities and databases">
           <div className="pvsyst-dock-card">
             <div className="pvsyst-dock-header">
-              <span className="pvsyst-dock-icon" aria-hidden="true">🗄️</span>
+              <span className="pvsyst-dock-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <ellipse cx="12" cy="5" rx="9" ry="3" />
+                  <path d="M3 5v14a9 3 0 0 0 18 0V5" />
+                  <path d="M3 12a9 3 0 0 0 18 0" />
+                </svg>
+              </span>
               <div>
                 <h3>Engineering Databases</h3>
-                <p className="ws-muted">Validated Kenya datasets & equipment</p>
+                <p className="ws-muted">Validated Kenya datasets &amp; equipment</p>
               </div>
             </div>
             <ul className="pvsyst-dock-list">
               <li>
                 <Link href="/workspace/equipment">
                   <strong>Verified Equipment Catalog</strong>
-                  <span>Tier-1 modules (Jinko, JA, LONGi), inverters & LFP BESS</span>
+                  <span>Tier-1 modules (Jinko, JA, LONGi), inverters &amp; LFP BESS</span>
                 </Link>
               </li>
               <li>
                 <Link href="/workspace/electricity-prices">
                   <strong>EPRA Gazetted Tariffs</strong>
-                  <span>KPLC Commercial (CI1 to CI5), Small Commercial & TOU rates</span>
+                  <span>KPLC Commercial (CI1 to CI5), Small Commercial &amp; TOU rates</span>
                 </Link>
               </li>
               <li>
-                <Link href="/workspace/studio?layout=sheet#sheet-panel-b">
-                  <strong>NASA POWER Climatology</strong>
-                  <span>30-year satellite GHI, DNI and ambient temperatures</span>
+                <Link href="/workspace/microinverters">
+                  <strong>Microinverter Sizing</strong>
+                  <span>AC-coupled Enphase &amp; Hoymiles string calculator</span>
                 </Link>
               </li>
             </ul>
@@ -225,29 +239,33 @@ async function HomeContent({
 
           <div className="pvsyst-dock-card">
             <div className="pvsyst-dock-header">
-              <span className="pvsyst-dock-icon" aria-hidden="true">⚙️</span>
+              <span className="pvsyst-dock-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M4 19V5m0 14h16M8 15v-4m4 4V8m4 7v-6" />
+                </svg>
+              </span>
               <div>
-                <h3>Simulation Engines</h3>
-                <p className="ws-muted">Calibrated dispatch & physics calculators</p>
+                <h3>Decisions &amp; Analysis</h3>
+                <p className="ws-muted">Finance, optimization &amp; option comparison</p>
               </div>
             </div>
             <ul className="pvsyst-dock-list">
               <li>
-                <Link href="/workspace/studio?layout=sheet#sheet-panel-g">
-                  <strong>8,760h Energy Balance</strong>
-                  <span>Hour-by-hour dispatch, clipping, battery SoC & curtailment</span>
+                <Link href="/workspace/decisions">
+                  <strong>Project Costs &amp; Optimization</strong>
+                  <span>Cash, loan, lease &amp; PPA finance cases, multi-objective sizing</span>
                 </Link>
               </li>
               <li>
-                <Link href="/workspace/water">
-                  <strong>Borehole Hydrogeology Sizer</strong>
-                  <span>Step-drawdown, dynamic water level & pump curve matching</span>
+                <Link href="/workspace/projects/compare">
+                  <strong>Compare Project Options</strong>
+                  <span>Side-by-side kWp, solar fraction, payback &amp; NPV table</span>
                 </Link>
               </li>
               <li>
-                <Link href="/workspace/quick-sizing">
-                  <strong>Turnkey BoQ & Quotation</strong>
-                  <span>Kenyan VAT, EPC logistics, BOS line items & RFQs</span>
+                <Link href="/workspace/studio?new=1&mode=water-pumping&template=water-pumping-15kw">
+                  <strong>Solar Water Pumping Studio</strong>
+                  <span>Borehole sizing, daily volume &amp; PV array matching</span>
                 </Link>
               </li>
             </ul>
@@ -255,23 +273,28 @@ async function HomeContent({
 
           <div className="pvsyst-dock-card">
             <div className="pvsyst-dock-header">
-              <span className="pvsyst-dock-icon" aria-hidden="true">🏢</span>
+              <span className="pvsyst-dock-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="2" />
+                  <path d="M9 3v18M15 3v18M3 9h18M3 15h18" />
+                </svg>
+              </span>
               <div>
-                <h3>Workspace & Compliance</h3>
-                <p className="ws-muted">{organization.name} · {organization.planTier.toUpperCase()} tier</p>
+                <h3>Workspace &amp; Branding</h3>
+                <p className="ws-muted">{organization.name} · Open Source Edition</p>
               </div>
             </div>
             <ul className="pvsyst-dock-list">
+              <li>
+                <Link href="/workspace/organization">
+                  <strong>Organization Branding</strong>
+                  <span>Customize logo, brand colors &amp; contact details on proposals</span>
+                </Link>
+              </li>
               <li>
                 <Link href="/workspace/subscription">
-                  <strong>Plan Quota & Allowance</strong>
-                  <span>Manage scenario runs, seats & export capabilities</span>
-                </Link>
-              </li>
-              <li>
-                <Link href="/workspace/support">
-                  <strong>EPRA Regulations 2023 Guide</strong>
-                  <span>Compliance rules, licensing classes & engineering notes</span>
+                  <strong>Workspace Usage</strong>
+                  <span>Monthly simulation activity and open-source status</span>
                 </Link>
               </li>
             </ul>
@@ -280,7 +303,7 @@ async function HomeContent({
       </div>
 
       <p className="ws-muted home-footer-links">
-        <Link className="text-link" href="/workspace/subscription">Your plan allowance</Link>
+        <Link className="text-link" href="/workspace/subscription">Workspace usage</Link>
         {" · "}
         <Link className="text-link" href="/workspace/support">Get help</Link>
         {" · "}

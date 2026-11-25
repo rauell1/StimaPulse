@@ -280,7 +280,7 @@ const HELP_SECTIONS: HelpSection[] = [
   },
 ];
 
-const CATEGORIES = ["All", "Site & Solar", "Energy Needs", "Grid & Tariffs", "Equipment", "Financials", "Simulation", "Commercial", "Audits & Evidence"];
+const CATEGORIES = ["All", "Design Studio", "Site & Solar", "Energy Needs", "Grid & Tariffs", "Equipment", "Financials", "Simulation", "Proposals", "Audits & Evidence"];
 
 export function WorkspaceHelpGuide() {
   const [isOpen, setIsOpen] = useState(false);

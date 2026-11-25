@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { LogoMark } from "@/features/brand/logo";
-import styles from "@/features/marketing/home-calm.module.css";
+import styles from "@/features/marketing/home-open.module.css";
 
 interface HomeFilmPlayerProps {
   summary: string;
@@ -17,10 +17,6 @@ function startPlayback(video: HTMLVideoElement | null) {
   });
 }
 
-/**
- * Light video preview card matching the homepage palette and mounting the
- * 37-second film only when clicked.
- */
 export function HomeFilmPlayer({ summary }: HomeFilmPlayerProps) {
   const [playing, setPlaying] = useState(false);
 
@@ -48,27 +44,32 @@ export function HomeFilmPlayer({ summary }: HomeFilmPlayerProps) {
       onClick={() => setPlaying(true)}
       aria-label="Play 37-second StimaPulse walkthrough video"
     >
-      <span className={styles.filmPreviewTop}>
-        <span className={styles.filmBrand}>
-          <LogoMark size={16} />
-          <span>StimaPulse</span>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/visuals/video/stimapulse-film-poster.jpg"
+        alt=""
+        className={styles.filmPoster}
+        loading="lazy"
+      />
+      <span className={styles.filmScrim} aria-hidden="true" />
+      <span className={styles.filmOverlay}>
+        <span className={styles.filmTop}>
+          <span className={styles.filmBrand}>
+            <LogoMark size={16} stroke="#34d399" />
+            <span>StimaPulse Walkthrough</span>
+          </span>
+          <span className={styles.filmDuration}>0:37 · Captioned</span>
         </span>
-        <span>0:37 · Captioned</span>
-      </span>
-
-      <span className={styles.filmCenter}>
-        <span className={styles.filmPlayCircle} aria-hidden="true">
+        <span className={styles.filmPlayBtn} aria-hidden="true">
           <svg viewBox="0 0 24 24">
             <polygon points="8,5 20,12 8,19" />
           </svg>
         </span>
-        <span>
-          <span className={styles.filmTitle}>Watch the walkthrough</span>
-          <span className={styles.filmMeta}>{summary}</span>
+        <span className={styles.filmCaption}>
+          <strong>Watch the 37-second tour</strong>
+          <small>{summary}</small>
         </span>
       </span>
-
-      <span className={styles.filmPreviewFoot}>Play video →</span>
     </button>
   );
 }

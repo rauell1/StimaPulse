@@ -1,4 +1,3 @@
-import { effectivePlan } from "@/lib/billing/plans";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getWorkspaceContext } from "@/features/workspace/queries";
@@ -107,16 +106,10 @@ export default async function ReportPage({
       <DocumentToolbar
         primary={{ label: "Open proposal", href: `/workspace/projects/${scenarioId}/proposal/${run.id}` }}
         items={[
-          ...(effectivePlan(organization) !== "free"
-            ? [
-                { label: "Download Word", href: `/api/runs/${run.id}/export/docx`, download: true },
-                { label: "Download PDF", href: `/api/runs/${run.id}/export/pdf`, download: true },
-              ]
-            : [
-                { label: "Word document", href: "/workspace/subscription", pro: true },
-                { label: "PDF document", href: "/workspace/subscription", pro: true },
-              ]),
+          { label: "Download Word", href: `/api/runs/${run.id}/export/docx`, download: true },
+          { label: "Download PDF", href: `/api/runs/${run.id}/export/pdf`, download: true },
           { label: "Download data (JSON)", href: `/api/runs/${run.id}/export`, download: true },
+          { label: "Project costs & tools", href: `/workspace/decisions?scenario=${encodeURIComponent(scenarioId)}` },
           { label: "Ask StimaPulse AI about this report", href: `?ai=true&run=${run.id}`, scroll: false },
           { label: "Back to the project", href: `/workspace/projects/${scenarioId}` },
         ]}

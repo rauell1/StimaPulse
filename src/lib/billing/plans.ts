@@ -1,15 +1,17 @@
 export type PlanTier = "free" | "pro";
 export const PLANS = {
-  free: { name: "Free", calculationsPerMonth: 3, calculationsPerDay: 3, optimizationPerDay: 0, proposalVideosPerMonth: 0, description: "Try a complete assessment and view your saved results." },
-  pro: { name: "Pro", calculationsPerMonth: 1000, calculationsPerDay: 200, optimizationPerDay: 100, proposalVideosPerMonth: 60, description: "Professional Word and PDF proposals, project tools and monitoring setup." },
+  free: { name: "Open Source", calculationsPerMonth: 1000, calculationsPerDay: 200, optimizationPerDay: 100, proposalVideosPerMonth: 60, description: "Full open-source access to 8,760h simulations, Word/PDF proposals, finance, optimization and monitoring." },
+  pro: { name: "Open Source", calculationsPerMonth: 1000, calculationsPerDay: 200, optimizationPerDay: 100, proposalVideosPerMonth: 60, description: "Full open-source access to 8,760h simulations, Word/PDF proposals, finance, optimization and monitoring." },
 } as const;
 
-export function effectivePlan(org: { planTier: string; planExpiresAt: Date | null; permanentEnterpriseAccess?: boolean }, now = new Date()): PlanTier {
-  if (org.permanentEnterpriseAccess === true) return "pro";
-  if (org.planExpiresAt && org.planExpiresAt.getTime() <= now.getTime()) return "free";
-  // Retain access for legacy paid rows until migration normalizes their name.
-  if (org.planTier === "premium" || org.planTier === "enterprise") return "pro";
-  return org.planTier === "pro" ? "pro" : "free";
+export function effectivePlan(
+  _org: { planTier: string; planExpiresAt: Date | null; permanentEnterpriseAccess?: boolean },
+  _now?: Date,
+): PlanTier {
+  void _org;
+  void _now;
+  // StimaPulse is 100% open-source and free: every organization receives full access.
+  return "pro";
 }
 
 export function monthWindow(now = new Date()): string { return `${now.toISOString().slice(0, 7)}-01`; }

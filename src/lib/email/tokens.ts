@@ -30,7 +30,7 @@ interface EmailTokenPayload {
 
 function signingKey(): string {
   const env = serverEnv();
-  return env.EMAIL_TOKEN_SECRET ?? env.NEON_AUTH_COOKIE_SECRET;
+  return env.EMAIL_TOKEN_SECRET ?? env.NEON_AUTH_COOKIE_SECRET ?? "local-single-user-email-token-secret-32c";
 }
 
 function base64url(input: Buffer | string): string {

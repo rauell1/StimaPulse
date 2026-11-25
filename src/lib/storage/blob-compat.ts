@@ -21,6 +21,18 @@ import { isReportKey, reportBucket } from "./report-bucket";
  */
 
 const legacyBlobAvailable = () => Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+const localStorageDir = () => process.env.LOCAL_STORAGE_DIR?.trim() || "";
+
+async function localFilePath(pathname: string): Promise<string> {
+  const path = await import("node:path");
+  const root = path.resolve(localStorageDir());
+  const normalized = pathname.replace(/^\/+/, "");
+  const resolved = path.resolve(root, normalized);
+  if (!resolved.startsWith(root + path.sep) && resolved !== root) {
+    throw new Error("Invalid local storage path");
+  }
+  return resolved;
+}
 
 type GetOptions = { access?: "private" | "public"; token?: string; useCache?: boolean; headers?: Record<string, string> };
 export type StoredObject = {
@@ -32,6 +44,28 @@ export type StoredObject = {
 
 /** The object, or null when it does not exist. Range requests answer with statusCode 200 and a content-range header, as @vercel/blob does. */
 export async function get(pathname: string, options: GetOptions = {}): Promise<StoredObject | null> {
+  if (localStorageDir()) {
+    try {
+      const fs = await import("node:fs/promises");
+      const filePath = await localFilePath(pathname);
+      const data = await fs.readFile(filePath);
+      const contentType = "application/octet-stream";
+      const stream = new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(new Uint8Array(data));
+          controller.close();
+        },
+      });
+      return {
+        statusCode: 200,
+        stream,
+        headers: new Headers({ "content-type": contentType, "content-length": String(data.byteLength) }),
+        blob: { pathname, url: pathname, contentType, size: data.byteLength },
+      };
+    } catch {
+      return null;
+    }
+  }
   const bucket = isReportKey(pathname) ? reportBucket() : null;
   if (bucket) {
     const object = await bucket.get(pathname);
@@ -65,6 +99,23 @@ type PutOptions = { access?: "private" | "public"; addRandomSuffix?: boolean; al
 type PutBody = string | ArrayBuffer | Uint8Array | Blob;
 
 export async function put(pathname: string, body: PutBody, options: PutOptions = {}): Promise<{ pathname: string; url: string }> {
+  if (localStorageDir()) {
+    const fs = await import("node:fs/promises");
+    const path = await import("node:path");
+    const key = options.addRandomSuffix ? withRandomSuffix(pathname) : pathname;
+    const filePath = await localFilePath(key);
+    await fs.mkdir(path.dirname(filePath), { recursive: true });
+    const bytes =
+      typeof body === "string"
+        ? new TextEncoder().encode(body)
+        : body instanceof Blob
+          ? new Uint8Array(await body.arrayBuffer())
+          : body instanceof ArrayBuffer
+            ? new Uint8Array(body)
+            : body;
+    await fs.writeFile(filePath, bytes);
+    return { pathname: key, url: key };
+  }
   const bucket = isReportKey(pathname) ? reportBucket() : null;
   if (bucket) {
     const key = options.addRandomSuffix ? withRandomSuffix(pathname) : pathname;
@@ -83,6 +134,14 @@ export async function put(pathname: string, body: PutBody, options: PutOptions =
 
 export async function del(target: string | string[], options: { token?: string } = {}): Promise<void> {
   const keys = Array.isArray(target) ? target : [target];
+  if (localStorageDir()) {
+    const fs = await import("node:fs/promises");
+    for (const key of keys) {
+      const filePath = await localFilePath(pathnameOf(key));
+      await fs.rm(filePath, { force: true }).catch(() => undefined);
+    }
+    return;
+  }
   const bucket = reportBucket();
   if (bucket) {
     const reportKeys = keys.filter((key): key is string => typeof key === "string").map(pathnameOf).filter(isReportKey);

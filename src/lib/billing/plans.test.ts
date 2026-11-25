@@ -5,22 +5,22 @@ import { can, type Actor } from "@/lib/authz/policy";
 import { paymentInput, paidPlanSchema } from "./input";
 const now = new Date("2026-10-10T12:00:00Z");
 afterEach(() => { vi.useRealTimers(); vi.unstubAllEnvs(); });
-describe("plan access and expiry", () => {
-  it.each(["pro", "enterprise", "premium"])("recognizes paid %s access and expires at the boundary", tier => {
+describe("open-source full access and plan helpers", () => {
+  it.each(["free", "pro", "enterprise", "premium"])("grants full open-source feature access for %s while still enforcing role and org isolation", tier => {
     vi.useFakeTimers(); vi.setSystemTime(now);
-    const actor: Actor = { authUserId: "owner", organizationId: "org", role: "owner", planTier: tier, planExpiresAt: new Date(now.getTime() + 1) };
+    const actor: Actor = { authUserId: "owner", organizationId: "org", role: "owner", planTier: tier, planExpiresAt: now };
     for (const action of ["optimization.request", "finance.manage", "fleet.manage", "telemetry.manage", "tariff.custom.write"] as const) {
       expect(can(actor, action, { organizationId: "org" })).toBe(true);
-      expect(can({ ...actor, planExpiresAt: now }, action, { organizationId: "org" })).toBe(false);
     }
-    expect(can({ ...actor, planExpiresAt: now }, "run.read", { organizationId: "org" })).toBe(true);
-    expect(can({ ...actor, planExpiresAt: now }, "report.read", { organizationId: "org" })).toBe(true);
+    expect(can(actor, "run.read", { organizationId: "org" })).toBe(true);
+    expect(can(actor, "report.read", { organizationId: "org" })).toBe(true);
     expect(can({ ...actor, role: "viewer" }, "optimization.request", { organizationId: "org" })).toBe(false);
     expect(can(actor, "optimization.request", { organizationId: "foreign" })).toBe(false);
   });
-  it("fails closed for unknown plans and uses distinct limits", () => {
-    expect(effectivePlan({ planTier: "unlimited", planExpiresAt: null })).toBe("free");
-    expect(Object.values(PLANS).map(plan => plan.calculationsPerMonth)).toEqual([3, 1000]);
+  it("resolves every organization to full open-source capacity", () => {
+    expect(effectivePlan({ planTier: "free", planExpiresAt: null })).toBe("pro");
+    expect(effectivePlan({ planTier: "unlimited", planExpiresAt: null })).toBe("pro");
+    expect(Object.values(PLANS).map(plan => plan.calculationsPerMonth)).toEqual([1000, 1000]);
   });
   it("uses UTC calendar windows and a Nairobi inclusive expiry date", () => {
     vi.useFakeTimers(); vi.setSystemTime(now);

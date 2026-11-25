@@ -4,7 +4,7 @@ import { sql } from "drizzle-orm";
 import { reserveUsage } from "./reservations";
 import { serverEnv } from "@/lib/config/env";
 import { runtimeConfig } from "@/lib/config/runtime";
-export interface AiReservation {id:string;organizationId:string;inputPrice:number;outputPrice:number;maximum:number;resource?:"ai-microusd"|"ai-free-requests"}
+export interface AiReservation {id:string;organizationId:string;inputPrice:number;outputPrice:number;maximum:number;resource?:"ai-microusd"|"ai-free-requests"|"unmetered"}
 export function aiCost(inputTokens:number,outputTokens:number,inputPrice:number,outputPrice:number) {
   if(![inputTokens,outputTokens,inputPrice,outputPrice].every(n=>Number.isSafeInteger(n) && n>=0)) throw new Error('Invalid usage');
   const cost=Math.max(1,Math.ceil((inputTokens*inputPrice+outputTokens*outputPrice)/1_000_000));
@@ -14,6 +14,9 @@ export function aiCost(inputTokens:number,outputTokens:number,inputPrice:number,
 /** Prices must bound every enabled model; interrupted/unknown calls retain their reservation. */
 export async function reserveAiBudget(organizationId: string, maxInputBytes: number, maxOutputTokens: number):Promise<AiReservation> {
   const config=runtimeConfig();
+  if (config.AI_BILLING_MODE === "unmetered") {
+    return { id: crypto.randomUUID(), organizationId, inputPrice: 0, outputPrice: 0, maximum: 0, resource: "unmetered" };
+  }
   if (config.AI_BILLING_MODE === "nvidia-free") {
     // Free mode is explicit and restricted to NVIDIA's hosted endpoint.
     const env = serverEnv();
@@ -36,7 +39,7 @@ export async function reserveAiBudget(organizationId: string, maxInputBytes: num
   return {id,organizationId,inputPrice,outputPrice,maximum};
 }
 export async function settleAiBudget(reservation:AiReservation,usage:{inputTokens?:number;outputTokens?:number}) {
-  if(reservation.resource === "ai-free-requests") return; // Attempts consume quota even on provider failure.
+  if(reservation.resource === "ai-free-requests" || reservation.resource === "unmetered") return;
   if(usage.inputTokens===undefined || usage.outputTokens===undefined) return;
   const actual=aiCost(usage.inputTokens,usage.outputTokens,reservation.inputPrice,reservation.outputPrice);
   if(actual>reservation.maximum) throw new Error('Provider usage exceeded reserved cost; review pricing and framing bounds');

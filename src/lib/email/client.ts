@@ -40,6 +40,7 @@ export async function sendEmail(
   // treat those the same as development so previews never need RESEND_API_KEY.
   const isProduction =
     env.NODE_ENV === "production" &&
+    env.DEPLOYMENT_TOPOLOGY !== "single-node" &&
     (!env.VERCEL_ENV || env.VERCEL_ENV === "production");
 
   if (!env.RESEND_API_KEY || !env.EMAIL_FROM) {

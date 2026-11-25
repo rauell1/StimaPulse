@@ -24,7 +24,7 @@ describe("parseServerEnv", () => {
 
     expect(env.APP_BASE_URL).toBeUndefined();
     expect(env.RESEND_API_KEY).toBeUndefined();
-    expect(env.PUBLIC_REGISTRATIONS_ENABLED).toBe(false);
+    expect(env.PUBLIC_REGISTRATIONS_ENABLED).toBe(true);
     expect(env.BACKGROUND_JOBS_MODE).toBe("inline");
     expect(env.REPORT_ARTIFACTS_MODE).toBe("dynamic");
   });
@@ -32,15 +32,28 @@ describe("parseServerEnv", () => {
   it("accepts a valid environment", () => {
     const env = parseServerEnv(VALID);
     expect(env.NEON_AUTH_BASE_URL).toBe(VALID.NEON_AUTH_BASE_URL);
+    expect(env.PUBLIC_REGISTRATIONS_ENABLED).toBe(true);
+  });
+
+  it("allows disabling public registrations when explicitly set", () => {
+    const env = parseServerEnv({
+      ...VALID,
+      PUBLIC_REGISTRATIONS_ENABLED: "false",
+    });
     expect(env.PUBLIC_REGISTRATIONS_ENABLED).toBe(false);
   });
 
-  it("enables public registrations only when explicitly set", () => {
+  it("supports zero-SaaS laptop mode with local-single-user auth and single-node topology", () => {
     const env = parseServerEnv({
-      ...VALID,
-      PUBLIC_REGISTRATIONS_ENABLED: "true",
+      DATABASE_URL: "postgresql://stimapulse:stimapulse@127.0.0.1:5432/stimapulse",
+      DATABASE_DRIVER: "postgres",
+      AUTH_MODE: "local-single-user",
+      DEPLOYMENT_TOPOLOGY: "single-node",
+      NODE_ENV: "production",
     });
-    expect(env.PUBLIC_REGISTRATIONS_ENABLED).toBe(true);
+    expect(env.AUTH_MODE).toBe("local-single-user");
+    expect(env.DEPLOYMENT_TOPOLOGY).toBe("single-node");
+    expect(env.DATABASE_DRIVER).toBe("postgres");
   });
 
   it("requires complete QStash configuration when queue mode is enabled", () => {

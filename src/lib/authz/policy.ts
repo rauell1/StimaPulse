@@ -1,5 +1,4 @@
 import type { OrganizationRole } from "@/db/schema";
-import { effectivePlan } from "@/lib/billing/plans";
 
 /**
  * Central authorization policy.
@@ -147,18 +146,8 @@ export function can(
   if (actor.organizationId !== resource.organizationId) return false;
   if (!(ROLE_ACTIONS[actor.role]?.has(action) ?? false)) return false;
 
-  const PREMIUM_ACTIONS = new Set<Action>([
-    "optimization.request",
-    "fleet.manage",
-    "finance.manage",
-    "telemetry.manage",
-    "tariff.custom.write"
-  ]);
-
-  if (PREMIUM_ACTIONS.has(action)) {
-    if (effectivePlan(actor) === "free") return false;
-  }
-
+  // StimaPulse is open-source: all engineering, finance, optimization,
+  // telemetry, fleet and export capabilities are unlocked for every workspace.
   return true;
 }
 

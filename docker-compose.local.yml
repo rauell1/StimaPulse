@@ -1,0 +1,36 @@
+# Zero-SaaS local laptop stack for StimaPulse Open Source.
+#
+# Quick start:
+#   docker compose -f docker-compose.local.yml up -d
+#   npm run db:migrate
+#   npm run dev
+#
+# Set in .env.local:
+#   DATABASE_URL=postgresql://stimapulse:stimapulse@127.0.0.1:5432/stimapulse
+#   DATABASE_DRIVER=postgres
+#   AUTH_MODE=local-single-user
+#   DEPLOYMENT_TOPOLOGY=single-node
+#   LOCAL_STORAGE_DIR=./data/uploads
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: stimapulse-local-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: stimapulse
+      POSTGRES_PASSWORD: stimapulse
+      POSTGRES_DB: stimapulse
+    ports:
+      - "5432:5432"
+    volumes:
+      - stimapulse_pgdata:/var/lib/postgresql/data
+      - ./scripts/local/bootstrap-postgres.sql:/docker-entrypoint-initdb.d/00-bootstrap.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stimapulse -d stimapulse"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  stimapulse_pgdata:

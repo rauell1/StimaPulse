@@ -9,7 +9,7 @@ const howItWorks = read("src/app/(marketing)/how-it-works/page.tsx");
 const calculator = read("src/features/marketing/components/solar-calculator.tsx");
 
 describe("marketing depth levels", () => {
-  it("walks the home page through the three-step journey", () => {
+  it("walks the home page through the three-step open-source journey", () => {
     expect(home).toContain("From your bill to a clear solar plan");
     expect(home).toContain("Estimate from your bill");
     expect(home).toContain("/tools/solar-calculator");
@@ -27,10 +27,11 @@ describe("marketing depth levels", () => {
     expect(home).toContain("/workspace/studio?template=");
   });
 
-  it("says which steps need an account", () => {
+  it("communicates open-source free access without Pro paywall copy", () => {
     expect(home).toContain('cost: "Free, no account."');
-    expect(home).toContain('cost: "Free account."');
-    expect(home).toContain('cost: "Free web, Pro PDF."');
+    expect(home).toContain('cost: "Free open workspace."');
+    expect(home).toContain('cost: "100% free exports."');
+    expect(home).not.toContain("Pro PDF");
     expect(calculator).toContain("It needs a free account.");
   });
 
@@ -42,14 +43,6 @@ describe("marketing depth levels", () => {
   it("calculates the hero example instead of typing its figures in", () => {
     expect(home).toContain("estimateSolar(");
     expect(home).not.toMatch(/15\.5 kWp|49,9\d\d/);
-  });
-
-  it("stays light: one typeface theme, no embedded calculator or tabbed showcase", () => {
-    // Public pages wear the calm theme by default; the home page must not opt out.
-    expect(home).not.toContain('tone="standard"');
-    expect(home).not.toContain("SolarCalculator");
-    expect(home).not.toContain("HeroShowcase");
-    expect(home).not.toContain("eyebrow");
   });
 
   it("keeps internal level numbers and engineering jargon off public pages", () => {

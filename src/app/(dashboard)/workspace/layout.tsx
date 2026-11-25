@@ -21,6 +21,7 @@ import { AssistantWidget } from "@/features/assistant/assistant-widget";
 import { WorkspaceHelpGuide } from "@/features/help/workspace-help-guide";
 import { WorkspaceQuickSearch } from "@/features/workspace/components/quick-search";
 import { OrganizationSwitcher } from "@/features/workspace/components/organization-switcher";
+import { ThemeToggle } from "@/features/theme/theme-toggle";
 import { exitImpersonationAction } from "./admin/directory/actions";
 import "./workspace.css";
 
@@ -134,8 +135,9 @@ export default async function WorkspaceLayout({
                 <WorkspaceBreadcrumb role={context.organization.role} isSuperAdmin={superAdmin} />
                 <div className="workspace-nav-right">
                   <WorkspaceQuickSearch />
+                  <ThemeToggle />
                   <WorkspaceHelpGuide />
-                  <WorkspaceMobileMenu role={context.organization.role} isSuperAdmin={superAdmin} />
+                  <WorkspaceMobileMenu role={context.organization.role} isSuperAdmin={superAdmin} signOut={<SignOutButton />} />
                 </div>
               </div>
             </header>

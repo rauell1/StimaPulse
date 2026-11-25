@@ -99,7 +99,7 @@ export function createInMemoryRateLimiter(
             scope,
             reason: error instanceof Error ? error.message : "unknown",
           });
-          if (config.NODE_ENV === "production") {
+          if (config.NODE_ENV === "production" && config.DEPLOYMENT_TOPOLOGY !== "single-node") {
             return {
               allowed: false,
               remaining: 0,
@@ -108,7 +108,7 @@ export function createInMemoryRateLimiter(
             };
           }
         }
-      } else if (runtimeConfig().NODE_ENV === "production") {
+      } else if (config.NODE_ENV === "production" && config.DEPLOYMENT_TOPOLOGY !== "single-node") {
         logger.error("distributed rate limit is not configured", { scope });
         return {
           allowed: false,

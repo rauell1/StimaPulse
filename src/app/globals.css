@@ -1,34 +1,37 @@
 @import "tailwindcss";
 
 :root {
-  /* Design tokens. Use these instead of literal values; see docs/DESIGN_TOKENS.md. */
-  --font-body:var(--font-inter),"Segoe UI",Arial,sans-serif;
-  --font-display:Georgia,var(--font-gelasio),"Times New Roman",serif;
+  /* StimaPulse Open Design Tokens. See docs/DESIGN_TOKENS.md. */
+  --font-body:var(--font-inter),system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --font-display:var(--font-jakarta),var(--font-inter),system-ui,sans-serif;
+  --font-mono:var(--font-jetbrains),ui-monospace,SFMono-Regular,Menlo,monospace;
 
   /* Brand and neutrals */
-  --ink:#13241f;
+  --ink:#0e1c17;
   --fg:var(--ink);
-  --muted:#5c6b64;
-  --line:#dce3de;
-  --line-strong:#cfd8d3;
-  --line-input:#b8c4be;
-  --paper:#f8faf9;
-  --surface:#fff;
-  --surface-muted:#f7f9f8;
-  --soft:#f0f3f1;
+  --muted:#4a5e56;
+  --line:#dce4e0;
+  --line-strong:#bfcbc5;
+  --line-input:#a9b8b1;
+  --paper:#f6f8f7;
+  --surface:#ffffff;
+  --surface-muted:#edf2ef;
+  --soft:#e8efeb;
   --wash:var(--soft);
-  --acid:#48a97c;
-  --acid-deep:#2d6a54;
+  --acid:#22c58b;
+  --acid-deep:#0d6141;
   --lime:var(--acid);
-  --moss:#2d6a54;
-  --moss-tint:#2d6a5414;
-  --moss-ring:#2d6a5433;
-  /* Dark green blocks (panels, active states, dark buttons): dark in both themes. */
-  --panel:#13241f;
-  /* Moss behind white text; --moss itself lightens in dark mode for text and lines. */
-  --moss-fill:#2d6a54;
-  /* Text on lime (acid) buttons and badges, in both themes. */
-  --on-acid:#ffffff;
+  --moss:#127a53;
+  --moss-tint:#127a5314;
+  --moss-ring:#127a5338;
+  --solar:#d98a00;
+  --solar-surface:#fef5e3;
+  /* Dark forest blocks (hero frames, contrast bands, auth showcase): dark in both themes. */
+  --panel:#0d1e19;
+  /* Emerald behind white text; --moss itself lightens in dark mode for text and lines. */
+  --moss-fill:#127a53;
+  /* Text on bright emerald/acid buttons and badges, in both themes. */
+  --on-acid:#072318;
   /* Chart series (src/domain/chart-palette.ts); a data palette, not brand colours. */
   --series-solar:#eda100;
   --series-battery:#1baf7a;
@@ -38,27 +41,26 @@
   --series-unserved:#e34948;
   --series-curtailed:#a3a39a;
 
-  /* Text and lines on ink (dark) surfaces */
-  --on-ink:#fff;
-  --on-ink-soft:#b0beb8;
-  --on-ink-muted:#9fb0aa;
-  --on-ink-line:#ffffff20;
-  --on-ink-wash:#ffffff14;
+  /* Text and lines on dark (--panel) surfaces */
+  --on-ink:#f2f7f5;
+  --on-ink-soft:#b4c6be;
+  --on-ink-muted:#8fa69d;
+  --on-ink-line:#ffffff1f;
+  --on-ink-wash:#ffffff12;
 
   /* Status */
-  --success:#17633f;
-  --success-surface:#eef7f2;
-  --warning:#6d5713;
-  --warning-surface:#faf8ef;
-  --danger:#8b2525;
-  --danger-surface:#fff4f2;
-  --danger-line:#8b252555;
-  --danger-wash:#8b25250d;
-  --info:#075985;
+  --success:#157347;
+  --success-surface:#e9f7f0;
+  --warning:#9a6700;
+  --warning-surface:#fef8e7;
+  --danger:#b42318;
+  --danger-surface:#fef3f2;
+  --danger-line:#b4231855;
+  --danger-wash:#b423180d;
+  --info:#0369a1;
   --info-surface:#e0f2fe;
 
   /* Type scale */
-  /* Smallest sizes: 11px is only for uppercase, letter-spaced labels; readable text starts at 12px. */
   --text-3xs:11px;
   --text-2xs:12px;
   --text-xs:12px;
@@ -94,41 +96,41 @@
   --radius-xl:20px;
   --radius-pill:999px;
 
-  --shadow-card:0 12px 32px #13241f0a;
+  --shadow-card:0 1px 2px rgba(14,28,23,0.04),0 10px 28px rgba(14,28,23,0.06);
 }
 
-/* Colour scheme. The page follows the device setting; .theme-light keeps a
-   subtree light (sections on a lime background), and printing is always
-   light. See docs/DESIGN_TOKENS.md. */
+/* Colour scheme. Follows device setting unless overridden by [data-theme]. */
 :root { color-scheme:light dark; }
 @media screen and (prefers-color-scheme:dark) {
-  :root {
-    --ink:#e6ede8;
-    --muted:#a3b2ab;
-    --line:#2b3933;
-    --line-strong:#35453e;
-    --line-input:#4c5e56;
-    --paper:#0f1714;
-    --surface:#16201c;
-    --surface-muted:#131c18;
-    --soft:#1d2a25;
-    --acid-deep:#65b891;
-    --moss:#8fd3b2;
-    --moss-tint:#8fd3b21f;
-    --moss-ring:#8fd3b247;
-    --panel:#1a3129;
-    --moss-fill:#2f6b55;
-    --success:#7fd6a6;
-    --success-surface:#10261b;
-    --warning:#e8cc6c;
-    --warning-surface:#28220f;
-    --danger:#ff9b90;
-    --danger-surface:#2d1513;
-    --danger-line:#ff9b9055;
-    --danger-wash:#ff9b9014;
-    --info:#8fd0f5;
-    --info-surface:#0f2432;
-    --shadow-card:0 12px 32px #00000066;
+  :root:not([data-theme="light"]) {
+    --ink:#ecf3f0;
+    --muted:#94aba2;
+    --line:#23352e;
+    --line-strong:#344d43;
+    --line-input:#446357;
+    --paper:#0a110f;
+    --surface:#111b17;
+    --surface-muted:#15211c;
+    --soft:#1a2923;
+    --acid-deep:#26b882;
+    --moss:#34d399;
+    --moss-tint:#34d3991f;
+    --moss-ring:#34d39947;
+    --solar:#f5b027;
+    --solar-surface:#2b210b;
+    --panel:#060d0a;
+    --moss-fill:#127a53;
+    --success:#4ade80;
+    --success-surface:#0d261a;
+    --warning:#fbbf24;
+    --warning-surface:#29200b;
+    --danger:#f87171;
+    --danger-surface:#2d1414;
+    --danger-line:#f8717155;
+    --danger-wash:#f8717114;
+    --info:#7dd3fc;
+    --info-surface:#0d2230;
+    --shadow-card:0 12px 32px rgba(0,0,0,0.45);
     --series-solar:#c98500;
     --series-battery:#199e70;
     --series-grid:#3987e5;
@@ -138,29 +140,72 @@
     --series-curtailed:#6b6c64;
   }
 }
+:root[data-theme="dark"] {
+  color-scheme:dark;
+  --ink:#ecf3f0;
+  --muted:#94aba2;
+  --line:#23352e;
+  --line-strong:#344d43;
+  --line-input:#446357;
+  --paper:#0a110f;
+  --surface:#111b17;
+  --surface-muted:#15211c;
+  --soft:#1a2923;
+  --acid-deep:#26b882;
+  --moss:#34d399;
+  --moss-tint:#34d3991f;
+  --moss-ring:#34d39947;
+  --solar:#f5b027;
+  --solar-surface:#2b210b;
+  --panel:#060d0a;
+  --moss-fill:#127a53;
+  --success:#4ade80;
+  --success-surface:#0d261a;
+  --warning:#fbbf24;
+  --warning-surface:#29200b;
+  --danger:#f87171;
+  --danger-surface:#2d1414;
+  --danger-line:#f8717155;
+  --danger-wash:#f8717114;
+  --info:#7dd3fc;
+  --info-surface:#0d2230;
+  --shadow-card:0 12px 32px rgba(0,0,0,0.45);
+  --series-solar:#e59a00;
+  --series-battery:#19a974;
+  --series-grid:#3b82f6;
+  --series-generator:#ea6a38;
+  --series-export:#8b7cf6;
+  --series-unserved:#f06565;
+  --series-curtailed:#6b7470;
+}
+:root[data-theme="light"] {
+  color-scheme:light;
+}
 .theme-light {
   color-scheme:light;
   color:var(--ink);
-  --ink:#13241f;
+  --ink:#0e1c17;
   --fg:var(--ink);
-  --muted:#5c6b64;
-  --line:#dce3de;
-  --line-strong:#cfd8d3;
-  --line-input:#b8c4be;
-  --paper:#f8faf9;
-  --surface:#fff;
-  --surface-muted:#f7f9f8;
-  --soft:#f0f3f1;
+  --muted:#4a5e56;
+  --line:#dce4e0;
+  --line-strong:#bfcbc5;
+  --line-input:#a9b8b1;
+  --paper:#f6f8f7;
+  --surface:#ffffff;
+  --surface-muted:#edf2ef;
+  --soft:#e8efeb;
   --wash:var(--soft);
-  --acid:#48a97c;
-  --acid-deep:#2d6a54;
+  --acid:#22c58b;
+  --acid-deep:#0d6141;
   --lime:var(--acid);
-  --moss:#2d6a54;
-  --moss-tint:#2d6a5414;
-  --moss-ring:#2d6a5433;
-  --panel:#13241f;
-  --moss-fill:#2d6a54;
-  --on-acid:#ffffff;
+  --moss:#127a53;
+  --moss-tint:#127a5314;
+  --moss-ring:#127a5338;
+  --solar:#d98a00;
+  --solar-surface:#fef5e3;
+  --panel:#0d1e19;
+  --moss-fill:#127a53;
+  --on-acid:#072318;
   --series-solar:#eda100;
   --series-battery:#1baf7a;
   --series-grid:#2a78d6;
@@ -168,22 +213,22 @@
   --series-export:#6250d6;
   --series-unserved:#e34948;
   --series-curtailed:#a3a39a;
-  --on-ink:#fff;
-  --on-ink-soft:#b0beb8;
-  --on-ink-muted:#9fb0aa;
-  --on-ink-line:#ffffff20;
-  --on-ink-wash:#ffffff14;
-  --success:#17633f;
-  --success-surface:#eef7f2;
-  --warning:#6d5713;
-  --warning-surface:#faf8ef;
-  --danger:#8b2525;
-  --danger-surface:#fff4f2;
-  --danger-line:#8b252555;
-  --danger-wash:#8b25250d;
-  --info:#075985;
+  --on-ink:#f2f7f5;
+  --on-ink-soft:#b4c6be;
+  --on-ink-muted:#8fa69d;
+  --on-ink-line:#ffffff1f;
+  --on-ink-wash:#ffffff12;
+  --success:#157347;
+  --success-surface:#e9f7f0;
+  --warning:#9a6700;
+  --warning-surface:#fef8e7;
+  --danger:#b42318;
+  --danger-surface:#fef3f2;
+  --danger-line:#b4231855;
+  --danger-wash:#b423180d;
+  --info:#0369a1;
   --info-surface:#e0f2fe;
-  --shadow-card:0 12px 32px #13241f0a;
+  --shadow-card:0 1px 2px rgba(14,28,23,0.04),0 10px 28px rgba(14,28,23,0.06);
 }
 @media print { :root { color-scheme:light; } }
 * { box-sizing:border-box; }
@@ -733,111 +778,25 @@ body:has(.cookie-banner-panel) { padding-bottom:var(--cookie-banner-space, 240px
 .subscription-page > .ws-header { padding-bottom: 0; }
 .subscription-page > .ws-header p.ws-muted { margin: 0; }
 
-/* ── Calm light theme (public pages, auth screens, and workspace) ───────────
-   One light, easy-on-the-eyes look across every page:
-   - the device's own interface font for headings and text;
-   - a white page, soft neutral greys and near-black text, with no green cast;
-   - one fresh green, used for the logo, main buttons and links;
-   - what used to be dark green bands/rails become light panels with dark text. */
-.public-shell{display:flex;flex-direction:column;flex:1;min-height:100%;background:var(--paper);color:var(--ink);font-family:var(--font-body)}
-.calm,.auth-page,.workspace-page{
-  color-scheme:light dark;
-  --font-body:var(--font-inter),system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-  --font-display:var(--font-body);
-  --paper:#ffffff;
-  --surface:#ffffff;
-  --surface-muted:#f7f8f8;
-  --soft:#f3f5f4;
-  --wash:var(--soft);
-  --ink:#1f2328;
-  --fg:var(--ink);
-  --muted:#59636e;
-  --line:#e5e8eb;
-  --line-strong:#d0d5da;
-  --line-input:#b4bcc4;
-  --moss:#177a53;
-  --moss-fill:#1a8259;
-  --moss-tint:#1a825912;
-  --moss-ring:#1a825940;
-  --acid:#1a8259;
-  --acid-deep:#177a53;
-  --on-acid:#ffffff;
-  /* What used to be dark green bands/rails become light panels with dark text. */
-  --panel:var(--surface-muted);
-  --on-ink:var(--ink);
-  --on-ink-soft:var(--muted);
-  --on-ink-muted:var(--muted);
-  --on-ink-line:var(--line);
-  --on-ink-wash:var(--soft);
-  --shadow-card:none;
-  /* Reading sizes: nothing a visitor reads is smaller than 14px. */
-  --text-3xs:12px;
-  --text-2xs:13px;
-  --text-xs:14px;
-  --text-sm:15px;
-  --text-md:16px;
-  --text-base:16px;
-  --text-lg:17px;
-  --text-lead:18px;
-  --text-xl:18px;
+/* ── StimaPulse Open Public & Auth Polish ──────────────────────────────────
+   Replaces the legacy flat `.calm` override: preserves dark forest contrast
+   panels (--panel), Plus Jakarta Sans display authority, subtle card depth,
+   and crisp readable typography across light and dark themes. */
+.public-shell { display:flex; flex-direction:column; flex:1; min-height:100%; background:var(--paper); color:var(--ink); font-family:var(--font-body); }
+.public-shell .shell { width:min(1240px,calc(100% - 48px)); }
+.site-header { position:sticky; top:0; z-index:60; border-bottom:1px solid var(--line); background:color-mix(in srgb,var(--paper) 88%,transparent); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); }
+.site-header .site-nav { position:static; border-bottom:0; background:transparent; backdrop-filter:none; }
+.theme-toggle-btn { display:inline-flex; align-items:center; justify-content:center; width:38px; height:38px; border:1px solid var(--line); border-radius:var(--radius-sm); background:var(--surface); color:var(--muted); cursor:pointer; transition:border-color 0.15s ease, color 0.15s ease, background 0.15s ease; }
+.theme-toggle-btn:hover { color:var(--ink); border-color:var(--line-strong); background:var(--soft); }
+.brand-oss-badge { font:700 10px/1 var(--font-mono); letter-spacing:.08em; text-transform:uppercase; padding:4px 7px; border-radius:var(--radius-pill); background:var(--moss-tint); color:var(--moss); border:1px solid var(--moss-ring); }
+.public-shell .nav-cta { background:var(--moss-fill); color:#ffffff; padding:10px 16px; min-height:40px; font-weight:600; box-shadow:0 1px 3px rgba(14,28,23,0.16); }
+.public-shell .nav-cta:hover { background:var(--acid-deep); }
+.public-shell .nav-cta span { color:#bbf7d0; margin-left:6px; }
+.public-shell .site-footer { background:var(--surface); border-top:1px solid var(--line); }
+.auth-page { font-family:var(--font-body); color:var(--ink); background:var(--surface); }
+.auth-page .auth-aside { background:var(--panel); color:var(--on-ink); }
+.auth-page .auth-panel-top { margin-bottom:44px; }
+@media(max-width:700px) {
+  .nav-actions .nav-sign-in { display:none; }
+  .nav-actions .nav-cta { display:inline-flex; padding:9px 12px; font-size:13px; }
 }
-@media screen and (prefers-color-scheme:dark){
-  .calm,.auth-page,.workspace-page{
-    --paper:#16181b;
-    --surface:#1c1f23;
-    --surface-muted:#1a1d20;
-    --soft:#22262a;
-    --ink:#e8eaed;
-    --muted:#a2abb4;
-    --line:#2e3338;
-    --line-strong:#3d444b;
-    --line-input:#566069;
-    --moss:#6fd3a6;
-    --moss-fill:#1f7f5a;
-    --moss-tint:#6fd3a61a;
-    --moss-ring:#6fd3a647;
-    --acid:#6fd3a6;
-    --acid-deep:#6fd3a6;
-  }
-}
-.calm .shell{width:min(1080px,calc(100% - 48px))}
-.calm .brand{letter-spacing:-.01em}
-.calm .nav-links{font-weight:500}
-.calm .nav-cta{background:var(--moss-fill);color:#fff;font-weight:600}
-.calm .nav-cta span{color:#ffffffcc;margin-left:6px}
-.calm .nav-menu[open]>summary{background:var(--soft);color:var(--ink);border-color:var(--line-strong)}
-.calm .site-footer{background:var(--surface-muted)}
-.calm .site-footer-nav h2{letter-spacing:0;text-transform:none;font-size:var(--text-sm);font-weight:700;color:var(--ink)}
-.calm .site-footer-nav a{font-weight:400}
-
-/* One heading scale for every public page, whatever the page's own styles say. */
-.calm .public-main h1{font-family:var(--font-display);font-size:clamp(32px,4.4vw,48px);font-weight:700;line-height:1.12;letter-spacing:-.02em;text-wrap:balance}
-.calm .public-main h2{font-family:var(--font-display);font-size:clamp(24px,3vw,32px);font-weight:700;line-height:1.2;letter-spacing:-.01em;text-wrap:balance}
-.calm .public-main h3{font-family:var(--font-display);font-size:19px;font-weight:600;line-height:1.3;letter-spacing:0}
-.calm .public-main :is(h1,h2,h3) em{font-style:normal;font-weight:inherit;color:inherit}
-/* No shouting: small labels are sentence case at a readable size. */
-.calm .public-main :is(span,small,dt,dd,legend,th,p,strong,a,div,li,label,button,summary){text-transform:none;letter-spacing:normal}
-.calm .eyebrow,.auth-page .eyebrow,.workspace-page .eyebrow{text-transform:none;letter-spacing:normal;margin:0 0 12px;color:var(--muted);font-size:var(--text-sm);font-weight:600}
-.calm .eyebrow span,.auth-page .eyebrow span,.workspace-page .eyebrow span{display:none}
-/* Flat, quiet controls. */
-.calm .primary-button,.auth-page .primary-button,.workspace-page .primary-button{box-shadow:none;font-weight:600;font-size:var(--text-md)}
-.calm .primary-button:hover,.auth-page .primary-button:hover,.workspace-page .primary-button:hover{transform:none;box-shadow:none;background:color-mix(in srgb,var(--moss-fill) 86%,#000);border-color:transparent}
-.calm .primary-button span,.calm .text-link span{margin-left:8px}
-/* No shadows on public pages: depth comes from hairlines and space. */
-.calm .public-main :is(article,section,div,aside,figure,li,a,form,dl,table){box-shadow:none}
-
-/* Sign in, register and the other account screens wear the same theme. */
-.auth-page{font-family:var(--font-body);color:var(--ink);background:var(--paper)}
-.auth-page .auth-panel h1{font:700 clamp(28px,3.4vw,36px)/1.15 var(--font-display);letter-spacing:-.02em}
-.auth-page .auth-panel label{font-size:var(--text-xs);font-weight:600}
-.auth-page .auth-panel input{background:var(--surface);font-size:var(--text-md)}
-.auth-page .auth-divider{text-transform:none;letter-spacing:normal;font-size:var(--text-xs);color:var(--muted)}
-.auth-page .auth-aside{background:var(--surface-muted);color:var(--ink);border-left:1px solid var(--line)}
-.auth-page .auth-aside p{text-transform:none;letter-spacing:normal;color:var(--muted);font-size:var(--text-sm);font-weight:600}
-.auth-page .auth-aside blockquote{max-width:520px;margin:12px 0 40px;font:700 clamp(24px,2.8vw,34px)/1.25 var(--font-display);letter-spacing:-.01em}
-.auth-page .auth-aside div{color:var(--muted);font-size:var(--text-xs)}
-.auth-page .auth-aside div span{color:var(--moss);font-weight:700}
-.auth-page .auth-aside div i{color:var(--line-strong)}
-.auth-page .auth-panel-top{margin-bottom:56px}
-/* A button keeps its own text colour wherever a page styles its links. */
-.calm .public-main a.primary-button{color:#fff;text-decoration:none}

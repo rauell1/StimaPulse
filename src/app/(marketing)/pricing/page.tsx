@@ -3,64 +3,71 @@ import Link from "next/link";
 import { PublicShell } from "@/features/marketing/components/public-shell";
 import { NextStep } from "@/features/marketing/components/next-step";
 import { pageMetadata } from "@/features/marketing/metadata";
-import { PLAN_OFFERS, PRO_CHECKOUT_URL, PRO_PRICE_KES } from "@/features/marketing/offer";
 import { JsonLd, breadcrumbLd, faqLd, webPageLd } from "@/features/marketing/structured-data";
-import { PLANS } from "@/lib/billing/plans";
 import publicStyles from "@/features/marketing/public.module.css";
 import styles from "@/features/marketing/home.module.css";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Pricing",
-  description: `The StimaPulse solar calculator and workspace are free to start. Pro adds Word and PDF proposals, custom tariffs and higher limits for KES ${PRO_PRICE_KES} a month per organization while StimaPulse is in testing.`,
+  title: "Open Source & Free Forever",
+  description: "StimaPulse is 100% open-source and free to use. Run 8,760-hour solar simulations, export branded Word and PDF proposals, model project finance, and self-host from a laptop to production Postgres.",
   path: "/pricing",
 });
 
 const faqs = [
-  ["Is the calculator really free?", "Yes. The public calculator needs no account and has no limit. It gives a first estimate from your bill using reviewed KPLC tariffs."],
-  ["What is a full calculation?", `In the workspace, planning previews update as you type and are unlimited. A full calculation is the saved, versioned result that reports are built from. Free includes ${PLANS.free.calculationsPerMonth} a month; reopening a saved result does not use another.`],
-  ["How much does Pro cost?", `KES ${PRO_PRICE_KES} a month for your whole team while StimaPulse is in testing. Each payment covers one month and does not renew automatically. The calculator and the Free plan stay free.`],
-  ["How do I pay for Pro?", "Choose Get Pro and pay by M-Pesa through Tihada. You get a prompt on your phone. Enter the email you want to use for StimaPulse; if you already have a workspace, use the email you sign in with. New customers get a private invitation by email to set a password and name their organization. Once payment is confirmed, Pro is switched on for your whole organization."],
-  ["What happens if Pro expires?", "Your organization moves back to the Free allowances. Saved projects and results stay available."],
-  ["Does the plan change the accuracy of results?", "No. The calculations are the same on every plan. Pro adds capacity, professional reports and the tools you need when preparing to buy."],
-  ["How do I get a workspace?", "Sign in if your organization already uses StimaPulse. If not, join the waitlist from the sign-in page or talk to us, and we will set up access for your business."],
+  ["Is StimaPulse really free and open source?", "Yes. Every engineering capability, including 8,760-hour simulation, branded Word and PDF proposals, optimization studies, project finance, fleet planning, and monitoring tools, is unlocked for every user with no subscription fees."],
+  ["Can I run StimaPulse locally on my laptop?", "Yes. StimaPulse runs locally with standard PostgreSQL via Docker Compose and supports single-user laptop mode with zero external cloud accounts required."],
+  ["Can I scale it for a commercial EPC team?", "Yes. The exact same codebase and PostgreSQL schema scale seamlessly to managed PostgreSQL (such as Neon), S3/R2 object storage, and Redis for multi-organization teams."],
+  ["Can I connect my own AI provider?", "Yes. StimaPulse works with any OpenAI-compatible endpoint (Ollama, vLLM, OpenRouter, NVIDIA NIM, OpenAI) via AI_BASE_URL and is completely optional."],
 ] as const;
 
 export default function PricingPage() {
   return <PublicShell>
     <header className={`${publicStyles.pageHero} shell`}>
-      <p className="eyebrow"><span /> Pricing</p>
-      <h1>Start free. Pay only when you are ready to buy.</h1>
-      <p>Most businesses can answer &quot;is solar worth it?&quot; on the free plan. Pro is for when you are preparing a purchase, sharing reports or planning several sites.</p>
+      <p className="eyebrow"><span /> Open Source</p>
+      <h1>100% open source. Free for every engineer and business.</h1>
+      <p>No paywalls, no per-seat taxes, and no locked exports. Use the full solar, storage, water pumping, and financial engineering suite freely, or self-host it from your laptop to cloud scale.</p>
     </header>
-    <section className="shell" aria-label="Plans">
+    <section className="shell" aria-label="Deployment options">
       <div className={styles.plans}>
-        {PLAN_OFFERS.map(plan => <article key={plan.id} className={plan.id === "pro" ? `${styles.plan} ${styles.planFeatured}` : styles.plan}>
-          <h2>{plan.name}</h2>
-          <p className={styles.price}>{plan.price}<small>{plan.priceNote}</small></p>
-          <p>{plan.summary}</p>
-          <ul>{plan.features.map(feature => <li key={feature}>{feature}</li>)}</ul>
-          {plan.id === "free"
-            ? <Link className={`primary-button ${styles.primary}`} href="/tools/solar-calculator">Try the free calculator <span aria-hidden="true">→</span></Link>
-            : <>
-              <a className={`${styles.darkButton} ${styles.primary}`} href={PRO_CHECKOUT_URL}>Get Pro with M-Pesa <span aria-hidden="true">→</span></a>
-              <p className={styles.planNote}>Pay once by M-Pesa through Tihada; no automatic renewal. Already have a workspace? Use the email you sign in with. Questions? <Link href="/contact">Talk to us</Link>.</p>
-            </>}
-        </article>)}
+        <article className={styles.plan}>
+          <h2>Laptop / Local Mode</h2>
+          <p className={styles.price}>KES 0<small> / forever</small></p>
+          <p>Run StimaPulse offline-friendly on your own laptop with local PostgreSQL and zero external SaaS accounts.</p>
+          <ul>
+            <li>Full Visual Design Studio and 8,760-hour chronological engine</li>
+            <li>Branded Word (.docx), PDF, Excel (.xlsx), and CSV exports</li>
+            <li>Project finance, multi-objective optimization, and fleet tools</li>
+            <li>Single-user instant start or local team authentication</li>
+          </ul>
+          <Link className={`primary-button ${styles.primary}`} href="/tools/solar-calculator">Try the free calculator <span aria-hidden="true">→</span></Link>
+        </article>
+        <article className={`${styles.plan} ${styles.planFeatured}`}>
+          <h2>Cloud / Team Scale</h2>
+          <p className={styles.price}>KES 0<small> / open source</small></p>
+          <p>Deploy the exact same codebase for multi-organization EPC teams with managed PostgreSQL, object storage, and Redis.</p>
+          <ul>
+            <li>Everything in Laptop Mode, with multi-organization RBAC</li>
+            <li>Managed Neon or PostgreSQL database with Row-Level Security</li>
+            <li>S3 / Cloudflare R2 report storage and distributed rate limiting</li>
+            <li>Bring your own OpenAI-compatible AI model or local Ollama</li>
+          </ul>
+          <Link className={`primary-button ${styles.primary}`} href="/auth/register">Launch workspace <span aria-hidden="true">→</span></Link>
+        </article>
       </div>
     </section>
     <section className={`${styles.section} ${styles.faq} shell`} aria-labelledby="pricing-faq">
-      <div className={styles.head}><h2 id="pricing-faq">Questions about plans</h2></div>
+      <div className={styles.head}><h2 id="pricing-faq">Questions about Open Source</h2></div>
       {faqs.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
     </section>
     <NextStep />
     <JsonLd
       data={[
         webPageLd({
-          title: "Pricing | StimaPulse",
-          description: `The StimaPulse solar calculator and workspace are free to start. Pro adds Word and PDF proposals, custom tariffs and higher limits for KES ${PRO_PRICE_KES} a month per organization while StimaPulse is in testing.`,
+          title: "Open Source & Free Forever | StimaPulse",
+          description: "StimaPulse is 100% open-source and free to use, scaling from a single laptop to production PostgreSQL.",
           path: "/pricing",
         }),
-        breadcrumbLd([{ name: "Pricing", path: "/pricing" }]),
+        breadcrumbLd([{ name: "Open Source", path: "/pricing" }]),
         faqLd(faqs.map(([question, answer]) => ({ question, answer }))),
       ]}
     />

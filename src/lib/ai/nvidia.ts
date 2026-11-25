@@ -3,7 +3,11 @@ import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import { type LanguageModel } from "ai";
 import { serverEnv } from "@/lib/config/env";
 
-const NVIDIA_BASE_URL = "https://integrate.api.nvidia.com/v1";
+const DEFAULT_AI_BASE_URL = "https://integrate.api.nvidia.com/v1";
+
+function aiBaseUrl(): string {
+  return process.env.AI_BASE_URL?.trim() || process.env.NVIDIA_BASE_URL?.trim() || DEFAULT_AI_BASE_URL;
+}
 
 /** Splits raw NVIDIA_API_KEY string (comma, newline, semicolon, or space separated) into clean unique keys. */
 export function parseKeys(raw: string | undefined): string[] {
@@ -41,7 +45,7 @@ export function resolveModel(): LanguageModel {
   }
   const provider = createOpenAICompatible({
     name: "nvidia",
-    baseURL: NVIDIA_BASE_URL,
+    baseURL: aiBaseUrl(),
     apiKey: keys[0],
     includeUsage: true,
   });
@@ -69,7 +73,7 @@ export function resolveHeavyModel(): LanguageModel {
   }
   const provider = createOpenAICompatible({
     name: "nvidia-heavy",
-    baseURL: NVIDIA_BASE_URL,
+    baseURL: aiBaseUrl(),
     apiKey: keys[0],
     includeUsage: true,
   });
@@ -95,7 +99,7 @@ export function assistantBindingSignature(): string {
   const env = serverEnv();
   const chatKey = parseKeys(env.NVIDIA_API_KEY)[0];
   const key = chatKey ?? parseKeys(env.NVIDIA_DOCUMENT_API_KEY)[0] ?? "";
-  const base = chatKey ? NVIDIA_BASE_URL : env.NVIDIA_DOCUMENT_BASE_URL;
+  const base = chatKey ? aiBaseUrl() : env.NVIDIA_DOCUMENT_BASE_URL;
   return createHash("sha256").update(JSON.stringify([assistantModelName(), base, key])).digest("hex");
 }
 

@@ -26,9 +26,10 @@ const UPSTASH_REST_URL = /^https?:\/\/[^\s#$./?].\S*$/;
 const positiveInteger = z.coerce.number().int().positive().max(1_000_000_000).optional();
 const runtimeSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  DEPLOYMENT_TOPOLOGY: z.enum(["distributed", "single-node"]).default("distributed"),
   UPSTASH_REDIS_REST_URL: z.string().url().optional(),
   UPSTASH_REDIS_REST_TOKEN: z.string().min(1).optional(),
-  AI_BILLING_MODE: z.enum(["metered", "nvidia-free"]).default("metered"),
+  AI_BILLING_MODE: z.enum(["unmetered", "metered", "nvidia-free"]).default("unmetered"),
   AI_DAILY_REQUEST_LIMIT: z.coerce.number().int().positive().max(10000).default(100),
   AI_INPUT_MICROUSD_PER_MILLION_TOKENS: positiveInteger,
   AI_OUTPUT_MICROUSD_PER_MILLION_TOKENS: positiveInteger,

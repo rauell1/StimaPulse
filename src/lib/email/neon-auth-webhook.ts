@@ -61,7 +61,9 @@ export async function authenticateEmailWebhook(raw: string, headers: Headers) {
   let protectedHeader;
   try { protectedHeader = JSON.parse(Buffer.from(parts[0], "base64url").toString()); } catch { throw new AuthWebhookError(401, "Invalid signature."); }
   if (protectedHeader?.alg !== "EdDSA" || protectedHeader?.kid !== kid || protectedHeader?.crit || protectedHeader?.b64 === false) throw new AuthWebhookError(401, "Unsupported signature.");
-  const authUrl = new URL(serverEnv().NEON_AUTH_BASE_URL);
+  const baseUrl = serverEnv().NEON_AUTH_BASE_URL;
+  if (!baseUrl) throw new AuthWebhookError(503, "Authentication email configuration is unavailable.");
+  const authUrl = new URL(baseUrl);
   if (authUrl.protocol !== "https:" || authUrl.username || authUrl.password) throw new AuthWebhookError(503, "Authentication email configuration is unavailable.");
   const jwksUrl = `${authUrl.href.replace(/\/$/, "")}/.well-known/jwks.json`;
   const jwk = await signingKey(jwksUrl, kid);

@@ -9,19 +9,43 @@ import { z } from "zod";
  */
 
 const serverEnvSchema = z.object({
+  // Deployment topology: "single-node" permits laptop/VPS production runs
+  // without Upstash Redis or Resend; "distributed" enforces cloud safeguards.
+  DEPLOYMENT_TOPOLOGY: z
+    .enum(["distributed", "single-node"])
+    .default("distributed"),
+  // Authentication mode: "neon" uses Neon Auth; "local-single-user" auto-signs
+  // in a seeded local engineer account for zero-SaaS laptop usage.
+  AUTH_MODE: z.enum(["neon", "local-single-user"]).default("neon"),
+  LOCAL_USER_ID: z
+    .string()
+    .uuid()
+    .default("00000000-0000-4000-8000-000000000001"),
+  LOCAL_USER_EMAIL: z
+    .string()
+    .email()
+    .default("engineer@localhost.stimapulse.local"),
+  LOCAL_USER_NAME: z.string().min(1).default("Local Engineer"),
+  // Database driver: "auto" selects neon-http for Neon hosts and postgres for
+  // local/standard PostgreSQL URLs.
+  DATABASE_DRIVER: z.enum(["auto", "neon-http", "postgres"]).default("auto"),
+  // Local filesystem upload directory for zero-cloud laptop mode.
+  LOCAL_STORAGE_DIR: z.string().min(1).optional(),
   // Neon Auth server endpoint, e.g. https://ep-xxxx.neonauth.<region>.aws.neon.tech
   NEON_AUTH_BASE_URL: z
     .string()
     .url("NEON_AUTH_BASE_URL must be a valid URL")
     .refine((value) => value.startsWith("https://"), {
       message: "NEON_AUTH_BASE_URL must use https",
-    }),
+    })
+    .optional(),
   // Signs the session-data cache cookie. Neon Auth requires >= 32 characters.
   NEON_AUTH_COOKIE_SECRET: z
     .string()
-    .min(32, "NEON_AUTH_COOKIE_SECRET must be at least 32 characters"),
+    .min(32, "NEON_AUTH_COOKIE_SECRET must be at least 32 characters")
+    .optional(),
   // Pooled Postgres connection for application queries. Migrations use
-  // DATABASE_URL_UNPOOLED via drizzle-kit and are validated there, not here.
+  // DATABASE_URL_UNPOOLED (falling back to DATABASE_URL) via drizzle-kit.
   DATABASE_URL: z
     .string()
     .url("DATABASE_URL must be a valid connection URL")
@@ -36,11 +60,11 @@ const serverEnvSchema = z.object({
   // `vercel dev`. Absent when running outside Vercel (local npm dev, CI).
   // Used to treat preview deployments like development for email (no throw).
   VERCEL_ENV: z.enum(["production", "preview", "development"]).optional(),
-  // Closed by default while StimaPulse is in private rollout. This controls
-  // both the public auth UI and the server-side auth gateway.
+  // Open by default for open-source StimaPulse. Operators can set "false"
+  // for private or invite-only deployments.
   PUBLIC_REGISTRATIONS_ENABLED: z
     .enum(["true", "false"])
-    .default("false")
+    .default("true")
     .transform((value) => value === "true"),
   // Resend API key for outbound application email. Optional: when absent the
   // email layer no-ops in non-production and throws in production, so local
@@ -124,6 +148,22 @@ const serverEnvSchema = z.object({
   DECISION_SERVICE_TOKEN: z.string().min(16).optional(),
   CRON_SECRET: z.string().min(16).optional(),
 }).superRefine((value, context) => {
+  if (value.AUTH_MODE === "neon") {
+    if (!value.NEON_AUTH_BASE_URL) {
+      context.addIssue({
+        code: "custom",
+        path: ["NEON_AUTH_BASE_URL"],
+        message: "NEON_AUTH_BASE_URL is required when AUTH_MODE=neon",
+      });
+    }
+    if (!value.NEON_AUTH_COOKIE_SECRET) {
+      context.addIssue({
+        code: "custom",
+        path: ["NEON_AUTH_COOKIE_SECRET"],
+        message: "NEON_AUTH_COOKIE_SECRET is required when AUTH_MODE=neon",
+      });
+    }
+  }
   const redisConfigured = Boolean(
     value.UPSTASH_REDIS_REST_URL && value.UPSTASH_REDIS_REST_TOKEN,
   );
@@ -137,7 +177,11 @@ const serverEnvSchema = z.object({
       message: "UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN must be set together",
     });
   }
-  if (value.NODE_ENV === "production" && !redisConfigured) {
+  if (
+    value.NODE_ENV === "production" &&
+    value.DEPLOYMENT_TOPOLOGY !== "single-node" &&
+    !redisConfigured
+  ) {
     for (const name of [
       "UPSTASH_REDIS_REST_URL",
       "UPSTASH_REDIS_REST_TOKEN",

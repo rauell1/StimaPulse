@@ -3,20 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LogoMark } from "@/features/brand/logo";
+import { ThemeToggle } from "@/features/theme/theme-toggle";
 
-/**
- * Primary public navigation.
- *
- * The same destination list drives both the desktop row and the compact
- * disclosure menu used below 1000px. The compact menu is a native
- * `<details>` element so navigation stays reachable without client
- * JavaScript - before this existed the links were simply hidden on tablet
- * and phone, leaving no route to Solutions, Pricing, About, or sign-in.
- */
 const destinations = [
   { href: "/how-it-works", label: "How it works" },
   { href: "/solutions", label: "Solutions" },
-  { href: "/pricing", label: "Pricing" },
+  { href: "/pricing", label: "Open Source" },
   { href: "/guides", label: "Guides" },
   { href: "/company", label: "About" },
 ] as const;
@@ -30,6 +22,7 @@ export function SiteNav() {
       <Link className="brand" href="/" aria-label="StimaPulse home">
         <LogoMark size={28} />
         <span>StimaPulse</span>
+        <span className="brand-oss-badge">OSS</span>
       </Link>
       <div className="nav-links">
         {destinations.map((destination) => (
@@ -44,6 +37,7 @@ export function SiteNav() {
         ))}
       </div>
       <div className="nav-actions">
+        <ThemeToggle />
         <Link className="nav-sign-in" href="/auth/sign-in">Sign in</Link>
         <Link className="nav-cta" href="/tools/solar-calculator">
           Free calculator <span aria-hidden="true">→</span>
@@ -65,6 +59,7 @@ export function SiteNav() {
               </Link>
             ))}
             <Link className="nav-menu-contact" href="/tools/solar-calculator">Free calculator</Link>
+            <Link href="/workspace/studio">Launch studio</Link>
             <Link href="/contact">Talk to us</Link>
             <Link className="nav-menu-signin" href="/auth/sign-in">Sign in</Link>
           </div>

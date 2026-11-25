@@ -47,7 +47,7 @@ describe("proposal video API", () => {
     expect(mocks.auth).not.toHaveBeenCalled();
   });
 
-  it("requires a session, permission, the feature and Pro before rendering", async () => {
+  it("requires a session, permission, and the feature flag before rendering (no Pro paywall)", async () => {
     mocks.auth.mockResolvedValueOnce({ data: null });
     expect((await POST(post(), params)).status).toBe(401);
     mocks.allowed = false;
@@ -58,9 +58,8 @@ describe("proposal video API", () => {
     mocks.enabled = true;
     mocks.actor = { planTier: "free", planExpiresAt: null };
     const free = await POST(post(), params);
-    expect(free.status).toBe(403);
-    expect((await free.json()).error).toContain("Pro");
-    expect(mocks.create).not.toHaveBeenCalled();
+    expect(free.status).toBe(202);
+    expect(mocks.create).toHaveBeenCalled();
   });
 
   it("refuses quick estimates and unknown formats", async () => {

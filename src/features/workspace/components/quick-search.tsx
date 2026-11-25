@@ -74,7 +74,7 @@ const ITEMS: readonly SearchItem[] = [
     title: "Solar Water Pumping",
     subtitle: "Borehole & surface pump head, flow rate, and PV sizing",
     category: "Calculators",
-    href: "/workspace/water",
+    href: "/workspace/studio?new=1&mode=water-pumping&template=water-pumping-15kw",
     keywords: ["water", "pump", "borehole", "irrigation", "agriculture"],
   },
   {
@@ -216,7 +216,7 @@ export function WorkspaceQuickSearch() {
                 placeholder="Type a tool, preset, calculator or destination..."
                 className="ws-quick-search-input"
               />
-              <span className="ws-quick-search-esc" onClick={() => setOpen(false)}>ESC</span>
+              <button type="button" className="ws-quick-search-esc" onClick={() => setOpen(false)}>ESC</button>
             </div>
 
             <div className="ws-quick-search-results">
