@@ -174,11 +174,16 @@ export function PrivacyConsentProvider({ children }: { children: React.ReactNode
         if(!parsed.success) {setHasConsented(false);setIsBannerVisible(localStorage.getItem(DEFAULTS_DISMISSED_KEY)!==CONSENT_POLICY_VERSION);}
       } catch { /* Unavailable receipts never create new consent. */ }
     };
-    // Only poll authenticated areas; public pages store choices locally and flush after sign-in.
-    if(isAuthenticatedArea()) void sync();
-    const timer=window.setInterval(()=>void sync(),30_000);
-    const focus=()=>void sync();window.addEventListener('focus',focus);
-    return ()=>{active=false;window.clearInterval(timer);window.removeEventListener('focus',focus);};
+    // Only sync in authenticated areas; public pages store choices locally and flush after sign-in.
+    // Sync on load, then on window focus at most every 10 minutes. A 30-second poll used to
+    // run the session and database check about 660 times a day for a value that rarely changes;
+    // choices made in this tab are written immediately by applyConsentChange below.
+    const FOCUS_SYNC_INTERVAL_MS=10*60_000;
+    let lastSync=0;
+    const throttledSync=()=>{ if(Date.now()-lastSync<FOCUS_SYNC_INTERVAL_MS && !pendingReceipt.current) return; lastSync=Date.now(); void sync(); };
+    if(isAuthenticatedArea()) { lastSync=Date.now(); void sync(); }
+    const focus=()=>throttledSync();window.addEventListener('focus',focus);
+    return ()=>{active=false;window.removeEventListener('focus',focus);};
   },[blockerEngine]);
 
   const t = getTranslation(language);

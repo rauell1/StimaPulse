@@ -32,10 +32,26 @@ registry[Symbol.for("stimapulse.domMatrix")] = CSSMatrix;
 
 type Context = { waitUntil(promise: Promise<unknown>): void };
 
+// Bot probes for other platforms' files (WordPress, .env, .php and similar).
+// Kept in step with SCANNER_* in src/proxy.ts, but answered here so a probe
+// never starts the Next.js server.
+const SCANNER_PROBE_PATTERN = /\.(?:php|asp|aspx|jsp|cgi|env|git|sql|bak)$/i;
+const SCANNER_PREFIXES = ["/wp-admin", "/wp-content", "/wp-includes", "/wp-json"];
+
 const worker = {
   async fetch(request: Request, env: unknown, ctx: Context): Promise<Response> {
     const { pathname } = new URL(request.url);
     if (pathname.startsWith("/_bundled/")) return new Response("Not found", { status: 404 });
+    // Uptime monitors ping /healthz hourly, when the Worker is usually cold.
+    // Answering here skips loading the Next.js server, which cost about 380 ms
+    // of CPU per ping. /api/health still checks the database.
+    if (pathname === "/healthz" && (request.method === "GET" || request.method === "HEAD")) {
+      const body = request.method === "HEAD" ? null : JSON.stringify({ status: "ok", timestamp: new Date().toISOString() });
+      return new Response(body, { status: 200, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
+    }
+    if (SCANNER_PROBE_PATTERN.test(pathname) || SCANNER_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))) {
+      return new Response(null, { status: 404, headers: { "Cache-Control": "public, max-age=86400" } });
+    }
     // The PC malware scan worker is disabled (docs/MALWARE_SCAN_WORKER.md). Its polls are
     // answered here, before Next.js starts, so a forgotten worker costs almost no CPU.
     if (pathname === "/api/scan-worker") {
