@@ -82,20 +82,14 @@ const serverEnvSchema = z.object({
     .string()
     .min(32, "EMAIL_TOKEN_SECRET must be at least 32 characters")
     .optional(),
-  // Optional local AI Gateway credential. Vercel deployments normally use
-  // the platform-injected OIDC token instead.
-  AI_GATEWAY_API_KEY: z.string().min(1).optional(),
-  AI_MODEL: z.string().regex(/^openai\//).default("openai/gpt-4o"),
+  // Two-model rule: exactly two NVIDIA models (see src/lib/ai/nvidia.ts).
+  // Slot 1 is live; slot 2 is a spare used only while slot 1 is empty.
+  AI_MODEL_HEAVY1: z.string().trim().min(1).optional(),
+  AI_MODEL_HEAVY2: z.string().trim().min(1).optional(),
+  AI_MODEL_LIGHT1: z.string().trim().min(1).optional(),
+  AI_MODEL_LIGHT2: z.string().trim().min(1).optional(),
   // NVIDIA API keys (build.nvidia.com); the first parsed key is used.
-  // No automatic rotation, model fallback or paid gateway fallback is enabled.
   // Optional so the app can boot without AI configured.
-  // Shared NVIDIA model settings used across the Rauell projects. When set,
-  // AI_MODEL_LIGHT replaces NVIDIA_CHAT_MODEL and AI_MODEL_HEAVY replaces
-  // NVIDIA_HEAVY_MODEL and NVIDIA_DOCUMENT_MODEL (see parseServerEnv).
-  AI_MODEL_LIGHT: z.string().trim().min(1).optional(),
-  AI_MODEL_HEAVY: z.string().trim().min(1).optional(),
-  NVIDIA_CHAT_MODEL: z.string().trim().min(1).default("meta/llama-3.2-11b-vision-instruct"),
-  NVIDIA_HEAVY_MODEL: z.string().trim().min(1).default("meta/llama-3.2-90b-vision-instruct"),
   NVIDIA_API_KEY: z.string().min(1).optional(),
   // Optional separate NVIDIA API key dedicated to the heavier per-run analysis
   // model (see src/lib/ai/nvidia.ts resolveHeavyModel), kept apart from
@@ -104,7 +98,6 @@ const serverEnvSchema = z.object({
   NVIDIA_HEAVY_API_KEY: z.string().min(1).optional(),
   // Independent document extraction configuration; never borrows other AI keys.
   NVIDIA_DOCUMENT_API_KEY: z.string().trim().min(1).optional(),
-  NVIDIA_DOCUMENT_MODEL: z.string().trim().min(1).default("openai/gpt-oss-20b"),
   NVIDIA_DOCUMENT_BASE_URL: z.string().trim().url().default("https://integrate.api.nvidia.com/v1"),
   // Google Maps Platform Solar API key. Optional and key-gated: when absent the
   // solar lookup uses NASA POWER only and the provider selector is hidden.
@@ -221,17 +214,6 @@ export function parseServerEnv(
       typeof value === "string" && value.trim() === "" ? undefined : value,
     ]),
   );
-  const shared = (name: string) => {
-    const value = normalized[name];
-    return typeof value === "string" && value.trim() ? value : undefined;
-  };
-  const light = shared("AI_MODEL_LIGHT");
-  const heavy = shared("AI_MODEL_HEAVY");
-  if (light) normalized.NVIDIA_CHAT_MODEL = light;
-  if (heavy) {
-    normalized.NVIDIA_HEAVY_MODEL = heavy;
-    normalized.NVIDIA_DOCUMENT_MODEL = heavy;
-  }
   const result = serverEnvSchema.safeParse(normalized);
   if (!result.success) {
     const problems = result.error.issues

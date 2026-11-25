@@ -1,20 +1,28 @@
 # AI models and resilience
 
-Actual workload bindings are selected in `src/lib/ai/nvidia.ts`:
+**Two-model rule (owner's standing instruction, 25 November 2026):** StimaPulse
+uses exactly two NVIDIA models, a heavy one and a light one, and no other. Do not
+add a third model or a per-workload model setting. Bindings live in
+`src/lib/ai/nvidia.ts`.
 
-| Workload | Default model | Credential |
+| Setting | Role | Default |
 | --- | --- | --- |
-| Chat | `meta/llama-3.2-11b-vision-instruct` | `NVIDIA_API_KEY` |
-| Heavy helper | `meta/llama-3.2-90b-vision-instruct` | `NVIDIA_HEAVY_API_KEY` or chat key |
-| Document extraction | `openai/gpt-oss-20b` | `NVIDIA_DOCUMENT_API_KEY` |
+| `AI_MODEL_HEAVY1` | Live heavy model | `nvidia/nemotron-3.5-super-vl-120b-a12b` |
+| `AI_MODEL_LIGHT1` | Live light model | `nvidia/nemotron-3.5-lightning-30b-a3b` |
+| `AI_MODEL_HEAVY2` | Spare heavy model, used only while slot 1 is empty | none |
+| `AI_MODEL_LIGHT2` | Spare light model, used only while slot 1 is empty | none |
 
-Chat and heavy IDs are configurable with `NVIDIA_CHAT_MODEL` and
-`NVIDIA_HEAVY_MODEL`. Document extraction has independent model/endpoint settings.
-When no chat key exists, chat retains the document configuration if available.
+To rotate a model, change or clear slot 1 on the Worker.
 
-The role registry is descriptive; it does not enable runtime fallbacks. Only the
-first parsed key is used. No paid gateway fallback, key rotation or automatic
-model failover is enabled. SDK retries are disabled for chat.
+| Workload | First model | Retried once on | Credential |
+| --- | --- | --- | --- |
+| Assistant chat | Light | Heavy (if the stream fails to start) | `NVIDIA_API_KEY` |
+| Run analysis | Heavy | Light (on failure or a cut-off reply) | `NVIDIA_HEAVY_API_KEY` or chat key |
+| Document extraction | Heavy | Light (on failure or a cut-off reply) | `NVIDIA_DOCUMENT_API_KEY` only |
+
+When no chat key exists, chat uses the document credential and endpoint if
+available. Only the first parsed key is used. No paid gateway fallback or key
+rotation is enabled, and SDK retries are disabled for chat.
 
 Chat has bounded context/output and a 45-second timeout. Provider failures return
 safe diagnostic messages with a reference; simulations remain available.

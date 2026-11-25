@@ -16,18 +16,19 @@ equipment values itself.
 ## Model and authentication
 
 The application calls NVIDIA's hosted API directly via `@ai-sdk/openai-compatible`
-at `https://integrate.api.nvidia.com/v1`. Chat uses `NVIDIA_API_KEY` and
-`NVIDIA_CHAT_MODEL`, defaulting to `meta/llama-3.2-11b-vision-instruct`.
+at `https://integrate.api.nvidia.com/v1`. StimaPulse uses only two models (see
+[AI models](AI_MODELS.md)). Chat uses `NVIDIA_API_KEY` and the light model
+(`AI_MODEL_LIGHT1`), retrying once on the heavy model if the stream fails to start.
 Document-only installations retain their document configuration for chat.
-There is no paid gateway fallback or automatic key/model rotation.
+There is no paid gateway fallback or automatic key rotation.
 
 ## Heavy analysis
 
-`resolveHeavyModel()` selects `NVIDIA_HEAVY_MODEL`, defaulting to
-`meta/llama-3.2-90b-vision-instruct`, with `NVIDIA_HEAVY_API_KEY` or the chat key.
+`resolveHeavyModel()` selects the heavy model (`AI_MODEL_HEAVY1`), then the light
+model once, with `NVIDIA_HEAVY_API_KEY` or the chat key.
 This helper is retained for separate analysis workloads; ordinary chat does not
-start an extra heavy-model request. Document extraction uses its dedicated key,
-model and endpoint.
+start an extra heavy-model request. Document extraction uses the same two models on its dedicated
+key and endpoint.
 
 ## Usage controls
 

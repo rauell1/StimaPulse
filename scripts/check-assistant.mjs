@@ -14,7 +14,11 @@ if (problems.length || modeInvalid) {
   const chatKey = keys(process.env.NVIDIA_API_KEY)[0];
   const documentKey = !heavy && !chatKey ? keys(process.env.NVIDIA_DOCUMENT_API_KEY)[0] : undefined;
   const key = heavy ? keys(process.env.NVIDIA_HEAVY_API_KEY ?? process.env.NVIDIA_API_KEY)[0] : chatKey ?? documentKey;
-  const model = heavy ? (process.env.NVIDIA_HEAVY_MODEL?.trim() || "meta/llama-3.2-90b-vision-instruct") : documentKey ? (process.env.NVIDIA_DOCUMENT_MODEL?.trim() || "openai/gpt-oss-20b") : (process.env.NVIDIA_CHAT_MODEL?.trim() || "meta/llama-3.2-11b-vision-instruct");
+  // Two-model rule: slot 1, else the slot 2 spare, else the defaults (see src/lib/ai/nvidia.ts).
+  const slot = (a, b, fallback) => process.env[a]?.trim() || process.env[b]?.trim() || fallback;
+  const model = heavy
+    ? slot("AI_MODEL_HEAVY1", "AI_MODEL_HEAVY2", "nvidia/nemotron-3.5-super-vl-120b-a12b")
+    : slot("AI_MODEL_LIGHT1", "AI_MODEL_LIGHT2", "nvidia/nemotron-3.5-lightning-30b-a3b");
   const base = documentKey ? (process.env.NVIDIA_DOCUMENT_BASE_URL?.trim() || "https://integrate.api.nvidia.com/v1") : "https://integrate.api.nvidia.com/v1";
   try {
     if (!key) throw new Error("credentials_missing");

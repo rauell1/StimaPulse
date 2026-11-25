@@ -1,22 +1,24 @@
 # Assistant troubleshooting
 
-The assistant uses `NVIDIA_API_KEY` and `NVIDIA_CHAT_MODEL` (default
-`meta/llama-3.2-11b-vision-instruct`). Heavy analysis uses `NVIDIA_HEAVY_API_KEY`
-(or the chat key if unset) and `NVIDIA_HEAVY_MODEL` (default
-`meta/llama-3.2-90b-vision-instruct`). Both call
+StimaPulse uses only two models: `AI_MODEL_LIGHT1` (default
+`nvidia/nemotron-3.5-lightning-30b-a3b`) and `AI_MODEL_HEAVY1` (default
+`nvidia/nemotron-3.5-super-vl-120b-a12b`), with spares in `AI_MODEL_LIGHT2` and
+`AI_MODEL_HEAVY2`. The assistant uses `NVIDIA_API_KEY` and the light model. Heavy
+analysis uses `NVIDIA_HEAVY_API_KEY` (or the chat key if unset) and the heavy
+model. Each retries once on the other model. Both call
 `https://integrate.api.nvidia.com/v1`; no paid gateway fallback or automatic key
 rotation is enabled. Document extraction stays independently configured.
 Document-only installations retain document-model chat when no chat key exists.
 
 ## Free NVIDIA endpoints
 
-Set these in Vercel and redeploy:
+Set these on the Worker:
 
 ```dotenv
 AI_BILLING_MODE=nvidia-free
 AI_DAILY_REQUEST_LIMIT=100
-NVIDIA_CHAT_MODEL=meta/llama-3.2-11b-vision-instruct
-NVIDIA_HEAVY_MODEL=meta/llama-3.2-90b-vision-instruct
+AI_MODEL_HEAVY1=nvidia/nemotron-3.5-super-vl-120b-a12b
+AI_MODEL_LIGHT1=nvidia/nemotron-3.5-lightning-30b-a3b
 ```
 
 Bind `NVIDIA_API_KEY` securely. `NVIDIA_HEAVY_API_KEY` is optional.
