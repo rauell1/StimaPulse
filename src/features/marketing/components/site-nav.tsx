@@ -45,8 +45,8 @@ export function SiteNav() {
       </div>
       <div className="nav-actions">
         <Link className="nav-sign-in" href="/auth/sign-in">Sign in</Link>
-        <Link className="nav-cta" href="/tools/solar-calculator">
-          Free calculator <span aria-hidden="true">→</span>
+        <Link className="nav-cta" href="/auth/register">
+          Start free <span aria-hidden="true">→</span>
         </Link>
         <details className="nav-menu">
           <summary aria-label="Open navigation menu">
@@ -64,7 +64,8 @@ export function SiteNav() {
                 {destination.label}
               </Link>
             ))}
-            <Link className="nav-menu-contact" href="/tools/solar-calculator">Free calculator</Link>
+            <Link className="nav-menu-contact" href="/auth/register">Create free account</Link>
+            <Link href="/tools/solar-calculator">Free calculator</Link>
             <Link href="/contact">Talk to us</Link>
             <Link className="nav-menu-signin" href="/auth/sign-in">Sign in</Link>
           </div>

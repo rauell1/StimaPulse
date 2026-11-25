@@ -140,16 +140,16 @@ export default function Home() {
               <LogoMark size={16} />
               <span>StimaPulse · Energy planning for Kenya</span>
             </p>
-            <h1 id="hero-heading">What would solar save your business?</h1>
+            <h1 id="hero-heading">Turn your KPLC bill into a solar plan.</h1>
             <p id="hero-lede" className={styles.lede}>
-              Enter your monthly KPLC bill in StimaPulse. In about a minute you see the system you need, monthly savings and payback.
+              Get a useful solar and battery estimate in about a minute, then build a complete site plan with every StimaPulse tool.
             </p>
             <div className={styles.actions}>
-              <Link className={styles.primary} href={CALCULATOR}>Try the free calculator <span aria-hidden="true">→</span></Link>
-              <Link className={styles.quiet} href="/workspace/studio">Start a design</Link>
+              <Link className={styles.primary} href="/auth/register">Start building free <span aria-hidden="true">→</span></Link>
+              <Link className={styles.quiet} href={CALCULATOR}>Try the free calculator</Link>
             </div>
             <p className={styles.trustNote}>
-              Free, no account. Built on reviewed <Link href="/kenya-electricity-tariffs">KPLC tariffs</Link> and <Link href="/solar">solar data for all 47 counties</Link>.
+              Every feature is free. No payment details. Built on reviewed <Link href="/kenya-electricity-tariffs">KPLC tariffs</Link> and <Link href="/solar">solar data for all 47 counties</Link>.
             </p>
           </div>
 
@@ -290,14 +290,14 @@ export default function Home() {
 
         <section className={styles.closing} aria-labelledby="final-heading">
           <div>
-            <h2 id="final-heading" className={styles.sectionHeading}>Start with this month&apos;s bill on StimaPulse</h2>
+            <h2 id="final-heading" className={styles.sectionHeading}>Ready to build your first plan?</h2>
             <p>
-              Start with a free estimate, then create an account to use every workspace tool and build a complete proposal.
+              Create your free account and get the full StimaPulse workspace: designs, analysis, proposals and more.
             </p>
           </div>
           <div className={styles.actions}>
-            <Link className={styles.primary} href={CALCULATOR}>Try the free calculator <span aria-hidden="true">→</span></Link>
-            <Link className={styles.quiet} href="/pricing">See pricing</Link>
+            <Link className={styles.primary} href="/auth/register">Create your free account <span aria-hidden="true">→</span></Link>
+            <Link className={styles.quiet} href={CALCULATOR}>Try the calculator first</Link>
           </div>
         </section>
       </div>

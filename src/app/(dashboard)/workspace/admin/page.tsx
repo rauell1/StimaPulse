@@ -51,7 +51,7 @@ export default async function AdminHubPage() {
         <AdminStats stats={[
           { label: "Workspaces", value: stats.orgs },
           { label: "Invitations", value: stats.invites },
-          { label: "Waitlist", value: stats.waitlist },
+          { label: "Legacy waitlist", value: stats.waitlist },
           { label: "Subscribers", value: stats.subscribers },
           { label: "Audit events", value: stats.recentEvents },
         ]} />

@@ -15,7 +15,6 @@ import { V1ClaimCard } from "@/features/workspace/components/v1-claim-card";
 import { LogoMark } from "@/features/brand/logo";
 import { SignOutButton } from "./sign-out-button";
 import { WorkspaceBreadcrumb, WorkspaceMobileMenu, WorkspaceRail } from "./nav-links";
-import { effectivePlan, PLANS } from "@/lib/billing/plans";
 import { isSuperAdmin } from "@/lib/admin";
 import { AssistantWidget } from "@/features/assistant/assistant-widget";
 import { WorkspaceHelpGuide } from "@/features/help/workspace-help-guide";
@@ -121,7 +120,6 @@ export default async function WorkspaceLayout({
               : undefined}
             userName={context.user?.name || userEmail || "Account"}
             userEmail={userEmail}
-            planName={PLANS[effectivePlan(context.organization)].name}
             signOut={<SignOutButton />}
           />
           <div className="workspace-main-column">

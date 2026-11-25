@@ -48,8 +48,8 @@ export default async function InvitesPage() {
       </section>
 
       <section className="ws-card">
-        <h2>Waitlist batch notifications</h2>
-        <p>Send a one-time setup notification to all confirmed waitlist entries who do not have an organization yet. Previously notified users are skipped.</p>
+        <h2>Legacy waitlist follow-up</h2>
+        <p>For people who joined before public registration opened: send a one-time setup note to confirmed waitlist entries without an organization. Previously notified users are skipped.</p>
         <NotificationForm />
       </section>
 

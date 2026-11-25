@@ -123,7 +123,7 @@ export default async function AnalyticsPage() {
       <div className="admin-kpi-grid">
         <AdminKpi label="Workspaces" value={stats.totalOrgs ?? "Unavailable"} footTone="positive" foot={stats.newOrgs === null ? "No data" : `+${stats.newOrgs} this week`} />
         <AdminKpi label="Total users" value={stats.totalMembers ?? "Unavailable"} foot="Active members" />
-        <AdminKpi label="Waitlist sign-ups" value={stats.totalWaitlist ?? "Unavailable"} footTone="positive" foot={stats.confirmedWaitlist === null ? "No data" : `${stats.confirmedWaitlist} confirmed emails`} />
+        <AdminKpi label="Legacy waitlist sign-ups" value={stats.totalWaitlist ?? "Unavailable"} footTone="positive" foot={stats.confirmedWaitlist === null ? "No data" : `${stats.confirmedWaitlist} confirmed emails`} />
         <AdminKpi label="Calculation runs" value={stats.totalRuns ?? "Unavailable"} footTone="positive" foot={stats.newRuns === null ? "No data" : `+${stats.newRuns} this week`} />
       </div>
 
@@ -158,7 +158,7 @@ export default async function AnalyticsPage() {
         {/* Secondary Metrics */}
         <div className="admin-stack">
           <div className="admin-panel is-grow">
-            <h3 className="admin-panel-title is-tight">Waitlist confirmation rate</h3>
+            <h3 className="admin-panel-title is-tight">Legacy waitlist confirmation rate</h3>
             <div className="admin-meter-head">
               <span>Confirmed emails</span>
               <span>{waitlistConversion === null ? "Unavailable" : `${waitlistConversion}%`}</span>

@@ -280,7 +280,7 @@ async function HomeContent({
       </div>
 
       <p className="ws-muted home-footer-links">
-        <Link className="text-link" href="/workspace/subscription">Usage and free access</Link>
+        <Link className="text-link" href="/workspace/subscription">Free access and usage</Link>
         {" · "}
         <Link className="text-link" href="/workspace/support">Get help</Link>
         {" · "}

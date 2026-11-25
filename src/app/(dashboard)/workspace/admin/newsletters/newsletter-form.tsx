@@ -13,7 +13,7 @@ export function NewsletterForm() {
   // in onSubmit so cancelling stops the action before React resets the form.
   function confirmSend(event: React.FormEvent<HTMLFormElement>) {
     const formData = new FormData(event.currentTarget);
-    const audience = { both: "everyone on the confirmed waitlist and every newsletter subscriber", waitlist: "everyone on the confirmed waitlist", newsletter: "every newsletter subscriber" }[String(formData.get("target"))] ?? "the selected audience";
+    const audience = { both: "everyone on the confirmed legacy waitlist and every newsletter subscriber", waitlist: "everyone on the confirmed legacy waitlist", newsletter: "every newsletter subscriber" }[String(formData.get("target"))] ?? "the selected audience";
     if (!window.confirm(`Email "${String(formData.get("subject") ?? "").trim()}" to ${audience} now? This cannot be undone.`)) event.preventDefault();
   }
 
@@ -38,8 +38,8 @@ export function NewsletterForm() {
       <div className={styles.formGroup}>
         <label htmlFor="target">Who receives it</label>
         <select id="target" name="target" className={styles.select} required>
-          <option value="both">Waitlist and newsletter subscribers</option>
-          <option value="waitlist">Waitlist (confirmed only)</option>
+          <option value="both">Legacy waitlist and newsletter subscribers</option>
+          <option value="waitlist">Legacy waitlist (confirmed only)</option>
           <option value="newsletter">Newsletter subscribers (confirmed only)</option>
         </select>
       </div>

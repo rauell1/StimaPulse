@@ -39,7 +39,7 @@ const PRIMARY: readonly RailDestination[] = [
 function accountDestinations(role: OrganizationRole, isSuperAdmin: boolean): Destination[] {
   const destinations: Destination[] = [
     { href: "/workspace/account", label: "Account settings", description: "Profile, sessions and privacy" },
-    { href: "/workspace/subscription", label: "Usage and access", description: "Free feature access and fair-use limits" },
+    { href: "/workspace/subscription", label: "Free access", description: "Included features and technical fair-use limits" },
     { href: "/workspace/support", label: "Support", description: "Report a problem and track requests" },
   ];
   // Team and organization pages re-check the role on the server; hiding the
@@ -51,8 +51,8 @@ function accountDestinations(role: OrganizationRole, isSuperAdmin: boolean): Des
   if (isSuperAdmin) {
     destinations.push(
       { href: "/workspace/admin", label: "Admin hub", description: "Platform management", exact: true },
-      { href: "/workspace/admin/invites", label: "Invitations", description: "VIP early access and member setup links" },
-      { href: "/workspace/admin/plan-requests", label: "Plan & payments", description: "Confirm external payments and tier upgrades" },
+      { href: "/workspace/admin/invites", label: "Invitations", description: "Optional private onboarding alongside open registration" },
+      { href: "/workspace/admin/plan-requests", label: "Billing history", description: "Read-only historical plan and payment records" },
     );
   }
   return destinations;
@@ -117,7 +117,6 @@ export function WorkspaceRail({
   organizationControl,
   userName,
   userEmail,
-  planName,
   signOut,
 }: {
   role: OrganizationRole;
@@ -126,7 +125,6 @@ export function WorkspaceRail({
   organizationControl?: ReactNode;
   userName: string;
   userEmail?: string;
-  planName: string;
   signOut: ReactNode;
 }) {
   const { account, isActive, accountActive } = useNavigation(role, isSuperAdmin);
@@ -149,7 +147,7 @@ export function WorkspaceRail({
       <details className="workspace-rail-account" open={accountActive || undefined}>
         <summary>
           <span className="workspace-rail-avatar" aria-hidden="true">{initials(userName)}</span>
-          <span><strong>{userName}</strong><small>{planName} plan</small></span>
+          <span><strong>{userName}</strong><small>Free access</small></span>
         </summary>
         <nav aria-label="Account and organization">
           {userEmail && userEmail !== userName && <p className="workspace-rail-email">{userEmail}</p>}

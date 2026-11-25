@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { isSuperAdmin } from "@/lib/admin";
@@ -42,11 +41,7 @@ export default async function FeatureFlagsPage() {
 
       {/* Info box */}
       <div className="admin-callout">
-        To change what an organization can use, set its plan on the{" "}
-        <Link href="/workspace/admin/organizations">
-          Organizations
-        </Link>{" "}
-        page.
+        Feature flags do not control workspace access. All available StimaPulse features are free for every active organization.
       </div>
 
       {/* Table */}
@@ -84,7 +79,7 @@ export default async function FeatureFlagsPage() {
 
       {/* Footer note */}
       <p className="admin-footnote">
-        Runtime feature flags are unavailable. Access remains governed by implemented plan and authorization policies; billing and impersonation are disabled.
+        Runtime feature flags are unavailable. Existing account and organization roles still protect workspace data and administrative actions.
       </p>
     </div>
   );

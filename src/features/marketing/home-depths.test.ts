@@ -5,6 +5,7 @@ import path from "node:path";
 const read = (file: string) => fs.readFileSync(path.join(process.cwd(), file), "utf-8");
 
 const home = read("src/app/(marketing)/page.tsx");
+const nav = read("src/features/marketing/components/site-nav.tsx");
 const howItWorks = read("src/app/(marketing)/how-it-works/page.tsx");
 const calculator = read("src/features/marketing/components/solar-calculator.tsx");
 
@@ -44,8 +45,15 @@ describe("marketing depth levels", () => {
     expect(home).not.toMatch(/15\.5 kWp|49,9\d\d/);
   });
 
-  it("stays light: one typeface theme, no embedded calculator or tabbed showcase", () => {
-    // Public pages wear the calm theme by default; the home page must not opt out.
+  it("makes free account creation the primary landing-page action", () => {
+    expect(home).toContain("Start building free");
+    expect(home).toContain('href="/auth/register"');
+    expect(nav).toContain("Start free");
+    expect(nav).toContain('href="/auth/register"');
+  });
+
+  it("keeps a cohesive public theme without embedding a calculator or tabbed showcase", () => {
+    // Public pages wear the shared theme by default; the home page must not opt out.
     expect(home).not.toContain('tone="standard"');
     expect(home).not.toContain("SolarCalculator");
     expect(home).not.toContain("HeroShowcase");

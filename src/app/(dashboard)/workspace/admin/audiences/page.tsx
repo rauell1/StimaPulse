@@ -32,8 +32,8 @@ export default async function AudiencesPage() {
   return (
     <div className={styles.container}>
       <header className={styles.header}>
-        <h1>Waitlist and subscribers</h1>
-        <p>View all waitlist registrations and newsletter subscriptions.</p>
+        <h1>Legacy waitlist and subscribers</h1>
+        <p>View waitlist records from before public registration opened, alongside current newsletter subscriptions.</p>
       </header>
 
       <div className={styles.grid}>
