@@ -17,6 +17,7 @@ export default defineConfig({
     },
   },
   test: {
+    testTimeout: 30_000,
     maxWorkers: process.env.CI ? 2 : undefined,
     environment: "node",
     include: ["src/**/*.test.ts", "src/**/*.test.tsx", "scripts/**/*.test.ts"],

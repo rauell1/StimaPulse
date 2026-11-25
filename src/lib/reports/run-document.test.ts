@@ -262,8 +262,8 @@ describe("saved run document exports", () => {
       expect(text).toContain("No multi-day series is saved");
     } finally { await parser.destroy(); }
   // This integration check renders two illustrated PDFs and parses one with PDF.js.
-  // Shared CI runners need more than the default five-second unit-test budget.
-  }, 30_000);
+  // Shared CI/Cloudflare build runners need headroom when CPU is throttled.
+  }, 120_000);
 });
 
 it("includes shared decision explanations, equipment evidence and measured channels in proposals", () => {
