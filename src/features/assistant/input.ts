@@ -45,7 +45,12 @@ const assistantMessageSchema = z.object({
 }).refine(
   (message) =>
     Boolean(
-      message.parts?.some((part) => (part.type === "text" && part.text) || part.type.startsWith("tool-") || part.type === "dynamic-tool") ||
+      message.parts?.some(
+        (part) =>
+          (part.type === "text" && typeof part.text === "string" && part.text.length > 0) ||
+          part.type.startsWith("tool-") ||
+          part.type === "dynamic-tool",
+      ) ||
       message.content,
     ),
   "Message text is required",
@@ -60,7 +65,10 @@ export const assistantMessagesSchema = z.array(z.discriminatedUnion("role", [use
         (total, message) =>
           total +
           (message.content?.length ?? 0) +
-          (message.parts?.reduce((size, part) => size + (part.type === "text" ? part.text.length : 0), 0) ?? 0),
+          (message.parts?.reduce(
+            (size, part) => size + (part.type === "text" && typeof part.text === "string" ? part.text.length : 0),
+            0,
+          ) ?? 0),
         0,
       ) <= 32000,
     "Conversation exceeds the input budget",
