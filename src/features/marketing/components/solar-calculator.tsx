@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { studioHrefWith } from "@/features/studio/prefill";
+import { Badge } from "@/components/ui";
 import { type ReactNode, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { ESTIMATE_ASSUMPTIONS, EV_TYPES, estimateSolar, kwhFromBill, type EvTypeId, type TariffRates } from "../solar-estimate";
 import { COUNTIES } from "../counties";
@@ -74,6 +75,7 @@ export function SolarCalculator({ tariffs, defaultTariff, monthlyPeakSunHours, r
   const [evDaytime, setEvDaytime] = useState(true);
   const [coverage, setCoverage] = useState(100);
   const [quote, setQuote] = useState("");
+  const [activePreset, setActivePreset] = useState<string | null>(null);
   const [pinnedCases, setPinnedCases] = useState<PinnedCalcCase[]>([]);
   const resultsId = useId();
   const form = useRef<HTMLFormElement>(null);
@@ -151,8 +153,10 @@ export function SolarCalculator({ tariffs, defaultTariff, monthlyPeakSunHours, r
           <button
             key={preset.id}
             type="button"
-            className={styles.calcStarterChip}
+            className={`${styles.calcStarterChip}${activePreset === preset.id ? ` ${styles.calcStarterChipActive}` : ""}`}
+            aria-pressed={activePreset === preset.id}
             onClick={() => {
+              setActivePreset(preset.id);
               setInputMode("bill");
               setBill(preset.bill);
               setDaytimeShare(preset.daytimeShare);
@@ -240,12 +244,18 @@ export function SolarCalculator({ tariffs, defaultTariff, monthlyPeakSunHours, r
       </form>
 
       <div ref={results} id={resultsId} className={styles.calcResults} aria-live="polite">
+        <div className={styles.calcResultsHead}>
+          <p className={styles.calcResultsTitle}>First-look sizing estimate</p>
+          <Badge variant="brand">
+            {rates.label}{selectedCounty ? ` · ${selectedCounty.name}` : ""}
+          </Badge>
+        </div>
         {!hasLoad ? <p className={styles.calcEmpty}>Enter a bill, monthly use or EV charging to see an estimate.</p> : <>
           <dl className={styles.calcStats}>
             <div><dt>Solar array</dt><dd>{num(estimate.pvKwp, 2)} kWp</dd><small>{estimate.panelCount} × {ESTIMATE_ASSUMPTIONS.panelWatts} W panels, about {num(estimate.roofAreaM2)} m² of roof</small></div>
             <div><dt>Inverter</dt><dd>{estimate.inverterKw ? `${estimate.inverterKw} kW` : "None"}</dd><small>{estimate.batteryUsableKwh > 0 ? "Hybrid, with battery" : "Grid-tied"}</small></div>
             <div><dt>Battery</dt><dd>{estimate.batteryUsableKwh > 0 ? `${num(estimate.batteryUsableKwh, 1)} kWh usable` : "None"}</dd><small>{estimate.batteryUsableKwh > 0 ? `About ${num(estimate.batteryNominalKwh, 1)} kWh nominal lithium (LiFePO₄)` : "Add essential load for backup"}</small></div>
-            <div><dt>Estimated savings</dt><dd>{kes(estimate.annualSavingsKes / 12)}/month</dd><small>{num(estimate.billOffsetPct)}% of energy charges, {kes(estimate.annualSavingsKes)} a year</small></div>
+            <div className={styles.calcStatHero}><dt>Estimated savings</dt><dd>{kes(estimate.annualSavingsKes / 12)}/month</dd><small>{num(estimate.billOffsetPct)}% of energy charges, {kes(estimate.annualSavingsKes)} a year</small></div>
             <div><dt>Solar generation</dt><dd>{num(estimate.annualGenerationKwh)} kWh/year</dd><small>{num(estimate.annualUsedKwh)} kWh used on site</small></div>
             <div>
               <dt>Simple payback</dt>
