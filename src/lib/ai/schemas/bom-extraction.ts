@@ -51,6 +51,17 @@ function normalizedText(value: string) {
   return value.toLocaleLowerCase().replace(/[\W_]+/g, "");
 }
 
+function quoteContainsNumber(quote: string, value: number): boolean {
+  const cleaned = quote.replaceAll(",", "");
+  const escaped = normalizedNumber(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  // Match on numeric token boundaries so e.g. 120 cannot falsely match "120000"
+  // while still matching printed trailing zeros like "12.50" for 12.5.
+  const pattern = Number.isInteger(value)
+    ? new RegExp(`(?<![\\d.])${escaped}(?:\\.0+)?(?![\\d.])`)
+    : new RegExp(`(?<![\\d.])${escaped}0*(?![\\d.])`);
+  return pattern.test(cleaned);
+}
+
 function evidenceContainsValues(value: unknown, path = "candidate"): string[] {
   if (Array.isArray(value)) return value.flatMap((item, index) => evidenceContainsValues(item, `${path}[${index}]`));
   if (!value || typeof value !== "object") return [];
@@ -62,7 +73,7 @@ function evidenceContainsValues(value: unknown, path = "candidate"): string[] {
     if (typeof quote === "string") {
       for (const [key, candidate] of Object.entries(record)) {
         if (["evidence", "warnings", "category"].includes(key) || candidate === null) continue;
-        if (typeof candidate === "number" && !quote.replaceAll(",", "").includes(normalizedNumber(candidate))) {
+        if (typeof candidate === "number" && !quoteContainsNumber(quote, candidate)) {
           issues.push(`${path}.${key} is not present in its source quote.`);
         } else if (typeof candidate === "string" && !normalizedText(quote).includes(normalizedText(candidate))) {
           issues.push(`${path}.${key} is not present in its source quote.`);

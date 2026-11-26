@@ -10,7 +10,7 @@ import { assistantBindingSignature, assistantModelName, resolveModel } from "@/l
 import { recordAiResponse, recordAiFailure } from "@/lib/ai/usage-evidence";
 import { assistantFailure } from "@/lib/ai/assistant-failure";
 import { sanitizeDashesTransform } from "@/lib/ai/sanitize";
-import { createSizingTools } from "@/lib/ai/tools/sizing-tools";
+import { createSizingTools, SizingToolError } from "@/lib/ai/tools/sizing-tools";
 import {
   apiRateLimiter,
   getClientIp,
@@ -149,24 +149,25 @@ export async function POST(request: Request): Promise<Response> {
         await recordAiFailure(binding!, assistantFailure(error).code);
       },
       abortSignal: AbortSignal.any([request.signal, AbortSignal.timeout(45_000)]),
-      onFinish: async ({ finishReason, usage, response, text }) => {
+      onFinish: async ({ finishReason, totalUsage, usage, response, text }) => {
+        const effectiveUsage = totalUsage ?? usage;
         if (!streamFailed && text.trim() && finishReason !== "error" && finishReason !== "other") {
-          await recordAiResponse({ configuredModel: modelName!, actualModel: response.modelId, binding: binding!, usage });
+          await recordAiResponse({ configuredModel: modelName!, actualModel: response.modelId, binding: binding!, usage: effectiveUsage });
         } else if (!streamFailed) {
           await recordAiFailure(binding!, "provider_empty_or_failed_response");
         }
         if (finishReason !== "stop") {
-          logger.warn("assistant generation ended early", { finishReason, outputTokens: usage.outputTokens });
+          logger.warn("assistant generation ended early", { finishReason, outputTokens: effectiveUsage.outputTokens });
         }
         try {
-          await settleAiBudget(reservation,usage);
+          await settleAiBudget(reservation, effectiveUsage);
         } catch (err) {
           logger.error("Failed to log API usage", { error: err });
         }
       },
     });
     return result.toUIMessageStreamResponse({
-      onError: (error) => reportFailure(error).error,
+      onError: (error) => (error instanceof SizingToolError ? error.message : reportFailure(error).error),
     });
   } catch (error) {
     if(quotaFailure(error) || error instanceof QuotaExceeded) return Response.json({error:"Daily AI usage allowance reached"},{status:429});

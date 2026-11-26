@@ -81,16 +81,18 @@ export async function indexEngineeringMarkdown(input: {
     ).map((chunk, index) => ({ ...chunk, chunkIndex: index }));
     if (chunks.length === 0) throw new Error("No non-empty knowledge chunks were produced.");
 
-    await db().delete(engineeringKnowledgeChunks).where(eq(engineeringKnowledgeChunks.sourceId, sourceId));
-    await db().insert(engineeringKnowledgeChunks).values(chunks);
-    await db().update(engineeringKnowledgeSources).set({
-      status: "indexed",
-      lastError: null,
-      updatedAt: new Date(),
-    }).where(and(
-      eq(engineeringKnowledgeSources.id, sourceId),
-      eq(engineeringKnowledgeSources.organizationId, input.organizationId),
-    ));
+    await db().batch([
+      db().delete(engineeringKnowledgeChunks).where(eq(engineeringKnowledgeChunks.sourceId, sourceId)),
+      db().insert(engineeringKnowledgeChunks).values(chunks),
+      db().update(engineeringKnowledgeSources).set({
+        status: "indexed",
+        lastError: null,
+        updatedAt: new Date(),
+      }).where(and(
+        eq(engineeringKnowledgeSources.id, sourceId),
+        eq(engineeringKnowledgeSources.organizationId, input.organizationId),
+      )),
+    ]);
     return { sourceId, chunksIndexed: chunks.length };
   } catch (error) {
     await db().update(engineeringKnowledgeSources).set({

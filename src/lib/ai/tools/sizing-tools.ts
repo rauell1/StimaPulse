@@ -7,6 +7,16 @@ import type { SizingCatalog } from "@/domain/sizing/catalog";
 import { loadSizingCatalog } from "@/features/workspace/sizing-catalog-source";
 import { engineeringSearchInputSchema, searchEngineeringKnowledge } from "@/lib/ai/rag/retriever";
 
+/** Domain validation error surfaced directly to the assistant UI when inputs are missing or unsupported. */
+export class SizingToolError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "SizingToolError";
+  }
+}
+
+const NAIROBI_DEFAULT_PSH = 5.2;
+
 export const solarBessInputSchema = z.object({
   dailyLoadKwh: z.number().positive().max(1_000_000),
   peakLoadKw: z.number().positive().max(100_000),
@@ -14,7 +24,8 @@ export const solarBessInputSchema = z.object({
   autonomyHours: z.number().nonnegative().max(240),
   systemVoltageV: z.number().positive().max(1_500),
   location: z.string().trim().min(1).max(120),
-  locationPeakSunHours: z.number().positive().max(12).default(5.2),
+  locationPeakSunHours: z.number().positive().max(12).optional(),
+  marketCode: z.string().trim().regex(/^[A-Z]{2}$/).default("KE"),
   preferredInverterBrand: z.string().trim().min(1).max(80).optional(),
   preferredBatteryBrand: z.string().trim().min(1).max(80).optional(),
   batteryDod: z.number().gt(0).lte(1).default(0.8),
@@ -26,31 +37,39 @@ const catalogPricingInputSchema = z.object({
   category: z.enum(["inverter", "battery", "panel", "protection"]),
   minCapacity: z.number().nonnegative().max(1_000_000).default(0),
   preferredBrand: z.string().trim().min(1).max(80).optional(),
+  marketCode: z.string().trim().regex(/^[A-Z]{2}$/).default("KE"),
 }).strict();
 
 function priceItemMatchesBrand(item: { brand: string }, preferredBrand?: string) {
   return !preferredBrand || item.brand.toLowerCase() === preferredBrand.toLowerCase();
 }
 
-function batteryForInput(catalog: SizingCatalog, input: SolarBessInput) {
-  const expectedClass = input.systemVoltageV <= 100 ? "LV" : "HV";
-  return catalog.batteries.find((battery) =>
-    battery.batteryClass === expectedClass &&
-    priceItemMatchesBrand(battery, input.preferredBatteryBrand)
+function resolvePeakSunHours(input: SolarBessInput): number {
+  if (input.locationPeakSunHours !== undefined) return input.locationPeakSunHours;
+  if (/\bnairobi\b/i.test(input.location)) return NAIROBI_DEFAULT_PSH;
+  throw new SizingToolError(
+    `A site-specific solar yield (locationPeakSunHours in kWh/kWp/day) is required for ${input.location}. The 5.2 kWh/kWp/day default applies only to Nairobi.`,
   );
 }
 
 export function calculateSolarBess(input: SolarBessInput, catalog: SizingCatalog) {
-  const battery = batteryForInput(catalog, input);
-  if (!battery) {
-    throw new Error(`No ${input.systemVoltageV <= 100 ? "low-voltage" : "high-voltage"} battery${input.preferredBatteryBrand ? ` from ${input.preferredBatteryBrand}` : ""} is available in the active catalog.`);
+  const peakSunHours = resolvePeakSunHours(input);
+  const expectedClass = input.systemVoltageV <= 100 ? "LV" : "HV";
+  const matchingBatteries = catalog.batteries.filter(
+    (battery) =>
+      battery.batteryClass === expectedClass &&
+      priceItemMatchesBrand(battery, input.preferredBatteryBrand),
+  );
+  if (matchingBatteries.length === 0) {
+    throw new SizingToolError(
+      `No ${expectedClass === "LV" ? "low-voltage" : "high-voltage"} battery${input.preferredBatteryBrand ? ` from ${input.preferredBatteryBrand}` : ""} is available in the active catalog.`,
+    );
   }
 
-  const voltageClass = battery.batteryClass;
   const compatibleCatalog: SizingCatalog = {
     ...catalog,
-    inverters: catalog.inverters.filter((inverter) => inverter.batteryClass === voltageClass),
-    batteries: catalog.batteries.filter((item) => item.batteryClass === voltageClass),
+    inverters: catalog.inverters.filter((inverter) => inverter.batteryClass === expectedClass),
+    batteries: matchingBatteries,
   };
   const request: SizingRequest = {
     ...DEFAULT_SIZING_REQUEST,
@@ -60,9 +79,11 @@ export function calculateSolarBess(input: SolarBessInput, catalog: SizingCatalog
     backupHours: input.autonomyHours,
     architecture: "hybrid",
     preferredBrand: input.preferredInverterBrand ?? "auto",
-    selectedBatteryId: battery.id,
-    specificYieldKwhPerKwpDay: input.locationPeakSunHours,
-    designSpecificYieldKwhPerKwpDay: input.locationPeakSunHours,
+    // Only pin a specific battery ID when the user explicitly requested a brand;
+    // otherwise let the deterministic sizing engine select the best-fit battery/rack.
+    ...(input.preferredBatteryBrand ? { selectedBatteryId: matchingBatteries[0].id } : {}),
+    specificYieldKwhPerKwpDay: peakSunHours,
+    designSpecificYieldKwhPerKwpDay: peakSunHours,
     batteryDodFrac: input.batteryDod,
     gridAvailable: true,
     exportAllowed: false,
@@ -104,7 +125,7 @@ export function calculateSolarBess(input: SolarBessInput, catalog: SizingCatalog
     })),
     warnings: sized.warnings,
     assumptions: [
-      `Solar yield: ${input.locationPeakSunHours} kWh/kWp/day for ${input.location}; confirm against a site-specific source.`,
+      `Solar yield: ${peakSunHours} kWh/kWp/day for ${input.location}; confirm against a site-specific source.`,
       `Battery depth of discharge: ${Math.round(input.batteryDod * 100)}%; end-of-life capacity uses the sizing engine's ${Math.round(DEFAULT_SIZING_REQUEST.batteryEndOfLifeFrac * 100)}% assumption.`,
       `PV/DC-AC ratio, panel wattage, cable route lengths, and installation conditions use the StimaPulse sizing-engine defaults.`,
       "Catalog prices are estimates or indicative values, not stock confirmation or a supplier quotation.",
@@ -125,13 +146,13 @@ export function createSizingTools(organizationId: string) {
     calculateSolarBessSystem: tool({
       description: "Run the deterministic StimaPulse hybrid solar and battery sizing engine. Use explicit load and location inputs; disclose all returned assumptions and warnings.",
       inputSchema: solarBessInputSchema,
-      execute: async (input) => calculateSolarBess(input, await loadSizingCatalog(organizationId, "KE")),
+      execute: async (input) => calculateSolarBess(input, await loadSizingCatalog(organizationId, input.marketCode)),
     }),
     queryCatalogPricing: tool({
       description: "Search the active organization sizing catalog. These are catalog figures only, not current stock or live supplier quotes.",
       inputSchema: catalogPricingInputSchema,
-      execute: async ({ category, minCapacity, preferredBrand }) => {
-        const catalog = await loadSizingCatalog(organizationId, "KE");
+      execute: async ({ category, minCapacity, preferredBrand, marketCode }) => {
+        const catalog = await loadSizingCatalog(organizationId, marketCode);
         const brandMatches = (item: { brand: string }) => priceItemMatchesBrand(item, preferredBrand);
         const items = category === "inverter"
           ? catalog.inverters.filter((item) => item.ratedAcKw >= minCapacity && brandMatches(item)).map((item) => ({ brand: item.brand, model: item.model, capacity: item.ratedAcKw, unit: "kW AC", price: item.price, confidence: item.confidence }))

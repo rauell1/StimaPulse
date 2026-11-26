@@ -27,10 +27,13 @@ describe("structured extraction evidence", () => {
     ])).toEqual(candidate);
   });
 
-  it("rejects numeric values not supported by the quote and quotes absent from the source", () => {
+  it("rejects numeric values not supported by the quote, substring spoofing, and quotes absent from the source", () => {
     const unsupported = structuredClone(candidate);
     unsupported.items[0].unitPriceKES = 125000;
     expect(() => validateExtractionEvidence(unsupported, "Example Solar INV-5K Example 5000 W 48 V KES 120000")).toThrow(/unitPriceKES/);
+    const spoofedSubstring = structuredClone(candidate);
+    spoofedSubstring.items[0].unitPriceKES = 120;
+    expect(() => validateExtractionEvidence(spoofedSubstring, "Example Solar INV-5K Example 5000 W 48 V KES 120000")).toThrow(/unitPriceKES/);
     expect(() => validateExtractionEvidence(candidate, "different document content")).toThrow(/does not match/);
   });
 

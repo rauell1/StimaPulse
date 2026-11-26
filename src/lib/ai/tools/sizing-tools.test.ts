@@ -31,6 +31,15 @@ describe("assistant sizing tools", () => {
     expect(() => calculateSolarBess(branded, DEFAULT_SIZING_CATALOG)).toThrow(/No low-voltage battery from NoSuchBrand/);
   });
 
+  it("requires a site-specific yield for locations outside Nairobi", () => {
+    const mombasa = solarBessInputSchema.parse({ ...request, location: "Mombasa" });
+    expect(() => calculateSolarBess(mombasa, DEFAULT_SIZING_CATALOG)).toThrow(/site-specific solar yield/i);
+
+    const mombasaWithYield = solarBessInputSchema.parse({ ...request, location: "Mombasa", locationPeakSunHours: 5.5 });
+    const result = calculateSolarBess(mombasaWithYield, DEFAULT_SIZING_CATALOG);
+    expect(result.assumptions).toContain("Solar yield: 5.5 kWh/kWp/day for Mombasa; confirm against a site-specific source.");
+  });
+
   it("bounds unrealistic inputs before running the sizing engine", () => {
     expect(() => solarBessInputSchema.parse({ ...request, dailyLoadKwh: Number.POSITIVE_INFINITY })).toThrow();
     expect(() => solarBessInputSchema.parse({ ...request, systemVoltageV: 0 })).toThrow();
