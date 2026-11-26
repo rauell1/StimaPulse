@@ -19,6 +19,10 @@ const CORS_HEADERS = {
   "access-control-allow-headers": "Content-Type, Authorization",
 };
 
+// Public by design when MCP_SERVER_TOKEN is unset: the tools are the public
+// calculators (solar sizing, KPLC tariffs, equipment catalog, battery health,
+// water pumping), they read no customer data, and calls are rate limited per
+// IP above. Set MCP_SERVER_TOKEN to require a bearer token.
 function isAuthorized(req: Request): boolean {
   const configured = process.env.MCP_SERVER_TOKEN?.trim();
   if (!configured) return true;
