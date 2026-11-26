@@ -22,7 +22,9 @@
   // Runtime secrets are set with `npx wrangler secret put NAME` or in the
   // Cloudflare dashboard; see .env.example for the full list.
   "keep_vars": true,
-  "workers_dev": true,
+  // Only stimapulse.com serves the app: a workers.dev address would skip the
+  // zone firewall rules.
+  "workers_dev": false,
   "routes": [
     { "pattern": "stimapulse.com", "custom_domain": true },
     { "pattern": "www.stimapulse.com", "custom_domain": true },

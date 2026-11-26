@@ -26,6 +26,7 @@ export async function cacheGet<T>(key: string): Promise<T | null> {
       const response = await fetch(`${url}/get/${encodeURIComponent(key)}`, {
         headers: { Authorization: `Bearer ${token}` },
         cache: "no-store",
+        signal: AbortSignal.timeout(3_000),
       });
       if (response.ok) {
         const json = (await response.json()) as { result?: string | null };
@@ -71,6 +72,7 @@ export async function cacheSet<T>(
         {
           headers: { Authorization: `Bearer ${token}` },
           cache: "no-store",
+          signal: AbortSignal.timeout(3_000),
         },
       );
     } catch (error) {
@@ -98,6 +100,7 @@ export async function checkDistributedRateLimit(
     try {
       const windowSeconds = Math.ceil(windowMs / 1000);
       const res = await fetch(`${url}/pipeline`, {
+        signal: AbortSignal.timeout(3_000),
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,
