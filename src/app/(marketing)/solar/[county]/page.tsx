@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Badge, DataTableWrap, KpiGrid, KpiTile, SectionHeader } from "@/components/ui";
 import { solarResourceFor } from "@/domain/solar-resource";
 import { GuidePage, type Faq } from "@/features/marketing/components/guide-page";
 import { SolarCalculator } from "@/features/marketing/components/solar-calculator";
@@ -57,22 +58,81 @@ export default async function CountySolarPage({ params }: PageProps<"/solar/[cou
     title={`Solar power in ${county.name} County.`}
     intro={`What solar, battery backup and EV charging look like in ${county.name}: ${county.town === county.name ? "the county's" : `${county.town}'s`} solar resource month by month, what a typical system produces, local design points for a ${ZONE_LABEL[county.zone].toLowerCase()} climate, and a calculator using your KPLC bill.`}
     faqs={faqs}
+    childrenFirst
     sections={[
       { kicker: "Solar resource", title: `${fmt(annual, 1)} peak sun hours a day`, text: `${where} receives ${fmt(annual, 1)} kWh/m² of solar energy a day, so each kilowatt of panels produces roughly ${fmt(annual * pr * 365)} kWh a year. ${MONTHS[worst]} is the weakest month; size essential loads to still work then.` },
       ...ZONE_ADVICE[county.zone],
     ]}>
-    <section className={`${styles.tariffs} shell`} aria-labelledby="resource-heading">
-      <h2 id="resource-heading">Monthly solar resource in {county.town}</h2>
-      <p>{countyData
-        ? <>Long-term average daily solar energy on a horizontal surface and air temperature from NASA POWER, with the output of an example {EXAMPLE_KWP} kW system. Near the equator a low-tilt array receives close to the horizontal value.</>
-        : <>County data is temporarily unavailable, so this table shows Kenya&apos;s national average. Reload later for {county.town}&apos;s own values.</>}</p>
-      <div className={styles.tableScroll}><table>
-        <thead><tr><th scope="col">Month</th><th scope="col">Solar energy (kWh/m²/day)</th><th scope="col">Air temperature (°C)</th><th scope="col">{EXAMPLE_KWP} kW system output (kWh)</th></tr></thead>
-        <tbody>{MONTHS.map((month, i) => <tr key={month}><th scope="row">{month}</th><td>{fmt(monthly[i], 2)}</td><td>{fmt(temperatures[i], 1)}</td><td>{fmt(output[i])}</td></tr>)}</tbody>
-        <tfoot><tr><th scope="row">Year</th><td>{fmt(annual, 2)} average</td><td>{fmt(temperatures.reduce((s, t) => s + t, 0) / 12, 1)} average</td><td>{fmt(yearly)}</td></tr></tfoot>
-      </table></div>
+    <section className={`${styles.tariffPulse} shell`} aria-label={`${county.name} solar highlights`}>
+      <KpiGrid>
+        <KpiTile
+          tone="solar"
+          label="Daily peak sun"
+          value={`${fmt(annual, 1)} PSH`}
+          detail={`${MONTHS[best]} peak ${fmt(monthly[best], 1)} · ${MONTHS[worst]} low ${fmt(monthly[worst], 1)}`}
+        />
+        <KpiTile
+          tone="dark"
+          label={`${EXAMPLE_KWP} kW annual yield`}
+          value={`${fmt(yearly)} kWh`}
+          detail={`Avg ${fmt(yearly / 365, 1)} kWh/day at ${Math.round(pr * 100)}% PR`}
+        />
+        <KpiTile
+          tone="brand"
+          label="300 kWh/mo home"
+          value={`${fmt(homeKwp, 1)} kWp`}
+          detail={`${homePanels} × ${ESTIMATE_ASSUMPTIONS.panelWatts} W daytime panels`}
+        />
+        <KpiTile
+          tone="default"
+          label="Climate zone"
+          value={ZONE_LABEL[county.zone]}
+          detail={`${county.town} (${county.lat.toFixed(2)}°, ${county.lng.toFixed(2)}°)`}
+        />
+      </KpiGrid>
     </section>
-    <SolarCalculator tariffs={tariffs} defaultTariff={defaultTariff} monthlyPeakSunHours={monthly} resourceLabel={sourceLabel} heading={`Estimate a system in ${county.name}`} />
+    <SolarCalculator
+      tariffs={tariffs}
+      defaultTariff={defaultTariff}
+      monthlyPeakSunHours={monthly}
+      resourceLabel={sourceLabel}
+      heading={`Estimate a system in ${county.name}`}
+      start={{ countySlug: county.slug }}
+    />
+    <section className={`${styles.tariffs} shell`} aria-labelledby="resource-heading">
+      <SectionHeader
+        id="resource-heading"
+        kicker="Monthly irradiance"
+        title={`Monthly solar resource in ${county.town}`}
+        subtitle={countyData
+          ? `Long-term average daily solar energy on a horizontal surface and air temperature from NASA POWER, with the output of an example ${EXAMPLE_KWP} kW system. Near the equator a low-tilt array receives close to the horizontal value.`
+          : `County data is temporarily unavailable, so this table shows Kenya's national average. Reload later for ${county.town}'s own values.`}
+        action={<Badge variant={countyData ? "brand" : "neutral"}>{countyData ? "NASA POWER" : "Kenya average"}</Badge>}
+      />
+      <DataTableWrap>
+        <table>
+          <thead><tr><th scope="col">Month</th><th scope="col">Solar energy (kWh/m²/day)</th><th scope="col">Air temperature (°C)</th><th scope="col">{EXAMPLE_KWP} kW system output (kWh)</th></tr></thead>
+          <tbody>{MONTHS.map((month, i) => <tr key={month}>
+            <th scope="row">
+              <span className={styles.monthBadgeRow}>
+                <span>{month}</span>
+                {i === best && <Badge variant="solar">Peak</Badge>}
+                {i === worst && <Badge variant="neutral">Low</Badge>}
+              </span>
+            </th>
+            <td><span className={styles.tariffRate}>{fmt(monthly[i], 2)}</span></td>
+            <td><span className={styles.tariffRate}>{fmt(temperatures[i], 1)}</span></td>
+            <td><span className={styles.tariffRatePrimary}>{fmt(output[i])}</span></td>
+          </tr>)}</tbody>
+          <tfoot><tr>
+            <th scope="row">Year</th>
+            <td><span className={styles.tariffRate}>{fmt(annual, 2)} average</span></td>
+            <td><span className={styles.tariffRate}>{fmt(temperatures.reduce((s, t) => s + t, 0) / 12, 1)} average</span></td>
+            <td><span className={styles.tariffRatePrimary}>{fmt(yearly)}</span></td>
+          </tr></tfoot>
+        </table>
+      </DataTableWrap>
+    </section>
     <section className={`${styles.related} shell`} aria-labelledby="nearby-heading"><h2 id="nearby-heading">Nearby counties</h2><ul>{nearbyCounties(county).map(other => <li key={other.slug}><Link href={`/solar/${other.slug}`}><strong>Solar in {other.name}</strong><span>{ZONE_LABEL[other.zone]} climate, county town {other.town}.</span></Link></li>)}</ul></section>
     <JsonLd data={{ "@type": "Service", name: `Solar, battery and EV charging planning in ${county.name} County`, serviceType: "Solar PV, battery storage and EV charging planning", url: absoluteUrl(path), provider: { "@id": `${absoluteUrl("/").replace(/\/$/, "")}/#organization` }, areaServed: { "@type": "AdministrativeArea", name: `${county.name} County, Kenya`, geo: { "@type": "GeoCoordinates", latitude: county.lat, longitude: county.lng } } }} />
   </GuidePage>;

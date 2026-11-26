@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Badge, KpiGrid, KpiTile, SectionHeader } from "@/components/ui";
 import { GuidePage, type Faq } from "@/features/marketing/components/guide-page";
 import { COUNTIES, ZONE_LABEL, type CountyZone } from "@/features/marketing/counties";
 import { pageMetadata } from "@/features/marketing/metadata";
@@ -27,14 +28,38 @@ export default function SolarByCountyPage() {
     title="Solar, county by county."
     intro="Kenya's solar resource changes from the cloudy highlands to the sunny north. Pick your county to see its monthly solar energy, what a typical system produces there, local design points and a calculator using your KPLC bill."
     faqs={faqs}
+    childrenFirst
     sections={[
       { kicker: "Data", title: "Each county's own solar resource", text: "County pages use NASA POWER long-term modelled solar and temperature data for the county town, so output and sizing reflect local conditions." },
       { kicker: "Climate", title: "Design points by climate zone", text: "Coastal corrosion, dust in arid areas, rainy-season dips in the highlands and lightning around the lake basin each change how a system should be specified." },
     ]}>
-    {ZONES.map(zone => <section key={zone} className={`${styles.countyList} shell`} aria-labelledby={`zone-${zone}`}>
-      <h2 id={`zone-${zone}`}>{ZONE_LABEL[zone]} counties</h2>
-      <ul>{COUNTIES.filter(county => county.zone === zone).map(county => <li key={county.slug}><Link href={`/solar/${county.slug}`}><strong>{county.name}</strong><span>Data for {county.town}</span></Link></li>)}</ul>
-    </section>)}
+    <section className={`${styles.tariffPulse} shell`} aria-label="Kenya solar coverage overview">
+      <KpiGrid>
+        <KpiTile tone="brand" label="Coverage" value="47 counties" detail="Every county headquarters modelled with NASA POWER" />
+        <KpiTile tone="solar" label="Peak sun range" value="4.5 to 6.5 PSH" detail="Daily kWh/m² from highland valleys to northern plains" />
+        <KpiTile tone="dark" label="Climate zones" value="5 zones" detail="Highland, lake basin, coastal, semi-arid and arid" />
+        <KpiTile tone="default" label="Tariff engine" value="KPLC + EPRA" detail="Free bill-to-solar sizing calibrated for Kenya" />
+      </KpiGrid>
+    </section>
+    <nav className={`${styles.countyZoneNav} shell`} aria-label="Jump to climate zone">
+      <span>Climate zones</span>
+      {ZONES.map(zone => {
+        const count = COUNTIES.filter(county => county.zone === zone).length;
+        return <a key={zone} href={`#zone-${zone}`}>{ZONE_LABEL[zone]} ({count})</a>;
+      })}
+    </nav>
+    {ZONES.map(zone => {
+      const zoneCounties = COUNTIES.filter(county => county.zone === zone);
+      return <section key={zone} id={`zone-${zone}`} className={`${styles.countyList} shell`} aria-labelledby={`zone-heading-${zone}`}>
+        <SectionHeader
+          id={`zone-heading-${zone}`}
+          kicker="Climate zone"
+          title={`${ZONE_LABEL[zone]} counties`}
+          action={<Badge variant="neutral">{zoneCounties.length} counties</Badge>}
+        />
+        <ul>{zoneCounties.map(county => <li key={county.slug}><Link href={`/solar/${county.slug}`}><strong>{county.name}</strong><span>Data for {county.town}</span></Link></li>)}</ul>
+      </section>;
+    })}
     <JsonLd data={{ "@type": "ItemList", name: "Solar planning by Kenyan county", itemListElement: COUNTIES.map((county, index) => ({ "@type": "ListItem", position: index + 1, name: `Solar in ${county.name} County`, url: absoluteUrl(`/solar/${county.slug}`) })) }} />
   </GuidePage>;
 }
