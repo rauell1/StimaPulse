@@ -8,7 +8,7 @@ export type { PreviewAssistantContext };
 
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useChat } from "@ai-sdk/react";
-import { DefaultChatTransport } from "ai";
+import { DefaultChatTransport, getToolName, isToolUIPart } from "ai";
 
 /** Renders `**bold**` markers in assistant text as <strong>; everything else stays plain text. */
 function renderWithBold(text: string): ReactNode {
@@ -68,6 +68,30 @@ function FeedbackButtons() {
   );
 }
 
+function ToolInvocationCard({ part }: { part: Parameters<typeof isToolUIPart>[0] }) {
+  if (!isToolUIPart(part)) return null;
+  const toolName = getToolName(part);
+  const label = toolName === "calculateSolarBessSystem"
+    ? "Solar and battery sizing"
+    : toolName === "queryCatalogPricing"
+      ? "Catalog pricing"
+      : "Engineering tool";
+  const output = part.state === "output-available" ? part.output : undefined;
+  const error = part.state === "output-error" ? part.errorText : undefined;
+  const status = output !== undefined ? "Complete" : error ? "Unavailable" : "In progress";
+
+  return (
+    <details className="assistant-tool-card" open={output !== undefined || Boolean(error)}>
+      <summary><strong>{label}</strong><span>{status}</span></summary>
+      {error
+        ? <p role="status">{error}</p>
+        : output !== undefined
+          ? <pre>{JSON.stringify(output, null, 2)}</pre>
+          : <p role="status">Running the validated StimaPulse tool...</p>}
+    </details>
+  );
+}
+
 export function AssistantChat({ runId, preview, compact = false, suggestions = [], focusOnMount = false }: { runId?: string; preview?: PreviewAssistantContext; compact?: boolean; suggestions?: string[]; focusOnMount?: boolean }) {
   const [input, setInput] = useState("");
   const [localFallbacks, setLocalFallbacks] = useState<Array<{ id: string; text: string }>>([]);
@@ -111,7 +135,11 @@ export function AssistantChat({ runId, preview, compact = false, suggestions = [
                 <strong>{message.role === "user" ? "You" : "StimaPulse"}</strong>
                 {text && <CopyMessageButton text={text} />}
               </div>
-              {message.parts.map((part, index) => part.type === "text" ? <p key={`${message.id}-${index}`}>{renderWithBold(part.text)}</p> : null)}
+              {message.parts.map((part, index) => part.type === "text"
+                ? <p key={`${message.id}-${index}`}>{renderWithBold(part.text)}</p>
+                : isToolUIPart(part)
+                  ? <ToolInvocationCard key={`${message.id}-${index}`} part={part} />
+                  : null)}
               {text && (
                 <div className="assistant-message-foot">
                   <CopyMessageButton text={text} />

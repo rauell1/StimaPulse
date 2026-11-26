@@ -421,6 +421,12 @@ html:has(.workspace-page),body:has(.workspace-page){overflow-x:clip}
 .assistant-message-head { display:flex; align-items:center; justify-content:space-between; gap:8px }
 .assistant-message-foot { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:10px; padding-top:8px; border-top:1px solid var(--on-ink-line) }
 .assistant-message.assistant .assistant-message-foot { border-top-color:light-dark(#00000014, #f5f5f514) }
+.assistant-tool-card { margin-top:10px; border:1px solid light-dark(#c8d1c2, #44473f); border-radius:var(--radius-sm); overflow:hidden; font-size:var(--text-2xs) }
+.assistant-tool-card summary { display:flex; justify-content:space-between; gap:12px; padding:9px 11px; cursor:pointer; list-style:none }
+.assistant-tool-card summary::-webkit-details-marker { display:none }
+.assistant-tool-card summary span { opacity:.7 }
+.assistant-tool-card pre { max-height:320px; overflow:auto; margin:0; padding:10px 12px; border-top:1px solid light-dark(#c8d1c2, #44473f); white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; line-height:1.5 }
+.assistant-tool-card > p { padding:0 12px 10px }
 .assistant-copy-button { border:0; background:transparent; color:inherit; opacity:.6; font-size:var(--text-3xs); font-weight:700; text-transform:uppercase; letter-spacing:.06em; cursor:pointer; padding:2px 8px; border-radius:var(--radius-pill)}
 .assistant-copy-button:hover { opacity:1; background:var(--on-ink-line) }
 .assistant-message.assistant .assistant-copy-button:hover { background:light-dark(#00000012, #f5f5f512) }
