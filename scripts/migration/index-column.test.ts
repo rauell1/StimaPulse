@@ -4,6 +4,9 @@ import { normalizeIndexColumn } from "./index-column";
 describe("normalizeIndexColumn", () => {
   it("matches a drizzle expression column with the form Postgres reports", () => {
     expect(normalizeIndexColumn('lower("name")')).toBe(normalizeIndexColumn("lower(name)"));
+    expect(normalizeIndexColumn(`to_tsvector('english', "content")`)).toBe(
+      normalizeIndexColumn(`to_tsvector('english'::regconfig, content)`),
+    );
   });
 
   it("leaves plain column names comparable", () => {

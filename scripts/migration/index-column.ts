@@ -5,5 +5,5 @@
  * back quoted. Identifier quotes and spacing are dropped on both sides.
  */
 export function normalizeIndexColumn(column: string): string {
-  return column.replace(/"/g, "").replace(/\s+/g, "").toLowerCase();
+  return column.replace(/::regconfig/gi, "").replace(/"/g, "").replace(/\s+/g, "").toLowerCase();
 }
