@@ -1,0 +1,122 @@
+[
+  {
+    "id": "iec-buried-35c",
+    "category": "standard",
+    "question": "What derating factor applies to buried armoured copper cables in 35C soil?",
+    "expectedKeywords": ["buried", "35", "derating", "soil"]
+  },
+  {
+    "id": "iec-dc-vdrop",
+    "category": "standard",
+    "question": "What is the recommended maximum DC voltage drop between PV strings and inverter?",
+    "expectedKeywords": ["1.5%", "DC", "voltage drop"]
+  },
+  {
+    "id": "iec-ac-vdrop",
+    "category": "standard",
+    "question": "What is the maximum AC voltage drop allowed for commercial solar feeders?",
+    "expectedKeywords": ["3%", "AC", "voltage drop"]
+  },
+  {
+    "id": "iec-grouping-3",
+    "category": "standard",
+    "question": "What grouping factor Cg is used for 3 bundled circuits in a conduit?",
+    "expectedKeywords": ["0.7", "grouping", "circuits"]
+  },
+  {
+    "id": "iec-spd-type2",
+    "category": "standard",
+    "question": "When are Type 1+2 DC surge protection devices required on rooftop PV arrays?",
+    "expectedKeywords": ["SPD", "surge", "lightning"]
+  },
+  {
+    "id": "epra-net-metering",
+    "category": "regulation",
+    "question": "What is the EPRA Kenya net-metering capacity cap for commercial solar installations?",
+    "expectedKeywords": ["EPRA", "net-metering", "1 MW"]
+  },
+  {
+    "id": "epra-class-t3",
+    "category": "regulation",
+    "question": "Which EPRA solar technician license class is required for grid-tied systems above 50 kW?",
+    "expectedKeywords": ["T3", "EPRA", "50 kW"]
+  },
+  {
+    "id": "epra-contractor-c1",
+    "category": "regulation",
+    "question": "What EPRA contractor class is needed for unlimited commercial solar EPC projects in Kenya?",
+    "expectedKeywords": ["C1", "contractor", "EPRA"]
+  },
+  {
+    "id": "kplc-sc3-tou",
+    "category": "regulation",
+    "question": "What are the KPLC commercial time-of-use off-peak hours in Kenya?",
+    "expectedKeywords": ["KPLC", "off-peak", "TOU"]
+  },
+  {
+    "id": "kplc-ci1-demand",
+    "category": "regulation",
+    "question": "How is KPLC CI1 maximum demand billed in KES per kVA?",
+    "expectedKeywords": ["CI1", "kVA", "demand"]
+  },
+  {
+    "id": "kplc-pass-through",
+    "category": "regulation",
+    "question": "Which monthly pass-through charges appear on a Kenyan KPLC electricity bill?",
+    "expectedKeywords": ["fuel", "forex", "EPRA", "VAT"]
+  },
+  {
+    "id": "kplc-zero-export",
+    "category": "regulation",
+    "question": "How do Kenyan grid-tied commercial plants comply with KPLC zero-export rules?",
+    "expectedKeywords": ["zero-export", "CT", "reverse power"]
+  },
+  {
+    "id": "pvsyst-pr-nairobi",
+    "category": "pvsyst",
+    "question": "What typical Performance Ratio (PR) is achieved for commercial rooftop PV in Nairobi?",
+    "expectedKeywords": ["Performance Ratio", "Nairobi", "PR"]
+  },
+  {
+    "id": "pvsyst-shading-loss",
+    "category": "pvsyst",
+    "question": "How does near-shading affect bifacial module yield in PVsyst?",
+    "expectedKeywords": ["shading", "bifacial", "yield"]
+  },
+  {
+    "id": "pvsyst-clipping",
+    "category": "pvsyst",
+    "question": "What DC-to-AC ratio minimizes inverter clipping losses in equatorial Kenya?",
+    "expectedKeywords": ["DC-to-AC", "clipping", "inverter"]
+  },
+  {
+    "id": "pvsyst-temp-mombasa",
+    "category": "pvsyst",
+    "question": "How do high coastal ambient temperatures in Mombasa reduce PV module output?",
+    "expectedKeywords": ["Mombasa", "temperature", "coefficient"]
+  },
+  {
+    "id": "bess-lfp-dod",
+    "category": "standard",
+    "question": "What depth of discharge (DoD) is recommended for LiFePO4 commercial battery banks?",
+    "expectedKeywords": ["80%", "LiFePO4", "DoD"]
+  },
+  {
+    "id": "bess-hv-vs-lv",
+    "category": "standard",
+    "question": "When should a commercial solar hybrid design switch from 48V LV to high-voltage HV battery racks?",
+    "expectedKeywords": ["48V", "HV", "rack"]
+  },
+  {
+    "id": "diesel-wet-stacking",
+    "category": "pvsyst",
+    "question": "What minimum generator loading prevents diesel wet-stacking in PV-diesel hybrids?",
+    "expectedKeywords": ["30%", "wet-stacking", "generator"]
+  },
+  {
+    "id": "epra-ev-charging",
+    "category": "regulation",
+    "question": "What KPLC e-mobility tariff applies to commercial EV charging stations in Kenya?",
+    "expectedKeywords": ["e-mobility", "EV", "KPLC"]
+  }
+]

@@ -288,6 +288,13 @@
       "when": 1792580396799,
       "tag": "0040_proposal_videos",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1795687809254,
+      "tag": "0041_mysterious_sunfire",
+      "breakpoints": true
     }
   ]
 }
