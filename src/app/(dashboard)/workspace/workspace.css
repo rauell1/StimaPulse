@@ -427,6 +427,17 @@ html:has(.workspace-page),body:has(.workspace-page){overflow-x:clip}
 .assistant-tool-card summary span { opacity:.7 }
 .assistant-tool-card pre { max-height:320px; overflow:auto; margin:0; padding:10px 12px; border-top:1px solid light-dark(#c8d1c2, #44473f); white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; line-height:1.5 }
 .assistant-tool-card > p { padding:0 12px 10px }
+.assistant-tool-body { padding:10px 12px; border-top:1px solid light-dark(#c8d1c2, #44473f); display:grid; gap:10px }
+.assistant-tool-grid { margin:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px }
+.assistant-tool-grid > div { padding:8px 10px; border-radius:var(--radius-xs); background:var(--surface-muted) }
+.assistant-tool-grid dt { font-size:11px; color:var(--muted); margin-bottom:2px }
+.assistant-tool-grid dd { margin:0; font-weight:700; font-variant-numeric:tabular-nums }
+.assistant-tool-table-wrap { overflow-x:auto }
+.assistant-tool-table { width:100%; border-collapse:collapse; font-size:12px }
+.assistant-tool-table th, .assistant-tool-table td { text-align:left; padding:5px 6px; border-bottom:1px solid var(--line) }
+.assistant-tool-table th { font-size:11px; color:var(--muted) }
+.assistant-tool-note { margin:0; font-size:11px; color:var(--muted); line-height:1.45 }
+.assistant-tool-citations { margin:0; padding-left:16px; display:grid; gap:4px; font-size:12px }
 .assistant-copy-button { border:0; background:transparent; color:inherit; opacity:.6; font-size:var(--text-3xs); font-weight:700; text-transform:uppercase; letter-spacing:.06em; cursor:pointer; padding:2px 8px; border-radius:var(--radius-pill)}
 .assistant-copy-button:hover { opacity:1; background:var(--on-ink-line) }
 .assistant-message.assistant .assistant-copy-button:hover { background:light-dark(#00000012, #f5f5f512) }

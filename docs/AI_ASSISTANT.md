@@ -47,6 +47,17 @@ Background PDF generation, scheduled delivery and signed links remain gated on
 the queue and private object storage decisions in ADR-0002 and ADR-0003. When
 approved, the proposal page becomes the worker render source.
 
+## Deterministic tools and knowledge ingestion
+
+`/api/assistant` exposes four deterministic, zero-hallucination tools (`src/lib/ai/tools/sizing-tools.ts`, bounded by `stepCountIs(5)`):
+
+- `calculateSolarBessSystem`: delegates hybrid PV/BESS sizing to the validated StimaPulse sizing engine (`src/domain/sizing/`).
+- `calculateCableSizingIEC`: runs O(1) copper XLPE preliminary cable sizing with IEC 60364-5-52 thermal (`Ca`), grouping (`Cg`), and voltage-drop checks.
+- `queryCatalogPricing`: queries the caller's active organization catalog (indicative figures, never live supplier quotes).
+- `searchEngineeringStandards`: searches tenant-isolated, RLS-protected `engineering_knowledge_chunks` indexed via `POST /api/ingest/trigger` (`src/app/api/ingest/trigger/route.ts`).
+
+Structured extraction (`supplier-pricelist`, `kplc-tariff`) triggered via `POST /api/ingest/trigger` validates verbatim source evidence on numeric token boundaries and saves review-only candidates (`status = 'review-required'`) without modifying active catalogs or tariffs.
+
 ## Next retrieval milestone
 
 Provision a curated, versioned collection for approved standards, manufacturer

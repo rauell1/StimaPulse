@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_SIZING_CATALOG } from "@/domain/sizing";
-import { calculateSolarBess, solarBessInputSchema } from "./sizing-tools";
+import { calculateCableSizingIEC, cableSizingInputSchema, calculateSolarBess, solarBessInputSchema } from "./sizing-tools";
 
 const request = solarBessInputSchema.parse({
   dailyLoadKwh: 60,
@@ -43,5 +43,24 @@ describe("assistant sizing tools", () => {
   it("bounds unrealistic inputs before running the sizing engine", () => {
     expect(() => solarBessInputSchema.parse({ ...request, dailyLoadKwh: Number.POSITIVE_INFINITY })).toThrow();
     expect(() => solarBessInputSchema.parse({ ...request, systemVoltageV: 0 })).toThrow();
+  });
+
+  it("calculates deterministic IEC 60364-5-52 copper cable sizing with thermal and grouping derating", () => {
+    const dcRun = calculateCableSizingIEC(
+      cableSizingInputSchema.parse({
+        currentAmps: 45,
+        lengthMeters: 20,
+        voltageV: 48,
+        systemType: "dc",
+        installationMethod: "conduit",
+        ambientTempC: 35,
+        groupedCircuits: 2,
+      }),
+    );
+    expect(dcRun.recommendedCrossSectionMm2).toBeGreaterThanOrEqual(50);
+    expect(dcRun.voltageDropPct).toBeLessThanOrEqual(1.5);
+    expect(dcRun.deratedAmpacityA).toBeGreaterThanOrEqual(45);
+    expect(dcRun.correctionFactors.ambientCa).toBeLessThan(1);
+    expect(dcRun.correctionFactors.groupingCg).toBe(0.8);
   });
 });
