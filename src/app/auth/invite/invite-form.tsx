@@ -53,7 +53,7 @@ export function InviteForm({ publicRegistration = false }: { publicRegistration?
         <p className="auth-error" role="alert">{error}</p>
         <button className="primary-button auth-submit" disabled={pending || !legal?.termsAccepted || !legal.privacyAcknowledged}>{pending ? "Setting up…" : "Create my account"}</button>
       </form>
-      <p>Already have an account? <Link href={signInHref}>Sign in</Link>.</p>
+      <p className="auth-signup-line">Already have an account? <Link href={signInHref}>Sign in</Link>.</p>
     </>}
-  </section><aside className="auth-aside"><blockquote>Your organization. Your projects. One clear plan.</blockquote></aside></main>;
+  </section><aside className="auth-aside"><p>Energy decisions, made simple</p><blockquote>Your organization. Your projects. <em>One clear plan.</em></blockquote></aside></main>;
 }

@@ -808,3 +808,22 @@ body:has(.cookie-banner-panel) { padding-bottom:var(--cookie-banner-space, 240px
   .nav-actions .nav-sign-in { display:none; }
   .nav-actions .nav-cta { display:inline-flex; padding:9px 12px; font-size:13px; }
 }
+
+/* Sign-in, sign-up and recovery: calmer forest green look. Kept last so it wins over the rules above. */
+.auth-page{background:var(--paper)}
+.auth-panel h1{font:600 clamp(34px,3.8vw,48px)/1.05 var(--font-display);letter-spacing:-.035em}
+.auth-intro{margin:14px 0 28px;font-size:var(--text-lg)}
+.auth-panel label{gap:6px;font:600 var(--text-sm) var(--font-body)}
+.auth-panel input:not([type="checkbox"]){padding:12px 14px;border-color:var(--line-input);background:var(--surface)}
+.auth-submit{min-height:48px;margin-top:8px}
+.auth-switch{margin:16px 0 0;text-align:left;font-size:var(--text-sm);font-weight:600}
+.auth-signup-line,.auth-help-line{margin:12px 0 0;text-align:left;font-size:var(--text-sm)}
+.auth-signup-line a,.auth-help-line a{color:var(--moss);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.auth-page .auth-aside{padding:72px;background:var(--soft);color:var(--ink)}
+.auth-page .auth-aside>p{color:var(--moss)}
+.auth-aside blockquote{max-width:620px;margin:20px 0 48px;font:600 clamp(32px,3.6vw,52px)/1.08 var(--font-display);letter-spacing:-.035em;color:var(--ink)}
+.auth-aside blockquote em{font-family:var(--font-serif);font-style:italic;font-weight:400;letter-spacing:-.01em;color:var(--moss)}
+.auth-aside div{color:var(--muted)}
+.auth-aside div span{color:var(--moss)}
+.auth-aside div i{color:var(--line-strong)}
+@media (max-width:900px){.auth-page .auth-aside{padding:40px 32px}}

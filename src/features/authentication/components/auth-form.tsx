@@ -90,8 +90,7 @@ export function AuthForm() {
           </Link>
         </div>
 
-        <p className="eyebrow"><span /> Secure project access</p>
-        <h1>{heading}</h1>
+                <h1>{heading}</h1>
         <p className="auth-intro">
           {introText}
         </p>
@@ -140,7 +139,7 @@ export function AuthForm() {
       <aside className="auth-aside">
         <p>Energy decisions, made simple</p>
         <blockquote>
-          From your electricity bill to the right system, and a proposal your team can act on.
+          From your electricity bill to the right system, and <em>a proposal your team can act on.</em>
         </blockquote>
         <div>
           <span>01</span> Your bill <i>→</i> <span>02</span> Your system <i>→</i>{" "}
