@@ -28,7 +28,6 @@ export function PricesMoneyPanel({
   return (
     <section id="sheet-panel-d" className="studio-sheet-panel" aria-labelledby="sheet-panel-d-title">
       <header className="studio-sheet-panel-head">
-        <span className="studio-sheet-letter" aria-hidden="true">D</span>
         <div>
           <h3 id="sheet-panel-d-title">Prices and money</h3>
           <p className="studio-note">

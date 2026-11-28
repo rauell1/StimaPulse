@@ -424,9 +424,9 @@ export function resolveSheetParameterStatus(input: {
   const checkItem = items.find(item => item.status === "check");
 
   const actionRequired = missingItem
-    ? `Action needed in Panel ${missingItem.letter}: ${missingItem.detail}`
+    ? `Action needed in ${missingItem.label}: ${missingItem.detail}`
     : checkItem && checkItem.id === "sheet-panel-d"
-      ? "Enter electricity price in Panel D to work out bill savings and payback."
+      ? "Enter the electricity price in step 4 to work out bill savings and payback."
       : null;
 
   return {

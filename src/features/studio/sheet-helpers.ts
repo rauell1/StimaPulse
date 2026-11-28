@@ -343,7 +343,7 @@ export function buildCalculationTrace(
       title: "Battery backup",
       formula: "Daytime solar / grid-tied configuration (0 battery modules)",
       result: "No battery bank",
-      note: "Set backup hours and essential load in Panel A or switch architecture to Hybrid to include storage.",
+      note: "Set backup hours and essential load in step 1, or switch to Hybrid, to include storage.",
     });
   }
 

@@ -181,50 +181,9 @@ export function SizingSheet({
   const showTariffsQuotation = normalizedTab === "tariffs-quotation";
   const showSimulationSld = normalizedTab === "simulation-sld";
 
-  const averagePsh = draft.monthlyPeakSunHours
-    ? (draft.monthlyPeakSunHours.reduce((sum, val) => sum + val, 0) / 12).toFixed(1)
-    : "5.4";
-
-  const isHybrid = Boolean(
-    (live.sizing?.battery.product && live.sizing.battery.nameplateKwh > 0) ||
-    ((draft.installedBatteryBanks ?? 0) > 0) ||
-    draft.backupHours > 0,
-  );
-
   return (
     <div className="studio-sheet">
       <div className="studio-sheet-main">
-        <div className="studio-sheet-hero-strip" aria-label="Project configuration at a glance">
-          <div className="studio-sheet-hero-chip">
-            <span className="studio-sheet-hero-chip-icon" aria-hidden="true">📍</span>
-            <div>
-              <small>Location</small>
-              <strong>{county?.name ? `${county.name} County` : "Kenya national avg"}</strong>
-            </div>
-          </div>
-          <div className="studio-sheet-hero-chip">
-            <span className="studio-sheet-hero-chip-icon" aria-hidden="true">⚡</span>
-            <div>
-              <small>Daily demand</small>
-              <strong>{dailyKwh > 0 ? `${dailyKwh.toFixed(0)} kWh/day (${peakKw.toFixed(1)} kW)` : "Not set"}</strong>
-            </div>
-          </div>
-          <div className="studio-sheet-hero-chip">
-            <span className="studio-sheet-hero-chip-icon" aria-hidden="true">☀️</span>
-            <div>
-              <small>Solar resource</small>
-              <strong>{averagePsh} PSH ({draft.solarSource ? "Satellite" : "Market avg"})</strong>
-            </div>
-          </div>
-          <div className="studio-sheet-hero-chip">
-            <span className="studio-sheet-hero-chip-icon" aria-hidden="true">🎯</span>
-            <div>
-              <small>Architecture</small>
-              <strong>{isHybrid ? "Hybrid BESS" : "Grid-Tied Solar"}</strong>
-            </div>
-          </div>
-        </div>
-
         {showSiteDemand && (
           <div id="tab-panel-site-demand" role="region" aria-label="1. Site & Demand" className="studio-sheet-tab-content">
             <SitePowerPanel
@@ -308,7 +267,6 @@ export function SizingSheet({
             {live.sizing && (
               <section className="studio-sheet-panel" id="sheet-panel-cables" aria-labelledby="sheet-panel-cables-title">
                 <header className="studio-sheet-panel-head">
-                  <span className="studio-sheet-letter" aria-hidden="true">C</span>
                   <div className="studio-sheet-panel-title-wrap">
                     <h3 id="sheet-panel-cables-title">Cable Sizing and Voltage Drop Schedule</h3>
                     <p className="studio-note">
@@ -372,7 +330,6 @@ export function SizingSheet({
             {run && sldContext && (
               <section className="studio-sheet-panel" id="sheet-panel-h" aria-labelledby="sheet-panel-h-title">
                 <header className="studio-sheet-panel-head">
-                  <span className="studio-sheet-letter" aria-hidden="true">H</span>
                   <div className="studio-sheet-panel-title-wrap">
                     <h3 id="sheet-panel-h-title">Single-line diagram and equipment list</h3>
                     <p className="studio-note">
@@ -440,11 +397,6 @@ export function SizingSheet({
         liveDraft={live.draft}
         dailyKwh={dailyKwh}
         peakKw={peakKw}
-        projectName={site.projectName}
-        onNameChange={projectName => setSite(current => ({ ...current, projectName }))}
-        customerId={effectiveCustomer?.id}
-        existingScenarioId={loadedScenarioId}
-        existingSiteId={effectiveSiteId}
         money={money}
         onOpenDrawingStep={() => {
           selectTab("simulation-sld");

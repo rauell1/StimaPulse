@@ -20,11 +20,10 @@ export function SimulationEvidencePanel({ run, money, initialTab = "dispatch" }:
     return (
       <section id="sheet-panel-g" className="studio-sheet-panel" aria-labelledby="sheet-panel-g-title">
         <header className="studio-sheet-panel-head">
-          <span className="studio-sheet-letter" aria-hidden="true">G</span>
           <div className="studio-sheet-panel-title-wrap">
             <h3 id="sheet-panel-g-title">Simulation evidence and risk</h3>
             <p className="studio-note">
-              Enter power use in Panel A to see the 24-hour dispatch curve and risk tornado for this site.
+              Enter power use in the Site &amp; Demand step to see the 24-hour dispatch curve and risk tornado for this site.
             </p>
           </div>
         </header>
@@ -40,7 +39,6 @@ export function SimulationEvidencePanel({ run, money, initialTab = "dispatch" }:
   return (
     <section id="sheet-panel-g" className="studio-sheet-panel" aria-labelledby="sheet-panel-g-title">
       <header className="studio-sheet-panel-head">
-        <span className="studio-sheet-letter" aria-hidden="true">G</span>
         <div className="studio-sheet-panel-title-wrap">
           <h3 id="sheet-panel-g-title">Simulation evidence and risk</h3>
           <p className="studio-note">

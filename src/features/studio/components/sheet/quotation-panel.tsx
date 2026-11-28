@@ -27,11 +27,10 @@ export function QuotationPanel({ draft, onDraftChange, sizing }: Props) {
   return (
     <section id="sheet-panel-e" className="studio-sheet-panel" aria-labelledby="sheet-panel-e-title">
       <header className="studio-sheet-panel-head">
-        <span className="studio-sheet-letter" aria-hidden="true">E</span>
         <div>
           <h3 id="sheet-panel-e-title">Quotation and bill of materials</h3>
           <p className="studio-note">
-            Equipment quantities follow Panel C. Add extra scope lines below and watch the total, VAT and cost per kWp update.
+            Equipment quantities follow the System Design step. Add extra scope lines below and watch the total, VAT and cost per kWp update.
           </p>
         </div>
       </header>

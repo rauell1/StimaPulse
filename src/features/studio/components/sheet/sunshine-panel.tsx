@@ -81,7 +81,6 @@ export function SunshinePanel({ draft, site, onSunshineChange, countyStatus }: P
       data-sunshine-phase={sunshineMachine.phase}
     >
       <header className="studio-sheet-panel-head">
-        <span className="studio-sheet-letter" aria-hidden="true">B</span>
         <div>
           <h3 id="sheet-panel-b-title">Sunshine</h3>
           <p className="studio-note">

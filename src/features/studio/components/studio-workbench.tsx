@@ -163,10 +163,9 @@ export function StudioWorkbench({
         </div>
 
         <div className="studio-rail-sheet-jumps">
-          <span className="studio-rail-section-label">Engineering Stages</span>
+          <span className="studio-rail-section-label">Steps</span>
           <ul>
             {RAIL_STAGES.map((s) => {
-              const dot = s.status === "ready" ? "🟢" : s.status === "check" ? "🟡" : "🔴";
               const isCurrent = sheetTab === s.id;
               return (
                 <li key={s.id}>
@@ -180,7 +179,7 @@ export function StudioWorkbench({
                       {s.letter}
                     </span>
                     <span>
-                      <strong>{dot} {s.label}</strong>
+                      <strong>{s.label}</strong>
                       <small>{s.badge}</small>
                     </span>
                   </button>
@@ -199,18 +198,14 @@ export function StudioWorkbench({
 
         <div className="studio-rail-foot">
           {loadedProject ? (
-            <Link href={`/workspace/projects/${loadedProject.id}`}>
-              <strong>Project overview</strong>
-              <small>Back to {loadedProject.name}</small>
-            </Link>
+            <Link href={`/workspace/projects/${loadedProject.id}`}>Back to project</Link>
           ) : (
-            <Link href="/workspace/projects"><strong>Projects</strong><small>Save, reopen, compare</small></Link>
+            <Link href="/workspace/projects">Projects</Link>
           )}
           <button type="button" className="studio-rail-reset" onClick={() => window.dispatchEvent(new Event("safari-ai-ask"))}>
-            <strong>Ask StimaPulse AI</strong>
-            <small>Questions about this design</small>
+            Ask StimaPulse AI
           </button>
-          <Link href="/workspace"><strong>Exit studio</strong><small>Back to your workspace</small></Link>
+          <Link href="/workspace">Exit studio</Link>
           <button
             type="button"
             className="studio-rail-reset"
@@ -220,30 +215,21 @@ export function StudioWorkbench({
               window.location.reload();
             }}
           >
-            <strong>Start over</strong>
-            <small>Clear this design</small>
+            Start over
           </button>
         </div>
       </nav>
 
       <section className="studio-stage" aria-labelledby="studio-stage-title">
-        <p className="studio-crumb">
-          <span>StimaPulse</span>
-          <span>{loadedProject ? loadedProject.name : "New project"}</span>
-          <span>Design</span>
-          <strong>Sizing Studio</strong>
-        </p>
         <header className="studio-stage-header">
           <div>
             <p className="studio-eyebrow">
               {`Stage ${currentStage.letter} of 5 · ${currentStage.label}`}
+              {loadedProject ? <span className="studio-eyebrow-project"> · {loadedProject.name}</span> : null}
             </p>
             <h2 id="studio-stage-title">
               Solar Sizing Studio
             </h2>
-            <p className="studio-intro">
-              Calibrated engineering sizing, live 8,760h simulation, and single-line diagram in one unified workspace.
-            </p>
           </div>
           <div className="studio-header-actions">
             <SaveProjectButton

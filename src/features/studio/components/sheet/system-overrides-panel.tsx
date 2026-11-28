@@ -56,7 +56,6 @@ export function SystemOverridesPanel({
       data-override-mode={overrideMachine.mode}
     >
       <header className="studio-sheet-panel-head">
-        <span className="studio-sheet-letter" aria-hidden="true">C</span>
         <div className="studio-sheet-panel-title-wrap">
           <h3 id="sheet-panel-c-title">System (automatic and override)</h3>
           <p className="studio-note">
