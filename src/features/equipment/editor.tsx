@@ -41,6 +41,7 @@ export function EquipmentEditor({ catalog, region, canEdit, assets = [] }: { cat
   const [confirmed, setConfirmed] = useState(false);
   const [message, setMessage] = useState("");
   const [pending, startTransition] = useTransition();
+  const [formOpen, setFormOpen] = useState(false);
   const products = productsFor(catalog, kind);
   const selected = products.find(product => product.id === sourceId);
   const profiles = latestProfiles(products);
@@ -53,6 +54,12 @@ export function EquipmentEditor({ catalog, region, canEdit, assets = [] }: { cat
     setAttachment("");
     setConfirmed(false);
     setMessage("");
+    setFormOpen(false);
+  }
+  function openForm(product?: EquipmentProduct) {
+    setSourceId(product?.id ?? "");
+    if (product) populate(product); else { setValues({}); setDatasheet(""); setAttachment(""); setConfirmed(false); setMessage(""); }
+    setFormOpen(true);
   }
   function populate(product?: EquipmentProduct) {
     const record = product as unknown as Record<string, unknown> | undefined;
@@ -85,13 +92,19 @@ export function EquipmentEditor({ catalog, region, canEdit, assets = [] }: { cat
     startTransition(async () => {
       const result = await saveEquipmentProfile({ region, submission: { kind, product, revisionOf: selected?.profile ? selected.id : null, expectedCatalogVersion: catalog.version, effectiveFrom, datasheetUrl: datasheet, datasheetAssetId: attachment || null } });
       setMessage(result.error ?? "Equipment revision saved. Select it in your assessment to recalculate.");
-      if (result.savedId) { setSourceId(""); setValues({}); setConfirmed(false); router.refresh(); }
+      if (result.savedId) { setSourceId(""); setValues({}); setConfirmed(false); setFormOpen(false); router.refresh(); }
     });
   }
-  return <div className={styles.layout}>
-    <section className="ws-card">
-      <label>Equipment market<select aria-label="Equipment market" value={region} onChange={event => router.push(`/workspace/equipment?region=${event.target.value}`)}>{SUPPORTED_MARKETS.map(market => <option key={market.countryCode} value={market.countryCode}>{market.label} ({market.currency})</option>)}</select></label>
-      <p>Prices use {catalog.costBook.currency}. Specifications and revisions are private to this workspace.</p>
+  const kindLabel = KIND_TABS.find(tab => tab.id === kind)?.label.toLowerCase() ?? "equipment";
+  const fieldEl = (field: (typeof equipmentFields)[EquipmentKind][number]) => {
+    const noBattery = kind === "inverter" && values.batteryClass === "none" && ["maxBatteryCurrentA", "maxChargeCurrentA", "batteryVoltageMinV", "batteryVoltageMaxV", "supportedBmsProtocols"].includes(field.key);
+    return <label key={field.key}>{field.label}{field.options ? <select aria-label={field.label} required value={values[field.key] ?? ""} onChange={event => updateField(field.key, event.target.value)}><option value="">Select</option>{field.options.map(value => <option key={value} value={value}>{value}</option>)}</select> : <input required={!noBattery} disabled={noBattery} type={field.text ? "text" : "number"} step="any" maxLength={field.text ? 200 : undefined} value={noBattery ? "" : values[field.key] ?? ""} onChange={event => updateField(field.key, event.target.value)} />}</label>;
+  };
+  const identityKeys = ["brand", "model", "price"];
+  const identityFields = equipmentFields[kind].filter(field => identityKeys.includes(field.key));
+  const ratingFields = equipmentFields[kind].filter(field => !identityFields.includes(field));
+  return <div className={styles.page}>
+    <div className={styles.toolbar}>
       <div className={styles.kindTabs} role="tablist" aria-label="Filter by equipment type">
         {KIND_TABS.map(tab => {
           const count = latestProfiles(productsFor(catalog, tab.id)).length;
@@ -111,58 +124,99 @@ export function EquipmentEditor({ catalog, region, canEdit, assets = [] }: { cat
         })}
       </div>
       <label className="sr-only">Equipment type<select aria-label="Equipment type" value={kind} onChange={event => switchKind(event.target.value as EquipmentKind)}><option value="inverter">Inverter</option><option value="battery">Battery</option><option value="panel">Solar panel</option></select></label>
-      <h2>Your equipment</h2>
-      {!profiles.length && <p>No private profiles yet. Add your exact model or copy a catalog model and verify its specifications.</p>}
-      <ul className={styles.profiles}>{profiles.map(product => <li key={product.id} className={styles.profileCard}>
-        <div className={styles.profileHead}>
-          <strong>{product.brand} {product.model}</strong>
-          <span className={styles.profileBadge}>{formatProductRating(product)}</span>
+      <label className={styles.market}><span>Market</span><select aria-label="Equipment market" value={region} onChange={event => router.push(`/workspace/equipment?region=${event.target.value}`)}>{SUPPORTED_MARKETS.map(market => <option key={market.countryCode} value={market.countryCode}>{market.label} ({market.currency})</option>)}</select></label>
+      {canEdit && !formOpen && <button type="button" className="primary-button" onClick={() => openForm()}>Add equipment</button>}
+    </div>
+    <p className={styles.note}>Prices use {catalog.costBook.currency}. Specifications and revisions are private to this workspace.</p>
+
+    {canEdit && formOpen && <section className={styles.formPanel} aria-labelledby="equipment-form-title">
+      <div className={styles.formHead}>
+        <div>
+          <h2 id="equipment-form-title">{selected?.profile ? "New specification revision" : "Add equipment"}</h2>
+          <p>Enter values from your exact datasheet. Copying a catalog model fills known values; changing the manufacturer or model clears them. Saving does not verify the manufacturer.</p>
         </div>
-        <p>User supplied · Revision {product.profile!.revision} · Effective {product.profile!.effectiveFrom}</p>
-        {product.profile!.datasheetUrl && <a href={product.profile!.datasheetUrl} target="_blank" rel="noopener noreferrer">Datasheet reference</a>}
-        {product.profile!.datasheetAssetId && <a href={`/api/uploads/${product.profile!.datasheetAssetId}`}>Download private datasheet</a>}
-        {canEdit && <button type="button" className="secondary-button" onClick={() => { setSourceId(product.id); populate(product); }}>Edit as new revision</button>}
-        <details className="simple-disclosure compact-disclosure"><summary>Revision history</summary><ul>{products.filter(item => item.profile?.profileId === product.profile!.profileId).map(item => <li key={item.id}>Revision {item.profile!.revision}: {item.model}, effective {item.profile!.effectiveFrom}, recorded {item.profile!.recordedAt}</li>)}</ul></details>
-      </li>)}</ul>
-      <Link href="/workspace/studio" className="secondary-button">Use it in a design</Link>
-    </section>
-    {canEdit ? <section className="ws-card"><h2>{selected?.profile ? "New specification revision" : "Add equipment"}</h2>
-      <p>Copying a catalog model fills known values. Changing the manufacturer or model clears inherited ratings. Missing ratings stay blank. Enter values from your exact datasheet; saving does not verify the manufacturer or configure the physical device.</p>
+        <button type="button" className="text-link" onClick={() => { setFormOpen(false); setSourceId(""); setMessage(""); }}>Cancel</button>
+      </div>
       <form onSubmit={submit} className={styles.form}>
-        <label>Start from an existing model
-          <select aria-label="Start from an existing model" value={sourceId} onChange={event => { setSourceId(event.target.value); populate(products.find(product => product.id === event.target.value)); }}>
-            <option value="">New model with blank specifications</option>
-            {profiles.length > 0 && (
-              <optgroup label="Your saved equipment (new revision)">
-                {profiles.map(product => (
+        <fieldset className={styles.group}>
+          <legend>1. Model</legend>
+          <label>Start from an existing model
+            <select aria-label="Start from an existing model" value={sourceId} onChange={event => { setSourceId(event.target.value); populate(products.find(product => product.id === event.target.value)); }}>
+              <option value="">New model with blank specifications</option>
+              {profiles.length > 0 && (
+                <optgroup label="Your saved equipment (new revision)">
+                  {profiles.map(product => (
+                    <option key={product.id} value={product.id}>
+                      {product.brand} {product.model} · {formatProductRating(product)} (revision {product.profile!.revision})
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+              <optgroup label="Catalog models (copy specifications)">
+                {catalogTemplates.map(product => (
                   <option key={product.id} value={product.id}>
-                    {product.brand} {product.model} · {formatProductRating(product)} (revision {product.profile!.revision})
+                    {product.brand} {product.model} · {formatProductRating(product)} (catalog copy)
                   </option>
                 ))}
               </optgroup>
-            )}
-            <optgroup label="Catalog models (copy specifications)">
-              {catalogTemplates.map(product => (
-                <option key={product.id} value={product.id}>
-                  {product.brand} {product.model} · {formatProductRating(product)} (catalog copy)
-                </option>
-              ))}
-            </optgroup>
-          </select>
-        </label>
-        <div className={styles.fields}>{equipmentFields[kind].map(field => {
-          const noBattery = kind === "inverter" && values.batteryClass === "none" && ["maxBatteryCurrentA", "maxChargeCurrentA", "batteryVoltageMinV", "batteryVoltageMaxV", "supportedBmsProtocols"].includes(field.key);
-          return <label key={field.key}>{field.label}{field.options ? <select aria-label={field.label} required value={values[field.key] ?? ""} onChange={event => updateField(field.key, event.target.value)}><option value="">Select</option>{field.options.map(value => <option key={value} value={value}>{value}</option>)}</select> : <input required={!noBattery} disabled={noBattery} type={field.text ? "text" : "number"} step="any" maxLength={field.text ? 200 : undefined} value={noBattery ? "" : values[field.key] ?? ""} onChange={event => updateField(field.key, event.target.value)} />}</label>;
-        })}</div>
-        <label>Manufacturer datasheet URL<input required={!attachment} type="url" value={datasheet} onChange={event => { setDatasheet(event.target.value); setConfirmed(false); }} placeholder="https://manufacturer.example/model-datasheet.pdf" /></label>
-        <label>Scanned private datasheet<select aria-label="Scanned private datasheet" value={attachment} onChange={event => { setAttachment(event.target.value); setConfirmed(false); }}><option value="">No attachment</option>{attachment && !assets.some(asset => asset.id === attachment) && <option value={attachment}>Selected upload (scan will be checked on save)</option>}{assets.map(asset => <option key={asset.id} value={asset.id}>{asset.fileName}</option>)}</select></label>
-        <details className="simple-disclosure compact-disclosure"><summary>Upload a datasheet</summary><SecureUploadZone allowAiAnalysis={false} onUploadSuccess={blob => { setAttachment(blob.assetId); setConfirmed(false); setMessage("Uploaded. Wait for the malware scan to finish before saving this attachment."); }} onUploadError={error => setMessage(error)} /><button type="button" onClick={() => router.refresh()}>Refresh scanned documents</button></details>
-        <ExtractionReview key={JSON.stringify([attachment, kind, values.brand, values.model])} assetId={attachment} kind={kind} brand={values.brand ?? ""} model={values.model ?? ""} onApply={suggestions => { setValues(current => ({ ...current, ...suggestions })); setConfirmed(false); setMessage("Suggestions applied. Check all specifications against the exact datasheet before saving."); }} />
-        <label>Effective installation/specification date<input required type="date" max={new Date().toISOString().slice(0, 10)} value={effectiveFrom} onChange={event => setEffectiveFrom(event.target.value)} /></label>
-        <label className={styles.confirm}><input required type="checkbox" checked={confirmed} onChange={event => setConfirmed(event.target.checked)} />I checked these values against the exact equipment datasheet.</label>
-        <button className="primary-button" disabled={pending || !confirmed}>{pending ? "Saving revision..." : "Save private equipment revision"}</button>
-        {message && <p role="status">{message}</p>}
+            </select>
+          </label>
+          <div className={styles.fields}>{identityFields.map(fieldEl)}</div>
+        </fieldset>
+
+        <fieldset className={styles.group}>
+          <legend>2. Ratings</legend>
+          <div className={styles.fields}>{ratingFields.map(fieldEl)}</div>
+        </fieldset>
+
+        <fieldset className={styles.group}>
+          <legend>3. Datasheet</legend>
+          <div className={styles.fields}>
+            <label>Manufacturer datasheet URL<input required={!attachment} type="url" value={datasheet} onChange={event => { setDatasheet(event.target.value); setConfirmed(false); }} placeholder="https://manufacturer.example/model-datasheet.pdf" /></label>
+            <label>Scanned private datasheet<select aria-label="Scanned private datasheet" value={attachment} onChange={event => { setAttachment(event.target.value); setConfirmed(false); }}><option value="">No attachment</option>{attachment && !assets.some(asset => asset.id === attachment) && <option value={attachment}>Selected upload (scan will be checked on save)</option>}{assets.map(asset => <option key={asset.id} value={asset.id}>{asset.fileName}</option>)}</select></label>
+          </div>
+          <details className="simple-disclosure compact-disclosure"><summary>Upload a datasheet</summary><SecureUploadZone allowAiAnalysis={false} onUploadSuccess={blob => { setAttachment(blob.assetId); setConfirmed(false); setMessage("Uploaded. Wait for the malware scan to finish before saving this attachment."); }} onUploadError={error => setMessage(error)} /><button type="button" onClick={() => router.refresh()}>Refresh scanned documents</button></details>
+          <ExtractionReview key={JSON.stringify([attachment, kind, values.brand, values.model])} assetId={attachment} kind={kind} brand={values.brand ?? ""} model={values.model ?? ""} onApply={suggestions => { setValues(current => ({ ...current, ...suggestions })); setConfirmed(false); setMessage("Suggestions applied. Check all specifications against the exact datasheet before saving."); }} />
+        </fieldset>
+
+        <fieldset className={styles.group}>
+          <legend>4. Confirm and save</legend>
+          <label className={styles.date}>Effective installation/specification date<input required type="date" max={new Date().toISOString().slice(0, 10)} value={effectiveFrom} onChange={event => setEffectiveFrom(event.target.value)} /></label>
+          <label className={styles.confirm}><input required type="checkbox" checked={confirmed} onChange={event => setConfirmed(event.target.checked)} />I checked these values against the exact equipment datasheet.</label>
+          <button className="primary-button" disabled={pending || !confirmed}>{pending ? "Saving revision..." : "Save private equipment revision"}</button>
+        </fieldset>
       </form>
-    </section> : <section className="ws-card"><h2>Equipment access</h2><p>Workspace owners and administrators can add and revise equipment. You can select saved models in assessments.</p></section>}
+    </section>}
+    {message && <p role="status" className={styles.message}>{message}</p>}
+
+    <section aria-labelledby="equipment-list-title">
+      <h2 id="equipment-list-title" className={styles.listTitle}>Your {kindLabel}</h2>
+      {!profiles.length ? (
+        <div className={styles.empty}>
+          <p>No {kindLabel} saved yet. Add your exact model, or copy a catalog model and check its specifications against the datasheet.</p>
+          <p className={styles.emptyActions}>
+            {canEdit && !formOpen && <button type="button" className="secondary-button" onClick={() => openForm()}>Add equipment</button>}
+            <Link href="/workspace/studio" className="text-link">Design with catalog equipment</Link>
+          </p>
+        </div>
+      ) : (
+        <ul className={styles.profiles}>{profiles.map(product => <li key={product.id} className={styles.profileRow}>
+          <div className={styles.profileMain}>
+            <strong>{product.brand} {product.model}</strong>
+            <span>Revision {product.profile!.revision} · effective {product.profile!.effectiveFrom}</span>
+          </div>
+          <span className={styles.profileBadge}>{formatProductRating(product)}</span>
+          <div className={styles.profileActions}>
+            {product.profile!.datasheetUrl && <a href={product.profile!.datasheetUrl} target="_blank" rel="noopener noreferrer">Datasheet</a>}
+            {product.profile!.datasheetAssetId && <a href={`/api/uploads/${product.profile!.datasheetAssetId}`}>Private datasheet</a>}
+            {canEdit && <button type="button" className="text-link" onClick={() => openForm(product)}>Edit as new revision</button>}
+          </div>
+          <details className={styles.history}><summary>Revision history</summary><ul>{products.filter(item => item.profile?.profileId === product.profile!.profileId).map(item => <li key={item.id}>Revision {item.profile!.revision}: {item.model}, effective {item.profile!.effectiveFrom}, recorded {item.profile!.recordedAt}</li>)}</ul></details>
+        </li>)}</ul>
+      )}
+      {profiles.length > 0 && <p className={styles.useLink}><Link href="/workspace/studio" className="text-link">Use your equipment in a design</Link></p>}
+    </section>
+
+    {!canEdit && <p className={styles.note}>Workspace owners and administrators can add and revise equipment. You can select saved models in your designs.</p>}
   </div>;
 }
