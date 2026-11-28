@@ -66,7 +66,7 @@ export function CookieBanner() {
       onMouseLeave={() => setInteracting(false)}
       onFocusCapture={() => setInteracting(true)}
       onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setInteracting(false); }}
-      className={`cookie-banner-panel fixed inset-x-0 bottom-0 md:inset-x-auto md:bottom-4 md:left-1/2 md:w-[min(960px,calc(100%-48px))] md:-translate-x-1/2 z-50 px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] md:p-5 rounded-t-[var(--radius-md)] md:rounded-[var(--radius-md)] border border-b-0 md:border-b ${tone.panel} transition-all duration-300 animate-in fade-in slide-in-from-bottom-6 motion-reduce:animate-none`}
+      className={`cookie-banner-panel fixed inset-x-0 bottom-0 md:inset-x-auto md:bottom-5 md:right-5 md:w-[380px] z-50 px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] md:p-4 md:shadow-[var(--shadow-card)] rounded-t-[var(--radius-md)] md:rounded-[var(--radius-md)] border border-b-0 md:border-b ${tone.panel} transition-all duration-300 animate-in fade-in slide-in-from-bottom-6 motion-reduce:animate-none`}
       role="dialog"
       aria-labelledby="cookie-banner-title"
       aria-describedby="cookie-banner-desc"
@@ -77,7 +77,7 @@ export function CookieBanner() {
           <h2 id="cookie-banner-title" className="text-sm! font-bold! tracking-tight whitespace-nowrap">
             {t.bannerTitle}
           </h2>
-          <span className={`hidden sm:inline text-[9px] font-extrabold! uppercase tracking-[0.12em] px-2 py-0.5 rounded-full border whitespace-nowrap ${tone.badge}`}>
+          <span className={`hidden text-[9px] font-extrabold! uppercase tracking-[0.12em] px-2 py-0.5 rounded-full border whitespace-nowrap ${tone.badge}`}>
             {region === "EU" ? "EU GDPR Opt-In" : region === "US-CA" ? "CCPA / CPRA" : "Global Privacy"}
           </span>
         </div>
@@ -135,11 +135,11 @@ export function CookieBanner() {
       )}
 
       {/* Banner Actions */}
-      <div className={`grid grid-cols-2 gap-2 md:flex md:flex-wrap md:items-center md:pt-3 md:border-t ${tone.rule}`}>
+      <div className={`grid grid-cols-2 gap-2 md:pt-3 md:border-t ${tone.rule}`}>
         <button
           type="button"
           onClick={acceptAll}
-          className="md:flex-1 md:min-w-[120px] min-h-[44px] px-3 md:px-4 py-2.5 rounded-[var(--radius-sm)] bg-[var(--acid)] hover:brightness-95 text-[var(--on-acid)] font-extrabold! text-xs! transition"
+          className="min-h-[44px] px-3 py-2.5 rounded-[var(--radius-sm)] bg-[var(--moss-fill)] hover:brightness-110 text-white font-bold! text-xs! transition"
         >
           {t.acceptAll}
         </button>
@@ -147,7 +147,7 @@ export function CookieBanner() {
         <button
           type="button"
           onClick={rejectAll}
-          className={`md:flex-1 md:min-w-[120px] min-h-[44px] px-3 md:px-4 py-2.5 rounded-[var(--radius-sm)] font-bold! text-xs! border transition-colors ${tone.secondary}`}
+          className={`min-h-[44px] px-3 py-2.5 rounded-[var(--radius-sm)] font-bold! text-xs! border transition-colors ${tone.secondary}`}
         >
           {t.rejectAll}
         </button>
@@ -155,7 +155,7 @@ export function CookieBanner() {
         <button
           type="button"
           onClick={openPreferenceCenter}
-          className={`hidden md:inline-flex md:items-center min-h-[44px] px-3 py-2.5 font-bold! text-xs! underline underline-offset-4 transition-colors ${tone.tertiary}`}
+          className={`hidden md:inline-flex md:col-span-2 md:justify-center min-h-[36px] px-3 py-1.5 font-bold! text-xs! underline underline-offset-4 transition-colors ${tone.tertiary}`}
         >
           {t.customize}
         </button>

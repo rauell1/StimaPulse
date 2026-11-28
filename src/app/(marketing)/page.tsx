@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { solarResourceFor } from "@/domain/solar-resource";
-import { LogoMark } from "@/features/brand/logo";
 import { HeroEstimator } from "@/features/marketing/components/hero-estimator";
 import { HomeFilmPlayer } from "@/features/marketing/components/home-film-player";
-import { ProductShowcase } from "@/features/marketing/components/product-showcase";
 import { PublicShell } from "@/features/marketing/components/public-shell";
 import { estimateSolar, kwhFromBill } from "@/features/marketing/solar-estimate";
 import { pageMetadata } from "@/features/marketing/metadata";
@@ -129,28 +127,27 @@ export default function Home() {
           <div>
             <p className={styles.heroKicker}>
               <span className={styles.heroKickerDot} aria-hidden="true" />
-              <LogoMark size={15} />
-              <span>Built for Kenya · All 47 Counties · Open Source</span>
+              <span>Independent solar planning for Kenya</span>
             </p>
             <h1 id="hero-heading">
-              Solar, battery &amp; energy engineering <span className={styles.heroAccent}>built for Kenya.</span>
+              What would solar save your <span className={styles.heroAccent}>business?</span>
             </h1>
             <p id="hero-lede" className={styles.lede}>
-              Turn your monthly KPLC electricity bill into a complete solar PV, battery backup, and financial plan. Grounded in gazetted EPRA/KPLC tariffs, 47-county solar data, and KES budgets, 100% free and open source.
+              Size solar panels and battery backup from your monthly KPLC bill, and see the savings in KES. Every number comes with the assumptions behind it.
             </p>
             <div className={styles.actions}>
               <Link className={styles.primary} href={CALCULATOR}>
-                Try the free KPLC calculator <span aria-hidden="true">→</span>
+                Try the free calculator <span aria-hidden="true">→</span>
               </Link>
               <Link className={styles.secondary} href="/workspace/studio">
-                Launch Design Studio
+                Start a design <span aria-hidden="true">→</span>
               </Link>
             </div>
             <ul className={styles.trustStrip}>
-              <li>Reviewed <Link href="/kenya-electricity-tariffs">KPLC tariffs</Link></li>
-              <li><Link href="/solar">All 47 Kenyan counties</Link></li>
-              <li>EPRA fuel &amp; KES budgets</li>
-              <li>100% free &amp; open source</li>
+              <li>Free to use</li>
+              <li>Open source</li>
+              <li><Link href="/kenya-electricity-tariffs">Reviewed KPLC tariffs</Link></li>
+              <li><Link href="/solar">All 47 counties</Link></li>
             </ul>
           </div>
 
@@ -166,18 +163,6 @@ export default function Home() {
       </section>
 
       <div className={styles.page}>
-        <section className={styles.section} aria-labelledby="showcase-heading">
-          <div className={styles.sectionHead}>
-            <div>
-              <p className={styles.sectionKicker}>Inside the platform</p>
-              <h2 id="showcase-heading" className={styles.sectionHeading}>Built for Kenyan EPC and business workflows</h2>
-              <p className={styles.sectionSub}>One cohesive workspace from satellite rooftop mapping in Nairobi, Mombasa or Kisumu to board-ready KES proposals.</p>
-            </div>
-            <Link className={styles.headLink} href="/workspace/studio">Open studio <span aria-hidden="true">→</span></Link>
-          </div>
-          <ProductShowcase />
-        </section>
-
         <section className={styles.section} aria-labelledby="steps-heading">
           <div className={styles.sectionHead}>
             <div>
@@ -255,39 +240,6 @@ export default function Home() {
               </li>
             ))}
           </ul>
-        </section>
-
-        <section className={styles.section} aria-labelledby="arch-heading">
-          <div className={styles.sectionHead}>
-            <div>
-              <p className={styles.sectionKicker}>Deployment</p>
-              <h2 id="arch-heading" className={styles.sectionHeading}>Starts on a laptop. Scales to cloud Postgres.</h2>
-              <p className={styles.sectionSub}>No vendor lock-in. Run StimaPulse locally with one Docker command, or deploy the exact same PostgreSQL schema for a multi-organization EPC team.</p>
-            </div>
-            <Link className={styles.headLink} href="/pricing">Open-source options <span aria-hidden="true">→</span></Link>
-          </div>
-          <div className={styles.archGrid}>
-            <article className={styles.archCard}>
-              <h3>Laptop / Single-User Mode</h3>
-              <p>Zero cloud accounts, zero billing keys. Runs directly against local PostgreSQL 16 with local filesystem storage and instant single-user access.</p>
-              <pre className={styles.codePill}>docker compose -f docker-compose.local.yml up -d &amp;&amp; npm run dev</pre>
-              <ul className={styles.archList}>
-                <li>Standard PostgreSQL driver with all 41 migrations</li>
-                <li>Optional local AI via Ollama or any OpenAI-compatible URL</li>
-                <li>In-memory rate limiting and inline background jobs</li>
-              </ul>
-            </article>
-            <article className={`${styles.archCard} ${styles.archCardDark}`}>
-              <h3>Scalable Cloud / Team Database</h3>
-              <p>Upgrade to a hosted multi-tenant EPC platform by pointing the same codebase at Neon PostgreSQL, S3/R2 object storage, and Redis.</p>
-              <pre className={styles.codePill}>DATABASE_DRIVER=neon-http · AUTH_MODE=neon · DEPLOYMENT_TOPOLOGY=distributed</pre>
-              <ul className={styles.archList}>
-                <li>Row-Level Security (RLS) multi-organization isolation</li>
-                <li>Cloudflare Workers, Vercel, or containerized Node deployment</li>
-                <li>S3 / Cloudflare R2 artifact storage and distributed queues</li>
-              </ul>
-            </article>
-          </div>
         </section>
 
         <section className={styles.section} aria-labelledby="film-heading">

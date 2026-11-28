@@ -11,7 +11,6 @@ import { resolveStudioCalculationState } from "../../state-machines";
 import { DesignAssessmentCard } from "../design-assessment";
 import { LoanCheck } from "../finance-checks";
 import { ScoreGauge } from "../results-visuals";
-import { SaveProjectButton } from "../save-project-button";
 
 interface Props {
   hudSized: boolean;
@@ -26,11 +25,6 @@ interface Props {
   liveDraft: PlanDraft | null;
   dailyKwh: number;
   peakKw: number;
-  projectName: string;
-  onNameChange: (name: string) => void;
-  customerId?: string;
-  existingScenarioId?: string;
-  existingSiteId?: string;
   money: (minor: number) => string;
   onOpenDrawingStep: () => void;
   onPinScenario?: () => void;
@@ -49,11 +43,6 @@ export function LiveResultColumn({
   liveDraft,
   dailyKwh,
   peakKw,
-  projectName,
-  onNameChange,
-  customerId,
-  existingScenarioId,
-  existingSiteId,
   money,
   onOpenDrawingStep,
   onPinScenario,
@@ -397,15 +386,6 @@ export function LiveResultColumn({
       )}
 
       <div className="studio-sheet-result-actions">
-        <SaveProjectButton
-          draft={liveDraft}
-          projectName={projectName}
-          onNameChange={onNameChange}
-          disabledReason={sizingError}
-          customerId={customerId}
-          existingScenarioId={existingScenarioId}
-          existingSiteId={existingSiteId}
-        />
         <div className="studio-sheet-result-secondary">
           {onPinScenario && sizing && (
             <button type="button" className="studio-button-quiet" onClick={onPinScenario}>

@@ -74,7 +74,6 @@ export function SitePowerPanel({
   return (
     <section id="sheet-panel-a" className="studio-sheet-panel" aria-labelledby="sheet-panel-a-title">
       <header className="studio-sheet-panel-head">
-        <span className="studio-sheet-letter" aria-hidden="true">A</span>
         <div>
           <h3 id="sheet-panel-a-title">Site and power use</h3>
           <p className="studio-note">Where the site is and how much power it uses in a day, a month or on your KPLC bill.</p>

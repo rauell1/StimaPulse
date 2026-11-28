@@ -297,6 +297,6 @@ describe("studio state machines", () => {
     expect(missingLoadStatus.e.status).toBe("missing");
     expect(missingLoadStatus.d.status).toBe("check");
     expect(missingLoadStatus.allReady).toBe(false);
-    expect(missingLoadStatus.actionRequired).toContain("Action needed in Panel A");
+    expect(missingLoadStatus.actionRequired).toContain("Action needed in Site & power use");
   });
 });

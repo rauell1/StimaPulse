@@ -1,5 +1,14 @@
 # Design tokens and styling rules
 
+## Palette
+
+The palette comes from the canonical S pulse logo: forest green `#275d4a`
+(`--moss`) on a warm cream page (`--paper`), with the wordmark colour
+`#13241f` as body text (`--ink`), a sage wash (`--soft`) for highlighted
+panels and a light sage (`--acid`) for accents on dark forest blocks
+(`--panel`). Keep screens calm: one primary action per section, generous
+spacing, and sage panels rather than borders to group related content.
+
 StimaPulse styles live in stylesheets, not in `style` attributes. Every
 stylesheet uses the tokens defined in the `:root` block of
 `src/app/globals.css`, so the public site, the workspace, admin pages and
@@ -57,9 +66,10 @@ the light values.
 to Google from the browser and `font-src 'self'` still holds.
 
 - `--font-body` is Inter, the same face as the OG and share images.
-- `--font-display` is Georgia where it is installed (Windows, macOS, iOS) and
-  Gelasio elsewhere. Gelasio is metric-compatible with Georgia and is not
-  preloaded, so devices with Georgia never download it.
+- `--font-display` is Plus Jakarta Sans, used for headings.
+- `--font-serif` is Georgia (with system serif fallbacks). It is an accent
+  only: the italic word in a headline and large headline figures. Never use it
+  for body text, labels or form fields.
 
 ## Rules
 

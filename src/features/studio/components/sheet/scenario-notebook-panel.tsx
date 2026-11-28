@@ -27,7 +27,6 @@ export function ScenarioNotebookPanel({
   return (
     <section id="sheet-panel-f" className="studio-sheet-panel" aria-labelledby="sheet-panel-f-title">
       <header className="studio-sheet-panel-head">
-        <span className="studio-sheet-letter" aria-hidden="true">F</span>
         <div className="studio-sheet-panel-title-wrap">
           <h3 id="sheet-panel-f-title">Scenario notebook (compare options)</h3>
           <p className="studio-note">

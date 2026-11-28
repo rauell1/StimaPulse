@@ -7,13 +7,14 @@ import { enabledSystemIds, hasEnergySystems, systemById, WATER_PUMPING_AVAILABLE
 import { SiteSystemsForm } from "./site-systems-form";
 import { SiteDeleteButton } from "./site-delete-button";
 import { ProjectCustomerForm } from "@/features/customers/components/project-customer-form";
+import styles from "./project-card.module.css";
 
 type NextStepScenario = Parameters<typeof nextStepFor>[0];
 
 /**
- * One project: its name, who it is for, where it stands and the single next
- * step. Everything else (systems, customer, delete) waits behind "Project
- * settings" so the card stays quiet.
+ * One project as a quiet row: its name and one line of details, where it
+ * stands, and the single next step. Everything else (systems, customer,
+ * delete) waits behind "Project settings", which opens full width below.
  */
 export function ProjectCard({
   site,
@@ -39,59 +40,57 @@ export function ProjectCard({
       ? "calculating"
       : position.current
     : "new";
+  const systems = enabledSystemIds(site).map((id) => systemById(id).shortLabel).join(", ");
+  const options = site.scenarioCount === 0
+    ? "Not assessed"
+    : `${site.scenarioCount} saved ${site.scenarioCount === 1 ? "option" : "options"}`;
   return (
-    <li className="project-card" data-stage={stageTone}>
-      <div className="project-card-main">
-        <div className="project-card-heading">
-          <div>
-            <h3>{site.name}</h3>
-            <p className="ws-muted">
-              {showCustomer && site.customerId && site.customerName ? (
-                <>
-                  <Link className="text-link" href={`/workspace/customers/${site.customerId}`}>{site.customerName}</Link>
-                  {" · "}
-                </>
-              ) : null}
-              {marketLabel}
-            </p>
-          </div>
-          <span className="project-count">
-            {site.scenarioCount === 0
-              ? "Not assessed"
-              : `${site.scenarioCount} saved ${site.scenarioCount === 1 ? "option" : "options"}`}
-          </span>
-        </div>
-        {position && <JourneyMini states={position.states} />}
-        <div className="site-system-badges">
-          {enabledSystemIds(site).map((id) => (
-            <span className="ws-badge" key={id}>{systemById(id).shortLabel}</span>
-          ))}
-        </div>
+    <li className={styles.row} data-stage={stageTone}>
+      <div className={styles.main}>
+        <h3 className={styles.name}>
+          {latest ? <Link href={`/workspace/projects/${latest.id}`}>{site.name}</Link> : site.name}
+        </h3>
+        <p className={styles.meta}>
+          {showCustomer && site.customerId && site.customerName ? (
+            <>
+              <Link href={`/workspace/customers/${site.customerId}`}>{site.customerName}</Link>
+              {" · "}
+            </>
+          ) : null}
+          {marketLabel}
+          {systems ? ` · ${systems}` : ""}
+          {` · ${options}`}
+        </p>
       </div>
-      <div className="project-card-actions">
+
+      {position && latest && (
+        <div className={styles.progress}>
+          <JourneyMini states={position.states} />
+          <span className={styles.status} data-stage={stageTone} role="status">{position.status}</span>
+        </div>
+      )}
+
+      <div className={styles.actions}>
         {position && latest ? (
-          <>
-            <span className="ws-muted project-card-status" data-stage={stageTone} role="status">{position.status}</span>
-            {position.next && <Link className="primary-button" href={position.next.href}>{position.next.label}</Link>}
-            <Link className="text-link" href={`/workspace/projects/${latest.id}`}>Open project</Link>
-          </>
+          position.next && <Link className="primary-button" href={position.next.href}>{position.next.label}</Link>
         ) : hasEnergySystems(site) ? (
           <Link className="primary-button" href={`/workspace/studio?site=${site.id}`}>Design this site</Link>
         ) : site.waterPumpingEnabled && !WATER_PUMPING_AVAILABLE ? (
           <span className="ws-muted">Water planning is paused for now. Add solar in Project settings to assess this site.</span>
         ) : null}
         {site.waterPumpingEnabled && WATER_PUMPING_AVAILABLE && <Link className="text-link" href={`/workspace/water?site=${site.id}`}>Open water plan</Link>}
-        {canEdit && (
-          <details className="project-settings">
-            <summary>Project settings</summary>
-            <div className="project-settings-body">
-              <ProjectCustomerForm siteId={site.id} customerId={site.customerId} customers={customers} />
-              <SiteSystemsForm site={site} />
-              {canDelete && <SiteDeleteButton siteId={site.id} />}
-            </div>
-          </details>
-        )}
       </div>
+
+      {canEdit && (
+        <details className={styles.settings}>
+          <summary>Project settings</summary>
+          <div className={styles.settingsBody}>
+            <ProjectCustomerForm siteId={site.id} customerId={site.customerId} customers={customers} />
+            <SiteSystemsForm site={site} />
+            {canDelete && <SiteDeleteButton siteId={site.id} />}
+          </div>
+        </details>
+      )}
     </li>
   );
 }
