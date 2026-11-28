@@ -59,13 +59,10 @@ async function ProjectsListContent({
   return (
     <>
 
-      <section className="projects-section" aria-label="Projects">
-        <div className="projects-section-heading">
-          <div>
-            <p className="eyebrow"><span /> Your projects</p>
-            <h2>All projects</h2>
-          </div>
-        </div>
+      <section className="projects-section" aria-label="All projects">
+        {siteList.length > 0 && (
+          <p className="ws-muted projects-count">{siteList.length} {siteList.length === 1 ? "project" : "projects"}</p>
+        )}
         {siteList.length === 0 ? (
           <div className="ws-empty">
             <h2>No projects yet.</h2>
@@ -95,7 +92,7 @@ async function ProjectsListContent({
 
       {scenarioPage.items.length > 0 && (
         <details className="saved-assessments projects-compare" open={Boolean(compareWith || cursor) || undefined}>
-          <summary>Compare two options</summary>
+          <summary>Compare two design options</summary>
           <p className="ws-muted">Pick an option, then the one to compare it with, or <Link href="/workspace/projects/compare">open the comparison page</Link>.</p>
           {compareWith && (
             <p className="plan-step-note" role="status">
@@ -151,19 +148,18 @@ export default async function ProjectsPage({
   const openCreate = params.new === "1";
 
   return (
-    <main>
+    <main className="projects-page">
       <header className="ws-header projects-header">
         <div>
-          <p className="eyebrow"><span /> Projects</p>
-          <h1>Your projects.</h1>
-          <p className="ws-muted">Open a project to see its next step. Save, reopen and compare your designs here.</p>
+          <h1>Projects</h1>
+          <p className="ws-muted">Pick up where you left off. Each project shows its next step.</p>
         </div>
         {canCreate && (
           <div className="scenario-toolbar projects-header-actions">
-            <Link className="primary-button" href="/workspace/studio">Start a new design</Link>
-            <ProjectCreateDialog defaultOpen={openCreate} buttonClassName="secondary-button" buttonLabel="New empty project">
+            <ProjectCreateDialog defaultOpen={openCreate} buttonClassName="text-link projects-empty-link" buttonLabel="New empty project">
             <NewSiteForm customers={customerOptions?.ok ? customerOptions.data : []} customersEnabled={customersEnabled} />
             </ProjectCreateDialog>
+            <Link className="primary-button" href="/workspace/studio">Start a new design</Link>
           </div>
         )}
       </header>
