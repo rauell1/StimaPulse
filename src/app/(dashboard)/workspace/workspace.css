@@ -3489,3 +3489,33 @@ main [stop-color="#a3a39a" i]{stop-color:light-dark(#a3a39a,#6b6c64)}
   .proposal-document-body>.proposal-document-contents a:hover{color:var(--moss);text-decoration:underline;text-underline-offset:3px}
 }
 @media print{.proposal-document-body{display:block}}
+
+/* Account page: one settings row per section, title and description on the left, controls on the right. */
+.account-page{gap:0;max-width:1080px}
+.account-page>.ws-header{margin-bottom:24px}
+.account-page>.ws-header h1{margin:0 0 6px;font:600 clamp(28px,3.2vw,40px)/1.1 var(--font-display);letter-spacing:-.03em}
+.account-page>section.ws-card{position:relative;min-height:150px;margin:0;padding:28px 0 28px 328px;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none}
+.account-page>section.ws-card>*{margin-top:0;margin-bottom:12px}
+.account-page>section.ws-card>h2{position:absolute;top:28px;left:0;width:280px;margin:0;font:700 var(--text-lg)/1.4 var(--font-display);color:var(--ink)}
+.account-page>section.ws-card>h2+p{position:absolute;top:62px;left:0;width:280px;margin:0;color:var(--muted);font-size:var(--text-sm);line-height:1.6}
+.account-page>section.ws-card>:last-child{margin-bottom:0}
+.account-page .account-email{font:600 var(--text-lg) var(--font-body);color:var(--ink)}
+.account-page .account-actions{display:flex;flex-wrap:wrap;gap:8px}
+.account-page .account-actions button,.account-page .account-sessions li button{min-height:40px;padding:0 16px;border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:var(--surface);color:var(--ink);font:600 var(--text-sm) var(--font-body);cursor:pointer}
+.account-page .account-actions button:hover,.account-page .account-sessions li button:hover{border-color:var(--moss);color:var(--moss)}
+.account-page .account-sessions ul{margin:0}
+.account-page .account-sessions ul:empty{display:none}
+.account-page .account-sessions [role="status"]:empty{display:none}
+.account-page>section.account-danger{min-height:0;margin-top:24px;padding:24px 28px;border:1px solid var(--danger-line);border-radius:var(--radius-md);background:var(--danger-wash)}
+.account-page>section.account-danger>h2,.account-page>section.account-danger>h2+p{position:static;width:auto;max-width:70ch}
+.account-page>section.account-danger>h2{margin-bottom:8px}
+.account-page>section.account-danger>h2+p{margin-bottom:16px}
+.account-page>section.account-danger>h2{color:var(--danger)}
+.account-page>section.account-danger form{margin:0}
+@media (max-width:800px){
+  .account-page>section.ws-card{min-height:0;padding-left:0}
+  .account-page>section.ws-card>h2,.account-page>section.ws-card>h2+p{position:static;width:auto}
+  .account-page>section.ws-card>h2{margin-bottom:6px}
+  .account-page>section.ws-card>h2+p{margin-bottom:14px}
+  .account-page>section.account-danger{padding:20px}
+}

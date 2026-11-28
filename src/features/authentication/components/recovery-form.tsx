@@ -137,7 +137,8 @@ export function VerificationControl({ email, verified }: { email: string; verifi
 
 export function SessionManager() {
   const [sessions, setSessions] = useState<SessionRecord[]>([]); const [status, setStatus] = useState("Loading sessions...");
-  async function load() { try { const result = await (await loadAuthClient()).listSessions(); if (result.error) return setStatus(result.error.message || "Unable to load sessions."); setSessions(result.data ?? []); setStatus(""); } catch { setStatus("Unable to load sessions."); } }
+  async function load() { try { const result = await (await loadAuthClient()).listSessions(); if (result.error) return setStatus(result.error.message || "Unable to load sessions."); // Local single-user mode has no session list; never let an unexpected shape crash the account page.
+    const list = Array.isArray(result.data) ? result.data : []; setSessions(list); setStatus(list.length ? "" : "No other signed-in devices to show."); } catch { setStatus("Unable to load sessions."); } }
   // The initial provider fetch intentionally hydrates client-only session state.
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { void load(); }, []);
