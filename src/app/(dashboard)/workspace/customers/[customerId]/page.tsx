@@ -91,42 +91,36 @@ export default async function CustomerPage({
   const canDelete = organization.role === "owner" || organization.role === "admin";
 
   return (
-    <main>
-      <nav className="ws-breadcrumb" aria-label="Breadcrumb">
-        <Link className="text-link" href="/workspace/customers">Customers</Link>
-        <span aria-hidden="true"> / </span>
-        <span aria-current="page">{customer.name}</span>
-      </nav>
+    <main className="projects-page">
       <header className="ws-header projects-header">
         <div>
-          <p className="eyebrow"><span /> Customer</p>
+          <Link className="customer-back" href="/workspace/customers"><span aria-hidden="true">←</span> All customers</Link>
           <h1>{customer.name}</h1>
           <ul className="customer-contact">
             {customer.contactName && <li>{customer.contactName}</li>}
             {customer.phone && <li><a className="text-link" href={`tel:${customer.phone.replace(/[^\d+]/g, "")}`}>{customer.phone}</a></li>}
             {customer.email && <li><a className="text-link" href={`mailto:${customer.email}`}>{customer.email}</a></li>}
           </ul>
+          {customer.notes && <p className="customer-notes">{customer.notes}</p>}
         </div>
         {canEdit && (
           <div className="scenario-toolbar projects-header-actions">
-          <Link className="primary-button" href={`/workspace/studio?customer=${customer.id}`}>Start a new design</Link>
           <ProjectCreateDialog
             defaultOpen={openNew === "1"}
             buttonLabel="New empty project"
-            buttonClassName="secondary-button"
+            buttonClassName="text-link projects-empty-link"
             title={`New project for ${customer.name}`}
             description="Give it a name and choose what to plan. You can change the details later."
           >
             <NewSiteForm fixedCustomer={{ id: customer.id, name: customer.name }} />
           </ProjectCreateDialog>
+          <Link className="primary-button" href={`/workspace/studio?customer=${customer.id}`}>Start a new design</Link>
           </div>
         )}
       </header>
 
       <section className="projects-section" aria-labelledby="customer-projects-title">
-        <div className="projects-section-heading">
-          <h2 id="customer-projects-title">Projects</h2>
-        </div>
+        <h2 id="customer-projects-title" className="customer-projects-title">Projects</h2>
         <Suspense fallback={<SkeletonCards label={`Loading projects for ${customer.name}`} />}>
           <CustomerProjects
             organizationId={organization.id}
@@ -137,8 +131,8 @@ export default async function CustomerPage({
         </Suspense>
       </section>
 
-      <details className="customer-details ws-card">
-        <summary>Customer details{customer.notes ? " and notes" : ""}</summary>
+      <details className="customer-details projects-compare">
+        <summary>{canEdit ? "Edit customer details" : "Customer notes"}</summary>
         {canEdit ? (
           <>
             <CustomerForm customer={customer} />
