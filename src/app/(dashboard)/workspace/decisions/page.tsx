@@ -48,7 +48,7 @@ export default async function DecisionsPage({
   // The two jobs most people come for, then the less used tools, as a
   // Prosili style sub-menu beside one task at a time.
   const mainSections = [
-    { id: "finance", label: "Project costs", hint: "Check the costs and financing" },
+    { id: "finance", label: "Project costs", hint: "" },
   ];
   const moreSections = [
     { id: "optimize", label: "Compare system sizes", hint: "" },
@@ -66,36 +66,25 @@ export default async function DecisionsPage({
   // one instead of showing forms that are not tied to anything.
   if (!selectedScenario) {
     return (
-      <main>
+      <main className="projects-page">
         <header className="ws-header">
-          <p className="eyebrow"><span /> Project costs and tools</p>
-          <h1>Choose the option you want costs for</h1>
-          <p className="ws-muted">Project cost checks, sizing comparisons and equipment monitoring are made for one option of a project.</p>
+          <h1>Costs and tools</h1>
+          <p className="ws-muted">Pick a project to check its costs, compare system sizes or set up monitoring.</p>
         </header>
         {hasScenarios ? (
-          <ul className="settings-records" aria-label="Your options">
+          <ul className="decision-options" aria-label="Your projects">
             {summary.scenarioOptions.map((option) => {
-              const distinctSite =
-                option.siteName &&
-                option.siteName.trim().toLowerCase() !== option.name.trim().toLowerCase()
-                  ? option.siteName
-                  : null;
+              const title = option.siteName?.trim() || option.name;
+              const optionName = option.siteName && option.siteName.trim().toLowerCase() !== option.name.trim().toLowerCase() ? option.name : null;
               return (
                 <li key={option.id}>
-                  <div className="settings-record-row">
-                    <div>
-                      <Link href={`/workspace/decisions?section=${activeSection}&scenario=${encodeURIComponent(option.id)}`}>
-                        <strong>{option.name}</strong>
-                      </Link>
-                      {distinctSite ? <span className="ws-muted"> · {distinctSite}</span> : null}
-                    </div>
-                    <Link
-                      className="secondary-button"
-                      href={`/workspace/decisions?section=${activeSection}&scenario=${encodeURIComponent(option.id)}`}
-                    >
-                      Open costs &amp; tools
-                    </Link>
-                  </div>
+                  <Link href={`/workspace/decisions?section=${activeSection}&scenario=${encodeURIComponent(option.id)}`}>
+                    <span>
+                      <strong>{title}</strong>
+                      {optionName ? <small>{optionName}</small> : null}
+                    </span>
+                    <span className="decision-open">Open costs and tools <span aria-hidden="true">→</span></span>
+                  </Link>
                 </li>
               );
             })}
@@ -134,10 +123,11 @@ export default async function DecisionsPage({
 
       <header className="project-head">
         <div>
-          <p className="eyebrow">Project costs</p>
-          <h1>{selectedScenario.name}</h1>
+          <h1>{selectedScenario.siteName?.trim() || selectedScenario.name}</h1>
           <p className="ws-muted">
-            Check project costs, compare system sizes and configure equipment for this option.
+            {selectedScenario.siteName && selectedScenario.siteName.trim().toLowerCase() !== selectedScenario.name.trim().toLowerCase()
+              ? `${selectedScenario.name}. Costs, sizing comparisons and monitoring for this design.`
+              : "Costs, sizing comparisons and monitoring for this design."}
           </p>
         </div>
         {summary.scenarioOptions.length > 1 && (
