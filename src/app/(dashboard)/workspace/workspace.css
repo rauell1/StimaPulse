@@ -3417,3 +3417,28 @@ main [stop-color="#a3a39a" i]{stop-color:light-dark(#a3a39a,#6b6c64)}
 .decision-options small{color:var(--muted);font-size:var(--text-sm)}
 .decision-options .decision-open{color:var(--moss);font-size:var(--text-sm);font-weight:700}
 .delivery-page .settings-card>h2+.settings-form,.delivery-page .settings-card>h2+form{margin-top:20px}
+
+/* Project results page: figures as flat rows with thin dividers instead of nested tiles. Scoped to this page. */
+.project-page .project-panel{padding:28px 32px}
+.project-page .project-panel-head h2{font:700 var(--text-xl) var(--font-display)}
+.project-page .project-panel .result-summary dl,.project-page .project-panel .client-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:0;margin:20px 0 0;padding:20px 0 0;border-top:1px solid var(--line)}
+.project-page .project-panel .result-summary dl>div,.project-page .project-panel .client-summary>div{padding:0 20px;border:0;border-left:1px solid var(--line);border-radius:0;background:transparent}
+.project-page .project-panel .result-summary dl>div:first-child,.project-page .project-panel .client-summary>div:first-child{padding-left:0;border-left:0}
+.project-page .project-panel .result-summary dt,.project-page .project-panel .client-summary dt{color:var(--muted);font-size:var(--text-sm)}
+.project-page .project-panel .result-summary dd{margin:6px 0 0;font:400 clamp(24px,2.4vw,32px)/1.1 var(--font-serif);color:var(--ink)}
+.project-page .project-panel .result-summary dd.result-summary-empty{font:600 var(--text-md) var(--font-body);color:var(--muted)}
+.project-page .project-panel .client-summary dd{margin:6px 0 0;font:600 var(--text-2xl) var(--font-display);color:var(--ink)}
+.project-page .project-panel .result-summary .field-hint{margin:16px 0 0;color:var(--muted);font-size:var(--text-sm)}
+.project-page .project-energy-metrics{display:grid;gap:8px;margin:28px 0 0;padding:0;border:0;background:transparent;grid-template-columns:minmax(0,1fr)}
+.project-page .project-energy-metrics-group{gap:0}
+.project-page .project-energy-metrics-group h3{margin:0;color:var(--ink);font:700 var(--text-lg) var(--font-display);letter-spacing:0;text-transform:none}
+.project-page .project-energy-metrics-group .client-summary{margin-top:12px}
+@media (max-width:700px){
+  .project-page .project-panel{padding:20px}
+  .project-page .project-panel .result-summary dl,.project-page .project-panel .client-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 0}
+  .project-page .project-panel .result-summary dl>div,.project-page .project-panel .client-summary>div{padding:0 0 0 14px}
+  .project-page .project-panel .result-summary dl>div:nth-child(odd),.project-page .project-panel .client-summary>div:nth-child(odd){padding-left:0;border-left:0}
+}
+.project-page .project-energy-metrics{margin-top:36px}
+.project-page .project-panel>details.advanced-disclosure{margin:28px 0 0;padding:16px 0 0;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none}
+.project-page .project-panel>details.advanced-disclosure>summary{padding:0;color:var(--moss);font:600 var(--text-md) var(--font-body)}
