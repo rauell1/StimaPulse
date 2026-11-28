@@ -3469,3 +3469,23 @@ main [stop-color="#a3a39a" i]{stop-color:light-dark(#a3a39a,#6b6c64)}
   .report .result-summary dl>div:nth-child(odd){padding-left:0;border-left:0}
 }
 .report .result-summary .field-hint{margin:16px 0 0;color:var(--muted);font-size:var(--text-sm)}
+
+/* Proposal page: journey first, actions in one row, sticky chapter list on wide screens.
+   Layout only; the cover keeps each organization's own brand colour. */
+.proposal-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin:4px 0 20px}
+.proposal-actions .doc-toolbar{margin:0}
+.proposal-actions .proposal-downloads{flex:1 1 280px;margin:0;padding:0;border:0;text-align:right}
+.proposal-actions .proposal-downloads[open]{flex-basis:100%;text-align:left;padding-top:12px;border-top:1px solid var(--line)}
+.proposal-actions .proposal-downloads>summary{margin-left:auto}
+.proposal-actions .proposal-downloads[open]>summary{margin-left:0}
+.proposal-document-chapter{scroll-margin-top:88px}
+@media screen and (min-width:1200px){
+  .proposal-document-body{display:grid;grid-template-columns:240px minmax(0,1fr);gap:48px;align-items:start}
+  .proposal-document-body>.proposal-document-contents{position:sticky;top:80px;max-height:calc(100vh - 100px);overflow-y:auto;margin:0;padding:24px 0 0;border:0}
+  .proposal-document-body>.proposal-document-contents h2{margin:0 0 12px;font:700 var(--text-md) var(--font-display);text-transform:none;letter-spacing:0}
+  .proposal-document-body>.proposal-document-contents ol{columns:1;margin:0;padding:0 0 0 18px;font-size:var(--text-sm);color:var(--muted)}
+  .proposal-document-body>.proposal-document-contents li{padding:4px 0}
+  .proposal-document-body>.proposal-document-contents a{color:var(--ink);text-decoration:none}
+  .proposal-document-body>.proposal-document-contents a:hover{color:var(--moss);text-decoration:underline;text-underline-offset:3px}
+}
+@media print{.proposal-document-body{display:block}}
