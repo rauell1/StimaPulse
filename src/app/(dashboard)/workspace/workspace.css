@@ -3519,3 +3519,43 @@ main [stop-color="#a3a39a" i]{stop-color:light-dark(#a3a39a,#6b6c64)}
   .account-page>section.ws-card>h2+p{margin-bottom:14px}
   .account-page>section.account-danger{padding:20px}
 }
+
+/* Team page: one-row invite form, members and invitations as list rows. */
+.team-page{max-width:1080px}
+.team-page>.ws-header h1{margin:0 0 6px;font:600 clamp(28px,3.2vw,40px)/1.1 var(--font-display);letter-spacing:-.03em}
+.team-section{margin:0 0 36px}
+.team-section>h2{display:flex;align-items:center;gap:10px;margin:0 0 6px;font:700 var(--text-xl) var(--font-display)}
+.team-section>.ws-muted{margin:0 0 16px;font-size:var(--text-md)}
+.team-count{padding:1px 9px;border-radius:var(--radius-pill);background:var(--soft);color:var(--muted);font:600 var(--text-xs) var(--font-body)}
+.team-invite{padding:24px 28px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface)}
+.team-invite .plan-form fieldset{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:12px;align-items:end;margin:0;padding:0;border:0}
+.team-invite .plan-form label{display:grid;gap:6px;color:var(--ink);font:600 var(--text-sm) var(--font-body)}
+.team-page .plan-form input,.team-page .plan-form select{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line-input);border-radius:var(--radius-sm);background:var(--surface);color:var(--ink);font:var(--text-md) var(--font-body)}
+.team-invite .plan-form .primary-button{min-height:44px;white-space:nowrap}
+.team-roles{margin:14px 0 0;color:var(--muted);font-size:var(--text-sm);line-height:1.6}
+.team-list{margin:0;padding:0;list-style:none;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface);overflow:hidden}
+.team-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px 20px}
+.team-row+.team-row{border-top:1px solid var(--line)}
+.team-avatar{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;background:var(--soft);color:var(--moss);font:700 var(--text-sm) var(--font-display)}
+.team-avatar-pending{background:transparent;border:1px dashed var(--line-strong);color:var(--muted)}
+.team-who{display:grid;gap:2px;flex:1 1 220px;min-width:0}
+.team-who strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 var(--text-md) var(--font-body);color:var(--ink)}
+.team-who small{color:var(--muted);font-size:var(--text-sm)}
+.team-role-badge{padding:4px 12px;border-radius:var(--radius-pill);background:var(--soft);color:var(--ink);font:600 var(--text-sm) var(--font-body)}
+.team-role-form .plan-form fieldset,.team-invite-actions .plan-form fieldset{display:flex;align-items:center;gap:8px;margin:0;padding:0;border:0}
+.team-role-form select{min-width:170px}
+.team-page .team-row .secondary-button{min-height:40px;padding:0 16px;font-size:var(--text-sm)}
+.team-invite-actions{display:flex;align-items:center;gap:8px}
+.team-revoke .secondary-button{border-color:transparent;background:transparent;color:var(--danger)}
+.team-revoke .secondary-button:hover{border-color:var(--danger-line);background:var(--danger-wash)}
+.team-page .plan-form .auth-error,.team-page .plan-form [role="status"]{margin:6px 0 0;font-size:var(--text-sm)}
+.team-empty{padding:20px 24px;border:1px dashed var(--line-strong);border-radius:var(--radius-md)}
+@media (max-width:700px){
+  .team-invite{padding:20px}
+  .team-invite .plan-form fieldset{grid-template-columns:minmax(0,1fr)}
+  .team-row{padding:14px 16px}
+  .team-role-form,.team-invite-actions{flex-basis:100%;padding-left:56px}
+  .team-role-form select{min-width:0;flex:1}
+}
+.team-page .team-section .plan-form input,.team-page .team-section .plan-form select{background:var(--surface);border-color:var(--line-input)}
+@media (max-width:700px){.team-row>.team-role-badge{margin-left:56px}}
