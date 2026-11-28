@@ -27,14 +27,13 @@ export default async function OrganizationSettingsPage() {
   if (!org) redirect("/workspace");
 
   return (
-    <main className="workspace-content">
+    <main className="workspace-content organization-page">
       <header className="ws-header">
-        <p className="eyebrow"><span /> Settings</p>
         <h1>Organization details</h1>
-        <p className="ws-muted">Manage your organization&apos;s brand and contact information used on proposals and reports.</p>
+        <p className="ws-muted">Your name, logo, colour and contact details, as clients see them on proposals and reports.</p>
       </header>
 
-      <section className="ws-card">
+      <section>
         <OrganizationBrandingForm organization={{ name: org.name, logoUrl: org.logoUrl, brandColor: org.brandColor,
           contactEmail: org.contactEmail, websiteUrl: org.websiteUrl, address: org.address }} />
       </section>
