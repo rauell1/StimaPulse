@@ -14,7 +14,9 @@ test("customer can review equipment, alternatives, results and a branded proposa
   if (required && !configured) throw new Error("Required customer journey needs authenticated state plus E2E_REVIEW_SCENARIO_ID and E2E_REVIEW_RUN_ID for an authorized completed fixture.");
   test.skip(!configured, "Set a completed, authorized E2E project and run to verify the customer review journey.");
   const errors: string[] = []; page.on("pageerror", error => errors.push(error.message));
-  await page.goto("/workspace/equipment"); await expect(page.getByRole("heading", { name: "Your inverters, batteries and panels." })).toBeVisible();
+  await page.goto("/workspace/equipment"); await expect(page.getByRole("heading", { level: 1, name: "Equipment", exact: true })).toBeVisible();
+  // The add form opens on demand; the AI extraction panel lives in its datasheet step.
+  await page.getByRole("button", { name: "Add equipment", exact: true }).first().click();
   const extraction = page.getByRole("region", { name: "AI datasheet extraction" }); await expect(extraction).toBeVisible(); await expect(extraction.getByRole("button", { name: "Extract specifications with AI", exact: true })).toBeDisabled();
   await page.goto(`/workspace/projects/${scenarioId}/assessment`);
   await page.getByRole("button", { name: "Continue to your system", exact: true }).click();
