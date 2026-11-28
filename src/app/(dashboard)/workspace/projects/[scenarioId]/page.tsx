@@ -185,13 +185,8 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
       : null;
   const canCalculate = Boolean(scenario.draft);
   const inFlight = nextStep.kind === "calculation-in-progress" || (followed ? ["queued", "running"].includes(followed.status) : false);
-  const statusLine = hasRecommendation
-    ? "Final results are ready. Open the proposal or view the full engineering report."
-    : inFlight
-      ? "Calculating the final results. This usually takes about two minutes."
-      : canCalculate
-        ? "The design is saved. Calculate your system to generate the final simulation and proposal."
-        : "Finish the assessment in Studio so StimaPulse can recommend a system.";
+  const siteTitle = scenario.siteName?.trim() || scenario.name;
+  const optionName = scenario.siteName && scenario.siteName.trim().toLowerCase() !== scenario.name.trim().toLowerCase() ? scenario.name : null;
 
   return (
     <main className="project-page">
@@ -206,9 +201,8 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
 
       <header className="project-head">
         <div>
-          <p className="eyebrow">{scenario.siteName && scenario.siteName.trim().toLowerCase() !== scenario.name.trim().toLowerCase() ? scenario.siteName : "Project option"}</p>
-          <h1>{scenario.name}</h1>
-          <p className="ws-muted">{statusLine}</p>
+          <h1>{siteTitle}</h1>
+          {optionName && <p className="ws-muted">{optionName}</p>}
         </div>
         <div className="scenario-toolbar project-header-actions">
           <Link className="secondary-button" href={`/workspace/studio?scenario=${scenario.id}`}>
