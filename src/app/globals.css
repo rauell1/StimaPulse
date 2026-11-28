@@ -5,33 +5,35 @@
   --font-body:var(--font-inter),system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
   --font-display:var(--font-jakarta),var(--font-inter),system-ui,sans-serif;
   --font-mono:var(--font-jetbrains),ui-monospace,SFMono-Regular,Menlo,monospace;
+  /* Editorial serif accent: italic headline words and headline figures. */
+  --font-serif:Georgia,"Iowan Old Style","Times New Roman",serif;
 
   /* Brand and neutrals */
-  --ink:#0e1c17;
+  --ink:#13241f;
   --fg:var(--ink);
-  --muted:#4a5e56;
-  --line:#dce4e0;
-  --line-strong:#bfcbc5;
-  --line-input:#a9b8b1;
-  --paper:#f6f8f7;
-  --surface:#ffffff;
-  --surface-muted:#edf2ef;
-  --soft:#e8efeb;
+  --muted:#56625b;
+  --line:#e2e1d6;
+  --line-strong:#cac9bc;
+  --line-input:#8c907f;
+  --paper:#f6f5ef;
+  --surface:#fdfdfa;
+  --surface-muted:#efefe6;
+  --soft:#e9eddf;
   --wash:var(--soft);
-  --acid:#22c58b;
-  --acid-deep:#0d6141;
+  --acid:#8fb380;
+  --acid-deep:#1d4a3a;
   --lime:var(--acid);
-  --moss:#127a53;
-  --moss-tint:#127a5314;
-  --moss-ring:#127a5338;
+  --moss:#275d4a;
+  --moss-tint:#275d4a14;
+  --moss-ring:#275d4a38;
   --solar:#d98a00;
   --solar-surface:#fef5e3;
   /* Dark forest blocks (hero frames, contrast bands, auth showcase): dark in both themes. */
-  --panel:#0d1e19;
+  --panel:#1b3a2e;
   /* Emerald behind white text; --moss itself lightens in dark mode for text and lines. */
-  --moss-fill:#127a53;
+  --moss-fill:#275d4a;
   /* Text on bright emerald/acid buttons and badges, in both themes. */
-  --on-acid:#072318;
+  --on-acid:#0f2219;
   /* Chart series (src/domain/chart-palette.ts); a data palette, not brand colours. */
   --series-solar:#eda100;
   --series-battery:#1baf7a;
@@ -42,9 +44,9 @@
   --series-curtailed:#a3a39a;
 
   /* Text and lines on dark (--panel) surfaces */
-  --on-ink:#f2f7f5;
-  --on-ink-soft:#b4c6be;
-  --on-ink-muted:#8fa69d;
+  --on-ink:#f2f5f0;
+  --on-ink-soft:#b9cbbf;
+  --on-ink-muted:#a3b9ac;
   --on-ink-line:#ffffff1f;
   --on-ink-wash:#ffffff12;
 
@@ -96,30 +98,30 @@
   --radius-xl:20px;
   --radius-pill:999px;
 
-  --shadow-card:0 1px 2px rgba(14,28,23,0.04),0 10px 28px rgba(14,28,23,0.06);
+  --shadow-card:0 1px 2px rgba(19,36,31,0.04),0 8px 24px rgba(19,36,31,0.05);
 }
 
 /* Colour scheme. Follows device setting unless overridden by [data-theme]. */
 :root { color-scheme:light dark; }
 @media screen and (prefers-color-scheme:dark) {
   :root:not([data-theme="light"]) {
-    --ink:#ecf3f0;
-    --muted:#94aba2;
-    --line:#23352e;
-    --line-strong:#344d43;
-    --line-input:#446357;
-    --paper:#0a110f;
-    --surface:#111b17;
-    --surface-muted:#15211c;
-    --soft:#1a2923;
-    --acid-deep:#26b882;
-    --moss:#34d399;
-    --moss-tint:#34d3991f;
-    --moss-ring:#34d39947;
+    --ink:#ecf1ec;
+    --muted:#9aa89f;
+    --line:#25302b;
+    --line-strong:#36463e;
+    --line-input:#4f6157;
+    --paper:#0d1411;
+    --surface:#141d19;
+    --surface-muted:#18221d;
+    --soft:#1d2a24;
+    --acid-deep:#8fc4a3;
+    --moss:#7cc4a0;
+    --moss-tint:#7cc4a01f;
+    --moss-ring:#7cc4a047;
     --solar:#f5b027;
     --solar-surface:#2b210b;
-    --panel:#060d0a;
-    --moss-fill:#127a53;
+    --panel:#0a1410;
+    --moss-fill:#275d4a;
     --success:#4ade80;
     --success-surface:#0d261a;
     --warning:#fbbf24;
@@ -142,23 +144,23 @@
 }
 :root[data-theme="dark"] {
   color-scheme:dark;
-  --ink:#ecf3f0;
-  --muted:#94aba2;
-  --line:#23352e;
-  --line-strong:#344d43;
-  --line-input:#446357;
-  --paper:#0a110f;
-  --surface:#111b17;
-  --surface-muted:#15211c;
-  --soft:#1a2923;
-  --acid-deep:#26b882;
-  --moss:#34d399;
-  --moss-tint:#34d3991f;
-  --moss-ring:#34d39947;
+  --ink:#ecf1ec;
+  --muted:#9aa89f;
+  --line:#25302b;
+  --line-strong:#36463e;
+  --line-input:#4f6157;
+  --paper:#0d1411;
+  --surface:#141d19;
+  --surface-muted:#18221d;
+  --soft:#1d2a24;
+  --acid-deep:#8fc4a3;
+  --moss:#7cc4a0;
+  --moss-tint:#7cc4a01f;
+  --moss-ring:#7cc4a047;
   --solar:#f5b027;
   --solar-surface:#2b210b;
-  --panel:#060d0a;
-  --moss-fill:#127a53;
+  --panel:#0a1410;
+  --moss-fill:#275d4a;
   --success:#4ade80;
   --success-surface:#0d261a;
   --warning:#fbbf24;
@@ -184,28 +186,28 @@
 .theme-light {
   color-scheme:light;
   color:var(--ink);
-  --ink:#0e1c17;
+  --ink:#13241f;
   --fg:var(--ink);
-  --muted:#4a5e56;
-  --line:#dce4e0;
-  --line-strong:#bfcbc5;
-  --line-input:#a9b8b1;
-  --paper:#f6f8f7;
-  --surface:#ffffff;
-  --surface-muted:#edf2ef;
-  --soft:#e8efeb;
+  --muted:#56625b;
+  --line:#e2e1d6;
+  --line-strong:#cac9bc;
+  --line-input:#8c907f;
+  --paper:#f6f5ef;
+  --surface:#fdfdfa;
+  --surface-muted:#efefe6;
+  --soft:#e9eddf;
   --wash:var(--soft);
-  --acid:#22c58b;
-  --acid-deep:#0d6141;
+  --acid:#8fb380;
+  --acid-deep:#1d4a3a;
   --lime:var(--acid);
-  --moss:#127a53;
-  --moss-tint:#127a5314;
-  --moss-ring:#127a5338;
+  --moss:#275d4a;
+  --moss-tint:#275d4a14;
+  --moss-ring:#275d4a38;
   --solar:#d98a00;
   --solar-surface:#fef5e3;
-  --panel:#0d1e19;
-  --moss-fill:#127a53;
-  --on-acid:#072318;
+  --panel:#1b3a2e;
+  --moss-fill:#275d4a;
+  --on-acid:#0f2219;
   --series-solar:#eda100;
   --series-battery:#1baf7a;
   --series-grid:#2a78d6;
@@ -213,9 +215,9 @@
   --series-export:#6250d6;
   --series-unserved:#e34948;
   --series-curtailed:#a3a39a;
-  --on-ink:#f2f7f5;
-  --on-ink-soft:#b4c6be;
-  --on-ink-muted:#8fa69d;
+  --on-ink:#f2f5f0;
+  --on-ink-soft:#b9cbbf;
+  --on-ink-muted:#a3b9ac;
   --on-ink-line:#ffffff1f;
   --on-ink-wash:#ffffff12;
   --success:#157347;
@@ -228,7 +230,7 @@
   --danger-wash:#b423180d;
   --info:#0369a1;
   --info-surface:#e0f2fe;
-  --shadow-card:0 1px 2px rgba(14,28,23,0.04),0 10px 28px rgba(14,28,23,0.06);
+  --shadow-card:0 1px 2px rgba(19,36,31,0.04),0 8px 24px rgba(19,36,31,0.05);
 }
 @media print { :root { color-scheme:light; } }
 * { box-sizing:border-box; }

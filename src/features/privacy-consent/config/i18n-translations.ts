@@ -71,7 +71,7 @@ export interface TranslationDictionary {
 
 const DEFAULT_EN: TranslationDictionary = {
   bannerTitle: "We value your privacy",
-  bannerDescription: "We use cookies and similar technologies to enhance your experience, analyze site usage, and deliver personalized content in compliance with GDPR and CCPA regulations.",
+  bannerDescription: "We use essential cookies to run the site. With your permission, we also use analytics and marketing cookies.",
   acceptAll: "Accept All",
   rejectAll: "Reject Non-Essential",
   customize: "Customize Preferences",
