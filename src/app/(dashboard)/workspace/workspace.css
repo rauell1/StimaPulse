@@ -619,7 +619,7 @@ html:has(.workspace-page),body:has(.workspace-page){overflow-x:clip}
 .workspace-breadcrumbs li+li:before{content:"/";margin-right:7px;color:#91a099}
 .workspace-breadcrumbs a:hover,.workspace-breadcrumbs a:focus-visible{color:var(--moss)}
 .workspace-breadcrumbs [aria-current="page"]{color:var(--ink)}
-.project-journey { display:grid; grid-template-columns:repeat(auto-fit,minmax(max-content,1fr)); gap:8px; margin:0; padding:8px; overflow-x:auto; border:1px solid var(--line); border-radius:var(--radius-md); background:var(--surface); scrollbar-width:thin }
+.project-journey { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(max-content,1fr); gap:8px; margin:0; padding:8px; overflow-x:auto; border:1px solid var(--line); border-radius:var(--radius-md); background:var(--surface); scrollbar-width:thin }
 .project-journey a,.project-journey span { white-space:nowrap; padding:10px 14px; border-radius:var(--radius-sm); color:var(--muted); font-size:var(--text-xs); font-weight:700; text-align:center }
 .project-journey .active { background:var(--panel); color:var(--on-ink) }
 .project-journey .unavailable { opacity:.5; cursor:not-allowed }
@@ -3380,3 +3380,40 @@ main [stop-color="#a3a39a" i]{stop-color:light-dark(#a3a39a,#6b6c64)}
 .projects-header-actions .projects-empty-link{min-height:44px;padding:0 8px;border:0;background:none;color:var(--moss);font:600 var(--text-md) var(--font-body);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .projects-page .projects-compare{margin-top:0;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;padding:20px 0}
 .projects-page .projects-compare>summary{color:var(--moss);font-size:var(--text-md)}
+
+/* Costs and tools: one calm two-column form grid with sentence-case labels. Scoped to this page. */
+.delivery-page .project-head h1{margin:0 0 6px;font:600 clamp(28px,3.2vw,40px)/1.1 var(--font-display);letter-spacing:-.03em}
+.delivery-page .settings-card{padding:28px 32px}
+.delivery-page .settings-card>.eyebrow{display:none}
+.delivery-page .settings-card h2{margin:0 0 6px;font:700 var(--text-2xl) var(--font-display)}
+.delivery-page .settings-card>.ws-muted{margin:0 0 20px;font-size:var(--text-md);max-width:70ch}
+.delivery-page .settings-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px;align-items:end}
+.delivery-page .settings-form>fieldset,.delivery-page .settings-form>details,.delivery-page .settings-form>div,.delivery-page .settings-form>p,.delivery-page .settings-form>.settings-form-error,.delivery-page .settings-form>h3,.delivery-page .settings-form>label:has(>input[type="checkbox"]){grid-column:1/-1}
+.delivery-page .settings-form fieldset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px;align-items:end;min-width:0;margin:0;padding:20px 0 0;border:0;border-top:1px solid var(--line)}
+.delivery-page .settings-form fieldset>legend{float:left;width:100%;margin:0 0 4px;padding:0;font:700 var(--text-lg) var(--font-display);color:var(--ink)}
+.delivery-page .settings-form fieldset>p,.delivery-page .settings-form fieldset>label:has(>input[type="checkbox"]),.delivery-page .settings-form fieldset>div{grid-column:1/-1}
+.delivery-page .settings-form label{display:grid;gap:6px;min-width:0;color:var(--ink);font:600 var(--text-sm) var(--font-body);letter-spacing:0;text-transform:none}
+.delivery-page .settings-form label:has(>input[type="checkbox"]){display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:var(--radius-sm);background:var(--soft);font-weight:400}
+.delivery-page .settings-form input[type="checkbox"]{flex:none;width:18px;height:18px;min-height:0;margin:2px 0 0;padding:0;accent-color:var(--moss)}
+.delivery-page .settings-form input:not([type="checkbox"]),.delivery-page .settings-form select{background:var(--surface);border-color:var(--line-input)}
+.delivery-page .settings-form .field-hint{margin:0;color:var(--muted);font-size:var(--text-sm)}
+.delivery-page .settings-form>.primary-button{grid-column:1/-1;justify-self:start}
+.delivery-page .settings-records{margin-top:24px}
+@media (max-width:700px){
+  .delivery-page .settings-card{padding:20px}
+  .delivery-page .settings-form,.delivery-page .settings-form fieldset{grid-template-columns:minmax(0,1fr)}
+  .delivery-page .settings-form>.primary-button{justify-self:stretch}
+  .delivery-layout{grid-template-columns:minmax(0,1fr)}
+  .delivery-layout .delivery-toc{position:static;display:flex;flex-wrap:nowrap;overflow-x:auto}
+  .delivery-layout .delivery-toc a{flex:none;white-space:nowrap}
+  .delivery-layout .delivery-toc a small,.delivery-layout .delivery-toc-label{display:none}
+}
+/* Option picker: one white list of projects. */
+.decision-options{margin:24px 0 0;padding:0;list-style:none;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface);overflow:hidden}
+.decision-options li+li{border-top:1px solid var(--line)}
+.decision-options a{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px;padding:18px 24px;color:var(--ink);text-decoration:none}
+.decision-options a:hover{background:var(--soft)}
+.decision-options strong{display:block;font:700 var(--text-lg) var(--font-display)}
+.decision-options small{color:var(--muted);font-size:var(--text-sm)}
+.decision-options .decision-open{color:var(--moss);font-size:var(--text-sm);font-weight:700}
+.delivery-page .settings-card>h2+.settings-form,.delivery-page .settings-card>h2+form{margin-top:20px}
