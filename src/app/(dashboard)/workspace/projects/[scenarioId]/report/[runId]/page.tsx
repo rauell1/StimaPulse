@@ -103,19 +103,6 @@ export default async function ReportPage({
 
   return (
     <main className="report">
-      <DocumentToolbar
-        primary={{ label: "Open proposal", href: `/workspace/projects/${scenarioId}/proposal/${run.id}` }}
-        items={[
-          { label: "Download Word", href: `/api/runs/${run.id}/export/docx`, download: true },
-          { label: "Download PDF", href: `/api/runs/${run.id}/export/pdf`, download: true },
-          { label: "Download data (JSON)", href: `/api/runs/${run.id}/export`, download: true },
-          { label: "Project costs & tools", href: `/workspace/decisions?scenario=${encodeURIComponent(scenarioId)}` },
-          { label: "Ask StimaPulse AI about this report", href: `?ai=true&run=${run.id}`, scroll: false },
-          { label: "Back to the project", href: `/workspace/projects/${scenarioId}` },
-        ]}
-        extra={<PrintReportButton />}
-      />
-      <DocumentExportControls runId={run.id} />
       <FoldSectionsOnPhone />
 
       <div className="no-print">
@@ -149,7 +136,20 @@ export default async function ReportPage({
       )}
 
       <header className="report-head">
-        <p className="eyebrow">{run.authority === "authoritative" ? "Final assessment" : "Quick estimate"}</p>
+        <div className="report-head-row">
+          <p className="eyebrow">{run.authority === "authoritative" ? "Final assessment" : "Quick estimate"}</p>
+        <DocumentToolbar
+          primary={<a className="primary-button" href={`/api/runs/${run.id}/export/pdf`} download>Download PDF</a>}
+          items={[
+            { label: "Download Word", href: `/api/runs/${run.id}/export/docx`, download: true },
+            { label: "Download data (JSON)", href: `/api/runs/${run.id}/export`, download: true },
+            { label: "Project costs & tools", href: `/workspace/decisions?scenario=${encodeURIComponent(scenarioId)}` },
+            { label: "Ask StimaPulse AI about this report", href: `?ai=true&run=${run.id}`, scroll: false },
+            { label: "Back to the project", href: `/workspace/projects/${scenarioId}` },
+          ]}
+          extra={<PrintReportButton />}
+        />
+        </div>
         <h1>Your system report</h1>
         <p className="report-head-line">{optionLabel(run.siteName, run.scenarioName)} · calculated {run.completedAt?.toISOString().slice(0, 10) ?? "-"}</p>
         <p className="report-head-summary">
@@ -170,6 +170,11 @@ export default async function ReportPage({
           </Link>
         </div>
       </aside>
+
+      <details className="report-downloads no-print">
+        <summary>Spreadsheets and report sections</summary>
+        <DocumentExportControls runId={run.id} />
+      </details>
 
       <ResultsDashboard inputs={inputs} outputs={outputs} />
       <DispatchHeatmap inputs={inputs} outputs={outputs} />
