@@ -35,7 +35,7 @@ export async function ProposalDocument({ model, hero, figureSrc }: {
 }) {
   const figures = figureSrc ? null : await renderDocumentFigures(model);
   const image = (id: string, alt: string) => <Image src={figureSrc ? figureSrc(id) : `data:image/png;base64,${Buffer.from(figures!.get(id)!).toString("base64")}`} alt={alt} width={1400} height={780} unoptimized loading="lazy" className="proposal-document-figure" />;
-  const chapter = (section: DocumentSection, n: number) => <section id={n < 4 ? `chapter-${n + 1}` : undefined} className="proposal-document-chapter" key={section.title}>
+  const chapter = (section: DocumentSection, n: number) => <section id={`chapter-${n + 1}`} className="proposal-document-chapter" key={section.title}>
     <p className="eyebrow">Chapter {String(n + 1).padStart(2, "0")}</p>
     <h2>{section.title}</h2>
     {section.paragraphs?.map((paragraph, k) => <p key={k}>{paragraph}</p>)}
@@ -64,10 +64,13 @@ export async function ProposalDocument({ model, hero, figureSrc }: {
       </> : <div className="proposal-hero-kpis">{model.highlights?.map(h => <strong key={h.label}>{h.label}: {h.value}</strong>)}</div>}
     </header>
     <p className="report-preview-banner" role="note">{model.statusMessage}</p>
-    <section className="proposal-document-contents" aria-label="Proposal contents">
-      <h2>Inside this proposal</h2>
-      <ol>{model.sections.map((section, n) => <li key={section.title}><a href={`#chapter-${n + 1}`}>{section.title}</a></li>)}</ol>
-    </section>
-    {model.sections.map((section, n) => chapter(section, n))}
+    {/* On wide screens the contents stay in view beside the chapters; on phones and in print they come first. */}
+    <div className="proposal-document-body">
+      <section className="proposal-document-contents" aria-label="Proposal contents">
+        <h2>Inside this proposal</h2>
+        <ol>{model.sections.map((section, n) => <li key={section.title}><a href={`#chapter-${n + 1}`}>{section.title}</a></li>)}</ol>
+      </section>
+      <div className="proposal-document-chapters">{model.sections.map((section, n) => chapter(section, n))}</div>
+    </div>
   </article>;
 }

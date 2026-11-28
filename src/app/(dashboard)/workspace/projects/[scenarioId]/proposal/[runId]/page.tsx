@@ -64,27 +64,32 @@ export default async function ProposalPage({
   };
   const readiness = videoReadiness(run);
   return <main className="report proposal-report">
-    <DocumentToolbar
-      primary={<ShareProposalButton title={model.title} />}
-      secondary={
-        <ShareToWhatsAppButton
-          title={model.title}
-          figures={hero.figures}
-          chips={hero.chips}
-        />
-      }
-      items={[
-        { label: "Download Word", href: `/api/runs/${run.id}/export/docx${querySuffix}`, download: true },
-        { label: "Download PDF", href: `/api/runs/${run.id}/export/pdf${querySuffix}`, download: true },
-        { label: "Your system report", href: `/workspace/projects/${scenarioId}/report/${run.id}` },
-        { label: "Project costs & tools", href: `/workspace/decisions?scenario=${encodeURIComponent(scenarioId)}` },
-        { label: "Ask StimaPulse AI about this proposal", href: `?ai=true&run=${run.id}`, scroll: false },
-        { label: "Back to the project", href: `/workspace/projects/${scenarioId}` },
-      ]}
-      extra={<PrintReportButton />}
-    />
-    <DocumentExportControls runId={run.id} initialOptions={options} syncUrl />
     <div className="no-print"><ProjectJourney scenarioId={scenarioId} projectName={run.scenarioName} siteName={run.siteName} stage="proposal" proposalRunId={run.id} /></div>
+    <div className="proposal-actions no-print">
+      <DocumentToolbar
+        primary={<ShareProposalButton title={model.title} />}
+        secondary={
+          <ShareToWhatsAppButton
+            title={model.title}
+            figures={hero.figures}
+            chips={hero.chips}
+          />
+        }
+        items={[
+          { label: "Download Word", href: `/api/runs/${run.id}/export/docx${querySuffix}`, download: true },
+          { label: "Download PDF", href: `/api/runs/${run.id}/export/pdf${querySuffix}`, download: true },
+          { label: "Your system report", href: `/workspace/projects/${scenarioId}/report/${run.id}` },
+          { label: "Project costs & tools", href: `/workspace/decisions?scenario=${encodeURIComponent(scenarioId)}` },
+          { label: "Ask StimaPulse AI about this proposal", href: `?ai=true&run=${run.id}`, scroll: false },
+          { label: "Back to the project", href: `/workspace/projects/${scenarioId}` },
+        ]}
+        extra={<PrintReportButton />}
+      />
+      <details className="report-downloads proposal-downloads">
+        <summary>Spreadsheets and proposal sections</summary>
+        <DocumentExportControls runId={run.id} initialOptions={options} syncUrl />
+      </details>
+    </div>
     {proposalVideosEnabled() ? <ProposalVideoPanel runId={run.id} blockedReason={readiness.ready ? null : readiness.reason} /> : null}
     <ProposalDocument model={model} hero={hero} figureSrc={(id) => `/api/runs/${run.id}/figures/${encodeURIComponent(id)}?c=${model.color}`} />
   </main>;
