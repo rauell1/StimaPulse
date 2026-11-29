@@ -100,7 +100,8 @@ export function PublicShell({ children, tone = "calm" }: { children: ReactNode; 
           </nav>
           <div className="site-footer-base">
             <p>&copy; {year} StimaPulse. All rights reserved.</p>
-            <p>
+            {/* data-nosnippet: keep this legal notice out of search result descriptions. */}
+            <p data-nosnippet>
               StimaPulse provides planning and decision-support software.
               Site surveys, electrical protection studies, stamped designs,
               installation, and commissioning remain the responsibility of

@@ -8,7 +8,7 @@ import { JsonLd, absoluteUrl } from "@/features/marketing/structured-data";
 import styles from "@/features/marketing/public.module.css";
 
 const title = "Solar in Kenya by county: sun hours, system size and savings";
-const description = "Solar, battery backup and EV charging planning for all 47 Kenyan counties, with each county's monthly solar resource, typical system output and a free calculator.";
+const description = "StimaPulse solar, battery backup and EV charging planning for all 47 Kenyan counties, with each county's monthly solar resource, typical system output and a free calculator.";
 
 export const metadata: Metadata = pageMetadata({
   title, description, path: "/solar",

@@ -3,7 +3,7 @@ import { GuidePage, type Faq } from "@/features/marketing/components/guide-page"
 import { pageMetadata } from "@/features/marketing/metadata";
 
 const title = "Commercial and industrial solar in Kenya";
-const description = "Plan commercial and industrial (C&I) solar for factories, offices, hotels, hospitals and campuses in Kenya: demand charges, time-of-use tariffs, payback and proposals.";
+const description = "Plan commercial and industrial (C&I) solar for factories, offices, hotels, hospitals and campuses in Kenya with StimaPulse: demand charges, time-of-use tariffs, payback and proposals.";
 
 export const metadata: Metadata = pageMetadata({
   title, description, path: "/commercial-solar",
