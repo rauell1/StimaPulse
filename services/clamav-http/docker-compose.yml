@@ -1,0 +1,44 @@
+services:
+  clamav:
+    image: clamav/clamav:stable
+    restart: unless-stopped
+    volumes:
+      - clamav-db:/var/lib/clamav
+    healthcheck:
+      test: ["CMD", "clamdcheck.sh"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 120s
+
+  scanner-api:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      clamav:
+        condition: service_healthy
+    environment:
+      PORT: "8080"
+      CLAMD_HOST: "clamav"
+      CLAMD_PORT: "3310"
+      MALWARE_SCAN_HTTP_TOKEN: "${MALWARE_SCAN_HTTP_TOKEN:?Set a 64+ char secret in .env}"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - scanner-api
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SCANNER_DOMAIN: "${SCANNER_DOMAIN:?Set SCANNER_DOMAIN e.g. scanner.stimapulse.com in .env}"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  clamav-db:
+  caddy-data:
+  caddy-config:

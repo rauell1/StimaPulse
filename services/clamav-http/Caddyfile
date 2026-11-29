@@ -1,0 +1,3 @@
+{$SCANNER_DOMAIN} {
+  reverse_proxy scanner-api:8080
+}

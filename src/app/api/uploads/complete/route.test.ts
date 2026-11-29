@@ -2,6 +2,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 const m = vi.hoisted(() => ({ context: vi.fn(), head: vi.fn(), db: vi.fn() }));
 // These tests cover the scanner flow; the scanning-disabled release is tested in
 // src/lib/uploads/release-unscanned.test.ts.
+vi.mock("@/lib/uploads/http-scanner", () => ({ httpScannerEnabled: () => false, scanUploadedAsset: async () => undefined }));
 vi.mock("@/lib/uploads/release-unscanned", () => ({ scanningEnabled: () => true, releaseWithoutScan: async () => undefined }));
 vi.mock("@/features/workspace/queries", () => ({ getWorkspaceContext: m.context }));
 vi.mock("@vercel/blob", () => ({ head: m.head }));

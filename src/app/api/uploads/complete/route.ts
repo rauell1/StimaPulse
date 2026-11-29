@@ -9,6 +9,7 @@ import { getWorkspaceContext } from "@/features/workspace/queries";
 import { logger } from "@/lib/observability/logger";
 import { AI_DATA_USE_ATTESTATION, uploadAssetSchema } from "@/features/uploads/schemas";
 import { z } from "zod";
+import { httpScannerEnabled, scanUploadedAsset } from "@/lib/uploads/http-scanner";
 import { releaseWithoutScan, scanningEnabled } from "@/lib/uploads/release-unscanned";
 
 
@@ -69,9 +70,8 @@ export async function POST(request: Request): Promise<NextResponse> {
     if (!assetId) throw new Error("Asset record was not created");
 
     logger.info("asset upload completed", { assetId, org: context.organization.id });
-    // Pending asset rows are claimed by the real scanner before analysis; while
-    // scanning is disabled they are released without a scan.
-    if (!scanningEnabled()) after(() => releaseWithoutScan(assetId));
+    if (httpScannerEnabled()) after(() => scanUploadedAsset(assetId));
+    else if (!scanningEnabled()) after(() => releaseWithoutScan(assetId));
     return NextResponse.json({ assetId });
   } catch (error) {
     logger.error("failed to finalize upload", {

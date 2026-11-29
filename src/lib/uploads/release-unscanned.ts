@@ -7,16 +7,15 @@ import { claimDocumentAnalysis, executeDocumentAnalysis } from "@/lib/jobs/docum
 import { logger } from "@/lib/observability/logger";
 import { get } from "@/lib/storage/blob-compat";
 import { UNSCANNED_STATUS } from "@/lib/uploads/scan-policy";
+import { httpScannerEnabled } from "@/lib/uploads/http-scanner";
 
 /**
- * Malware scanning runs only when the PC scan worker is configured
- * (MALWARE_SCAN_WORKER_TOKEN). The owner disabled it on 2026-11-25, so uploads
- * are released without a scan: see docs/MALWARE_SCAN_WORKER.md. Setting the
- * token again turns scanning back on for new uploads.
+ * Malware scanning runs when either the push-on-upload HTTP scanner
+ * (MALWARE_SCAN_HTTP_URL + MALWARE_SCAN_HTTP_TOKEN) or the legacy worker token
+ * (MALWARE_SCAN_WORKER_TOKEN) is configured.
  */
 export function scanningEnabled(): boolean {
-  // Same rule as MALWARE_SCAN_WORKER_TOKEN in src/lib/config/env.ts (64+ characters).
-  return (process.env.MALWARE_SCAN_WORKER_TOKEN ?? "").length >= 64;
+  return httpScannerEnabled() || (process.env.MALWARE_SCAN_WORKER_TOKEN ?? "").length >= 64;
 }
 
 /**

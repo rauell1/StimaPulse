@@ -88,6 +88,8 @@ const serverEnvSchema = z.object({
   QSTASH_NEXT_SIGNING_KEY: z.string().min(1).optional(),
   REPORT_ARTIFACTS_MODE: z.enum(["dynamic", "blob"]).default("dynamic"),
   MALWARE_SCAN_WORKER_TOKEN: z.string().min(64).optional(),
+  MALWARE_SCAN_HTTP_URL: z.string().url().optional(),
+  MALWARE_SCAN_HTTP_TOKEN: z.string().min(64).optional(),
   BLOB_READ_WRITE_TOKEN: z.string().min(1).optional(),
   // S3-compatible object storage (src/lib/storage/object-storage.ts). Declared
   // here so the report rule below can see whether it is configured.

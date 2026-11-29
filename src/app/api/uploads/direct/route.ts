@@ -11,6 +11,7 @@ import { createInMemoryRateLimiter } from "@/lib/security/rate-limit";
 import { QuotaExceeded, quotaFailure, reserveUsage } from "@/lib/security/reservations";
 import { objectStorageConfigured, putObject } from "@/lib/storage/object-storage";
 import { uploadPrefix } from "@/lib/uploads/ownership";
+import { httpScannerEnabled, scanUploadedAsset } from "@/lib/uploads/http-scanner";
 import { releaseWithoutScan, scanningEnabled } from "@/lib/uploads/release-unscanned";
 
 /**
@@ -77,9 +78,10 @@ export async function POST(request: Request): Promise<NextResponse> {
     if (!assetId) throw new Error("Asset record was not created");
 
     logger.info("asset upload completed", { assetId, org: organizationId, storage: "object-storage" });
-    // Pending asset rows are claimed by the real scanner before analysis; while
-    // scanning is disabled they are released without a scan.
-    if (!scanningEnabled()) after(() => releaseWithoutScan(assetId));
+    // Push-on-upload HTTP scanner runs only when configured; otherwise release
+    // unscanned if no scanner is active.
+    if (httpScannerEnabled()) after(() => scanUploadedAsset(assetId));
+    else if (!scanningEnabled()) after(() => releaseWithoutScan(assetId));
     return NextResponse.json({ assetId, pathname: objectKey, url: objectKey });
   } catch (error) {
     logger.error("direct upload failed", { error: error instanceof Error ? error.message : "unknown" });
