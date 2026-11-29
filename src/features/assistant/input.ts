@@ -10,6 +10,18 @@ const stepStartPartSchema = z.object({
   type: z.literal("step-start"),
 });
 
+// Reasoning models (e.g. NVIDIA Nemotron) emit `reasoning` parts in AI SDK v7
+// that `useChat` echoes back in assistant history on follow-up turns.
+const reasoningPartSchema = z.object({
+  type: z.literal("reasoning"),
+  text: z.string().max(16000),
+  state: z.enum(["streaming", "done"]).optional(),
+}).passthrough();
+
+const sourcePartSchema = z.object({
+  type: z.enum(["source-url", "source-document"]),
+}).passthrough();
+
 // Tool UI parts returned by AI SDK v7 (e.g. `tool-calculateSolarBessSystem`)
 // are echoed back in assistant history on subsequent turns by `useChat`.
 const toolUiPartSchema = z.object({
@@ -40,7 +52,7 @@ const userMessageSchema = z.object({
 const assistantMessageSchema = z.object({
   id: z.string().max(200).optional(),
   role: z.literal("assistant"),
-  parts: z.array(z.union([textPartSchema, stepStartPartSchema, toolUiPartSchema])).max(24).optional(),
+  parts: z.array(z.union([textPartSchema, reasoningPartSchema, stepStartPartSchema, toolUiPartSchema, sourcePartSchema])).max(48).optional(),
   content: z.string().max(8000).optional(),
 }).refine(
   (message) =>
@@ -48,6 +60,7 @@ const assistantMessageSchema = z.object({
       message.parts?.some(
         (part) =>
           (part.type === "text" && typeof part.text === "string" && part.text.length > 0) ||
+          (part.type === "reasoning" && typeof part.text === "string" && part.text.length > 0) ||
           part.type.startsWith("tool-") ||
           part.type === "dynamic-tool",
       ) ||

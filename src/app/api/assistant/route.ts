@@ -96,7 +96,12 @@ export async function POST(request: Request): Promise<Response> {
   try { raw = JSON.parse(await readBoundedText(request, 65536)); }
   catch (error) { return Response.json({ error: "Invalid or oversized assistant request" }, { status: error instanceof RequestBodyError ? error.status : 400 }); }
   const parsed = requestSchema.safeParse(raw);
-  if (!parsed.success) return Response.json({ error: "Invalid assistant request" }, { status: 400 });
+  if (!parsed.success) {
+    logger.warn("invalid assistant request", {
+      issues: parsed.error.issues.slice(0, 5).map((issue) => ({ path: issue.path.join("."), code: issue.code })),
+    });
+    return Response.json({ error: "Invalid assistant request" }, { status: 400 });
+  }
 
   let selectedRun = parsed.data.preview
     ? `Non-authoritative planning preview of the design currently on the user's screen. Energy figures are per year. Money fields ending in Major are whole units of the stated currency. Use these figures to answer directly, including whether the design pays back, and never invent a figure that is not here. Explain it as an estimate and never call it measured, forecast or decision-grade data: ${JSON.stringify(parsed.data.preview)}`

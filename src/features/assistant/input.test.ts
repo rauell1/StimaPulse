@@ -13,6 +13,7 @@ it("accepts follow-up turns containing prior assistant tool invocation parts and
       role: "assistant",
       parts: [
         { type: "step-start" },
+        { type: "reasoning", text: "Checking Nairobi peak sun hours and load profile.", state: "done" },
         {
           type: "tool-calculateSolarBessSystem",
           toolCallId: "call_123",
