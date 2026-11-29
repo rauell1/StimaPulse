@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { logger } from "@/lib/observability/logger";
 import { fetchStimaTracker, fetchStimaTrackerHistoric } from "./stimatracker-scan";
 import { parseStimaTracker, parseStimaTrackerMonthly, TariffSourceError, type KplcSnapshot, type MonthlySurcharges } from "./stimatracker-parser";
 
@@ -42,6 +43,11 @@ export async function syncKplcTariffs(
         : "Base electricity prices checked. Monthly adjustments retain their previous dated values." };
   } catch (error) {
     const code = error instanceof TariffSourceError ? error.code : "scan_failed";
+    logger.error("kplc tariff sync failed", {
+      runId,
+      code,
+      message: error instanceof Error ? error.message : String(error),
+    });
     await store.fail(runId, code);
     throw new TariffSourceError(code);
   }

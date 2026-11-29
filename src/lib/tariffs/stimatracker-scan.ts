@@ -7,8 +7,13 @@ const MAX_BYTES = 1_000_000;
 
 export async function fetchStimaTracker(fetcher: typeof fetch = fetch, url = STIMATRACKER_URL) {
   const response = await fetcher(url, {
-    redirect: "error", cache: "no-store", signal: AbortSignal.timeout(20_000),
-    headers: { Accept: "text/html", "User-Agent": "StimaPulse-TariffMonitor/1.0" },
+    redirect: "error",
+    signal: AbortSignal.timeout(20_000),
+    headers: {
+      Accept: "text/html",
+      "Cache-Control": "no-cache",
+      "User-Agent": "StimaPulse-TariffMonitor/1.0",
+    },
   });
   if (!response.ok) throw new TariffSourceError("source_unavailable");
   if (!response.headers.get("content-type")?.includes("text/html")) throw new TariffSourceError("source_format_invalid");
@@ -16,16 +21,20 @@ export async function fetchStimaTracker(fetcher: typeof fetch = fetch, url = STI
   const reader = response.body.getReader();
   const chunks: Uint8Array[] = [];
   let size = 0;
+  let finished = false;
   try {
     while (true) {
       const { done, value } = await reader.read();
-      if (done) break;
+      if (done) {
+        finished = true;
+        break;
+      }
       size += value.byteLength;
       if (size > MAX_BYTES) throw new Error("Source too large");
       chunks.push(value);
     }
   } finally {
-    await reader.cancel();
+    if (!finished) await reader.cancel().catch(() => undefined);
   }
   return Buffer.concat(chunks).toString("utf8");
 }
