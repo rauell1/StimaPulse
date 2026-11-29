@@ -35,35 +35,40 @@ export default async function SubscriptionPage() {
   const remaining = Math.max(0, allowance.calculationsPerMonth - used);
 
   return (
-    <main className="subscription-page">
-      <header className="ws-header">
-        <p className="eyebrow"><span /> Open Source Edition</p>
-        <h1>Workspace usage</h1>
-        <p className="ws-muted">
-          StimaPulse is free and open source. Every engineering, simulation, finance, optimization, and proposal export feature is unlocked for {org.name}.
-        </p>
+    <main className="usage-page">
+      <header className="usage-head">
+        <h1>Workspace <em>usage</em></h1>
+        <p>StimaPulse is free and open source. Every feature is unlocked for {org.name}.</p>
       </header>
-      <section className="subscription-summary" aria-label="Workspace edition">
-        <div>
-          <p className="subscription-label">Edition</p>
-          <h2>{allowance.name}</h2>
-          <p className="subscription-org">{org.name}</p>
-          <p className="ws-muted">
-            Full access to 8,760-hour chronological simulations, Word (.docx) and PDF client proposals, Excel workbooks, project finance, optimization studies, and team collaboration.
-          </p>
+
+      <section className="usage-figures" aria-label="Calculations">
+        <div className="usage-figure is-main">
+          <span>Calculations this month</span>
+          <strong>{used.toLocaleString("en-GB")}</strong>
+          <meter aria-label="Calculations used this month" min={0} max={allowance.calculationsPerMonth} value={used} />
+          <small>{remaining.toLocaleString("en-GB")} of {allowance.calculationsPerMonth.toLocaleString("en-GB")} left</small>
         </div>
-        <div>
-          <p className="subscription-label">Calculations this month</p>
-          <p className="subscription-usage"><strong>{used}</strong> run ({remaining} remaining)</p>
-          <meter className="subscription-meter" aria-label="Calculations remaining this month" min={0} max={allowance.calculationsPerMonth} value={remaining} />
-          <p className="ws-muted">
-            {daily} run today (safety cap {allowance.calculationsPerDay}/day). Counter resets {date(nextMonth())}.
-          </p>
+        <div className="usage-figure">
+          <span>Today</span>
+          <strong>{daily}</strong>
+          <small>Safety cap {allowance.calculationsPerDay} a day</small>
+        </div>
+        <div className="usage-figure">
+          <span>Counter resets</span>
+          <strong className="is-date">{date(nextMonth())}</strong>
+          <small>Unused runs do not carry over</small>
         </div>
       </section>
-      <p className="subscription-note">
-        Live previews in Design Studio never consume calculation counters. Authoritative 8,760-hour runs are cached and can be reopened or exported to Word, PDF, Excel, and CSV as many times as needed.
-      </p>
+
+      <section className="usage-rows" aria-labelledby="usage-edition-title">
+        <h2 id="usage-edition-title">Your edition</h2>
+        <dl>
+          <div><dt>Edition</dt><dd>{allowance.name}<small>{org.name}</small></dd></div>
+          <div><dt>Included</dt><dd>8,760-hour simulations, Word and PDF proposals, Excel workbooks, project finance, optimization studies and team collaboration.</dd></div>
+          <div><dt>What counts</dt><dd>Only authoritative 8,760-hour runs. Live previews in Design Studio are free, and saved runs can be reopened or exported to Word, PDF, Excel and CSV as often as you like.</dd></div>
+        </dl>
+      </section>
+
       <Link className="text-link" href="/workspace/projects">Back to projects</Link>
     </main>
   );
