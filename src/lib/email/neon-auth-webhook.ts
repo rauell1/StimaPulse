@@ -32,7 +32,11 @@ async function signingKey(url: string, kid: string) {
     refreshUrl = url; refreshNotBefore = Date.now() + 5_000;
     pending = (async () => {
       try {
-        const response = await fetch(url, { signal: AbortSignal.timeout(3_000), redirect: "error", cache: "no-store" });
+        const response = await fetch(url, {
+          signal: AbortSignal.timeout(3_000),
+          redirect: "manual",
+          headers: { "Cache-Control": "no-cache" },
+        });
         if (!response.ok) throw new Error();
         const data = keysSchema.parse(await response.json());
         const keys = data.keys.flatMap(key => { const parsed = keySchema.safeParse(key); return parsed.success ? [parsed.data] : []; });

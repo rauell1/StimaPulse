@@ -7,7 +7,7 @@ const MAX_BYTES = 1_000_000;
 
 export async function fetchStimaTracker(fetcher: typeof fetch = fetch, url = STIMATRACKER_URL) {
   const response = await fetcher(url, {
-    redirect: "error",
+    redirect: "manual",
     signal: AbortSignal.timeout(20_000),
     headers: {
       Accept: "text/html",
@@ -15,6 +15,7 @@ export async function fetchStimaTracker(fetcher: typeof fetch = fetch, url = STI
       "User-Agent": "StimaPulse-TariffMonitor/1.0",
     },
   });
+  if (response.status >= 300 && response.status < 400) throw new TariffSourceError("source_unavailable");
   if (!response.ok) throw new TariffSourceError("source_unavailable");
   if (!response.headers.get("content-type")?.includes("text/html")) throw new TariffSourceError("source_format_invalid");
   if (!response.body) throw new Error("Empty source");

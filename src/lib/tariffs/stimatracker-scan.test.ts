@@ -15,13 +15,14 @@ describe("StimaTracker source fetch", () => {
   it("fetches only the fixed source without following redirects", async () => {
     const fetcher: typeof fetch = async (url, options) => {
       expect(url).toBe(STIMATRACKER_URL);
-      expect(options?.redirect).toBe("error");
+      expect(options?.redirect).toBe("manual");
       expect(options?.signal).toBeDefined();
       return new Response(html, { headers: { "Content-Type": "text/html" } });
     };
     expect(await fetchStimaTracker(fetcher)).toBe(html);
   });
-  it("fails closed on HTTP errors, non-HTML and oversized bodies", async () => {
+  it("fails closed on HTTP errors, redirects, non-HTML and oversized bodies", async () => {
+    await expect(fetchStimaTracker(async () => new Response(null, { status: 302, headers: { Location: "https://example.com/" } }))).rejects.toThrow();
     await expect(fetchStimaTracker(async () => new Response("Forbidden", { status: 403 }))).rejects.toThrow();
     await expect(fetchStimaTracker(async () => new Response(html))).rejects.toThrow();
     await expect(fetchStimaTracker(async () => new Response("x".repeat(1_000_001), { headers: { "Content-Type": "text/html" } }))).rejects.toThrow();
