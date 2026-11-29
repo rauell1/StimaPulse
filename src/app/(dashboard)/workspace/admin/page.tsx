@@ -34,11 +34,10 @@ export default async function AdminHubPage() {
   } catch { /* ignore */ }
 
   return (
-    <div className="admin-page admin-page-roomy">
-      {/* Header */}
+    <div className="admin-page admin-page-roomy admin-hub">
       <header className="admin-stack">
         <div>
-          <h1>Admin Hub</h1>
+          <h1>Admin <em>hub</em></h1>
           <p className="admin-lede">Run StimaPulse for every organization. Only platform administrators see this.</p>
           <p role={reauthRequired ? "alert" : undefined} className={reauthRequired ? "admin-note is-warning" : "admin-note"}>
             {reauthRequired
@@ -47,7 +46,6 @@ export default async function AdminHubPage() {
           </p>
         </div>
 
-        {/* Quick stats strip */}
         <AdminStats stats={[
           { label: "Workspaces", value: stats.orgs },
           { label: "Invitations", value: stats.invites },
@@ -56,52 +54,29 @@ export default async function AdminHubPage() {
           { label: "Audit events", value: stats.recentEvents },
         ]} />
 
-        {/* Quick actions for workspace onboarding */}
-        <div className="admin-card-grid is-wide">
-          <Link href="/workspace/admin/invites" className="admin-card-link">
-            <div className="admin-card is-featured">
-              <div className="admin-card-head">
-                <span className="admin-card-title">Send an invitation</span>
-                <span className="admin-badge">Optional onboarding</span>
-              </div>
-              <p className="admin-card-text">
-                Generate and email a private onboarding link. Public registration is also open.
-              </p>
-            </div>
-          </Link>
-
-          <Link href="/workspace/admin/plan-requests" className="admin-card-link">
-            <div className="admin-card">
-              <div className="admin-card-head">
-                <span className="admin-card-title">Legacy billing history</span>
-                <span className="admin-card-meta">Read-only records</span>
-              </div>
-              <p className="admin-card-text">
-                Review historical payment records. New paid plans and activations are retired.
-              </p>
-            </div>
-          </Link>
+        <div className="admin-hub-actions">
+          <Link href="/workspace/admin/invites" className="primary-button">Send an invitation</Link>
+          <Link href="/workspace/admin/plan-requests" className="text-link">Legacy billing history</Link>
+          <span>Public registration is also open, so invitations are optional.</span>
         </div>
       </header>
 
       {/* Pages grouped by task; risky actions are labelled */}
-      <div className="admin-stack-lg">
+      <div className="admin-hub-groups">
         {ADMIN_GROUPS.map(group => (
-          <section key={group.id} aria-labelledby={`admin-group-${group.id}`}>
-            <h2 id={`admin-group-${group.id}`} className="admin-group-title">
-              {group.label}
-            </h2>
-            <div className="admin-card-grid">
+          <section key={group.id} className="admin-hub-group" aria-labelledby={`admin-group-${group.id}`}>
+            <h2 id={`admin-group-${group.id}`}>{group.label}</h2>
+            <ul>
               {group.links.map(card => (
-                <Link key={card.href} href={card.href} className="admin-card-link">
-                  <div className="admin-card">
-                    <div className="admin-card-title">{card.title}</div>
-                    <div className="admin-card-text">{card.description}</div>
+                <li key={card.href}>
+                  <Link href={card.href}>
+                    <strong>{card.title}</strong>
+                    <span>{card.description}</span>
                     {card.risky && <span className="admin-risk">Careful: {card.risky}</span>}
-                  </div>
-                </Link>
+                  </Link>
+                </li>
               ))}
-            </div>
+            </ul>
           </section>
         ))}
       </div>
