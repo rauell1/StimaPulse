@@ -1,7 +1,17 @@
 .greeting {
-  padding: var(--space-6) 0 var(--space-4);
+  padding: var(--space-6) 0 var(--space-5);
   display: grid;
   gap: var(--space-2);
+}
+
+.greetingMeta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.pulseSection {
+  margin: 0 0 var(--space-8);
 }
 
 .greeting h1 {
@@ -41,16 +51,19 @@
   align-content: start;
   gap: var(--space-2);
   padding: var(--space-6);
+  border: 1px solid var(--line);
   border-radius: var(--radius-md);
-  background: var(--soft);
+  background: var(--surface);
   color: var(--ink);
   text-decoration: none;
-  transition: background 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
 }
 
 .mode:hover {
-  background: var(--surface);
+  border-color: var(--moss);
+  background: color-mix(in srgb, var(--moss-tint) 45%, var(--surface));
   box-shadow: var(--shadow-card);
+  transform: translateY(-1px);
 }
 
 .mode:focus-visible {

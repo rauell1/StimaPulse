@@ -134,10 +134,12 @@ body:has(.studio-page) .assistant-trigger{bottom:96px}
 .studio-segmented button[aria-pressed="true"]{background:var(--moss);color:#fff}
 .studio-segmented button:disabled{opacity:.5;cursor:not-allowed}
 
+.studio-eyebrow-badges{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}
+.studio-live-strip{margin:0 0 18px}
 .studio-kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
-.studio-kpi{display:grid;gap:4px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface-muted)}
-.studio-kpi span{color:var(--muted);font-size:var(--text-xs);font-weight:700}
-.studio-kpi strong{font-size:var(--text-lg);overflow-wrap:anywhere}
+.studio-kpi{display:grid;gap:5px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface)}
+.studio-kpi span{color:var(--muted);font-size:var(--text-3xs);font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.studio-kpi strong{font-family:var(--font-mono);font-size:var(--text-lg);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .studio-kpi[data-tone="good"] strong{color:var(--success)}
 .studio-kpi[data-tone="warn"] strong{color:var(--warning)}
 .studio-kpi[data-tone="bad"] strong{color:var(--danger)}

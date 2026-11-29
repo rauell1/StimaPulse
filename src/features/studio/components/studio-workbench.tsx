@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { Badge, KpiGrid, KpiTile } from "@/components/ui";
 import { LogoMark } from "@/features/brand/logo";
+import { formatCurrencyAmount } from "@/lib/format";
 import type { SizingCatalog } from "@/domain/sizing";
 import type { PlanDraft } from "@/features/workspace/plan-draft";
 import {
@@ -223,10 +225,10 @@ export function StudioWorkbench({
       <section className="studio-stage" aria-labelledby="studio-stage-title">
         <header className="studio-stage-header">
           <div>
-            <p className="studio-eyebrow">
-              {`Stage ${currentStage.letter} of 5 · ${currentStage.label}`}
-              {loadedProject ? <span className="studio-eyebrow-project"> · {loadedProject.name}</span> : null}
-            </p>
+            <div className="studio-eyebrow-badges">
+              <Badge variant="brand">{`Stage ${currentStage.letter} of 5 · ${currentStage.label}`}</Badge>
+              {loadedProject ? <Badge variant="neutral">{loadedProject.name}</Badge> : null}
+            </div>
             <h2 id="studio-stage-title">
               Solar Sizing Studio
             </h2>
@@ -243,6 +245,37 @@ export function StudioWorkbench({
             />
           </div>
         </header>
+
+        {live.sizing && (
+          <div className="studio-live-strip" aria-label="Live system summary">
+            <KpiGrid>
+              <KpiTile
+                tone="brand"
+                label="Solar array"
+                value={`${live.sizing.pv.actualKwp.toFixed(1)} kWp`}
+                detail={`${live.sizing.pv.panelCount} panels`}
+              />
+              <KpiTile
+                tone="default"
+                label="Inverter"
+                value={`${live.sizing.inverter.acKw.toFixed(1)} kW`}
+                detail={`${live.sizing.inverter.units} unit${live.sizing.inverter.units === 1 ? "" : "s"}`}
+              />
+              <KpiTile
+                tone="default"
+                label="Battery bank"
+                value={live.sizing.battery.nameplateKwh > 0 ? `${live.sizing.battery.nameplateKwh.toFixed(1)} kWh` : "None"}
+                detail={live.sizing.battery.nameplateKwh > 0 ? `${live.sizing.battery.usableKwh.toFixed(1)} kWh usable` : "Grid-tied"}
+              />
+              <KpiTile
+                tone="dark"
+                label="Est. turnkey cost"
+                value={formatCurrencyAmount(Math.round(live.sizing.cost.total), live.sizing.cost.currency, "KE", 0)}
+                detail="Equipment + BoS estimate"
+              />
+            </KpiGrid>
+          </div>
+        )}
 
         <SizingSheet
           design={design}

@@ -10,6 +10,7 @@ import { listRecentScenarios, type ScenarioListItem } from "@/features/workspace
 import { journeyPosition } from "@/features/workspace/journey";
 import { optionLabel } from "@/features/workspace/option-label";
 import { CookieSettingsLink } from "@/features/privacy-consent/components/CookieSettingsLink";
+import { Badge, KpiGrid, KpiTile } from "@/components/ui";
 import styles from "./page.module.css";
 
 export const dynamic = "force-dynamic";
@@ -80,9 +81,39 @@ async function HomeContent({
   // One row per site: its newest option.
   const seen = new Set<string>();
   const recent = result.data.filter((option) => (seen.has(option.siteId) ? false : (seen.add(option.siteId), true)));
+  const simulatedCount = recent.filter((option) => journeyPosition(option).states.results === "done").length;
 
   return (
     <>
+      <section className={styles.pulseSection} aria-label="Workspace overview">
+        <KpiGrid>
+          <KpiTile
+            tone="brand"
+            label="Active sites"
+            value={recent.length}
+            detail={`Recent sites in ${organization.name}`}
+          />
+          <KpiTile
+            tone="default"
+            label="Saved options"
+            value={result.data.length}
+            detail="Recent design scenarios"
+          />
+          <KpiTile
+            tone="dark"
+            label="Proposal ready"
+            value={simulatedCount}
+            detail="Simulated with full-year results"
+          />
+          <KpiTile
+            tone="solar"
+            label="Workspace access"
+            value="Open & Free"
+            detail="Unlimited PDF, Word & AI engineering"
+          />
+        </KpiGrid>
+      </section>
+
       {canCreate && (
         <section className={styles.section} aria-labelledby="home-start-title">
           <h2 id="home-start-title" className={styles.sectionTitle}>Start a new design</h2>
@@ -172,7 +203,9 @@ export default async function HomePage() {
   return (
     <main>
       <header className={styles.greeting}>
-        <p className="eyebrow"><span /> {context.organization.name}</p>
+        <div className={styles.greetingMeta}>
+          <Badge variant="brand">{context.organization.name}</Badge>
+        </div>
         <h1>Good to see you, {context.displayName}.</h1>
         <p className="ws-muted">What would you like to work on today?</p>
       </header>
