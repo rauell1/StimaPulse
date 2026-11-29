@@ -1,7 +1,12 @@
+import { createHash } from "node:crypto";
+import { after } from "next/server";
 import { validateLegalAcceptance, recordSignupAcceptance, LegalAcceptanceError } from "@/features/legal/service";
 import { readBoundedText, RequestBodyError } from "@/lib/security/request-body";
 import { signUpSchema } from "@/features/authentication/schemas/credentials";
 import { auth } from "@/lib/auth";
+import { sendEmail } from "@/lib/email/client";
+import { renderNewUserSignupAlert } from "@/lib/email/templates";
+import { OPERATIONS_ALERT_RECIPIENTS } from "@/lib/operations/alerts";
 import { logger } from "@/lib/observability/logger";
 import {
   authRateLimiter,
@@ -76,6 +81,7 @@ export async function POST(request: Request, context: { params: Promise<{ path: 
   }
 
   let signupManifest;
+  let signupUser: { name?: string; email: string } | undefined;
   if (isSignUp) {
     if (request.headers.get("origin") !== url.origin) return Response.json({ error: { message: "Origin rejected" } }, { status: 403 });
     if (!path.endsWith("/sign-up/email")) return Response.json({ error: { message: "Use email registration." } }, { status: 400 });
@@ -84,6 +90,7 @@ export async function POST(request: Request, context: { params: Promise<{ path: 
       const credentials = signUpSchema.safeParse(payload);
       if (!credentials.success) return Response.json({ error: { message: "Check your name, email and password." } }, { status: 400 });
       signupManifest = validateLegalAcceptance(payload.legalAcceptance);
+      signupUser = { name: credentials.data.name, email: credentials.data.email };
       request = new Request(request.url, { method: "POST", headers: { "Content-Type": "application/json", Origin: url.origin },
         body: JSON.stringify({ ...credentials.data, callbackURL: `${url.origin}/workspace` }) });
     } catch (error) {
@@ -96,6 +103,27 @@ export async function POST(request: Request, context: { params: Promise<{ path: 
   if (signupManifest && response.ok) {
     try { await recordSignupAcceptance(response, signupManifest, "email-signup"); }
     catch { return Response.json({ error: { message: "Account setup could not record acceptance. Sign in and review the terms before continuing." } }, { status: 503 }); }
+    if (signupUser) {
+      const user = signupUser;
+      const origin = url.origin;
+      const signedUpAt = new Date().toISOString();
+      const notifyAdmins = async () => {
+        const extraAdmins = (process.env.ADMIN_EMAILS ?? "").split(",").map((e: string) => e.trim().toLowerCase()).filter(Boolean);
+        const recipients = [...new Set([...OPERATIONS_ALERT_RECIPIENTS, ...extraAdmins])];
+        const emailPayload = renderNewUserSignupAlert({ name: user.name, email: user.email, signedUpAt, baseUrl: origin });
+        const emailHash = createHash("sha256").update(user.email.toLowerCase()).digest("hex").slice(0, 16);
+        await Promise.allSettled(
+          recipients.map(to =>
+            sendEmail({
+              to,
+              ...emailPayload,
+              idempotencyKey: `new-signup/${emailHash}/${createHash("sha256").update(to).digest("hex").slice(0, 8)}`,
+            }),
+          ),
+        );
+      };
+      try { after(notifyAdmins); } catch { /* outside Next.js request scope in unit tests */ }
+    }
   }
   const providerErrorCode = await getProviderErrorCode(response);
   const setCookies = response.headers.getSetCookie();

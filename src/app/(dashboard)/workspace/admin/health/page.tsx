@@ -145,7 +145,7 @@ export default async function HealthPage() {
       </section>
       <section className="ws-card" aria-labelledby="failed-jobs-heading">
         <h2 id="failed-jobs-heading" className="admin-section-heading">Failed background jobs</h2>
-        <p>Review the recorded failure and Vercel or QStash delivery logs before retrying. A retry requires a verified administrator who signed in within the last 30 minutes. Up to 50 recent failures are shown.</p>
+        <p>Review the recorded failure and Cloudflare Workers or QStash delivery logs before retrying. A retry requires a verified administrator who signed in within the last 30 minutes. Up to 50 recent failures are shown.</p>
         {failedJobsUnavailable ? <p role="alert">Failed-job details are unavailable. Check database connectivity.</p> : !failedJobs.length ? <p><span className="admin-status">No failed background jobs</span></p> :
           <div className="admin-job-list">{failedJobs.map(job => <article key={job.id} className="admin-job">
             <h3>{job.organization} - {job.kind}</h3>

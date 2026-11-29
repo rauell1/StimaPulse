@@ -23,7 +23,7 @@ export default function CookiePolicyPage() {
           <tr><td>Authentication and security</td><td>Secure session cookies</td><td>Keeps an existing user signed in and protects account requests.</td><td>Required</td></tr>
           <tr><td>Privacy preferences</td><td>Local storage</td><td>Remembers analytics and marketing choices, language, theme, and a local consent history.</td><td>Required to remember your choice</td></tr>
           <tr><td>Simulation continuity</td><td>Session storage</td><td>Temporarily keeps an in-progress simulation in the current browser session.</td><td>Functional</td></tr>
-          <tr><td>Site analytics</td><td>Vercel Analytics</td><td>Helps us understand aggregate usage and improve performance.</td><td>Optional; off until accepted</td></tr>
+          <tr><td>Site analytics</td><td>Cloudflare Web Analytics</td><td>Helps us understand aggregate traffic and performance without cookies or cross-site tracking.</td><td>Cookieless aggregate metrics</td></tr>
           <tr><td>Site analytics</td><td>Google Analytics 4 cookies (<code>_ga</code>, <code>_ga_*</code>)</td><td>Measures visits and how pages are used, through Google. Loaded only after you accept analytics.</td><td>Optional; off until accepted</td></tr>
           <tr><td>Advertising and retargeting</td><td>Meta Pixel cookie (<code>_fbp</code>)</td><td>Tells Meta which StimaPulse public pages you visited and whether you sent an enquiry or joined the waitlist, so we can show StimaPulse ads on Facebook and Instagram and measure them. Loaded only after you accept marketing.</td><td>Optional; off until accepted</td></tr>
         </tbody></table></div>

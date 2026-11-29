@@ -65,6 +65,29 @@ export function renderOperationsAlert(input: { test?: boolean; recovered: boolea
   };
 }
 
+export function renderNewUserSignupAlert(input: { name?: string | null; email: string; signedUpAt: string; baseUrl: string }): BrandedEmail {
+  const displayName = input.name?.trim() || "New user";
+  const heading = "New StimaPulse user sign-up";
+  const url = `${publicAppOrigin(input.baseUrl)}/workspace/admin/analytics`;
+  const lines = [
+    `Name: ${displayName}`,
+    `Email: ${input.email}`,
+    `Signed up at: ${input.signedUpAt} (UTC)`,
+  ];
+  return {
+    subject: `[New signup] ${displayName} (${input.email})`,
+    html: layout({
+      heading,
+      previewText: `${displayName} (${input.email}) signed up for StimaPulse.`,
+      baseUrl: input.baseUrl,
+      footerLinks: [],
+      bodyHtml: lines.map(line => `<tr><td style="padding-bottom:10px">${escapeHtml(line)}</td></tr>`).join(""),
+      cta: { label: "Open admin analytics", url },
+    }),
+    text: `${heading}\n\n${lines.join("\n")}\n\n${url}${textFooter([], input.baseUrl)}`,
+  };
+}
+
 /** Permanent account deletion confirmation, valid for one hour. */
 export function renderAccountDeletion(input: {
   confirmUrl: string;

@@ -75,7 +75,7 @@ export class CookieScannerEngine {
           } else if (url.hostname.includes("facebook") || url.hostname.includes("doubleclick")) {
             cat = "marketing";
             provider = "Meta / Google Ads";
-          } else if (url.hostname.includes("vercel") || url.hostname.includes("font")) {
+          } else if (url.hostname.includes("cloudflare") || url.hostname.includes("font")) {
             cat = "functional";
             provider = "Infrastructure Provider";
           }

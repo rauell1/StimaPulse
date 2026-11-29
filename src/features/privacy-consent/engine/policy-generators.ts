@@ -9,10 +9,10 @@ export const DEFAULT_POLICY_CONFIG: PolicyConfig = {
   address: "Nairobi, Kenya / Global Operations",
   effectiveDate: "2026-07-21",
   jurisdiction: "Republic of Kenya / EU GDPR / California CCPA",
-  analyticsProvider: "Vercel Analytics & Custom Engine",
+  analyticsProvider: "Cloudflare Web Analytics",
   databaseProvider: "Neon PostgreSQL",
   authProvider: "Neon Auth",
-  hostingProvider: "Vercel Cloud Infrastructure",
+  hostingProvider: "Cloudflare Workers",
   dataRetentionMonths: 24,
 };
 
