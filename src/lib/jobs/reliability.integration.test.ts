@@ -56,6 +56,8 @@ describe.skipIf(!local)('durable jobs and atomic budgets on real PostgreSQL',()=
     expect(await database`SELECT id FROM usage_reservations WHERE id=${id}`).toHaveLength(0);
   });
   it('settles confirmed AI usage once without refunding an unknown call',async()=>{
+    // Unmetered is the default billing mode, which stores no reservation.
+    vi.stubEnv('AI_BILLING_MODE','metered');
     vi.stubEnv('AI_INPUT_MICROUSD_PER_MILLION_TOKENS','1000000');
     vi.stubEnv('AI_OUTPUT_MICROUSD_PER_MILLION_TOKENS','1000000');
     vi.stubEnv('AI_DAILY_BUDGET_MICROUSD','1000000');

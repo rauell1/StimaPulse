@@ -84,7 +84,7 @@ test("/account opens the workspace account page for organization members", async
 test("StimaPulse AI is reachable from the sidebar", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/workspace/projects");
-  await page.getByRole("navigation", { name: "Workspace navigation" }).getByRole("link", { name: /ask stimapulse ai/i }).click();
+  await page.getByRole("navigation", { name: "Workspace navigation" }).getByRole("button", { name: /ask stimapulse ai/i }).click();
   await expect(page.locator("#assistant-dialog")).toBeVisible();
 });
 
@@ -102,7 +102,7 @@ test("Studio stages move between engineering steps", async ({ page }) => {
   const resource = stages.getByRole("button", { name: /solar resource/i });
   await resource.click();
   await expect(resource).toHaveAttribute("aria-current", "step");
-  await expect(page.locator(".studio-eyebrow")).toContainText("Stage 2 of 5");
+  await expect(page.locator(".studio-progress")).toContainText("Stage 2 of 5");
   const design = stages.getByRole("button", { name: /system design/i });
   await design.click();
   await expect(design).toHaveAttribute("aria-current", "step");
@@ -113,8 +113,10 @@ test("overview page renders without JS errors", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/workspace");
-  // allow hydration
-  await page.waitForLoadState("networkidle");
+  // The workspace keeps background requests running, so "networkidle" never
+  // settles. Wait for the page to load and its main area to render instead.
+  await page.waitForLoadState("load");
+  await expect(page.locator("#ws-main")).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -137,6 +139,8 @@ for (const width of [320, 768]) {
       await expect(page.locator("#ws-main")).toBeVisible();
       const clipped = await page.locator("#ws-main").evaluate(main => Array.from(main.querySelectorAll("input,select,textarea,button,h1")).filter(element => {
         const r = element.getBoundingClientRect();
+        // Controls in a closed disclosure are hidden; Chromium still lays them out.
+        if (element.closest("details:not([open])") && !element.closest("summary")) return false;
         // Controls inside intentional horizontal table scrollers remain reachable.
         let ancestor = element.parentElement;
         while (ancestor && ancestor !== main) {
