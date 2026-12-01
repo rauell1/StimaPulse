@@ -16,9 +16,9 @@ To rotate a model, change or clear slot 1 on the Worker.
 
 | Workload | First model | Retried once on | Credential |
 | --- | --- | --- | --- |
-| Assistant chat | Light | Heavy (if the stream fails to start) | `NVIDIA_API_KEY` |
-| Run analysis | Heavy | Light (on failure or a cut-off reply) | `NVIDIA_HEAVY_API_KEY` or chat key |
-| Document extraction | Heavy | Light (on failure or a cut-off reply) | `NVIDIA_HEAVY_API_KEY` or chat key |
+| Assistant chat | Light | Heavy (if the stream fails to start) | `NVIDIA_API_KEY2`, then `NVIDIA_API_KEY1` |
+| Run analysis | Heavy | Light (on failure or a cut-off reply) | `NVIDIA_API_KEY1`, then `NVIDIA_API_KEY2` |
+| Document extraction | Heavy | Light (on failure or a cut-off reply) | `NVIDIA_API_KEY1`, then `NVIDIA_API_KEY2` |
 
 Every call goes to NVIDIA's hosted endpoint; there are no per-workload model,
 key or endpoint settings beyond the two keys above. Only the first parsed key is used. No paid gateway fallback or key
