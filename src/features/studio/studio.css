@@ -170,10 +170,10 @@ body:has(.studio-page) .assistant-trigger{bottom:96px}
 .studio-swatch-grid{background:var(--series-generator)}
 .studio-swatch-soc{background:var(--series-battery)}
 
-.studio-map{display:grid;gap:10px}
+.studio-map{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .studio-map-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-.studio-inline-field{display:flex;align-items:center;gap:6px;font-size:var(--text-xs);font-weight:700;color:var(--muted)}
-.studio-inline-field input{width:170px;min-height:34px}
+.studio-inline-field{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;max-width:100%;font-size:var(--text-xs);font-weight:700;color:var(--muted)}
+.studio-inline-field input{width:170px;max-width:100%;min-width:0;min-height:34px}
 .studio-inline-field select{width:auto;min-height:34px}
 .studio-inline-field button{min-height:34px;padding:4px 12px;border:1px solid var(--line-strong);border-radius:var(--radius-pill);background:var(--surface);color:var(--ink);font:700 var(--text-xs) var(--font-body);cursor:pointer}
 .studio-inline-field small{color:var(--danger)}

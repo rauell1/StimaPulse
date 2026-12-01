@@ -23,8 +23,7 @@ test.describe("public launch experience", () => {
 
   // Regression: below 1000px the desktop link row is hidden. Before the
   // compact disclosure menu existed there was no replacement, so Solutions,
-  // the explanatory pages, About and Sign in were unreachable on
-  // tablet and phone.
+  // the explanatory pages and Sign in were unreachable on tablet and phone.
   test("every primary destination stays reachable at 390px", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
@@ -33,12 +32,15 @@ test.describe("public launch experience", () => {
     // primary nav is reachable until the disclosure is opened.
     await expect(navigation.getByRole("link", { name: "How it works", exact: true })).toBeHidden();
     await navigation.getByLabel(/navigation menu/i).click();
-    for (const label of ["How it works", "Solutions", "Pricing", "Guides", "About", "Free calculator", "Talk to us", "Sign in"]) {
-      await expect(navigation.getByRole("link", { name: label, exact: true })).toBeVisible();
+    // Check inside the opened menu: the top bar keeps its own Sign in and
+    // Free calculator links, so the same names appear twice at this width.
+    const menu = navigation.locator(".nav-menu-panel");
+    for (const label of ["KPLC Tariffs", "47 Counties", "Solutions", "How it works", "Open Source", "Free calculator", "Launch studio", "Talk to us", "Sign in"]) {
+      await expect(menu.getByRole("link", { name: label, exact: true })).toBeVisible();
     }
     await Promise.all([
       page.waitForURL(/\/solutions$/),
-      navigation.getByRole("link", { name: "Solutions", exact: true }).click(),
+      menu.getByRole("link", { name: "Solutions", exact: true }).click(),
     ]);
     await expect(page.getByRole("heading", { level: 1 })).toContainText(/every business uses power differently/i);
   });

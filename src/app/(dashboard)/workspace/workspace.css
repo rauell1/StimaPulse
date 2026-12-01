@@ -3089,8 +3089,9 @@ main [stop-color="#a3a39a" i]{stop-color:light-dark(#a3a39a,#6b6c64)}
 .new-project-for{margin:0;color:var(--muted);font-size:var(--text-sm)}
 .new-project-for strong{color:var(--ink)}
 .project-customer-form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px}
-.project-customer-form label{display:grid;gap:5px;font-size:var(--text-2xs);font-weight:700}
-.project-customer-form select{min-height:38px;max-width:260px;padding:6px 10px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--paper);color:var(--ink);font:inherit}
+.project-customer-form{max-width:100%}
+.project-customer-form label{display:grid;gap:5px;min-width:0;max-width:100%;font-size:var(--text-2xs);font-weight:700}
+.project-customer-form select{min-height:38px;width:100%;max-width:260px;padding:6px 10px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--paper);color:var(--ink);font:inherit}
 @media (max-width:700px){
   .home-columns,.customer-form-pair{grid-template-columns:1fr}
   .customer-row{grid-template-columns:auto minmax(0,1fr) auto;gap:4px 14px;padding:14px 16px}
