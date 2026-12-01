@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   env: {
-    NODE_ENV: "production", VERCEL_ENV: "production",
+    NODE_ENV: "production",
     RESEND_API_KEY: "test-key", EMAIL_FROM: "hello@example.com",
   },
 }));

@@ -1,6 +1,6 @@
 name: Deploy to Cloudflare
 
-# Production deploys on every push to main, as the Vercel Git integration did.
+# Manual fallback: Cloudflare Workers Builds deploys every push to main.
 # CI's verify-production-deployment job then confirms that production serves
 # this exact commit and checks the migration ledger. Database migrations are
 # never run here: use the protected Database release workflow first.

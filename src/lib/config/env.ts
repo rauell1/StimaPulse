@@ -55,11 +55,6 @@ const serverEnvSchema = z.object({
   NODE_ENV: z
     .enum(["development", "test", "production"])
     .default("development"),
-  // Vercel-injected deployment context. "production" = the main production
-  // deployment; "preview" = a branch/PR preview; "development" = local
-  // `vercel dev`. Absent when running outside Vercel (local npm dev, CI).
-  // Used to treat preview deployments like development for email (no throw).
-  VERCEL_ENV: z.enum(["production", "preview", "development"]).optional(),
   // Open by default for open-source StimaPulse. Operators can set "false"
   // for private or invite-only deployments.
   PUBLIC_REGISTRATIONS_ENABLED: z
