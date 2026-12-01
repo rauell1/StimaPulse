@@ -47,7 +47,7 @@ export default async function proxy(request: NextRequest) {
 
   const hostname = (request.headers.get("host") || request.nextUrl.hostname || "").split(":")[0].toLowerCase();
   const isAppDomain = hostname.startsWith("app.");
-  const isNonCanonicalHost = hostname.endsWith(".workers.dev") || hostname.endsWith(".vercel.app");
+  const isNonCanonicalHost = hostname.endsWith(".workers.dev");
   const fullPath = pathname + request.nextUrl.search;
   requestHeaders.set("x-current-path", fullPath);
   const securedRequest = new NextRequest(request, { headers: requestHeaders });
