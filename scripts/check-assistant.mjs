@@ -11,8 +11,12 @@ if (problems.length || modeInvalid) {
 } else {
   const keys = raw => (raw ?? "").split(/[\n,;\s]+/).map(key => key.trim().replace(/^["']|["']$/g, "")).filter(Boolean);
   const heavy = process.argv.includes("--heavy");
-  const chatKey = keys(process.env.NVIDIA_API_KEY)[0];
-  const key = heavy ? keys(process.env.NVIDIA_HEAVY_API_KEY ?? process.env.NVIDIA_API_KEY)[0] : chatKey;
+  // Same order as tierKeys() in src/lib/ai/nvidia.ts: NVIDIA_API_KEY1 (heavy)
+  // and NVIDIA_API_KEY2 (light), then the older names, each tier falling back
+  // to the other.
+  const heavyKeys = [process.env.NVIDIA_API_KEY1, process.env.NVIDIA_HEAVY_API_KEY];
+  const lightKeys = [process.env.NVIDIA_API_KEY2, process.env.NVIDIA_API_KEY];
+  const key = (heavy ? [...heavyKeys, ...lightKeys] : [...lightKeys, ...heavyKeys]).flatMap(keys)[0];
   // Two-model rule: slot 1, else the slot 2 spare, else the defaults (see src/lib/ai/nvidia.ts).
   const slot = (a, b, fallback) => process.env[a]?.trim() || process.env[b]?.trim() || fallback;
   const model = heavy
