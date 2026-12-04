@@ -35,7 +35,10 @@ function createLocalPostgresDb(url: string): NeonDb {
   // Dynamically require so Cloudflare Workers bundles never pull TCP postgres.js
   // when running against Neon HTTP.
   const req = eval("require") as NodeRequire;
-  const postgres = req("postgres") as typeof import("postgres");
+  // postgres 4 is ESM-only: require() returns the module namespace, whose
+  // default export is the client factory (postgres 3 returned it directly).
+  const postgresModule = req("postgres") as typeof import("postgres") | { default: typeof import("postgres").default };
+  const postgres = ("default" in postgresModule ? postgresModule.default : postgresModule) as typeof import("postgres").default;
   const { drizzle: drizzlePg } = req("drizzle-orm/postgres-js") as typeof import("drizzle-orm/postgres-js");
   const client = postgres(url, { max: 10 });
   const pgDb = drizzlePg(client, { schema });
