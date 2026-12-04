@@ -1,3 +1,4 @@
+import { markWorkPending } from "@/lib/jobs/work-signal";
 import { customerWorkflowsAvailable } from "@/features/customer-success/availability";
 import { del } from "@/lib/storage/blob-compat";
 import { createHash } from "node:crypto";
@@ -169,6 +170,8 @@ export async function deleteAccount(
   database: Database = db(),
 ): Promise<{status:"completed"|"pending"}> {
   await database.execute(sql`INSERT INTO erasure_requests(auth_user_id,email) VALUES (${input.authUserId},${input.email}) ON CONFLICT(auth_user_id) DO NOTHING`);
+  // Interrupted erasures are resumed by the scheduled reconciliation.
+  await markWorkPending();
   const attemptId=crypto.randomUUID();
   const claimed=await database.execute(sql`UPDATE erasure_requests SET attempt_id=${attemptId}::uuid,lease_until=now()+interval '5 minutes',attempts=attempts+1
     WHERE auth_user_id=${input.authUserId} AND phase<>'completed' AND attempts<10 AND (lease_until IS NULL OR lease_until<=now()) RETURNING phase`);

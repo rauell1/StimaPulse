@@ -5,9 +5,13 @@ import { db } from "@/db";
 import { jobOutbox } from "@/db/schema";
 import { serverEnv } from "@/lib/config/env";
 import { expireStalledRuns } from "./run-recovery";
+import { markWorkPending } from "./work-signal";
 export type JobKind = "authoritative-run" | "optimization-study" | "report-artifact";
 const routes: Record<JobKind, string> = { "authoritative-run": "authoritative-runs", "optimization-study": "optimization", "report-artifact": "report-artifacts" };
 export function outboxInsert(kind: JobKind, entityId: string, organizationId: string) {
+  // The insert usually runs inside a batch that commits later; the
+  // reconciliation keeps a fresh marker for CLEAR_AFTER_MS to cover that.
+  void markWorkPending();
   return db().insert(jobOutbox).values({ kind, entityId, organizationId }).onConflictDoNothing();
 }
 export function jobFence(kind: JobKind, entityId: string, attemptId: string): SQL {
@@ -26,12 +30,16 @@ export async function claimJob(kind: JobKind, entityId: string) {
       AND (state IN ('pending','dispatched') OR (state='running' AND lease_until<=now()))
       AND EXISTS(SELECT 1 FROM organizations o WHERE o.id=j.organization_id AND o.deleted_at IS NULL)
     RETURNING id`);
+  // A claimed job can be interrupted; the reconciliation must look again.
+  if (rows.rows.length) await markWorkPending();
   return rows.rows.length ? attemptId : null;
 }
 export async function finishJob(kind: JobKind, entityId: string, attemptId: string, success: boolean) {
   await db().execute(sql`UPDATE job_outbox SET state=${success ? "succeeded" : "pending"}, lease_until=NULL,
     next_attempt_at=now()+interval '1 minute', updated_at=now()
     WHERE kind=${kind} AND entity_id=${entityId}::uuid AND attempt_id=${attemptId}::uuid AND state='running' AND lease_until>now()`);
+  // A retry or a follow-up report artifact may now be due.
+  await markWorkPending();
 }
 /** Persisted publication intent survives failed publish and ambiguous acknowledgements. */
 export async function dispatchOutbox(limit = 20) {

@@ -3,6 +3,8 @@ import { sql } from "drizzle-orm";
 import { db } from "@/db";
 import { loadHeartbeats } from "./heartbeat-store";
 import { evaluateOperations } from "./heartbeat";
+/** Reconciliation runs every 30 minutes; offline after two missed runs plus slack. */
+export const DISPATCHER_OFFLINE_AFTER_MS = 65 * 60 * 1000;
 export async function loadOperationsStatus() {
   const [jobs, scans, heartbeats] = await Promise.all([
     db().execute(sql`SELECT count(*) FILTER (WHERE j.state IN ('pending','dispatched'))::int AS queued,
@@ -26,7 +28,8 @@ export async function loadOperationsStatus() {
   if(Number(queue.oldest_seconds)>300) backgroundReasons.push('job_backlog_over_5_minutes');
   if(Number(queue.expired)>0) backgroundReasons.push('expired_job_leases');
   if(Number(queue.failed)>0) backgroundReasons.push('exhausted_jobs');
-  if(Number(queue.queued)>0 && (!dispatcher || Date.now()-dispatcher.lastSeenAt.getTime()>300_000)) backgroundReasons.push('dispatcher_offline');
+  // The reconciliation runs every 30 minutes (cron-job.org); allow one missed run plus slack.
+  if(Number(queue.queued)>0 && (!dispatcher || Date.now()-dispatcher.lastSeenAt.getTime()>DISPATCHER_OFFLINE_AFTER_MS)) backgroundReasons.push('dispatcher_offline');
   if(dispatcher?.status==='failed') backgroundReasons.push('dispatcher_failed');
   reasons.push(...backgroundReasons);
   return {background:{status:backgroundReasons.length?'attention_required':'ok',reasons:backgroundReasons},status:reasons.length?'attention_required':'ok',reasons,jobs:queue,scanner:report.scanner,maintenance:report.maintenance};

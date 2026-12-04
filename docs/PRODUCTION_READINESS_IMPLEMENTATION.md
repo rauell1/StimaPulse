@@ -23,7 +23,7 @@ The reconciliation route also resumes pending erasures and expires completed era
 
 | Job | URL | Schedule |
 | --- | --- | --- |
-| Job reconciliation | `https://stimapulse.com/api/cron/reconcile-jobs` | Every minute (`* * * * *`) |
+| Job reconciliation | `https://stimapulse.com/api/cron/reconcile-jobs` | Every 30 minutes (`*/30 * * * *`); see docs/OPERATIONS_EMAIL_ALERTS.md |
 | Daily maintenance | `https://stimapulse.com/api/cron/daily-maintenance` | Daily at 02:00 UTC / 05:00 Africa/Nairobi |
 
 Set the daily job timezone explicitly in cron-job.org. Redeploy after setting `CRON_SECRET`. Enable failure notifications. Before enabling each schedule, test the deployed endpoint and confirm an HTTP 200 JSON response; an HTML page, even with HTTP 200, does not confirm execution. Do not also schedule these jobs in Vercel. Configure monitoring for missed scheduler heartbeats, not merely successful HTTP calls.

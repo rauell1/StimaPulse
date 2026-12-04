@@ -29,13 +29,15 @@ After deploying this change, create or update these jobs under your account:
 
 | Job | URL | Schedule |
 | --- | --- | --- |
-| Recover/deliver background jobs | `https://stimapulse.com/api/cron/reconcile-jobs` | Every minute |
-| Check health and notify admins | `https://stimapulse.com/api/cron/monitor-operations` | Every five minutes |
+| Recover/deliver background jobs | `https://stimapulse.com/api/cron/reconcile-jobs` | Every 30 minutes (`*/30 * * * *`) |
+| Check health and notify admins | `https://stimapulse.com/api/cron/monitor-operations` | Every hour, on the hour (`0 * * * *`) |
+
+Run both on the same minute (:00) so one database wake-up serves both. The reconciliation first reads a Redis "work pending" marker (`src/lib/jobs/work-signal.ts`). With no marker and a full run in the last six hours it answers `{"skipped":true}` without touching the database, so Neon can suspend; any schedule of five minutes or less would otherwise keep it awake all month. The monitor reports `dispatcher_offline` only after 65 minutes without a reconciliation heartbeat while jobs are queued.
 
 Use GET (POST is also accepted for the monitor) and add the request header
-`Authorization: Bearer <CRON_SECRET>`. Use the same secret configured in Vercel
-Production; never put it in the URL or repository. Set the monitor timeout to
-120 seconds if the scheduler and Vercel plan support it. The endpoint declares
+`Authorization: Bearer <CRON_SECRET>`. Use the same secret configured as the Worker secret
+`CRON_SECRET` in Cloudflare; never put it in the URL or repository. Set the monitor timeout to
+120 seconds if the scheduler supports it. The endpoint declares
 a 120-second maximum; confirm the deployment's actual function limit. A killed
 request leaves its lease recoverable on the next check.
 
