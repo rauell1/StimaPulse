@@ -8,7 +8,7 @@ import styles from "@/features/marketing/public.module.css";
 export const metadata: Metadata = pageMetadata({
   title: "Energy and EV planning for schools",
   description:
-    "Plan school solar, storage, and EV charging with a clear evidence pack for leadership, procurement, and qualified engineering review.",
+    "Plan school solar, storage, and EV charging with StimaPulse: a clear evidence pack for leadership, procurement, and qualified engineering review.",
   path: "/solutions/schools",
 });
 
@@ -157,7 +157,7 @@ export default function SchoolsAndCampusesPage() {
         data={[
           webPageLd({
             title: "Energy and EV planning for schools | StimaPulse",
-            description: "Plan school solar, storage, and EV charging with a clear evidence pack for leadership, procurement, and qualified engineering review.",
+            description: "Plan school solar, storage, and EV charging with StimaPulse: a clear evidence pack for leadership, procurement, and qualified engineering review.",
             path: "/solutions/schools",
             speakableSelectors: ["h1", "section p"],
           }),

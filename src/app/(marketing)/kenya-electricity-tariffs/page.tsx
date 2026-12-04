@@ -9,7 +9,7 @@ import { latestFuelPrices, previousFuelPrices } from "@/domain/fuel-prices";
 import { APPROVED_REGIONAL_TARIFFS, EPRA_KPLC_EMOBILITY_STATION, EPRA_KPLC_EMOBILITY_TOU, computeAllInRate, type ReviewedTariffProfile } from "@/domain/tariffs";
 
 const title = "Kenya electricity tariffs (KPLC) for solar and EV planning";
-const description = "Reviewed Kenya Power (KPLC) tariff rates for domestic, small commercial, commercial and industrial, and e-mobility EV charging customers, with time-of-use windows, demand charges and estimated all-in rates.";
+const description = "StimaPulse's reviewed Kenya Power (KPLC) tariff rates for domestic, small commercial, commercial and industrial, and e-mobility EV charging customers, with time-of-use windows, demand charges and estimated all-in rates.";
 
 export const metadata: Metadata = pageMetadata({
   title, description, path: "/kenya-electricity-tariffs",

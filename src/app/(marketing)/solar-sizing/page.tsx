@@ -3,7 +3,7 @@ import { GuidePage, type Faq } from "@/features/marketing/components/guide-page"
 import { pageMetadata } from "@/features/marketing/metadata";
 
 const title = "Solar PV and battery sizing in Kenya";
-const description = "How to size solar panels, inverters and batteries for a home, school, business or fleet depot in Kenya, using your real load, site solar data and KPLC tariffs.";
+const description = "How to size solar panels, inverters and batteries for a home, school, business or fleet depot in Kenya with StimaPulse, using your real load, site solar data and KPLC tariffs.";
 
 export const metadata: Metadata = pageMetadata({
   title, description, path: "/solar-sizing",

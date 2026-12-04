@@ -3,7 +3,7 @@ import { GuidePage, type Faq } from "@/features/marketing/components/guide-page"
 import { pageMetadata } from "@/features/marketing/metadata";
 
 const title = "EV charging infrastructure planning in Kenya";
-const description = "Plan EV charging for electric fleets, buses, matatus and motorcycles in Kenya: charger types, depot charging windows, grid capacity, solar and storage, OCPP and the KPLC e-mobility tariff.";
+const description = "Plan EV charging for electric fleets, buses, matatus and motorcycles in Kenya with StimaPulse: charger types, depot charging windows, grid capacity, solar and storage, OCPP and the KPLC e-mobility tariff.";
 
 export const metadata: Metadata = pageMetadata({
   title, description, path: "/ev-charging",

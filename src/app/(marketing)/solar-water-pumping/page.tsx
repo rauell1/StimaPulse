@@ -3,7 +3,7 @@ import { GuidePage, type Faq } from "@/features/marketing/components/guide-page"
 import { pageMetadata } from "@/features/marketing/metadata";
 
 const title = "Solar water pumping and borehole pump sizing";
-const description = "Size a solar water pump for a borehole, farm, school or community in Kenya: total dynamic head, daily water demand, PV array size, tank storage and diesel savings.";
+const description = "Use StimaPulse to size a solar water pump for a borehole, farm, school or community in Kenya: total dynamic head, daily water demand, PV array size, tank storage and diesel savings.";
 
 export const metadata: Metadata = pageMetadata({
   title, description, path: "/solar-water-pumping",

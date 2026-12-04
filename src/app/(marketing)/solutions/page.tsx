@@ -4,7 +4,7 @@ import { InformationPage } from "@/features/marketing/components/information-pag
 
 export const metadata: Metadata = pageMetadata({
   title: "Solar and backup power by type of business",
-  description: "What solar, batteries and EV charging mean for shops, offices, hotels, factories, farms, schools, clinics and fleets in Kenya, and what to check before you buy.",
+  description: "StimaPulse explains what solar, batteries and EV charging mean for shops, offices, hotels, factories, farms, schools, clinics and fleets in Kenya, and what to check before you buy.",
   path: "/solutions",
 });
 
@@ -12,7 +12,7 @@ export default function SolutionsPage() {
   return <InformationPage
     path="/solutions"
     seoTitle="Solar and backup power by type of business | StimaPulse"
-    description="What solar, batteries and EV charging mean for shops, offices, hotels, factories, farms, schools, clinics and fleets in Kenya, and what to check before you buy."
+    description="StimaPulse explains what solar, batteries and EV charging mean for shops, offices, hotels, factories, farms, schools, clinics and fleets in Kenya, and what to check before you buy."
     eyebrow="Solutions"
     title="Every business uses power differently. Start with yours."
     intro="The right system depends on when you use power, what has to keep running in an outage and how you are billed. Find your type of business below for what matters most, then try the free calculator with your own bill."

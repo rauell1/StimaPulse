@@ -3,7 +3,7 @@ import { GuidePage, type Faq } from "@/features/marketing/components/guide-page"
 import { pageMetadata } from "@/features/marketing/metadata";
 
 const title = "Battery backup and energy storage sizing";
-const description = "Plan solar battery backup for power outages in Kenya: usable capacity, backup hours, charge and discharge limits, lithium (LFP) batteries and generator integration.";
+const description = "Plan solar battery backup for power outages in Kenya with StimaPulse: usable capacity, backup hours, charge and discharge limits, lithium (LFP) batteries and generator integration.";
 
 export const metadata: Metadata = pageMetadata({
   title, description, path: "/battery-storage",

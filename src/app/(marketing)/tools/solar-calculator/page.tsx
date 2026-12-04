@@ -7,7 +7,7 @@ import { publicCalculatorTariffs } from "@/features/marketing/solar-estimate-rat
 import { JsonLd, absoluteUrl } from "@/features/marketing/structured-data";
 
 const title = "Solar calculator Kenya: panels, battery, EV charging and savings";
-const description = "Free solar calculator for Kenya. Enter your KPLC bill to estimate solar panel size, inverter, battery backup, EV charging needs, monthly savings and payback using reviewed KPLC tariffs.";
+const description = "Free StimaPulse solar calculator for Kenya. Enter your KPLC bill to estimate solar panel size, inverter, battery backup, EV charging needs, monthly savings and payback using reviewed KPLC tariffs.";
 
 export const metadata: Metadata = pageMetadata({
   title, description, path: "/tools/solar-calculator",
