@@ -128,7 +128,7 @@ change. A run already expired after the 15-minute deadline needs a new request.
 If a retry also fails, check the deployed execution configuration rather than
 repeatedly creating runs. For QStash, verify `BACKGROUND_JOBS_MODE=qstash`, the
 production `APP_BASE_URL`, QStash publish/signing credentials, and worker delivery
-logs. Keep `/api/cron/reconcile-jobs` scheduled **every minute** in cron-job.org
+logs. Keep `/api/cron/reconcile-jobs` scheduled **every 30 minutes** in cron-job.org
 with the bearer `CRON_SECRET`. The twice-monthly tariff scan is a separate job and
 does not dispatch calculations. Never paste credentials into support messages.
 
