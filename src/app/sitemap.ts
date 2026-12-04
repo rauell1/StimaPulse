@@ -5,7 +5,7 @@ import { GUIDES } from "@/features/marketing/guides";
 import type { MetadataRoute } from "next";
 
 /** Date the public content last changed. Update it when public pages change, so crawlers see a truthful lastModified. */
-const CONTENT_UPDATED = new Date("2026-11-19");
+const CONTENT_UPDATED = new Date("2026-12-04");
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = publicAppOrigin();
