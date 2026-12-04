@@ -3,9 +3,9 @@
 StimaPulse uses only two models: `AI_MODEL_LIGHT1` (default
 `nvidia/nemotron-3.5-lightning-30b-a3b`) and `AI_MODEL_HEAVY1` (default
 `nvidia/nemotron-3.5-super-vl-120b-a12b`), with spares in `AI_MODEL_LIGHT2` and
-`AI_MODEL_HEAVY2`. The assistant uses `NVIDIA_API_KEY` and the light model. Heavy
-analysis uses `NVIDIA_HEAVY_API_KEY` (or the chat key if unset) and the heavy
-model. Each retries once on the other model. Both call
+`AI_MODEL_HEAVY2`. The assistant uses `NVIDIA_API_KEY2` and the light model. Heavy
+analysis uses `NVIDIA_API_KEY1` and the heavy model; each tier falls back to
+the other key. Each retries once on the other model. Both call
 `https://integrate.api.nvidia.com/v1`; no paid gateway fallback or automatic key
 rotation is enabled. Document extraction uses the heavy model and key.
 
@@ -20,7 +20,8 @@ AI_MODEL_HEAVY1=nvidia/nemotron-3.5-super-vl-120b-a12b
 AI_MODEL_LIGHT1=nvidia/nemotron-3.5-lightning-30b-a3b
 ```
 
-Bind `NVIDIA_API_KEY` securely. `NVIDIA_HEAVY_API_KEY` is optional.
+Bind `NVIDIA_API_KEY1` and `NVIDIA_API_KEY2` securely (one key in either works).
+The older names `NVIDIA_HEAVY_API_KEY` and `NVIDIA_API_KEY` still work.
 Free mode does not require monetary price/budget variables. It reserves one
 request per attempt in the database, up to the configured organization limit per
 UTC day; failed/interrupted attempts retain their reservation. Redis rate limits,

@@ -9,7 +9,7 @@ function aiBaseUrl(): string {
   return process.env.AI_BASE_URL?.trim() || process.env.NVIDIA_BASE_URL?.trim() || DEFAULT_AI_BASE_URL;
 }
 
-/** Splits raw NVIDIA_API_KEY string (comma, newline, semicolon, or space separated) into clean unique keys. */
+/** Splits a raw key string (comma, newline, semicolon, or space separated) into clean unique keys. */
 export function parseKeys(raw: string | undefined): string[] {
   if (!raw) return [];
   const items = raw
@@ -30,8 +30,8 @@ export function parseKeys(raw: string | undefined): string[] {
  *
  * Every workload starts on its own tier's model and retries once on the other
  * if the call fails, or (for non-streaming calls) if the reply is cut off by
- * the token budget. Keys: chat uses NVIDIA_API_KEY; run analysis and document
- * extraction use NVIDIA_HEAVY_API_KEY (falling back to NVIDIA_API_KEY). Every
+ * the token budget. Keys: chat uses NVIDIA_API_KEY2 (light); run analysis and
+ * document extraction use NVIDIA_API_KEY1 (heavy); see tierKeys. Every
  * call goes to NVIDIA's hosted endpoint; there are no per-workload model or
  * endpoint settings.
  */
@@ -98,12 +98,29 @@ function modelPair(binding: { name: string; baseURL: string; apiKey: string }, f
 }
 
 /**
+ * Keys for one tier, in the order to try them. NVIDIA_API_KEY1 is the heavy
+ * model's key and NVIDIA_API_KEY2 the light model's (the names every Rauell
+ * project uses); each tier falls back to the other. The older names still
+ * work: NVIDIA_HEAVY_API_KEY (heavy) and NVIDIA_API_KEY (light).
+ */
+export function tierKeys(tier: "heavy" | "light", env: ReturnType<typeof serverEnv> = serverEnv()): string[] {
+  const heavy = [env.NVIDIA_API_KEY1, env.NVIDIA_HEAVY_API_KEY];
+  const light = [env.NVIDIA_API_KEY2, env.NVIDIA_API_KEY];
+  const ordered = tier === "heavy" ? [...heavy, ...light] : [...light, ...heavy];
+  return Array.from(new Set(ordered.flatMap((raw) => parseKeys(raw))));
+}
+
+/** Whether any NVIDIA key is configured. */
+export function nvidiaConfigured(env: ReturnType<typeof serverEnv> = serverEnv()): boolean {
+  return tierKeys("light", env).length > 0;
+}
+
+/**
  * Resolves the assistant chat model: the light model, then the heavy one.
  * Fails closed if neither NVIDIA credential is configured.
  */
 export function resolveModel(): LanguageModel {
-  const env = serverEnv();
-  const keys = parseKeys(env.NVIDIA_API_KEY);
+  const keys = tierKeys("light");
   if (keys.length === 0) {
     throw new Error("NVIDIA_API_KEY is required; paid gateway fallback is disabled.");
   }
@@ -117,12 +134,10 @@ export function assistantModelName(): string {
 
 /**
  * Resolves the heavy model, then the light one, for one-time, per-run analysis.
- * Uses NVIDIA_HEAVY_API_KEY when set, falls back to NVIDIA_API_KEY,
- * and fails closed if neither is configured.
+ * Uses the heavy key first (see tierKeys) and fails closed if no key is set.
  */
 export function resolveHeavyModel(): LanguageModel {
-  const env = serverEnv();
-  const keys = parseKeys(env.NVIDIA_HEAVY_API_KEY ?? env.NVIDIA_API_KEY);
+  const keys = tierKeys("heavy");
   if (keys.length === 0) {
     throw new Error("NVIDIA_API_KEY is required; paid gateway fallback is disabled.");
   }
@@ -131,16 +146,14 @@ export function resolveHeavyModel(): LanguageModel {
 
 /** Document extraction: the heavy model (it reads documents and images), then the light one, on the heavy key. */
 export function resolveDocumentModel(): LanguageModel {
-  const env = serverEnv();
-  const apiKey = parseKeys(env.NVIDIA_HEAVY_API_KEY ?? env.NVIDIA_API_KEY)[0];
+  const apiKey = tierKeys("heavy")[0];
   if (!apiKey) throw new Error("NVIDIA_API_KEY is required; paid gateway fallback is disabled.");
   return modelPair({ name: "nvidia-document", baseURL: aiBaseUrl(), apiKey }, "heavy");
 }
 
 /** Bind health evidence to the current model, endpoint and credential without storing secrets. */
 export function assistantBindingSignature(): string {
-  const env = serverEnv();
-  const key = parseKeys(env.NVIDIA_API_KEY)[0] ?? "";
+  const key = tierKeys("light")[0] ?? "";
   return createHash("sha256").update(JSON.stringify([assistantModelName(), aiBaseUrl(), key])).digest("hex");
 }
 

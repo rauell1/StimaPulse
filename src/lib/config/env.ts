@@ -55,11 +55,6 @@ const serverEnvSchema = z.object({
   NODE_ENV: z
     .enum(["development", "test", "production"])
     .default("development"),
-  // Vercel-injected deployment context. "production" = the main production
-  // deployment; "preview" = a branch/PR preview; "development" = local
-  // `vercel dev`. Absent when running outside Vercel (local npm dev, CI).
-  // Used to treat preview deployments like development for email (no throw).
-  VERCEL_ENV: z.enum(["production", "preview", "development"]).optional(),
   // Open by default for open-source StimaPulse. Operators can set "false"
   // for private or invite-only deployments.
   PUBLIC_REGISTRATIONS_ENABLED: z
@@ -120,13 +115,14 @@ const serverEnvSchema = z.object({
   AI_MODEL_HEAVY2: z.string().trim().min(1).optional(),
   AI_MODEL_LIGHT1: z.string().trim().min(1).optional(),
   AI_MODEL_LIGHT2: z.string().trim().min(1).optional(),
-  // NVIDIA API keys (build.nvidia.com); the first parsed key is used.
-  // Optional so the app can boot without AI configured.
+  // NVIDIA API keys (build.nvidia.com). NVIDIA_API_KEY1 is the heavy model's
+  // key and NVIDIA_API_KEY2 the light model's; each tier falls back to the
+  // other (src/lib/ai/nvidia.ts tierKeys). Optional so the app can boot without AI.
+  NVIDIA_API_KEY1: z.string().min(1).optional(),
+  NVIDIA_API_KEY2: z.string().min(1).optional(),
+  // Older names, still read as fallbacks: NVIDIA_API_KEY (light).
   NVIDIA_API_KEY: z.string().min(1).optional(),
-  // Optional separate NVIDIA API key dedicated to the heavier per-run analysis
-  // model (see src/lib/ai/nvidia.ts resolveHeavyModel), kept apart from
-  // NVIDIA_API_KEY so the light chat model's key/quota stays isolated. Falls
-  // back to NVIDIA_API_KEY when unset.
+  // Older name for the heavy model's key, still read as a fallback.
   NVIDIA_HEAVY_API_KEY: z.string().min(1).optional(),
   // Independent document extraction configuration; never borrows other AI keys.
   // Google Maps Platform Solar API key. Optional and key-gated: when absent the

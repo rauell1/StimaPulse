@@ -81,17 +81,6 @@ const nextConfig: NextConfig = {
         destination: "https://stimapulse.com/:path*",
         permanent: true,
       },
-      {
-        source: "/:path*",
-        has: [
-          {
-            type: "host",
-            value: "safaricharge.vercel.app",
-          },
-        ],
-        destination: "https://stimapulse.com/:path*",
-        permanent: true,
-      },
       // Former placeholder routes; send old bookmarks to the real workspace.
       { source: "/dashboard", destination: "/workspace", permanent: true },
       { source: "/projects", destination: "/workspace/projects", permanent: true },

@@ -67,10 +67,9 @@ describe("email templates", () => {
     expect(() => brandedSender("hello@example.com\r\nBcc: stranger@example.com")).toThrow();
   });
 
-  it("uses the actual deployment origin when no custom domain is configured", () => {
+  it("uses the request origin, then stimapulse.com, when no custom domain is configured", () => {
     vi.stubEnv("APP_BASE_URL", ""); vi.stubEnv("NEXT_PUBLIC_MARKETING_URL", "");
-    vi.stubEnv("VERCEL_PROJECT_PRODUCTION_URL", "energy.vercel.app");
-    expect(publicAppOrigin()).toBe("https://energy.vercel.app");
+    expect(publicAppOrigin()).toBe("https://stimapulse.com");
     expect(publicAppOrigin("https://preview.example/newsletter/confirm?token=x")).toBe("https://preview.example");
     vi.stubEnv("APP_BASE_URL", "https://energy.example/path/");
     expect(publicAppOrigin()).toBe("https://energy.example");
