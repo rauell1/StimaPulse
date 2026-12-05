@@ -83,7 +83,8 @@ export function schedulePlanNotifications() {
   after(async () => {
     try {
       const report = await dispatchPlanNotifications();
-      await finishPlanNotifications(null, report.outstanding);
+      const retryable = Math.max(0, report.outstanding - report.needsAttention);
+      await finishPlanNotifications(null, retryable);
     } catch {
       await markPlanNotificationsPending();
       logger.error("plan notification dispatch unavailable");

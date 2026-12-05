@@ -25,7 +25,8 @@ export async function GET(request: Request) {
   try {
     await queuePlanRenewals();
     const report = await dispatchPlanNotifications();
-    await finishPlanNotifications(decision.token, report.outstanding ?? 0);
+    const retryable = Math.max(0, (report.outstanding ?? 0) - (report.needsAttention ?? 0));
+    await finishPlanNotifications(decision.token, retryable);
     return Response.json(
       { ...report, reason: decision.reason },
       { status: report.failed || report.needsAttention ? 503 : 200, headers: { "Cache-Control": "no-store" } },

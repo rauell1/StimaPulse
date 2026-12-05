@@ -58,8 +58,12 @@ it("skips the database when no notifications are marked pending", async () => {
 it("surfaces failed delivery without exposing provider or database errors", async () => {
   mocks.dispatch.mockResolvedValue({ failed: 1, outstanding: 1, needsAttention: 0 });
   expect((await GET(request())).status).toBe(503);
+  expect(mocks.finish).toHaveBeenLastCalledWith("1:a", 1);
+  // Permanently exhausted rows (needsAttention) still return 503, but do not keep
+  // re-arming the pending marker when zero retryable rows remain.
   mocks.dispatch.mockResolvedValue({ failed: 0, outstanding: 2, needsAttention: 2 });
   expect((await GET(request())).status).toBe(503);
+  expect(mocks.finish).toHaveBeenLastCalledWith("1:a", 0);
   mocks.dispatch.mockRejectedValue(new Error("private provider content"));
   const response = await GET(request());
   expect(response.status).toBe(503);
