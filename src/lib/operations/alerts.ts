@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash, randomUUID } from "node:crypto";
 import { loadOperationsStatus } from "./jobs";
+import { loadScheduledOperationsReasons } from "./status-cache";
 import { alertRedis, CLAIM_ALERT, COMPLETE_ALERT, type AlertEvent } from "./alert-store";
 import { sendEmail } from "@/lib/email/client";
 import { renderOperationsAlert } from "@/lib/email/templates";
@@ -37,7 +38,7 @@ export async function monitorOperations(options: { test?: boolean } = {}) {
   const origin = publicAppOrigin();
   const redis = alertRedis();
   let reasons: string[];
-  try { reasons = (await loadOperationsStatus()).reasons; }
+  try { reasons = await loadScheduledOperationsReasons(options, loadOperationsStatus); }
   catch { reasons = ["operations_status_unavailable"]; }
   const codes = [...new Set(reasons)].sort();
   const fingerprint = options.test ? "test" : codes.length ? createHash("sha256").update(JSON.stringify(codes)).digest("hex") : "ok";

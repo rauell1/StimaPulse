@@ -1,10 +1,10 @@
 import { beforeEach, it, expect, vi } from "vitest";
-const mocks = vi.hoisted(() => ({ post:vi.fn(), legal:vi.fn(), record:vi.fn(), limit:vi.fn() }));
-vi.mock("@/lib/auth",()=>({auth:{handler:()=>({POST:mocks.post,GET:vi.fn()})}}));
+const mocks = vi.hoisted(() => ({ post:vi.fn(), get:vi.fn(), legal:vi.fn(), record:vi.fn(), limit:vi.fn() }));
+vi.mock("@/lib/auth",()=>({auth:{handler:()=>({POST:mocks.post,GET:mocks.get})}}));
 vi.mock("@/features/legal/service",()=>({validateLegalAcceptance:mocks.legal,recordSignupAcceptance:mocks.record,LegalAcceptanceError:class extends Error { status=409; }}));
 vi.mock("@/lib/observability/logger",()=>({logger:{info:vi.fn()}}));
 vi.mock("@/lib/security/rate-limit",()=>({authRateLimiter:{check:mocks.limit},signUpRateLimiter:{check:mocks.limit},getClientIp:()=>"test",rateLimitKey:()=>"test",rateLimitUnavailableResponse:()=>new Response(null,{status:503}),tooManyRequestsResponse:()=>new Response(null,{status:429})}));
-import {POST} from "./route";
+import {GET,POST} from "./route";
 const payload={email:"new@example.test",name:"New User",password:"a-secure-password",legalAcceptance:{manifestHash:"b".repeat(64),termsAccepted:true,privacyAcknowledged:true},userId:"forged",emailVerified:true};
 const request=(body:unknown=payload,path="sign-up/email",origin="https://app.example")=>new Request(`https://app.example/api/auth/${path}`,{method:"POST",headers:{Origin:origin,"Content-Type":"application/json"},body:JSON.stringify(body)});
 const context={params:Promise.resolve({path:["sign-up","email"]})};
@@ -27,4 +27,15 @@ it("never reports completed signup or retries account creation after receipt per
 it("does not record failed provider signup and rejects oversized input",async()=>{
  mocks.post.mockResolvedValue(Response.json({error:"no"},{status:400}));await POST(request(),context);expect(mocks.record).not.toHaveBeenCalled();mocks.post.mockClear();
  expect((await POST(request({...payload,name:"x".repeat(5000)}),context)).status).toBe(413);expect(mocks.post).not.toHaveBeenCalled();
+});
+it("answers cookieless get-session checks locally while forwarding cookie or verifier requests",async()=>{
+ const getCtx={params:Promise.resolve({path:["get-session"]})};
+ const anon=await GET(new Request("https://app.example/api/auth/get-session"),getCtx);
+ expect(anon.status).toBe(200);expect(await anon.json()).toBeNull();
+ expect(mocks.get).not.toHaveBeenCalled();expect(mocks.limit).not.toHaveBeenCalled();
+ mocks.get.mockResolvedValue(Response.json({user:{id:"u"}}));
+ const withCookie=await GET(new Request("https://app.example/api/auth/get-session",{headers:{cookie:"__Secure-neon-auth.session_token=tok"}}),getCtx);
+ expect(withCookie.status).toBe(200);expect(mocks.get).toHaveBeenCalledTimes(1);
+ const withVerifier=await GET(new Request("https://app.example/api/auth/get-session?neon_auth_session_verifier=v"),getCtx);
+ expect(withVerifier.status).toBe(200);expect(mocks.get).toHaveBeenCalledTimes(2);
 });

@@ -13,6 +13,7 @@ import { objectStorageConfigured, putObject } from "@/lib/storage/object-storage
 import { uploadPrefix } from "@/lib/uploads/ownership";
 import { httpScannerEnabled, scanUploadedAsset } from "@/lib/uploads/http-scanner";
 import { releaseWithoutScan, scanningEnabled } from "@/lib/uploads/release-unscanned";
+import { markOperationsDirty } from "@/lib/operations/status-cache";
 
 /**
  * Server-side upload into S3-compatible object storage, replacing the Vercel
@@ -76,6 +77,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       aiDataUse: parsed.data.aiDataUse ?? null,
     }).returning({ id: uploadedAssets.id }))[0]?.id;
     if (!assetId) throw new Error("Asset record was not created");
+    await markOperationsDirty();
 
     logger.info("asset upload completed", { assetId, org: organizationId, storage: "object-storage" });
     // Push-on-upload HTTP scanner runs only when configured; otherwise release

@@ -11,6 +11,7 @@ import { AI_DATA_USE_ATTESTATION, uploadAssetSchema } from "@/features/uploads/s
 import { z } from "zod";
 import { httpScannerEnabled, scanUploadedAsset } from "@/lib/uploads/http-scanner";
 import { releaseWithoutScan, scanningEnabled } from "@/lib/uploads/release-unscanned";
+import { markOperationsDirty } from "@/lib/operations/status-cache";
 
 
 
@@ -68,6 +69,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     }).returning({ id: uploadedAssets.id }))[0]?.id;
 
     if (!assetId) throw new Error("Asset record was not created");
+    await markOperationsDirty();
 
     logger.info("asset upload completed", { assetId, org: context.organization.id });
     if (httpScannerEnabled()) after(() => scanUploadedAsset(assetId));

@@ -2,6 +2,7 @@ import "server-only";
 import { sql } from "drizzle-orm";
 import { db } from "@/db";
 import { PlanInputError, type paymentInput } from "./input";
+import { markPlanNotificationsPending } from "./work-signal";
 
 export async function requestUpgrade(principal: { id: string; email: string }, organizationId: string, rawPlan: unknown): Promise<never> {
   void principal;
@@ -42,4 +43,5 @@ export async function reviewRequest(id: string, adminId: string, status: "declin
       FROM changed c JOIN organizations o ON o.id=c.organization_id WHERE ${status === "declined"}
     ) SELECT id FROM changed`);
   if (!result.rows[0]) throw new PlanInputError("This request has already been reviewed or is unavailable.");
+  if (status === "declined") await markPlanNotificationsPending();
 }

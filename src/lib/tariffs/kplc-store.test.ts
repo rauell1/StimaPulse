@@ -3,9 +3,16 @@ import { PgDialect } from "drizzle-orm/pg-core";
 import { parseStimaTracker } from "./stimatracker-parser";
 import { tariffFixture } from "./stimatracker-fixture";
 
-const mock = vi.hoisted(() => ({ execute: vi.fn(), select: vi.fn() }));
+const mock = vi.hoisted(() => ({ execute: vi.fn(), select: vi.fn(), redisValues: new Map<string, string>() }));
 vi.mock("@/db", () => ({ db: () => mock }));
-import { kplcSyncStore } from "./kplc-store";
+vi.mock("@upstash/redis", () => ({
+  Redis: class {
+    async get(key: string) { return mock.redisValues.get(key) ?? null; }
+    async set(key: string, value: string) { mock.redisValues.set(key, value); return "OK"; }
+    async del(key: string) { mock.redisValues.delete(key); return 1; }
+  },
+}));
+import { KPLC_LATEST_CACHE_KEY, kplcSyncStore, latestKplcSnapshot } from "./kplc-store";
 
 describe("durable scan lease and atomic publication SQL", () => {
   beforeEach(() => { vi.clearAllMocks(); mock.execute.mockResolvedValue({ rows: [{ id: "saved" }] }); });
@@ -39,5 +46,35 @@ describe("durable scan lease and atomic publication SQL", () => {
   it("cannot report successful persistence after ownership is lost", async () => {
     mock.execute.mockResolvedValueOnce({ rows: [] });
     expect(await kplcSyncStore.finish("expired-run", parseStimaTracker(tariffFixture(), now), true, 1)).toBe(false);
+  });
+  it("caches latestKplcSnapshot in Redis and invalidates on published rate changes", async () => {
+    vi.stubEnv("UPSTASH_REDIS_REST_URL", "https://example.upstash.io");
+    vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "token");
+    try {
+      mock.redisValues.clear();
+      const snapshot = parseStimaTracker(tariffFixture(), now);
+      mock.select.mockReturnValue({
+        from: () => ({
+          where: () => ({
+            orderBy: () => ({
+              limit: vi.fn().mockResolvedValue([{ version: 3, data: snapshot }]),
+            }),
+          }),
+        }),
+      });
+      const first = await latestKplcSnapshot();
+      expect(first?.version).toBe(3);
+      expect(mock.select).toHaveBeenCalledTimes(1);
+      expect(mock.redisValues.has(KPLC_LATEST_CACHE_KEY)).toBe(true);
+
+      const second = await latestKplcSnapshot();
+      expect(second?.version).toBe(3);
+      expect(mock.select).toHaveBeenCalledTimes(1);
+
+      await kplcSyncStore.finish("my-run", snapshot, true, 4);
+      expect(mock.redisValues.has(KPLC_LATEST_CACHE_KEY)).toBe(false);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });

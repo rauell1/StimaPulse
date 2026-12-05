@@ -11,6 +11,7 @@ on:
   push:
     branches: [main, "test,ci"]
   pull_request:
+    types: [opened, synchronize, reopened, labeled]
   workflow_dispatch:
 
 jobs:
@@ -158,13 +159,18 @@ jobs:
           retention-days: 7
 
   authenticated-browser:
-    # Dependabot/fork PRs never receive Actions secrets. After reviewing their
-    # exact revision, a maintainer must dispatch CI on that branch before merging.
+    # Dependabot/fork PRs never receive Actions secrets. Routine PR pushes rely
+    # on verify, browser-smoke and security-integration (local Postgres), while
+    # this Neon-backed E2E gate runs on main pushes, manual dispatches, or
+    # same-repo PRs carrying the run-e2e label to conserve Neon compute hours.
     if: >-
       github.actor != 'dependabot[bot]' &&
-      (github.event_name != 'pull_request' ||
-       (github.event.pull_request.user.login != 'dependabot[bot]' &&
-        github.event.pull_request.head.repo.full_name == github.repository))
+      (github.event_name == 'push' ||
+       github.event_name == 'workflow_dispatch' ||
+       (github.event_name == 'pull_request' &&
+        github.event.pull_request.user.login != 'dependabot[bot]' &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        contains(github.event.pull_request.labels.*.name, 'run-e2e')))
     runs-on: ubuntu-latest
     timeout-minutes: 25
     services:

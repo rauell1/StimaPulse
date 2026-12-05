@@ -7,6 +7,7 @@ import { sendEmail } from "@/lib/email/client";
 import { renderPlanNotification, renderCustomerNotice } from "@/lib/email/templates";
 import { publicAppOrigin } from "@/lib/config/public-origin";
 import { logger } from "@/lib/observability/logger";
+import { finishPlanNotifications, markPlanNotificationsPending } from "./work-signal";
 
 const payloadSchema = z.object({ organizationName: z.string().min(1).max(200), plan: z.enum(["free", "pro", "enterprise"]), supportId: z.uuid().optional(), subject: z.string().min(3).max(160).optional(), requesterEmail: z.email().optional(), expiresAt: z.string().datetime({ offset: true }).optional() });
 
@@ -78,5 +79,14 @@ export async function dispatchPlanNotifications() {
 }
 
 export function schedulePlanNotifications() {
-  after(async () => { try { await dispatchPlanNotifications(); } catch { logger.error("plan notification dispatch unavailable"); } });
+  void markPlanNotificationsPending();
+  after(async () => {
+    try {
+      const report = await dispatchPlanNotifications();
+      await finishPlanNotifications(null, report.outstanding);
+    } catch {
+      await markPlanNotificationsPending();
+      logger.error("plan notification dispatch unavailable");
+    }
+  });
 }
