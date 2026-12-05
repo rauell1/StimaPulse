@@ -30,9 +30,10 @@ After deploying this change, create or update these jobs under your account:
 | Job | URL | Schedule |
 | --- | --- | --- |
 | Recover/deliver background jobs | `https://stimapulse.com/api/cron/reconcile-jobs` | Every 30 minutes (`*/30 * * * *`) |
-| Check health and notify admins | `https://stimapulse.com/api/cron/monitor-operations` | Every hour, on the hour (`0 * * * *`) |
+| Check health and notify admins | `https://stimapulse.com/api/cron/monitor-operations` | Every 3 hours, on the hour (`0 */3 * * *`) |
+| Deliver support and plan notices | `https://stimapulse.com/api/cron/plan-notifications` | Every 3 hours, on the hour (`0 */3 * * *`) |
 
-Run both on the same minute (:00) so one database wake-up serves both. The reconciliation first reads a Redis "work pending" marker (`src/lib/jobs/work-signal.ts`). With no marker and a full run in the last six hours it answers `{"skipped":true}` without touching the database, so Neon can suspend; any schedule of five minutes or less would otherwise keep it awake all month. The monitor reports `dispatcher_offline` only after 65 minutes without a reconciliation heartbeat while jobs are queued.
+Run all hourly jobs on the same minute (:00) so one database wake-up serves them together. Each job checks Redis first (`src/lib/jobs/work-signal.ts`, `src/lib/billing/work-signal.ts`, and `src/lib/operations/status-cache.ts`) and aligns its periodic six-hour safety-net database check to `00:00`, `06:00`, `12:00`, and `18:00` UTC. When nothing is pending or dirty in between, they answer from Redis without touching Postgres so Neon can suspend; any schedule touching Postgres every five minutes or less would otherwise keep it awake all month. The monitor reports `dispatcher_offline` only after 65 minutes without a reconciliation heartbeat while jobs are queued.
 
 Use GET (POST is also accepted for the monitor) and add the request header
 `Authorization: Bearer <CRON_SECRET>`. Use the same secret configured as the Worker secret

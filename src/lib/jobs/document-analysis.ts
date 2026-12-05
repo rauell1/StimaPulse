@@ -6,6 +6,7 @@ import { organizations } from "@/db/schema/tenancy";
 import { uploadedAssets } from "@/db/schema/operations";
 import { analyzeDocument } from "@/lib/ai/analyze-document";
 import { logger } from "@/lib/observability/logger";
+import { markOperationsDirty } from "@/lib/operations/status-cache";
 import { AI_DATA_USE_ATTESTATION, AI_NOT_PERMITTED_MESSAGE } from "@/features/uploads/schemas";
 
 export const ANALYSIS_MAX_ATTEMPTS = 3;
@@ -33,6 +34,7 @@ export async function claimDocumentAnalysis(assetId: string) {
       or(inArray(uploadedAssets.analysisStatus, ["idle", "failed"]), and(eq(uploadedAssets.analysisStatus, "processing"),
         or(isNull(uploadedAssets.analysisStartedAt), lt(uploadedAssets.analysisStartedAt, new Date(Date.now() - ANALYSIS_LEASE_MS)))))
     )).returning();
+  if (rows[0]) await markOperationsDirty();
   return rows[0];
 }
 
@@ -68,5 +70,6 @@ export async function executeDocumentAnalysis(asset: typeof uploadedAssets.$infe
     await db().update(uploadedAssets).set({ analysisStatus: "failed", analysisError: timedOut
       ? "The AI provider timed out. Your document is saved; retry analysis."
       : "Analysis could not be completed. Your document is saved; retry analysis." }).where(currentAttempt);
+    await markOperationsDirty();
   }
 }

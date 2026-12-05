@@ -17,7 +17,7 @@ vi.mock("@upstash/redis", () => ({
   },
 }));
 
-import { CLEAR_AFTER_MS, FULL_RECONCILE_EVERY_MS, finishReconcile, markWorkPending, reconcileDecision } from "./work-signal";
+import { CLEAR_AFTER_MS, FULL_RECONCILE_EVERY_MS, finishReconcile, markWorkPending, reconcileDecision, sharedWakeSlotStart } from "./work-signal";
 
 const PENDING = "stimapulse:jobs:work-pending";
 const FULL = "stimapulse:jobs:last-full-reconcile";
@@ -82,5 +82,20 @@ describe("job work signal", () => {
     await markWorkPending(now + 1000);
     await finishReconcile(token, 0, now + CLEAR_AFTER_MS);
     expect(store.values.has(PENDING)).toBe(true);
+  });
+
+  it("snaps periodic runs to the shared six-hour UTC :00 boundary instead of drifting onto :30", async () => {
+    const t0530 = Date.parse("2026-12-05T05:30:05Z");
+    const t0600 = Date.parse("2026-12-05T06:00:05Z");
+    const t0630 = Date.parse("2026-12-05T06:30:05Z");
+    const t1130 = Date.parse("2026-12-05T11:30:05Z");
+    const t1200 = Date.parse("2026-12-05T12:00:05Z");
+    expect(sharedWakeSlotStart(t0630)).toBe(Date.parse("2026-12-05T06:00:00Z"));
+    await finishReconcile(null, 0, t0530);
+    expect(await reconcileDecision(t0600)).toMatchObject({ skip: false, reason: "periodic" });
+    await finishReconcile(null, 0, t0600);
+    expect(await reconcileDecision(t0630)).toEqual({ skip: true });
+    expect(await reconcileDecision(t1130)).toEqual({ skip: true });
+    expect(await reconcileDecision(t1200)).toMatchObject({ skip: false, reason: "periodic" });
   });
 });

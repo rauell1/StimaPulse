@@ -13,6 +13,7 @@ import { assertPrivileged, auditPrivilegedFailure, PrivilegedAccessError } from 
 import { reviewRequest, activatePlan } from "@/lib/billing/service";
 import { PlanInputError, paymentInput } from "@/lib/billing/input";
 import { schedulePlanNotifications } from "@/lib/billing/notifications";
+import { markPlanNotificationsPending } from "@/lib/billing/work-signal";
 import { logger } from "@/lib/observability/logger";
 
 export type PlanActionState = { error?: string; success?: string };
@@ -84,6 +85,7 @@ export async function retryPlanEmailAction(_previous: PlanActionState, form: For
         SELECT organization_id,${session.user.id},'admin.plan-email.retry','plan_email_outbox',id,jsonb_build_object('priorId',${id}) FROM changed
       ) SELECT id FROM changed`));
     if (!result.rows[0]) throw new PlanInputError("That notification is not waiting for manual retry. Refresh its status.");
+    await markPlanNotificationsPending();
     refresh(); schedulePlanNotifications(); return { success: "Email retry queued. Check delivery status here." };
   } catch (error) { return failure(error); }
 }

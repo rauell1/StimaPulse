@@ -36,15 +36,28 @@ async function getProviderErrorCode(response: Response): Promise<string | undefi
   }
 }
 
+const NEON_AUTH_COOKIE_PREFIX = "__Secure-neon-auth.";
+
 export async function GET(request: Request, context: { params: Promise<{ path: string[] }> }): Promise<Response> {
-  const ip = getClientIp(request.headers);
   const url = new URL(request.url);
+  const params = await context.params;
+  // Anonymous /auth/sign-in visits and crawlers call /api/auth/get-session with
+  // no Neon Auth cookie. Answering locally avoids forwarding cookieless checks
+  // to the Neon Auth server, which otherwise wakes the Postgres compute.
+  if (
+    process.env.AUTH_MODE !== "local-single-user" &&
+    params.path.join("/") === "get-session" &&
+    !(request.headers.get("cookie") ?? "").includes(NEON_AUTH_COOKIE_PREFIX) &&
+    !url.searchParams.has("neon_auth_session_verifier")
+  ) {
+    return Response.json(null, { status: 200, headers: { "Cache-Control": "private, no-store" } });
+  }
+  const ip = getClientIp(request.headers);
   const decision = await authRateLimiter.check(rateLimitKey("auth-get", ip));
   if (decision.available === false) return rateLimitUnavailableResponse();
   if (!decision.allowed) {
     return tooManyRequestsResponse(decision);
   }
-  const params = await context.params;
   const response = await handler.GET(request, { params } as never);
   const setCookies = response.headers.getSetCookie();
   const cookieNames = setCookies.map((c) => c.split("=")[0].trim());

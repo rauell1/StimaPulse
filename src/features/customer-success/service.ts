@@ -2,6 +2,7 @@ import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import { sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
+import { markPlanNotificationsPending } from "@/lib/billing/work-signal";
 import { db } from "@/db";
 import { sendEmail } from "@/lib/email/client";
 import { renderTeamInvitation } from "@/lib/email/templates";
@@ -155,5 +156,6 @@ export async function createSupportTicket(userId: string, organizationId: string
     ON CONFLICT (event_id,recipient) DO NOTHING)
   SELECT id FROM ticket`, usageReservationQuery(organizationId, id, `support:${userId}`, 1, 5));
   if (!result.rows.length) throw new CustomerInputError("Sign in with a verified account in an active organization.");
+  await markPlanNotificationsPending();
   return id;
 }

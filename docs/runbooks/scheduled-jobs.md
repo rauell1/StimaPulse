@@ -6,18 +6,19 @@ and alerts go silent); SEV3 for the daily and tariff jobs.
 The scheduled jobs run from cron-job.org. Each one calls a
 protected endpoint with the header `Authorization: Bearer <CRON_SECRET>`.
 
-| Endpoint | Schedule | What it does |
+| Endpoint | Schedule (`Africa/Nairobi` / UTC) | What it does |
 | --- | --- | --- |
-| `/api/cron/reconcile-jobs` | Every 30 minutes (`*/30 * * * *`) | Recovers and delivers background work; skips the database when no work is pending |
-| `/api/cron/monitor-operations` | Every hour (`0 * * * *`) | Checks health and emails admins |
-| `/api/cron/plan-notifications` | Every hour (`0 * * * *`) | Queues and sends plan renewal and expiry notices |
-| `/api/cron/daily-maintenance` | Daily, 02:00 UTC | Maintenance tasks; records a heartbeat |
-| `/api/cron/scan-kplc-tariffs` | 06:00 on the 1st and 16th | Checks for KPLC tariff changes |
+| `/api/cron/reconcile-jobs` | Every 30 minutes (`*/30 * * * *`) | Recovers and delivers background work; skips the database when no work is pending outside the shared six-hour `:00` UTC wake |
+| `/api/cron/monitor-operations` | Every 3 hours (`0 */3 * * *`) | Checks health and emails admins; reuses clean Redis status between the shared six-hour `:00` UTC wakes unless work or uploads are active |
+| `/api/cron/plan-notifications` | Every 3 hours (`0 */3 * * *`) | Sends pending support and plan notices; skips the database when no outbox rows are marked pending outside the shared six-hour `:00` UTC wake |
+| `/api/cron/daily-maintenance` | Daily, `09:00 Africa/Nairobi` (`06:00` UTC, `0 9 * * *` EAT) | Maintenance tasks and database hygiene; records a heartbeat on the `06:00` UTC wake |
+| `/api/cron/scan-kplc-tariffs` | `06:00 Africa/Nairobi` (`03:00` UTC) on the 1st and 16th (`0 6 1,16 * *` EAT) | Checks for KPLC tariff changes |
 
-Keep the frequent jobs on the same minute (:00) so one database wake-up serves
-them all. Neon suspends the database after five idle minutes; any job that runs
-every five minutes or more often keeps it awake all month and exhausts the free
-compute allowance.
+Keep the frequent jobs on minute `:00` and schedule daily/tariff jobs on one of
+the shared six-hour UTC boundaries (`00:00`, `06:00`, `12:00`, `18:00` UTC) so
+one database wake-up serves them all. Neon suspends the database after five idle
+minutes; any job that touches Postgres every five minutes or more often keeps it
+awake all month and exhausts the free compute allowance.
 
 ## How you notice
 
