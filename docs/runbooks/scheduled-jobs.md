@@ -9,7 +9,7 @@ protected endpoint with the header `Authorization: Bearer <CRON_SECRET>`.
 | Endpoint | Schedule (`Africa/Nairobi` / UTC) | What it does |
 | --- | --- | --- |
 | `/api/cron/reconcile-jobs` | Every 30 minutes (`*/30 * * * *`) | Recovers and delivers background work; skips the database when no work is pending outside the shared six-hour `:00` UTC wake |
-| `/api/cron/monitor-operations` | Every hour (`0 * * * *`) | Checks health and emails admins; reuses clean Redis status between the shared six-hour `:00` UTC wakes unless work or uploads are active |
+| `/api/cron/monitor-operations` | Every 3 hours (`0 */3 * * *`) | Checks health and emails admins; reuses clean Redis status between the shared six-hour `:00` UTC wakes unless work or uploads are active |
 | `/api/cron/plan-notifications` | Every 3 hours (`0 */3 * * *`) | Sends pending support and plan notices; skips the database when no outbox rows are marked pending outside the shared six-hour `:00` UTC wake |
 | `/api/cron/daily-maintenance` | Daily, `09:00 Africa/Nairobi` (`06:00` UTC, `0 9 * * *` EAT) | Maintenance tasks and database hygiene; records a heartbeat on the `06:00` UTC wake |
 | `/api/cron/scan-kplc-tariffs` | `06:00 Africa/Nairobi` (`03:00` UTC) on the 1st and 16th (`0 6 1,16 * *` EAT) | Checks for KPLC tariff changes |
